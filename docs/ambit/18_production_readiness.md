@@ -11,6 +11,28 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 controller executable nominal cells qualified on White Lion login:
+`temp/controller-capture-qualification-20261110-executable-001.log` reports 37
+successful tasks, eight changes, no failures and one expected fault-only skip in
+93.211 seconds. Independent semantic replay passed in 4.735 seconds and matched
+creation. Each of table-summary, socket-diagnostic and declared-failure retained
+26 process events/eight children, 1977 filesystem events and nine resolved
+executable identities with zero unresolved. All three sources were clean; process
+and filesystem loss counters were zero. Each read/write/ENOENT probe passed and
+task exits remained 0, 0 and 7. The qualification uses the original trace-hash
+namespace for child identities; the generic exact join passed on real sources.
+
+Package `/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261110-executable-001`
+has manifest `639934d6e91a6da1e861ecc5ad5c7fc2322bc928301e1d6d5f9e22903cc0e9be`.
+Producer and qualifier runtime are
+`eb807128a2b262ed942e6df606ab0b05ca7b25b54da10bfbc48a7b9da37aac27`;
+kernel is `5.15.0-179-generic`, boot `14cb03b8-5370-48fc-a01b-9e76a1b33281`.
+This qualifies only the three named nominal cells at the frozen operating point.
+The new executable-enabled epoch still requires its fault-suite run. The installed
+receiver was not promoted, no Slurm jobs were submitted, and scientific measurement
+and full-workflow qualification remain false. Other controller channels,
+scheduler/state/reachability integration and complete G remain open.
+
 2026-11-10 user verification exposed four controller executable-join regressions
 (97 other focused tests passed). Host child projections already used raw-stream
 hashes in their birth identities, but the executable join only accepted the
@@ -18,8 +40,9 @@ older unqualified form. The shared join now requires the original bytes for host
 projections, verifies their hash and corroborates the earlier fork/child PID.
 Controller and standalone package callers supply the pinned original bytes.
 Regression coverage includes byte substitution with unchanged decoded records and
-substituted fork identities. Retesting is pending user execution; no identity check
-was removed and no platform qualification is claimed by this correction.
+substituted fork identities. The nominal platform receipt above now exercises this
+correction; no identity check was removed. A full portable-suite result was not
+reported with this qualification receipt.
 
 2026-11-10 controller executable integration locally implemented: live v0.4 launch
 requires a frozen executable profile as well as process/filesystem profiles. The
@@ -36,8 +59,8 @@ fault verification retains incomplete process evidence and executable abort sour
 The login playbook stages the three existing executable artifacts and freezes the
 mount/trust-domain profile. Native ABI and sensor families are unchanged. Regression
 tests and archive CLI checks are supplied for user execution; no Python, pytest or
-git commands were run by the agent. This new controller integration is not yet
-platform-qualified. Older paired nominal/fault receipts below retain their exact
+git commands were run by the agent. The new integration's nominal cells are
+qualified above; fault qualification remains pending. Older paired nominal/fault receipts below retain their exact
 scope and are not retroactively upgraded. Remaining controller network/applicable
 snapshots, scheduler/state/reachability integration and complete G stay open.
 Oracle work remains deferred at the user's instruction.

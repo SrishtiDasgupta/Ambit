@@ -29,9 +29,9 @@ python -m src.ambit.controller_launch_cli start RUN_ID --socket /run/ambit/contr
 python -m src.ambit.controller_launch_cli status RUN_ID --socket /run/ambit/controller/service.sock
 ```
 
-These are interface examples for a deployed, admitted runtime. This increment has
-not yet been White Lion qualified; do not start scientific replicates through it
-before the remaining readiness gates pass.
+These are interface examples for a deployed, admitted runtime. The named nominal
+controller cells below have passed on White Lion; scientific replicates still
+require the remaining readiness gates.
 
 ## Generic controller adapter
 
@@ -257,7 +257,15 @@ and neither can start a new live launch in this epoch.
 Qualification configuration/report v0.3 and engineering contract v0.3 add the
 executable profile and expected nine successful identities per nominal cell (root
 plus eight children). Source staging reuses the qualified executable artifacts;
-new controller integration needs its own nominal and fault platform runs. Tests
+new controller integration needs its own nominal and fault platform runs.
+Qualification `controller-capture-qualification-20261110-executable-001` passed
+all three nominal cells and separate semantic replay on White Lion login in
+93.211 seconds: nine resolved identities/zero unresolved per cell, all three
+sources clean, 26 process events and 1977 filesystem events per cell, and expected
+task exits 0/0/7. Manifest
+`639934d6e91a6da1e861ecc5ad5c7fc2322bc928301e1d6d5f9e22903cc0e9be`
+binds the package under runtime `eb807128…37aac27`. The new epoch's fault suite
+remains pending; the installed receiver was not promoted. Tests
 are supplied for user execution and were not run by the agent. Network, applicable
 snapshots, all-step scheduler/state integration and complete G remain open.
 

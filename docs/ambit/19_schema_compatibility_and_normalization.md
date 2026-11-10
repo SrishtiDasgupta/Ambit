@@ -35,8 +35,11 @@ profile and nine resolved identities per nominal cell. Worker configuration rema
 v0.2 because its workload/proposal interface is unchanged. The new
 `ambit.controller-observed-task-exit/v0.1` record precedes source finalization and
 preserves the observed return code separately from trace quality and scientific U.
-These changes are locally implemented, not platform-qualified. Prior versions
-listed below describe the retained earlier epochs and receipts.
+The three named nominal cells for this epoch passed on White Lion login under
+runtime `eb807128a2b262ed942e6df606ab0b05ca7b25b54da10bfbc48a7b9da37aac27`,
+manifest `639934d6e91a6da1e861ecc5ad5c7fc2322bc928301e1d6d5f9e22903cc0e9be`.
+Executable-enabled fault qualification remains pending. Prior versions listed
+below describe the retained earlier epochs and receipts; they are not upgraded.
 Fault report v0.2 additionally records executable source/binding status under the
 new live epoch; the retained v0.1 fault report stays on its original archive.
 

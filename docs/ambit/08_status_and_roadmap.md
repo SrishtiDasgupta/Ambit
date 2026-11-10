@@ -10,6 +10,24 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Controller executable nominal cells passed on White Lion
+
+The saved executable qualification log reports 37 successful tasks, eight changes,
+zero failures and one expected skip in 93.211 seconds. Separate semantic replay
+passed in 4.735 seconds and matched creation. All three engineering cells retained
+26 process events/eight children, 1977 filesystem events and nine resolved
+executable identities with zero unresolved. All three sources were clean, all
+object probes passed, and task exits remained 0/0/7. The trace-qualified child
+identity join therefore passed against actual host sources.
+Manifest `639934d6e91a6da1e861ecc5ad5c7fc2322bc928301e1d6d5f9e22903cc0e9be`
+binds package `controller-capture-qualification-20261110-executable-001`;
+producer and qualifier both used `eb807128…37aac27`. This closes only the named
+nominal executable-enabled cells on the recorded login kernel/boot. The installed
+service remains unchanged. A fresh fault-suite input file reuses the same archive
+and native pins; execution is pending. Network/applicable snapshots,
+scheduler/state/reachability integration and complete G remain open. No scientific
+measurement is claimed; oracle work remains deferred.
+
 ### 2026-11-10 — Executable join preserves host birth-source identities
 
 The user's focused run reported four failed root/child executable joins and 97

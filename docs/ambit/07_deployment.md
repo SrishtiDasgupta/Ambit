@@ -118,7 +118,32 @@ Use a fresh ID/archive label such as `20261110-controller-executable-qualificati
 The existing collector/BPF builds can be reused unchanged; no new sensor build is
 required. Current playbook inputs differ from the historical examples below: do
 not rerun older extra-vars files against the new playbook or overwrite old IDs.
-The nominal and fault receipts below do not qualify this new integration.
+The historical paired nominal and fault receipts below do not qualify this new
+integration. Its own nominal run
+`controller-capture-qualification-20261110-executable-001` has now passed on
+White Lion login: 37 successful tasks, no failures, 93.211 seconds including
+separate semantic replay. All three cells resolved nine executable identities
+with zero unresolved and clean process/filesystem/executable sources. Manifest
+`639934d6e91a6da1e861ecc5ad5c7fc2322bc928301e1d6d5f9e22903cc0e9be`
+binds the node-local package; runtime is
+`eb807128a2b262ed942e6df606ab0b05ca7b25b54da10bfbc48a7b9da37aac27`,
+provenance `8edae8fdc37ac6d77596aeedff2b96c944ff5dd9b03795dedfc307f1fd85df76`.
+The installed service remains unchanged. The next executable-enabled fault run
+uses the same exact archive/native artifacts and a fresh qualification ID; no
+rebuild is needed for these documentation-only receipt updates.
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/controller_capture_qualification_v01.yml \
+  -e @temp/controller-capture-qualification-20261110-executable-fault-001.json \
+  > temp/controller-capture-qualification-20261110-executable-fault-001.log 2>&1
+```
+
+The new private input file retains the nominal archive/native/receiver pins and
+sets only the suite to `fault` and the fresh qualification identity. Its run and
+independent replay remain pending. Preserve the nominal ID/package unchanged.
 
 The qualifier creates fresh socket, launch-profile and capture roots for its own
 receiver. It does not restart or replace the installed receiver. Three cells share
