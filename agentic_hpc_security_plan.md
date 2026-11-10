@@ -1925,3 +1925,15 @@ the injection. A receiver-interruption cell must prove that an owned descendant
 which changes session/process group also exits, retain native failure prefixes,
 and refuse successful launch/channel publication. These are engineering gates;
 they do not validate task-relative permission, scientific utility or complete G.
+
+Controller executable identity reuses the existing exact-descriptor permission
+producer and successful-kernel-exec producer. Both must be ready before controller
+creation/release and live through subtree quiescence. Their frozen host/boot/scope,
+producer and artifact identities must agree with enrollment. A permission to exec
+is not proof of successful exec. Successful identities require the shared exact
+file/lifetime/lifecycle join, with explicit unresolved results when process evidence
+is incomplete. Controller launch must retain the observed task return code before
+capture finalization so that a later binding failure cannot erase the task outcome.
+New live runs require these inputs; old evidence remains on its original schema/
+runtime and cannot gain coverage through replay. This does not change the authority
+oracle or admit remaining network/snapshot/state/reachability gates.

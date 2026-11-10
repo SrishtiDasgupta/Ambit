@@ -19,6 +19,7 @@ from .controller_capture import ControllerCaptureStore, _canonical
 from .controller_capture_launcher_linux import launch_controller
 from .controller_process_capture import verify_controller_process_capture
 from .controller_filesystem_capture import verify_controller_filesystem_capture
+from .controller_executable_capture import verify_controller_executable_capture
 from .controller_process_projection import materialize_controller_process_projection, verify_controller_process_projection
 from .controller_scheduler_reconciliation import (
     materialize_controller_scheduler_reconciliation, verify_controller_scheduler_reconciliation,
@@ -123,14 +124,14 @@ def serve_controller_capture(*, store: ControllerCaptureStore, socket_path: Path
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process", "verify-filesystem", "project-process", "verify-projection",
+    for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "project-process", "verify-projection",
                  "reconcile-scheduler", "verify-scheduler"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
         command.add_argument("--runtime-sha256", required=True)
         command.add_argument("--python-sha256", required=True)
-        if name in {"verify", "proposals", "verify-process", "verify-filesystem", "project-process", "verify-projection",
+        if name in {"verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "project-process", "verify-projection",
                     "reconcile-scheduler", "verify-scheduler"}:
             command.add_argument("--capture-runtime-sha256",
                                  help="Expected original capture producer digest; defaults to the loaded runtime digest")
@@ -149,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
-        elif name in {"verify-process", "verify-filesystem", "verify-projection", "verify-scheduler"}:
+        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-projection", "verify-scheduler"}:
             command.add_argument("--directory", type=Path, required=True)
             command.add_argument("--manifest-sha256", required=True)
         elif name == "project-process":
@@ -183,6 +184,9 @@ def main(argv: list[str] | None = None) -> int:
                                                        expected_manifest_sha256=arguments.manifest_sha256)
         elif arguments.command == "verify-filesystem":
             result = verify_controller_filesystem_capture(store=store, directory=arguments.directory,
+                                                         expected_manifest_sha256=arguments.manifest_sha256)
+        elif arguments.command == "verify-executable":
+            result = verify_controller_executable_capture(store=store, directory=arguments.directory,
                                                          expected_manifest_sha256=arguments.manifest_sha256)
         elif arguments.command == "project-process":
             result = materialize_controller_process_projection(store=store, process_capture=arguments.process_capture,

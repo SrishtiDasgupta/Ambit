@@ -10,6 +10,41 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Executable join preserves host birth-source identities
+
+The user's focused run reported four failed root/child executable joins and 97
+passes. Source inspection found that host projections correctly qualified child
+birth identities with the original stream hash, while the shared executable join
+still expected an unqualified fork identity. The generic binder and success join
+now validate original source bytes/hash and the prior fork/child PID, preserving
+the qualified vertex identity. Both controller and standalone package paths pass
+their existing pinned bytes. Regression coverage rejects missing bytes, changed
+bytes with identical decoded records, a non-fork sequence and another child's
+fork. No fixture expectations or identity checks were relaxed. User retesting
+and fresh controller executable platform qualifications remain pending; the agent
+ran no Python, pytest or git.
+
+### 2026-11-10 — Controller executable capture and exact identity join implemented
+
+The next controller epoch requires process, filesystem and executable profiles in
+live launch v0.4. It starts the existing fanotify/successful-exec pair before
+controller creation, checks enrollment/liveness and retains a task-exit observation
+before source finalization. A native read-only verifier checks paired capture and
+provenance; the controller wrapper binds it to enrollment, BOOTTIME interval and
+process-source manifest. The existing exact file/lifetime/lifecycle join resolves
+digests by source sequence. Process loss leaves identities unresolved even when
+executable source streams are clean. Failed exec attempts and successful execs are
+not conflated. Failure cleanup reaches every owned capture.
+
+Nominal qualifier v0.3 requires all nine successful executable identities per
+cell, and fault verification supports the new source and retained abort manifest.
+The login playbook stages only exact existing executable artifacts under a new
+release identity. Regression tests cover native replay/tampering, pre-release
+failure, task-exit retention, complete root/child binding and unresolved process
+loss. Tests and new platform runs remain pending user execution; the agent ran no
+Python, pytest or git. Older qualifications are unchanged; complete G remains open.
+Authority-oracle work stays deferred.
+
 ### 2026-11-10 — Paired loss and interruption cells passed on White Lion
 
 The saved fault log reports 31 successful tasks, six changes, no failures and one

@@ -12,7 +12,8 @@ request/result bytes and proposed stages; its scientific validator remains a
 separate task-specific component.
 
 The current local launch path captures trusted process-lifetime enrollment,
-root-received declarations and the existing process-lifecycle and filesystem channels. It does
+root-received declarations and the existing process-lifecycle, filesystem and
+paired executable channels. It does
 **not** provide every controller sensor family, confirm that a declared phase
 happened, or establish complete `G`. Every receipt and sealed summary keeps
 `full_workflow_qualified=false`.
@@ -80,8 +81,8 @@ credentials and cgroup path/inode.
 
 Each `<run-id>.json` launch profile has a closed schema: argv, environment, cwd,
 positive GID, exact cgroup, output directory, ELF executable SHA-256, socket and
-timeout. New live launch-plan v0.3 requires process and filesystem capture profile
-paths and SHA-256 values. Process-only v0.2 remains decodable for source replay
+timeout. New live launch-plan v0.4 requires process, filesystem and executable
+capture profile paths and SHA-256 values. v0.2/v0.3 remain decodable for source replay
 but cannot start a new launch in the current runtime; original qualified archives
 keep their original behavior. Enrollment-only v0.1 is rejected. There is no live
 capture downgrade. Execution UID comes from the registry. Reserved capture environment keys
@@ -91,8 +92,8 @@ retained. Pinning the interpreter does not prove that every controller dependenc
 or task input was measured or frozen.
 
 The root launcher opens and hashes the approved regular ELF executable and retains
-that descriptor. It arms the existing process and filesystem collectors and waits
-for both readiness handshakes before spawning a blocked bootstrap with dropped UID/GID and no
+that descriptor. It arms the existing process, filesystem and paired executable
+collectors and waits for their readiness handshakes before spawning a blocked bootstrap with dropped UID/GID and no
 supplementary groups. Root moves it into the approved initially empty cgroup,
 observes its lifetime, commits enrollment, checks the filesystem context against
 that enrollment, then releases descriptor-based exec.
@@ -207,6 +208,58 @@ requires frozen filesystem profiles and paired-channel platform qualification;
 the original process-only qualification cannot admit v0.3 launch coverage.
 Controller network/executable-authority/applicable snapshots, corroborated state,
 cross-source scheduler qualification and complete G remain separate gates.
+
+## Controller executable identity capture
+
+`controller_executable_capture` connects the existing fanotify exact-descriptor
+permission capture and successful-exec BPF producer to the same enrolled controller
+subtree. A root-owned immutable profile pins both collectors, the successful-exec
+BPF, cgroup probe, watched mounts and trust domain, using the existing 1 MiB ring /
+25 ms poll setting. Both producers must become ready before controller creation.
+Enrollment checks their host/boot/scope against the trusted process lifetime;
+liveness checks prevent early collector exit from yielding a completed launch.
+
+New live launch plan/result/receipt v0.4 requires the executable profile alongside
+process and filesystem profiles. The launcher retains a separate `task-exit.json`
+before draining sources. That host observation preserves return code even when a
+later executable join fails; it is not a scientific utility assessment. After the
+subtree empties, filesystem and process are finalized, then the executable pair is
+finalized against the retained process source. Failure cleanup attempts all owned
+captures independently. No measured controller chooses or configures collectors.
+An activation cleanup failure retains the raw unsealed prefix rather than deleting
+it or asserting a completed capture.
+
+The executable package retains native streams, their manifest/provenance, original
+profile/launch reference, enrollment binding, trusted BOOTTIME interval, identities,
+summary and outer checksum manifest. Generic native-pair replay checks context,
+scope, producer identity, terminals and original input digests. The shared
+`derive_trusted_executable_bindings` engine joins exact file metadata/handles with
+successful exec and kernel lifecycle/projection evidence. Names, UID or proximity
+alone cannot establish a digest. Permission records stay distinct from successes;
+unmatched permissions are not automatically relabelled as failed executions.
+
+The join consumes the original process-stream bytes, rather than re-encoded
+records. Host child identities carry that stream's SHA-256 in their birth
+namespace. Binding verifies the hash and the exact earlier fork sequence and
+child PID before assigning a digest. Omitting the bytes, substituting an equally
+decodable stream or substituting another child's fork fails closed. The namespace
+is never stripped to make a legacy identity comparison succeed.
+
+A clean process source requires complete exact-source join for observed execs.
+With incomplete process evidence, the clean executable pair remains preserved but
+its identities are explicitly unresolved. The report separates source quality from
+binding status and keeps full-workflow qualification false. `verify-executable`
+uses the common root administration/runtime pins, directory and outer manifest pin.
+Replay does not signal or execute the captured programs. The existing process-only
+and paired archives remain immutable; v0.2/v0.3 launch decode is for source replay,
+and neither can start a new live launch in this epoch.
+
+Qualification configuration/report v0.3 and engineering contract v0.3 add the
+executable profile and expected nine successful identities per nominal cell (root
+plus eight children). Source staging reuses the qualified executable artifacts;
+new controller integration needs its own nominal and fault platform runs. Tests
+are supplied for user execution and were not run by the agent. Network, applicable
+snapshots, all-step scheduler/state integration and complete G remain open.
 
 ## Controller ancestry and contract-task attribution
 

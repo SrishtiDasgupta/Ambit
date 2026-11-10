@@ -31,12 +31,16 @@ def test_loss_requires_positive_real_counter_and_failed_channel_with_successful_
 
 
 @pytest.mark.parametrize("channel", ["process", "filesystem"])
-def test_loss_replay_reads_actual_native_channels_and_refuses_a_clean_target(tmp_path, monkeypatch, channel):
+@pytest.mark.parametrize("executable", [False, True])
+def test_loss_replay_reads_actual_native_channels_and_refuses_a_clean_target(tmp_path, monkeypatch, channel, executable):
     captured, directory, source = cell(tmp_path, monkeypatch, paired=True,
-        loss=int(channel == "process"), filesystem_loss=int(channel == "filesystem"))
+        loss=int(channel == "process"), filesystem_loss=int(channel == "filesystem"), executable=executable)
     result = verify_loss_sources(captured, directory / "launch", source["launch_manifest_sha256"], channel)
     assert result["task_returncode"] == 0
     assert result["target_lost_record_count"] == 1
+    if executable and channel == "process":
+        assert result["executable_channel_clean"] is True
+        assert result["identity_binding_status"] == "unresolved-incomplete-process-evidence"
     other = "filesystem" if channel == "process" else "process"
     with pytest.raises(ValueError):
         verify_loss_sources(captured, directory / "launch", source["launch_manifest_sha256"], other)

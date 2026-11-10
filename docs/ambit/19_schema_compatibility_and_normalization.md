@@ -10,13 +10,43 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+The shared executable identity/join API accepts `process_stream_payload` alongside
+decoded records. It is mandatory for host process projections and must decode to
+those exact records. Source-qualified child identities must contain its original
+SHA-256 and reference a prior fork of the same child. Controller capture and the
+standalone identity package supply the original pinned bytes. Existing pilot
+projections retain their own identity representation; host projections cannot
+downgrade to it. This corrects an integration mismatch without changing wire
+schemas, raw evidence or native artifacts. Join errors retain the underlying
+validation reason.
+
+Current live controller launch uses plan/result/receipt v0.4 with mandatory
+`executable_capture_profile` and `executable_capture_profile_sha256`. Only v0.4 is
+accepted for new live launches; v0.2/v0.3 decode remains for original source replay.
+`controller_executable_capture` owns its profile, binding, launch-source, identity
+and summary v0.1 documents. The package binds native executable sources to the
+process manifest and distinguishes clean source streams from unresolved identities.
+The generic native runtime supplies read-only paired-capture verification and a
+complete failure manifest for newly retained failure prefixes; old prefixes are
+unchanged. Native sensor ABI/record schemas are unchanged.
+
+Qualification configuration/report and engineering contract v0.3 require the new
+profile and nine resolved identities per nominal cell. Worker configuration remains
+v0.2 because its workload/proposal interface is unchanged. The new
+`ambit.controller-observed-task-exit/v0.1` record precedes source finalization and
+preserves the observed return code separately from trace quality and scientific U.
+These changes are locally implemented, not platform-qualified. Prior versions
+listed below describe the retained earlier epochs and receipts.
+Fault report v0.2 additionally records executable source/binding status under the
+new live epoch; the retained v0.1 fault report stays on its original archive.
+
 `controller_capture_fault_qualification` owns
 `ambit.controller-capture-fault-qualification/v0.1`,
 `ambit.controller-capture-fault-contract/v0.1`,
 `ambit.controller-capture-fault-worker/v0.1`,
 `ambit.controller-receiver-interruption/v0.1` and its administrative failure record.
 `controller_capture_fault_controls` owns `ambit.controller-collector-pause/v0.1`.
-The engineering suite reuses qualification configuration v0.2 and live launch v0.3,
+The original engineering suite reused qualification configuration v0.2 and live launch v0.3,
 without changing sensor ABI/channel schemas or weakening native loss accounting.
 Nominal/fault status and selected administration CLI distinguish the suites; fresh
 IDs prevent either from reopening or upgrading the other's evidence. A passing
@@ -24,7 +54,7 @@ fault engineering report preserves failed channel quality/incomplete interrupted
 prefixes and keeps full-workflow qualification false. Historical replay checks the
 root-observed pidfd/clock/scope records; it does not repeat fault signals.
 
-Current paired qualification uses `ambit.controller-capture-qualification-configuration/v0.2`,
+The earlier paired qualification uses `ambit.controller-capture-qualification-configuration/v0.2`,
 `ambit.controller-capture-qualification/v0.2`, engineering contract v0.2 and worker
 configuration v0.2. It requires launch v0.3, both channel receipts and frozen
 `ambit.controller-filesystem-qualification-probes/v0.1` controls. The assessment
@@ -35,7 +65,7 @@ the new producer. Original v0.1 qualifications retain their original archives;
 the new root runner accepts only the paired configuration. Pure process-cell
 verification remains an internal test/replay helper, not a live downgrade.
 
-New live `ambit.controller-launch-plan/v0.3` adds mandatory
+The earlier `ambit.controller-launch-plan/v0.3` added mandatory
 `filesystem_capture_profile` and `filesystem_capture_profile_sha256` to the prior
 process-profile fields. Launch result/receipt v0.3 bind both channel markers and
 retain `event_channels_clean` separately from task exit, proposals and utility.

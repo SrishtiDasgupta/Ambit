@@ -169,6 +169,7 @@ def _derive(
             process_records=stream,
             process_projection=projection,
             observations=observations,
+            process_stream_payload=payloads["process_stream"],
         )
     except (TypeError, ValueError, TrustedExecutableIdentityBindingError) as exc:
         raise TrustedExecutableIdentityPackageError(

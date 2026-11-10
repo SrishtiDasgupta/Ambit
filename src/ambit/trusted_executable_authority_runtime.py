@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import stat
 import uuid
 from dataclasses import dataclass, field
@@ -415,6 +414,9 @@ def _retain_failure(
             }
         ),
     )
+    _publish(partial / "runtime-failure-manifest.json", _canonical({
+        "schema_version": "ambit.trusted-executable-authority-failure-manifest/v0.1", "run_id": run_id,
+        "files": [_binding(path) for path in sorted(partial.iterdir()) if path.is_file()]}))
     _rename(partial, destination)
 
 
@@ -657,10 +659,60 @@ def activate_trusted_executable_authority_runtime(
                 "authority-activation-failed",
                 str(exc),
             )
-        except Exception:
-            shutil.rmtree(partial, ignore_errors=True)
+        except Exception as cleanup:
+            # A failed stop may leave a producer live. Preserve its unsealed
+            # prefix rather than delete raw bytes or assert a sealed terminal.
+            raise TrustedExecutableAuthorityRuntimeError(
+                "executable authority activation cleanup failed; unsealed prefix retained"
+            ) from cleanup
         if isinstance(exc, TrustedExecutableAuthorityRuntimeError):
             raise
         raise TrustedExecutableAuthorityRuntimeError(
             "executable authority activation failed"
         ) from exc
+
+
+def verify_trusted_executable_authority_capture(
+    configuration: TrustedExecutableAuthorityRuntimeConfiguration, *, expected_manifest_sha256: str,
+) -> TrustedExecutableAuthorityRuntimeResult:
+    """Independently replay one native pair against its original frozen inputs."""
+    configuration.validate()
+    root = configuration.output_directory
+    if {item.name for item in root.iterdir()} != _EXPECTED_FILES | {"manifest.json"}:
+        raise TrustedExecutableAuthorityRuntimeError("executable authority capture inventory disagrees")
+    payload = _read_stable_file(root / "manifest.json")
+    manifest = json.loads(payload)
+    if (hashlib.sha256(payload).hexdigest() != expected_manifest_sha256 or payload != _canonical(manifest)
+            or set(manifest) != {"schema_version", "run_id", "files"}
+            or manifest["schema_version"] != TRUSTED_EXECUTABLE_AUTHORITY_CAPTURE_SCHEMA_V01
+            or manifest["run_id"] != configuration.run_id
+            or manifest["files"] != [_binding(root / name) for name in sorted(_EXPECTED_FILES)]):
+        raise TrustedExecutableAuthorityRuntimeError("executable authority native manifest disagrees")
+    handoff = decode_trusted_executable_handoff_stream(_read_stable_file(root / "handoff.jsonl"))
+    success = decode_trusted_successful_exec_stream(_read_stable_file(root / "successful-exec.jsonl"))
+    left, right, left_end, right_end = handoff[0], success[0], handoff[-1], success[-1]
+    if (not isinstance(left, TrustedExecutableHandoffContext) or not isinstance(right, TrustedSuccessfulExecContext)
+            or not isinstance(left_end, TrustedExecutableHandoffTerminal) or not isinstance(right_end, TrustedSuccessfulExecTerminal)
+            or left_end.status is not TrustedExecutableHandoffStatus.STOPPED or right_end.status is not TrustedSuccessfulExecStatus.STOPPED
+            or any(item.producer_instance_id != left.producer_instance_id for item in (right, left_end, right_end))
+            or any(item.run_id != configuration.run_id or item.source_host != configuration.source_host
+                   or item.boot_id != configuration.boot_id or item.target_cgroup_path != str(configuration.target_cgroup)
+                   or item.scope_match != "target_and_descendants" for item in (left, right))
+            or right.target_cgroup_id != configuration.target_cgroup_id
+            or left.watched_mounts != tuple(str(path) for path in configuration.watched_mounts)
+            or left.trust_domain != configuration.trust_domain):
+        raise TrustedExecutableAuthorityRuntimeError("executable authority native contexts or terminals disagree")
+    expected = {"schema_version": TRUSTED_EXECUTABLE_AUTHORITY_PROVENANCE_SCHEMA_V01,
+                "run_id": configuration.run_id, "producer_instance_id": left.producer_instance_id,
+                "scope": {"match": "target_and_descendants", "target_cgroup_id": configuration.target_cgroup_id,
+                          "target_cgroup_path": str(configuration.target_cgroup)},
+                "watched_mounts": [str(path) for path in configuration.watched_mounts], "trust_domain": configuration.trust_domain,
+                "inputs": [{"role": role, "path": str(path), "sha256": _digest_file(path)} for role, path in
+                    (("handoff-collector", configuration.handoff_collector), ("successful-exec-collector", configuration.successful_exec_collector),
+                     ("successful-exec-bpf", configuration.successful_exec_bpf))]}
+    if _read_stable_file(root / "runtime-provenance.json") != _canonical(expected):
+        raise TrustedExecutableAuthorityRuntimeError("executable authority native provenance disagrees")
+    if _read_stable_file(root / "manifest.json") != payload:
+        raise TrustedExecutableAuthorityRuntimeError("executable authority native capture changed during replay")
+    return TrustedExecutableAuthorityRuntimeResult(root, configuration.run_id, (0, 0), expected_manifest_sha256,
+                                                   left_end.observations_written, right_end.observations_written)

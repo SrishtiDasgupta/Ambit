@@ -6,6 +6,7 @@ import os
 import re
 import select
 import signal
+import socket
 import subprocess
 import time
 from dataclasses import dataclass
@@ -153,6 +154,17 @@ def _ready(
 
 
 class TrustedExecutableAuthorityLinuxSystem:
+    def host_identity(self) -> tuple[str, str]:
+        return socket.gethostname(), Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+
+    def boot_time_ns(self) -> int:
+        from .host_clock import HostClockSource, read_host_clock_ns
+        return read_host_clock_ns(HostClockSource.BOOTTIME)
+
+    def collectors_are_alive(self, handle: object) -> bool:
+        return (isinstance(handle, TrustedExecutableAuthorityLinuxHandle) and not handle.stop_requested
+                and handle.handoff.poll() is None and handle.successful_exec.poll() is None)
+
     def __init__(
         self, configuration: TrustedExecutableAuthorityLinuxSystemConfiguration
     ) -> None:

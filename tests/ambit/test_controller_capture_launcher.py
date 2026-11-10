@@ -47,6 +47,17 @@ def test_new_launch_profile_requires_both_frozen_channel_profiles() -> None:
             decode_controller_launch_plan(_canonical({name: item for name, item in value.items() if name != key}))
 
 
+def test_live_epoch_requires_explicit_executable_source_pin():
+    from src.ambit.controller_capture import _canonical
+    value = {**profile(), "schema_version": "ambit.controller-launch-plan/v0.4", "filesystem_capture_profile": "/var/lib/fs.json",
+             "filesystem_capture_profile_sha256": "c" * 64, "executable_capture_profile": "/var/lib/exec.json",
+             "executable_capture_profile_sha256": "d" * 64}
+    assert decode_controller_launch_plan(_canonical(value)) == value
+    for key in ("executable_capture_profile", "executable_capture_profile_sha256"):
+        with pytest.raises(ValueError, match="launch plan"):
+            decode_controller_launch_plan(_canonical({name: item for name, item in value.items() if name != key}))
+
+
 @pytest.mark.parametrize("change", ["uid", "environment", "path", "command", "unknown"])
 def test_launch_profile_rejects_credential_overrides_and_ambiguous_inputs(change: str) -> None:
     value = profile()

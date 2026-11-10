@@ -7,7 +7,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 
 from .pilot_task_process_projection import PilotTaskProcessProjection
-from .trusted_executable_identity import bind_trusted_executable_identities
+from .trusted_executable_identity import bind_trusted_executable_identities, _source_namespace, _process_birth
 from .schemas.process_sensor_records import (
     ExecEvent,
     ProcessEventKind,
@@ -56,6 +56,7 @@ def derive_trusted_executable_bindings(
     process_projection: PilotTaskProcessProjection,
     handoff_records: tuple[TrustedExecutableHandoffRecord, ...],
     successful_exec_records: tuple[TrustedSuccessfulExecRecord, ...],
+    process_stream_payload: bytes | None = None,
 ) -> dict[int, str]:
     """Join qualified permission/success/lifecycle evidence for any workload.
 
@@ -67,40 +68,17 @@ def derive_trusted_executable_bindings(
         observations = derive_trusted_executable_identities(
             run_id=run_id, process_records=stream, process_projection=process_projection,
             handoff_records=handoff_records, successful_exec_records=successful_exec_records,
+            process_stream_payload=process_stream_payload,
         )
         if not observations:
             return {}
         return bind_trusted_executable_identities(
             run_id=run_id, process_records=stream, process_projection=process_projection,
             observations=observations,
+            process_stream_payload=process_stream_payload,
         )
     except (TypeError, ValueError) as exc:
-        raise TrustedExecutableSuccessJoinError("executable authority binding failed") from exc
-
-
-def _birth(value: str, boot_id: str, pid: int) -> tuple[int | None, int | None]:
-    prefix = f"linux-process:{boot_id}:{pid}:"
-    if not value.startswith(prefix):
-        raise TrustedExecutableSuccessJoinError(
-            "projected process identity disagrees"
-        )
-    suffix = value.removeprefix(prefix)
-    parts = suffix.split(":")
-    if len(parts) != 2 or parts[0] not in {"start", "fork"}:
-        raise TrustedExecutableSuccessJoinError(
-            "projected process identity is unsupported"
-        )
-    try:
-        number = int(parts[1])
-    except ValueError as exc:
-        raise TrustedExecutableSuccessJoinError(
-            "projected process identity is invalid"
-        ) from exc
-    if number < 1:
-        raise TrustedExecutableSuccessJoinError(
-            "projected process identity is invalid"
-        )
-    return (number, None) if parts[0] == "start" else (None, number)
+        raise TrustedExecutableSuccessJoinError(f"executable authority binding failed: {type(exc).__name__}: {exc}") from exc
 
 
 def _lifecycle_key(
@@ -135,6 +113,7 @@ def derive_trusted_executable_identities(
     process_projection: PilotTaskProcessProjection,
     handoff_records: tuple[TrustedExecutableHandoffRecord, ...],
     successful_exec_records: tuple[TrustedSuccessfulExecRecord, ...],
+    process_stream_payload: bytes | None = None,
 ) -> tuple[TrustedExecutableIdentityObservation, ...]:
     """Promote digests only through complete successful-exec file identity."""
 
@@ -169,6 +148,11 @@ def derive_trusted_executable_identities(
     success_context = successful_exec_records[0]
     success_terminal = successful_exec_records[-1]
     process_terminal = process_stream[-1]
+    try:
+        namespace = _source_namespace(process_stream, process_projection, process_stream_payload)
+    except ValueError as exc:
+        raise TrustedExecutableSuccessJoinError("executable process source namespace is invalid: " + str(exc)) from exc
+    events_by_sequence = {item.common.sequence: item for item in process_stream if isinstance(item, ProcessLifecycleEvent)}
     if (
         not isinstance(process_context, ProcessSensorContext)
         or not isinstance(handoff_context, TrustedExecutableHandoffContext)
@@ -304,11 +288,11 @@ def derive_trusted_executable_identities(
         selected = candidates[0]
         consumed_handles.add(selected.event_sequence)
         previous_success_by_subject[subject] = successful.boot_ns
-        start_ticks, fork_sequence = _birth(
-            projection.process_vertex_id,
-            process_context.boot_id,
-            successful.exec_pid,
-        )
+        try:
+            start_ticks, fork_sequence = _process_birth(projection.process_vertex_id, process_context.boot_id, successful.exec_pid,
+                                                       namespace, events_by_sequence, lifecycle_event.common.sequence)
+        except ValueError as exc:
+            raise TrustedExecutableSuccessJoinError(str(exc)) from exc
         if (
             start_ticks is not None
             and selected.caller_start_ticks != start_ticks

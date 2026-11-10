@@ -12,7 +12,7 @@
       nominal: src.ambit.controller_capture_qualification
       fault: src.ambit.controller_capture_fault_qualification
     ambit_controller_qualifier_statuses:
-      nominal: paired-controller-process-filesystem-and-peer-cells-passed
+      nominal: controller-process-filesystem-executable-and-peer-cells-passed
       fault: paired-controller-loss-and-interruption-cells-passed
     ambit_controller_qualifier_module: "{{ ambit_controller_qualifier_modules[ambit_controller_qualifier_suite] }}"
     ambit_controller_qualifier_expected_status: "{{ ambit_controller_qualifier_statuses[ambit_controller_qualifier_suite] }}"
@@ -20,6 +20,9 @@
       runtime_sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}"
       filesystem_collector_sha256: "{{ ambit_controller_qualifier_filesystem_collector_sha256 }}"
       filesystem_bpf_sha256: "{{ ambit_controller_qualifier_filesystem_bpf_sha256 }}"
+      handoff_sha256: "{{ ambit_controller_qualifier_handoff_sha256 }}"
+      successful_exec_sha256: "{{ ambit_controller_qualifier_successful_exec_sha256 }}"
+      successful_exec_bpf_sha256: "{{ ambit_controller_qualifier_successful_exec_bpf_sha256 }}"
       process_profile_sha256: "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"
     ambit_controller_qualifier_release: "{{ ambit_controller_qualifier_release_inputs | to_json(sort_keys=True, separators=[',', ':']) | hash('sha256') }}"
     ambit_controller_qualifier_install_root: "/opt/ambit/controller-qualification/{{ ambit_controller_qualifier_release }}"
@@ -39,8 +42,29 @@
       readiness_timeout_seconds: 30
       stop_timeout_seconds: 30
     ambit_controller_qualifier_filesystem_profile_bytes: "{{ ambit_controller_qualifier_filesystem_profile | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+    ambit_controller_qualifier_executable_sources:
+      - {path: "{{ ambit_controller_qualifier_handoff_build_root }}/ambit-trusted-executable-fanotify-v01.pyz", name: handoff-collector, sha256: "{{ ambit_controller_qualifier_handoff_sha256 }}", mode: '0555'}
+      - {path: "{{ ambit_controller_qualifier_successful_exec_build_root }}/ambit-trusted-successful-exec-v01", name: successful-exec, sha256: "{{ ambit_controller_qualifier_successful_exec_sha256 }}", mode: '0555'}
+      - {path: "{{ ambit_controller_qualifier_successful_exec_build_root }}/trusted_successful_exec_v01.bpf.o", name: successful-exec.bpf.o, sha256: "{{ ambit_controller_qualifier_successful_exec_bpf_sha256 }}", mode: '0444'}
+    ambit_controller_qualifier_executable_profile:
+      schema_version: ambit.controller-executable-capture-profile/v0.1
+      handoff_collector: "{{ ambit_controller_qualifier_install_root }}/handoff-collector"
+      handoff_collector_sha256: "{{ ambit_controller_qualifier_handoff_sha256 }}"
+      successful_exec_collector: "{{ ambit_controller_qualifier_install_root }}/successful-exec"
+      successful_exec_collector_sha256: "{{ ambit_controller_qualifier_successful_exec_sha256 }}"
+      successful_exec_bpf: "{{ ambit_controller_qualifier_install_root }}/successful-exec.bpf.o"
+      successful_exec_bpf_sha256: "{{ ambit_controller_qualifier_successful_exec_bpf_sha256 }}"
+      cgroup_probe: "{{ ambit_controller_qualifier_process_profile.cgroup_probe }}"
+      cgroup_probe_sha256: "{{ ambit_controller_qualifier_process_profile.cgroup_probe_sha256 }}"
+      watched_mounts: ['/', '/nfshome']
+      trust_domain: white-lion-production
+      ring_capacity_bytes: 1048576
+      poll_milliseconds: 25
+      readiness_timeout_seconds: 30
+      stop_timeout_seconds: 30
+    ambit_controller_qualifier_executable_profile_bytes: "{{ ambit_controller_qualifier_executable_profile | to_json(sort_keys=True, separators=[',', ':']) }}\n"
     ambit_controller_qualifier_configuration:
-      schema_version: ambit.controller-capture-qualification-configuration/v0.2
+      schema_version: ambit.controller-capture-qualification-configuration/v0.3
       qualification_id: "{{ ambit_controller_qualifier_id }}"
       runtime: "{{ ambit_controller_qualifier_runtime }}"
       runtime_sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}"
@@ -51,6 +75,8 @@
       process_profile_sha256: "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"
       filesystem_profile: "{{ ambit_controller_qualifier_control }}/filesystem-profile.json"
       filesystem_profile_sha256: "{{ ambit_controller_qualifier_filesystem_profile_bytes | hash('sha256') }}"
+      executable_profile: "{{ ambit_controller_qualifier_control }}/executable-profile.json"
+      executable_profile_sha256: "{{ ambit_controller_qualifier_executable_profile_bytes | hash('sha256') }}"
       deployment: "{{ ambit_controller_qualifier_receiver.deployment }}"
       deployment_sha256: "{{ ambit_controller_qualifier_receiver.deployment_sha256 }}"
       execution_uid: "{{ ambit_controller_qualifier_execution_uid }}"
@@ -78,6 +104,18 @@
           - ambit_controller_qualifier_filesystem_build_root is defined
           - ambit_controller_qualifier_filesystem_collector_sha256 is defined
           - ambit_controller_qualifier_filesystem_bpf_sha256 is defined
+          - ambit_controller_qualifier_handoff_build_root is defined
+          - ambit_controller_qualifier_successful_exec_build_root is defined
+          - ambit_controller_qualifier_handoff_sha256 is defined
+          - ambit_controller_qualifier_successful_exec_sha256 is defined
+          - ambit_controller_qualifier_successful_exec_bpf_sha256 is defined
+          - ambit_controller_qualifier_handoff_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
+          - ambit_controller_qualifier_successful_exec_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
+          - "'..' not in ambit_controller_qualifier_handoff_build_root.split('/')"
+          - "'..' not in ambit_controller_qualifier_successful_exec_build_root.split('/')"
+          - ambit_controller_qualifier_handoff_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_qualifier_successful_exec_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_qualifier_successful_exec_bpf_sha256 is match('^[0-9a-f]{64}$')
           - ambit_controller_qualifier_id is match('^controller-capture-qualification-[A-Za-z0-9._-]{1,70}$')
           - ambit_controller_qualifier_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
           - "'..' not in ambit_controller_qualifier_build_root.split('/')"
@@ -129,6 +167,26 @@
         checksum_algorithm: sha256
       loop: [/usr/bin/python3.10, /usr/bin/true, /usr/sbin/runuser]
       register: ambit_controller_qualifier_helpers
+
+    - name: Inspect exact executable authority source artifacts
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_controller_qualifier_executable_sources }}"
+      register: ambit_controller_qualifier_executable_stats
+
+    - name: Require exact regular immutable executable authority sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.nlink | default(0) == 1
+          - item.stat.mode | default('') == item.item.mode
+          - item.stat.checksum | default('') == item.item.sha256
+      loop: "{{ ambit_controller_qualifier_executable_stats.results }}"
+      loop_control:
+        label: "{{ item.item.path }}"
 
     - name: Require root-owned pinned system helper inputs
       ansible.builtin.assert:
@@ -317,6 +375,47 @@
         group: root
         mode: '0400'
 
+    - name: Install immutable executable authority inputs
+      ansible.builtin.copy:
+        src: "{{ item.path }}"
+        dest: "{{ ambit_controller_qualifier_install_root }}/{{ item.name }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop: "{{ ambit_controller_qualifier_executable_sources }}"
+
+    - name: Inspect installed executable authority inputs
+      ansible.builtin.stat:
+        path: "{{ ambit_controller_qualifier_install_root }}/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ ambit_controller_qualifier_executable_sources }}"
+      register: ambit_controller_qualifier_executable_installed
+
+    - name: Require exact trusted executable authority before execution
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid | default(-1) == 0
+          - item.stat.nlink | default(0) == 1
+          - item.stat.mode | default('') == item.item.mode
+          - item.stat.checksum | default('') == item.item.sha256
+      loop: "{{ ambit_controller_qualifier_executable_installed.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Freeze executable authority profile before any controller starts
+      ansible.builtin.copy:
+        dest: "{{ ambit_controller_qualifier_control }}/executable-profile.json"
+        content: "{{ ambit_controller_qualifier_executable_profile_bytes }}"
+        force: false
+        owner: root
+        group: root
+        mode: '0400'
+
     - name: Freeze qualification configuration before any controller starts
       ansible.builtin.copy:
         dest: "{{ ambit_controller_qualifier_control }}/configuration.json"
@@ -394,6 +493,9 @@
         that:
           - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_channel_clean') | list == [true, true, true]
           - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_lost_record_count') | list == [0, 0, 0]
+          - ambit_controller_qualifier_verified.cells | map(attribute='executable_channel_clean') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='resolved_executable_count') | list == [9, 9, 9]
+          - ambit_controller_qualifier_verified.cells | map(attribute='unresolved_executable_count') | list == [0, 0, 0]
       when: ambit_controller_qualifier_suite == 'nominal'
 
     - name: Require demonstrated loss and interruption handling

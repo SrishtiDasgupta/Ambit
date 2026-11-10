@@ -27,7 +27,8 @@ from .controller_capture_linux import observe_controller_process
 from .controller_capture_transport import ControllerCaptureClient
 from .controller_capture_launcher_linux import _controller_scope_populated, _terminate_controller_scope
 from .controller_filesystem_capture import verify_controller_filesystem_capture
-from .controller_process_capture import _manifest, verify_controller_process_capture
+from .controller_executable_capture import verify_controller_executable_capture
+from .controller_process_capture import _manifest, verify_controller_process_capture, _launch_source
 from .controller_qualification_filesystem_probes import PROBE_BYTES, _identity
 from .production_native_run_evidence import _file
 from .production_native_run_evidence_cli import require_pinned_runtime
@@ -40,7 +41,7 @@ from .storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_re
 
 
 CASES = ("process-loss", "filesystem-loss", "receiver-interruption")
-_SCHEMA = "ambit.controller-capture-fault-qualification/v0.1"
+_SCHEMA = "ambit.controller-capture-fault-qualification/v0.2"
 _MODULE = "src.ambit.controller_capture_fault_qualification"
 _ITERATIONS = {"process-loss": 4096, "filesystem-loss": 8192, "receiver-interruption": 0}
 
@@ -179,15 +180,17 @@ def assess_loss(channel: str, returncode: int, process: dict[str, object], files
 
 
 def verify_loss_sources(store: ControllerCaptureStore, output: Path, manifest_sha256: str, channel: str) -> dict[str, object]:
-    if {item.name for item in output.iterdir()} != {"launch-result.json", "stderr.raw", "stdout.raw", "process-capture", "filesystem-capture", "SHA256SUMS"}:
+    report = json.loads(store._read(output / "launch-result.json"))
+    executable = report.get("schema_version") == "ambit.controller-launch-result/v0.4"
+    if {item.name for item in output.iterdir()} != {"launch-result.json", "stderr.raw", "stdout.raw", "process-capture", "filesystem-capture", "SHA256SUMS"} | ({"executable-capture", "task-exit.json"} if executable else set()):
         raise ValueError("fault launch inventory disagrees")
     before = _manifest(output, store.trusted_uid)
     marker = store._read(output / "SHA256SUMS")
-    names = ("launch-result.json", "stderr.raw", "stdout.raw", "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS")
+    names = ("launch-result.json", "stderr.raw", "stdout.raw", *(("task-exit.json",) if executable else ()),
+             "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", *(("executable-capture/SHA256SUMS",) if executable else ()))
     if base._sha(marker) != manifest_sha256 or marker != b"".join(f"{_file(output / name)}  {name}\n".encode() for name in names):
         raise ValueError("fault launch manifest disagrees")
-    report = json.loads(store._read(output / "launch-result.json"))
-    if report.get("schema_version") != "ambit.controller-launch-result/v0.3" or report.get("full_workflow_qualified") is not False:
+    if report.get("schema_version") not in {"ambit.controller-launch-result/v0.3", "ambit.controller-launch-result/v0.4"} or report.get("full_workflow_qualified") is not False:
         raise ValueError("fault launch schema or scope disagrees")
     process = verify_controller_process_capture(store=store, directory=output / "process-capture", expected_manifest_sha256=report["process_capture"]["manifest_sha256"])
     files = verify_controller_filesystem_capture(store=store, directory=output / "filesystem-capture", expected_manifest_sha256=report["filesystem_capture"]["manifest_sha256"])
@@ -197,6 +200,21 @@ def verify_loss_sources(store: ControllerCaptureStore, output: Path, manifest_sh
     if report["run_id"] != process["run_id"] or report["pid"] != binding["controller_pid"]:
         raise ValueError("fault launch controller identity disagrees")
     result = assess_loss(channel, report["process_returncode"], process, files)
+    if executable:
+        identities = verify_controller_executable_capture(store=store, directory=output / "executable-capture",
+            expected_manifest_sha256=report["executable_capture"]["manifest_sha256"])
+        if identities != report["executable_capture"]:
+            raise ValueError("fault executable capture receipt disagrees")
+        if channel == "process" and (identities["identity_binding_status"] != "unresolved-incomplete-process-evidence" or identities["resolved_executable_count"] != 0):
+            raise ValueError("process loss incorrectly yielded resolved executable identities")
+        task_exit = {"schema_version": "ambit.controller-observed-task-exit/v0.1", "pid": report["pid"],
+                     "run_id": binding["run_id"], "source_host": binding["source_host"], "boot_id": binding["boot_id"],
+                     "clock_domain_id": "linux-boottime:" + binding["boot_id"], "controller_process_identity": binding["controller_process_identity"],
+                     "process_returncode": report["process_returncode"], "controller_finished_boottime_ns": process["controller_finished_boottime_ns"],
+                     "target_cgroup_id": binding["target_cgroup_id"]}
+        if store._read(output / "task-exit.json") != _canonical(task_exit):
+            raise ValueError("fault observed task exit disagrees")
+        result.update(executable_channel_clean=identities["executable_channel_clean"], identity_binding_status=identities["identity_binding_status"])
     if before != _manifest(output, store.trusted_uid):
         raise ValueError("fault sources changed during replay")
     return result
@@ -299,7 +317,7 @@ def _failure_native(store: ControllerCaptureStore, root: Path, run_id: str, chan
     native = root / "native"
     failure = json.loads(store._read(native / "runtime-failure.json"))
     manifest = json.loads(store._read(native / "runtime-failure-manifest.json"))
-    expected_prefix = "ambit." + channel + "-channel-runtime-failure"
+    expected_prefix = "ambit." + channel + "-channel-runtime-failure" if channel != "executable" else "ambit.trusted-executable-authority-failure"
     if (failure.get("schema_version") != expected_prefix + "/v0.1" or failure.get("run_id") != run_id
             or failure.get("failure_code") != "runtime-aborted"
             or manifest.get("schema_version") != expected_prefix + "-manifest/v0.1" or manifest.get("run_id") != run_id):
@@ -352,6 +370,9 @@ def _verify_interruption(store: ControllerCaptureStore, directory: Path, run_id:
         if (payload != store._read(directory / (channel + "-context.jsonl")) or context.node_name != state.subject.source_host
                 or context.boot_id != state.subject.boot_id or context.target_cgroup_id != state.subject.cgroup_id):
             raise ValueError("interrupted native context changed or disagrees")
+    launch_source, _launch_sha = _launch_source(store, output / "process-capture")
+    if launch_source["schema_version"] == "ambit.controller-launch-plan/v0.4":
+        _failure_native(store, output / "executable-capture", run_id, "executable")
     native_process = _file(output / "process-capture/native/process.jsonl", read=True)
     births = [item for item in decode_process_sensor_stream(native_process) if isinstance(item, ProcessLifecycleEvent)
               and item.event_kind is ProcessEventKind.FORK and item.event.parent_pid == state.subject.pid

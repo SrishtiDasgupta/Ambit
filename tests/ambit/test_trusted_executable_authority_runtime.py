@@ -158,6 +158,56 @@ def test_runtime_publishes_one_digest_bound_paired_package(tmp_path: Path) -> No
     ).read_text()
 
 
+def test_native_pair_has_independent_replay_and_rejects_resealed_context_change(tmp_path):
+    import json
+    import hashlib
+    from src.ambit.trusted_executable_authority_runtime import verify_trusted_executable_authority_capture, _binding
+    configuration = _configuration(tmp_path)
+    result = activate_trusted_executable_authority_runtime(configuration, system=_System()).stop()
+    assert verify_trusted_executable_authority_capture(configuration, expected_manifest_sha256=result.manifest_sha256) == result
+    path = result.output_directory / "handoff.jsonl"
+    path.chmod(0o600)
+    path.write_bytes(path.read_bytes().replace(b"white-lion-node3", b"another-node"))
+    path.chmod(0o400)
+    manifest_path = result.output_directory / "manifest.json"
+    value = json.loads(manifest_path.read_bytes())
+    value["files"] = [_binding(result.output_directory / item["name"]) for item in value["files"]]
+    manifest_path.chmod(0o600)
+    manifest_path.write_bytes((json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode())
+    manifest_path.chmod(0o400)
+    with pytest.raises(TrustedExecutableAuthorityRuntimeError, match="contexts"):
+        verify_trusted_executable_authority_capture(configuration, expected_manifest_sha256=hashlib.sha256(manifest_path.read_bytes()).hexdigest())
+
+
+def test_abort_retains_manifest_bound_prefix_without_success_publication(tmp_path):
+    import json
+    from src.ambit.trusted_executable_authority_runtime import _binding
+    configuration = _configuration(tmp_path)
+    session = activate_trusted_executable_authority_runtime(configuration, system=_System())
+    session.abort("qualification interruption")
+    root = configuration.output_directory
+    assert not (root / "manifest.json").exists()
+    failure = json.loads((root / "runtime-failure.json").read_bytes())
+    assert failure["failure_code"] == "runtime-aborted"
+    manifest = json.loads((root / "runtime-failure-manifest.json").read_bytes())
+    assert manifest["schema_version"] == "ambit.trusted-executable-authority-failure-manifest/v0.1"
+    assert manifest["files"] == [_binding(path) for path in sorted(root.iterdir()) if path.name != "runtime-failure-manifest.json"]
+
+
+def test_activation_cleanup_failure_preserves_unsealed_raw_prefix(tmp_path):
+    class FailedCleanup(_System):
+        def wait_ready(self, handle, timeout): raise RuntimeError("readiness failed")
+        def request_stop(self, handle): raise RuntimeError("cleanup failed")
+    configuration = _configuration(tmp_path)
+    with pytest.raises(TrustedExecutableAuthorityRuntimeError, match="prefix retained"):
+        activate_trusted_executable_authority_runtime(configuration, system=FailedCleanup())
+    prefixes = tuple(tmp_path.glob(".authority.*.partial"))
+    assert len(prefixes) == 1
+    assert (prefixes[0] / "runtime-provenance.json").exists()
+    assert (prefixes[0] / "handoff.jsonl").exists()
+    assert not (prefixes[0] / "manifest.json").exists()
+
+
 def test_linux_commands_bind_both_producers_to_one_identity(tmp_path: Path) -> None:
     configuration = _configuration(tmp_path)
     request = type(

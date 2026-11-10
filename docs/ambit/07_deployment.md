@@ -92,6 +92,9 @@ and provenance hashes. No sensor family or raw ABI was added.
 | `ambit_controller_qualifier_provenance_sha256` | New build-provenance file pin |
 | `ambit_controller_qualifier_filesystem_build_root` | Reviewed filesystem-sensor build containing `ambit-filesystem-collector-v01` and `filesystem_open_v01.bpf.o` |
 | `ambit_controller_qualifier_filesystem_collector_sha256` / `ambit_controller_qualifier_filesystem_bpf_sha256` | Exact read-only source pins from that build |
+| `ambit_controller_qualifier_handoff_build_root` | Reviewed existing fanotify zipapp build |
+| `ambit_controller_qualifier_successful_exec_build_root` | Reviewed existing successful-exec collector/BPF build |
+| `ambit_controller_qualifier_handoff_sha256` / `ambit_controller_qualifier_successful_exec_sha256` / `ambit_controller_qualifier_successful_exec_bpf_sha256` | Exact executable-authority source pins |
 | `ambit_controller_qualifier_execution_uid` / `execution_gid` | Positive integer worker credentials; both use the full qualifier prefix |
 | `ambit_controller_qualifier_receiver` | Exact map: `runtime`, `runtime_sha256`, `python_sha256`, `process_profile`, `process_profile_sha256`, `deployment`, `deployment_sha256` |
 
@@ -104,6 +107,18 @@ original process profile. The filesystem profile reuses the old pinned cgroup pr
 and freezes ring size 262144, drain interval 1000 microseconds and 30-second ready/
 stop timeouts. Sources must be regular single-link `0555` collector / `0444` BPF
 files; installed artifacts are root-owned and independently checked before execution.
+
+The current executable-capture epoch additionally freezes
+`ambit.controller-executable-capture-profile/v0.1` with the existing fanotify and
+successful-exec artifacts, shared cgroup probe, watched mounts `/` and `/nfshome`,
+trust domain `white-lion-production`, 1 MiB ring and 25 ms poll. These artifact pins
+also enter the immutable release identity. Configuration/report v0.3 drives live
+launch v0.4 and requires nine resolved executable identities per nominal cell.
+Use a fresh ID/archive label such as `20261110-controller-executable-qualification-001`.
+The existing collector/BPF builds can be reused unchanged; no new sensor build is
+required. Current playbook inputs differ from the historical examples below: do
+not rerun older extra-vars files against the new playbook or overwrite old IDs.
+The nominal and fault receipts below do not qualify this new integration.
 
 The qualifier creates fresh socket, launch-profile and capture roots for its own
 receiver. It does not restart or replace the installed receiver. Three cells share

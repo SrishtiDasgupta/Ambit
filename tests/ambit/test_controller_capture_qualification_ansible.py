@@ -17,7 +17,7 @@ def test_qualification_targets_login_and_isolates_the_new_receiver_epoch():
     assert value["hosts"] == "login"
     assert value["become_user"] == "root"
     configuration = value["vars"]["ambit_controller_qualifier_configuration"]
-    assert configuration["schema_version"] == "ambit.controller-capture-qualification-configuration/v0.2"
+    assert configuration["schema_version"] == "ambit.controller-capture-qualification-configuration/v0.3"
     assert configuration["producer_runtime_sha256"] == "{{ ambit_controller_qualifier_runtime_sha256 }}"
     assert configuration["producer_runtime"] == configuration["runtime"]
     assert configuration["process_profile_sha256"] == "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"
@@ -63,7 +63,8 @@ def test_filesystem_operating_point_is_pinned_before_running_and_release_covers_
     assert profile["drain_interval_microseconds"] == 1000
     assert "ambit_controller_qualifier_process_profile.cgroup_probe" in profile["cgroup_probe"]
     release = value["vars"]["ambit_controller_qualifier_release_inputs"]
-    assert set(release) == {"runtime_sha256", "filesystem_collector_sha256", "filesystem_bpf_sha256", "process_profile_sha256"}
+    assert set(release) == {"runtime_sha256", "filesystem_collector_sha256", "filesystem_bpf_sha256", "process_profile_sha256",
+                            "handoff_sha256", "successful_exec_sha256", "successful_exec_bpf_sha256"}
     freeze = tasks["Freeze filesystem operating point before any controller starts"]["ansible.builtin.copy"]
     assert freeze["force"] is False and freeze["mode"] == "0400" and freeze["owner"] == "root"
     installed = tasks["Require exact trusted filesystem collector before execution"]["ansible.builtin.assert"]["that"]
@@ -85,3 +86,16 @@ def test_fault_suite_is_explicit_closed_and_uses_the_same_source_bound_staging()
     checks = tasks["Require demonstrated loss and interruption handling"]["ansible.builtin.assert"]["that"]
     assert any("target_lost_record_count > 0" in item for item in checks)
     assert any("escaped_session_descendants_exited == 1" in item for item in checks)
+
+
+def test_executable_pair_is_frozen_and_pinned_before_run():
+    value = play()
+    profile = value["vars"]["ambit_controller_qualifier_executable_profile"]
+    assert profile["watched_mounts"] == ["/", "/nfshome"]
+    assert profile["ring_capacity_bytes"] == 1048576 and profile["poll_milliseconds"] == 25
+    assert "executable_profile_sha256" in value["vars"]["ambit_controller_qualifier_configuration"]
+    tasks = {item["name"]: item for item in value["tasks"]}
+    freeze = tasks["Freeze executable authority profile before any controller starts"]["ansible.builtin.copy"]
+    assert freeze["owner"] == "root" and freeze["force"] is False and freeze["mode"] == "0400"
+    checks = tasks["Require clean nominal paired sources"]["ansible.builtin.assert"]["that"]
+    assert any("resolved_executable_count" in item and "[9, 9, 9]" in item for item in checks)

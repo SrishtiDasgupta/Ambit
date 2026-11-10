@@ -16,17 +16,19 @@ from tests.ambit.test_controller_capture_launcher import profile
 
 
 def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enrollment_failure=False,
-                 returncode=0, descendants_remain=False, filesystem_readiness_failure=False, filesystem_exited=False, filesystem_clean=True):
+                 returncode=0, descendants_remain=False, filesystem_readiness_failure=False, filesystem_exited=False, filesystem_clean=True,
+                 executable_readiness_failure=False, executable_exited=False, executable_finalization_failure=False):
     captured, frozen = store(tmp_path)
     captured.runtime_sha256 = "d" * 64
     cgroup = tmp_path / "cgroup"
     cgroup.mkdir()
     (cgroup / "cgroup.procs").write_text("")
     (cgroup / "cgroup.events").write_text("populated 0\n")
-    launch = {**profile(), "schema_version": "ambit.controller-launch-plan/v0.3", "run_id": frozen.run_id,
+    launch = {**profile(), "schema_version": "ambit.controller-launch-plan/v0.4", "run_id": frozen.run_id,
               "output_directory": str(tmp_path / "output"),
               "filesystem_capture_profile": "/var/lib/ambit/controller-profiles/filesystem.json",
-              "filesystem_capture_profile_sha256": "c" * 64}
+              "filesystem_capture_profile_sha256": "c" * 64,
+              "executable_capture_profile": "/var/lib/ambit/controller-profiles/executable.json", "executable_capture_profile_sha256": "e" * 64}
     launch_path = tmp_path / "launch.json"
     launch_path.write_bytes(_canonical(launch))
     launch_path.chmod(0o400)
@@ -100,6 +102,32 @@ def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enroll
         return FilesystemCapture()
     monkeypatch.setattr(module, "activate_controller_filesystem_capture", activate_filesystem)
 
+    class ExecutableCapture:
+        is_active = True
+        def require_live(self):
+            if executable_exited: raise ValueError("executable collector exited")
+        def require_enrollment(self):
+            assert "enroll" in events
+            self.require_live()
+        def stop(self, *, controller_finished_boottime_ns):
+            assert controller_finished_boottime_ns == 180
+            events.append("executable-drain")
+            self.is_active = False
+            if executable_finalization_failure: raise ValueError("executable join failed")
+            root = tmp_path / "output/executable-capture"
+            root.mkdir(mode=0o700)
+            captured._write(root / "SHA256SUMS", b"executable-fixture-marker\n")
+            return {"executable_channel_clean": True, "full_workflow_qualified": False}
+        def abort(self, reason):
+            events.append("abort-executable")
+            self.is_active = False
+    def activate_executable(**kwargs):
+        assert kwargs["target_cgroup"] == cgroup
+        events.append("executable-ready")
+        if executable_readiness_failure: raise RuntimeError("executable readiness failed")
+        return ExecutableCapture()
+    monkeypatch.setattr(module, "activate_controller_executable_capture", activate_executable)
+
     class Child:
         pid = 1234
         finished = False
@@ -141,7 +169,7 @@ def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enroll
 def test_launch_orders_sensor_readiness_enrollment_release_and_drain(tmp_path: Path, monkeypatch, returncode) -> None:
     events, options = setup_launch(tmp_path, monkeypatch, returncode=returncode)
     receipt = module.launch_controller(**options)
-    assert events == ["ready", "filesystem-ready", "spawn", "enroll", "release", "reap", "filesystem-drain", "drain"]
+    assert events == ["ready", "filesystem-ready", "executable-ready", "spawn", "enroll", "release", "reap", "filesystem-drain", "drain", "executable-drain"]
     assert receipt["launch_result"]["process_returncode"] == returncode
     assert receipt["launch_result"]["process_capture"]["process_channel_clean"] is True
     assert receipt["launch_result"]["filesystem_capture"]["filesystem_channel_clean"] is True
@@ -161,7 +189,7 @@ def test_enrollment_failure_never_releases_controller_and_aborts_after_reaping(t
     events, options = setup_launch(tmp_path, monkeypatch, enrollment_failure=True)
     with pytest.raises(ValueError, match="enrollment failed"):
         module.launch_controller(**options)
-    assert events == ["ready", "filesystem-ready", "spawn", "enroll", "terminate-child", "not-released", "reap", "abort-filesystem", "abort-capture"]
+    assert events == ["ready", "filesystem-ready", "executable-ready", "spawn", "enroll", "terminate-child", "not-released", "reap", "abort-executable", "abort-filesystem", "abort-capture"]
     assert not (tmp_path / "output/SHA256SUMS").exists()
 
 
@@ -169,7 +197,7 @@ def test_background_descendants_prevent_clean_finalization(tmp_path: Path, monke
     events, options = setup_launch(tmp_path, monkeypatch, descendants_remain=True)
     with pytest.raises(ValueError, match="descendants remain"):
         module.launch_controller(**options)
-    assert events[-3:] == ["terminate-scope", "abort-filesystem", "abort-capture"]
+    assert events[-4:] == ["terminate-scope", "abort-executable", "abort-filesystem", "abort-capture"]
     assert "drain" not in events
     assert not (tmp_path / "output/SHA256SUMS").exists()
 
@@ -198,6 +226,8 @@ def test_old_process_only_profile_cannot_start_a_new_live_launch(tmp_path, monke
     value["schema_version"] = "ambit.controller-launch-plan/v0.2"
     del value["filesystem_capture_profile"]
     del value["filesystem_capture_profile_sha256"]
+    del value["executable_capture_profile"]
+    del value["executable_capture_profile_sha256"]
     path.chmod(0o600)
     path.write_bytes(_canonical(value))
     path.chmod(0o400)
@@ -216,6 +246,32 @@ def test_zero_controller_exit_does_not_override_failed_filesystem_trace(tmp_path
     assert report["process_capture"]["process_channel_clean"] is True
     assert report["event_channels_clean"] is False
     assert report["full_workflow_qualified"] is False
+
+
+def test_executable_readiness_failure_aborts_both_owned_sources_without_spawn(tmp_path, monkeypatch):
+    events, options = setup_launch(tmp_path, monkeypatch, executable_readiness_failure=True)
+    with pytest.raises(RuntimeError, match="executable readiness"):
+        module.launch_controller(**options)
+    assert events == ["ready", "filesystem-ready", "executable-ready", "abort-filesystem", "abort-capture"]
+    assert not (tmp_path / "output/SHA256SUMS").exists()
+
+
+def test_executable_exit_prevents_release_and_aborts_all_owned_captures(tmp_path, monkeypatch):
+    events, options = setup_launch(tmp_path, monkeypatch, executable_exited=True)
+    with pytest.raises(ValueError, match="executable collector exited"):
+        module.launch_controller(**options)
+    assert "spawn" not in events
+    assert events[-3:] == ["abort-executable", "abort-filesystem", "abort-capture"]
+
+
+def test_observed_task_exit_survives_later_executable_join_failure(tmp_path, monkeypatch):
+    events, options = setup_launch(tmp_path, monkeypatch, executable_finalization_failure=True)
+    with pytest.raises(ValueError, match="executable join failed"):
+        module.launch_controller(**options)
+    result = json.loads((tmp_path / "output/task-exit.json").read_bytes())
+    assert result["process_returncode"] == 0
+    assert result["pid"] == 1234
+    assert not (tmp_path / "output/SHA256SUMS").exists()
 
 
 def test_scope_population_parser_rejects_missing_or_ambiguous_kernel_state(tmp_path: Path) -> None:

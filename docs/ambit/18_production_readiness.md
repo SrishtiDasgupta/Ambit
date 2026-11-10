@@ -11,6 +11,37 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 user verification exposed four controller executable-join regressions
+(97 other focused tests passed). Host child projections already used raw-stream
+hashes in their birth identities, but the executable join only accepted the
+older unqualified form. The shared join now requires the original bytes for host
+projections, verifies their hash and corroborates the earlier fork/child PID.
+Controller and standalone package callers supply the pinned original bytes.
+Regression coverage includes byte substitution with unchanged decoded records and
+substituted fork identities. Retesting is pending user execution; no identity check
+was removed and no platform qualification is claimed by this correction.
+
+2026-11-10 controller executable integration locally implemented: live v0.4 launch
+requires a frozen executable profile as well as process/filesystem profiles. The
+existing fanotify and successful-exec producers start before controller creation;
+host/boot/scope are checked against enrollment, both handles are monitored and
+subtree quiescence precedes finalization. Generic native-pair replay verifies both
+streams and original artifact/provenance pins. Controller replay reuses the shared
+exact-handle/success/lifecycle join and binds resolved digests to process sequences.
+Incomplete process evidence leaves identities unresolved. A separate observed task
+exit is retained before collector finalization; it does not assert scientific U.
+
+Nominal qualification now requires nine resolved identities per cell; updated
+fault verification retains incomplete process evidence and executable abort sources.
+The login playbook stages the three existing executable artifacts and freezes the
+mount/trust-domain profile. Native ABI and sensor families are unchanged. Regression
+tests and archive CLI checks are supplied for user execution; no Python, pytest or
+git commands were run by the agent. This new controller integration is not yet
+platform-qualified. Older paired nominal/fault receipts below retain their exact
+scope and are not retroactively upgraded. Remaining controller network/applicable
+snapshots, scheduler/state/reachability integration and complete G stay open.
+Oracle work remains deferred at the user's instruction.
+
 2026-11-10 paired loss/interruption cells qualified on White Lion login:
 `temp/controller-capture-qualification-20261110-fault-001.log` reports 31 successful
 tasks, six changes, zero failures and one expected nominal-only skip in 72.767
