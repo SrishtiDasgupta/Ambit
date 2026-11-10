@@ -10,6 +10,16 @@ For terminology, see the [glossary](02_glossary.md).
 
 ## Evidence lifecycle
 
+Current controller launch now arms the existing process-lifecycle collector before
+controller creation/release. A separate manifest-bound process capture links the
+native stream to the exact trusted enrollment, frozen task/launch/profile, host,
+boot, cgroup and completion interval. Independent replay preserves detected loss
+and rejects source substitution. Controller subtree quiescence precedes normal
+drain; surviving descendants prevent clean publication. This adds one real source
+integration without inventing a controller Slurm job. It is still a local candidate
+for platform qualification and is not full controller-family coverage or state
+corroboration. See [controller capture](33_controller_capture.md).
+
 The [generic controller capture boundary](33_controller_capture.md) supplies
 trusted process-lifetime enrollment and root-received proposed stages through a
 controller-neutral API. Users select a frozen run; trusted setup owns its launch

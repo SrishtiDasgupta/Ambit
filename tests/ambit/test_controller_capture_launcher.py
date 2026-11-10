@@ -10,17 +10,30 @@ from src.ambit.controller_capture_launcher_linux import decode_controller_launch
 
 
 def profile() -> dict[str, object]:
-    return {"schema_version": "ambit.controller-launch-plan/v0.1", "run_id": "workflow-a",
+    return {"schema_version": "ambit.controller-launch-plan/v0.2", "run_id": "workflow-a",
             "argv": ["/usr/bin/python3.10", "-m", "workflow_a"], "environment": {"LANG": "C.UTF-8"},
             "cwd": "/work/run-a", "gid": 123, "cgroup_directory": "/sys/fs/cgroup/ambit/run-a",
             "output_directory": "/var/lib/ambit/controller-output/run-a", "executable_sha256": "a" * 64,
-            "capture_socket": "/run/ambit/controller/service.sock", "timeout_seconds": 300}
+            "capture_socket": "/run/ambit/controller/service.sock", "timeout_seconds": 300,
+            "process_capture_profile": "/var/lib/ambit/controller-profiles/process.json",
+            "process_capture_profile_sha256": "b" * 64}
 
 
 def test_launch_profile_is_explicit_and_workload_neutral() -> None:
     value = decode_controller_launch_plan((json.dumps(profile(), sort_keys=True, separators=(",", ":")) + "\n").encode())
     assert value["run_id"] == "workflow-a"
     assert "uid" not in value  # The execution UID comes from the trusted run registry.
+
+
+def test_launch_profile_requires_process_capture_instead_of_silently_downgrading() -> None:
+    value = profile()
+    for field in ("process_capture_profile", "process_capture_profile_sha256"):
+        incomplete = {key: item for key, item in value.items() if key != field}
+        with pytest.raises(ValueError, match="launch plan"):
+            decode_controller_launch_plan((json.dumps(incomplete, sort_keys=True, separators=(",", ":")) + "\n").encode())
+    legacy = {**value, "schema_version": "ambit.controller-launch-plan/v0.1"}
+    with pytest.raises(ValueError, match="launch plan"):
+        decode_controller_launch_plan((json.dumps(legacy, sort_keys=True, separators=(",", ":")) + "\n").encode())
 
 
 @pytest.mark.parametrize("change", ["uid", "environment", "path", "command", "unknown"])

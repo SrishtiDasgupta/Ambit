@@ -10,6 +10,24 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+Current `ambit.controller-launch-plan/v0.2` requires a process-capture profile
+path/digest; the old enrollment-only v0.1 creation path is retired. Launch result
+and receipt v0.2 add the separately qualified process-channel result while retaining
+`full_workflow_qualified=false`. The private gate release and user run-selector
+request/response retain v0.1 because their fields and trust semantics are unchanged.
+
+`ambit.controller-process-capture-profile/v0.1` freezes the existing process
+producer operating point and three input artifacts. Capture binding v0.1 links
+the actual launch/enrollment/plan/profile/runtime and exact phase prefix to the
+host/boot/cgroup/controller lifetime. Launch-source v0.1 contains an original
+configuration reference and digest, not environment contents. Capture summary
+`ambit.controller-process-capture/v0.1` reports counts, loss, disposition and
+controller-exec coverage separately from task result. The parent-observed
+controller completion timestamp and process terminal timestamp use BOOTTIME;
+early termination fails replay. Native and finalized process-channel schemas are
+unchanged. Complete-tree hashes and semantic replay are required before accepting
+the outer marker; old evidence is never upgraded or overwritten.
+
 The narrow scheduler gateway's runtime closure now includes `host_clock`,
 `production_runtime_subject_linux`, `schemas.production_runtime_subject` and
 `runtime_implementation_identity`. This corrects packaging of the current clock

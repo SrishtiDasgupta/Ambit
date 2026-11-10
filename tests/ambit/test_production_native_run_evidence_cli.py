@@ -67,7 +67,7 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
 @pytest.mark.parametrize("name,actions", [
     ("production_native_run_derivation_cli", (b"create", b"verify")),
     ("native_run_observation_federation_cli", (b"create", b"verify")),
-    ("controller_capture_cli", (b"launch", b"verify", b"proposals")),
+    ("controller_capture_cli", (b"launch", b"verify", b"proposals", b"verify-process")),
     ("controller_launch_cli", (b"start", b"status")),
 ])
 def test_new_run_processing_clis_are_importable_from_the_complete_archive(

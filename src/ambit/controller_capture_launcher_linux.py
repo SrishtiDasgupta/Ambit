@@ -18,12 +18,16 @@ from pathlib import Path, PurePosixPath
 from .controller_capture import ControllerCaptureStore, _canonical
 from .controller_capture_linux import observe_controller_process, _file_identity
 from .controller_capture_transport import peer_identity, receive_line
+from .controller_process_capture import activate_controller_process_capture, ControllerProcessCaptureSession
+from .host_clock import HostClockSource, read_host_clock_ns
 from .production_native_run_evidence import _file
 
 
 _FIELDS = {"schema_version", "run_id", "argv", "environment", "cwd", "gid", "cgroup_directory",
-           "output_directory", "executable_sha256", "capture_socket", "timeout_seconds"}
+           "output_directory", "executable_sha256", "capture_socket", "timeout_seconds",
+           "process_capture_profile", "process_capture_profile_sha256"}
 _RESERVED = {"AMBIT_CONTROLLER_CAPTURE_SOCKET", "AMBIT_RUN_ID"}
+_CONTROLLER_CGROUP_ROOT = Path("/sys/fs/cgroup")
 _BOOTSTRAP = ("import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); "
               "runpy.run_module('src.ambit.controller_capture_gate', run_name='__main__')")
 
@@ -36,20 +40,23 @@ def _absolute(value: object) -> bool:
 def decode_controller_launch_plan(payload: bytes) -> dict[str, object]:
     value = json.loads(payload)
     if (not isinstance(value, dict) or set(value) != _FIELDS or _canonical(value) != payload
-            or value["schema_version"] != "ambit.controller-launch-plan/v0.1"
+            or value["schema_version"] != "ambit.controller-launch-plan/v0.2"
             or not isinstance(value["run_id"], str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", value["run_id"]) is None
             or not isinstance(value["argv"], list) or not value["argv"] or not _absolute(value["argv"][0])
             or any(not isinstance(item, str) or not item or "\0" in item for item in value["argv"])
             or type(value["gid"]) is not int or value["gid"] < 1
             or type(value["timeout_seconds"]) is not int or not 1 <= value["timeout_seconds"] <= 604800
-            or any(not _absolute(value[field]) for field in ("cwd", "cgroup_directory", "output_directory", "capture_socket"))
-            or not str(value["cgroup_directory"]).startswith("/sys/fs/cgroup/")
+            or any(not _absolute(value[field]) for field in ("cwd", "cgroup_directory", "output_directory", "capture_socket", "process_capture_profile"))
+            or not Path(value["cgroup_directory"]).is_relative_to(_CONTROLLER_CGROUP_ROOT)
+            or Path(value["cgroup_directory"]) == _CONTROLLER_CGROUP_ROOT
             or not isinstance(value["environment"], dict)
             or any(not isinstance(key, str) or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key) is None
                    or key in _RESERVED or not isinstance(item, str) or "\0" in item
                    for key, item in value["environment"].items())
             or not isinstance(value["executable_sha256"], str)
             or re.fullmatch(r"[0-9a-f]{64}", value["executable_sha256"]) is None
+            or not isinstance(value["process_capture_profile_sha256"], str)
+            or re.fullmatch(r"[0-9a-f]{64}", value["process_capture_profile_sha256"]) is None
             or len(payload) > 60000):
         raise ValueError("controller launch plan is invalid")
     return value
@@ -76,13 +83,73 @@ def _executable_descriptor(path: Path, expected: str) -> int:
         raise
 
 
+def _probe_receiver(capture_socket: Path, runtime_sha256: str | None) -> None:
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+        connection.settimeout(5)
+        connection.connect(str(capture_socket))
+        if peer_identity(connection)[1] != 0:
+            raise ValueError("controller capture service is not root-authenticated")
+        connection.sendall(_canonical({"schema_version": "ambit.controller-capture-request/v0.1", "action": "probe"}))
+        ready = json.loads(receive_line(connection))
+        if (ready.get("disposition") != "capture-receiver-ready" or ready.get("verification") != "pass"
+                or ready.get("collector_runtime_sha256") != runtime_sha256):
+            raise ValueError("controller capture receiver runtime disagrees")
+
+
+def _controller_cgroup(profile: dict[str, object]) -> Path:
+    cgroup = Path(profile["cgroup_directory"])
+    for directory in (cgroup, *cgroup.parents):
+        metadata = directory.lstat()
+        if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != 0 or metadata.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+            raise ValueError("trusted controller cgroup boundary is unsafe")
+        if directory == _CONTROLLER_CGROUP_ROOT:
+            break
+    if (cgroup / "cgroup.procs").read_text().strip():
+        raise ValueError("controller cgroup must be empty before launch")
+    for name in ("cgroup.kill", "cgroup.events"):
+        metadata = (cgroup / name).lstat()
+        if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != 0:
+            raise ValueError("controller cgroup lacks trusted subtree termination support")
+    if _controller_scope_populated(cgroup):
+        raise ValueError("controller cgroup subtree must be empty before launch")
+    return cgroup
+
+
+def _controller_scope_populated(cgroup: Path) -> bool:
+    values = [line.split()[1:] for line in (cgroup / "cgroup.events").read_text(encoding="ascii").splitlines()
+              if line.split()[:1] == ["populated"]]
+    if len(values) != 1 or values[0] not in (["0"], ["1"]):
+        raise ValueError("controller cgroup population evidence is invalid")
+    return values[0] == ["1"]
+
+
+def _wait_controller_scope_empty(cgroup: Path, expected_id: int, timeout_seconds: int = 5) -> None:
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        if cgroup.stat().st_ino != expected_id:
+            raise ValueError("controller cgroup identity changed during drain")
+        if not _controller_scope_populated(cgroup):
+            return
+        if time.monotonic() >= deadline:
+            raise ValueError("controller descendants remain; process capture cannot be finalized")
+        time.sleep(0.05)
+
+
+def _terminate_controller_scope(cgroup: Path, expected_id: int) -> None:
+    if cgroup.stat().st_ino != expected_id:
+        raise ValueError("controller cgroup identity changed before termination")
+    with (cgroup / "cgroup.kill").open("w") as stream:
+        stream.write("1\n")
+    _wait_controller_scope_empty(cgroup, expected_id)
+
+
 def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
                        launch_plan_sha256: str, runtime: Path,
                        stop_event: threading.Event | None = None) -> dict[str, object]:
-    """Launch as the frozen UID, enroll the blocked lifetime, then release exec.
+    """Arm the existing process sensor before the enrolled controller is released.
 
-    This captures enrollment and proposals only. It does not assert that all
-    controller sensor families are active or that state is corroborated.
+    Other controller sensor families and corroborated workflow state remain
+    separate gates. A clean process channel is not complete workflow coverage.
     """
     if os.geteuid() != 0 or sys.platform != "linux":
         raise ValueError("trusted controller launch requires Linux root")
@@ -96,32 +163,24 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
     if run.execution_uid < 1:
         raise ValueError("controller execution UID is invalid")
     capture_socket = Path(profile["capture_socket"])
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
-        connection.settimeout(5)
-        connection.connect(str(capture_socket))
-        if peer_identity(connection)[1] != 0:
-            raise ValueError("controller capture service is not root-authenticated")
-        connection.sendall(_canonical({"schema_version": "ambit.controller-capture-request/v0.1", "action": "probe"}))
-        ready = json.loads(receive_line(connection))
-        if (ready.get("disposition") != "capture-receiver-ready" or ready.get("verification") != "pass"
-                or ready.get("collector_runtime_sha256") != store.runtime_sha256):
-            raise ValueError("controller capture receiver runtime disagrees")
-    cgroup = Path(profile["cgroup_directory"])
-    for directory in (cgroup, *cgroup.parents):
-        metadata = directory.lstat()
-        if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != 0 or metadata.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
-            raise ValueError("trusted controller cgroup boundary is unsafe")
-        if directory == Path("/sys/fs/cgroup"):
-            break
-    if (cgroup / "cgroup.procs").read_text().strip():
-        raise ValueError("controller cgroup must be empty before launch")
+    _probe_receiver(capture_socket, store.runtime_sha256)
+    cgroup = _controller_cgroup(profile)
+    owned_cgroup_id = cgroup.stat().st_ino
     output = Path(profile["output_directory"])
     store._directory(output.parent)
     output.mkdir(mode=0o700)
     executable = _executable_descriptor(Path(profile["argv"][0]), profile["executable_sha256"])
-    release_read, release_write = os.pipe()
+    release_read, release_write = -1, -1
     child: subprocess.Popen[bytes] | None = None
+    process_capture: ControllerProcessCaptureSession | None = None
     try:
+        release_read, release_write = os.pipe()
+        process_capture = activate_controller_process_capture(
+            store=store, run_id=run.run_id, profile_path=Path(profile["process_capture_profile"]),
+            launch_plan_path=launch_plan, launch_plan_sha256=launch_plan_sha256,
+            profile_sha256=profile["process_capture_profile_sha256"], target_cgroup=cgroup,
+            target_cgroup_id=owned_cgroup_id, output_directory=output / "process-capture",
+        )
         with (output / "stdout.raw").open("xb") as stdout, (output / "stderr.raw").open("xb") as stderr:
             os.chmod(output / "stdout.raw", 0o600)
             os.chmod(output / "stderr.raw", 0o600)
@@ -140,7 +199,7 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             if members != [str(child.pid)]:
                 raise ValueError("controller cgroup membership disagrees before release")
             observed = observe_controller_process(pid=child.pid)
-            if observed.cgroup_id != cgroup.stat().st_ino:
+            if observed.cgroup_id != owned_cgroup_id or cgroup.stat().st_ino != owned_cgroup_id:
                 raise ValueError("controller enrollment cgroup identity disagrees")
             store.enroll(run_id=run.run_id, subject=observed, requester_uid=0, launch_plan_sha256=launch_plan_sha256)
             environment = {**profile["environment"], "AMBIT_RUN_ID": run.run_id,
@@ -167,32 +226,43 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             stderr.flush()
             os.fsync(stdout.fileno())
             os.fsync(stderr.fileno())
-        for path in output.iterdir():
-            path.chmod(0o400)
+        _wait_controller_scope_empty(cgroup, owned_cgroup_id)
+        process_receipt = process_capture.stop(controller_finished_boottime_ns=read_host_clock_ns(HostClockSource.BOOTTIME))
+        for name in ("stdout.raw", "stderr.raw"):
+            (output / name).chmod(0o400)
         try:
             capture = store.verify(run.run_id)
         except (OSError, ValueError):
             capture = {"workflow_state": "incomplete-controller-capture"}
-        report = {"schema_version": "ambit.controller-launch-result/v0.1", "run_id": run.run_id,
+        report = {"schema_version": "ambit.controller-launch-result/v0.2", "run_id": run.run_id,
                   "pid": child.pid, "process_returncode": returncode, "launch_plan_sha256": launch_plan_sha256,
-                  "controller_capture": capture, "capture_scope": "enrollment-and-stage-proposals-only",
+                  "controller_capture": capture, "process_capture": process_receipt,
+                  "capture_scope": "enrollment-proposals-and-controller-process-channel",
                   "full_workflow_qualified": False}
         store._write(output / "launch-result.json", _canonical(report))
         manifest = b"".join(f"{_file(output / name)}  {name}\n".encode()
-                             for name in ("launch-result.json", "stderr.raw", "stdout.raw"))
+                             for name in ("launch-result.json", "stderr.raw", "stdout.raw", "process-capture/SHA256SUMS"))
         store._write(output / "SHA256SUMS", manifest)
         store._sync_directories(output, output.parent)
-        return {"schema_version": "ambit.controller-launch-receipt/v0.1", "launch_result": report,
+        return {"schema_version": "ambit.controller-launch-receipt/v0.2", "launch_result": report,
                 "output_directory": str(output), "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
                 "full_workflow_qualified": False}
     finally:
         for descriptor in (release_read, release_write, executable):
             if descriptor >= 0:
                 os.close(descriptor)
-        if child is not None and child.poll() is None:
-            os.killpg(child.pid, signal.SIGTERM)
+        try:
+            if child is not None and child.poll() is None:
+                os.killpg(child.pid, signal.SIGTERM)
+                try:
+                    child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    os.killpg(child.pid, signal.SIGKILL)
+                    child.wait(timeout=5)
+        finally:
             try:
-                child.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                os.killpg(child.pid, signal.SIGKILL)
-                child.wait()
+                if child is not None and _controller_scope_populated(cgroup):
+                    _terminate_controller_scope(cgroup, owned_cgroup_id)
+            finally:
+                if process_capture is not None and process_capture.is_active:
+                    process_capture.abort("controller launch interrupted before process evidence finalization")

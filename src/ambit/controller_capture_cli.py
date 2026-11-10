@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .controller_capture import ControllerCaptureStore, _canonical
 from .controller_capture_launcher_linux import launch_controller
+from .controller_process_capture import verify_controller_process_capture
 from .controller_capture_linux import observe_controller_process
 from .controller_capture_transport import handle_controller_capture_request, peer_identity, receive_line
 from .controller_launch_service import ControllerLaunchService
@@ -116,7 +117,7 @@ def serve_controller_capture(*, store: ControllerCaptureStore, socket_path: Path
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("serve", "enroll", "launch", "verify", "proposals"):
+    for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
@@ -137,6 +138,9 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
+        elif name == "verify-process":
+            command.add_argument("--directory", type=Path, required=True)
+            command.add_argument("--manifest-sha256", required=True)
     arguments = parser.parse_args(argv)
     try:
         store = _configuration(arguments)
@@ -153,6 +157,9 @@ def main(argv: list[str] | None = None) -> int:
         elif arguments.command == "launch":
             result = launch_controller(store=store, launch_plan=arguments.launch_plan,
                                        launch_plan_sha256=arguments.launch_plan_sha256, runtime=arguments.runtime)
+        elif arguments.command == "verify-process":
+            result = verify_controller_process_capture(store=store, directory=arguments.directory,
+                                                       expected_manifest_sha256=arguments.manifest_sha256)
         elif arguments.command == "proposals":
             store._directory(arguments.output.parent)
             records = store.proposals(arguments.run_id)

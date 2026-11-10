@@ -10,6 +10,25 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+### 2026-11-10 — Generic controller process-source integration
+
+The clock/archive change was pushed. The next local increment connects the
+existing process sensor to trusted controller launch, before bootstrap creation
+and controller release. Launch-plan v0.2 requires pinned producer inputs; no user
+request can configure them. A dedicated empty cgroup, subtree termination support,
+readiness, enrollment, quiescence, drain and independent source replay form the
+capture path. Exceptions preserve prefixes and terminate owned execution before
+collector abort. No fake Slurm job or workload-name rule is introduced.
+
+The new boundary preserves native/channel evidence, exact launch/enrollment/phase
+bindings, loss counters and controller-completion clock evidence. A digest-bound
+configuration reference avoids copying private environment values. Tests cover
+readiness/enrollment failure, nonzero workflow return code with clean trace,
+surviving descendants, detected loss, missing controller exec, early collector
+termination and host/boot/profile substitution. Tests are supplied but unexecuted
+by the agent. This is not full controller coverage, platform admission or an
+R/G/A/E/U result; downstream controller families and measurement gates remain open.
+
 ### 2026-11-10 — Scheduler gateway archive dependency closure
 
 The user reported one archive smoke-test failure with 92 focused tests passing.

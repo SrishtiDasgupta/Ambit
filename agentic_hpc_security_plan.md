@@ -1818,3 +1818,15 @@ no historical offsets or corrected timestamps are synthesized. Matching primitiv
 provenance does not supply process/task attribution, observed state, trace
 completeness or synchronization across hosts. New collection and derivation epochs
 must pin the changed schemas and implementations before qualification.
+
+Controller process capture uses the existing cgroup-scoped lifecycle producer,
+armed before controller creation and release. Its scope is the dedicated trusted
+controller cgroup, not an invented Slurm job. Readiness and exact enrollment are
+release prerequisites. Normal finalization requires complete subtree quiescence;
+remaining descendants require owned-scope termination and invalidate clean launch
+finalization. The process stream must span enrollment through the parent's
+BOOTTIME completion observation. Process return code, trace completeness and
+scientific utility remain independent. A single clean process channel does not
+establish all controller authority families, exact task attribution, corroborated
+state or complete G. New receipts bind original launch configuration by reference
+and digest without copying private environment values into evidence packages.

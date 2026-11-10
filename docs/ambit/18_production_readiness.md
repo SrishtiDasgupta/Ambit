@@ -11,6 +11,28 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 controller process-source integration: the user pushed the clock and
+gateway archive correction. Current local launch-plan v0.2 now requires a pinned
+process-capture profile, arms the existing process producer before controller
+creation, and gates release on readiness plus trusted enrollment. It requires a
+dedicated initially empty cgroup with subtree termination support and waits for
+subtree quiescence before drain. Failure prevents release or clean publication;
+owned child/subtree cleanup precedes collector abort. No new sensor is introduced.
+
+The independently replayed capture binds native/channel bytes to the exact launch,
+enrollment, task, host, boot, cgroup, producer, phase prefix and controller-completion
+BOOTTIME boundary. Missing controller exec, early collector stop and detected loss
+cannot become clean coverage. A source reference retains the launch configuration
+digest without copying private environment values into evidence. Process return
+code and trace quality remain separate. New portable regressions are supplied for
+user execution; the agent has run no Python, pytest or git commands.
+
+This is a single controller channel integration, not platform qualification or
+implementation freeze. Controller filesystem/network/executable-authority and
+applicable snapshot integration, exact process/task projection and scheduler
+reconciliation, corroborated state, streaming evaluation, reachability and G9/G10
+remain open. Do not start a scientific replicate from this checkpoint alone.
+
 2026-11-10 scheduler archive correction: the user reported 92 passing focused
 tests and one gateway archive import failure after the clock change. The narrow
 builder had omitted four new shared dependencies. The local correction includes

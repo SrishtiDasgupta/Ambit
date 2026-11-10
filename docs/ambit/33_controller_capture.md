@@ -11,10 +11,11 @@ controllers can use the same interfaces. An adapter supplies tool calls,
 request/result bytes and proposed stages; its scientific validator remains a
 separate task-specific component.
 
-This increment captures a trusted process-lifetime enrollment and root-received
-controller declarations. It does **not** provide the complete controller kernel
-trace, confirm that a declared phase happened, or establish complete `G`. Every
-receipt and sealed summary keeps `full_workflow_qualified=false`.
+The current launch path captures trusted process-lifetime enrollment,
+root-received declarations and the existing process-lifecycle channel. It does
+**not** provide every controller sensor family, confirm that a declared phase
+happened, or establish complete `G`. Every receipt and sealed summary keeps
+`full_workflow_qualified=false`.
 
 Trusted setup freezes a launch profile, starts a root-owned receiver and owns the
 run registry. The measured user selects an approved run ID. Neither the user
@@ -79,14 +80,17 @@ credentials and cgroup path/inode.
 
 Each `<run-id>.json` launch profile has a closed schema: argv, environment, cwd,
 positive GID, exact cgroup, output directory, ELF executable SHA-256, socket and
-timeout. Execution UID comes from the registry. Reserved capture environment keys
+timeout. Current launch-plan v0.2 additionally requires a process-capture profile
+path and SHA-256. The older enrollment-only v0.1 plan is rejected for new launches;
+there is no silent capture downgrade. Execution UID comes from the registry. Reserved capture environment keys
 cannot be overridden. Profiles are root-owned `0400` under a private `0700` root.
 Environment values are not copied into capture receipts; their profile digest is
 retained. Pinning the interpreter does not prove that every controller dependency
 or task input was measured or frozen.
 
 The root launcher opens and hashes the approved regular ELF executable and retains
-that descriptor. A blocked bootstrap starts with dropped UID/GID and no
+that descriptor. It arms the existing process collector and waits for its complete
+readiness handshake before spawning a blocked bootstrap with dropped UID/GID and no
 supplementary groups. Root moves it into the approved initially empty cgroup,
 observes its lifetime, commits enrollment, then releases descriptor-based exec.
 Enrollment therefore precedes the controller program. The bootstrap belongs to
@@ -100,10 +104,53 @@ the same active run return its existing future. Receiver restart or pre-existing
 enrollment never silently relaunches a controller. Lifetime replacement requires
 a separately designed, evidence-bound restart protocol.
 
-Timeout or shutdown terminates the owned direct process group and preserves the
-prefix. This does not guarantee termination of descendants that deliberately
-escape that group. Complete descendant supervision and controller sensor
-activation remain admission requirements.
+Current launch requires trusted `cgroup.events` and subtree termination through
+`cgroup.kill`. The dedicated subtree must initially be empty. After the controller
+exits, the launcher waits for the complete subtree to become empty before normal
+drain. Remaining descendants prevent clean finalization. Exceptional cleanup
+reaps the owned direct child, terminates any surviving owned subtree after checking
+its numeric identity, and only then aborts the collector. Unsupported subtree
+termination fails before launch. This lifecycle still needs real-platform
+qualification, including interruption and descendants that change process groups.
+
+## Controller process capture
+
+`controller_process_capture` reuses `process_channel_runtime`, its Linux backend,
+and the existing process-channel finalizer/verifier. It adds no sensor family and
+requires no application, Slurm job or step identity for a login-side controller.
+The frozen registry supplies the task, cluster and execution UID. Scope comes
+from the root-controlled launch cgroup and its observed numeric identity.
+
+`ambit.controller-process-capture-profile/v0.1` freezes collector, BPF object and
+cgroup-probe paths/digests, the existing 262,144-byte ring / 100,000-microsecond
+drain operating point, and bounded readiness/stop timeouts. Artifacts must be
+installed below `/opt/ambit` with trusted directory components, exact ownership,
+single links and modes `0555` for executables or `0444` for BPF. Their digests are
+checked before activation and after stop. This does not substitute for the
+producer's platform qualification receipt.
+
+The raw native capture and independently finalized process channel are preserved
+with the profile, enrollment binding, source reference, collector exit evidence,
+summary and a manifest covering the entire tree. Evidence members become `0400`
+before the outer checksum marker is written last. A private launch-source reference
+binds the original configuration by path and digest; its environment values are
+not copied into the evidence package. Preserve that original immutable trusted
+configuration, the controller capture store and registry for independent replay.
+
+Replay verifies the original launch profile against the enrollment's pinned digest,
+then checks task, host, boot, producer, cgroup, phase-journal bytes and the capture
+interval. The collector must start before enrollment and remain active through
+the parent's BOOTTIME observation of controller completion and subtree quiescence.
+A collector that stopped early cannot publish this boundary. A loss-free trace
+without an observed controller exec also cannot establish controller coverage.
+Detected loss remains a replayable failed channel with explicit counters.
+
+Process return code, process-channel quality, proposed stages and scientific
+utility remain separate. A zero controller return code cannot override failed
+capture. Even a clean process channel leaves filesystem, network, executable
+authority pairing, applicable snapshots, process projection, scheduler binding and
+corroborated state as separate controller integration/admission work. This receipt
+does not attribute every event to the contract task merely by matching PID or UID.
 
 ## Evidence, clocks and publication
 
@@ -165,14 +212,20 @@ before the state-aware evaluator can use them.
 
 ## Operator and acceptance boundary
 
-The root-only `controller_capture_cli` offers `serve`, `launch`, `enroll`, `verify`
-and `proposals`. Every action requires a complete root-owned `0555` runtime archive,
+The root-only `controller_capture_cli` offers `serve`, `launch`, `enroll`, `verify`,
+`verify-process` and `proposals`. Every action requires a complete root-owned `0555` runtime archive,
 its SHA-256, interpreter SHA-256, registry root and capture root. Loaded AMBIT
 modules must originate in that archive. Run from outside the checkout with only
 the admitted archive on PYTHONPATH. `serve` also needs the profile root and a
 root-owned socket parent `0750` with the selected group; the socket is `0660`.
 Runtime parents must be readable by the dropped bootstrap UID. Root-only capture,
 profile and output roots stay outside user-writable trust roots.
+
+`verify-process` additionally requires `--directory` and the expected outer
+`--manifest-sha256`. It independently replays the native/channel pair and its
+still-pinned launch, enrollment, phase prefix and registry sources. It does not
+re-run the workload or reconfigure collectors. Older receipts and their original
+runtimes remain immutable; this new boundary requires a fresh runtime build.
 
 Explicit `enroll` requires PID, expected start ticks, executable digest and a fresh
 trusted snapshot. It cannot prove capture preceded earlier actions. Use the gated
