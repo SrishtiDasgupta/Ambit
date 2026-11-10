@@ -11,6 +11,29 @@ this page records the current conclusion.
 
 ## Active execution boundary
 
+2026-11-10 implementation continuation: the user reports that the all-step custody
+tests passed and the change was pushed. This is a user-reported portable result;
+the formal G3 test receipt and platform qualification remain separate gates.
+The next local implementation connects each imported step to canonical channel
+replay, exact rank/process joins, paired executable identity and disk-spooled
+resource observations. It retains normalized operations for the generic policy
+resolver. Task identity is derived from the frozen plan. A generic run merger
+replays all derived steps and one shared assembly, rejecting duplicated source
+operations across them. Two workers remain the default.
+
+Run evidence v0.2 adds explicit derived-step coverage and fingerprints the complete
+child tree including its checksum marker. Publication can reuse a child replay
+within the same transaction only after exact byte/control/registry checks; separate
+verification always reconstructs the sources. Tests are supplied for user execution
+for this continuation and have not been run by the agent.
+
+Implementation freeze has **not** been reached. Remaining acceptance boundaries
+are trusted controller/process and scheduler reconciliation integration, host-local
+workflow-state capture, the large-stream evaluator/package bridge, and reachability
+plus G9/G10 admission. The retained 027 run cannot supply missing host timelines by
+relabeling controller stage names. No complete G, excess-authority result, or
+matched deterministic/agentic comparison is established by these changes.
+
 2026-11-10 next increment: generic all-registered-step source ingestion is
 implemented locally in `production_native_run_evidence` with a typed source adapter,
 two bounded spawn workers by default, exact registry anchoring, independent child

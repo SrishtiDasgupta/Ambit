@@ -22,7 +22,7 @@ from .production_native_run_registry import (
 from .runtime_implementation_identity import require_loaded_module_source
 
 
-SCHEMA = "ambit.production-native-run-evidence/v0.1"
+SCHEMA = "ambit.production-native-run-evidence/v0.2"
 _MODULE = "src.ambit.production_native_run_evidence"
 _ROOT = {"SHA256SUMS", "plan.json", "bindings", "steps", "summary.json",
          "implementation.py", "adapter.py"}
@@ -111,7 +111,7 @@ def _adapter_source(adapter: NativeStepEvidenceAdapter) -> bytes:
     return _module_source(type(adapter).__module__)
 
 
-def _manifest(root: Path) -> bytes:
+def _manifest(root: Path, *, include_root_manifest: bool = False) -> bytes:
     entries = []
     for path in sorted(root.rglob("*")):
         if path.is_symlink():
@@ -119,9 +119,9 @@ def _manifest(root: Path) -> bytes:
         relative = path.relative_to(root).as_posix()
         if "\n" in relative or "\r" in relative:
             raise NativeRunEvidenceError("package member name cannot be represented in a manifest")
-        if path.is_file() and relative != "SHA256SUMS":
+        if path.is_file() and (relative != "SHA256SUMS" or include_root_manifest):
             entries.append(f"{_file(path)}  {relative}\n")
-        elif not path.is_dir() and relative != "SHA256SUMS":
+        elif not path.is_dir() and (relative != "SHA256SUMS" or include_root_manifest):
             raise NativeRunEvidenceError("package contains a non-regular entry")
     return "".join(entries).encode()
 
@@ -151,14 +151,18 @@ def _step(adapter: NativeStepEvidenceAdapter, binding: ProductionNativeRunBindin
             created = adapter.create(plan_payload=plan_payload,
                                      binding_payload=encode_production_native_run_binding(binding),
                                      destination=destination)
+        tree_before = hashlib.sha256(_manifest(destination, include_root_manifest=True)).hexdigest()
         report = adapter.verify(destination)
         _check_report(binding, report, plan_sha256)
         if plan_payload is not None and created != report:
             raise NativeRunEvidenceError("created step differs from independent replay")
+        tree_after = hashlib.sha256(_manifest(destination, include_root_manifest=True)).hexdigest()
+        if tree_before != tree_after:
+            raise NativeRunEvidenceError("step bytes changed during semantic replay")
         return {"attempt_ordinal": binding.attempt_ordinal, "job_id": binding.job_id,
                 "step_number": binding.step_number, "directory": _name(binding),
                 "binding_sha256": hashlib.sha256(encode_production_native_run_binding(binding)).hexdigest(),
-                "step_tree_sha256": hashlib.sha256(_manifest(destination)).hexdigest(),
+                "step_tree_sha256": tree_after,
                 "source_summary": report}
     except Exception as exc:
         raise NativeRunEvidenceError(
@@ -194,11 +198,14 @@ def _summary(plan_payload: bytes, adapter: NativeStepEvidenceAdapter,
     if not isinstance(runtime_sha256, str) or re.fullmatch(r"[0-9a-f]{64}", runtime_sha256) is None:
         raise NativeRunEvidenceError("runtime digest is invalid")
     plan = decode_production_native_run_plan(plan_payload)
+    coverage = getattr(adapter, "coverage", "all-registered-step-sources")
+    if coverage not in {"all-registered-step-sources", "all-registered-step-derived"}:
+        raise NativeRunEvidenceError("adapter coverage is unsupported")
     return {"schema_version": SCHEMA, "run_id": plan.run_id, "task_id": plan.task_id,
             "plan_sha256": hashlib.sha256(plan_payload).hexdigest(),
             "adapter_id": adapter.adapter_id, "runtime_sha256": runtime_sha256,
             "step_count": len(steps), "steps": steps,
-            "coverage": "all-registered-step-sources", "full_workflow_qualified": False,
+            "coverage": coverage, "full_workflow_qualified": False,
             "scheduler_reconciliation": "pending",
             "controller_scheduler_evidence": "separate-source-required",
             "verification": "pass"}
@@ -251,9 +258,26 @@ def create_native_run_evidence(
     result = _summary(plan_payload, adapter, steps, runtime_sha256)
     _write(stage / "summary.json", _canonical(result))
     _write(stage / "SHA256SUMS", _manifest(stage))
-    if verify_native_run_evidence(destination=stage, registry=registry, adapter=adapter,
-                                  runtime_sha256=runtime_sha256, max_workers=max_workers) != result:
-        raise NativeRunEvidenceError("all-step prepublication replay disagrees")
+    # Every child has already passed independent semantic replay over a stable
+    # exact tree. Reuse that result only inside this transaction, conditioned on
+    # unchanged content, controls, implementation and trusted registry anchors.
+    for step in steps:
+        if hashlib.sha256(_manifest(stage / "steps" / str(step["directory"]),
+                                   include_root_manifest=True)).hexdigest() != step["step_tree_sha256"]:
+            raise NativeRunEvidenceError("replayed step bytes changed before publication")
+    if ({path.name for path in stage.iterdir()} != _ROOT
+            or {path.name for path in (stage / "steps").iterdir()} != {_name(item) for item in bindings}
+            or {path.name for path in (stage / "bindings").iterdir()}
+            != {_name(item) + ".json" for item in bindings}
+            or plan != registry.load(run_id) or bindings != registry.load_bindings(run_id)
+            or _read(stage / "plan.json") != plan_payload
+            or any(_read(stage / "bindings" / (_name(item) + ".json"))
+                   != encode_production_native_run_binding(item) for item in bindings)
+            or _read(stage / "adapter.py") != _adapter_source(adapter)
+            or _read(stage / "implementation.py") != _module_source(_MODULE)
+            or _read(stage / "summary.json") != _canonical(result)
+            or _read(stage / "SHA256SUMS") != _manifest(stage)):
+        raise NativeRunEvidenceError("all-step prepublication content binding disagrees")
     # Reserve the final boundary exclusively. Its manifest is the publication
     # marker and is linked last; readers reject any interrupted unsealed boundary.
     destination.mkdir(mode=0o700)

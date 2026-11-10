@@ -10,6 +10,31 @@ decisions are in
 [schema compatibility and normalization](19_schema_compatibility_and_normalization.md).
 Detailed design belongs in the focused documents linked throughout this page.
 
+## 2026-11-10 all-step worker derivation and shared-source merge implemented locally
+
+The user reports all tests passed and pushed the preceding source-custody increment.
+The next implementation connects every registered step to canonical channels,
+reconstructed rank/process joins, paired executable identity and filesystem/network
+observations, retaining normalized operation sets for policy resolution. Generic
+task identity comes from the imported frozen plan. Worker derivation excludes
+scheduler observations; a run-level merger replays one shared assembly once and
+rejects global source-operation duplicates across all steps and the shared source.
+
+Run evidence v0.2 distinguishes derived-step coverage and binds complete child
+trees including their own checksum markers. Creation avoids repeating full
+normalization at publication by reusing a child replay only inside the same
+transaction after exact byte/control/registry checks. Independent verify still
+reconstructs every source. No cross-run verification cache is introduced.
+Regression tests cover generic task propagation, real executable joins, shared-source
+multiplicity, unknown identity preservation, changed native manifests, changed
+projections, worker failure and replay-time byte mutation. They are supplied for
+user execution; the agent ran no Python, pytest or git commands.
+
+This is not implementation freeze or experiment admission. Controller/state capture,
+the final large-stream evaluator bridge and reachability/admission closure remain
+open. Missing host timelines in retained qualification 027 cannot be reconstructed
+from stage names alone. Its old selected-step results remain unchanged.
+
 ## 2026-11-10 generic all-step source custody implemented locally
 
 The next source-ingestion increment enumerates the trusted run registry rather

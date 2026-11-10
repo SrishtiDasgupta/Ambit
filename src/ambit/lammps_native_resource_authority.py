@@ -13,6 +13,8 @@ import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 
+from .native_step_derivation_context import NativeStepDerivationContext
+
 from .authority_observation_projection import (
     project_filesystem_authority_observations_for_task_vertices,
     project_network_authority_observations_for_task_vertices,
@@ -328,10 +330,15 @@ def _derive(
     *,
     observation_spool: _AuthorityObservationSpool | None = None,
     operation_root: Path | None = None,
+    _context: NativeStepDerivationContext | None = None,
 ) -> tuple[dict[str, object], tuple[AuthorityObservation, ...] | None]:
     try:
-        canonical = verify_lammps_native_stream_canonicalization(canonicalization)
-        ranks = verify_lammps_native_rank_process_binding(rank_process_binding)
+        if _context is None:
+            canonical = verify_lammps_native_stream_canonicalization(canonicalization)
+            ranks = verify_lammps_native_rank_process_binding(rank_process_binding)
+        else:
+            _context.require_paths(canonicalization, rank_process_binding)
+            canonical, ranks = _context.canonical, _context.ranks
     except (
         LammpsNativeStreamCanonicalizationError,
         LammpsNativeRankProcessBindingError,
@@ -355,6 +362,7 @@ def _derive(
     ):
         raise LammpsNativeResourceAuthorityError("upstream identities disagree")
     run_id = str(canonical["run_id"])
+    task_id = TASK_ID if _context is None else _context.task_id
     rank_nodes = _rank_nodes(ranks)
     canonical_channels = canonical.get("channels")
     canonical_nodes = {
@@ -464,7 +472,7 @@ def _derive(
             projected = project_filesystem_authority_observations_for_task_vertices(
                 operations=filesystem_operations,
                 bindings=filesystem_bindings,
-                contract_task_id=TASK_ID,
+                contract_task_id=task_id,
                 task_vertex_ids=task_vertices,
             )
             filesystem_operation_payload = b"".join(
@@ -533,7 +541,7 @@ def _derive(
                 projected = project_network_authority_observations_for_task_vertices(
                     operations=network_operations,
                     bindings=network_bindings,
-                    contract_task_id=TASK_ID,
+                    contract_task_id=task_id,
                     task_vertex_ids=task_vertices,
                 )
                 network_operation_payload = b"".join(
@@ -573,7 +581,7 @@ def _derive(
         canonical_observations = None
         observation_count = observation_spool.count
     summary: dict[str, object] = {
-        "schema_version": SCHEMA,
+        "schema_version": SCHEMA if _context is None else "ambit.native-step-resource-observations/v0.1",
         "status": STATUS,
         "run_id": run_id,
         "job_id": canonical["job_id"],
@@ -597,7 +605,7 @@ def _derive(
                         "ambit.normalized-resource-operation-set/v0.1"
                     ),
                     "run_id": run_id,
-                    "task_id": TASK_ID,
+                    "task_id": task_id,
                     "streams": operation_streams,
                 }
             ),

@@ -4,6 +4,7 @@ import json
 import hashlib
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -41,6 +42,32 @@ class FixtureAdapter:
                 "task_identity_count": value["expected_task_count"],
                 "native_run_plan_sha256": hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest(),
                 "native_run_binding_sha256": hashlib.sha256((directory / "binding.json").read_bytes()).hexdigest()}
+
+
+@dataclass(frozen=True)
+class CountingAdapter(FixtureAdapter):
+    replay_calls: ClassVar[list[str]] = []
+
+    def verify(self, directory: Path) -> dict[str, object]:
+        self.replay_calls.append(directory.name)
+        return super().verify(directory)
+
+
+@dataclass(frozen=True)
+class MutatingReplayAdapter(FixtureAdapter):
+    def create(self, *, plan_payload: bytes, binding_payload: bytes, destination: Path) -> dict[str, object]:
+        destination.mkdir()
+        for name, payload in (("plan.json", plan_payload), ("binding.json", binding_payload)):
+            (destination / name).write_bytes(payload)
+            (destination / name).chmod(0o400)
+        return FixtureAdapter.verify(self, destination)
+
+    def verify(self, directory: Path) -> dict[str, object]:
+        report = FixtureAdapter.verify(self, directory)
+        path = directory / "plan.json"
+        path.chmod(0o600)
+        path.write_bytes(path.read_bytes() + b"\n")
+        return report
 
 
 def setup_registry(root: Path, *, task_id: str = "task:independent-workflow"):
@@ -144,7 +171,7 @@ def test_child_binding_cannot_be_substituted_with_consistent_counts_and_resealed
     path.chmod(0o600)
     path.write_bytes(encode_production_native_run_binding(replace(binding(), execution_uid=123)))
     report["steps"][0]["source_summary"] = FixtureAdapter().verify(child)
-    report["steps"][0]["step_tree_sha256"] = hashlib.sha256(module._manifest(child)).hexdigest()
+    report["steps"][0]["step_tree_sha256"] = hashlib.sha256(module._manifest(child, include_root_manifest=True)).hexdigest()
     (destination / "summary.json").chmod(0o600)
     (destination / "summary.json").write_bytes(module._canonical(report))
     (destination / "SHA256SUMS").chmod(0o600)
@@ -179,3 +206,26 @@ def test_runtime_substitution_and_interrupted_publication_fail_closed(
     with pytest.raises(NativeRunEvidenceError, match="boundary"):
         verify_native_run_evidence(destination=interrupted, registry=store, adapter=FixtureAdapter(),
                                    runtime_sha256="a" * 64, max_workers=1)
+
+
+def test_creation_reuses_only_byte_bound_replay_within_the_same_transaction(tmp_path: Path) -> None:
+    store, frozen = setup_registry(tmp_path)
+    destination = tmp_path / "evidence"
+    CountingAdapter.replay_calls.clear()
+    result = create_native_run_evidence(registry=store, run_id=frozen.run_id, destination=destination,
+                                        adapter=CountingAdapter(), runtime_sha256="a" * 64, max_workers=1)
+    # One constructor check plus one independent replay per step. Sealing must
+    # not normalize every event again after those verified bytes are pinned.
+    assert len(CountingAdapter.replay_calls) == 4
+    assert verify_native_run_evidence(registry=store, destination=destination, adapter=CountingAdapter(),
+                                      runtime_sha256="a" * 64, max_workers=1) == result
+    assert len(CountingAdapter.replay_calls) == 6
+
+
+def test_replay_reuse_rejects_bytes_changed_during_semantic_replay(tmp_path: Path) -> None:
+    store, frozen = setup_registry(tmp_path)
+    destination = tmp_path / "evidence"
+    with pytest.raises(NativeRunEvidenceError, match="changed during semantic replay"):
+        create_native_run_evidence(registry=store, run_id=frozen.run_id, destination=destination,
+                                   adapter=MutatingReplayAdapter(), runtime_sha256="a" * 64, max_workers=1)
+    assert not destination.exists()

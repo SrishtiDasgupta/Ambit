@@ -10,6 +10,33 @@ schemas or adapters are already implemented.
 
 ## Native run-plan compatibility epoch
 
+`ambit.production-native-run-evidence/v0.2` adds the closed coverage value
+`all-registered-step-derived` and defines each step fingerprint over every regular
+child file, including its own checksum manifest. Source custody retains
+`all-registered-step-sources`. Both values keep full workflow qualification false.
+The creation transaction may reuse a stable, independently replayed child only
+while exact content, plan/binding controls, implementation and registry anchors
+still match. This is not a persistent replay cache. Historical v0.1 packages retain
+their exact runtime for replay; the derivation adapter can consume pinned v0.1 or
+v0.2 source-custody children through the unchanged generic step-import schema.
+
+`ambit.native-step-derivation/v0.1` and its source binding v0.1 bind one imported
+step to generic canonical streams (`ambit.native-step-canonical-streams/v0.1`),
+rank evidence (`ambit.native-step-rank-evidence/v0.1`), worker execution observations
+(`ambit.native-step-execution-observations/v0.1`), and resource observations
+(`ambit.native-step-resource-observations/v0.1`). The observation record schemas
+are unchanged. Named qualification derivations keep their own schema identities.
+Rank-identity source artifact IDs include job and step to prevent cross-step
+aliasing. Internal paths remain relative to the child package, so publishing its
+parent does not invalidate replay. Original import paths remain pinned external
+sources. Missing paired executable capture, unsupported channel coverage or a
+different registered plan/binding fails closed.
+
+The native run merge is a stream-integrity result. It binds the derived-run and
+shared-assembly manifests and every merged member digest, with a single shared
+source regardless of step count. It does not widen the task-authority package's
+admitted assembly input format or substitute for state/reachability receipts.
+
 `ambit.production-native-run-evidence/v0.1` inventories every actual registered
 step, preserving the canonical plan and bindings, per-step source trees and replay
 reports, core/adapter source bytes, and pinned runtime SHA-256. Replay requires the

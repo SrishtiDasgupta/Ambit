@@ -62,3 +62,16 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
     assert completed.stdout == b""
     assert b"registry root is invalid" in completed.stderr
     assert not (tmp_path / "absent-registry").exists()
+
+
+@pytest.mark.parametrize("name", ["production_native_run_derivation_cli", "native_run_observation_federation_cli"])
+def test_new_run_processing_clis_are_importable_from_the_complete_archive(tmp_path: Path, name: str) -> None:
+    from src.ambit.production_seven_channel_zipapp import build_production_seven_channel_zipapp_v01
+    archive = tmp_path / "runtime.pyz"
+    build_production_seven_channel_zipapp_v01(Path(__file__).resolve().parents[2], archive)
+    result = subprocess.run([sys.executable, "-m", "src.ambit." + name, "--help"], cwd=tmp_path,
+                            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                                 "PYTHONPATH": str(archive), "PYTHONDONTWRITEBYTECODE": "1"},
+                            capture_output=True, check=False)
+    assert result.returncode == 0, result.stderr.decode()
+    assert b"create" in result.stdout and b"verify" in result.stdout

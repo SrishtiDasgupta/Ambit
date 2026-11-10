@@ -10,6 +10,39 @@ For terminology, see the [glossary](02_glossary.md).
 
 ## Evidence lifecycle
 
+The next processing boundary is now represented by `native_step_derivation` and
+`production_native_run_derivation_cli`. Every registered imported step is replayed
+into exact node/rank canonical channels, rank/process projections, paired executable
+observations, filesystem/network observations, and a normalized resource-operation
+set. Channel replay compares its retained native-capture manifest with the exact
+imported source manifest. Rank projections are reconstructed, not accepted from
+their checksum alone. Generic task identity comes from the frozen imported plan;
+the shared normalization algorithms receive an explicit replay context rather than
+their named qualification's task constant. Generic outputs have distinct schemas.
+
+All-step run packages now use v0.2 and distinguish source custody from
+`all-registered-step-derived` coverage. Complete child-tree fingerprints include
+the child's own checksum manifest. During creation, independent child replay is
+reused only inside the same transaction while those exact bytes, controls, loaded
+implementations and registry inventory remain unchanged. This avoids a redundant
+full normalization immediately before publication. A separate verify invocation
+reconstructs every child again; no cross-run or path/mtime-based cache exists.
+
+`native_run_observation_federation` replays the complete derived run once with
+bounded workers and one separate shared observation assembly once. It then merges
+both worker streams from each step and the shared source with global record and
+source-operation duplicate rejection. Stream digests come from the pinned upstream
+manifests, rather than being freshly trusted after replay. Scheduler records cannot
+be supplied to the per-step worker derivation. The shared assembly still needs its
+own controller attribution and source coverage; its role label proves neither.
+
+These packages do not manufacture workflow-state evidence, resolve resource policy
+without its binding inputs, or establish reachability. Their reports keep
+`full_workflow_qualified=false`. Controller enrollment/reconciliation, per-host
+state capture, the final stream-to-evaluation integration and G9/G10 admission are
+still required before matched scientific measurements. Existing selected-step
+artifacts remain qualification evidence with their original pinned runtimes.
+
 The generic `production_native_run_evidence` package now materializes every actual
 registered step through a trusted source adapter. It snapshots the frozen plan and
 binding inventory, checks them against the trusted registry before and after

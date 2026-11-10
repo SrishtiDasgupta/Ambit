@@ -10,6 +10,8 @@ import shutil
 import stat
 from pathlib import Path
 
+from .native_step_derivation_context import NativeStepDerivationContext
+
 from .authority_observation_projection import (
     AuthorityObservationProjectionError,
     project_canonical_authority_observations_for_task_vertices,
@@ -428,16 +430,26 @@ def _derive(
     native_import: Path,
     canonicalization: Path,
     rank_process_binding: Path,
-    authority_source: Path,
-    scheduler_normalizer: Path,
+    authority_source: Path | None,
+    scheduler_normalizer: Path | None,
+    *, _context: NativeStepDerivationContext | None = None,
 ) -> tuple[dict[str, object], tuple[AuthorityObservation, ...]]:
     try:
-        native = verify_lammps_native_evidence_import(native_import)
-        canonical = verify_lammps_native_stream_canonicalization(canonicalization)
-        ranks = verify_lammps_native_rank_process_binding(rank_process_binding)
-        authority = verify_lammps_native_authority_source(
-            authority_source, normalizer_path=scheduler_normalizer
-        )
+        if _context is None:
+            if authority_source is None or scheduler_normalizer is None:
+                raise LammpsNativeExecutionAuthorityError("shared scheduler source is required")
+            native = verify_lammps_native_evidence_import(native_import)
+            canonical = verify_lammps_native_stream_canonicalization(canonicalization)
+            ranks = verify_lammps_native_rank_process_binding(rank_process_binding)
+            authority = verify_lammps_native_authority_source(
+                authority_source, normalizer_path=scheduler_normalizer
+            )
+        else:
+            _context.require_paths(canonicalization, rank_process_binding, native_import)
+            if authority_source is not None or scheduler_normalizer is not None:
+                raise LammpsNativeExecutionAuthorityError("worker steps cannot duplicate scheduler sources")
+            native, canonical, ranks = _context.native, _context.canonical, _context.ranks
+            authority = {**native, "scheduler_operations": 0}
     except _UPSTREAM_ERRORS as exc:
         raise LammpsNativeExecutionAuthorityError(
             "upstream package replay failed"
@@ -455,6 +467,7 @@ def _derive(
     native_manifest_sha256 = _sha(
         _read(native_import / "SHA256SUMS", "native import manifest")
     )
+    task_id = TASK_ID if _context is None else _context.task_id
     observations: list[AuthorityObservation] = []
     process_count = 0
     container_count = 0
@@ -558,7 +571,7 @@ def _derive(
             projected = project_canonical_authority_observations_for_task_vertices(
                 operations=operations,
                 bindings=bindings,
-                contract_task_id=TASK_ID,
+                contract_task_id=task_id,
                 task_vertex_ids=task_vertices,
             )
         except _UPSTREAM_ERRORS as exc:
@@ -590,7 +603,7 @@ def _derive(
     ):
         raise LammpsNativeExecutionAuthorityError("rank accounting disagrees")
     try:
-        scheduler = _scheduler_observations(
+        scheduler = () if _context is not None else _scheduler_observations(
             authority_source,
             scheduler_normalizer,
             run_id=str(native["run_id"]),
@@ -642,7 +655,7 @@ def _derive(
         for operation in sorted({item.operation for item in replayed})
     }
     summary: dict[str, object] = {
-        "schema_version": SCHEMA,
+        "schema_version": SCHEMA if _context is None else "ambit.native-step-execution-observations/v0.1",
         "status": STATUS,
         "run_id": native["run_id"],
         "job_id": native["job_id"],

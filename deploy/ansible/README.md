@@ -1,5 +1,42 @@
 # AMBIT White Lion pilot orchestration
 
+## All-step worker derivation and shared run merge
+
+After all-step custody is qualified, the trusted host can invoke
+`src.ambit.production_native_run_derivation_cli create DESTINATION` with
+`--run-id`, `--registry-root`, `--source-run`, `--source-manifest-sha256`,
+`--runtime`, `--runtime-sha256` and `--workers` (default 2). Independent `verify`
+uses the same arguments except `--run-id`, deriving the identity from the retained
+plan. As with ingestion, execute from outside the repository using only the pinned
+archive on `PYTHONPATH`. All registered steps must be present. Neither a selected
+step nor an old named-schema import is accepted as the complete input.
+
+Each child retains generic canonical streams, rank evidence, execution/resource
+observation streams and normalized resource operations. Generic task identity is
+taken from the frozen imported plan. Missing executable captures or loss accounting
+failures stop publication; a failed prefix is never labeled a complete run. The
+runtime must be rebuilt for this code and v0.2 run evidence must use a fresh output.
+Old artifacts and their pinned runtimes must be preserved.
+
+`src.ambit.native_run_observation_federation_cli create OUTPUT` merges the entire
+derived run with one shared run-level observation assembly. Required arguments are
+`--run-id`, `--registry-root`, `--source-run`, `--source-manifest-sha256`,
+`--derived-run`, `--derived-manifest-sha256`, `--shared-assembly`,
+`--shared-manifest-sha256`, `--projector`, `--assembler`, `--runtime` and
+`--runtime-sha256`; `--workers` defaults to 2. `verify` additionally requires
+`--output-sha256`. The projector and assembler source files must match the
+implementations loaded from the pinned archive. Retain the returned JSON report
+with the merged stream; it records input/output digests and limited coverage.
+Every replay rebuilds source semantics. The merged output preserves unknown
+bindings and remains `stream-integrity-only`.
+
+These interfaces submit no workload. Do not start another measured LAMMPS run to
+exercise offline derivation. First qualify the retained sources; trusted
+controller/state capture, policy/evaluator integration and reachability admission
+remain necessary before a new matched experiment epoch. Scratch follows TMPDIR;
+the trusted launcher must select a private directory on a filesystem with capacity
+for concurrent replay and the SQLite spool, rather than filling the login root.
+
 ## Generic all-registered-step source custody
 
 `src.ambit.production_native_run_evidence_cli` is a trusted offline host interface,

@@ -113,8 +113,9 @@ def test_creates_and_replays_topology_generic_resource_authority(
     }
 
 
+@pytest.mark.parametrize("contract_task", [None, "task:dataset-report"])
 def test_derives_every_scheduler_selected_node_and_rank(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, contract_task: str | None,
 ) -> None:
     run_id = observation().run_id
     nodes = ("node-1", "node-2")
@@ -199,7 +200,9 @@ def test_derives_every_scheduler_selected_node_and_rank(
         lambda **_kwargs: object(),
     )
     counter = iter(range(1, 6))
-    project = lambda **_kwargs: (observation(next(counter)),)  # noqa: E731
+    def project(**kwargs):
+        assert kwargs["contract_task_id"] == (contract_task or resource_authority.TASK_ID)
+        return (observation(next(counter)),)
     monkeypatch.setattr(
         resource_authority,
         "project_filesystem_authority_observations_for_task_vertices",
@@ -211,7 +214,15 @@ def test_derives_every_scheduler_selected_node_and_rank(
         project,
     )
 
-    summary, observations = resource_authority._derive(tmp_path, tmp_path)
+    context_arguments = {}
+    if contract_task is not None:
+        from src.ambit.native_step_derivation_context import NativeStepDerivationContext
+        canonical["task_id"] = ranks["task_id"] = contract_task
+        native = {**canonical, "task_identity_count": 3}
+        context_arguments["_context"] = NativeStepDerivationContext(
+            tmp_path, tmp_path, tmp_path, native, canonical, ranks,
+        )
+    summary, observations = resource_authority._derive(tmp_path, tmp_path, **context_arguments)
 
     assert summary["node_count"] == 2
     assert summary["rank_count"] == 3
@@ -227,6 +238,7 @@ def test_derives_every_scheduler_selected_node_and_rank(
         tmp_path,
         tmp_path,
         operation_root=operation_root,
+        **context_arguments,
     )
     operation_index = json.loads((operation_root / "index.json").read_bytes())
     assert retained_summary == summary
@@ -247,6 +259,7 @@ def test_derives_every_scheduler_selected_node_and_rank(
             tmp_path,
             tmp_path,
             observation_spool=spool,
+            **context_arguments,
         )
         output = tmp_path / "spooled-authority-observations.jsonl"
         spool.write(output)
