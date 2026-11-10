@@ -6,6 +6,12 @@
 
 ## Dynamic DNS caller correction candidate — 2026-11-10
 
+Qualification `20261111-003` reached a packet-query verifier rejection on helper
+length bounds. Query and response packet copies now both preserve explicit
+12..512-byte helper bounds with full-width unsigned lengths and compiler
+barriers. This changes no event semantics, accepted topology or ABI; platform
+loading and qualification remain pending.
+
 Qualification `20261111-002` exposed a second verifier proof failure on the
 accumulated destination offset. Its direct `<512` check is now preserved with
 a compiler barrier as well as the length check. The payload limit, iterator

@@ -443,7 +443,7 @@ int dns2_query(struct __sk_buff *skb)
     struct ambit_dns2_record *witness, *record, *output;
     struct ambit_dns2_key key = {};
     struct ambit_dns2_packet parsed = {};
-    ambit_dns2_u32 length;
+    ambit_dns2_u64 length;
     int index;
     if (config == 0 || counter == 0 || packet(skb, &parsed, config, counter, 0) != 0)
         return 1;
@@ -462,6 +462,8 @@ int dns2_query(struct __sk_buff *skb)
     }
     copy_record(record, witness);
     length = parsed.length > AMBIT_DNS2_PAYLOAD_BYTES ? AMBIT_DNS2_PAYLOAD_BYTES : parsed.length;
+    /* Retain the direct helper-size proof after LLVM's packet/map comparisons. */
+    asm volatile("" : "+r"(length));
     if (length < 12U || length > AMBIT_DNS2_PAYLOAD_BYTES
         || length != witness->query_payload_length || parsed.family != witness->address_family
         || parsed.destination_port != witness->server_port
@@ -512,7 +514,7 @@ int dns2_response(struct __sk_buff *skb)
     struct ambit_dns2_key key = {};
     struct ambit_dns2_record *pending, *output;
     struct ambit_dns2_packet parsed = {};
-    ambit_dns2_u32 length;
+    ambit_dns2_u64 length;
     int index;
     if (config == 0 || counter == 0 || packet(skb, &parsed, config, counter, 1) != 0)
         return 1;
@@ -540,6 +542,7 @@ int dns2_response(struct __sk_buff *skb)
     output->response_boot_ns = bpf_ktime_get_boot_ns();
     output->response_cpu = bpf_get_smp_processor_id();
     length = parsed.length > AMBIT_DNS2_PAYLOAD_BYTES ? AMBIT_DNS2_PAYLOAD_BYTES : parsed.length;
+    asm volatile("" : "+r"(length));
     if (length < 12U || length > AMBIT_DNS2_PAYLOAD_BYTES
         || bpf_skb_load_bytes(skb, parsed.offset, output->response_payload, length) != 0) {
         bpf_ringbuf_discard(output, 0);

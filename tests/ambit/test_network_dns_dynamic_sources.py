@@ -81,3 +81,15 @@ def test_query_copy_bounds_use_full_width_helper_arguments():
         "copied >= AMBIT_DNS2_PAYLOAD_BYTES") < query.index("bpf_probe_read_user(")
     assert "size > AMBIT_DNS2_PAYLOAD_BYTES - copied" in query
     assert "copied + size >" not in query
+
+
+@pytest.mark.parametrize("hook", ["dns2_query", "dns2_response"])
+def test_packet_payload_helpers_preserve_explicit_length_bounds(hook):
+    source = (SOURCE / "network_dns_dynamic_v02.bpf.c").read_text()
+    body = source.split(f"int {hook}(struct __sk_buff *skb)", 1)[1].split(
+        '\n}\n', 1)[0]
+    assert "ambit_dns2_u64 length;" in body
+    barrier = body.index('asm volatile("" : "+r"(length));')
+    bounds = body.index("if (length < 12U || length > AMBIT_DNS2_PAYLOAD_BYTES")
+    helper = body.index("bpf_skb_load_bytes(")
+    assert barrier < bounds < helper

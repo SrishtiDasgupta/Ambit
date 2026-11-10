@@ -1,5 +1,10 @@
 # AMBIT Production Readiness and Release Gates
 
+Dynamic DNS qualification `20261111-003` failed at verifier loading of
+`dns2_query` on its packet-copy length. Both packet directions now preserve
+explicit length checks in the candidate. This is still not a successful load or
+qualification; fresh native evidence is required.
+
 Dynamic DNS qualification `20261111-002` still failed before readiness, now on
 the destination offset rather than negative helper length. An explicit compiler
 barrier preserves the offset range check in the candidate. No successful native

@@ -1,5 +1,14 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Dynamic DNS packet helper length bounds
+
+Qualification `20261111-003` failed before readiness in `dns2_query`, rather
+than the earlier sender hook: the packet-load length retained a full u32 range
+at the helper call. Both query and response packet-copy lengths now use explicit
+full-width bounds preserved by compiler barriers. Tests guard both call sites.
+Capture semantics and ABI remain unchanged; native load and qualification remain
+unproven until a fresh build and run pass.
+
 ## 2026-11-11 — Dynamic DNS destination-offset verifier correction
 
 Qualification `20261111-002` cleared the negative-length rejection but failed
