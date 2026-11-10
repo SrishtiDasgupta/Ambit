@@ -319,35 +319,41 @@ static __always_inline int send_exit(int result, ambit_dns2_u32 hook)
 SEC("fentry/sock_sendmsg")
 int BPF_PROG(dns2_send_enter, struct socket *socket, struct msghdr *message)
 {
+    (void)ctx;
     return send_enter(socket, message, 1);
 }
 SEC("fexit/sock_sendmsg")
 int BPF_PROG(dns2_send_exit, struct socket *socket, struct msghdr *message, int result)
 {
+    (void)ctx;
     (void)socket; (void)message;
     return send_exit(result, 1);
 }
 SEC("fentry/inet_sendmsg")
 int BPF_PROG(dns2_inet_enter, struct socket *socket, struct msghdr *message, size_t size)
 {
+    (void)ctx;
     (void)size;
     return send_enter(socket, message, 2);
 }
 SEC("fexit/inet_sendmsg")
 int BPF_PROG(dns2_inet_exit, struct socket *socket, struct msghdr *message, size_t size, int result)
 {
+    (void)ctx;
     (void)socket; (void)message; (void)size;
     return send_exit(result, 2);
 }
 SEC("fentry/inet6_sendmsg")
 int BPF_PROG(dns2_inet6_enter, struct socket *socket, struct msghdr *message, size_t size)
 {
+    (void)ctx;
     (void)size;
     return send_enter(socket, message, 3);
 }
 SEC("fexit/inet6_sendmsg")
 int BPF_PROG(dns2_inet6_exit, struct socket *socket, struct msghdr *message, size_t size, int result)
 {
+    (void)ctx;
     (void)socket; (void)message; (void)size;
     return send_exit(result, 3);
 }

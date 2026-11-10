@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import shutil
+import re
 import subprocess
 from pathlib import Path
 
@@ -8,6 +9,28 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "src/ambit/sensors/network"
+
+
+def test_tracing_hooks_compile_with_implicit_context_under_strict_warnings(tmp_path):
+    compiler = shutil.which("cc")
+    if compiler is None:
+        pytest.skip("C compiler is unavailable")
+    source = (SOURCE / "network_dns_dynamic_v02.bpf.c").read_text()
+    hooks = re.findall(r"int BPF_PROG\([^\n]+\)\n\{.*?\n\}", source, re.S)
+    assert len(hooks) == 6
+    # Model the implicit parameter supplied to the implementation by libbpf.
+    unit = tmp_path / "hooks.c"
+    unit.write_text(
+        '#include <stddef.h>\nstruct socket; struct msghdr;\n'
+        '#define BPF_PROG(name, ...) name(unsigned long long *ctx, __VA_ARGS__)\n'
+        'int send_enter(struct socket *, struct msghdr *, int);\n'
+        'int send_exit(int, int);\n' + '\n'.join(hooks) + '\n'
+    )
+    result = subprocess.run(
+        [compiler, "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+         "-fsyntax-only", str(unit)], capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_dynamic_abi_c_layout_matches_independent_decoder(tmp_path):

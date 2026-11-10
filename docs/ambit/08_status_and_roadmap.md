@@ -1,5 +1,14 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Dynamic DNS strict-build correction
+
+White Lion compilation rejected the implicit unused `ctx` parameter in all six
+libbpf tracing wrappers. Each wrapper now explicitly discards that parameter;
+strict compiler warnings remain enabled. A portable C compilation regression
+covers all six extracted wrapper bodies with the implicit context signature.
+Native build and platform qualification remain pending; capture semantics and ABI
+are unchanged.
+
 [Previous: Deployment](07_deployment.md) · [Documentation index](README.md) ·
 [Project README](../../README.md)
 

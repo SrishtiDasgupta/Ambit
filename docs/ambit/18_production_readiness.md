@@ -1,5 +1,10 @@
 # AMBIT Production Readiness and Release Gates
 
+2026-11-11 dynamic DNS build status: the reported six unused implicit tracing
+context parameters have been explicitly discarded without disabling warnings.
+The corrected native producer still requires a successful White Lion build and
+qualification. This correction supplies no new platform evidence.
+
 [Previous: Filesystem sensor semantics](17_filesystem_sensor_semantics.md) ·
 [Documentation index](README.md) ·
 [Next: Schema compatibility and normalization](19_schema_compatibility_and_normalization.md)

@@ -6,6 +6,11 @@
 
 ## Dynamic DNS caller correction candidate — 2026-11-10
 
+Build correction (2026-11-11): all six tracing wrappers explicitly discard
+libbpf's unused implicit `ctx` parameter under `-Werror`. Arguments, event
+semantics and ABI are unchanged; native compilation and qualification must still
+pass.
+
 The original DNS calibration producer copies a single preregistered subject into
 its packet records. It is not a dynamic controller DNS collector. The new
 `network_dns_dynamic_v02.bpf.c` / `network_dns_dynamic_collector_v02.c` candidate
