@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Updated descriptor collectors passed fault requalification
+
+Inspected the saved log for
+`controller-capture-qualification-20261111-descriptor-fault-001`: all ten cells
+and independent semantic replay passed, with 38 successful tasks and no failures
+in 3m53s. Manifest:
+`0c7be1836eb992e7a9abf30b98f859b36a31bb2f8a937fadb63d2ab47f5cd839`.
+Positive loss counts were retained for process, filesystem and all three network
+roles; collector exits, unsafe credential policy and receiver interruption passed
+their containment/publication checks. This closes the declared fault gates for
+the updated collector operating point, not complete G or scheduler RPC semantics.
+Prepared fresh direct-query/renamed-query/no-client qualification inputs using
+the same runtime and collector pins to investigate the previously missing client
+descriptor traffic. No new sensor family or permission restriction was introduced.
+
 ## 2026-11-11 — Integrated descriptor capture independently replayed
 
 Inspected the saved independent replay result and log for

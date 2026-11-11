@@ -37,8 +37,13 @@ All three cells retained clean process/filesystem/executable/network channels an
 nine resolved executable observations each, with none unresolved. Credential
 boundary presence passed; workload return codes 0, 0, 7 preserve the expected
 failure case. These receipts supersede the pending standalone/integrated gates
-below. Loss/interruption requalification with the updated collectors remains
-before promotion. Library/RPC semantics and G remain open.
+below. Ten-cell fault campaign
+`controller-capture-qualification-20261111-descriptor-fault-001` also passed
+creation and independent replay (38 tasks, no failures, 3m53s total), manifest
+`0c7be1836eb992e7a9abf30b98f859b36a31bb2f8a937fadb63d2ab47f5cd839`.
+Five loss cells, three network collector exits, unsafe credential policy and
+receiver interruption passed. Updated-collector integration and these declared
+fault gates are closed. Library/RPC semantics and G remain open.
 
 Descriptor-I/O extension is qualified only at the bounded operating points above;
 nonblocking return interpretation still requires its measurement-path checks.
@@ -47,7 +52,7 @@ with actual socket file-operation witnesses, excluding ordinary-file/pipe and
 nested NFS socket activity. Subtree qualification now demands exact scalar/vector
 transfer counts and bytes plus non-socket negative controls. New producer/runtime
 builds, subtree qualification and controller integration/loss/exit requalification
-are required before promotion. Authority projection and attribution v0.2 share
+have passed at the bounded operating points recorded above. Authority projection and attribution v0.2 share
 nullable connect outcome semantics; a pending connect remains attempted with
 unknown outcome rather than failed excess. Portable regressions were added before
 behavior changes; Python/pytest have not been run by the assistant. The extracted
@@ -58,9 +63,10 @@ The first descriptor campaign failed collector readiness. Fetched verifier outpu
 identifies an untyped opaque file-data pointer dereference in
 `on_socket_read_iter_v03`, not a stimulus/counting failure. Replaced the cast with
 the typed `bpf_sock_from_file` helper and extended null/identity guard regressions.
-The updated strict C harness passed; the Linux verifier and platform qualification
-are still pending. Preserve the failed campaign and rebuild only the native bundle;
-the qualification runtime is unchanged. No coverage claim is promoted.
+The updated strict C harness passed, followed by the Linux platform campaigns
+recorded above. The failed campaign remains preserved; only the native bundle
+needed rebuilding for that verifier correction. The qualification runtime was
+unchanged. Claims remain limited to the demonstrated operating points.
 
 Code inspection confirms existing native network capture is independent of the
 selected executable audit. It retains socket activity and DNS evidence, but does

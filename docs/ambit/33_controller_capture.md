@@ -32,8 +32,20 @@ observations with zero unresolved. Expected workload return codes were 0, 0, 7;
 the declared failure preserved clean capture independently of workload success.
 Credential boundary presence passed. A repeated launch was refused because its
 destination already existed; verification used the retained package without
-rerunning or rewriting it. Loss/interruption requalification with these artifacts
-remains pending. Complete G and scientific measurement remain unqualified.
+rerunning or rewriting it.
+
+Fault campaign `controller-capture-qualification-20261111-descriptor-fault-001`
+then passed all ten cells and independent replay on White Lion. Manifest:
+`0c7be1836eb992e7a9abf30b98f859b36a31bb2f8a937fadb63d2ab47f5cd839`.
+The inspected wrapper log records 38 successful tasks, no failures, 3m53s total,
+and 10.78s independent replay. Five loss cells retained positive loss counts;
+all three network collector-exit cells retained failure prefixes and contained
+owned processes. Unsafe credential policy and receiver interruption also passed.
+This closes updated-collector integration and the declared fault requalification
+gates. It does not qualify arbitrary failures, scheduler RPC semantics, complete G
+or scientific measurement. The next investigation uses a fresh read-only
+scheduler-client capture with these exact artifacts to inspect descriptor traffic;
+old captures cannot supply events the earlier collector did not instrument.
 
 The existing socket transfer object now includes read/write/readv/writev entry and
 exit hooks. These entries remain candidates until `sock_read_iter` or
@@ -57,7 +69,8 @@ and exclusion of nested NFS activity remain mandatory. See the
 [kernel helper prototype](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/6f8319e3e9a44dd537d17f41565a8453c560a581/net/core/filter.c).
 Strict C harness checks cover exact file forwarding, null file/helper results,
 operation/scope guards and non-duplication. They do not replace Linux verifier
-qualification. Rebuild the native artifact and use a fresh campaign; the complete
+qualification. The corrected native artifact was rebuilt and qualified in the
+fresh campaigns recorded above; the complete
 runtime `1bfb5e4162d5cb92cd17c236ecd956cc57d989bce66b814271d4584dd1b48f17`
 is unchanged by this native-only correction.
 
@@ -84,7 +97,8 @@ Build new socket-subtree and complete runtime artifacts, then use the existing
 and a fresh qualification ID. Re-run the controller network integration and
 loss/exit qualifications with the new producer before promotion. Replaying old
 captures under the new derived runtime can correct interpretation, but cannot
-recover missing descriptor-I/O events. New qualification is pending.
+recover missing descriptor-I/O events. The bounded standalone, integrated and
+fault campaigns above now satisfy this requalification sequence.
 
 `controller_network_attribution` independently replays the original process and
 network capture packages, requires identical frozen launch/enrollment/host/boot
