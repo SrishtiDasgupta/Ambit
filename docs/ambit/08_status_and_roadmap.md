@@ -1,5 +1,33 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Controller-interface scope and reviewer acceptance criteria agreed
+
+Recorded the user-agreed decision/execution boundary, bounded reviewer-response
+criteria, and literature basis in the controller-interface review and canonical
+plan. The agent is one controller implementation; the backend must not silently
+supply its repair decisions. Matched interfaces alone do not establish neutrality;
+document restrictions and assess one consequential choice or narrow claims.
+Corrected the review's monitoring description: live durable observation performs
+backend polling within one controller call. Preserved original workload/profile
+scope, existing evidence gates, and separate oracle-validation obligations. No
+runtime, schema, test, raw evidence, or deployment change; no Python, pytest, or
+Git commands were run. Implementation and platform qualification remain pending.
+
+## 2026-11-11 — Observation-first architecture reaffirmed; gateway made optional
+
+The user confirmed that AMBIT is an external workflow measurement system, not a
+mandatory execution gateway. Made this explicit in the canonical plan and
+architecture, separated R/G/A/E/U from tool affordances and runtime enforcement,
+and recorded an initial inspection-based dependency audit. The general controller
+coverage currently incorporates gateway inventory/reconciliation checks; those
+belong to an adapter, not the universal observation criterion. Next implement
+source-neutral scheduler coverage without weakening completeness, identity or
+uncertainty requirements. Controller-interface restrictions remain a separate
+design obligation before affected comparisons. Deferred further custom
+RPC/DWARF/register-probe work; retained completed foundations and raw evidence.
+Documentation only in this change: no runtime behavior, test expectations,
+qualification status or deployment changed. No Python, pytest or Git was run.
+
 ## 2026-11-11 — Object identity and scheduler request lifecycle foundations
 
 Added regressions before implementing a workload-neutral ELF identity checker,

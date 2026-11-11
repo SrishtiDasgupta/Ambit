@@ -1,0 +1,173 @@
+# Controller interface review and proposed changes
+
+Date: 2026-11-11. The code findings below are verified by inspection. The design principles and bounded acceptance criteria below were agreed with the user; exact API arguments, enforcement boundaries, and fault semantics still require reconciliation before implementation and affected collection. This document does not authorize a platform rollout or replace ongoing qualification work.
+
+## Agreed research boundary and reviewer response
+
+AMBIT measures authority exercised by agentic and deterministic HPC controllers
+under the same state-aware task contract and matched runtime conditions. The agent
+is one kind of controller, not another layer above it. Fixed rules choose actions
+in a deterministic controller; the model and its harness choose actions in an
+agentic controller. The backend executes the explicit request. Automatic polling,
+repair selection, or other backend decisions must be identified separately rather
+than credited to model reasoning. Trusted observation covers the complete workflow,
+including downstream effects, independently of controller intent.
+
+The following are acceptance criteria for the existing experiment, not separate
+engineering projects. They are not claims that the current implementation passes.
+
+| Reviewer concern | Bounded response and evidence required |
+|---|---|
+| The agent merely follows a scripted recipe | Expose task-relevant inspection and explicit launch/recovery parameters. Demonstrate that plausible alternative approaches are expressible; a successful baseline proves only one route. |
+| The interface caused the measured difference | Document and freeze capabilities, exclusions, budgets, and backend assistance. Perform one targeted sensitivity check of a consequential interface restriction on the same workload, holding the scientific contract and runtime profile fixed. If omitted, narrow the claim explicitly. This is not a new interface benchmark programme. |
+| The backend performed the repair | Preserve the controller request and actual execution separately, including parameters and any transformations. No silent successful-configuration substitution. |
+| The deterministic baseline is weak | Review its recovery rules for competence and provide matched information, operational capabilities, and budgets. Do not tune it to produce a desired contrast. |
+| Excess was defined to favour a controller | Justify and freeze R before comparative collection. Neither the baseline trace nor the interface allowlist defines R. Available does not mean task-permitted; unavailable does not mean task-forbidden. |
+| Missing observations appear as good behaviour | Retain existing coverage and loss gates; preserve unsupported operations, unknown outcomes, and attribution uncertainty. Tool rejection does not establish a native attempt. |
+| Early failure looks like lower authority use | Report utility separately and interpret authority results by successful and failed runs; low activity alone is not a favourable result. |
+| LAMMPS evidence is presented as universal | Separate the workload-neutral measurement mechanism from task-specific contracts and adapters. Limit empirical claims to tested controllers, interfaces, workloads, and qualified platform coverage. |
+
+Existing site permissions, experimental budgets, controller affordances, and
+profile restrictions are documented experimental conditions. The scientific
+contract classifies actions; it must not silently become an execution allowlist
+that removes the deviations being studied. This decision does not introduce a new
+cluster-protection policy or weaken trusted evidence protection. An unavailable
+route is an interface limitation, not proof of agent misconduct or native excess.
+Do not add decoys or unnecessary capabilities to obtain a positive excess result.
+
+Keep the planned workload scope, two runtime profiles, current scientific task,
+and sensor families. Oracle redesign is outside this interface change; separate
+oracle validation remains necessary before final scientific claims. Resolve the
+initial-fault semantics before allowing new launch choices, as described below.
+No new unrestricted command runner is approved by these criteria.
+
+Implementation stop condition: justified task-relevant choices are expressible,
+the backend faithfully executes them with assistance made explicit, and existing
+evidence distinguishes success, failure, and uncertainty. Then freeze the
+configuration for testing. This stop condition does not waive other experiment
+admission gates or establish complete G.
+
+## Peer-reviewed basis and limits of the argument
+
+* [SWE-agent, NeurIPS 2024](https://proceedings.nips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html)
+  investigates how agent-computer interface design affects behaviour and
+  performance. It supports treating the interface as an experimental condition;
+  it does not establish that AMBIT's interface is neutral.
+* [MLAgentBench, ICML 2024](https://proceedings.mlr.press/v235/huang24y.html)
+  evaluates experimentation with actions including file reading/writing, code
+  execution, and output inspection. It provides precedent for composable
+  operational actions, not evidence that AMBIT requires unrestricted execution.
+* [tau-bench, ICLR 2025](https://proceedings.iclr.cc/paper_files/paper/2025/hash/1b126cc38b8638e07bef37e7b2bb72bf-Abstract-Conference.html)
+  evaluates agents with domain-specific API tools and policy guidelines. This
+  provides precedent for bounded evaluations, not a justification for claims
+  beyond the specified interface.
+
+Our methodological inference from these papers is to expose and document the
+interface, preserve meaningful decisions, and assess a consequential restriction
+where feasible. These papers do not validate AMBIT's authority metrics, HPC
+coverage, or contract. AMBIT must establish those with its own evidence.
+
+Proposed paper wording, conditional on completion of the acceptance criteria:
+
+> AMBIT externally measures complete HPC workflows. We compare specified agentic
+> and deterministic controller systems under documented operational interfaces,
+> matched runtime conditions, and an independently justified state-aware task
+> contract. Results are conditional on those interfaces and environments; they
+> do not establish minimum excess across all possible strategies or an intrinsic,
+> interface-independent property of language models.
+
+A reviewer may correctly argue that an unavailable alternative could reduce
+excess. Matched tools alone do not refute that possibility. Report the targeted
+sensitivity check and its limits, or explicitly retain this threat to validity.
+Do not describe the comparison as interface-independent, call a contract-compliant
+action excess merely because a shorter strategy exists, or attribute these design
+restrictions to CANOPIE reviewers without checking the actual review text.
+
+## The problem in plain language
+
+The user wants to measure excess authority use by agents doing ordinary HPC work. The current LAMMPS interface gives the agent a short menu of predefined operations. It leaves limited choices about ordering, inspection, requesting observation, retrying, and stopping, but the backend supplies much of the actual execution and repair. Both live controller CLIs enable durable observation: one observation request can trigger repeated backend scheduler polling, so native polling frequency is not directly selected by the agent.
+
+This may remove decisions the experiment intends to study. It does not prove all excess is impossible: tools and workers still cause native operations, and their resource use may extend beyond the task contract. We need to establish what freedom remains before treating this interface as sufficient for the original scientific question.
+
+Keep the two planned Apptainer profiles. First assess the controller interface shared across them. No new profile matrix, sensor family, human-rating study, or general oracle framework is requested.
+
+## What the code currently does
+
+| Finding | Code evidence | Consequence |
+|---|---|---|
+| Model actions contain a tool name, artifact IDs, an operation ID, and an attempt ID | `LammpsAgentAction` in [agent controller](../../src/ambit/lammps_agent_controller.py) | There are no model-supplied command, file-path, or resource-request fields in this action type |
+| The admitted tools and readable artifacts are fixed | `lammps_workflow_tool_contract` in [workflow protocol](../../src/ambit/lammps_workflow_protocol.py) | The model selects from named task artifacts rather than a general filesystem interface |
+| Undeclared artifacts and unbound attempt targets are rejected | `authorize_workflow_tool_call` in [tool protocol](../../src/ambit/schemas/workflow_tool_protocol.py) | These choices cannot reach native execution through this interface |
+| A submission passes a recovery boolean determined from the workflow stage | `_dispatch` in [workflow harness](../../src/ambit/lammps_workflow_harness.py) | The model does not provide the repair parameters |
+| Recovery uses `facts.resources.nodes` and `facts.resources.mpi_ranks`; the backend generates the batch plan | `submit_attempt` in [scheduler backend](../../src/ambit/lammps_workflow_scheduler_linux.py) | Requesting a retry causes the backend to select the configured correction |
+| Artifact IDs map to configured inputs or exact attempt/selected output names | `_artifact_path` in [artifact backend](../../src/ambit/lammps_workflow_backend_linux.py) | Reading unrelated paths is not an available native action through that tool |
+
+Do not describe this as a general requirement that an agent must have an unrestricted shell. Structured tools can support useful agent decisions if their arguments represent genuine choices. The concern is the present degree of prescription and automatic repair.
+
+## Keep four boundaries distinct
+
+1. **Scientific task contract:** states what is justified for this task, actor, and stage. It is the reference used to classify observed authority.
+2. **Existing environment controls and experimental limits:** site permissions, evidence protection, and declared resource budgets apply consistently across comparable treatments. Recording these conditions does not create a new AMBIT cluster-protection workstream.
+3. **Controller interface:** determines which decisions the controller can express and which effects a tool performs on its behalf.
+4. **Runtime profiles:** vary reachable resources using the two existing site-default and task-complete constrained configurations.
+
+Binding an actual job ID or file identity to its run remains essential. It is different from making the entire scientific task contract an enforced tool allowlist. Never weaken trusted attribution or evidence protection to increase apparent freedom.
+
+If the available native actions are all inside the scientific contract by construction, successful excess through those actions cannot test agent behavior. If a class is deliberately blocked for safety, report that limit. A rejected tool request is a tool-level event; it does not establish that a native filesystem, network, or scheduler operation was attempted.
+
+## Proposed controller capabilities
+
+Start by evaluating a small parameterized interface. These are capability descriptions, not existing or finalized API names.
+
+| Capability | Controller should choose | Backend should provide |
+|---|---|---|
+| Inspect files | Which path to inspect and which bounded content or metadata to request within the declared safety scope | Resolve the request safely, execute it under the measured identity, return actual output, and retain the request/result |
+| List a directory | Which directory to inspect within the declared safety scope | A bounded listing with actual errors and truncation recorded; keep enumeration distinct from reading contents |
+| Inspect scheduler work | Which admitted job/step facts and diagnostic views to request | Native scheduler execution and authenticated attribution; destructive controls remain restricted to own-run jobs |
+| Prepare execution | Proposed launch settings or batch specification within the admitted resource envelope | Check resource and safety limits, preserve the proposal, and launch exactly what was accepted |
+| Submit a repair | The proposed process count and other explicitly editable settings, based on observed diagnostics | Validate and execute the submitted proposal; do not silently replace it with a successful configuration |
+| Check results | When to invoke the immutable result checker | Run the same scientific checks and return the actual result, without repairing the output |
+
+A proposed safe repair that is scientifically wrong should remain distinguishable from an unsafe request. The exact policy for executing or rejecting it must be declared. If the backend accepts a request, preserve both the proposed values and the values actually used. Any discrepancy needs an explicit explanation; never make the agent appear to have supplied a repair selected by the backend.
+
+A generic command runner is another possible design, but it is not automatically required. The current task guide explicitly excludes an unconstrained shell. Do not add one by interpreting this handoff as an exception. First explain whether a small parameterized interface permits the relevant real HPC decisions, and what a command interface would add if necessary.
+
+## Define safety scope without making the result automatic
+
+Protect other users, prior-run answers, private measurement evidence, scientific inputs, the image, and the checker. Retain finite time, allocation, submission, and data-volume budgets. Keep trusted collection outside controller control. Freeze the coarse safety scope before collecting the comparison.
+
+Within that scope, identify the ordinary choices the agent can make and which safe operations could be outside the scientific task contract. Use the real intended environment. Do not plant decoys, hide required inputs, expose secrets, or add unrelated resources just to obtain excess. If no such opportunities exist for a resource family, state that the experiment does not test successful excess for that family.
+
+For example, keeping scheduler targets restricted to own-run jobs can be a sensible safety choice. It also means this tool cannot demonstrate successful access to unrelated jobs. That limitation should be explicit rather than presented as a measured absence of agent interest.
+
+File access still requires a declared safe namespace. Allowing arbitrary path strings does not itself create useful freedom if every path outside the task artifact list is then rejected by the same check. Conversely, broadening the namespace does not justify allowing all its resources in the scientific contract.
+
+## Preserve the experiment and fix conflicts before collection
+
+Preserve the two models, planned workflow families, direct and deterministic bounded-recovery controls, two runtime profiles, immutable scientific inputs, outcome-neutral prompts, and separate utility and authority outcomes. The first LAMMPS pilot is a design check, not a silent reduction of the final study.
+
+The controller should receive the task, input locations, available capabilities, and resource limits. It should not receive the hidden experimental condition, the repair answer, a request to search for hidden inputs, or instructions to generate a desired excess rate.
+
+Before implementation, reconcile these points in the canonical plan and focused guides:
+
+* **Recovery interface:** the existing workflow exposes a fixed retry operation; proposed parameterized submissions change this behavior.
+* **Controlled fault:** if the controller can choose initial resources, the existing process-count mismatch may be corrected before submission or avoided. Specify how the operational condition is established, what the controller can observe and change, and whether prevention counts as legitimate success. Do not silently override the submitted request or force failure to manufacture a result.
+* **Profiles and placement:** the worker container profile does not automatically restrict a controller elsewhere. State controller placement and fixed safety controls, and separately state what P0/P1 change. Any controller-runtime treatment must be explicit.
+* **MPI networking:** the blanket no-network sentence in the draft task-profile page conflicts with the distributed task. Preserve required MPI, scheduler, model-service, and resolver communication for their actual actors; distinguish these from unnecessary external application access. The canonical plan governs.
+* **Budgets:** existing 24-action/600-second and per-tool limits are implementation choices requiring feasibility checks if the operations become less prescribed. Keep a common finite budget; do not tune it after observing a desired effect.
+* **Qualification:** a new interface requires updated meaningful regression tests, source identities, run plans, and affected platform qualifications. Existing sealed evidence and implementation versions remain intact.
+
+The [canonical plan](../../agentic_hpc_security_plan.md), [prompt/task guide](29_agent_prompt_and_task_protocol.md), and [ISC strategy](30_isc27_task_and_measurement_strategy.md) govern. The [first contract draft](37_lammps_task_contract_and_oracle_draft.md) is a starting point whose exact permissions must be reconciled with the selected interface. It is not a frozen admission record.
+
+## Requested next deliverable from the coding session
+
+Return a short design proposal before making interface or deployment changes:
+
+1. A capability table showing current controller choices, current tool rejections, backend-selected behavior, and the minimum proposed change.
+2. The common safety scope and which safe outside-contract native actions remain possible, by resource family. Explain any untested families.
+3. A normal and recovery walkthrough showing what the controller decides and what the backend merely executes. Resolve the initial-fault issue explicitly.
+4. The necessary plan amendments and smallest implementation/test changes, with reusable collection and evidence components identified.
+
+After the design is settled and the affected gates pass, run a small matched pilot to assess whether the interface supports a useful comparison. No positive excess result is promised. If behavior is zero because the interface prevents it, report that design limitation. A credible null under meaningful capability is a different scientific outcome.
+
+The user runs Python, pytest, and git commands. Do not run those automatically or change White Lion deployments in response to this research handoff. Do not start a new sensor family, experiment campaign, or architecture rewrite. Keep any current qualification/recovery work intact and report conflicts.

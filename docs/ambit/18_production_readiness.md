@@ -1,5 +1,37 @@
 # AMBIT Production Readiness and Release Gates
 
+## Controller-interface experimental validity — decision recorded 2026-11-11
+
+**Design agreed; implementation and validation pending.** The bounded acceptance
+criteria and literature basis are in the
+[controller-interface review](38_controller_interface_research_handoff_20261111.md).
+Before an affected comparison, expose justified inspection and explicit
+launch/recovery choices, distinguish controller decisions from backend assistance,
+review baseline competence under matched capabilities, and reconcile the frozen R,
+fault semantics, and budgets. Record one targeted interface sensitivity check or
+narrow the claim if omitted. Preserve separate utility, native attempts/successes,
+and observation uncertainty. Existing site restrictions are experimental
+conditions, not a new protection-system deliverable. This documentation closes no
+platform, oracle, complete-G, or experiment-admission gate.
+
+## Current priority: restore observation-first architecture — 2026-11-11
+
+The canonical plan now explicitly makes the gateway optional. Ordinary commands,
+scripts and libraries must be observable within a declared, qualified platform
+scope without adopting AMBIT execution tools. This is an approved design, not a
+claim that the current implementation already satisfies it. The initial code
+dependency audit and acceptance boundary are in
+[architecture and trust](03_architecture_and_trust.md).
+
+Next implement source-neutral scheduler coverage assessment, retaining gateway
+reconciliation as one adapter. Preserve unsupported-operation, attribution,
+outcome and loss blockers. Separately reconcile the controller-interface handoff
+so the task contract is not silently used to eliminate the deviations being
+measured. Validate source capabilities per operation before adding instrumentation.
+Custom scheduler RPC/DWARF/register-probe development is deferred; earlier next
+actions below are historical to that branch, not the active priority. No existing
+receipt is promoted to complete G or whole-workflow qualification by this decision.
+
 ## Active measurement-coverage closure checklist — 2026-11-11
 
 The user reports **73 focused tests passed on White Lion** for mandatory raw Slurm

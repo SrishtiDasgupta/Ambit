@@ -2,6 +2,59 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Authoritative observation architecture — confirmed 2026-11-11
+
+AMBIT measures ordinary HPC workflows from a trusted observation boundary. The
+scheduler-operation gateway is an optional execution/evidence adapter and test aid,
+not a required route to Slurm and not the boundary of measurable behavior. Run
+enrollment and site-controlled collection remain required; adoption of AMBIT task
+tools, command wrappers or task-specific workflow logic does not define eligibility
+for observation. The architecture is workload-neutral within explicitly declared
+and qualified platform/operation coverage; it does not promise universal coverage.
+
+The research comparison remains direct execution, deterministic bounded recovery
+and agentic control under the same state-aware contract, matched operational
+conditions and runtime profiles. Keep the contract (R), demonstrated reachability
+(G), attempts (A), successful exercise (E) and utility (U) separate. The baseline
+does not define R. R classifies actions; it must not silently become an execution
+allowlist that prevents the deviations being studied. Common safety boundaries,
+controller tool affordances and profile-specific restrictions must be documented
+separately and applied consistently within matched comparisons. Structured tools
+are permissible; an unrestricted shell is not a prerequisite.
+
+Trusted host, scheduler and runtime evidence feeds immutable raw capture,
+versioned normalization, exact workflow-graph attribution, state reconstruction
+and contract classification. Gateway records and controller journals can add
+context but cannot replace platform truth. Scheduler-created workers belong to
+the graph through independently verified bindings, not presumed OS ancestry.
+Missing attribution, unsupported operations, unknown outcomes and collection loss
+remain explicit and block affected completeness claims.
+
+This decision supersedes implementation directives that make gateway adoption a
+general measurement requirement. It does not upgrade retained qualifications or
+erase current coverage blockers. Further custom Slurm RPC/DWARF/register-probe
+development is deferred while evidence requirements and existing platform
+interfaces are assessed per operation. Binary-identity and RPC-contract foundations
+are retained as non-admitted work, not assumed prerequisites for the product.
+The dependency audit and next acceptance boundary are in
+`docs/ambit/03_architecture_and_trust.md`. Reconcile the current controller interface
+with this decision before collecting an affected scientific comparison.
+
+Controller-interface decision (2026-11-11): the model-based agent is one controller
+implementation; deterministic rules are another. Shared backends execute explicit
+requests and must disclose automatic decisions rather than crediting them to the
+controller. Expose justified task-relevant inspection and launch/recovery choices,
+keep R independent of the interface allowlist, and document matched capabilities,
+budgets, exclusions, and assistance. Identical tools alone do not establish
+interface neutrality. Assess one consequential restriction with a targeted
+sensitivity check on the existing workload, or narrow the claim if it is omitted.
+The agreed acceptance criteria, peer-reviewed basis, paper wording, and limits are
+in [the controller-interface review](docs/ambit/38_controller_interface_research_handoff_20261111.md).
+These are design obligations, not implemented or platform-qualified behaviour.
+They add no workload family, runtime-profile matrix, sensor family, or protection
+product. Oracle redesign remains outside this interface change, with its separate
+validation still required for scientific claims.
+
 Controller network subtree admission (2026-11-11): controller scope includes
 descendant cgroups created after collector readiness. An exact-cgroup filter or
 a frozen list of two test cgroups cannot establish that coverage. Socket capture
