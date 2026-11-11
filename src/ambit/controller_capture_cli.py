@@ -32,6 +32,9 @@ from .controller_process_projection import materialize_controller_process_projec
 from .controller_scheduler_reconciliation import (
     materialize_controller_scheduler_reconciliation, verify_controller_scheduler_reconciliation,
 )
+from .slurm_reconciliation_source_replay import (
+    KINDS as SLURM_SOURCE_KINDS, materialize_slurm_source_binding, verify_slurm_source_binding,
+)
 from .controller_capture_linux import observe_controller_process
 from .controller_capture_transport import peer_identity, receive_line
 from .controller_launch_service import ControllerLaunchService
@@ -138,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "verify-network", "project-process", "verify-projection",
                  "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
                  "coverage", "verify-coverage", "require-coverage", "init-scheduler-inventory",
-                 "seal-scheduler-inventory", "verify-scheduler-inventory"):
+                 "seal-scheduler-inventory", "verify-scheduler-inventory", "bind-slurm-sources", "verify-slurm-sources"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
@@ -195,11 +198,19 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--process-capture", type=Path, required=True)
             command.add_argument("--process-manifest-sha256", required=True)
             command.add_argument("--destination", type=Path, required=True)
+        elif name == 'bind-slurm-sources':
+            for kind in SLURM_SOURCE_KINDS:
+                command.add_argument('--' + kind, type=Path, nargs=2, required=True, metavar=('RAW', 'NORMALIZED'))
+            command.add_argument('--slurm-reconciliation', type=Path, required=True)
+            command.add_argument('--destination', type=Path, required=True)
+        elif name == 'verify-slurm-sources':
+            command.add_argument('--slurm-sources', type=Path, required=True)
+            command.add_argument('--slurm-sources-sha256', required=True)
         elif name == "reconcile-scheduler":
-            for field in ("controller-projection", "gateway", "slurm-reconciliation", "scheduler-normalizer", "destination"):
+            for field in ("controller-projection", "gateway", "slurm-reconciliation", "slurm-sources", "scheduler-normalizer", "destination"):
                 command.add_argument("--" + field, type=Path, required=True)
             for field in ("controller-projection-manifest-sha256", "projection-runtime-sha256", "gateway-manifest-sha256",
-                          "slurm-result-sha256", "slurm-report-sha256"):
+                          "slurm-result-sha256", "slurm-report-sha256", "slurm-sources-sha256"):
                 command.add_argument("--" + field, required=True)
     arguments = parser.parse_args(argv)
     try:
@@ -280,6 +291,18 @@ def main(argv: list[str] | None = None) -> int:
         elif arguments.command == "verify-projection":
             result = verify_controller_process_projection(store=store, directory=arguments.directory,
                 expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
+        elif arguments.command in {'bind-slurm-sources', 'verify-slurm-sources'}:
+            if arguments.command == 'bind-slurm-sources':
+                path = arguments.destination
+                digest = materialize_slurm_source_binding(store=store,
+                    reconciliation=arguments.slurm_reconciliation, destination=path,
+                    source_pairs={kind: tuple(getattr(arguments, kind.replace('-', '_'))) for kind in SLURM_SOURCE_KINDS})
+            else:
+                path, digest = arguments.slurm_sources, arguments.slurm_sources_sha256
+            replay = verify_slurm_source_binding(store=store, source_binding=path, expected_sha256=digest)
+            result = {'source_binding': str(path), 'source_binding_sha256': digest, 'run_id': replay.result.run_id,
+                      'disposition': replay.result.disposition.value, 'snapshot_count': 4,
+                      'raw_source_replay': 'pass', 'platform_qualified': False, 'verification': 'pass'}
         elif arguments.command == "reconcile-scheduler":
             result = materialize_controller_scheduler_reconciliation(store=store,
                 controller_projection=arguments.controller_projection,
@@ -287,6 +310,7 @@ def main(argv: list[str] | None = None) -> int:
                 projection_runtime_sha256=arguments.projection_runtime_sha256,
                 gateway=arguments.gateway, gateway_manifest_sha256=arguments.gateway_manifest_sha256,
                 slurm_reconciliation=arguments.slurm_reconciliation, slurm_result_sha256=arguments.slurm_result_sha256,
+                slurm_sources=arguments.slurm_sources, slurm_sources_sha256=arguments.slurm_sources_sha256,
                 slurm_report_sha256=arguments.slurm_report_sha256, normalizer_path=arguments.scheduler_normalizer,
                 runtime_sha256=arguments.runtime_sha256, destination=arguments.destination)
         elif arguments.command == "verify-scheduler":

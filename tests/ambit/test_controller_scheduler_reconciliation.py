@@ -20,13 +20,11 @@ from src.ambit.schemas.operation_records import DecisionSourceType
 from src.ambit.schemas.slurm_reconciliation import SlurmReconciliationDisposition
 from src.ambit.schemas.process_sensor_records import ExecEvent, ForkEvent, ProcessEventKind, ProcessLifecycleEvent
 from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor_stream, encode_process_sensor_record
-from src.ambit.storage.json_slurm_reconciliation import (
-    encode_slurm_reconciliation_result, encode_slurm_reconciliation_run_report,
-)
 from tests.ambit.test_controller_capture import subject
 from tests.ambit.test_controller_process_capture import ControllerSystem, enroll_and_finish, fixture
 from tests.ambit.test_controller_scheduler_operation_linux import FakeSystem, executable
-from tests.ambit.test_slurm_channel_capture_run import _result, _write_source
+from tests.ambit.test_slurm_reconciliation_source_replay import source_fixture
+from src.ambit.slurm_reconciliation_source_replay import materialize_slurm_source_binding
 
 
 NORMALIZER = Path("src/ambit/controller_scheduler_operation_normalizer.py").resolve()
@@ -102,17 +100,18 @@ def sources(tmp_path, monkeypatch, *, host="login-a", times=(145, 150), ticks=42
         argv=(str(command), "--parsable", "job.sbatch") if kind is ControllerSchedulerOperationKind.SUBMIT
         else (str(command), str(job_id)), destination=tmp_path / "gateway", normalizer_path=NORMALIZER,
         timeout_seconds=10, system=system)
-    reconciliation = tmp_path / "slurm"
-    result = replace(_result(slurm_disposition), run_id=frozen.run_id)
-    report = _write_source(reconciliation, result)
-    report = replace(report, run_id=frozen.run_id)
-    (reconciliation / "reconciliation-report.json").write_bytes(encode_slurm_reconciliation_run_report(report))
+    pairs, reconciliation = source_fixture(tmp_path / 'slurm', run_id=frozen.run_id,
+        incomplete=slurm_disposition is SlurmReconciliationDisposition.INCOMPLETE)
+    source_binding = tmp_path / 'slurm-sources.json'
+    source_digest = materialize_slurm_source_binding(store=captured, reconciliation=reconciliation,
+        source_pairs=pairs, destination=source_binding)
     return dict(store=captured, controller_projection=projection,
         controller_projection_manifest_sha256=derived["manifest_sha256"], projection_runtime_sha256="e" * 64,
         gateway=gateway.destination, gateway_manifest_sha256=gateway.manifest_sha256,
         slurm_reconciliation=reconciliation,
-        slurm_result_sha256=hashlib.sha256(encode_slurm_reconciliation_result(result)).hexdigest(),
-        slurm_report_sha256=hashlib.sha256(encode_slurm_reconciliation_run_report(report)).hexdigest(),
+        slurm_result_sha256=hashlib.sha256((reconciliation / 'reconciliation.json').read_bytes()).hexdigest(),
+        slurm_report_sha256=hashlib.sha256((reconciliation / 'reconciliation-report.json').read_bytes()).hexdigest(),
+        slurm_sources=source_binding, slurm_sources_sha256=source_digest,
         normalizer_path=NORMALIZER, runtime_sha256="f" * 64), frozen
 
 
@@ -125,6 +124,8 @@ def test_reconciles_trusted_controller_task_gateway_and_slurm_without_workload_s
     assert result["contract_task_id"] == frozen.task_id
     assert result["slurm_job_identity"] == "slurm-job:white-lion:14149"
     assert result["full_workflow_qualified"] is False
+    assert result['schema_version'] == 'ambit.controller-scheduler-reconciliation/v0.2'
+    assert result['slurm_raw_source_replay'] == 'pass'
     assert verify_controller_scheduler_reconciliation(store=options["store"], directory=output,
         expected_manifest_sha256=result["manifest_sha256"], runtime_sha256="f" * 64) == result
     assessment = json.loads((output / "assessment.json").read_bytes())
@@ -203,6 +204,40 @@ def test_failed_publication_keeps_a_nonreusable_unsealed_prefix(tmp_path, monkey
         materialize_controller_scheduler_reconciliation(**options, destination=output)
 
 
+def test_changed_raw_snapshot_blocks_controller_attribution_before_publication(tmp_path, monkeypatch):
+    options, _ = sources(tmp_path, monkeypatch)
+    binding = json.loads(options['slurm_sources'].read_bytes())
+    raw = Path(binding['snapshots'][0]['raw']) / 'stdout.json'
+    raw.write_bytes(b'{}\n')
+    output = tmp_path / 'must-not-publish'
+    with pytest.raises(ValueError, match='source tree digest'):
+        materialize_controller_scheduler_reconciliation(**options, destination=output)
+    assert not output.exists()
+
+
+def test_resealed_legacy_pair_only_boundary_cannot_claim_raw_replay(tmp_path, monkeypatch):
+    from src.ambit.controller_capture import _canonical
+    from src.ambit.controller_process_capture import _manifest
+    options, _ = sources(tmp_path, monkeypatch)
+    output = tmp_path / 'binding'
+    materialize_controller_scheduler_reconciliation(**options, destination=output)
+    source_path = output / 'source-binding.json'
+    value = json.loads(source_path.read_bytes())
+    value['schema_version'] = 'ambit.controller-scheduler-reconciliation-input/v0.1'
+    value.pop('slurm_sources')
+    value.pop('slurm_sources_sha256')
+    source_path.chmod(0o600)
+    source_path.write_bytes(_canonical(value))
+    source_path.chmod(0o400)
+    marker = output / 'SHA256SUMS'
+    marker.chmod(0o600)
+    marker.write_bytes(_manifest(output, options['store'].trusted_uid))
+    marker.chmod(0o400)
+    with pytest.raises(ValueError, match='source binding is invalid'):
+        verify_controller_scheduler_reconciliation(store=options['store'], directory=output,
+            expected_manifest_sha256=hashlib.sha256(marker.read_bytes()).hexdigest(), runtime_sha256='f' * 64)
+
+
 def test_admin_cli_exposes_pinned_scheduler_creation_and_replay(tmp_path, monkeypatch, capsys):
     from src.ambit import controller_capture_cli as cli
     options, _frozen = sources(tmp_path, monkeypatch)
@@ -214,7 +249,8 @@ def test_admin_cli_exposes_pinned_scheduler_creation_and_replay(tmp_path, monkey
               "--python-sha256", "a" * 64, "--capture-runtime-sha256", "d" * 64]
     inputs = []
     for name in ("controller_projection", "controller_projection_manifest_sha256", "projection_runtime_sha256",
-                 "gateway", "gateway_manifest_sha256", "slurm_reconciliation", "slurm_result_sha256", "slurm_report_sha256"):
+                 "gateway", "gateway_manifest_sha256", "slurm_reconciliation", "slurm_result_sha256", "slurm_report_sha256",
+                 "slurm_sources", "slurm_sources_sha256"):
         inputs.extend(("--" + name.replace("_", "-"), str(options[name])))
     assert cli.main(["reconcile-scheduler", *common, *inputs, "--scheduler-normalizer", str(NORMALIZER),
                      "--destination", str(output)]) == 0

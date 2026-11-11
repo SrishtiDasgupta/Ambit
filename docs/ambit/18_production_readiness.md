@@ -1,5 +1,61 @@
 # AMBIT Production Readiness and Release Gates
 
+## Scheduler raw-source replay prerequisite implemented — 2026-11-11
+
+The research target remains the difference in exercised authority between agent
+and deterministic controllers under the same state-aware contract, over the
+complete job graph. Scheduler qualification supports that comparison by binding
+actual controller actions to independent platform evidence; its engineering
+receipts are not scientific R/G/A/E/U results.
+
+Inspection before the submit/query/cancel qualification found that controller
+scheduler reconciliation replayed the Slurm result/report pair but did not
+reconstruct it from the four raw snapshot sources. The new mandatory source
+binding replays collector selectors and payload summaries, normalization and
+four-source reconciliation. A resealed normalized observation cannot replace
+the native JSON. The controller reconciliation input/report move to v0.2;
+the earlier pair-only boundary is not accepted by the current verifier.
+
+Regressions cover raw mutation, resealed semantic substitution, collector count
+or selector substitution, incomplete evidence, missing/aliased sources, CLI
+integration and all three scheduler operations. Tests are supplied for the user
+to run; no test execution or White Lion qualification is claimed for this change.
+The live submit/query/cancel campaign still needs collection/orchestration and
+execution with these source pins. The passed inventory campaign remains valid
+for its original scope. Outside-gateway access, controller container/device
+applicability, corroborated workflow state, whole-graph integration and reachable
+authority remain separate closures. Concurrent analysis has not gained a new
+platform performance claim from this change.
+
+## Registered scheduler inventory platform qualification accepted — 2026-11-11
+
+Inspected `controller-scheduler-inventory-qualification-20261111-002.log`.
+White Lion login campaign
+`controller-capture-qualification-20261111-scheduler-inventory-002` passed all
+four cells, independent semantic replay, inventory-specific acceptance and the
+final shared assertions. The recap has 44 successful tasks, zero failures and
+two expected skips. Native qualification took 86.65 seconds; replay took 5.85
+seconds; the full invocation took approximately 124 seconds.
+
+Manifest `2bd5915e549796f35d64f2f4a93d0c50435df612fedf27818d04c69ba42776e4`
+binds runtime `7cd73d2cd314679957caf32f5a81019b868aa5650085790328497c9ad69a1d5c`.
+Registered/completed/pending counts are respectively `[1,2,1,1]`, `[1,2,0,0]`
+and `[0,0,1,1]`. All four cells report clean native capture and closed registered
+inventories. The resealed omission probe was rejected for the omitted-registration
+reason. All four executed query results retained return code 1 and outcome
+`failed`; the passing capture receipt does not turn them into successful queries.
+The result following command completion but preceding completion acknowledgement
+remains pending in the inventory.
+
+This qualifies registration, custody, concurrent gateway lifetimes, controlled
+interruption boundaries, closure and replay within the registered gateway scope.
+It establishes neither a successful scheduler query nor daemon execution
+concurrency, and submits no jobs. Next gate: real submit/query/cancel cross-source
+reconciliation joining controller process evidence, gateway packages and
+independent Slurm observations. Outside-gateway access, container/device
+applicability, corroborated workflow state and complete G remain open. Both
+`scheduler_cross_source_qualified` and `full_workflow_qualified` remain false.
+
 ## Scheduler inventory cells replayed; shared report omission corrected — 2026-11-11
 
 The retained log for `controller-capture-qualification-20261111-scheduler-inventory-001`

@@ -51,6 +51,11 @@ vulnerability scanner.
 The project is being rebuilt for an ISC main-track submission. The current branch is
 `isc27-ambit-jobgraph`.
 
+The registered scheduler-gateway inventory passed its four-cell White Lion
+qualification and independent replay on 2026-11-11. Cross-source scheduler
+reconciliation and complete workflow coverage remain open; see the current
+[readiness ledger](docs/ambit/18_production_readiness.md).
+
 There is not yet a complete experiment-ready AMBIT release. The production network,
 process-lifecycle, filesystem, Apptainer, and credential-context channels have passed
 their currently declared White Lion qualification and source-bound admission

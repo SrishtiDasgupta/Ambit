@@ -2,16 +2,74 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Independent Slurm sources for scheduler reconciliation
+
+The authority comparison needs evidence that a controller exercised a scheduler
+operation against the same job observed independently by Slurm. A gateway return
+code, controller declaration, or self-consistent derived report alone is not that
+evidence. The existing controller process/task/clock and gateway attribution
+checks remain in place; reconciliation v0.2 additionally requires raw Slurm replay.
+
+`slurm_reconciliation_source_replay.py` accepts four trusted raw/normalized pairs:
+live job, live step, final accounting and final job. It rejects missing kinds,
+overlapping directories, symlinks, unsafe ownership/modes and unindexed files.
+It binds every tree, recomputes the collector command selectors and payload
+summary, runs the admitted normalizer at its retained normalization timestamp,
+compares the observation or exact rejection, and reconstructs the reconciliation.
+The report references and result must match; all sources are checked again before
+returning. Its input domain remains the existing supported Slurm parser/topology;
+this change does not generalize that parser to unsupported Slurm versions.
+
+The existing root administration CLI exposes:
+
+* `bind-slurm-sources`: the common pinned-runtime/capture/registry arguments plus
+  `--slurm-reconciliation DIRECTORY`, `--destination NEW_FILE`, and each of
+  `--live-job RAW NORMALIZED`, `--live-step RAW NORMALIZED`,
+  `--final-accounting RAW NORMALIZED`, `--final-job RAW NORMALIZED`.
+* `verify-slurm-sources`: the common arguments plus `--slurm-sources FILE` and
+  `--slurm-sources-sha256 DIGEST`; this is read-only semantic replay.
+* `reconcile-scheduler`: now also requires those two source-selection arguments.
+  `verify-scheduler` transitively reconstructs the raw evidence on every replay.
+
+Source binding creates only a new private file and returns its digest. Inputs
+must already be in trusted custody; changing ownership of controller-supplied
+files does not establish independent collection. No source is rewritten or
+silently upgraded. A structurally valid but incomplete source can replay
+successfully while its disposition remains `incomplete`; it cannot produce a
+confirmed controller operation. A failed gateway query remains failed even when
+its initiating controller and job binding are confirmed. A cancelled job state
+does not by itself establish which actor caused cancellation.
+
+This implementation is a prerequisite to the next live submit/query/cancel
+qualification, whose collection/orchestration and execution remain pending.
+Portable tests exercise actual collector/normalizer/reconciler code with explicit
+fixture command outputs, not real Slurm commands. They establish no platform
+claim. Full G, outside-gateway coverage and scientific comparison remain gated.
+
 ## Registered scheduler inventory qualification harness — 2026-11-11
+
+Campaign `controller-capture-qualification-20261111-scheduler-inventory-002`
+subsequently passed all four cells, independent replay and final Ansible checks:
+44 successful tasks, zero failures, two expected skips, 86.65 seconds for native
+qualification and 5.85 seconds for replay. Manifest
+`2bd5915e549796f35d64f2f4a93d0c50435df612fedf27818d04c69ba42776e4` binds runtime
+`7cd73d2cd314679957caf32f5a81019b868aa5650085790328497c9ad69a1d5c`.
+All registered/completed/pending counts match the table below, native captures
+are clean, and the resealed omission probe is rejected. Each executed query
+retains rc=1 and outcome `failed`; capture success is separate from command
+success. The registered gateway protocol is platform-qualified for these cells.
+Successful Slurm operations, cross-source reconciliation, access outside the
+registered path and complete G remain unqualified. The original `001` invocation
+below retains its failed overall status and original runtime.
 
 First live invocation `controller-capture-qualification-20261111-scheduler-inventory-001`
 completed all four cells, independent replay and inventory-specific checks, but
 its final shared Ansible assertion failed for the omitted `isolated_receiver`
 report member. The producer now emits this member after checking the exact
 campaign/capture roots. Portable regression checks the actual shared consumer's
-required fields and rejects foreign roots. Overall qualification of the corrected
-producer remains pending; the earlier sealed report is preserved with its original
-runtime and is not rewritten.
+required fields and rejects foreign roots. The corrected producer's subsequent
+qualification is recorded above; the earlier sealed report is preserved with its
+original runtime and is not rewritten.
 
 `controller_scheduler_inventory_qualification` adds a workload-neutral, four-cell
 engineering campaign to the existing trusted qualification staging. It starts an
@@ -49,9 +107,8 @@ recomputed: replay must reject the omitted registration for the durable-head
 reason. The original sealed inventory is never edited.
 
 Shared staging adds `suite=inventory` with its own configuration and report v0.1;
-nominal and fault schemas are unchanged. Qualification is implemented with portable
-regressions supplied for user execution; no platform receipt is claimed. Even a
-passing campaign leaves `all_scheduler_access_covered=false`,
+nominal and fault schemas are unchanged. The platform receipt above covers the
+four declared cells. A passing campaign leaves `all_scheduler_access_covered=false`,
 `scheduler_cross_source_qualified=false`, `scientific_measurement=false` and
 `full_workflow_qualified=false`. It does not establish scheduler non-applicability
 or complete G.
@@ -116,9 +173,11 @@ Portable tests cover acknowledgement-before-execution, sequence assignment,
 same-UID unrelated peers, interrupted attempts, duplicate IDs, lost trailing
 attempts, custody after original deletion, empty-scope closure and independently
 replayed omission detection. Tests use controlled process/clock fixtures and the
-real storage/gateway/replay implementations. The agent has not run Python/pytest;
-real-platform interruption, concurrent registration and positive Slurm calibration
-remain pending. No whole-scheduler or complete-G qualification is claimed.
+real storage/gateway/replay implementations. The agent has not run Python/pytest.
+The `scheduler-inventory-002` receipt above now qualifies the declared real-platform
+interruption and concurrent-registration cells. Successful Slurm cross-source
+calibration remains pending. No whole-scheduler or complete-G qualification is
+claimed.
 
 ## Scheduler reconciliation inputs to controller coverage — 2026-11-11
 
@@ -141,9 +200,11 @@ observed applicability. Failed scheduler commands retain their failed outcome.
 At least one confirmed binding changes scheduler applicability to
 `observed-applicable`; an empty set stays `unresolved` and never means not
 applicable. `all_selected_operations_reconciled` describes only the supplied set.
-`operation_inventory_complete=false` and the explicit
-`scheduler-operation-inventory-completeness` admission blocker remain, because a
-selected list cannot prove that no other scheduler actions occurred. Unresolved
+`operation_inventory_complete=false` remains explicit. Without a closed, fully
+reconciled registered inventory, `scheduler-operation-inventory-completeness`
+blocks admission. Coverage v0.3 can discharge that registered-set obligation, but
+the separate `scheduler-access-outside-registered-gateway` blocker remains: a
+selected list cannot prove that all scheduler actions used the gateway. Unresolved
 selected bindings add their own blocker. Container/device applicability and full
 controller admission remain open. There is no workload-name or UID-only join.
 

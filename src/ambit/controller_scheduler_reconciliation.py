@@ -20,7 +20,7 @@ from .pilot_task_process_projection import ProjectionEndpointBindingStatus
 from .process_channel_capture_run import _read
 from .schemas.controller_scheduler_operation import CONTROLLER_SCHEDULER_OPERATION_SCHEMA_V02
 from .schemas.controller_scheduler_operation_binding import ControllerSchedulerOperationBindingStatus
-from .slurm_channel_capture_run import verify_slurm_reconciliation
+from .slurm_reconciliation_source_replay import verify_slurm_source_binding
 from .storage.json_authority_operation_binding_support import encode_authority_operation_binding_support_set
 from .storage.json_authority_operation_bindings import encode_authority_operation_binding_set
 from .storage.json_controller_scheduler_operation_binding import encode_controller_scheduler_operation_binding
@@ -28,14 +28,15 @@ from .storage.json_pilot_task_process_projection import decode_pilot_task_proces
 from .storage.jsonl_canonical_records import encode_canonical_record
 
 
-_INPUT = "ambit.controller-scheduler-reconciliation-input/v0.1"
-_SCHEMA = "ambit.controller-scheduler-reconciliation/v0.1"
+_INPUT = "ambit.controller-scheduler-reconciliation-input/v0.2"
+_SCHEMA = "ambit.controller-scheduler-reconciliation/v0.2"
 _PRODUCER = "ambit-controller-scheduler-reconciliation"
 _FILES = {"source-binding.json", "assessment.json", "binding.json", "operation.jsonl",
           "authority-operation-bindings.json", "authority-operation-binding-support.json"}
 _SOURCE_FIELDS = {"schema_version", "controller_projection", "controller_projection_manifest_sha256",
                   "projection_runtime_sha256", "capture_runtime_sha256", "gateway", "gateway_manifest_sha256",
                   "slurm_reconciliation", "slurm_result_sha256", "slurm_report_sha256",
+                  "slurm_sources", "slurm_sources_sha256",
                   "normalizer_path", "normalizer_sha256", "runtime_sha256"}
 
 
@@ -105,7 +106,7 @@ def _derive(*, store: ControllerCaptureStore, source: dict[str, object]) -> tupl
         if name.endswith("sha256"):
             _digest(source[name])
     paths = {}
-    for name in ("controller_projection", "gateway", "slurm_reconciliation", "normalizer_path"):
+    for name in ("controller_projection", "gateway", "slurm_reconciliation", "slurm_sources", "normalizer_path"):
         value = source[name]
         if not isinstance(value, str) or not Path(value).is_absolute() or ".." in Path(value).parts:
             raise ValueError("scheduler reconciliation source path is invalid")
@@ -124,7 +125,10 @@ def _derive(*, store: ControllerCaptureStore, source: dict[str, object]) -> tupl
         raise ValueError("scheduler normalizer digest disagrees")
     gateway = verify_controller_scheduler_operation_package(gateway_root, normalizer_path=paths["normalizer_path"])
     slurm_tree = _trusted_tree(store, slurm_root)
-    slurm = verify_slurm_reconciliation(slurm_root)
+    slurm = verify_slurm_source_binding(store=store, source_binding=paths["slurm_sources"],
+        expected_sha256=source["slurm_sources_sha256"])
+    if slurm.directory != slurm_root:
+        raise ValueError("Slurm raw-source binding selects another reconciliation")
     if slurm.result_sha256 != source["slurm_result_sha256"] or slurm.report_sha256 != source["slurm_report_sha256"]:
         raise ValueError("Slurm source digest disagrees")
     observation = gateway.observation
@@ -147,11 +151,12 @@ def _derive(*, store: ControllerCaptureStore, source: dict[str, object]) -> tupl
     if confirmed:
         operation = result.operation
         evidence = (*operation.envelope.raw_evidence_references,
-                    RawEvidenceReference("controller-process-attribution", "sha256:" + source["controller_projection_manifest_sha256"]))
-        identifier = canonical_record_id(schema_version=operation.envelope.schema_version, producer_version="0.1",
+                    RawEvidenceReference("controller-process-attribution", "sha256:" + source["controller_projection_manifest_sha256"]),
+                    RawEvidenceReference("slurm-raw-source-binding", "sha256:" + source["slurm_sources_sha256"]))
+        identifier = canonical_record_id(schema_version=operation.envelope.schema_version, producer_version="0.2",
                                          content=_content(operation), evidence=evidence)
         operation = replace(operation, envelope=replace(operation.envelope, record_id=identifier,
-            producer_id=_PRODUCER, producer_version="0.1", raw_evidence_references=evidence))
+            producer_id=_PRODUCER, producer_version="0.2", raw_evidence_references=evidence))
         result = ControllerSchedulerOperationBindingResult(replace(result.binding, bound_operation_record_id=identifier), operation)
     operation_payload = encode_canonical_record(result.operation)
     bindings, supports = derive_controller_scheduler_authority_bindings(result=result, controller_projection=projection,
@@ -168,6 +173,7 @@ def _derive(*, store: ControllerCaptureStore, source: dict[str, object]) -> tupl
               "slurm_job_identity": result.binding.slurm_job_identity,
               "source_operation_record_id": gateway.operation.envelope.record_id,
               "bound_operation_record_id": result.operation.envelope.record_id,
+              "slurm_raw_source_replay": "pass",
               "full_workflow_qualified": False, "coverage": "enrolled-controller-scheduler-operation-only",
               "verification": "pass"}
     outputs = {"source-binding.json": _canonical(source), "assessment.json": _canonical(report),
@@ -180,6 +186,8 @@ def _derive(*, store: ControllerCaptureStore, source: dict[str, object]) -> tupl
     if (controller_tree != _trusted_tree(store, controller, source["controller_projection_manifest_sha256"])
             or gateway_tree != _trusted_tree(store, gateway_root, source["gateway_manifest_sha256"])
             or slurm_tree != _trusted_tree(store, slurm_root)
+            or slurm != verify_slurm_source_binding(store=store, source_binding=paths["slurm_sources"],
+                expected_sha256=source["slurm_sources_sha256"])
             or controls != store.verify(summary["run_id"])
             or normalizer != _read(paths["normalizer_path"], "scheduler normalizer")):
         raise ValueError("scheduler reconciliation sources changed during derivation")
@@ -189,6 +197,7 @@ def _derive(*, store: ControllerCaptureStore, source: dict[str, object]) -> tupl
 def materialize_controller_scheduler_reconciliation(*, store: ControllerCaptureStore, controller_projection: Path,
         controller_projection_manifest_sha256: str, projection_runtime_sha256: str, gateway: Path,
         gateway_manifest_sha256: str, slurm_reconciliation: Path, slurm_result_sha256: str, slurm_report_sha256: str,
+        slurm_sources: Path, slurm_sources_sha256: str,
         normalizer_path: Path, runtime_sha256: str, destination: Path) -> dict[str, object]:
     """Publish a fresh boundary; all inputs are independently pinned and replayed."""
     if destination.exists() or destination.is_symlink():
@@ -199,6 +208,7 @@ def materialize_controller_scheduler_reconciliation(*, store: ControllerCaptureS
               "projection_runtime_sha256": projection_runtime_sha256, "capture_runtime_sha256": store.runtime_sha256,
               "gateway": str(gateway), "gateway_manifest_sha256": gateway_manifest_sha256,
               "slurm_reconciliation": str(slurm_reconciliation), "slurm_result_sha256": slurm_result_sha256,
+              "slurm_sources": str(slurm_sources), "slurm_sources_sha256": slurm_sources_sha256,
               "slurm_report_sha256": slurm_report_sha256, "normalizer_path": str(normalizer_path),
               "normalizer_sha256": _sha(_read(normalizer_path, "scheduler normalizer")), "runtime_sha256": runtime_sha256}
     outputs, report = _derive(store=store, source=source)

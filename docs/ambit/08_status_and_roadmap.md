@@ -1,5 +1,37 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Mandatory raw Slurm replay before controller reconciliation
+
+Before extending the inventory campaign to live submit/query/cancel, inspection
+found a derived-pair-only replay boundary. Added workload-neutral
+`slurm_reconciliation_source_replay`: exactly four trusted raw/normalized pairs,
+collector selector/summary replay, independent normalization, exact report source
+references and regenerated reconciliation. New source-selection files bind every
+input tree; raw evidence is unchanged. Controller reconciliation v0.2 requires
+that source selection and carries its digest into confirmed authority records.
+Source mutation, resealed semantic substitution and missing-source regressions
+are supplied, alongside all-operation/failed-query integration and archive CLI
+checks. Not executed by the assistant. This closes an implementation prerequisite,
+not the live scheduler qualification or complete G. The next platform work remains
+the ordinary-user submit/query/cancel campaign with independent trusted snapshots.
+
+## 2026-11-11 — Registered scheduler gateway inventory qualification passed
+
+Reviewed the saved White Lion login `scheduler-inventory-002` log: all four cells,
+independent replay and final assertions passed, with 44 successful tasks, zero
+failures and two expected skips. Qualification took 86.65 seconds and replay
+5.85 seconds. Manifest
+`2bd5915e549796f35d64f2f4a93d0c50435df612fedf27818d04c69ba42776e4` binds runtime
+`7cd73d2cd314679957caf32f5a81019b868aa5650085790328497c9ad69a1d5c`.
+All five registrations were retained: three acknowledged completions and two
+pending interruptions. The resealed omission probe was rejected. Executed query
+return codes were 1 and remained failed outcomes despite passing capture checks.
+This closes the registered-gateway inventory qualification, not successful Slurm
+operations or cross-source reconciliation. Next gate is submit/query/cancel
+reconciliation with independent Slurm evidence. Outside-path scheduler coverage,
+other applicability, corroborated state and complete G remain open. No raw
+evidence was modified; the earlier failed invocation remains historical.
+
 ## 2026-11-11 — Scheduler inventory shared report contract corrected
 
 Inspected the saved `scheduler-inventory-001` log: all four cells, independent

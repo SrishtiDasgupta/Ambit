@@ -1,5 +1,24 @@
 # AMBIT Schema Compatibility and Normalization
 
+Controller scheduler reconciliation input and report are now v0.2. Creation
+requires `slurm_sources` and `slurm_sources_sha256`; the report includes
+`slurm_raw_source_replay=pass`. The source-selection schema is
+`ambit.slurm-reconciliation-source-binding/v0.1`, with exactly four ordered
+snapshot entries (live job, live step, final accounting, final job), each binding
+raw and normalized directories by their exact tree digests. It also binds the
+reconciliation directory and digest. Every replay reconstructs normalization
+from raw bytes and reconciliation from those verified observations, comparing
+all retained source references. Unknown/rejected evidence keeps its disposition.
+
+Confirmed canonical operations use reconciliation producer version 0.2 and add
+`slurm-raw-source-binding` as a raw-evidence reference, affecting their derived
+record IDs and authority supports. Existing raw schemas are unchanged. Current
+controller reconciliation rejects v0.1 pair-only inputs; regenerate derived
+boundaries in fresh destinations from their retained raw sources. No legacy
+promotion or mutation of sealed evidence is provided. The lower-level Slurm pair
+decoder remains a structural decoder; it does not establish this stronger replay
+guarantee by itself. Real-platform qualification of the new path is pending.
+
 The inventory qualification report v0.1 now includes the shared
 `isolated_receiver` member, emitted only after its campaign and capture roots pass
 replay. Its first White Lion invocation completed the native checks and replay
