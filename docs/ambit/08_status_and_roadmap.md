@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Descriptor socket I/O platform qualification passed
+
+Inspected campaign `20261111-descriptor-io-002` saved log after user exit 0.
+Creation and independent replay agreed; 19 tasks passed, none failed/unreachable,
+about 37 seconds total. Clean transfer/lifecycle and connect/shutdown streams
+contained 27 and six events. Exact scalar/vector/socket transfers, non-socket
+controls and child/sibling scope assertions passed. Recorded manifest
+`e717f566b63d48e4f3c9e89b23002910bb442e55140023c1b436dddc7b4636fa`
+and artifact pins in component/readiness documentation. Prepared fresh integrated
+controller qualification inputs using that exact installed native release and
+the existing pinned runtime. Integrated and fault qualification remain pending;
+complete G is not implied. Documentation/local run-input changes only; no tests,
+Python or Git commands were run by the assistant.
+
 ## 2026-11-11 — Correct descriptor socket verifier typing
 
 Inspected fetched diagnostics for descriptor campaign `001`. The transfer object

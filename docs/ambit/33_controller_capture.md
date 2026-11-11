@@ -8,6 +8,23 @@
 
 #### Descriptor I/O and outcome interpretation implementation
 
+White Lion descriptor campaign `20261111-descriptor-io-002` passed on 2026-11-11.
+The inspected log records 19 successful tasks, no failures/unreachable hosts,
+and creation/independent-replay equality, in about 37 seconds. The transfer role
+retained 27 events (18 exact transfers plus bind/listen/accept); connect/shutdown
+retained six. Both sources were clean. Scalar, vector and send/recv coverage and
+pipe/file exclusion passed across the included scope cases; outside siblings
+were excluded. This is the tested blocking IPv4 operating point, not complete G.
+
+Qualification manifest:
+`e717f566b63d48e4f3c9e89b23002910bb442e55140023c1b436dddc7b4636fa`.
+Runtime: `1bfb5e4162d5cb92cd17c236ecd956cc57d989bce66b814271d4584dd1b48f17`.
+Native provenance: `5c412232de3900c3acc106e6ebb914c4ff458e279156483c0324ce4008bcb5eb`.
+Transfer BPF: `5edd5f87fc24b55ebc2178207fc382ffe22dee341580ddb4308c42212ce413d7`.
+Installed release: `/opt/ambit/socket-subtree/74ec91e1ba5c9d2327928a55008d947c54aaa6c194f63f0fdfde746c55e6568b`.
+Integrated controller and loss/interruption requalification remain pending;
+the receipt retains false full-workflow/scientific/loss-and-interruption flags.
+
 The existing socket transfer object now includes read/write/readv/writev entry and
 exit hooks. These entries remain candidates until `sock_read_iter` or
 `sock_write_iter` identifies the actual kernel socket file. The message security

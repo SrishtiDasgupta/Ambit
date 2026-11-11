@@ -24,6 +24,15 @@ claim that one more local scheduler fix would finish measurement coverage.
 
 ## Scheduler library/RPC investigation and network attribution — 2026-11-11
 
+**Latest bounded platform receipt:** descriptor campaign `20261111-descriptor-io-002`
+passed creation and independent replay: 19 tasks, no failures; 27 transfer/lifecycle
+events and six connect/shutdown events, both clean. Exact scalar/vector/socket
+transfer counts, pipe/file exclusion and subtree/sibling checks passed. Manifest
+`e717f566b63d48e4f3c9e89b23002910bb442e55140023c1b436dddc7b4636fa`.
+See the component receipt for artifact pins. This supersedes the pending standalone
+descriptor qualification below; integrated controller and loss/interruption
+requalification still remain before promotion. Library/RPC semantics and G remain open.
+
 Descriptor-I/O extension and nonblocking return interpretation are implemented,
 not platform-qualified. The existing collector now pairs read/write/readv/writev
 with actual socket file-operation witnesses, excluding ordinary-file/pipe and
