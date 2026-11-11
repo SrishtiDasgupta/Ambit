@@ -164,3 +164,23 @@ def test_playbook_and_report_agree_on_bounded_negative_scope():
     assert report['isolated_receiver'] is True
     assert report['slurm_submissions'] == 0
     assert report['scientific_measurement'] is report['full_workflow_qualified'] is False
+
+
+def native_coverage():
+    from src.ambit.scheduler_evidence_coverage import NativeSchedulerEvidence, assess_scheduler_evidence
+    return {'represented_capture_qualified': True, 'process_returncode': 0,
+        'controller_coverage_admitted': False, 'scheduler_coverage': assess_scheduler_evidence(
+            native_sources=(NativeSchedulerEvidence('native-executable-capture', 'a' * 64, 2, True, 0),
+                            NativeSchedulerEvidence('native-network-capture', 'b' * 64, 0, True, None)))}
+
+
+def test_native_coverage_gate_needs_no_gateway_and_cannot_promote_transport_to_scheduler():
+    module.require_native_scheduler_coverage(native_coverage())
+    for key, value in [('gateway_required', True), ('gateway_adapter', {}),
+                       ('operation_inventory_complete', True), ('not_applicable_established', True),
+                       ('applicability', 'observed-applicable'), ('scheduler_coverage_admitted', True),
+                       ('selected_operation_count', 1), ('sources', [])]:
+        report = native_coverage()
+        report['scheduler_coverage'][key] = value
+        with pytest.raises(ValueError, match='native scheduler coverage'):
+            module.require_native_scheduler_coverage(report)

@@ -31,7 +31,7 @@ from .production_native_run_registry import ProductionNativeRunPlan, ProductionN
 from .schemas.state_change_records import WorkflowStageV02
 
 CASES = ('direct-query', 'renamed-query', 'no-client')
-SCHEMA = 'ambit.controller-scheduler-execution-qualification/v0.1'
+SCHEMA = 'ambit.controller-scheduler-execution-qualification/v0.2'
 CONFIG_SCHEMA = 'ambit.controller-scheduler-execution-qualification-configuration/v0.1'
 MODULE = 'src.ambit.controller_scheduler_execution_qualification'
 _EXTRA = {'scheduler_command', 'scheduler_command_sha256', 'query_job_id'}
@@ -167,6 +167,29 @@ def _install_copy(store: ControllerCaptureStore, path: Path, payload: bytes) -> 
     store._sync_directories(path.parent)
 
 
+def require_native_scheduler_coverage(coverage: dict) -> None:
+    """Require replayed supporting evidence without inventing scheduler semantics."""
+    scheduler = coverage.get('scheduler_coverage', {})
+    if (coverage.get('represented_capture_qualified') is not True
+            or coverage.get('process_returncode') != 0
+            or coverage.get('controller_coverage_admitted') is not False
+            or scheduler.get('schema_version') != 'ambit.scheduler-evidence-coverage/v0.1'
+            or scheduler.get('gateway_required') is not False
+            or scheduler.get('gateway_adapter') is not None
+            or scheduler.get('selected_operation_count') != 0
+            or scheduler.get('operations') != []
+            or scheduler.get('applicability') != 'unresolved'
+            or scheduler.get('operation_inventory_complete') is not False
+            or scheduler.get('not_applicable_established') is not False
+            or scheduler.get('scheduler_coverage_admitted') is not False
+            or {item['source_kind'] for item in scheduler.get('sources', [])} != {
+                'native-executable-capture', 'native-network-capture'}
+            or any(item.get('scheduler_operation_semantics') != 'not-established'
+                   or item.get('scheduler_outcome_semantics') != 'not-established'
+                   or item.get('channel_clean') is not True for item in scheduler['sources'])):
+        raise ValueError('execution qualification native scheduler coverage disagrees')
+
+
 def _verify_cell(config: dict, store: ControllerCaptureStore, root: Path, case: str) -> dict:
     directory, public = root / 'cells' / case, base._WORK / config['qualification_id'] / case
     run_id = config['qualification_id'] + '-' + case
@@ -193,8 +216,7 @@ def _verify_cell(config: dict, store: ControllerCaptureStore, root: Path, case: 
     if set(pins) != {'launch', 'inventory', 'projection', 'audit'}:
         raise ValueError('execution qualification source set disagrees')
     coverage = inspect_controller_coverage(store=store, launch_output=directory / 'launch', launch_manifest_sha256=pins['launch'])
-    if coverage['represented_capture_qualified'] is not True or coverage['process_returncode'] != 0 or coverage['controller_coverage_admitted'] is not False:
-        raise ValueError('execution qualification native capture is incomplete')
+    require_native_scheduler_coverage(coverage)
     inventory = verify_inventory(store=store, root=inventory_root, expected_manifest_sha256=pins['inventory'])
     audit = verify_execution_audit(store=store, directory=directory / 'audit',
         expected_manifest_sha256=pins['audit'], runtime_sha256=config['runtime_sha256'])
@@ -230,6 +252,7 @@ def _verify_cell(config: dict, store: ControllerCaptureStore, root: Path, case: 
     return {'case': case, 'registered_attempt_count': inventory['registered_attempt_count'],
         'unaccounted_execution_count': audit['unaccounted_execution_count'], 'unresolved_execution_count': audit['unresolved_execution_count'],
         'native_capture_clean': True, 'worker_reported_returncode': worker['returncode'],
+        'scheduler_coverage': coverage['scheduler_coverage'],
         'scheduler_outcome': 'unknown', 'audit_manifest_sha256': pins['audit'], 'verification': 'pass'}
 
 

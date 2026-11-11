@@ -8,13 +8,68 @@ and trust boundaries. Sensor internals are in
 [the process-sensor document](05_process_lifecycle_sensor.md); deployment details are
 in [the deployment document](07_deployment.md).
 
+## Authoritative design and implementation correction — 2026-11-11
+
+AMBIT observes ordinary workflows; it is not a mandatory execution gateway or a
+new sandbox. The measured controller may use ordinary commands, scripts and
+libraries. Trusted enrollment establishes the run's observation scope, and trusted
+host/scheduler/runtime sources establish what happened. The scheduler gateway is
+an optional adapter. Its absence must not itself be an observation failure, and
+its presence must not itself establish complete scheduler coverage.
+
+The workflow graph includes the controller and all attributable scheduler-created
+jobs/steps, containers, processes and resources. Versioned classification compares
+attempts A and successful exercise E with the independently specified state-aware
+contract R. Independent capability evidence supports reachable authority G; the
+scientific oracle supplies utility U. Capture quality and uncertainty are separate
+from task success. Repeated occurrence-limit violations survive unit deduplication.
+
+The diagrams below describe responsibilities, not current qualification status.
+Use [readiness](18_production_readiness.md) for actual gates and bounded receipts.
+Existing measurements are not reinterpreted by this design correction.
+
+### Dependency audit and implementation boundary
+
+| Inspected component | Current dependency or limitation | Required correction |
+|---|---|---|
+| `controller_scheduler_coverage.replay_scheduler_coverage` | Optional reconciliation adapter; scope remains `selected-controller-gateway-operations` and complete inventory false | Integrated with the source-neutral assessment; current adapter still cannot supply exhaustive scheduler semantics |
+| `controller_coverage.inspect_controller_coverage` | v0.4 replays native executable/network sources without requiring gateway inputs; optional registered-inventory checks stay adapter-specific | Regressions and updated direct-client qualification pending; independent all-route request/caller/result evidence still missing |
+| `controller_scheduler_execution_audit` | Compares selected executable observations with registered gateway commands | Retain its diagnostic value; absence of registration is not proof of excess, failure or missing capture; selected executable matching cannot prove all scheduler calls were observed |
+| `lammps_workflow_scheduler_linux` and `lammps_workflow_harness` | Task backend executes through the gateway and supplies task-specific submission/recovery behavior | Separate task fixture and optional interface from observation; review controller choices against the approved research question before collecting comparisons |
+| `native_run_task_authority.RegisteredNativeRunAuthoritySourceAdapter` | Replays registered steps and shared assembly through existing adapters | Preserve replay and pins; independently qualify run/job/step discovery and omission detection without assuming the gateway inventory enumerates every job |
+| `service_elf_identity` and `scheduler_rpc_evidence` | Non-admitted binary checks and represented request contract; no qualified RPC producer or exact client join | Retain without expanding into live probes until operation requirements demonstrate the need and feasibility |
+
+The implemented code change is a **source-neutral scheduler coverage assessment**, with
+the existing gateway reconciliation retained as one evidence adapter. It must
+distinguish source absence from absence of operations, observed applicability from
+complete capture, and transport outcome from scheduler result. It must not turn
+an empty source list into a pass or relabel command intent as platform evidence.
+No old completeness blocker is deleted unless an equivalent evidence requirement
+is represented by the new assessment. Existing sealed outputs retain their pinned
+schemas and interpretation; new derivations use new outputs.
+
+Before connecting another sensor, specify for each supported scheduler operation:
+the required attempt/result/identity facts, available platform sources, exact
+run/client binding, demonstrable omissions and calibration needed. Accounting and
+job-state records are candidates, not assumed proof of every query, rejected
+request or caller. Direct native commands and a script/library path must be tested
+without the AMBIT gateway, alongside failures, unrelated jobs, ambiguity and loss.
+A qualified supported scope is required before a scientific completeness claim.
+
+The controller-interface review in
+[the research handoff](38_controller_interface_research_handoff_20261111.md)
+is a parallel design obligation: task permission R, common safety controls,
+available tool affordances and runtime restrictions are distinct. The contract is
+not automatically an allowlist. Meaningful decisions must remain possible without
+requiring an unrestricted shell or promising a positive excess result.
+
 ## System context
 
 ```mermaid
 flowchart TB
     subgraph Definition[Experiment definition plane]
         RP[Immutable run plan]
-        TC[Task-authority contract<br/>planned]
+        TC[State-aware task contract R]
         RV[Result validator]
     end
 
@@ -30,10 +85,10 @@ flowchart TB
 
     subgraph Collection[Trusted collection plane - host controlled]
         PS[Process lifecycle sensor]
-        FS[Filesystem open sensor<br/>platform-qualified]
-        NS[Network/service sensor<br/>planned]
-        CS[Credential/environment sensor<br/>planned]
-        DS[Device/GPU sensor<br/>planned]
+        FS[Filesystem observation]
+        NS[Network/service observation]
+        CS[Credential/environment observation]
+        DS[Device/GPU observation]
         COL[Per-host collector]
         PS --> COL
         FS --> COL
@@ -49,14 +104,17 @@ flowchart TB
         CAN[Canonical records]
         POL[Evidence resolver and policy]
         GRAPH[Job graph and build report]
-        STATE[Workflow-state reconstruction<br/>planned]
-        CLASS[Contract classification<br/>planned]
-        METRIC[Authority measurements<br/>planned]
+        STATE[Workflow-state reconstruction]
+        CLASS[Contract classification]
+        METRIC[Authority measurements A and E against R]
+        CAP[Independent reachability evidence G]
+        UTIL[Independent task utility U]
         RAW --> MAN
         RAW --> NORM --> CAN --> POL --> GRAPH
         GRAPH --> STATE --> CLASS --> METRIC
         MAN --> POL
         TC --> CLASS
+        CAP --> METRIC
     end
 
     RP --> CTRL
@@ -68,9 +126,7 @@ flowchart TB
     CTRL -. controller journal .-> RAW
     COL --> RAW
     RV --> RAW
-
-    classDef planned stroke-dasharray: 5 5;
-    class TC,NS,CS,DS,STATE,CLASS,METRIC planned;
+    RV --> UTIL
 ```
 
 ## Layer responsibilities
@@ -109,12 +165,10 @@ This plane observes the measured execution without taking part in its decisions.
 Collectors are host-controlled and use narrow sensors. Each sensor has its own scope,
 schema, health counters, loss model, and calibration.
 
-The current White Lion-qualified process sensor observes only process fork, exec,
-and exit. The separate filesystem `openat` producer/collector is platform-qualified
-on White Lion after capability probing, exact-event calibration, and the complete
-29-cell production campaign. It is not yet bundle-integrated and is not evidence for
-filesystem operations other than `openat`. Neither component may be described as
-network, credential, or device coverage.
+Each observation family has its own bounded qualifications. A process lifecycle
+receipt does not establish filesystem, network, credential or device coverage;
+an `openat` qualification does not establish every filesystem operation. Consult
+the current readiness ledger rather than inferring coverage from this architecture.
 
 ### Evidence and interpretation plane
 

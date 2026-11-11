@@ -1,7 +1,9 @@
-"""Source-replayed scheduler applicability for one exact controller capture.
+"""Optional gateway reconciliation adapter for one exact controller capture.
 
 Selected reconciled operations establish observed applicability. They cannot
 prove a complete operation inventory or non-applicability from an empty set.
+General controller admission uses scheduler_evidence_coverage; registration is
+an adapter-specific consistency check, not a universal observation requirement.
 """
 from __future__ import annotations
 

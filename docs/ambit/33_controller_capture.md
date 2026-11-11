@@ -2,6 +2,55 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Source-neutral scheduler assessment implemented — 2026-11-11
+
+`controller_coverage` v0.4 independently replays and scope-joins the existing
+executable and network captures even when no gateway reconciliation or registered
+inventory is supplied. `scheduler_evidence_coverage` records their exact manifests,
+capture scopes, observation counts, health and available identity uncertainty.
+These counts are supporting execution/transport facts, **not scheduler request
+counts**. Network actor attribution is not established by this assessment; its
+unresolved identity count is null, never zero by assumption.
+
+The optional gateway adapter retains its existing exact process/run/task/host/clock
+joins and per-operation Slurm reconciliation. Its missing or inconsistent registered
+attempts affect that adapter only. Absence of gateway registration is no longer a
+universal blocker or evidence of excess. The assessment preserves each selected
+operation's binding reason and outcome and reports separate submit/query/cancel
+coverage gaps. A failed result stays failed; an unknown result stays unknown.
+
+Neither an empty clean capture, successful executable launch nor successful network
+operation establishes absence of scheduler access, accepted requests, or complete
+request coverage. No current adapter establishes an exhaustive attempt inventory
+across direct commands and library/RPC access. Therefore
+`scheduler-operation-inventory-incomplete` remains explicit and controller admission
+remains false. This replaces the v0.3 gateway-specific blockers described in the
+historical sections below; it does not close TODO 4's platform coverage gate.
+
+The existing `scheduler-execs` qualification now emits report v0.2. Its three cells
+(direct query, renamed identical client, no client) replay native coverage without
+passing gateway inputs and retain the assessment in each cell. Acceptance requires
+native supporting sources to remain visible, gateway independence and unknown
+scheduler semantics. It still makes no claim about library/RPC coverage or full G.
+Run with a fresh build/qualification ID; prior reports need their pinned prior
+reader. Portable regressions and this changed platform acceptance are pending user
+execution. Existing `coverage`, `verify-coverage` and `require-coverage` commands
+remain the entry points; no new controller-facing tool or sensor is introduced.
+
+## Architecture correction — 2026-11-11
+
+The [canonical plan](../../agentic_hpc_security_plan.md) and
+[architecture](03_architecture_and_trust.md) make the scheduler gateway optional.
+The historical gateway qualifications below retain their bounded meaning; they
+are not a general requirement that controllers use AMBIT tools. General coverage
+must assess trusted evidence independently of the route used to contact Slurm.
+The active next implementation is source-neutral scheduler coverage assessment,
+with gateway reconciliation retained as one adapter. Further custom
+RPC/DWARF/register-probe development is deferred pending a justified per-operation
+source/coverage decision. The existing non-admitted binary/RPC foundations are
+retained. Earlier next-step language in this component's investigation history
+does not override this priority, and no missing coverage is declared resolved.
+
 ## Native scheduler-client execution audit
 
 ### Network attribution and remaining scheduler investigation

@@ -1,5 +1,32 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Source-neutral controller scheduler coverage — 2026-11-11
+
+`scheduler_evidence_coverage` owns `ambit.scheduler-evidence-coverage/v0.1`, the
+decision report for independently replayed, scope-joined native capture facts and
+optional selected-operation reconciliation. It is not an evidence ingestion or
+admission API. Counts retain their source scope; missing sources, null attribution,
+unresolved bindings and unknown outcomes are distinct. Completeness cannot be
+supplied as an external flag. The current adapters cannot establish exhaustive
+request coverage.
+
+`controller_coverage` report and source-binding schemas advance to **v0.4**.
+The nested scheduler report now uses the source-neutral schema; source paths,
+manifests and producer/replay runtime pins remain bound and independently replayed.
+The optional `controller_scheduler_coverage` adapter remains **v0.2**, including its
+selected-gateway scope; its report is not promoted to a universal inventory.
+
+`controller_scheduler_execution_qualification` report advances to **v0.2** and
+retains the native scheduler coverage assessment per cell. Configuration remains
+v0.1 because its inputs are unchanged. The trusted playbook requires report v0.2.
+The existing registered-lifecycle qualifier now reads registration checks from
+the nested optional adapter; it still requires all three selected operations to
+reconcile and does not claim complete scheduler coverage. Its outer report shape
+is unchanged.
+Retained v0.3 coverage packages and v0.1 qualification reports need their pinned
+prior reader; no raw evidence or sealed report is rewritten. New builds and fresh
+qualification IDs are required for the changed acceptance claim.
+
 ## Explicit workflow authorization timing — 2026-11-11
 
 `storage.jsonl_workflow_tool_journal` owns the new explicit record schema

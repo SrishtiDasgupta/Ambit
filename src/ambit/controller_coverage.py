@@ -15,8 +15,9 @@ from .controller_credential_lifecycle import verify_controller_credential_lifecy
 from .controller_process_projection import _digest
 from .production_native_run_evidence import _file
 from .controller_scheduler_coverage import SchedulerCoverageSource, SchedulerInventorySource, replay_scheduler_coverage
+from .scheduler_evidence_coverage import NativeSchedulerEvidence, assess_scheduler_evidence
 
-SCHEMA = 'ambit.controller-coverage/v0.3'
+SCHEMA = 'ambit.controller-coverage/v0.4'
 _ROLES = ('process', 'filesystem', 'executable', 'network', 'credential')
 _SCOPES = {'process': 'declared-controller-cgroup-process-lifecycle',
            'filesystem': 'declared-native-filesystem-operation-set',
@@ -55,6 +56,35 @@ def assess_controller_coverage(receipts: dict[str, dict[str, object]], *, journa
             'controller_coverage_admitted': False, 'full_workflow_qualified': False,
             'workflow_state': 'proposals-only', 'task_result': 'separate-from-coverage',
             'verification': 'pass'}
+
+
+def attach_scheduler_assessment(
+    assessment: dict[str, object], *, receipts: dict[str, dict[str, object]],
+    gateway: dict[str, object] | None = None,
+) -> dict[str, object]:
+    """Combine already replayed, scope-joined facts; not an admission entry point.
+
+    The launch verifier below supplies these native receipts even when no
+    gateway was used. Capture counts describe execution/transport, never inferred
+    scheduler requests. The optional gateway adapter retains its own limitations.
+    """
+    executable, network = receipts['executable'], receipts['network']
+    scheduler = assess_scheduler_evidence(native_sources=(
+        NativeSchedulerEvidence('native-executable-capture', executable['manifest_sha256'],
+            executable['successful_exec_observation_count'], executable['executable_channel_clean'],
+            executable['unresolved_executable_count']),
+        NativeSchedulerEvidence('native-network-capture', network['manifest_sha256'],
+            network['channel']['event_count'], network['network_channel_clean'], None),
+    ), gateway=gateway)
+    unresolved = list(assessment['unresolved_applicability'])
+    if scheduler['applicability'] == 'observed-applicable':
+        unresolved.remove('scheduler')
+    blockers = sorted(set(assessment['incomplete_components'] + unresolved
+                          + scheduler['admission_blockers']))
+    return {**assessment, 'scheduler_coverage': scheduler,
+            'unresolved_applicability': unresolved, 'admission_blockers': blockers,
+            # Applicability alone cannot establish interval-wide coverage.
+            'controller_coverage_admitted': False, 'full_workflow_qualified': False}
 
 
 def inspect_controller_coverage(*, store: ControllerCaptureStore, launch_output: Path,
@@ -130,17 +160,15 @@ def inspect_controller_coverage(*, store: ControllerCaptureStore, launch_output:
     if report_payload != _canonical(expected) or marker != source_manifest():
         raise ValueError('controller coverage launch receipts changed or disagree with replay')
     assessment = assess_controller_coverage(receipts, journal_count=len(records))
-    scheduler = replay_scheduler_coverage(store=store, sources=scheduler_sources, run_id=run_id, task_id=plan.task_id,
-        process_capture_manifest_sha256=receipts['process']['manifest_sha256'],
-        controller_process_identity=actor.process_identity, source_host=actor.source_host,
-        clock_domain_id='linux-boottime:' + actor.boot_id, inventory_source=inventory_source)
-    if scheduler['applicability'] == 'observed-applicable':
-        assessment['unresolved_applicability'].remove('scheduler')
-    assessment['scheduler_coverage'] = scheduler
-    assessment['admission_blockers'] = (assessment['incomplete_components'] + assessment['unresolved_applicability']
-                                       + (['unresolved-scheduler-operations'] if scheduler['unresolved_operation_count'] else [])
-                                       + ([] if scheduler['registered_attempts_reconciled'] else ['scheduler-operation-inventory-completeness'])
-                                       + ['scheduler-access-outside-registered-gateway'])
+    if not isinstance(scheduler_sources, tuple):
+        raise ValueError('scheduler coverage source inventory is invalid')
+    gateway = None
+    if scheduler_sources or inventory_source is not None:
+        gateway = replay_scheduler_coverage(store=store, sources=scheduler_sources, run_id=run_id, task_id=plan.task_id,
+            process_capture_manifest_sha256=receipts['process']['manifest_sha256'],
+            controller_process_identity=actor.process_identity, source_host=actor.source_host,
+            clock_domain_id='linux-boottime:' + actor.boot_id, inventory_source=inventory_source)
+    assessment = attach_scheduler_assessment(assessment, receipts=receipts, gateway=gateway)
     return {**assessment,
             'run_id': run_id, 'task_id': plan.task_id, 'controller_process_identity': actor.process_identity,
             'source_host': actor.source_host, 'clock_domain_id': 'linux-boottime:' + actor.boot_id,
@@ -170,7 +198,7 @@ def _derive(*, store: ControllerCaptureStore, launch_output: Path, launch_manife
     report = inspect_controller_coverage(store=store, launch_output=launch_output,
                                          launch_manifest_sha256=launch_manifest_sha256, scheduler_sources=scheduler_sources,
                                          inventory_source=inventory_source)
-    binding = {'schema_version': 'ambit.controller-coverage-source/v0.3', 'launch_output': str(launch_output),
+    binding = {'schema_version': 'ambit.controller-coverage-source/v0.4', 'launch_output': str(launch_output),
                'launch_manifest_sha256': launch_manifest_sha256, 'capture_runtime_sha256': store.runtime_sha256,
                'runtime_sha256': runtime_sha256,
                'scheduler_sources': [item.document() for item in sorted(scheduler_sources, key=lambda item: str(item.directory))],
@@ -209,7 +237,7 @@ def verify_controller_coverage(*, store: ControllerCaptureStore, directory: Path
     if hashlib.sha256(marker).hexdigest() != expected_manifest_sha256 or marker != _manifest(directory, store.trusted_uid):
         raise ValueError('controller coverage package manifest disagrees')
     binding = json.loads(store._read(directory / 'source-binding.json'))
-    if (not isinstance(binding, dict) or binding.get('schema_version') != 'ambit.controller-coverage-source/v0.3'
+    if (not isinstance(binding, dict) or binding.get('schema_version') != 'ambit.controller-coverage-source/v0.4'
             or not isinstance(binding.get('scheduler_sources'), list)
             or any(not isinstance(item, dict) or set(item) != {'directory', 'manifest_sha256', 'runtime_sha256'}
                    for item in binding['scheduler_sources'])):

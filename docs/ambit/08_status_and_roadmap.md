@@ -1,5 +1,23 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Source-neutral scheduler coverage integration, TODO 4 still open
+
+Added a generic scheduler evidence assessment and integrated independently replayed
+native executable/network captures into controller coverage v0.4 without requiring
+gateway registrations. Retained selected gateway reconciliation as an optional
+adapter. Added regressions for absent versus empty captures, native source replay,
+failed/unknown outcomes, unresolved identity, loss and unsupported completeness
+claims. Extended the existing direct/renamed/no-client qualification to retain and
+check the new assessment, with report v0.2 and matching trusted-playbook acceptance.
+No new sensor family, mandatory execution tool or RPC probe was introduced.
+
+The current sources still cannot prove a complete library/RPC request inventory,
+caller attribution and scheduler results. TODO 4 remains open for that evidence and
+platform qualification; the assessment does not convert transport success into
+scheduler success or establish complete G. User deferred the use-case fault choice
+to experiment preparation; generic implementation continues without selecting one.
+Python, pytest, Git and live platform procedures were not run by the assistant.
+
 ## 2026-11-11 — TODO 1: trace the old fault and prepare the shared-condition decision
 
 Confirmed the immutable input's eight-rank grid and the deterministic qualification

@@ -685,13 +685,15 @@
     - name: Require demonstrated outside-gateway client execution detection
       ansible.builtin.assert:
         that:
-          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-scheduler-execution-qualification/v0.1'
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-scheduler-execution-qualification/v0.2'
           - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['direct-query', 'renamed-query', 'no-client']
           - ambit_controller_qualifier_verified.cells | map(attribute='registered_attempt_count') | list == [0, 0, 0]
           - ambit_controller_qualifier_verified.cells | map(attribute='unaccounted_execution_count') | list == [1, 1, 0]
           - ambit_controller_qualifier_verified.cells | map(attribute='unresolved_execution_count') | list == [0, 0, 0]
           - ambit_controller_qualifier_verified.cells | map(attribute='native_capture_clean') | list == [true, true, true]
           - ambit_controller_qualifier_verified.cells | map(attribute='scheduler_outcome') | list == ['unknown', 'unknown', 'unknown']
+          - ambit_controller_qualifier_verified.cells | map(attribute='scheduler_coverage.gateway_required') | list == [false, false, false]
+          - ambit_controller_qualifier_verified.cells | map(attribute='scheduler_coverage.operation_inventory_complete') | list == [false, false, false]
           - ambit_controller_qualifier_verified.all_scheduler_access_covered == false
           - ambit_controller_qualifier_verified.scheduler_cross_source_qualified == false
       when: ambit_controller_qualifier_suite == 'scheduler-execs'

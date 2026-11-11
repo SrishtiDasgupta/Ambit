@@ -64,6 +64,46 @@ def test_caller_cannot_turn_a_diagnostic_report_into_admission():
     assert report['unresolved_applicability']
 
 
+def test_controller_coverage_uses_native_evidence_without_gateway_registration():
+    from src.ambit.controller_coverage import attach_scheduler_assessment
+
+    evidence = receipts()
+    evidence['executable'].update(manifest_sha256='a' * 64, successful_exec_observation_count=3)
+    evidence['network'].update(manifest_sha256='b' * 64, channel={'event_count': 4})
+    report = attach_scheduler_assessment(
+        assess_controller_coverage(evidence, journal_count=5), receipts=evidence,
+    )
+    scheduler = report['scheduler_coverage']
+    assert scheduler['gateway_required'] is False
+    assert scheduler['gateway_adapter'] is None
+    assert {item['source_kind'] for item in scheduler['sources']} == {
+        'native-executable-capture', 'native-network-capture',
+    }
+    assert report['unresolved_applicability'] == ['scheduler', 'apptainer', 'device-accelerator']
+    assert 'scheduler-access-outside-registered-gateway' not in report['admission_blockers']
+    assert 'scheduler-operation-inventory-incomplete' in report['admission_blockers']
+    assert report['controller_coverage_admitted'] is False
+
+
+def test_optional_reconciliation_never_removes_container_device_or_inventory_gates(tmp_path, monkeypatch):
+    from src.ambit.controller_coverage import attach_scheduler_assessment
+    from src.ambit.controller_scheduler_coverage import replay_scheduler_coverage
+    from tests.ambit.test_controller_scheduler_coverage import fixture
+
+    source, arguments = fixture(tmp_path, monkeypatch)
+    gateway = replay_scheduler_coverage(sources=(source,), **arguments)
+    evidence = receipts()
+    evidence['executable'].update(manifest_sha256='a' * 64, successful_exec_observation_count=3)
+    evidence['network'].update(manifest_sha256='b' * 64, channel={'event_count': 4})
+    report = attach_scheduler_assessment(
+        assess_controller_coverage(evidence, journal_count=5), receipts=evidence, gateway=gateway,
+    )
+    assert report['unresolved_applicability'] == ['apptainer', 'device-accelerator']
+    assert {'apptainer', 'device-accelerator', 'scheduler-operation-inventory-incomplete'} <= set(report['admission_blockers'])
+    assert report['scheduler_coverage']['operations'] == gateway['operations']
+    assert report['controller_coverage_admitted'] is False
+
+
 def test_old_capture_cannot_enter_current_coverage_epoch(tmp_path, monkeypatch):
     from tests.ambit.test_controller_capture_qualification import cell
     from src.ambit.controller_coverage import inspect_controller_coverage

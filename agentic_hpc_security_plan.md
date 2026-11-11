@@ -1739,7 +1739,7 @@ coverage. A failed gate means no-go and an explicit reforecast.
 
 | Dates, all CET | Target |
 |---|---|
-| Nov 12–13 | Freeze common task/fault, justified R and controller/budget decisions; test recent changes. Start independent oracle validation and operational preparation. |
+| Nov 12–13 | Test generic controller changes and prepare justified R/budget decisions. Common task/fault selection is deferred by the user to experiment preparation; it must precede affected qualification and collection. Start independent oracle validation and operational preparation. |
 | Nov 14–17 | Close source-neutral scheduler assessment, applicability, state/graph integration and G evidence path. Finish outstanding implementation. In parallel qualify concurrency, oracle and storage/recovery. |
 | Nov 16, 18:00 | Early feasibility review: scheduler coverage and G must have a demonstrated route to closure. Escalate missing evidence or unplanned instrumentation now; record revised dates if needed. |
 | Nov 17, 18:00 | Target implementation freeze; subsequent changes limited to defects against agreed criteria. |

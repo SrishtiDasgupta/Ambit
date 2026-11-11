@@ -64,9 +64,12 @@ def test_snapshot_acceptance_requires_running_step_and_actual_cancelled_accounti
 
 
 def test_acceptance_keeps_full_workflow_and_outside_gateway_scope_open():
-    coverage = {'registered_attempt_count': 3, 'pending_registered_attempt_count': 0,
+    adapter = {'registered_attempt_count': 3, 'pending_registered_attempt_count': 0,
         'registered_inventory_closed': True, 'registered_attempts_reconciled': True,
-        'omitted_registered_sequences': [], 'confirmed_operation_count': 3,
+        'omitted_registered_sequences': []}
+    coverage = {'schema_version': 'ambit.scheduler-evidence-coverage/v0.1',
+        'gateway_required': False, 'gateway_adapter': adapter,
+        'scheduler_coverage_admitted': False, 'confirmed_operation_count': 3,
         'selected_operation_count': 3, 'unresolved_operation_count': 0,
         'operation_inventory_complete': False, 'full_workflow_qualified': False,
         'operations': [{'source_sequence': i, 'operation': kind, 'outcome': 'succeeded',
@@ -74,7 +77,12 @@ def test_acceptance_keeps_full_workflow_and_outside_gateway_scope_open():
                        for i, kind in enumerate(('submit', 'query', 'cancel'), 1)]}
     module.require_operations(coverage, cluster='white-lion', job_id=123)
     for change in ({'registered_attempts_reconciled': False}, {'pending_registered_attempt_count': 1},
-                   {'omitted_registered_sequences': [3]}, {'operation_inventory_complete': True}):
+                   {'omitted_registered_sequences': [3]}):
+        with pytest.raises(ValueError):
+            module.require_operations({**coverage, 'gateway_adapter': {**adapter, **change}},
+                                      cluster='white-lion', job_id=123)
+    for change in ({'operation_inventory_complete': True}, {'gateway_required': True},
+                   {'gateway_adapter': None}, {'scheduler_coverage_admitted': True}):
         with pytest.raises(ValueError):
             module.require_operations({**coverage, **change}, cluster='white-lion', job_id=123)
     coverage['operations'][1]['outcome'] = 'unknown'

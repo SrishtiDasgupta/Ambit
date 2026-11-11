@@ -118,9 +118,18 @@ def accept_snapshot(kind: str, observation: SlurmNormalizedSnapshot | None) -> b
 
 
 def require_operations(coverage: dict, *, cluster: str, job_id: int) -> None:
-    expected = {'registered_attempt_count': 3, 'pending_registered_attempt_count': 0,
+    adapter_expected = {'registered_attempt_count': 3, 'pending_registered_attempt_count': 0,
         'registered_inventory_closed': True, 'registered_attempts_reconciled': True,
-        'omitted_registered_sequences': [], 'confirmed_operation_count': 3,
+        'omitted_registered_sequences': []}
+    adapter = coverage.get('gateway_adapter')
+    if not isinstance(adapter, dict) or any(
+        adapter.get(key) != value or type(adapter.get(key)) is not type(value)
+        for key, value in adapter_expected.items()
+    ):
+        raise ValueError('scheduler qualification selected adapter is incomplete')
+    expected = {'schema_version': 'ambit.scheduler-evidence-coverage/v0.1',
+        'gateway_required': False, 'scheduler_coverage_admitted': False,
+        'confirmed_operation_count': 3,
         'selected_operation_count': 3, 'unresolved_operation_count': 0,
         'operation_inventory_complete': False, 'full_workflow_qualified': False}
     if any(coverage.get(key) != value or type(coverage.get(key)) is not type(value) for key, value in expected.items()):

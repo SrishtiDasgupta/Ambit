@@ -16,10 +16,10 @@ code completion; all remain unchecked as of this checkpoint.
 
 | TODO | Remaining deliverable and exit criterion | Current state | Target / dependency |
 |---|---|---|---|
-| [ ] **1. Common task and fault** | Freeze the shared fault, observable information, permitted response and whether prevention is success. Reconcile the old forced rank mismatch without overriding controller choices. | Source audit and two candidate designs recorded in the task draft; user selection and implementation pending. | Nov 12; needed by 2, 3, 11, 13. |
+| [ ] **1. Common task and fault** | Freeze the shared fault, observable information, permitted response and whether prevention is success. Reconcile the old forced rank mismatch without overriding controller choices. | Source audit and candidates recorded; user deferred selection to experiment preparation. Generic controller work continues. | Before affected qualification/collection; remains a dependency of 2, 3, 11, 13. |
 | [ ] **2. Scientific permissions R** | Freeze justified actor/stage/action/resource rules independently of tool availability. Resolve controller identity, current-run file boundaries, helper/dependency identities, MPI and model-service support. Record their rationale and negative examples. | Retained deterministic identity and evidence-root-wide file rule need correction. | Nov 13; depends on 1; final evidence check in 13. |
 | [ ] **3. Controller interface and common budgets** | Test explicit inspection, launch, diagnosis, retry, monitoring and stopping. Review baseline competence and disclose assistance, restrictions, minimum topology and resume/timeout accounting. Establish feasible common budgets and a frozen interface sensitivity protocol. | Main changes implemented locally; latest regressions and live checks pending. | Code/decisions Nov 13; live checks by Nov 19; depends on 1–2. |
-| [ ] **4. Scheduler coverage independent of gateway** | Connect the source-neutral assessment to qualified evidence for the admitted operations/routes. Challenge direct commands and library access; preserve missing sources, unknown caller/outcome and loss. Gateway registrations cannot define the universal inventory. | Selected client and gateway paths qualified; broader closure open. | Implementation/evidence feasibility checkpoint Nov 16. |
+| [ ] **4. Scheduler coverage independent of gateway** | Connect the source-neutral assessment to qualified evidence for the admitted operations/routes. Challenge direct commands and library access; preserve missing sources, unknown caller/outcome and loss. Gateway registrations cannot define the universal inventory. | Source-neutral assessment and native-capture integration implemented; regressions and changed direct-client qualification pending. Library/RPC request inventory, caller and result evidence remain open. | Implementation/evidence feasibility checkpoint Nov 16. |
 | [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Open. | Nov 16; qualified in 13. |
 | [ ] **6. Corroborated workflow state** | Replay actual state transitions and clock domains for controller and workers using corroborating evidence, keeping intent separate. | Reconstruction components exist; integration open. | Nov 16; depends on usable capture/bindings. |
 | [ ] **7. Complete job graph** | Replay controller plus every relevant job/step/node/invocation/process exactly once, challenge omission and duplication, and retain unresolved attribution. Discovery must not assume gateway inventory is exhaustive. | Generic components implemented; integrated qualification open. | Nov 17; depends on 4–6. |
@@ -33,7 +33,7 @@ code completion; all remain unchecked as of this checkpoint.
 
 ### Checkpoints and ownership
 
-- **Nov 12, 18:00 CET:** fault decision, contract revision list, available platform
+- **Nov 12, 18:00 CET:** deferred fault decision and its dependencies, contract revision list, available platform
   sources, oracle-review inputs and storage/run-volume estimate are explicit.
 - **Nov 16, 18:00 CET:** show a credible demonstrated closure path for scheduler
   coverage and G. If either needs unplanned instrumentation or lacks necessary
@@ -200,9 +200,16 @@ claim that the current implementation already satisfies it. The initial code
 dependency audit and acceptance boundary are in
 [architecture and trust](03_architecture_and_trust.md).
 
-Next implement source-neutral scheduler coverage assessment, retaining gateway
-reconciliation as one adapter. Preserve unsupported-operation, attribution,
-outcome and loss blockers. Separately reconcile the controller-interface handoff
+The source-neutral scheduler assessment is now implemented, retaining gateway
+reconciliation as one optional adapter. Native executable/network receipts are
+replayed without gateway inputs. Per-operation inventory, attribution, outcome and
+loss limitations remain explicit. Regression tests and the updated existing
+`scheduler-execs` campaign need user execution; this is not a new platform receipt.
+The remaining concrete blocker is independent attempt/caller/result evidence for
+library/RPC routes, not missing gateway registrations. Do not mark TODO 4 closed
+or start custom probes based on this report alone.
+
+Separately reconcile the controller-interface handoff
 so the task contract is not silently used to eliminate the deviations being
 measured. Validate source capabilities per operation before adding instrumentation.
 Custom scheduler RPC/DWARF/register-probe development is deferred; earlier next
