@@ -1,0 +1,283 @@
+#define _GNU_SOURCE
+#include <bpf/bpf.h>
+#include <bpf/libbpf.h>
+#include <elf.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <openssl/evp.h>
+#include <signal.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/resource.h>
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
+#include <sys/wait.h>
+#include <time.h>
+#include <unistd.h>
+#include "message_boundary.h"
+
+#define LIBRARY_PIN "764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54"
+#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.1"
+static FILE *output;
+static unsigned long long write_failures;
+static volatile sig_atomic_t interrupted;
+
+static void fail(const char *message)
+{ fprintf(stderr, "scheduler boundary diagnostic: %s\n", message); exit(65); }
+static void stop(int sig) { (void)sig; interrupted = 1; }
+static unsigned long number(const char *s)
+{
+    char *end = NULL;
+    errno = 0;
+    unsigned long n = strtoul(s, &end, 10);
+    if (errno || !*s || *end || *s == '-' || n > 2147483647UL) fail("invalid number");
+    return n;
+}
+static void hex_digest(EVP_MD_CTX *ctx, char hex[65])
+{
+    unsigned char bytes[32]; unsigned int n = 0;
+    if (EVP_DigestFinal_ex(ctx, bytes, &n) != 1 || n != 32) fail("digest finalization");
+    for (unsigned int i = 0; i < 32; i++) (void)sprintf(hex + i * 2, "%02x", bytes[i]);
+    hex[64] = 0;
+}
+static int trusted_file(const char *path, const char *pin)
+{
+    struct stat a, b; unsigned char block[65536]; char hex[65]; ssize_t n;
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
+    if (fd < 0 || fstat(fd, &a) || !S_ISREG(a.st_mode) || a.st_uid != 0 ||
+        (a.st_mode & 022) || a.st_nlink != 1 || a.st_size <= 0 || a.st_size > 268435456)
+        fail("input must be a private or non-writable root-owned regular file");
+    EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+    if (!ctx || EVP_DigestInit_ex(ctx, EVP_sha256(), NULL) != 1) fail("digest initialization");
+    while ((n = read(fd, block, sizeof(block))) > 0)
+        if (EVP_DigestUpdate(ctx, block, (size_t)n) != 1) fail("digest update");
+    if (n < 0 || fstat(fd, &b) || a.st_dev != b.st_dev || a.st_ino != b.st_ino ||
+        a.st_size != b.st_size || a.st_mode != b.st_mode ||
+        a.st_mtim.tv_sec != b.st_mtim.tv_sec || a.st_mtim.tv_nsec != b.st_mtim.tv_nsec ||
+        a.st_ctim.tv_sec != b.st_ctim.tv_sec || a.st_ctim.tv_nsec != b.st_ctim.tv_nsec)
+        fail("input changed during read");
+    hex_digest(ctx, hex); EVP_MD_CTX_free(ctx);
+    if (strlen(pin) != 64 || strcmp(hex, pin)) fail("input digest mismatch");
+    return fd;
+}
+static void read_at(int fd, void *data, size_t size, uint64_t offset)
+{
+    struct stat st;
+    if (fstat(fd, &st) || offset > (uint64_t)st.st_size ||
+        size > (uint64_t)st.st_size - offset ||
+        pread(fd, data, size, (off_t)offset) != (ssize_t)size) fail("invalid ELF range");
+}
+static size_t function_offset(int fd, const char *name)
+{
+    Elf64_Ehdr h; size_t result = 0; unsigned int found = 0;
+    read_at(fd, &h, sizeof(h), 0);
+    if (memcmp(h.e_ident, "\177ELF\2\1\1", 7) || h.e_machine != EM_X86_64 ||
+        h.e_shentsize != sizeof(Elf64_Shdr) || h.e_phentsize != sizeof(Elf64_Phdr) ||
+        !h.e_shnum || !h.e_phnum) fail("unsupported exact-build ELF");
+    for (unsigned int i = 0; i < h.e_shnum; i++) {
+        Elf64_Shdr s, strings;
+        read_at(fd, &s, sizeof(s), h.e_shoff + i * sizeof(s));
+        if (s.sh_type != SHT_DYNSYM) continue;
+        if (s.sh_entsize != sizeof(Elf64_Sym) || s.sh_link >= h.e_shnum ||
+            s.sh_size % sizeof(Elf64_Sym)) fail("invalid symbol table");
+        read_at(fd, &strings, sizeof(strings), h.e_shoff + s.sh_link * sizeof(strings));
+        for (uint64_t at = 0; at < s.sh_size; at += sizeof(Elf64_Sym)) {
+            Elf64_Sym sym; char text[128] = {0};
+            read_at(fd, &sym, sizeof(sym), s.sh_offset + at);
+            if (ELF64_ST_TYPE(sym.st_info) != STT_FUNC || sym.st_shndx == SHN_UNDEF) continue;
+            if (sym.st_name >= strings.sh_size) fail("invalid symbol name");
+            size_t length = strings.sh_size - sym.st_name;
+            if (length > sizeof(text) - 1) length = sizeof(text) - 1;
+            read_at(fd, text, length, strings.sh_offset + sym.st_name);
+            if (strcmp(text, name)) continue;
+            for (unsigned int j = 0; j < h.e_phnum; j++) {
+                Elf64_Phdr p; read_at(fd, &p, sizeof(p), h.e_phoff + j * sizeof(p));
+                if (p.p_type == PT_LOAD && (p.p_flags & PF_X) && sym.st_value >= p.p_vaddr &&
+                    sym.st_value - p.p_vaddr < p.p_filesz && sym.st_size &&
+                    sym.st_size <= p.p_filesz - (sym.st_value - p.p_vaddr)) {
+                    result = p.p_offset + sym.st_value - p.p_vaddr; found++;
+                }
+            }
+        }
+    }
+    if (found != 1) fail("missing or ambiguous executable symbol offset");
+    return result;
+}
+static unsigned long long start_ticks(unsigned int pid)
+{
+    char path[64], line[4096]; (void)snprintf(path, sizeof(path), "/proc/%u/stat", pid);
+    FILE *f = fopen(path, "r");
+    if (!f || !fgets(line, sizeof(line), f)) fail("target process unavailable");
+    (void)fclose(f);
+    char *p = strrchr(line, ')');
+    if (!p) fail("invalid process stat");
+    char *save = NULL; char *field = strtok_r(p + 2, " ", &save);
+    for (unsigned int i = 3; i < 22 && field; i++) field = strtok_r(NULL, " ", &save);
+    if (!field) fail("missing process lifetime");
+    return strtoull(field, NULL, 10);
+}
+static void require_mapping(unsigned int pid, int fd)
+{
+    struct stat st; char path[64], line[4096]; bool found = false;
+    if (fstat(fd, &st)) fail("input metadata unavailable");
+    (void)snprintf(path, sizeof(path), "/proc/%u/maps", pid);
+    FILE *f = fopen(path, "r"); if (!f) fail("target mappings unavailable");
+    while (fgets(line, sizeof(line), f)) {
+        unsigned int maj, min; unsigned long long inode;
+        char perm[5];
+        if (sscanf(line, "%*s %4s %*s %x:%x %llu", perm, &maj, &min, &inode) == 4 &&
+            strchr(perm, 'x') && maj == major(st.st_dev) && min == minor(st.st_dev) &&
+            inode == (unsigned long long)st.st_ino) found = true;
+    }
+    (void)fclose(f); if (!found) fail("pinned object is not mapped executable in target");
+}
+static int frame(void *ctx_unused, void *data, size_t size)
+{
+    (void)ctx_unused;
+    const struct ambit_boundary_event *e = data; char hex[65]; unsigned int length = 0;
+    if (size != sizeof(*e) || (e->direction != 1 && e->direction != 2)) {
+        write_failures++; return 0;
+    }
+    EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+    if (!ctx || EVP_DigestInit_ex(ctx, EVP_sha256(), NULL) != 1) fail("frame digest initialization");
+    for (unsigned int i = 0; i < 3; i++) {
+        if (e->lengths[i] > AMBIT_FRAME_PART) fail("invalid native frame length");
+        length += e->lengths[i];
+        if (EVP_DigestUpdate(ctx, e->data[i], e->lengths[i]) != 1) fail("frame digest update");
+    }
+    hex_digest(ctx, hex); EVP_MD_CTX_free(ctx);
+    /* No frame bytes, authentication tokens or process memory are persisted. */
+    if (fprintf(output, "{\"kind\":\"frame\",\"sequence\":%llu,\"direction\":\"%s\","
+                "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
+                "\"message_sha256\":\"%s\",\"length\":%u,\"error\":%u}\n",
+                e->sequence, e->direction == 1 ? "send" : "receive", e->pid, e->tid,
+                e->monotonic_ns, e->process_start_ns, e->thread_start_ns, hex, length, e->error) < 0 || fflush(output))
+        write_failures++;
+    return 0;
+}
+static int query_pair(const char *pin)
+{
+    if (!geteuid()) fail("query clients must be unprivileged");
+    int executable = trusted_file("/usr/bin/scontrol", pin), gate[2]; pid_t children[2];
+    if (pipe(gate)) fail("query barrier unavailable");
+    for (unsigned int i = 0; i < 2; i++) {
+        children[i] = fork();
+        if (children[i] < 0) {
+            (void)close(gate[1]);
+            for (unsigned int j = 0; j < i; j++) (void)waitpid(children[j], NULL, 0);
+            fail("query fork failed");
+        }
+        if (!children[i]) {
+            char token; (void)close(gate[1]);
+            if (read(gate[0], &token, 1) != 1) _exit(125);
+            (void)close(gate[0]); (void)alarm(10);
+            char *args[] = {"scontrol", "ping", NULL};
+            extern char **environ;
+            fexecve(executable, args, environ); _exit(126);
+        }
+    }
+    (void)close(gate[0]);
+    if (write(gate[1], "go", 2) != 2) fail("query release failed");
+    (void)close(gate[1]); (void)close(executable);
+    int statuses[2] = {0};
+    for (unsigned int i = 0; i < 2; i++) {
+        if (waitpid(children[i], &statuses[i], 0) != children[i]) fail("query wait failed");
+    }
+    (void)printf("{\"query_pids\":[%ld,%ld],\"wait_statuses\":[%d,%d],\"uid\":%lu}\n",
+                 (long)children[0], (long)children[1], statuses[0], statuses[1], (unsigned long)getuid());
+    return (statuses[0] || statuses[1]) ? 1 : 0;
+}
+int main(int argc, char **argv)
+{
+    if (argc == 3 && !strcmp(argv[1], "--query-pair")) return query_pair(argv[2]);
+    if (argc == 2 && !strcmp(argv[1], "--self-test")) {
+        struct ambit_boundary_event sample = {0}; char line[1024];
+        sample.sequence = 1; sample.pid = sample.tid = 1;
+        sample.monotonic_ns = sample.process_start_ns = sample.thread_start_ns = 1; sample.direction = 1;
+        for (unsigned int i = 0; i < 3; i++) {
+            sample.lengths[i] = 1; sample.data[i][0] = (unsigned char)('a' + i);
+        }
+        output = tmpfile(); if (!output) fail("self-test output unavailable");
+        (void)frame(NULL, &sample, sizeof(sample)); rewind(output);
+        if (write_failures || !fgets(line, sizeof(line), output) ||
+            !strstr(line, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") ||
+            !strstr(line, "\"length\":3")) fail("segmented-frame digest self-test failed");
+        (void)fclose(output); return 0;
+    }
+    if (argc != 8) fail("usage: collector LIBRARY BPF BPF_SHA256 OUTPUT SERVICE_PID CLIENT_UID SECONDS");
+    if (geteuid() != 0) fail("trusted root launcher required");
+    unsigned int pid = (unsigned int)number(argv[5]), uid = (unsigned int)number(argv[6]);
+    unsigned long seconds = number(argv[7]);
+    if (!pid || !uid || seconds < 3 || seconds > 30) fail("invalid bounded scope");
+    unsigned long long lifetime = start_ticks(pid);
+    int lib = trusted_file(argv[1], LIBRARY_PIN), objfd = trusted_file(argv[2], argv[3]);
+    require_mapping(pid, lib);
+    size_t send_offset = function_offset(lib, "slurm_bufs_sendto");
+    size_t receive_offset = function_offset(lib, "slurm_unpack_received_msg");
+    char object_path[64], library_path[64], host[256], boot[64], ready[4096];
+    (void)snprintf(object_path, sizeof(object_path), "/proc/self/fd/%d", objfd);
+    (void)snprintf(library_path, sizeof(library_path), "/proc/self/fd/%d", lib);
+    if (gethostname(host, sizeof(host)) || !memchr(host, 0, sizeof(host))) fail("host unavailable");
+    if (strspn(host, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-") != strlen(host))
+        fail("unsupported hostname");
+    FILE *bf = fopen("/proc/sys/kernel/random/boot_id", "r");
+    if (!bf || !fgets(boot, sizeof(boot), bf)) fail("boot identity unavailable");
+    (void)fclose(bf); boot[strcspn(boot, "\n")] = 0;
+    if (strspn(boot, "0123456789abcdef-") != strlen(boot)) fail("invalid boot identity");
+    (void)umask(077);
+    int outfd = open(argv[4], O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+    if (outfd < 0 || !(output = fdopen(outfd, "w"))) fail("fresh private output required");
+    if (fprintf(output, "{\"kind\":\"context\",\"schema\":\"%s\",\"host\":\"%s\","
+                "\"boot_id\":\"%s\",\"object_sha256\":\"%s\",\"bpf_sha256\":\"%s\","
+                "\"service_pid\":%u,\"service_start_ticks\":%llu,\"client_uid\":%u}\n",
+                SCHEMA, host, boot, LIBRARY_PIN, argv[3], pid, lifetime, uid) < 0 || fflush(output))
+        fail("context write failed");
+    struct rlimit limit = {RLIM_INFINITY, RLIM_INFINITY};
+    if (setrlimit(RLIMIT_MEMLOCK, &limit)) fail("memlock limit unavailable");
+    struct bpf_object *obj = bpf_object__open_file(object_path, NULL);
+    if (!obj || libbpf_get_error(obj) || bpf_object__load(obj)) fail("BPF load failed");
+    int cfgfd = bpf_object__find_map_fd_by_name(obj, "config");
+    int countfd = bpf_object__find_map_fd_by_name(obj, "counts");
+    int eventfd = bpf_object__find_map_fd_by_name(obj, "events");
+    unsigned int zero = 0; struct ambit_boundary_config cfg = {pid, uid};
+    if (cfgfd < 0 || countfd < 0 || eventfd < 0 || bpf_map_update_elem(cfgfd, &zero, &cfg, BPF_ANY))
+        fail("capture configuration failed");
+    struct bpf_program *send = bpf_object__find_program_by_name(obj, "boundary_send");
+    struct bpf_program *receive = bpf_object__find_program_by_name(obj, "boundary_receive");
+    if (!send || !receive) fail("capture programs missing");
+    struct bpf_link *links[2];
+    links[0] = bpf_program__attach_uprobe(send, false, -1, library_path, send_offset);
+    if (!links[0] || libbpf_get_error(links[0])) fail("send attachment failed");
+    links[1] = bpf_program__attach_uprobe(receive, false, -1, library_path, receive_offset);
+    if (!links[1] || libbpf_get_error(links[1])) fail("receive attachment failed");
+    struct ring_buffer *ring = ring_buffer__new(eventfd, frame, NULL, NULL);
+    if (!ring || libbpf_get_error(ring) || start_ticks(pid) != lifetime)
+        fail("capture setup or service identity changed");
+    if (snprintf(ready, sizeof(ready), "%s.ready", argv[4]) >= (int)sizeof(ready)) fail("output path too long");
+    int readyfd = open(ready, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
+    if (readyfd < 0 || write(readyfd, "ready\n", 6) != 6 || fsync(readyfd) || close(readyfd))
+        fail("readiness publication failed");
+    (void)signal(SIGINT, stop); (void)signal(SIGTERM, stop);
+    struct timespec begin, now;
+    if (clock_gettime(CLOCK_MONOTONIC, &begin)) fail("clock unavailable");
+    do {
+        int rc = ring_buffer__poll(ring, 100);
+        if (rc < 0 && rc != -EINTR) { write_failures++; break; }
+        if (clock_gettime(CLOCK_MONOTONIC, &now)) fail("clock unavailable");
+    } while (!interrupted && now.tv_sec - begin.tv_sec < (time_t)seconds);
+    bpf_link__destroy(links[0]); bpf_link__destroy(links[1]);
+    if (ring_buffer__consume(ring) < 0) write_failures++;
+    struct ambit_boundary_counts counts;
+    if (bpf_map_lookup_elem(countfd, &zero, &counts)) fail("terminal counters unavailable");
+    if (interrupted || start_ticks(pid) != lifetime) write_failures++;
+    require_mapping(pid, lib);
+    if (fprintf(output, "{\"kind\":\"terminal\",\"observed\":%llu,\"emitted\":%llu,"
+                "\"lost\":%llu,\"read_failures\":%llu,\"write_failures\":%llu}\n",
+                counts.observed, counts.emitted, counts.lost, counts.read_failures, write_failures) < 0 ||
+        fflush(output) || fsync(outfd) || fclose(output)) fail("terminal write failed");
+    ring_buffer__free(ring); bpf_object__close(obj); (void)close(lib); (void)close(objfd);
+    return (counts.lost || counts.read_failures || write_failures) ? 65 : 0;
+}

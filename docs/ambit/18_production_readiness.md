@@ -1,5 +1,25 @@
 # AMBIT Production Readiness and Release Gates
 
+## Checkpoint prototype prepared, not platform demonstrated — 2026-11-12
+
+Implemented a bounded diagnostic for the initial frame-correlation question.
+It attaches two temporary uprobes to the exact pinned mapped Slurm library,
+records process/thread lifetimes and complete bounded frame digests, and accounts
+for lost reservations and failed reads/writes. Authentication bytes are transient
+collector inputs, never retained payloads. A barrier releases two same-UID
+`scontrol ping` processes; actual overlap still needs inspection and is not
+guaranteed by launch intent. The wrapper playbook stages pinned inputs, retains
+capture/command failures and fetches evidence to the Mac. It does not alter Slurm
+configuration or require gateway use.
+
+**Pending:** user-run portable regressions, Linux strict-warning build/self-test,
+live attachment, frame correspondence, typed service results, transport binding,
+cross-host/concurrent-request causality and loss challenges. This first test uses
+clients and service on the management host; it is not a cross-host proof or a
+complete implementation of the one-day acceptance criteria. Production collection,
+TODO 4, G and the Nov 12 deadline remain unchanged. A clean empty capture, matched
+frames or zero diagnostic return code cannot pass the feasibility checkpoint.
+
 ## Accepted one-day scheduler feasibility checkpoint — 2026-11-11
 
 The user approved a bounded investigation ending **2026-11-12, 23:45 CET**.

@@ -1,5 +1,55 @@
 # AMBIT Deployment Design
 
+## Bounded scheduler message diagnostic (feasibility only)
+
+This is an experimental thirty-second acquisition test, not an authority
+qualification. It accepts only the Slurm library pinned in the architecture
+checkpoint. Build on White Lion login as `user_srishti` after tests and source
+publication; `AMBIT_VMLINUX_H` must name the retained regular kernel header:
+
+```bash
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_scheduler_message_boundary_diagnostic_v01.sh \
+  20261112-feasibility-001
+```
+
+The build uses libbpf and OpenSSL and runs an unprivileged native digest self-test.
+Retain the reported collector/BPF hashes. On the Mac, prepare a fresh private
+extra-vars JSON containing `ambit_boundary_id` (for example,
+`scheduler-message-boundary-20261112-001`), `ambit_boundary_build` (the reported
+absolute build directory), `ambit_boundary_collector_sha256`,
+`ambit_boundary_bpf_sha256` and `ambit_boundary_scontrol_sha256`. The last pin must
+identify the actual management-host `/usr/bin/scontrol`; mismatch prevents the
+query workload. No helper is executed directly with an interactive sudo prompt.
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-mgmt \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/scheduler_message_boundary_diagnostic_v01.yml \
+  -e @temp/scheduler-message-boundary-20261112-001-inputs.json \
+  > temp/scheduler-message-boundary-20261112-001.log 2>&1
+```
+
+The playbook fetches artifacts through the build owner's login access, stages
+root-owned pinned copies, starts temporary capture, runs two same-UID ping clients
+from a pipe barrier, and saves `commands.json` and `capture.jsonl` privately on the
+Mac under `temp/<ambit_boundary_id>/`. It retains failures before its final assert.
+Capture detaches on exit and does not modify Slurm configuration or restart it.
+Do not reuse a run ID or overwrite failed captures.
+
+For local inspection, the user runs:
+
+```bash
+python -m src.ambit.scheduler_message_boundary_diagnostic \
+  temp/scheduler-message-boundary-20261112-001/capture.jsonl \
+  --sha256 CAPTURE_SHA256_FROM_THE_PLAYBOOK
+```
+
+All correspondences remain diagnostic. A zero command return code or successful
+frame match does not close the feasibility checkpoint. Linux compilation and
+attachment remain pending until user-run evidence is inspected. Portable checks:
+`python -m pytest -q tests/ambit/test_scheduler_message_boundary_diagnostic.py`.
+
 ## Scheduler service implementation diagnostic
 
 Run `scheduler_service_runtime_diagnostic_v01.yml` through the standard wrapper

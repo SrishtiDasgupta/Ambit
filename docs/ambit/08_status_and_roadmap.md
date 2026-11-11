@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Implement bounded frame acquisition for scheduler feasibility
+
+Added semantic regressions before a diagnostic-only correspondence analyzer, then
+an exact-build native uprobe acquisition tool, strict-warning Linux build with a
+segmented-hash self-test, and a management-host playbook using pinned staging and
+two unprivileged barrier-released ping clients. Retains full-frame hashes and
+process lifetimes without persisting credentials; oversize/read/loss/write errors
+prevent clean analysis. The analyzer cannot assert scheduler outcomes or causal
+attribution. The local-to-management-host test is only the acquisition increment;
+typed result, transport and cross-host evidence remain unfinished. No production
+sensor family or authority mapping was admitted. Shell syntax and YAML parsing
+were checked locally. Python/pytest, Git, native compilation and platform capture
+were not run by the assistant. The one-day feasibility checkpoint remains open.
+
 ## 2026-11-11 — Scheduler feasibility shortlist is available in service mappings
 
 Inspected the user's completed diagnostic and saved log: all ten shortlisted

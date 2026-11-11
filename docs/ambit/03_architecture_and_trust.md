@@ -284,6 +284,48 @@ Do not repeat symbol inventory in place of that proof. Any fresh attachment must
 recheck its actual target identity rather than treating this sampled PID as a
 standing authorization. The one-day deadline and no-go conditions are unchanged.
 
+#### Experimental acquisition prepared — 2026-11-12
+
+The first executable checkpoint increment is isolated under
+`sensors/scheduler_diagnostic` and `scheduler_message_boundary_diagnostic`, with
+the documented diagnostic build and trusted wrapper playbook. It does not feed
+any production authority or measurement path. It captures entry to
+`slurm_bufs_sendto` and `slurm_unpack_received_msg` for the sampled service PID
+and a selected unprivileged client UID, for at most thirty seconds. It records
+kernel-observed process/thread start times and hashes the concatenated header,
+authentication and body bytes in privileged collector memory; it does not write
+the bytes. Entry observation is not proof of transmission or successful decoding.
+
+The collector accepts only library SHA256
+`764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54`, verifies its
+root-owned regular input and executable device/inode mapping in the target, and
+resolves function file offsets from executable ELF segments. It checks service
+start ticks before and after capture. The manually inspected supplementary debug
+definitions `buf_t` at DIE `0x597` and `msg_bufs_t` at DIE `0x18d6c` agree with the
+source layout: buffer head at byte 8, size at 16, processed at 20; component
+pointers at 0/8/16. These checks do not qualify live argument reads. Unsupported
+builds fail instead of substituting offsets. Live client mappings are not yet
+independently attested, and source mutation during a read remains a limitation
+to resolve before causal admission.
+
+The experiment bounds each send component to 1024 bytes and the complete receive
+frame to 3072 bytes. Larger, nonzero-offset, failed or zero-length reads are
+explicit errors, not accepted prefixes. Background service traffic may therefore
+invalidate this small diagnostic; do not discard its failures to obtain a pass.
+All event reservations and errors enter terminal accounting. The native self-test
+checks segmented hashing against the known SHA256 of `abc`; portable regressions
+cover ambiguity, unmatched sends, missing terminals, counter/sequence disagreement,
+read failures and retained process lifetimes.
+
+The first launch is deliberately local to the management host and query-only,
+with two ordinary same-UID clients released from a pipe barrier. That is enough
+to test the acquisition hypothesis, not to claim a cross-host request join or
+concurrent service handling. Service result capture and actual-send correlation
+remain unimplemented. The diagnostic analyzer reports only candidate frame
+correspondences and always leaves causal attribution, scheduler outcomes and
+platform qualification false. Do not promote its output into the represented
+`scheduler_rpc_evidence` contract or claim the one-day feasibility criteria passed.
+
 ## System context
 
 ```mermaid

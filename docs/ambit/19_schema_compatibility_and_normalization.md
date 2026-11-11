@@ -1,5 +1,24 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Experimental scheduler boundary diagnostic — 2026-11-12
+
+`scheduler_message_boundary_diagnostic` owns diagnostic schema
+`ambit.scheduler-message-boundary-diagnostic/v0.1` (context, frame and terminal
+JSONL records). Native acquisition is limited to the pinned x86-64 Slurm library
+and user-space buffer layouts documented in the architecture checkpoint. This
+diagnostic has **no mapping into authority observations, scheduler RPC evidence,
+controller coverage or R/G/A/E/U**. It is not a production sensor-family admission.
+
+The analyzer requires complete sequence/counter agreement and zero reported loss,
+read and write failures before reporting candidate frame correspondences.
+Repeated frame digests remain ambiguous; absent peers remain unmatched. Process
+and thread lifetime fields are retained. Frame matching never establishes
+authentication, actual transport success, scheduler decisions or causal identity.
+The result always keeps `scheduler_outcomes_established`,
+`causal_attribution_established` and `platform_qualified` false. No retained package
+or earlier schema is rewritten. Python tests and live attachment are not executed
+by the assistant; Linux build/self-test and platform capture remain pending.
+
 ## Source-neutral controller scheduler coverage — 2026-11-11
 
 `scheduler_evidence_coverage` owns `ambit.scheduler-evidence-coverage/v0.1`, the

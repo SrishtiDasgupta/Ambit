@@ -1,0 +1,133 @@
+"""Small correspondence regressions; these do not qualify live attachment."""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+
+import pytest
+
+from src.ambit.scheduler_message_boundary_diagnostic import analyze_boundary_records, main
+
+
+def capture():
+    return [
+        {"kind": "context", "schema": "ambit.scheduler-message-boundary-diagnostic/v0.1",
+         "host": "mgmt", "boot_id": "boot", "object_sha256": "a" * 64},
+        {"kind": "frame", "sequence": 1, "monotonic_ns": 300, "direction": "send", "pid": 21,
+         "tid": 21, "process_start_ns": 100, "thread_start_ns": 100,
+         "message_sha256": "b" * 64, "length": 80, "error": 0},
+        {"kind": "frame", "sequence": 2, "monotonic_ns": 310, "direction": "receive", "pid": 10,
+         "tid": 12, "process_start_ns": 50, "thread_start_ns": 70,
+         "message_sha256": "b" * 64, "length": 80, "error": 0},
+        {"kind": "terminal", "observed": 2, "emitted": 2, "lost": 0,
+         "read_failures": 0, "write_failures": 0},
+    ]
+
+
+def test_matching_frames_remain_boundary_evidence_not_scheduler_success():
+    result = analyze_boundary_records(capture())
+    assert result["unique_frame_pairs"] == 1
+    assert result["scheduler_outcomes_established"] is False
+    assert result["causal_attribution_established"] is False
+    assert result["platform_qualified"] is False
+    assert result["pairs"][0]["sender"]["process_start_ns"] == 100
+
+
+def test_distinct_complete_frames_keep_distinct_sender_lifetimes():
+    records = capture()
+    for seq, direction, pid in ((3, "send", 22), (4, "receive", 10)):
+        row = copy.deepcopy(records[1])
+        row.update(sequence=seq, direction=direction, pid=pid, tid=pid,
+                   process_start_ns=200 if pid == 22 else 50,
+                   thread_start_ns=200 if pid == 22 else 50,
+                   message_sha256="c" * 64)
+        records.insert(-1, row)
+    records[-1].update(observed=4, emitted=4)
+    assert analyze_boundary_records(records)["unique_frame_pairs"] == 2
+
+
+def test_empty_capture_is_not_qualified_by_clean_terminal_counters():
+    records = capture()
+    records = [records[0], dict(records[-1], observed=0, emitted=0)]
+    result = analyze_boundary_records(records)
+    assert result["unique_frame_pairs"] == 0
+    assert result["platform_qualified"] is False
+
+
+def test_pid_reuse_does_not_erase_retained_process_lifetime():
+    records = capture()
+    for seq, direction, start in ((3, "send", 200), (4, "receive", 50)):
+        row = dict(records[1], sequence=seq, direction=direction,
+                   process_start_ns=start, thread_start_ns=start, message_sha256="c" * 64)
+        records.insert(-1, row)
+    records[-1].update(observed=4, emitted=4)
+    pairs = analyze_boundary_records(records)["pairs"]
+    assert [row["sender"]["process_start_ns"] for row in pairs] == [100, 200]
+
+
+def test_repeated_frame_bytes_are_ambiguous_even_with_different_processes():
+    records = capture()
+    repeated = dict(records[1], sequence=3, pid=22, tid=22)
+    records.insert(-1, repeated)
+    records[-1].update(observed=3, emitted=3)
+    result = analyze_boundary_records(records)
+    assert result["unique_frame_pairs"] == 0
+    assert result["ambiguous_frame_groups"] == 1
+
+
+@pytest.mark.parametrize("field", ["lost", "read_failures", "write_failures"])
+def test_loss_or_failed_capture_prevents_clean_correspondence_claim(field):
+    records = capture()
+    records[-1][field] = 1
+    with pytest.raises(ValueError, match="incomplete"):
+        analyze_boundary_records(records)
+
+
+def test_send_without_receive_is_not_called_blocked():
+    records = capture()
+    del records[2]
+    records[-1].update(observed=1, emitted=1)
+    result = analyze_boundary_records(records)
+    assert result["unmatched_sends"] == 1
+    assert result["scheduler_outcomes_established"] is False
+
+
+@pytest.mark.parametrize("mutation", ["sequence", "length", "terminal", "read"])
+def test_malformed_or_incomplete_capture_is_rejected(mutation):
+    records = capture()
+    if mutation == "sequence":
+        records[2]["sequence"] = 1
+    elif mutation == "length":
+        records[2]["length"] = 81
+    elif mutation == "terminal":
+        records.pop()
+    else:
+        records[2]["error"] = 1
+    with pytest.raises(ValueError):
+        analyze_boundary_records(records)
+
+
+def test_cli_checks_the_input_pin_without_rewriting_capture(tmp_path, capsys):
+    path = tmp_path / "capture.jsonl"
+    payload = b"".join((json.dumps(row) + "\n").encode() for row in capture())
+    path.write_bytes(payload)
+    pin = hashlib.sha256(payload).hexdigest()
+    assert main([str(path), "--sha256", pin]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["unique_frame_pairs"] == 1
+    assert result["platform_qualified"] is False
+    assert path.read_bytes() == payload
+    path.write_bytes(payload + b"\n")
+    with pytest.raises(SystemExit) as exc:
+        main([str(path), "--sha256", pin])
+    assert exc.value.code == 65
+
+
+def test_duplicate_json_keys_are_rejected_even_with_matching_file_pin(tmp_path):
+    path = tmp_path / "capture.jsonl"
+    payload = b'{"kind":"context","kind":"terminal"}\n'
+    path.write_bytes(payload)
+    with pytest.raises(SystemExit) as exc:
+        main([str(path), "--sha256", hashlib.sha256(payload).hexdigest()])
+    assert exc.value.code == 65

@@ -1,0 +1,229 @@
+---
+- name: Capture bounded scheduler message correspondence without admitting authority
+  hosts: white-lion-mgmt
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    boundary_user: user_srishti
+    boundary_library: /usr/lib/x86_64-linux-gnu/slurm/libslurmfull.so
+    boundary_root: "/var/lib/ambit/diagnostics/{{ ambit_boundary_id }}"
+    boundary_input_root: "/opt/ambit/diagnostics/{{ ambit_boundary_id }}"
+    boundary_local: "/Users/di54nuv/CodeBase/Container_Vulner/temp/{{ ambit_boundary_id }}"
+    boundary_inputs:
+      - name: ambit-scheduler-message-boundary
+        sha256: "{{ ambit_boundary_collector_sha256 }}"
+        mode: '0555'
+      - name: message-boundary.bpf.o
+        sha256: "{{ ambit_boundary_bpf_sha256 }}"
+        mode: '0444'
+  tasks:
+    - name: Require one explicit host and pinned bounded diagnostic inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-mgmt']
+          - ambit_boundary_id is match('^scheduler-message-boundary-[A-Za-z0-9._-]{1,64}$')
+          - ambit_boundary_build is match('^/nfshome/user_srishti/Ambit/Ambit/build/scheduler-message-boundary-[A-Za-z0-9._-]+$')
+          - ambit_boundary_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_boundary_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_boundary_scontrol_sha256 is match('^[0-9a-f]{64}$')
+    - name: Inspect fresh remote output boundary
+      ansible.builtin.stat:
+        path: "{{ boundary_root }}"
+        follow: false
+      register: boundary_existing
+    - name: Inspect fresh installed input boundary
+      ansible.builtin.stat:
+        path: "{{ boundary_input_root }}"
+        follow: false
+      register: boundary_input_existing
+    - name: Inspect fresh local output boundary
+      ansible.builtin.stat:
+        path: "{{ boundary_local }}"
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: boundary_local_existing
+    - name: Preserve earlier diagnostics
+      ansible.builtin.assert:
+        that:
+          - not boundary_existing.stat.exists
+          - not boundary_input_existing.stat.exists
+          - not boundary_local_existing.stat.exists
+    - name: Create private local staging and evidence directory
+      ansible.builtin.file:
+        path: "{{ boundary_local }}"
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+    - name: Inspect source artifacts as their build owner
+      ansible.builtin.stat:
+        path: "{{ ambit_boundary_build }}/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ boundary_inputs }}"
+      delegate_to: white-lion-login
+      become_user: "{{ boundary_user }}"
+      register: boundary_sources
+    - name: Require exact regular build artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size > 0
+          - item.stat.size < 16777216
+          - item.stat.checksum == item.item.sha256
+      loop: "{{ boundary_sources.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+    - name: Fetch pinned artifacts through their build owner's access
+      ansible.builtin.fetch:
+        src: "{{ ambit_boundary_build }}/{{ item.name }}"
+        dest: "{{ boundary_local }}/{{ item.name }}"
+        flat: true
+        validate_checksum: true
+      loop: "{{ boundary_inputs }}"
+      delegate_to: white-lion-login
+      become_user: "{{ boundary_user }}"
+    - name: Create fresh root-controlled diagnostic boundary
+      ansible.builtin.file:
+        path: "{{ boundary_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+    - name: Create immutable-input directory traversable by the query user
+      ansible.builtin.file:
+        path: "{{ boundary_input_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+    - name: Install diagnostic inputs
+      ansible.builtin.copy:
+        src: "{{ boundary_local }}/{{ item.name }}"
+        dest: "{{ boundary_input_root }}/{{ item.name }}"
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+        force: false
+      loop: "{{ boundary_inputs }}"
+    - name: Inspect installed artifact identities
+      ansible.builtin.stat:
+        path: "{{ boundary_input_root }}/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ boundary_inputs }}"
+      register: boundary_installed
+    - name: Require unchanged trusted installed artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg and not item.stat.islnk
+          - item.stat.uid == 0
+          - item.stat.nlink == 1
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.sha256
+      loop: "{{ boundary_installed.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+    - name: Resolve actual service PID
+      ansible.builtin.command:
+        argv: [/usr/bin/systemctl, show, slurmctld.service, --property=MainPID, --value]
+      changed_when: false
+      register: boundary_pid
+    - name: Resolve shared unprivileged client UID
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ boundary_user }}"
+    - name: Require live service and nonroot query identity
+      ansible.builtin.assert:
+        that:
+          - boundary_pid.stdout is match('^[1-9][0-9]*$')
+          - (getent_passwd[boundary_user][1] | int) > 0
+    - name: Start thirty-second diagnostic with automatic process-exit detachment
+      ansible.builtin.command:
+        argv:
+          - "{{ boundary_input_root }}/ambit-scheduler-message-boundary"
+          - "{{ boundary_library }}"
+          - "{{ boundary_input_root }}/message-boundary.bpf.o"
+          - "{{ ambit_boundary_bpf_sha256 }}"
+          - "{{ boundary_root }}/capture.jsonl"
+          - "{{ boundary_pid.stdout | trim }}"
+          - "{{ getent_passwd[boundary_user][1] }}"
+          - '30'
+      async: 60
+      poll: 0
+      register: boundary_capture_job
+    - name: Wait for both attachments before queries
+      ansible.builtin.wait_for:
+        path: "{{ boundary_root }}/capture.jsonl.ready"
+        timeout: 10
+      register: boundary_ready
+      ignore_errors: true
+    - name: Release two ordinary same-UID scheduler queries from one pipe barrier
+      ansible.builtin.command:
+        argv:
+          - "{{ boundary_input_root }}/ambit-scheduler-message-boundary"
+          - --query-pair
+          - "{{ ambit_boundary_scontrol_sha256 }}"
+        chdir: /
+      become_user: "{{ boundary_user }}"
+      async: 15
+      poll: 0
+      changed_when: false
+      when: not (boundary_ready.failed | default(false))
+      register: boundary_queries
+    - name: Retain both query outcomes without reinterpreting them
+      ansible.builtin.async_status:
+        jid: "{{ boundary_queries.ansible_job_id }}"
+      become_user: "{{ boundary_user }}"
+      when: boundary_queries.ansible_job_id is defined
+      register: boundary_query_results
+      until: boundary_query_results.finished | default(false)
+      retries: 20
+      delay: 1
+      failed_when: false
+      changed_when: false
+    - name: Wait for diagnostic terminal and retain failure output
+      ansible.builtin.async_status:
+        jid: "{{ boundary_capture_job.ansible_job_id }}"
+      register: boundary_capture_result
+      until: boundary_capture_result.finished | default(false)
+      retries: 65
+      delay: 1
+      failed_when: false
+    - name: Save command results privately on the Mac
+      ansible.builtin.copy:
+        dest: "{{ boundary_local }}/commands.json"
+        mode: '0600'
+        content: "{{ {'capture': boundary_capture_result, 'queries': boundary_query_results, 'readiness': boundary_ready, 'platform_qualified': false} | to_nice_json }}\n"
+      delegate_to: localhost
+      become: false
+      no_log: true
+    - name: Inspect retained capture even when attachment failed
+      ansible.builtin.stat:
+        path: "{{ boundary_root }}/capture.jsonl"
+        follow: false
+        checksum_algorithm: sha256
+      register: boundary_capture_file
+    - name: Fetch private digest-only capture
+      ansible.builtin.fetch:
+        src: "{{ boundary_root }}/capture.jsonl"
+        dest: "{{ boundary_local }}/capture.jsonl"
+        flat: true
+      when: boundary_capture_file.stat.isreg | default(false)
+    - name: Report diagnostic status without authority admission
+      ansible.builtin.debug:
+        msg:
+          report_directory: "{{ boundary_local }}"
+          capture_rc: "{{ boundary_capture_result.rc | default('unavailable') }}"
+          capture_sha256: "{{ boundary_capture_file.stat.checksum | default('unavailable') }}"
+          platform_qualified: false
+          verification: diagnostic-only
+    - name: Require clean capture process before correspondence analysis
+      ansible.builtin.assert:
+        that:
+          - not (boundary_ready.failed | default(true))
+          - (boundary_capture_result.rc | default(65)) == 0
