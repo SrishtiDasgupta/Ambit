@@ -1,5 +1,26 @@
 # AMBIT Production Readiness and Release Gates
 
+## Controller credential binding adapter implemented; qualification open — 2026-11-11
+
+The existing credential-context producer now has a generic controller adapter and
+root-only capture/replay CLI. It binds a sampled process to trusted enrollment,
+the frozen run plan, explicit classification bytes, producer digests and a
+BOOTTIME interval. Native evidence is retained unchanged; outer publication
+requires semantic binding checks. Failure prefixes remain unsealed.
+
+Coverage is one process's declared environment presence at one sample. There is
+no credential-use, descendant, continuous-coverage or complete-G claim. Replay
+validates retained bindings and policy semantics without reconstructing discarded
+environment values. Tests cover identity substitutions, sampling transitions,
+resealed foreign native evidence, changed enrollment/policy, privacy and CLI
+archive inclusion; they have not been executed by the implementation agent.
+
+Remaining for this channel: portable verification, gated lifecycle integration
+with explicit sampling points, White Lion positive/negative/failure calibration,
+and inclusion in generic graph coverage. Existing nine-cell network fault
+qualification remains valid for its frozen runtime and does not qualify this
+new adapter. No oracle changes are included.
+
 ## Nine-cell controller fault qualification passed — 2026-11-11
 
 Reviewed saved `controller-capture-qualification-20261111-ne-002.log`: 38 tasks

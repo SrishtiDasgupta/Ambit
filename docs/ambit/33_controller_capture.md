@@ -2,6 +2,65 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Enrollment-bound credential snapshots — 2026-11-11
+
+`controller_credential_capture` adapts the existing credential-context producer
+to an enrolled controller. The trusted administrator supplies a canonical,
+root-owned 0400 classification manifest and its digest. The adapter copies those
+rules before sampling; the measured controller cannot choose the policy or
+subject. This classification input describes the sampled carriers, not a task
+contract or a retrospective authorization policy.
+
+The adapter samples the enrolled PID and checks host, boot, process start ticks,
+UID, and cgroup path/inode before and after collection. Executable digest and GID
+must agree across those two observations. An executable change since enrollment
+is permitted: enrollment may have observed the launch gate. None of these procfs
+digest snapshots establishes a successful exec. Observations bracket a declared
+`CLOCK_BOOTTIME` interval, including empty captures; annotation times must fall
+inside it, and snapshot UTC must fall inside the frozen plan's registration
+window. Endpoint agreement cannot rule out changes and reversions between samples.
+
+The fresh package contains `source-binding.json`, copied `enrollment.json` and
+`classification.json`, `sampling.json`, the unchanged five-file `native/`
+credential package, and `summary.json`. Its outer `SHA256SUMS` is written last,
+after native replay and controller binding checks. Failure leaves an unsealed
+prefix and a value-free failure code. Existing destinations are never reused.
+The package pins the enrollment, frozen run plan, sampling implementation and
+classification bytes. Original enrollment and sampling producer digests remain
+separate and explicit.
+
+The root-only `controller_capture_cli` adds:
+
+- `capture-credentials`: the common registry/capture-root/runtime/interpreter
+  pins plus `--run-id`, `--classification`, `--classification-sha256`,
+  `--destination`, and optional positive `--snapshot-sequence` (default 1).
+- `verify-credentials`: the common pins plus `--directory` and
+  `--manifest-sha256`. Both actions accept `--capture-runtime-sha256` for the
+  original enrollment producer; the loaded runtime remains independently pinned.
+
+Replay validates original enrollment/registry sources, the complete retained
+tree, native subject and outcome, policy-constrained annotations, times and
+regenerated summary without reading live procfs. It validates retained evidence;
+it cannot independently reconstruct past environment presence after values have
+been discarded. Presence does not establish credential use or authority.
+
+Coverage is explicitly **declared environment presence for one process at one
+sample**, including a possible empty result. It excludes undeclared carriers,
+credential-file accesses, descendants and continuous environment changes. It
+does not claim an atomic process-state snapshot. The native schema's
+`coverage_complete` flag applies only to that snapshot's narrow declared slice;
+the wrapper always reports `continuous_coverage=false`,
+`descendant_coverage=false`, and `full_workflow_qualified=false`.
+
+This is an administrative capture/replay adapter, not yet a lifecycle-integrated
+or White Lion-qualified controller channel. A future gated integration must
+define sampling points relative to the actual controller exec and test known
+presence/absence plus failures; sampling the launch gate must not be labeled a
+post-exec environment observation. No controller launch plan or existing
+qualification receipt is upgraded by this change. Portable tests are provided
+but were not run by the implementation agent; platform qualification and complete
+G remain open.
+
 ## Concurrent control-file publication
 
 The trusted qualifier publishes worker configuration and release/finish controls

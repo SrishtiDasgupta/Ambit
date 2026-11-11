@@ -1,5 +1,23 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Generic controller credential snapshot binding implemented
+
+Added an enrollment-bound adapter around the existing value-free credential
+snapshot producer, with trusted administrative capture and offline replay CLI
+actions. Explicit run/plan/enrollment/policy/runtime pins and before/after process
+observations constrain the sampled subject; BOOTTIME brackets annotation times.
+The original native package is retained, with the outer manifest published only
+after binding replay. Failure prefixes remain unsealed and secret values are not
+stored. Tests were written before behavior changes and include substituted
+identities, changed policies/enrollment, resealed foreign snapshots, sampling
+changes, empty captures, privacy, CLI and complete-archive coverage.
+
+The implementation agent did not run Python, pytest or git. Portable verification
+is pending. This adapter is not yet integrated into gated controller launch or
+platform-qualified: live calibration and lifecycle sampling remain open. It
+represents one declared process-environment sample, never continuous coverage,
+credential-use evidence, or complete G. Oracle work remains deferred.
+
 ## 2026-11-11 — Nine-cell fault campaign platform receipt accepted
 
 Reviewed `controller-capture-qualification-20261111-ne-002.log`: nine fault cells

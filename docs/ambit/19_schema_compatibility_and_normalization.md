@@ -1,5 +1,24 @@
 # AMBIT Schema Compatibility and Normalization
 
+Controller credential adapter v0.1 adds three exact canonical documents:
+`ambit.controller-credential-capture-input/v0.1` (run/plan/enrollment,
+classification and producer pins, snapshot sequence),
+`ambit.controller-credential-sampling/v0.1` (before/after trusted process
+observations and host/boot-scoped BOOTTIME interval), and
+`ambit.controller-credential-capture/v0.1` (replayed summary with explicitly
+limited coverage). The existing native credential-context snapshot, subject,
+classification and channel-outcome schemas are unchanged. The adapter reuses
+their producer and retains their bytes under `native/`; the outer manifest binds
+both native and adapter evidence. Unknown input/sampling schemas fail closed.
+
+The native snapshot's `coverage_complete=true` is not whole-controller or
+whole-workflow completeness. Adapter summaries explicitly deny continuous and
+descendant coverage and do not infer operations, successful exec, credential use,
+authorization or corroborated workflow state. No old package is migrated or
+relabeled. Enrollment and sampling implementation digests are separate pins;
+replay requires the selected sampling runtime and original trusted enrollment.
+See [controller capture](33_controller_capture.md) for qualification limits.
+
 Trusted qualification control publication now finalizes bytes and mode before
 exposing the single-link filename through a native exclusive rename. Existing
 destinations (including symlinks) are rejected, and there is no in-place writer or
