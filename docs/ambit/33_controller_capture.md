@@ -2,6 +2,17 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Network lifecycle integration boundary — 2026-11-11
+
+The generic three-producer lifecycle and Linux backend are implemented separately
+in `network_dynamic_runtime` and `network_dynamic_runtime_linux`. They provide
+all-producer readiness, liveness, subtree-empty finalization, owned cleanup and
+source-bound semantic replay. The controller launcher does not yet invoke them.
+Its next integration must bind actual enrollment/release to readiness, monitor
+all producers, retain task exit independently of capture quality, and abort this
+session on every launch failure. Combined live nominal/loss/interruption
+qualification must precede any complete-network or complete-G claim.
+
 ## Scope and trust
 
 `captured_controller`, `controller_capture`, the Linux observer, transport and

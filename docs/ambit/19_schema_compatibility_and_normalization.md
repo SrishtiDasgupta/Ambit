@@ -1,5 +1,18 @@
 # AMBIT Schema Compatibility and Normalization
 
+Combined network lifecycle adds
+`ambit.network-dynamic-runtime-configuration/v0.1` and
+`ambit.network-dynamic-runtime/v0.1`. The closed configuration binds a launch-plan
+digest, run, cluster, target cgroup path/identity, DNS port, timeouts and exact
+collector/BPF digest pairs for all three producer roles. It accepts no configured
+subject PID or fixed child list. A package retains each original context, native
+raw stream, native terminal and stderr, plus configuration, timing and summary.
+The outer manifest is written last. Replay checks input pins, exact inventory,
+capture intervals and original source accounting before comparing the summary.
+`verification=pass` means package replay passed; `network_channel_clean` separately
+reports source quality. `full_workflow_qualified` remains false. Existing source
+wire ABIs and live controller launch schemas are unchanged.
+
 Socket subtree engineering qualification uses configuration schema
 `ambit.network-socket-subtree-qualification-configuration/v0.1` and report schema
 `ambit.network-socket-subtree-qualification/v0.1`. Configuration freezes the

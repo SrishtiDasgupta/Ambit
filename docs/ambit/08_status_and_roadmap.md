@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Generic combined network runtime implemented locally
+
+Added a closed three-producer configuration, owned activation/finalization,
+Linux native command backend and independent semantic replay. All native sources
+and loss accounting remain separate. Tests cover partial readiness cleanup,
+collector death, changed/populated scope, shutdown errors, resealed invalid
+timing, incomplete DNS and immutable sealed output. Tests were authored before
+implementation; execution is pending user verification. No Python, pytest or git
+commands were run by the agent. Controller wiring and combined live qualification
+remain pending; individual DNS/socket receipts are not promoted to whole-workflow
+claims.
+
 ## 2026-11-11 — Socket subtree membership platform receipt accepted
 
 Inspected `temp/network-socket-subtree-qualification-20261111-001.log`: all four

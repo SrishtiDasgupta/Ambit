@@ -1,5 +1,18 @@
 # AMBIT Production Readiness and Release Gates
 
+## Combined network lifecycle implementation — 2026-11-11
+
+`network_dynamic_runtime` and its Linux backend now own the exact three native
+producers under one frozen configuration: dynamic DNS, connect/shutdown, and
+lifecycle/transfer. Activation requires an empty identified subtree and readiness
+of every producer; finalization requires an empty subtree and signals every
+producer before waiting for drains. Original records, terminals and stderr are
+retained and semantically replayed; a valid incomplete capture is never clean.
+Portable regression tests are supplied but have not yet been run for this change.
+Controller-launch integration, combined platform qualification, and combined
+loss/interruption gates remain pending. Earlier individual qualification receipts
+do not qualify this new lifecycle or establish complete G.
+
 ## Socket subtree membership gate passed — 2026-11-11
 
 Saved White Lion login log for `network-socket-subtree-qualification-20261111-001`

@@ -1,5 +1,24 @@
 # Network-Service Sensor Semantics
 
+## Combined native lifecycle — local implementation, 2026-11-11
+
+`network_dynamic_runtime` owns DNS and both socket producers as one capture.
+The Linux backend starts only digest-pinned installed artifacts, observes their
+root process identity and waits for native readiness. The caller must keep its
+workload blocked until `require_ready_before` accepts its enrollment timestamp,
+monitor `require_live`, and abort the owned session on caller failure. Collector
+readiness alone does not prove workload enrollment or complete lifetime coverage.
+
+Finalization checks subtree population and identity, sends stop to every producer
+before reaping any, and preserves independent loss counters. Shutdown failure
+retains an unpublished failure prefix. Clean shutdown with detected native loss
+can publish a replayable incomplete package, explicitly marked unclean. Replay
+uses the original three native decoders and configuration/artifact pins; it does
+not replace dynamic DNS accounting with the older aggregate terminal format.
+No application paths, workload names or fixed descendant IDs control matching.
+This implementation is not yet wired into controller launch or platform-qualified
+as a combined lifecycle.
+
 ## Socket subtree candidate — 2026-11-11
 
 **Membership receipt:** `network-socket-subtree-qualification-20261111-001`
