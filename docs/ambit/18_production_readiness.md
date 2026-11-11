@@ -2,6 +2,18 @@
 
 ## Checkpoint prototype prepared, not platform demonstrated — 2026-11-12
 
+Diagnostic `scheduler-message-boundary-20261112-003` completed with build 004.
+Inspected capture SHA256
+`611c4aa3d1e2a1726d41beb819e9c626551af669abbbd19adc23d4ac32783442`:
+42 observed/emitted records, complete sequence, zero reported loss/read/write
+failures; both query children exited zero. Two distinct request digests each
+occur once at client send and once at service receive. The identical 20-byte
+replies form one ambiguous group (two sends, two receives); 34 other send frames
+have no matching receive in this capture. Observed query exchanges are sequential,
+so overlapping-request attribution is not demonstrated. Inspection is not product
+CLI replay. Typed outcomes, causal request/reply identity, rejection/transport
+separation and cross-host evidence remain open; the feasibility gate is not closed.
+
 Build `20261112-feasibility-004` reached both-attachment readiness in diagnostic
 `scheduler-message-boundary-20261112-002`. Query launch then failed in Ansible's
 unprivileged-user temporary-file ACL setup, before either query executed.

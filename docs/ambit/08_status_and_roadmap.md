@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Inspect first clean scheduler boundary acquisition
+
+User-run diagnostic 003 completed. Read-only inspection confirmed the reported
+capture digest, all 42 sequence records and zero reported capture errors/loss.
+Both unprivileged ping children exited zero. Two distinct request frames match
+the service receive boundary; identical replies remain an ambiguous four-record
+group. Another 34 send frames have no observed receive counterpart. The two
+exchanges were sequential despite barrier release. Saved a separate private
+inspection report without changing raw evidence. No Python/pytest/Git commands
+were run by the assistant. This demonstrates bounded acquisition and candidate
+request correspondence, not complete RPC attribution or checkpoint completion.
+
 ## 2026-11-12 — Keep diagnostic module ownership separate from query privilege
 
 Run 002 reached both-attachment readiness with build 004, then Ansible failed

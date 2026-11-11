@@ -329,6 +329,14 @@ are not relaxed. Fresh capture and correspondence analysis remain pending.
 Do not reinterpret the earlier load error as an administrative permission
 problem or weaken the capture bounds.
 
+Diagnostic 003 subsequently captured two distinct request digests, each present
+once at client send and once at service receive. Identical reply bytes produced
+two sends and two receives with the same digest. Those replies remain ambiguous;
+timestamps or ordering must not manufacture a unique causal pairing. The observed
+exchanges were sequential, so barrier release alone is not a concurrency proof.
+The clean 42-record capture establishes acquisition, not typed scheduler outcomes
+or complete request/reply attribution.
+
 The collector accepts only library SHA256
 `764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54`, verifies its
 root-owned regular input and executable device/inode mapping in the target, and
