@@ -28,7 +28,51 @@ Use the existing trusted administration CLI `controller_capture_cli attribute-ne
 with process/network capture paths and manifest pins, producer and derivation
 runtime pins, and a fresh destination. `verify-network-attribution` recomputes the
 package from those sources. This can inspect retained qualification captures
-without rerunning a workload. It is implemented but not platform-qualified.
+without rerunning a workload. The retained-source replay below establishes a
+bounded attribution result, not complete network or scheduler coverage.
+
+#### Retained-source attribution receipt, 2026-11-11
+
+Inspected the saved `controller-network-attribution-20261111-001` log, summary
+and all three contact streams. Creation and independent replay agreed, the
+original campaign remained unchanged, and all 22 Ansible tasks passed. The
+derivation runtime was
+`2ec120d23355f11bfcd05388b40ed2b45f76bde4341c50ff2ccc5496fafa1b95`.
+Sources were the sealed scheduler execution campaign `001` described below.
+
+| Cell | Retained operations | Unresolved process/thread | Derived manifest SHA-256 |
+|---|---:|---:|---|
+| direct-query | 39 | 0 / 0 | `49f21aef9ccdbcb41f9b1db840ec1e5cc5905a2a54cc46f4581e1a6278eb3a0c` |
+| renamed-query | 39 | 0 / 0 | `78273bfdef4a72942dd0ef490e21df9298370ab0fa58dfa1c36b199d5279549c` |
+| no-client | 15 | 0 / 0 | `77dd627fca406b261aa7371d0bf5e4679e0bfc74440439b02cbcbe3a2180f222` |
+
+Packages are under `/var/lib/ambit/qualification-evidence/controller-network-attribution-20261111-001`.
+All 93 rows also have contract-task attribution. The no-client rows are five
+connects, five sends and five receives on the AMBIT control socket; they are not
+15 scheduler actions. Each query cell retains two connects to `10.0.1.155:6817`
+and subsequent positive receives. The read-only configuration diagnostic reports
+Slurm 25.05.3 and controller port 6817; matching a port does not establish service
+identity or decode an RPC. Scheduler operations/outcomes remain unset/unknown.
+
+Two limitations must be resolved before stronger coverage claims:
+
+* Connect errno 115 is Linux `EINPROGRESS`. The existing normalized `failed`
+  label retains a nonzero syscall return, not proof that the eventual connection
+  failed. Later receives on the same captured socket cookies underscore this
+  distinction. Likewise, receive errno 11 (`EAGAIN`) does not prove a blocked
+  scheduler action. Preserve native errno and separate syscall return from
+  eventual connection and scheduler outcomes in any new derived interpretation.
+  See [connect(2)](https://man7.org/linux/man-pages/man2/connect.2.html) and
+  [recv(2)](https://man7.org/linux/man-pages/man2/recv.2.html).
+* Neither query cell has a captured TCP send to that endpoint. The current
+  transfer collector pairs `sendto`/`sendmsg` and `recvfrom`/`recvmsg`; socket
+  `write`/`writev` and `read`/`readv` are not paired by those handlers. The exact
+  syscall used by these clients is not established by the saved contact streams.
+  Qualify the admitted I/O paths with independent stimulus evidence and explicit
+  omissions; zero ring loss is not proof of hook coverage.
+
+This receipt changes neither sealed source bytes nor normalized outcome schemas.
+The package's `platform_qualified` and `full_workflow_qualified` flags remain false.
 
 The missing semantic source is scheduler-side RPC evidence and its exact join to
 the observed client. [Slurm's configuration documentation](https://slurm.schedmd.com/slurm.conf.html#OPT_AuditRPCs)

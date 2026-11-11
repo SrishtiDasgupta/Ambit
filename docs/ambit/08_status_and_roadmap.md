@@ -1,5 +1,25 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Retained network attribution replay inspected
+
+After the user reported `attribution_rc=0`, inspected the saved log, summary and
+contact streams. All 22 tasks passed. Creation and independent replay agreed;
+original source digests remained unchanged. Direct-query/renamed-query/no-client
+retained 39/39/15 operations, all attributed to process, thread and contract task.
+Recorded exact derived manifests in the controller component receipt. No-client
+traffic is the AMBIT control socket, not scheduler activity.
+
+The two query cells retain nonblocking connect errno 115 followed by positive
+receives, but no TCP sends. Current normalization preserves nonzero returns as
+`failed`; this must not be interpreted as an eventual failed connection. Existing
+transfer handlers cover sendto/sendmsg and recvfrom/recvmsg, not socket write/writev
+or read/readv. The actual omitted client call is not yet demonstrated. Recorded
+these outcome/coverage limits rather than promoting clean accounting to complete
+coverage. Slurm diagnostic reports version 25.05.3 and controller port 6817;
+scheduler operation identity/outcomes remain unestablished. Documentation only:
+no production behavior, sealed evidence or tests changed; no Python/pytest/Git
+commands were executed by the assistant.
+
 ## 2026-11-11 — Correct portable network-attribution cgroup fixture
 
 The user's run reported 11 setup failures and 50 passes. The new combined fixture

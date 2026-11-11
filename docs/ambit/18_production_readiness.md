@@ -35,12 +35,25 @@ discharge the outside-gateway scheduler admission blocker.
 Regression tests cover actual encoded capture replay, connection failure,
 empty clean capture, source/pin mismatch, changed derived data, loss and CLI
 publication/replay. Kernel collection and installation are test seams; source
-verifiers run normally. Tests have not been run by the assistant. Platform replay
-and installed Slurm version/configuration inspection are pending; the read-only
-diagnostic playbook is ready. Do not enable logging or narrow controller permissions
-as an implicit workaround. Next: inspect endpoint/Slurm audit capabilities and
-establish whether exact RPC-to-client attribution is available before claiming
-library access coverage. Other checklist rows remain open.
+verifiers run normally. Tests have not been run by the assistant.
+
+Retained-source replay `controller-network-attribution-20261111-001` passed:
+22 tasks, no failures, independent creation/replay agreement and unchanged original
+campaign. Direct-query, renamed-query and no-client cells retained 39, 39 and 15
+operations respectively, all process/thread/task attributed. The no-client events
+are AMBIT control-socket traffic. The read-only diagnostic reports Slurm 25.05.3
+and controller port 6817. Exact package pins and evidence limits are recorded in
+[controller capture](33_controller_capture.md#retained-source-attribution-receipt-2026-11-11).
+
+Inspection exposed two limits: connect errno 115 is nonblocking progress, not an
+eventual failed connection; and query captures have TCP receives but no TCP sends.
+The current collector does not pair socket write/writev or read/readv calls.
+Which calls these clients used remains unproven. Next establish I/O-path coverage
+and explicit syscall-versus-connection outcome semantics, then determine whether
+scheduler evidence supports an exact RPC-to-client join. Clean collector counters
+do not prove coverage of uninstrumented calls. Do not enable logging or narrow
+controller permissions as an implicit workaround. Library/RPC coverage, complete
+G and the other checklist rows remain open.
 
 ## Outside-gateway native client qualification accepted — 2026-11-11
 
