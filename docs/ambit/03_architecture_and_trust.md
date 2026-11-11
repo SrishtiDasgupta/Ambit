@@ -210,6 +210,51 @@ Research-scope changes require an explicit decision in the canonical plan. The
 Nov 20 readiness target must be reforecast if the demonstrated work cannot fit;
 the checkpoint must not hide that risk behind passing unit tests.
 
+#### First checkpoint finding: select the correlation boundary
+
+Source inspection of Slurm tag `slurm-25-05-3-1` identifies a narrower candidate:
+observe the complete packed request at the client send boundary and the received
+request at the scheduler, then retain the scheduler's typed response. This is a
+candidate for a proof, not an implemented or admitted source. Initial proof scope
+is a synchronous, single-cluster query using the installed MUNGE route; submission,
+cancellation, proxies, forwarding and persistent connections require separate
+assessment. A query proof alone cannot close TODO 4.
+
+The exact-version [communication implementation](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/common/slurm_protocol_api.c)
+(Git blob `03595e4f82262644776171f4b7d48836c7f2dc0f`) separates packing,
+transmission, unpacking/authentication and response interpretation. Its controller
+call can retry for standby, backoff or rerouting. Thus one outer function call is
+not necessarily one wire request. Sender return status is not a scheduler result.
+The [controller receive path](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/slurmctld/controller.c)
+(blob `724784ba11581122e6119eda83263bc90fed9a31`) can respond to enqueue
+backoff/drop before dispatch, so a dispatch-only observer would omit those cases.
+
+| Candidate observation | Required proof before using it |
+|---|---|
+| `slurm_buffers_pack_msg` / `slurm_bufs_sendto` | Exact complete framing, current process/thread lifetime, each distinct send occurrence, and its connection to actual transport; packing alone is not an attempted network request |
+| `slurm_unpack_received_msg` | Same framing at receipt, authentication/decode outcome, request lifetime through queuing and dispatch; function visibility and attachment remain untested |
+| Service response send and typed response data | Exact link to the received request, including errors before dispatch; communication status must remain separate from the operation result |
+
+The candidate cross-host join is equality of complete observed message bytes
+(represented by a digest), with explicit uniqueness checks in the captured scope.
+It is **not** equality of job IDs, query bodies, UIDs, socket cookies or nearby
+timestamps. Repeated identical frames, truncated capture, loss or uncertain
+send attribution must remain ambiguous. Authentication material must not be
+published as a reusable credential; retaining only a derived digest is an
+implementation requirement, whose feasibility is still unproved. Neither a
+credential-generation event nor a client-memory read alone proves transmission.
+No claim is made that framing equality plus the current sensors already provides
+the required causal join.
+
+Current `network_socket_operation_abi_v03` and controller contact records contain
+process/socket attribution, endpoints and byte counts, but no complete protocol
+frame identity. The missing capability cannot be supplied by a normalizer-only
+change. Before implementing any probe, inspect whether the shortlist boundaries
+exist in the actual mapped service objects. The existing read-only diagnostic is
+reused for this preflight; symbol presence is not proof of safe attachment or
+semantic feasibility. Stop this candidate if exact framing and causal linkage
+require open-ended decoding or intrusive changes beyond the timebox.
+
 ## System context
 
 ```mermaid

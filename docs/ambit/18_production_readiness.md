@@ -11,6 +11,14 @@ leave attachment and layout unqualified. No new sensor is admitted, no gateway
 requirement is introduced and TODO 4/G remain open. The checkpoint brings the
 source decision forward from Nov 16; it does not extend the Nov 20 readiness target.
 
+Initial source assessment shortlists paired packed-message observation plus a
+typed service result for a query-only feasibility proof. Client-only returns and
+dispatch-only observation are insufficient. The current network ABI has no frame
+identity; no normalizer or completeness flag was changed. Next preflight reuses
+the existing service diagnostic to inspect the shortlisted boundaries in mapped
+objects. Neither symbol availability nor attachment is currently demonstrated
+for that shortlist; the cross-host causal join remains unproved.
+
 ## TODO 4 existing-source feasibility finding — 2026-11-11
 
 Audited retained White Lion configuration/service diagnostics, current snapshot,

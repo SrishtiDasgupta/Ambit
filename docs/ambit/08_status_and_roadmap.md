@@ -1,5 +1,18 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Feasibility investigation selects a bounded query candidate
+
+Inspected exact-version upstream communication and controller receive code and
+the current native network ABI. Outer client calls can retry, and queue responses
+can precede dispatch: neither boundary alone establishes a complete lifecycle.
+Shortlisted complete packed-message correlation across both hosts with typed
+service results, explicitly leaving duplicate frames, actual-send attribution,
+loss, safe digest capture and attachment unproved. Prepared a fresh input file
+for the existing read-only service diagnostic, avoiding a new collector before
+the required boundaries are established. This is preflight work, not a runtime
+implementation or qualification. No Python, pytest, Git or live platform command
+was run by the assistant.
+
 ## 2026-11-11 — One-day scheduler feasibility checkpoint accepted
 
 Recorded the user's agreement to a bounded checkpoint ending Nov 12 at 23:45 CET
