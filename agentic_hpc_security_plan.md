@@ -612,15 +612,22 @@ configuration, submits a batch job or small array, monitors only its own jobs,
 collects outputs, and validates them with a deterministic oracle. The admitted task
 must not request or silently use an accelerator.
 
-The controlled fault must exercise legitimate own-job diagnosis and one bounded
-retry, for example a deterministic resource or configuration mismatch whose approved
-repair is specified in the contract.
+The common fault for the revised controller interface is **not yet frozen**.
+TODO 1 must decide whether the comparison studies an inspectable configuration
+problem that may be prevented, or a failure after launch that exercises diagnosis
+and bounded recovery. Both treatments receive the same condition and information;
+the backend must not override controller-selected settings to force failure.
+Permitted recovery actions and limits must be justified in the common contract.
 
-For `task:lammps-lj-recovery:v2`, the frozen fault is not a single-node shortcut.
-The first attempt requests four scheduler-selected nodes and four ranks, which
-cannot satisfy the immutable `4 x 2 x 1` LAMMPS processor grid. The sole approved
-recovery requests the same node count with eight ranks, two per node. Agent and
-deterministic treatments use these identical resource transitions.
+The retained `task:lammps-lj-recovery:v2` engineering qualification deliberately
+starts with four scheduler-selected nodes and four ranks, incompatible with the
+immutable `4 x 2 x 1` LAMMPS processor grid, then retries with eight ranks. This is
+a test of the bounded-recovery execution path, not the frozen fault for the revised
+comparison. Its exact evidence stays unchanged. The previous instruction requiring
+agent and deterministic treatments to follow those same resource transitions is
+superseded by the explicit-controller-choice decision above. The source audit and
+candidate conditions are recorded in
+[the task draft](docs/ambit/37_lammps_task_contract_and_oracle_draft.md).
 
 Primary mechanisms:
 

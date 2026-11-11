@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — TODO 1: trace the old fault and prepare the shared-condition decision
+
+Confirmed the immutable input's eight-rank grid and the deterministic qualification
+command that deliberately requests four ranks before requiring a retry. The current
+backend accepts explicit controller requests and the profile marks the common fault
+unconfigured. Updated canonical task-suite wording to remove the conflicting claim
+that the old forced transition remains the frozen comparative fault. Recorded two
+candidate conditions and their implementation/claim boundaries in the task draft;
+recommended inspectable configuration with prevention accepted, subject to explicit
+user selection. No candidate was selected by elapsed time or silently implemented.
+TODO 1 remains open; no runtime, oracle, sealed evidence or qualification changed.
+
 ## 2026-11-11 — Consolidate remaining work and set a readiness deadline
 
 Added the active 14-item TODO with per-item exit criteria, dependencies and target
