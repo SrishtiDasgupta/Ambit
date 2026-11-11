@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — TCP peer identity during teardown
+
+Integrated qualification `controller-capture-qualification-20261111-network-001`
+failed closed: task exit zero, DNS two clean records, transfer 20 clean records,
+but shutdown seven of eight records with one connected-peer miss. The reader
+accepted only ESTABLISHED. The probe shuts down the client before its accepted
+peer, consistent with CLOSE_WAIT; the missing socket's state was not retained.
+The shared reader now accepts closing TCP states, separately from connected UDP.
+A compiled C regression exercises the actual reader across IPv4/IPv6, protocols
+and states. Raw evidence and loss thresholds are unchanged. User-run tests,
+strict Linux rebuild and fresh live qualification remain required. No complete G.
+
 ## 2026-11-11 — Combined controller qualification runner upgraded
 
 Added frozen TCP/DNS probes and native replay checks, qualification v0.4 controls,

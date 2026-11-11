@@ -554,8 +554,19 @@ static __always_inline int endpoint_from_kernel_inet_peer(
         return -1;
     family = socket->__sk_common.skc_family;
     state = socket->__sk_common.skc_state;
-    if ((family != AF_INET_V03 && family != AF_INET6_V03)
-        || state != CONNECTED_STATE_V03)
+    if (family != AF_INET_V03 && family != AF_INET6_V03)
+        return -1;
+    /* A TCP peer remains identified during FIN_WAIT1 (4), FIN_WAIT2 (5),
+     * CLOSE_WAIT (8), LAST_ACK (9), and CLOSING (11). In particular, the
+     * accepted endpoint can enter CLOSE_WAIT before its own shutdown hook.
+     * These states describe identity, not syscall success. Exclude LISTEN,
+     * handshake, CLOSED and TIME_WAIT; connected UDP still requires state 1.
+     * Read the tuple from this socket, never infer it from a prior fd/name. */
+    if (socket->sk_protocol == TCP_V03) {
+        if (state != CONNECTED_STATE_V03 && state != 4U && state != 5U
+            && state != 8U && state != 9U && state != 11U)
+            return -1;
+    } else if (socket->sk_protocol != UDP_V03 || state != CONNECTED_STATE_V03)
         return -1;
     port = bpf_ntohs(socket->__sk_common.skc_dport);
     endpoint->family = family;

@@ -1,5 +1,15 @@
 # Network-Service Sensor Semantics
 
+## Peer identity during TCP teardown
+
+The shared kernel peer reader accepts IPv4/IPv6 TCP tuples in ESTABLISHED,
+FIN_WAIT1, FIN_WAIT2, CLOSE_WAIT, LAST_ACK and CLOSING. Identity persists through
+these transitions; this does not imply syscall success. UDP still requires
+connected state. Listening, handshake, CLOSED, TIME_WAIT and unsupported
+protocols are rejected. Endpoints come from the observed kernel socket.
+Failed lookup still records incompleteness. This 2026-11-11 revision requires
+fresh live qualification; old incomplete evidence must not be rewritten.
+
 The combined controller nominal qualifier now exercises all seven TCP socket
 operations and an exact UDP DNS query/answer under the same controller subtree.
 `controller_qualification_network_probes` compares original decoded evidence with

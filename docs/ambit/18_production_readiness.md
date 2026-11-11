@@ -1,5 +1,15 @@
 # AMBIT Production Readiness and Release Gates
 
+## Integrated network peer-resolution failure — 2026-11-11
+
+Qualification `controller-capture-qualification-20261111-network-001` failed:
+the controller task exited zero, but shutdown capture reported one peer miss
+(7/8 records). DNS and transfer were clean. The shared TCP peer reader's
+ESTABLISHED-only restriction has been corrected for closing states. This is
+implemented, not platform-qualified: regression tests, new source-pinned subtree
+artifacts and fresh integrated qualification/replay are required. Preserve the
+failed package. Network loss/collector-exit and complete-G gates remain open.
+
 ## Combined nominal controller qualification implementation — 2026-11-11
 
 The runner and trusted login playbook now freeze network profile pins and produce

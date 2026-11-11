@@ -1,5 +1,12 @@
 # AMBIT Schema Compatibility and Normalization
 
+TCP peer-reader revision (2026-11-11): native socket ABI v0.3 is unchanged.
+Kernel lookup accepts TCP ESTABLISHED, FIN_WAIT1, FIN_WAIT2, CLOSE_WAIT, LAST_ACK
+and CLOSING; UDP still requires connected state. Unsupported protocols and
+other states fail closed. New BPF artifact/provenance pins and live qualification
+are required. Old missing records remain missing. Syscall return values,
+attempt/success semantics and loss counters are unchanged.
+
 Controller qualification configuration/report v0.4 requires network profile
 path/digest and DNS port. Worker configuration v0.3 contains frozen network probes;
 engineering contract v0.4 binds their digest. Probe schema
