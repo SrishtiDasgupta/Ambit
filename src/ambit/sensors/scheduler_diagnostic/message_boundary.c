@@ -239,9 +239,9 @@ int main(int argc, char **argv)
     if (setrlimit(RLIMIT_MEMLOCK, &limit)) fail("memlock limit unavailable");
     struct bpf_object *obj = bpf_object__open_file(object_path, NULL);
     if (!obj || libbpf_get_error(obj) || bpf_object__load(obj)) fail("BPF load failed");
-    int cfgfd = bpf_object__find_map_fd_by_name(obj, "config");
-    int countfd = bpf_object__find_map_fd_by_name(obj, "counts");
-    int eventfd = bpf_object__find_map_fd_by_name(obj, "events");
+    int cfgfd = bpf_object__find_map_fd_by_name(obj, "ambit_mb_cfg");
+    int countfd = bpf_object__find_map_fd_by_name(obj, "ambit_mb_stats");
+    int eventfd = bpf_object__find_map_fd_by_name(obj, "ambit_mb_events");
     unsigned int zero = 0; struct ambit_boundary_config cfg = {pid, uid};
     if (cfgfd < 0 || countfd < 0 || eventfd < 0 || bpf_map_update_elem(cfgfd, &zero, &cfg, BPF_ANY))
         fail("capture configuration failed");

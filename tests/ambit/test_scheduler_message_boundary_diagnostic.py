@@ -4,10 +4,25 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from pathlib import Path
+import re
 
 import pytest
 
 from src.ambit.scheduler_message_boundary_diagnostic import analyze_boundary_records, main
+
+
+def test_bpf_map_namespace_and_collector_lookups_agree():
+    """Kernel headers may contain generic typedefs such as `config`."""
+    root = Path(__file__).resolve().parents[2] / "src/ambit/sensors/scheduler_diagnostic"
+    bpf = (root / "message_boundary.bpf.c").read_text()
+    collector = (root / "message_boundary.c").read_text()
+    definitions = re.findall(r'\}\s+([A-Za-z_]\w*)\s+SEC\("\.maps"\);', bpf)
+    lookups = re.findall(r'bpf_object__find_map_fd_by_name\(obj,\s*"([^"]+)"\)', collector)
+    assert len(definitions) == len(set(definitions)) == 3
+    assert all(name.startswith("ambit_") and len(name) <= 15 for name in definitions)
+    assert len(lookups) == len(definitions)
+    assert set(lookups) == set(definitions)
 
 
 def capture():

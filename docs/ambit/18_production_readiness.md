@@ -2,6 +2,11 @@
 
 ## Checkpoint prototype prepared, not platform demonstrated — 2026-11-12
 
+First user-run Linux build failed because `config` collided with a typedef in
+the retained kernel header. Namespaced all three BPF maps and updated collector
+lookups, with a namespace/lookup regression. Fresh Linux build and native self-test
+remain pending; no warning was suppressed and no admission flag changed.
+
 Implemented a bounded diagnostic for the initial frame-correlation question.
 It attaches two temporary uprobes to the exact pinned mapped Slurm library,
 records process/thread lifetimes and complete bounded frame digests, and accounts

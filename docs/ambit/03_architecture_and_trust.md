@@ -296,6 +296,13 @@ kernel-observed process/thread start times and hashes the concatenated header,
 authentication and body bytes in privileged collector memory; it does not write
 the bytes. Entry observation is not proof of transmission or successful decoding.
 
+The first White Lion compilation exposed a collision between the generic map
+identifier `config` and a kernel-header typedef. All diagnostic map identifiers
+now use the `ambit_mb_` namespace and fit the kernel's map-name bound; collector
+lookups use the same names. A regression checks the declaration/lookup contract.
+Strict warnings remain enabled. This internal rename changes build hashes, not
+record semantics, and does not establish successful Linux compilation.
+
 The collector accepts only library SHA256
 `764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54`, verifies its
 root-owned regular input and executable device/inode mapping in the target, and

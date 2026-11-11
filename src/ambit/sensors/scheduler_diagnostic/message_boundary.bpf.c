@@ -8,14 +8,14 @@ char LICENSE[] SEC("license") = "GPL";
 struct {
     __uint(type, BPF_MAP_TYPE_ARRAY); __uint(max_entries, 1);
     __type(key, __u32); __type(value, struct ambit_boundary_config);
-} config SEC(".maps");
+} ambit_mb_cfg SEC(".maps");
 struct {
     __uint(type, BPF_MAP_TYPE_ARRAY); __uint(max_entries, 1);
     __type(key, __u32); __type(value, struct ambit_boundary_counts);
-} counts SEC(".maps");
+} ambit_mb_stats SEC(".maps");
 struct {
     __uint(type, BPF_MAP_TYPE_RINGBUF); __uint(max_entries, 1 << 22);
-} events SEC(".maps");
+} ambit_mb_events SEC(".maps");
 
 /* These user-space layouts are restricted to the pinned Slurm build, not CO-RE. */
 struct slurm_buffer { __u32 magic, padding; __u64 head; __u32 size, processed; };
@@ -24,13 +24,13 @@ static __always_inline int capture(__u64 pointer, __u32 direction)
 {
     __u32 zero = 0;
     __u64 id = bpf_get_current_pid_tgid();
-    struct ambit_boundary_config *cfg = bpf_map_lookup_elem(&config, &zero);
-    struct ambit_boundary_counts *n = bpf_map_lookup_elem(&counts, &zero);
+    struct ambit_boundary_config *cfg = bpf_map_lookup_elem(&ambit_mb_cfg, &zero);
+    struct ambit_boundary_counts *n = bpf_map_lookup_elem(&ambit_mb_stats, &zero);
     if (!cfg || !n || ((__u32)(id >> 32) != cfg->service_pid &&
                        (__u32)bpf_get_current_uid_gid() != cfg->client_uid))
         return 0;
     __u64 seq = __sync_fetch_and_add(&n->observed, 1) + 1;
-    struct ambit_boundary_event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);
+    struct ambit_boundary_event *e = bpf_ringbuf_reserve(&ambit_mb_events, sizeof(*e), 0);
     if (!e) { __sync_fetch_and_add(&n->lost, 1); return 0; }
     /* Never emit unused bytes from the ring reservation. */
     __builtin_memset(e, 0, sizeof(*e));

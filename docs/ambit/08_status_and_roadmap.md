@@ -1,5 +1,14 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Namespace diagnostic maps against kernel-header collisions
+
+The user-run build rejected `config`, already declared as a typedef in White
+Lion's vmlinux header. Added a regression requiring AMBIT-prefixed, bounded map
+names and exact collector lookup agreement, then renamed the three maps and
+their references/lookups. Capture semantics and diagnostic admission limits are
+unchanged; strict compiler warnings remain enabled. The assistant ran no Python,
+pytest, Git or Linux build. A fresh user-run build is required.
+
 ## 2026-11-12 — Implement bounded frame acquisition for scheduler feasibility
 
 Added semantic regressions before a diagnostic-only correspondence analyzer, then
