@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Live daemon identity inspected; reply definitions are imported
+
+Inspected management-node service diagnostic `scheduler-service-runtime-20261111-001`:
+no errors, consistent views and an inode-bound owned port-6817 listener. Recorded
+the actual executable digest/build ID in the component receipt. The executable
+defines `slurmctld_req`; inspected reply symbols are imports, so their definitions
+must be located in exact mapped objects before choosing instrumentation. Extended
+the generic diagnostic to v0.2 with mapped-object identity checks and selected ELF
+definitions, adding regressions first for imports, mapping changes, wrong inodes,
+deleted paths and invalid selectors. Ruby YAML checks passed; Python/pytest were
+not run by the assistant. No observer attached and no RPC authority claimed.
+
 ## 2026-11-11 — Bounded scheduler-service mechanism probe implemented
 
 Inspected upstream Slurm 25.05.3 dispatch and retained White Lion configuration.

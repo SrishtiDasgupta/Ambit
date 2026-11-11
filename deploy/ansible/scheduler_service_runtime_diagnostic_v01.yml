@@ -79,6 +79,8 @@
           - "{{ ambit_service_diagnostic_unit }}"
           - --expected-source-sha256
           - "{{ service_diagnostic_local.stat.checksum }}"
+          - --symbols-json
+          - "{{ ambit_service_diagnostic_symbols | default([]) | to_json }}"
       changed_when: false
       register: service_diagnostic_result
       no_log: true

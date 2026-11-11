@@ -24,9 +24,14 @@ claim that one more local scheduler fix would finish measurement coverage.
 
 ## Scheduler library/RPC investigation and network attribution — 2026-11-11
 
-**Current next action:** run the source-pinned service-runtime diagnostic on
-`white-lion-mgmt`. Implementation and portable regressions are present; neither
-has been executed by the assistant. Source inspection of Slurm 25.05.3 shows
+**Current next action:** inspect the exact mapped objects that define the RPC
+reply functions. Service diagnostic `scheduler-service-runtime-20261111-001`
+completed without errors on `white-lion-mgmt`: the two views agreed, and the
+selected daemon owned the port-6817 listener. The daemon defines `slurmctld_req`
+but imports the inspected reply functions; attaching to those names in the daemon
+would not cover their definitions. The v0.2 source-pinned diagnostic and regression
+tests now support explicit mapped-object symbol selection. Tests have not been
+executed by the assistant. Source inspection of Slurm 25.05.3 shows
 inbound audit receipt precedes dispatch and does not establish completion.
 The diagnostic records daemon executable and process/socket metadata to select
 a feasible exact-attribution mechanism. It is not an authority source: RPC

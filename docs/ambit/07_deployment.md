@@ -25,6 +25,14 @@ continuous coverage or scheduler operation attribution. This report is not an
 admitted authority package. Python/pytest verification is user-run:
 `python -m pytest -q tests/ambit/test_service_runtime_diagnostic.py`.
 
+For the mapped-object follow-up, supply `ambit_service_diagnostic_symbols` as a
+JSON list in an extra-vars file and use a fresh report path. The generic v0.2
+probe locates definitions in the process's actual executable mappings, verifies
+device/inode before reading fallback paths and retains library digests/build
+metadata. A symbol imported by the main executable is not a probe definition.
+No build/restart is needed: the wrapper stages the new source by digest. Review
+optional tool errors and mapping changes before selecting any instrumentation.
+
 ## Registered scheduler lifecycle qualification
 
 After the raw-source replay tests pass, build a fresh complete archive on White

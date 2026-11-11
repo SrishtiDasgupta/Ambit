@@ -4,7 +4,8 @@ import pytest
 
 from src.ambit.service_runtime_diagnostic import (
     assess_views, capture_service_diagnostic, main, parse_process_stat,
-    parse_tcp_table, parse_unit, select_owned_listeners,
+    parse_tcp_table, parse_unit, select_owned_listeners, parse_executable_maps,
+    select_defined_symbols, summarize_symbols, _mapped_objects,
 )
 
 
@@ -94,6 +95,82 @@ def test_cli_refuses_wrong_source_pin_before_reading_service(capsys):
         main(['--unit', 'slurmctld.service', '--expected-source-sha256', '0' * 64])
     assert exc.value.code == 2
     assert 'source digest disagrees' in capsys.readouterr().err
+
+
+def test_mapped_objects_use_device_inode_and_retain_deleted_paths_without_guessing():
+    raw = ('1000-2000 r-xp 00001000 fc:01 71616 /usr/sbin/slurmctld\n'
+           '2000-3000 r--p 00002000 fc:01 71616 /usr/sbin/slurmctld\n'
+           '3000-4000 r-xp 00000000 fc:01 999 /lib/a library.so (deleted)\n'
+           '4000-5000 r-xp 00000000 00:00 0 [vdso]\n')
+    rows = parse_executable_maps(raw)
+    assert len(rows) == 2
+    assert rows[0] == dict(start='1000', end='2000', file_offset=4096,
+                           device_major=252, device_minor=1, inode=71616,
+                           path_hint='/usr/sbin/slurmctld', deleted=False)
+    assert rows[1]['deleted'] is True
+    assert rows[1]['path_hint'] == '/lib/a library.so (deleted)'
+    with pytest.raises(ValueError, match='mapping'):
+        parse_executable_maps('bad proc maps')
+
+
+def test_symbol_selection_rejects_import_as_defined_and_retains_unknown_names():
+    raw = ('  1: 0000000000000000 0 FUNC GLOBAL DEFAULT UND reply\n'
+           '  2: 0000000000001234 22 FUNC GLOBAL DEFAULT 15 dispatch\n'
+           '  3: 0000000000005678 30 FUNC GLOBAL DEFAULT 15 reply@@VERSION\n')
+    rows = select_defined_symbols(raw, ['dispatch', 'reply', 'absent'])
+    assert [row['symbol'] for row in rows] == ['dispatch', 'reply@@VERSION']
+    assert all(row['section'] != 'UND' for row in rows)
+    assert rows[0]['value_hex'] == '0000000000001234'
+
+
+def test_symbol_summary_keeps_missing_definitions_and_tool_failures_explicit():
+    item = {'sha256': 'a'*64, 'elf': {
+        'notes': {'rc': 0, 'truncated': False}, 'sections': {'rc': 0, 'truncated': False},
+        'symbols': {'rc': 0, 'truncated': False, 'selected_definitions': [
+            {'symbol': 'dispatch', 'value_hex': '1234', 'section': '15'}]}}}
+    result = summarize_symbols([item], [], ['dispatch', 'reply'])
+    assert result['metadata_complete'] is True
+    assert result['missing_definitions'] == ['reply']
+    item['elf']['symbols']['truncated'] = True
+    assert summarize_symbols([item], [], ['dispatch'])['metadata_complete'] is False
+    assert summarize_symbols([], [], ['dispatch'])['metadata_complete'] is False
+
+
+def test_missing_mapped_object_or_changed_mapping_cannot_be_consistent():
+    before, after = view(), view()
+    before['executable_mappings'] = [{'inode': 1}]
+    after['executable_mappings'] = [{'inode': 2}]
+    assert assess_views(before, after)['snapshot_consistent'] is False
+    before = view()
+    before['mapped_object_errors'] = [{'error': 'permission denied'}]
+    assert assess_views(before, view())['snapshot_consistent'] is False
+
+
+def test_open_mapped_file_must_match_kernel_mapping_device_and_inode(tmp_path):
+    directory = tmp_path / 'map_files'
+    directory.mkdir()
+    source = directory / '1000-2000'
+    source.write_bytes(b'not an executable')
+    mapping = dict(start='1000', end='2000', file_offset=0, device_major=0,
+                   device_minor=0, inode=source.stat().st_ino + 1,
+                   path_hint='/usr/lib/library.so', deleted=False)
+    objects, errors = _mapped_objects(tmp_path, [mapping], ['reply'])
+    assert objects == []
+    assert len(errors) == 1 and 'device/inode disagrees' in errors[0]['error']
+
+
+def test_deleted_mapping_cannot_fall_back_to_a_new_file_at_its_old_path(tmp_path):
+    mapping = dict(start='1000', end='2000', file_offset=0, device_major=0,
+                   device_minor=0, inode=1, path_hint='/usr/lib/a.so (deleted)', deleted=True)
+    objects, errors = _mapped_objects(tmp_path, [mapping], ['reply'])
+    assert objects == []
+    assert 'retained identity' in errors[0]['error']
+
+
+@pytest.mark.parametrize('symbols', [['reply', 'reply'], ['reply; reboot'], 'reply', [None]])
+def test_bad_symbol_selection_is_rejected_before_reading_service(symbols):
+    with pytest.raises(ValueError, match='symbols are invalid'):
+        capture_service_diagnostic('slurmctld.service', requested_symbols=symbols)
 
 
 @pytest.mark.parametrize('field,value', [

@@ -38,6 +38,29 @@ whether installed interfaces can provide exact request/connection incarnation,
 authenticated operation and outcome evidence; record missing fields before
 selecting instrumentation.
 
+White Lion diagnostic `scheduler-service-runtime-20261111-001` completed with no
+errors and consistent views on management kernel 5.15.0-202-generic. The selected
+unit's PID 1024 (start ticks 4722, boot
+`a29fd979-1aef-4fa7-af43-fd83d04cbea6`) owned socket inode 24093 through FD 7,
+listening on IPv4 wildcard port 6817. Open executable digest:
+`a56d74d7544f4b22e03e8a2834ae32181a4782f1154c022a30bbf0ad80e2077f`;
+ELF build ID `20268f3daa650863e9c74a0e4ad61e403f52f01d`.
+The available symbol table defines `slurmctld_req` but marks reply functions
+including `slurm_send_rc_msg` and `slurm_send_rc_err_msg` as undefined imports.
+This identifies a candidate dispatch symbol, not a usable or qualified complete
+RPC observer. Symbol presence does not establish argument layout, all dispatch
+paths, operation outcomes or client attribution.
+
+The v0.2 diagnostic optionally inspects file-backed executable mappings for an
+explicit symbol selection. It opens kernel mapping handles, or a process-root
+path only after matching the mapping's device/inode; deleted mappings cannot
+fall back to a replacement pathname. It retains object digests, ELF notes/sections
+and selected function definitions, distinguishing imports. Missing tools,
+truncation, changed mappings and object-open failures stay visible. Symbol values
+remain ELF values, never presumed uprobe offsets. This additional inventory is
+needed because reply definitions reside outside the inspected daemon object;
+it does not attach probes or assert an ABI from the client version.
+
 #### Descriptor I/O and outcome interpretation implementation
 
 White Lion descriptor campaign `20261111-descriptor-io-002` passed on 2026-11-11.
