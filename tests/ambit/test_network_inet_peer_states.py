@@ -9,6 +9,9 @@ def test_inet_peer_reader_retains_closing_tcp_but_rejects_unconnected_states(tmp
     reader = source.split('static __always_inline int endpoint_from_kernel_inet_peer(', 1)[1]
     reader = 'static inline int endpoint_from_kernel_inet_peer(' + reader.split(
         'static __always_inline int endpoint_from_kernel_netlink_peer(', 1)[0]
+    local_reader = source.split('static __always_inline int endpoint_from_kernel_inet_local(', 1)[1]
+    reader += 'static inline int endpoint_from_kernel_inet_local(' + local_reader.split(
+        'static __always_inline int endpoint_from_kernel_connected_peer(', 1)[0]
     harness = r'''
 #include <stdint.h>
 #include <string.h>
@@ -23,13 +26,15 @@ typedef uint8_t ambit_netop3_u8;
 #define AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03 1U
 #define bpf_ntohs(value) (value)
 struct sock {
-    struct { uint16_t skc_family, skc_dport; uint8_t skc_state;
-             uint32_t skc_daddr; uint8_t skc_v6_daddr[16]; } __sk_common;
+    struct { uint16_t skc_family, skc_dport, skc_num; uint8_t skc_state;
+             uint32_t skc_daddr, skc_rcv_saddr;
+             uint8_t skc_v6_daddr[16], skc_v6_rcv_saddr[16]; } __sk_common;
     uint16_t sk_protocol;
 };
 struct endpoint_v03 { uint16_t family, kind, port, length; uint8_t address[16]; };
+static int read_failure;
 static int bpf_probe_read_kernel(void *dst, unsigned int size, const void *src)
-{ memcpy(dst, src, size); return 0; }
+{ if (read_failure) return -1; memcpy(dst, src, size); return 0; }
 '''
     harness += reader + r'''
 int main(void) {
@@ -37,8 +42,17 @@ int main(void) {
     socket.__sk_common.skc_dport = 15354;
     socket.__sk_common.skc_daddr = 0x0100007f;
     memset(socket.__sk_common.skc_v6_daddr, 0xab, 16);
+    socket.__sk_common.skc_num = 15354;
+    socket.__sk_common.skc_rcv_saddr = 0x0100007f;
+    memset(socket.__sk_common.skc_v6_rcv_saddr, 0xcd, 16);
     for (unsigned int family = 2; family <= 10; family += 8) {
         socket.__sk_common.skc_family = family;
+        struct endpoint_v03 local = {0};
+        assert(endpoint_from_kernel_inet_local(&local, &socket) == 0);
+        assert(local.family == family && local.port == 15354);
+        assert(local.length == (family == 2 ? 4 : 16));
+        assert(memcmp(local.address, family == 2 ? (void *)&socket.__sk_common.skc_rcv_saddr :
+            (void *)socket.__sk_common.skc_v6_rcv_saddr, local.length) == 0);
         for (unsigned int protocol = 6; protocol <= 17; protocol++) {
             socket.sk_protocol = protocol;
             for (unsigned int state = 0; state <= 13; state++) {
@@ -58,6 +72,14 @@ int main(void) {
             }
         }
     }
+    socket.__sk_common.skc_num = 0;
+    struct endpoint_v03 unbound = {0};
+    assert(endpoint_from_kernel_inet_local(&unbound, &socket) == 1);
+    assert(unbound.family == 0);
+    socket.__sk_common.skc_num = 15354;
+    read_failure = 1;
+    assert(endpoint_from_kernel_inet_local(&unbound, &socket) == -1);
+    assert(unbound.family == 0);
     return 0;
 }
 '''

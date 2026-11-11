@@ -1,5 +1,14 @@
 # AMBIT Schema Compatibility and Normalization
 
+2026-11-11 integrated TCP probe revision: socket ABI v0.3 retains observed local
+IPv4/IPv6 tuples for kernel-bound sockets, including accepted connections. Zero
+local port before autobind remains absent; failed reads remain loss. Existing
+optional endpoint fields suffice; new native pins distinguish the producer.
+Probe assessment retains Linux EINPROGRESS as a non-successful syscall attempt
+and requires a later same-cookie/namespace/remote-endpoint nonempty successful
+send. It adds `tcp_connect_inprogress_count` to the nested probe assessment.
+New runtime pins are required; old reports and raw bytes are not rewritten.
+
 TCP peer-reader revision (2026-11-11): native socket ABI v0.3 is unchanged.
 Kernel lookup accepts TCP ESTABLISHED, FIN_WAIT1, FIN_WAIT2, CLOSE_WAIT, LAST_ACK
 and CLOSING; UDP still requires connected state. Unsupported protocols and

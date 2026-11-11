@@ -60,6 +60,7 @@ def assess_network_probes(plan: dict, capture: DynamicNetworkCapture, *, binding
                 and item.uid == binding['execution_uid'] and item.gid == gid
                 and item.cgroup_id == binding['target_cgroup_id'])
     operations, namespaces = set(), set()
+    tcp_events = []
     for sourced in capture.events:
         event = sourced.event
         if not hasattr(event, 'operation'):
@@ -68,12 +69,26 @@ def assess_network_probes(plan: dict, capture: DynamicNetworkCapture, *, binding
         if not any(ep is not None and ep.transport is NetworkTransport.TCP
                    and ep.address == b'127.0.0.1' and ep.port == plan['tcp_port'] for ep in endpoints):
             continue
-        if not actor(event.common) or not interval[0] <= event.common.boot_ns <= interval[1] or event.errno:
+        if not actor(event.common) or not interval[0] <= event.common.boot_ns <= interval[1]:
             raise ValueError('TCP probe actor, interval or result disagrees')
+        # Native errno is Linux ABI data, even when replay runs on another OS.
+        # EINPROGRESS is an attempt, never a successful connect observation.
+        if event.errno and not (event.operation is NetworkOperation.CONNECT and event.errno == 115):
+            raise ValueError('TCP probe syscall result disagrees')
+        tcp_events.append(event)
         operations.add(event.operation)
         namespaces.add(event.common.network_namespace_inode)
     if operations != set(NetworkOperation):
         raise ValueError('TCP probe operation coverage is incomplete')
+    pending_connects = [e for e in tcp_events if e.operation is NetworkOperation.CONNECT and e.errno == 115]
+    for connect in pending_connects:
+        if not any(e.operation is NetworkOperation.SEND and e.errno == 0
+                   and e.bytes_transferred is not None and e.bytes_transferred > 0
+                   and e.socket_cookie == connect.socket_cookie
+                   and e.common.network_namespace_inode == connect.common.network_namespace_inode
+                   and e.remote_endpoint == connect.remote_endpoint
+                   and e.common.boot_ns > connect.common.boot_ns for e in tcp_events):
+            raise ValueError('TCP asynchronous connect lacks a later same-socket successful transfer')
     responses = [r for r in capture.dns.records if r.record_type == 1]
     queries = capture.dns.query_attempts
     if len(capture.dns.records) != 2 or len(responses) != 1 or len(queries) != 1:
@@ -91,5 +106,6 @@ def assess_network_probes(plan: dict, capture: DynamicNetworkCapture, *, binding
         raise ValueError('DNS probe response or exact query join disagrees')
     if len(namespaces) != 1 or next(iter(namespaces)) < 1:
         raise ValueError('network probe namespace disagrees')
-    return {'tcp_operations': sorted(op.value for op in operations), 'dns_wire_queries': 1,
+    return {'tcp_operations': sorted(op.value for op in operations),
+            'tcp_connect_inprogress_count': len(pending_connects), 'dns_wire_queries': 1,
             'dns_responses': 1, 'network_namespace_inode': next(iter(namespaces)), 'verification': 'pass'}

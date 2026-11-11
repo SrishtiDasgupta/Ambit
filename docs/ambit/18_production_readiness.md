@@ -1,5 +1,16 @@
 # AMBIT Production Readiness and Release Gates
 
+## Integrated probe semantics correction — 2026-11-11
+
+Socket subtree qualification 002 passed independent replay (manifest
+`73c1400d25fe85811bc4f4afa677300195af79bc3d28c328e3ce39ecc689b03b`).
+Integrated controller network 002 passed clean-source checks but failed the TCP
+probe's blanket zero-errno rule: retained connect errno is Linux EINPROGRESS.
+Its actor/time checks match. Local accepted-socket tuples are additionally needed
+for exact service-endpoint coverage. Corrections are implemented with regression
+tests, not yet platform-qualified. Require new pinned native/runtime builds and
+integrated replay; full-workflow and network failure gates remain open.
+
 ## Integrated network peer-resolution failure — 2026-11-11
 
 Qualification `controller-capture-qualification-20261111-network-001` failed:

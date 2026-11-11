@@ -1,5 +1,21 @@
 # Network-Service Sensor Semantics
 
+## Asynchronous connect and accepted local endpoints
+
+The engineering controller probe uses timeout-enabled sockets: Linux connect may
+return EINPROGRESS while the language runtime waits for completion. Qualification
+must preserve that syscall outcome. It accepts this attempt only when a later
+successful nonempty send has the same socket cookie, namespace and remote endpoint,
+with the expected actor and execution interval. Other nonzero outcomes still fail.
+This corroborates later socket usability, not a successful return from connect.
+The successful accept and remaining TCP operation coverage are separately required.
+
+Kernel capture reads local IPv4/IPv6 addresses and ports for bound sockets,
+including sockets created by accept. It does not infer a local service address from
+the remote peer. An unbound port at pre-connect time remains absent; helper read
+failure remains incomplete evidence. Fresh native and combined qualification are
+required for this producer revision.
+
 ## Peer identity during TCP teardown
 
 The shared kernel peer reader accepts IPv4/IPv6 TCP tuples in ESTABLISHED,

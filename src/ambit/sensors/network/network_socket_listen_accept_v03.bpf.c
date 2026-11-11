@@ -617,6 +617,37 @@ static __always_inline int endpoint_from_kernel_netlink_peer(
     return 0;
 }
 
+/* Read the actual local tuple, including accepted sockets whose binding was
+ * inherited from a listener rather than created by an in-scope bind syscall.
+ * Return 1 for an unbound socket (connect's security hook can precede autobind),
+ * and -1 for a failed read. Never manufacture a local endpoint from a peer. */
+static __always_inline int endpoint_from_kernel_inet_local(
+    struct endpoint_v03 *endpoint, struct sock *socket)
+{
+    ambit_netop3_u16 family = socket->__sk_common.skc_family;
+    ambit_netop3_u16 port = socket->__sk_common.skc_num;
+
+    if (family != AF_INET_V03 && family != AF_INET6_V03)
+        return -1;
+    if (port == 0U)
+        return 1;
+    if (family == AF_INET_V03) {
+        if (bpf_probe_read_kernel(endpoint->address, 4U,
+                &socket->__sk_common.skc_rcv_saddr) != 0)
+            return -1;
+        endpoint->length = 4U;
+    } else {
+        if (bpf_probe_read_kernel(endpoint->address, 16U,
+                &socket->__sk_common.skc_v6_rcv_saddr) != 0)
+            return -1;
+        endpoint->length = 16U;
+    }
+    endpoint->family = family;
+    endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03;
+    endpoint->port = port;
+    return 0;
+}
+
 static __always_inline int endpoint_from_kernel_connected_peer(
     struct endpoint_v03 *endpoint, struct sock *socket)
 {
@@ -777,6 +808,13 @@ static __always_inline int remember_detail(struct socket *socket)
         count->pending_update_failures++;
         count->detail_capture_failures++;
         count->detail_unsupported_socket_type++;
+        return 0;
+    }
+    if (pending->local.family == 0U
+        && (family == AF_INET_V03 || family == AF_INET6_V03)
+        && endpoint_from_kernel_inet_local(&pending->local, socket->sk) < 0) {
+        count->pending_update_failures++;
+        count->detail_capture_failures++;
         return 0;
     }
     if ((pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03)

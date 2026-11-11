@@ -13,7 +13,13 @@ def fixture():
                boot_ns=150, network_namespace_inode=9)
     endpoint = NS(transport=NetworkTransport.TCP, address=b'127.0.0.1', port=15354)
     events = tuple(NS(event=NS(common=actor, local_endpoint=endpoint, remote_endpoint=None,
-                              operation=op, errno=0)) for op in Op)
+                              operation=op, errno=0, socket_cookie=77,
+                              bytes_transferred=len(bytes.fromhex(plan['tcp_payload_hex']))
+                              if op in (Op.SEND, Op.RECEIVE) else None)) for op in Op)
+    for sourced in events:
+        if sourced.event.operation in (Op.CONNECT, Op.SEND):
+            sourced.event.local_endpoint = None
+            sourced.event.remote_endpoint = endpoint
     query = dict(pid=123, tgid=123, uid=1000, gid=1000, cgroup_id=42,
         network_namespace_inode=9, query_boot_ns=150, response_boot_ns=160,
         query_payload=bytes.fromhex(plan['query_hex']), response_payload=bytes.fromhex(plan['response_hex']),
@@ -40,6 +46,49 @@ def test_frozen_dns_packets_parse_as_the_expected_query_and_answer():
     assert query.query_name == b'controller.ambit.test'
     response = parse_response(query, bytes.fromhex(plan['response_hex']))
     assert response.resolver_code == 0
+
+
+def test_linux_inprogress_requires_later_same_socket_successful_transfer():
+    plan, capture, binding = fixture()
+    connect = next(s.event for s in capture.events if s.event.operation == Op.CONNECT)
+    connect.errno = 115  # Linux EINPROGRESS, independent of the test host OS.
+    connect.common = NS(**{**vars(connect.common), 'boot_ns': 149})
+    result = assess_network_probes(plan, capture, binding=binding, gid=1000, interval=(140, 170))
+    assert result['tcp_connect_inprogress_count'] == 1
+    assert connect.errno == 115  # No retrospective rewriting of syscall outcome.
+
+
+def test_accepted_side_uses_its_observed_local_service_endpoint():
+    plan, capture, binding = fixture()
+    for sourced in capture.events:
+        if sourced.event.operation in (Op.ACCEPT, Op.RECEIVE):
+            sourced.event.socket_cookie = 78
+            sourced.event.remote_endpoint = NS(transport=NetworkTransport.TCP,
+                                               address=b'127.0.0.1', port=42796)
+    assert assess_network_probes(plan, capture, binding=binding, gid=1000,
+                                 interval=(140, 170))['verification'] == 'pass'
+    for sourced in capture.events:
+        if sourced.event.operation is Op.ACCEPT:
+            sourced.event.local_endpoint = None
+    with pytest.raises(ValueError, match='TCP probe operation coverage'):
+        assess_network_probes(plan, capture, binding=binding, gid=1000, interval=(140, 170))
+
+
+@pytest.mark.parametrize('change', ['cookie', 'endpoint', 'time', 'zero-bytes', 'send-error', 'connect-error'])
+def test_inprogress_without_exact_successful_transfer_is_rejected(change):
+    plan, capture, binding = fixture()
+    connect = next(s.event for s in capture.events if s.event.operation == Op.CONNECT)
+    send = next(s.event for s in capture.events if s.event.operation == Op.SEND)
+    connect.errno = 115
+    connect.common = NS(**{**vars(connect.common), 'boot_ns': 149})
+    if change == 'cookie': send.socket_cookie = 99
+    elif change == 'endpoint': send.remote_endpoint = NS(**{**vars(send.remote_endpoint), 'port': 15355})
+    elif change == 'time': send.common = NS(**{**vars(send.common), 'boot_ns': 148})
+    elif change == 'zero-bytes': send.bytes_transferred = 0
+    elif change == 'send-error': send.errno = 115
+    else: connect.errno = 111
+    with pytest.raises(ValueError, match='TCP'):
+        assess_network_probes(plan, capture, binding=binding, gid=1000, interval=(140, 170))
 
 
 @pytest.mark.parametrize('change', ['missing-operation', 'wrong-actor', 'wrong-port', 'wrong-query', 'loss', 'late-response', 'missing-query', 'extra-dns'])

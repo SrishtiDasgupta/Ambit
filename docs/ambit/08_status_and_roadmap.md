@@ -1,5 +1,22 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Retained integrated TCP probe diagnosis
+
+Subtree qualification 002 passed all 19 tasks and independent replay, manifest
+`73c1400d25fe85811bc4f4afa677300195af79bc3d28c328e3ce39ecc689b03b`.
+Integrated controller network attempt 002 then passed channel-quality replay but
+failed probe assessment. Read-only fetched native records show the expected actor,
+cgroup and execute interval; connect returned Linux EINPROGRESS (115), followed by
+successful transfers. The qualifier wrongly required zero errno for every call.
+Accepted-side records also lacked the local service tuple used by the probe filter.
+
+The qualifier now admits an asynchronous attempt only with a later successful
+nonempty send on the same socket cookie, namespace and remote endpoint. It retains
+errno 115 and reports the attempt count; no connect success is invented. Shared
+socket capture now reads actual IPv4/IPv6 local tuples from the kernel, including
+accepted sockets. Regression tests precede these changes. User testing, new native
+and runtime builds and live qualification remain pending; raw evidence is unchanged.
+
 ## 2026-11-11 — TCP peer identity during teardown
 
 Integrated qualification `controller-capture-qualification-20261111-network-001`
