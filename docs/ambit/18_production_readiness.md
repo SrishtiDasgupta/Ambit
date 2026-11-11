@@ -29,12 +29,20 @@ passed creation and independent replay: 19 tasks, no failures; 27 transfer/lifec
 events and six connect/shutdown events, both clean. Exact scalar/vector/socket
 transfer counts, pipe/file exclusion and subtree/sibling checks passed. Manifest
 `e717f566b63d48e4f3c9e89b23002910bb442e55140023c1b436dddc7b4636fa`.
-See the component receipt for artifact pins. This supersedes the pending standalone
-descriptor qualification below; integrated controller and loss/interruption
-requalification still remain before promotion. Library/RPC semantics and G remain open.
+See the component receipt for artifact pins. Integrated campaign
+`controller-capture-qualification-20261111-descriptor-integrated-001` subsequently
+passed independent semantic replay (7.14 seconds), manifest
+`b89f88d6577bbb03449dcbbf87fd16bc90e5fb0bd3031d36bcb2b7f1b9437219`.
+All three cells retained clean process/filesystem/executable/network channels and
+nine resolved executable observations each, with none unresolved. Credential
+boundary presence passed; workload return codes 0, 0, 7 preserve the expected
+failure case. These receipts supersede the pending standalone/integrated gates
+below. Loss/interruption requalification with the updated collectors remains
+before promotion. Library/RPC semantics and G remain open.
 
-Descriptor-I/O extension and nonblocking return interpretation are implemented,
-not platform-qualified. The existing collector now pairs read/write/readv/writev
+Descriptor-I/O extension is qualified only at the bounded operating points above;
+nonblocking return interpretation still requires its measurement-path checks.
+The existing collector now pairs read/write/readv/writev
 with actual socket file-operation witnesses, excluding ordinary-file/pipe and
 nested NFS socket activity. Subtree qualification now demands exact scalar/vector
 transfer counts and bytes plus non-socket negative controls. New producer/runtime

@@ -22,8 +22,18 @@ Runtime: `1bfb5e4162d5cb92cd17c236ecd956cc57d989bce66b814271d4584dd1b48f17`.
 Native provenance: `5c412232de3900c3acc106e6ebb914c4ff458e279156483c0324ce4008bcb5eb`.
 Transfer BPF: `5edd5f87fc24b55ebc2178207fc382ffe22dee341580ddb4308c42212ce413d7`.
 Installed release: `/opt/ambit/socket-subtree/74ec91e1ba5c9d2327928a55008d947c54aaa6c194f63f0fdfde746c55e6568b`.
-Integrated controller and loss/interruption requalification remain pending;
-the receipt retains false full-workflow/scientific/loss-and-interruption flags.
+Integrated campaign `controller-capture-qualification-20261111-descriptor-integrated-001`
+also passed. A separate read-only semantic replay completed on 2026-11-11
+in 7.14 seconds, binding manifest
+`b89f88d6577bbb03449dcbbf87fd16bc90e5fb0bd3031d36bcb2b7f1b9437219`
+and the same runtime/native release above. All three cells retained clean process,
+filesystem, executable and network channels; each resolved nine executable
+observations with zero unresolved. Expected workload return codes were 0, 0, 7;
+the declared failure preserved clean capture independently of workload success.
+Credential boundary presence passed. A repeated launch was refused because its
+destination already existed; verification used the retained package without
+rerunning or rewriting it. Loss/interruption requalification with these artifacts
+remains pending. Complete G and scientific measurement remain unqualified.
 
 The existing socket transfer object now includes read/write/readv/writev entry and
 exit hooks. These entries remain candidates until `sock_read_iter` or

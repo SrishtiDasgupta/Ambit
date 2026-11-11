@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Integrated descriptor capture independently replayed
+
+Inspected the saved independent replay result and log for
+`controller-capture-qualification-20261111-descriptor-integrated-001`.
+Replay passed in 7.14 seconds against manifest
+`b89f88d6577bbb03449dcbbf87fd16bc90e5fb0bd3031d36bcb2b7f1b9437219`.
+All three cells retained clean process/filesystem/executable/network channels,
+nine resolved executable observations each and zero unresolved. Expected workload
+codes 0, 0, 7 remained separate from capture quality. Credential boundary presence
+passed. The later launch failure was refusal to reuse the completed destination;
+the independent replay neither reran the workload nor changed sealed evidence.
+Prepared fresh ten-cell fault qualification inputs with the same runtime and
+native collector pins. Fault qualification, library/RPC semantics and complete G
+remain pending; no scientific measurement claim is made.
+
 ## 2026-11-11 — Descriptor socket I/O platform qualification passed
 
 Inspected campaign `20261111-descriptor-io-002` saved log after user exit 0.
