@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Generic credential policy-failure qualification implemented
+
+Added a tenth fault cell using a real metadata change to the unsealed policy copy,
+after one acknowledged credential snapshot. It checks initial and retry rejection,
+sticky failure, retained snapshot integrity, pidfd-observed containment and no
+successful publication. Offline replay binds intervention, journal, protocol
+responses, process identities and channel failure prefixes. Added portable tests
+for real fixture-policy rejection, failed-prefix substitution, sealed-boundary
+protection, retry behaviour, worker response handling and incomplete containment.
+The runtime has no monkeypatches or fabricated sensor records. The agent has not
+run Python, pytest or git; portable and White Lion qualification remain pending.
+Scope is explicitly unsafe-policy rejection, not arbitrary credential-reader
+failure coverage or complete G. Oracle work remains untouched.
+
 ## 2026-11-11 — Long-ID integrated fault campaign passed
 
 Reviewed `controller-capture-qualification-20261111-credentials-socket-bound-fault-001.log`:

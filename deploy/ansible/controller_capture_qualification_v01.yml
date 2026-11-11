@@ -8,7 +8,7 @@
 
   vars:
     ambit_controller_qualifier_suite: nominal
-    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 9}
+    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 10}
     ambit_controller_qualifier_modules:
       nominal: src.ambit.controller_capture_qualification
       fault: src.ambit.controller_capture_fault_qualification
@@ -534,8 +534,20 @@
         that:
           - ambit_controller_qualifier_verified.cells[0].case == 'process-loss'
           - ambit_controller_qualifier_verified.cells[1].case == 'filesystem-loss'
-          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-fault-qualification/v0.6'
-          - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['process-loss', 'filesystem-loss', 'dns-loss', 'shutdown-loss', 'transfer-loss', 'dns-exit', 'shutdown-exit', 'transfer-exit', 'receiver-interruption']
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-fault-qualification/v0.7'
+          - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['process-loss', 'filesystem-loss', 'dns-loss', 'shutdown-loss', 'transfer-loss', 'dns-exit', 'shutdown-exit', 'transfer-exit', 'credential-policy-unsafe', 'receiver-interruption']
+          - ambit_controller_qualifier_verified.credential_policy_failure_qualified == true
+          - ambit_controller_qualifier_verified.arbitrary_credential_reader_failures_qualified == false
+          - ambit_controller_qualifier_verified.cells[8].credential_policy_failure_qualified == true
+          - ambit_controller_qualifier_verified.cells[8].completed_snapshot_count == 1
+          - ambit_controller_qualifier_verified.cells[8].failed_sequence == 2
+          - ambit_controller_qualifier_verified.cells[8].rejection_responses == 2
+          - ambit_controller_qualifier_verified.cells[8].worker_exited == true
+          - ambit_controller_qualifier_verified.cells[8].owned_network_collectors_exited == 3
+          - ambit_controller_qualifier_verified.cells[8].receiver_alive == true
+          - ambit_controller_qualifier_verified.cells[8].cgroup_populated_after == false
+          - ambit_controller_qualifier_verified.cells[8].successful_launch_published == false
+          - ambit_controller_qualifier_verified.cells[8].credential_lifecycle_published == false
           - ambit_controller_qualifier_verified.network_loss_qualified == true
           - ambit_controller_qualifier_verified.network_collector_exit_qualified == true
           - ambit_controller_qualifier_verified.cells[2].target_lost_record_count > 0
@@ -574,8 +586,8 @@
           - ambit_controller_qualifier_verified.cells[5].successful_launch_published == false
           - ambit_controller_qualifier_verified.cells[6].successful_launch_published == false
           - ambit_controller_qualifier_verified.cells[7].successful_launch_published == false
-          - ambit_controller_qualifier_verified.cells[8].escaped_session_descendants_exited == 1
-          - ambit_controller_qualifier_verified.cells[8].successful_launch_published == false
+          - ambit_controller_qualifier_verified.cells[9].escaped_session_descendants_exited == 1
+          - ambit_controller_qualifier_verified.cells[9].successful_launch_published == false
       when: ambit_controller_qualifier_suite == 'fault'
 
     - name: Report scoped controller capture qualification

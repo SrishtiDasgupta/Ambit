@@ -1,5 +1,16 @@
 # AMBIT Schema Compatibility and Normalization
 
+Controller fault qualification report v0.7 adds `credential-policy-unsafe` before
+the final receiver-interruption cell (ten cells total), with explicit
+`credential_policy_failure_qualified` and
+`arbitrary_credential_reader_failures_qualified=false`. The intervention binds
+the frozen launch/policy, first snapshot, exact file identities/modes and clocks;
+`ambit.controller-credential-policy-fault/v0.1` retains pidfd-observed containment
+and process identities. Replay checks actual negative protocol responses and
+failed unsealed lifecycle sources. Qualification configuration remains v0.5;
+receiver, launch, snapshot and wire schemas are unchanged. Previous nine-cell
+packages retain their original pinned verifier and do not gain this coverage.
+
 Controller qualification configuration v0.5 changes deterministic socket naming:
 `/run/ambit/controller-qualification/<base64url-sha256-id>/service.sock`, with
 unpadded URL-safe base64 of the full SHA-256 digest of the ASCII qualification ID.

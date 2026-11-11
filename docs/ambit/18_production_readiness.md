@@ -1,5 +1,20 @@
 # AMBIT Production Readiness and Release Gates
 
+## Credential policy fault cell implemented; qualification pending — 2026-11-11
+
+Fault qualifier v0.7 adds a tenth generic cell that changes only the unsealed
+capture-local policy copy's mode after one successful snapshot. The next request
+and its retry must both be rejected; replay checks the exact failure boundary,
+retained first snapshot, worker/collector termination, empty cgroup, live receiver
+and no successful launch or lifecycle publication. The original policy and sealed
+snapshots are not changed. The cell cannot pass with absent wire responses.
+Regression tests were added before implementation, with portable clock/transport
+substitutes confined to tests. The real-platform path has no substitutes.
+Python, pytest and git were not run by the agent. Portable verification, a rebuilt
+runtime and a fresh ten-cell White Lion campaign remain required. This qualifies
+only unsafe-policy failure handling once passed; arbitrary credential reader
+failures, other applicability gates and complete G remain open.
+
 ## Bounded qualification socket naming and integrated fault receipt — 2026-11-11
 
 The credential fault campaign `controller-capture-qualification-20261111-credentials-fault-001`

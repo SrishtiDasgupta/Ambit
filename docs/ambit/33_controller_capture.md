@@ -2,6 +2,39 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Credential policy-input failure qualification — 2026-11-11
+
+Fault report v0.7 adds a tenth cell, `credential-policy-unsafe`, before receiver
+interruption. After one acknowledged request and independently replayable snapshot,
+the trusted injector changes the unsealed lifecycle's private policy copy from
+0400 to 0600 through a checked file descriptor. The registered policy, its bytes,
+the launch plan, and the first sealed snapshot remain unchanged. The mode fault is
+retained without repair. Injection records bind device/inode, owner, size, mode,
+mtime, link count, policy digest, launch digest, first snapshot digest and BOOTTIME.
+
+The actual controller sends its second request and retries it once. It verifies
+the Unix socket peer is root, retains both wire responses, and must observe the
+exact rejection response twice. Timeout or a missing response is not a pass. The
+worker ignores TERM for this declared fault cell and waits, requiring the existing
+launcher's bounded TERM/KILL cleanup to contain it. The injector pins the worker
+and network collectors with pidfds, observes their exits and an empty unchanged
+cgroup, and requires the receiver to remain alive with `launch-failed` status.
+
+Replay requires exactly two journal records, the unchanged first snapshot, the
+failed second event without snapshot or receipt, and the sticky failure marker.
+It also checks both rejection responses, intervention/request ordering, live
+process identity proofs, all retained channel abort prefixes, and absence of
+launch/lifecycle success markers. Qualification itself may be sealed as a passing
+negative test; the failed launch and credential lifecycle remain unsealed.
+
+The suite explicitly reports `credential_policy_failure_qualified` and keeps
+`arbitrary_credential_reader_failures_qualified=false`. This tests unsafe-policy
+rejection, not all procfs reader errors, all credential carriers, continuous
+coverage or complete G. Portable tests use injected clocks and transports only
+inside tests; the White Lion cell uses actual file metadata, sockets, pidfds and
+the production receiver/launcher with no monkeypatches. Implementation is present;
+tests have not been run by the agent and fresh platform qualification is pending.
+
 ## Bounded qualification socket addresses — 2026-11-11
 
 Qualification configuration v0.5 separates readable evidence IDs from Unix socket
