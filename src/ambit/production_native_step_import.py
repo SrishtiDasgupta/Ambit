@@ -22,9 +22,11 @@ from .production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
     ProductionNativeRunRegistryError,
     decode_production_native_run_binding,
     decode_production_native_run_plan,
+    run_binding_matches_plan,
 )
 from .schemas.sensor_bundle import SensorChannel
 from .schemas.production_distributed_slurm_launch import (
@@ -826,6 +828,7 @@ def create_native_step_import(
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
         }
         or native_plan.run_id != run_id
         or (_required_task_id is not None and native_plan.task_id != _required_task_id)
@@ -834,6 +837,7 @@ def create_native_step_import(
         != expected_task_authority_contract_sha256
         or native_plan.task_authority_contract_sha256
         != expected_task_authority_contract_sha256
+        or not run_binding_matches_plan(native_plan, native_binding)
         or native_binding.run_id != run_id
         or native_binding.job_id != job_id
         or native_binding.step_number != step_number
@@ -925,6 +929,7 @@ def create_native_step_import(
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+        PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
     }
     live_invocation = all(invocation_coverage)
     if _generic_import and (not plan_v04 or not live_invocation):
@@ -966,13 +971,13 @@ def create_native_step_import(
         "schema_version": (
             GENERIC_SCHEMA if _generic_import else SCHEMA_V06
             if live_invocation
-            and native_plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06
+            and native_plan.schema_version in {PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06, PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07}
             else SCHEMA_V05 if live_invocation else SCHEMA_V04 if plan_v04 else SCHEMA
         ),
         "status": (
             GENERIC_STATUS if _generic_import else STATUS_V06
             if live_invocation
-            and native_plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06
+            and native_plan.schema_version in {PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06, PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07}
             else STATUS_V05 if live_invocation else STATUS_V04 if plan_v04 else STATUS
         ),
         "run_id": run_id,
@@ -1087,6 +1092,7 @@ def _verify_root(root: Path) -> dict[str, object]:
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+                PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
             }
             if schema_and_status
             in {(SCHEMA_V04, STATUS_V04), (SCHEMA_V05, STATUS_V05), (SCHEMA_V06, STATUS_V06),
@@ -1124,6 +1130,7 @@ def _verify_root(root: Path) -> dict[str, object]:
             != result.get("task_authority_contract_file_sha256")
             or native_plan.task_authority_contract_sha256
             != result.get("task_authority_contract_sha256")
+            or not run_binding_matches_plan(native_plan, native_binding)
             or native_binding.run_id != result.get("run_id")
             or native_binding.job_id != result.get("job_id")
             or native_binding.step_number != result.get("step_number")

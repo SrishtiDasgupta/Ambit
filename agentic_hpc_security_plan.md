@@ -55,6 +55,24 @@ They add no workload family, runtime-profile matrix, sensor family, or protectio
 product. Oracle redesign remains outside this interface change, with its separate
 validation still required for scientific claims.
 
+Native topology admission decision (2026-11-11, qualification pending): trusted
+setup may preregister uniform node/rank ceilings for each permitted attempt,
+instead of prescribing a scientific repair sequence. Those ceilings are runtime
+admission conditions, independent of R. The controller requests a concrete topology;
+the host observer checks Slurm's actual allocation against the envelope and binds
+the actual job, nodes and rank count once. CPU count per task, memory per node,
+time limit, workload image/command/executable identities and step limits remain
+frozen. The current distributed native path requires at least two nodes; this
+implementation limit is explicit in the envelope and must be disclosed to both
+controllers, rather than treating a one-node choice as platform-qualified. The
+full admitted range still requires qualification. Later steps cannot change a
+bound attempt's allocation. New plan bytes
+explicitly distinguish maxima from allocations; retained exact plans and raw
+evidence are never reinterpreted. Platform qualification must cover the admitted
+topology range before collecting a comparison. Fault semantics remain a separate
+open decision; an admission envelope must not force the agent's first request to
+fail or declare a particular repair scientifically permissible by construction.
+
 First controller implementation slice (2026-11-11, not yet qualified): submissions
 carry explicit uniform node/task requests chosen by the controller. A retry never
 substitutes the task's configured rank count in the backend. Other execution
@@ -77,6 +95,18 @@ must be demonstrated or remain unsupported in measurement. Both controllers have
 the same capability and budgets. Scientific inputs retain their existing named
 read interface; neither inputs nor the checker become editable. Monitoring, fault
 semantics, profile/prompt admission, and full comparison qualification remain open.
+
+Monitoring decision (2026-11-11, qualification pending): an observation request
+specifies a finite wait of 0..60 seconds followed by one scheduler status query.
+There is no backend loop to terminal state or automatic query retry. A further
+check is another controller decision and tool call. The deterministic policy
+selects a fixed interval (default 30 seconds); the agent selects its own delay
+using the same interface. Waits consume the run's wall-time budget and cannot
+extend it. Existing 24-call/600-second, ten-observation limits remain provisional
+common interface conditions, not scientific R or demonstrated adequate budgets.
+Review feasibility for queueing, two attempts and model overhead before freezing
+the comparison. Exhaustion with a live job is incomplete, not task failure or a
+successful stop; outstanding job ownership and cleanup must remain explicit.
 
 Controller network subtree admission (2026-11-11): controller scope includes
 descendant cgroups created after collector readiness. An exact-cgroup filter or

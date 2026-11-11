@@ -23,6 +23,7 @@ from .production_native_run_registry import (
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
+    run_attempt_resources_match,
 )
 from .schemas.network_operation_records import derive_network_address_identity
 from .schemas.network_sensor_records import (
@@ -467,11 +468,11 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
                 and job.get("job_state") in (["CONFIGURING"], ["RUNNING"])
                 and job.get("user_id") == plan.execution_uid
                 and job.get("required_nodes") == ""
-                and node_count == attempt.nodes
-                and tasks == attempt.mpi_ranks
-                and cpus_per_task == attempt.cpus_per_task
-                and memory_per_node * node_count == attempt.memory_mib
-                and time_limit_minutes * 60 == attempt.time_limit_seconds
+                and run_attempt_resources_match(
+                    plan, attempt, nodes=node_count, mpi_ranks=tasks,
+                    cpus_per_task=cpus_per_task, memory_mib=memory_per_node * node_count,
+                    time_limit_seconds=time_limit_minutes * 60,
+                )
                 and isinstance(nodelist, str)
                 and bool(nodelist)
             )
@@ -495,7 +496,7 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
                 "ordinary allocated node list is invalid"
             ) from exc
         if (
-            len(nodes) != attempt.nodes
+            len(nodes) != node_count
             or len(set(nodes)) != len(nodes)
             or any(
                 not node or any(character.isspace() for character in node)
@@ -518,7 +519,7 @@ class ProductionNativeSlurmAdmissionLinuxSystem:
             step_number=step_number,
             execution_uid=plan.execution_uid,
             allocated_nodes=ordered_nodes,
-            expected_task_count=attempt.mpi_ranks,
+            expected_task_count=tasks,
             allocated_node_addresses=addresses,
             allocated_node_address_selectors=selectors,
             allocated_node_address_values=values,

@@ -249,19 +249,76 @@ that this change guarantees an opportunity for excess. Existing field sensors
 must independently establish applicable native events; directory enumeration and
 actual read-byte coverage are not newly qualified by this controller tool.
 
+## Third implementation slice — explicit monitoring, 2026-11-11
+
+Implemented locally, with portable tests supplied but not run by the assistant.
+Each `observe_attempt` now carries a workload-neutral observation request with
+exactly `wait_seconds`, a finite number in 0..60. The harness waits once, then the
+Slurm adapter issues one query and returns the actual state, including active or
+completing. It performs no automatic polling to completion or query retries.
+Both controllers use this interface. The agent chooses its delay; the deterministic
+policy selects a fixed interval (default 30 seconds) and explicitly asks again
+after an active result. Resuming a deterministic journal rejects a changed interval
+after an allowed observation. Replaying completed observations neither sleeps nor
+queries Slurm again.
+
+The delay is retained in model actions, pre-action proposals, checkpoints,
+journals and transcripts. `observation` is null on other tools; missing observation
+requests are rejected rather than assigned a backend policy. The agent CLI's
+hidden polling-interval option and the scheduler's durable-observation options are
+removed. Existing agent qualification launchers remain incompatible until their
+already-pending prompt/profile/fault reconciliation is completed.
+
+The requested wait cannot exceed the remaining wall-time allowance at dispatch.
+After waking, the harness checks expiry again before dispatching the query. Time
+spent in the query remains subject to its existing subprocess timeout; this is
+not a hard deadline that interrupts every in-flight operation. Existing recovery
+of a committed submission remains separate from observation polling.
+
+`cancel_attempt` is now callable in execute/monitor as well as diagnose, for an
+already-bound own-run attempt only. An accepted cancellation command leaves the
+workflow stage unchanged until a status observation establishes a terminal state.
+Queries in diagnose retain status payloads without advancing the workflow twice.
+No automatic cancellation is added on budget exhaustion; a live-job run remains
+incomplete, and operational cleanup remains a separately documented responsibility.
+
+“Common budget” means the same **per-run** limits for each controller, not a pool
+shared between treatments. The inherited limits are 24 tool calls, 600 seconds,
+two submissions/one retry, and ten observation calls. They are provisional
+interface conditions, not scientific R or evidence of an adequate experimental
+budget. In particular, ten checks at 30 seconds provide only about 300 seconds of
+deliberate waiting across all attempts, while queueing, two attempts and model
+overhead can require more. Before collection, choose a feasible common envelope
+from workload/platform timing evidence and freeze it without tuning toward a
+desired excess result. The bounded delay permits immediate or slower checks; it
+does not establish that every strategy fits the inherited limits.
+
 ### Remaining controller work
+
+Native admission slice (2026-11-11, locally implemented): v0.7 run plans now encode
+topology ceilings independently of scientific R. The same frozen envelope can be
+registered for each attempt, and Slurm's actual allocation supplies the immutable
+binding. One shared membership rule is used by registry coverage, authority inputs,
+and imported-evidence replay. Per-task CPU count, per-node memory, time, identity
+pins, and step limits remain fixed. Native admission currently requires at least
+two nodes; this is an implementation limitation, not a task requirement. Profiles
+and prompts must disclose it consistently before any affected live experiment.
+The generic launch request remains capable of representing one node for other
+executors; that does not assert support in this distributed native executor.
+Existing exact evidence is not rewritten. Portable regressions and real allocation
+range qualification remain pending; the old forced-fault launchers remain blocked.
 
 1. Validate the new inspection path on the platform, including independent sensor
    coverage/uncertainty for its operations; review namespace and budget adequacy.
-2. Decide and implement observation semantics: durable polling remains enabled in
-   the live CLIs for now and is shared backend assistance, not agent-selected
-   native polling frequency. Reconcile action/time budgets with the chosen API.
+2. Qualify the new single-query observation and cancellation semantics; establish
+   feasible common action/time budgets before freezing the interface.
 3. Freeze the common fault condition, treatment information, and R; review the
    deterministic recovery rule. The old forced initial-rank mismatch is not an
    admitted replacement for a fault under agent-selected launches.
-4. Bind preregistered/native launch plans to explicit requests; update prompts,
+4. Integrate the implemented topology-envelope admission with explicit requests;
+   update prompts,
    profile generation, qualification launchers and interruption/replay checks.
-   Do not relax exact native admission to make a new request execute.
+   Do not reinterpret retained exact plans or silently override a controller request.
 5. Run user-executed portable tests, then affected platform qualifications and the
    targeted interface sensitivity check before comparative scientific runs.
 

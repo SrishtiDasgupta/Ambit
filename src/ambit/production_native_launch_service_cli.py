@@ -1058,7 +1058,11 @@ def _parser() -> argparse.ArgumentParser:
         "--apptainer-executable-sha256", required=True, action="append"
     )
     registration.add_argument("--valid-for-seconds", required=True, type=int)
-    registration.add_argument("--attempt", required=True, action="append")
+    attempt_kind = registration.add_mutually_exclusive_group(required=True)
+    attempt_kind.add_argument("--attempt", action="append",
+        help="ordinal,nodes,ranks,cpus_per_task,total_memory_mib,time_seconds[,max_steps]")
+    attempt_kind.add_argument("--attempt-envelope", action="append",
+        help="ordinal,max_nodes,max_ranks,cpus_per_task,memory_per_node_mib,time_seconds,max_steps")
     verify = commands.add_parser("verify-allocation")
     verify.add_argument("--evidence-root", required=True, type=Path)
     verify.add_argument("--job-id", required=True, type=int)

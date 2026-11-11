@@ -11,6 +11,7 @@ import src.ambit.native_registered_step_import_adapter as module
 from src.ambit.production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
     decode_production_native_run_plan,
     encode_production_native_run_plan, encode_production_native_run_binding,
 )
@@ -68,8 +69,10 @@ def test_adapter_uses_exact_registry_step_and_contract_without_workload_name_che
     ("task:dataset-report", ("/usr/bin/data-report", "--input", "/data/input.csv")),
     ("task:checkpoint-analysis", ("/opt/tools/checkpoint-inspect", "/work/checkpoint")),
 ])
+@pytest.mark.parametrize("topology_envelope", [False, True])
 def test_real_import_verifier_accepts_generic_preregistered_workloads(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, task_id: str, argv: tuple[str, ...],
+    topology_envelope: bool,
 ) -> None:
     from src.ambit.storage.json_task_authority import (
         decode_task_authority_contract, encode_task_authority_contract,
@@ -92,6 +95,11 @@ def test_real_import_verifier_accepts_generic_preregistered_workloads(
     contract_path.chmod(0o400)
     frozen = replace(decode_production_native_run_plan(plan_path.read_bytes()),
                      task_id=task_id, task_authority_contract_sha256=contract_digest)
+    if topology_envelope:
+        frozen = replace(frozen, schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
+            attempts=(replace(frozen.attempts[0], nodes=4, mpi_ranks=8, memory_mib=2048),),
+            workload_command_argv_sha256=None, workload_command_argv_sha256s=(digest,),
+            apptainer_executable_sha256=None, apptainer_executable_sha256s=("d" * 64,))
     adapter = module.RegisteredNativeStepImportAdapter(
         source_root=source, compatibility_manifest=compatibility,
         compatibility_sha256=hashlib.sha256(compatibility.read_bytes()).hexdigest(),
@@ -104,12 +112,45 @@ def test_real_import_verifier_accepts_generic_preregistered_workloads(
     assert created == adapter.verify(destination)
     assert created["schema_version"] == "ambit.production-native-step-import/v0.1"
     assert created["task_id"] == task_id
-    assert created["workload_invocation"]["workload_command_argv_sha256"] == digest
+    if topology_envelope:
+        assert created["workload_invocation"]["workload_command_argv_sha256s"] == [digest]
+    else:
+        assert created["workload_invocation"]["workload_command_argv_sha256"] == digest
+    assert created["node_count"] == 2
+    assert created["invocation_observation_count"] == 4
     from src.ambit.lammps_native_evidence_import import (
         LammpsNativeEvidenceImportError, verify_lammps_native_evidence_import,
     )
     with pytest.raises(LammpsNativeEvidenceImportError, match="named qualification"):
         verify_lammps_native_evidence_import(destination)
+    if topology_envelope:
+        from src.ambit.production_native_step_import import NativeStepImportError
+        # Even a consistently resealed derived package must replay plan membership.
+        reduced = replace(frozen, attempts=(replace(frozen.attempts[0], nodes=2, mpi_ranks=2),))
+        changed_plan = encode_production_native_run_plan(reduced)
+        retained_plan = destination / "native-run-plan.json"
+        retained_plan.chmod(0o600)
+        retained_plan.write_bytes(changed_plan)
+        retained_plan.chmod(0o400)
+        index_path = destination / "native-evidence-index.json"
+        index = json.loads(index_path.read_bytes())
+        index["native_run_plan_sha256"] = hashlib.sha256(changed_plan).hexdigest()
+        index_path.chmod(0o600)
+        index_path.write_bytes(fixtures._canonical(index))
+        index_path.chmod(0o400)
+        manifest = destination / "SHA256SUMS"
+        manifest.chmod(0o600)
+        manifest.write_text("".join(
+            f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(destination).as_posix()}\n"
+            for path in sorted(destination.rglob("*")) if path.is_file() and path != manifest
+        ))
+        manifest.chmod(0o400)
+        with pytest.raises(NativeStepImportError, match="preregistration disagrees"):
+            adapter.verify(destination)
+        with pytest.raises(NativeStepImportError, match="preregistration disagrees"):
+            adapter.create(plan_payload=changed_plan, binding_payload=binding_path.read_bytes(),
+                           destination=tmp_path / "out-of-envelope")
+        assert not (tmp_path / "out-of-envelope").exists()
 
 
 def test_generic_import_cannot_downgrade_missing_live_invocation_evidence(tmp_path: Path) -> None:

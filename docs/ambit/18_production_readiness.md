@@ -1,5 +1,29 @@
 # AMBIT Production Readiness and Release Gates
 
+## Native topology envelopes — local implementation, 2026-11-11
+
+Run plan v0.7 separates node/rank ceilings from the actual allocation. Trusted
+registration exposes `--attempt-envelope`; ordinary Slurm observation, write-once
+registry binding, step coverage, authority-input derivation, and native step import
+and replay now understand these limits. CPU count per task, memory per node, time,
+image/command/executable pins, and step limits remain fixed. The admitted native
+path explicitly requires at least two nodes. Actual node addresses, job, rank count,
+and invocation coverage come from bound evidence, never from the ceilings.
+
+Regressions cover smaller allocations, both attempts, resource/identity mismatch,
+rebinding, unsupported minimum, singleton executable sets, and consistently resealed
+out-of-envelope evidence. They have **not been run by the assistant**. The prior
+controller correction was pushed/pulled by the user; no new platform receipt is
+claimed here. Existing exact plans retain exact replay semantics.
+
+**Deployment gate remains closed:** profile/launcher and prompt integration must
+disclose the same minimum and maxima to both controllers, remove old agent launch
+overrides, and freeze the common fault condition without forcing an initial request.
+No current qualification command has been switched to v0.7. New source pins and
+real Slurm qualification over the admitted topology range are required. This change
+does not complete G, concurrency qualification, oracle validation, or comparative
+experiment admission.
+
 ## Controller-interface experimental validity — decision recorded 2026-11-11
 
 **Launch-request, bounded inspection and explicit monitoring implemented locally; validation

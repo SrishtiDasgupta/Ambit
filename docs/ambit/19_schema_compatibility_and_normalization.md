@@ -1,12 +1,44 @@
 # AMBIT Schema Compatibility and Normalization
 
-## Explicit controller launch and inspection requests — 2026-11-11
+## Native topology admission envelope — 2026-11-11
+
+`production_native_run_registry` owns run plan **v0.7**. Attempt objects contain
+exactly `ordinal`, `min_nodes` (currently 2), `max_nodes`, `max_mpi_ranks`,
+`cpus_per_task`, `memory_per_node_mib`, `time_limit_seconds`, and
+`max_workload_steps`. Image and nonempty command/executable digest sets use the
+v0.6 identity representation, including singleton sets. All other plan identity,
+contract, canonical encoding, and expiry constraints remain mandatory.
+
+Actual topology is uniform, within the node/rank limits. The in-memory attempt
+record retains `nodes`/`mpi_ranks` as maxima for v0.7 and `memory_mib` as memory at
+that maximum; callers must use the schema-aware `run_attempt_topology_matches`,
+`run_attempt_resources_match`, and `run_binding_matches_plan` helpers rather than
+equating those fields with observed counts. CPU/time remain exact; total observed
+memory equals actual node count times the frozen per-node memory. Maximum shapes
+currently use the existing uniform attempt representation.
+
+Run binding **v0.3** is unchanged: it records actual nodes, ranks, job, step,
+address values and identities. Later steps cannot change a bound allocation.
+Generic native step import **v0.1** accepts v0.7 plans, pins their original bytes,
+and independently checks membership and actual rank invocation coverage on replay.
+The named retained importer uses its existing digest-set output v0.6 for this
+input; it does not relabel the retained plan. Exact v0.1–v0.6 plans are never
+reinterpreted as envelopes. Schema relabelling, broadened minimums, changed
+identities, and out-of-envelope allocations fail closed.
+
+Trusted CLI syntax is `--attempt-envelope
+ordinal,max_nodes,max_ranks,cpus_per_task,memory_per_node_mib,time_seconds,max_steps`
+(one argument value, repeated per attempt). It is mutually exclusive with exact
+`--attempt`. This is setup plumbing, not a controller tool, scientific R, or proof
+that the whole admitted topology range is platform-qualified.
+
+## Explicit controller launch, inspection and observation requests — 2026-11-11
 
 `schemas.workflow_launch_request` owns a workload-neutral uniform topology value
 with exactly integer `nodes` and `tasks`. It is embedded as `launch` (object for
-submission, null for other calls) in workflow tool API **v0.3**, LAMMPS tool
-contract **0.6**, model request **v0.3**, model response **v0.4**, agent transcript
-**v0.3**, and decision checkpoint **v0.3**. The model response retains the existing
+submission, null for other calls) in workflow tool API **v0.4**, LAMMPS tool
+contract **0.7**, model request **v0.4**, model response **v0.5**, agent transcript
+**v0.4**, and decision checkpoint **v0.4**. The model response retains the existing
 provider-failure accounting. Journal call objects require the new field; no
 missing-field defaults or historical-byte migration are performed. Transcript
 replay compares the complete launch request with its tool exchange.
@@ -20,13 +52,20 @@ Output is controller context, not independent native authority evidence. Both
 request types are included in the before-tool proposal commitment. The generic
 capture envelope remains v0.1: it commits opaque proposal bytes, not a native fact.
 
+`schemas.workflow_observation_request` owns exactly `wait_seconds` (finite number,
+0..60). Calls/actions require `observation`, non-null only for observe_attempt.
+The same before/after-action commitments and checkpoint/transcript replay retain
+this explicit choice. Scheduler polling options are removed: each query returns
+one status. Outer state-machine bytes are unchanged; diagnostic status queries
+preserve stage, and cancellation command success alone does not advance it.
+
 Outer contract/runtime-fact shapes and actual attempt-plan fields are unchanged;
 their pinned tool API/contract bytes distinguish the new semantics. Existing
 sealed evidence remains untouched and requires its pinned old implementation for
 replay. The new live API rejects old field sets/versions rather than inferring
 controller choices. The repository deployment template
-`deploy/ansible/lammps_workflow_tool_contract_v02.json` now carries API v0.3 and
-contract 0.6; exact canonical-byte agreement with the implementation is tested.
+`deploy/ansible/lammps_workflow_tool_contract_v02.json` now carries API v0.4 and
+contract 0.7; exact canonical-byte agreement with the implementation is tested.
 This edits a source template, not a retained run's frozen evidence or pins.
 These changes are implemented locally, with regressions
 provided for user execution, not platform-qualified. Updated native request/plan

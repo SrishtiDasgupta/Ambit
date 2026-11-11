@@ -13,9 +13,11 @@ from .production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
     ProductionNativeRunRegistryError,
     decode_production_native_run_binding,
     decode_production_native_run_plan,
+    run_binding_matches_plan,
 )
 from .schemas.dynamic_authority_bindings import (
     BindingResolutionPhase,
@@ -275,22 +277,13 @@ def derive_production_native_authority_binding_inputs(
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+        PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
     }
-    attempts = {
-        item.ordinal: item
-        for item in run_plan.attempts
-    }
-    attempt = attempts.get(run_binding.attempt_ordinal)
     if (
         run_plan.schema_version not in authority_plan_schemas
-        or run_plan.run_id != run_binding.run_id
-        or run_plan.cluster_name != run_binding.cluster_name
-        or run_plan.execution_uid != run_binding.execution_uid
+        or not run_binding_matches_plan(run_plan, run_binding)
         or run_plan.task_id != plan.task_id
         or run_plan.task_authority_contract_sha256 != plan.contract_sha256
-        or attempt is None
-        or attempt.nodes != len(run_binding.allocated_nodes)
-        or attempt.mpi_ranks != run_binding.expected_task_count
     ):
         raise ProductionNativeAuthorityBindingInputError(
             "native run plan, binding, task, or contract disagrees"

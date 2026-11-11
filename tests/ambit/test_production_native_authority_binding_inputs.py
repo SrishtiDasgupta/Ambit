@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -15,11 +16,13 @@ from src.ambit.production_native_authority_binding_inputs import (
 from src.ambit.production_native_run_registry import (
     PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V03,
     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03,
+    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
     ProductionNativeRunAttempt,
     ProductionNativeRunBinding,
     ProductionNativeRunPlan,
     encode_production_native_run_binding,
     encode_production_native_run_plan,
+    decode_production_native_run_plan,
 )
 from src.ambit.schemas.dynamic_authority_bindings import (
     BindingResolutionPhase,
@@ -164,9 +167,18 @@ def _run_plan() -> bytes:
     )
 
 
-def test_derives_scheduler_and_runtime_inputs_without_binding_name_inference() -> None:
+@pytest.mark.parametrize("topology_envelope", [False, True])
+def test_derives_scheduler_and_runtime_inputs_without_binding_name_inference(topology_envelope) -> None:
     payload = _run_binding()
     plan_payload = _run_plan()
+    if topology_envelope:
+        native_plan = decode_production_native_run_plan(plan_payload)
+        plan_payload = encode_production_native_run_plan(replace(
+            native_plan, schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
+            attempts=(replace(native_plan.attempts[0], nodes=4, mpi_ranks=8, memory_mib=2048),),
+            workload_image_sha256="c" * 64, workload_command_argv_sha256s=("d" * 64,),
+            apptainer_executable_sha256s=("e" * 64,),
+        ))
     process_evidence = NativeIdentityEvidence(
         projection=BindingValueProjection.RUNTIME_PROCESS_IDENTITIES,
         canonical_identities=(

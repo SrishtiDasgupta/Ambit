@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Native admission records limits separately from actual allocation
+
+Implemented run plan v0.7 topology envelopes across trusted registration, Slurm
+allocation validation, immutable registry binding, step selection, authority input
+derivation and native import/replay. Added shared membership checks so downstream
+code does not mistake the maximum node/rank count for the allocation. Retained
+fixed resources and executable/command/image pins. Made the existing multi-node
+minimum explicit. Added regression coverage before behavior changes, including
+replay rejection of a consistently resealed out-of-envelope plan. Also corrected
+registration of multiple command digests with one executable digest, preserving
+the required digest-set representation. No Python, pytest, Git or platform command
+was executed by the assistant. User execution and range qualification are pending;
+profile/prompt/launcher integration and common-fault reconciliation still gate
+deployment. No complete-G or experiment-readiness claim follows from this change.
+
 ## 2026-11-11 — Correct cancellation regression's initial-state expectation
 
 The user reported one failure, 4,692 passes and 94 skips. The cancellation fixture

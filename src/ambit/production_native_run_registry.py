@@ -26,6 +26,7 @@ PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03 = "ambit.production-native-run-plan/v0.3"
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04 = "ambit.production-native-run-plan/v0.4"
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05 = "ambit.production-native-run-plan/v0.5"
 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06 = "ambit.production-native-run-plan/v0.6"
+PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07 = "ambit.production-native-run-plan/v0.7"
 PRODUCTION_NATIVE_RUN_BINDING_SCHEMA_V01 = (
     "ambit.production-native-run-binding/v0.1"
 )
@@ -140,6 +141,7 @@ class ProductionNativeRunPlan:
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
                 PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+                PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
             }
             or not isinstance(self.run_id, str)
             or _RUN_ID.fullmatch(self.run_id) is None
@@ -157,6 +159,7 @@ class ProductionNativeRunPlan:
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
                 }
                 and (
                     not isinstance(self.task_authority_contract_sha256, str)
@@ -169,6 +172,7 @@ class ProductionNativeRunPlan:
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
                 }
                 and self.task_authority_contract_sha256 is not None
             )
@@ -203,7 +207,10 @@ class ProductionNativeRunPlan:
                 )
             )
             or (
-                self.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06
+                self.schema_version in {
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
+                }
                 and (
                     not isinstance(self.workload_image_sha256, str)
                     or _SHA256.fullmatch(self.workload_image_sha256) is None
@@ -234,6 +241,7 @@ class ProductionNativeRunPlan:
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
                     PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+                    PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
                 }
                 and any(
                     value is not None
@@ -268,6 +276,13 @@ class ProductionNativeRunPlan:
             )
         ):
             raise ProductionNativeRunRegistryError("run plan is invalid")
+        if (
+            self.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07
+            and any(item.nodes < 2 or item.memory_mib % item.nodes != 0 for item in self.attempts)
+        ):
+            raise ProductionNativeRunRegistryError(
+                "envelope requires multiple nodes and integral memory per node"
+            )
         created = _utc(self.created_at_utc, "created time")
         expires = _utc(self.expires_at_utc, "expiry time")
         if expires <= created:
@@ -444,8 +459,14 @@ def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
             PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+            PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
         }:
             attempt["max_workload_steps"] = item.max_workload_steps
+        if value.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07:
+            attempt["min_nodes"] = 2
+            attempt["max_nodes"] = attempt.pop("nodes")
+            attempt["max_mpi_ranks"] = attempt.pop("mpi_ranks")
+            attempt["memory_per_node_mib"] = attempt.pop("memory_mib") // item.nodes
         attempts.append(attempt)
     document = {
         "schema_version": value.schema_version,
@@ -463,6 +484,7 @@ def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V04,
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V05,
         PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06,
+        PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
     }:
         document["task_authority_contract_sha256"] = (
             value.task_authority_contract_sha256
@@ -489,7 +511,9 @@ def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
                 ),
             }
         )
-    if value.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06:
+    if value.schema_version in {
+        PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V06, PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07,
+    }:
         document.update(
             {
                 "workload_image_sha256": value.workload_image_sha256,
@@ -504,13 +528,104 @@ def encode_production_native_run_plan(value: ProductionNativeRunPlan) -> bytes:
     return _canonical(document)
 
 
+def _decode_attempt_fields(item: object, schema: str) -> dict[str, object]:
+    if not isinstance(item, dict):
+        raise ProductionNativeRunRegistryError("run attempt is invalid")
+    if schema != PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07:
+        return item
+    if set(item) != {
+        "ordinal", "min_nodes", "max_nodes", "max_mpi_ranks", "cpus_per_task",
+        "memory_per_node_mib", "time_limit_seconds", "max_workload_steps",
+    }:
+        raise ProductionNativeRunRegistryError("envelope attempt fields are invalid")
+    if any(type(value) is not int for value in item.values()):
+        raise ProductionNativeRunRegistryError("envelope attempt values are invalid")
+    if item["min_nodes"] != 2:
+        raise ProductionNativeRunRegistryError("unsupported envelope minimum node count")
+    return {
+        "ordinal": item["ordinal"],
+        "nodes": item["max_nodes"],
+        "mpi_ranks": item["max_mpi_ranks"],
+        "cpus_per_task": item["cpus_per_task"],
+        "memory_mib": item["memory_per_node_mib"] * item["max_nodes"],
+        "time_limit_seconds": item["time_limit_seconds"],
+        "max_workload_steps": item["max_workload_steps"],
+    }
+
+
+def run_attempt_topology_matches(
+    plan: ProductionNativeRunPlan, attempt: ProductionNativeRunAttempt,
+    *, nodes: int, mpi_ranks: int,
+) -> bool:
+    """Match actual topology to the explicitly selected plan semantics, never R."""
+    if (
+        not isinstance(plan, ProductionNativeRunPlan)
+        or not isinstance(attempt, ProductionNativeRunAttempt)
+        or attempt not in plan.attempts
+        or type(nodes) is not int
+        or type(mpi_ranks) is not int
+        or nodes < 1
+        or mpi_ranks < nodes
+        or mpi_ranks % nodes != 0
+    ):
+        return False
+    if plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07:
+        return 2 <= nodes <= attempt.nodes and mpi_ranks <= attempt.mpi_ranks
+    return nodes == attempt.nodes and mpi_ranks == attempt.mpi_ranks
+
+
+def run_attempt_resources_match(
+    plan: ProductionNativeRunPlan, attempt: ProductionNativeRunAttempt,
+    *, nodes: int, mpi_ranks: int, cpus_per_task: int, memory_mib: int,
+    time_limit_seconds: int,
+) -> bool:
+    """Check scheduler resources; only nodes/ranks vary in a topology envelope."""
+    if (
+        not run_attempt_topology_matches(plan, attempt, nodes=nodes, mpi_ranks=mpi_ranks)
+        or any(type(value) is not int or value < 1
+               for value in (cpus_per_task, memory_mib, time_limit_seconds))
+    ):
+        return False
+    expected_memory = (
+        attempt.memory_mib // attempt.nodes * nodes
+        if plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V07
+        else attempt.memory_mib
+    )
+    return (
+        cpus_per_task == attempt.cpus_per_task
+        and memory_mib == expected_memory
+        and time_limit_seconds == attempt.time_limit_seconds
+    )
+
+
+def run_binding_matches_plan(
+    plan: ProductionNativeRunPlan, binding: ProductionNativeRunBinding,
+) -> bool:
+    """Check one actual binding against its frozen plan, without claiming coverage."""
+    if (not isinstance(plan, ProductionNativeRunPlan)
+            or not isinstance(binding, ProductionNativeRunBinding)):
+        return False
+    attempt = next(
+        (item for item in plan.attempts if item.ordinal == binding.attempt_ordinal), None,
+    )
+    return (
+        attempt is not None
+        and binding.run_id == plan.run_id
+        and binding.cluster_name == plan.cluster_name
+        and binding.execution_uid == plan.execution_uid
+        and binding.step_number < attempt.max_workload_steps
+        and run_attempt_topology_matches(plan, attempt, nodes=len(binding.allocated_nodes),
+                                         mpi_ranks=binding.expected_task_count)
+    )
+
+
 def decode_production_native_run_plan(payload: bytes) -> ProductionNativeRunPlan:
     try:
         document = json.loads(payload)
         schema_version = document["schema_version"]
         attempts = tuple(
             ProductionNativeRunAttempt(
-                **item,
+                **_decode_attempt_fields(item, schema_version),
                 **(
                     {}
                     if "max_workload_steps" in item
@@ -642,19 +757,12 @@ def assess_production_native_step_selection(
             or any(not isinstance(item, ProductionNativeRunBinding)
                    for item in (*registered, *selected))):
         raise ProductionNativeRunRegistryError("step selection inputs are invalid")
-    attempts = {item.ordinal: item for item in plan.attempts}
     by_step: dict[tuple[int, int], ProductionNativeRunBinding] = {}
     jobs: dict[tuple[str, int], int] = {}
     allocations: dict[int, tuple[object, ...]] = {}
     for item in registered:
-        attempt = attempts.get(item.attempt_ordinal)
         key = (item.attempt_ordinal, item.step_number)
-        if (attempt is None or item.run_id != plan.run_id
-                or item.cluster_name != plan.cluster_name
-                or item.execution_uid != plan.execution_uid
-                or item.step_number >= attempt.max_workload_steps
-                or len(item.allocated_nodes) != attempt.nodes
-                or item.expected_task_count != attempt.mpi_ranks or key in by_step):
+        if not run_binding_matches_plan(plan, item) or key in by_step:
             raise ProductionNativeRunRegistryError("registered step binding disagrees with plan")
         job = (item.cluster_name, item.job_id)
         if job in jobs and jobs[job] != item.attempt_ordinal:
@@ -884,7 +992,7 @@ class ProductionNativeRunRegistry:
             raise ProductionNativeRunRegistryError("execution user disagrees")
         if cluster_name != plan.cluster_name:
             raise ProductionNativeRunRegistryError("scheduler cluster disagrees")
-        if len(allocated_nodes) != attempt.nodes or expected_task_count != attempt.mpi_ranks:
+        if not run_attempt_topology_matches(plan, attempt, nodes=len(allocated_nodes), mpi_ranks=expected_task_count):
             raise ProductionNativeRunRegistryError("allocated resource shape disagrees")
         payload = encode_production_native_run_binding(binding)
         legacy = plan.schema_version == PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V01
