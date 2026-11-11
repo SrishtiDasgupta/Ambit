@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Object identity and scheduler request lifecycle foundations
+
+Added regressions before implementing a workload-neutral ELF identity checker,
+local CLI and closed scheduler RPC lifecycle replay. The object checker verifies
+binary/debug pins and links, and derives defined-function file offsets from
+executable segments. It does not claim layout or attachment qualification.
+Request replay uses explicit non-recycled incarnations, separate authentication,
+dispatch/result/delivery states, external pins and terminal loss accounting.
+Unknown outcome cannot turn into denial through a transport result. Interleaved
+requests cannot join by time proximity. All client bindings remain unresolved and
+every report remains non-admitted. No new sensor, live probe, pipeline measurement
+change or historical evidence rewrite. Updated the plan, component, readiness and
+schema documentation. Tests are authored but not run by the assistant; user-run
+verification remains pending.
+
 ## 2026-11-11 — Original scheduler debug identities and request layouts verified
 
 Inspected successful preservation of exact scheduler binaries and two original

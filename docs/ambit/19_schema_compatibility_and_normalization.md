@@ -1,5 +1,29 @@
 # AMBIT Schema Compatibility and Normalization
 
+`service_elf_identity` owns `ambit.service-object-abi-identity/v0.1`. This is a
+non-admitted diagnostic: exact binary/debug/supplementary SHA-256 identities, GNU
+build IDs and debug-link CRC, plus explicitly requested function virtual addresses,
+file offsets and sizes. ELF64 little-endian x86-64 is the initial supported object
+topology. ELF function values are converted through validated executable load
+segments and matching sections, never used directly as offsets. Layout verification
+and attachment qualification are always false. It does not migrate or replace the
+service-runtime diagnostic or assert a live mapping from file content alone.
+
+`scheduler_rpc_evidence` owns `ambit.scheduler-rpc-evidence/v0.1` (context, events,
+terminal) and `ambit.scheduler-rpc-contract-replay/v0.1` (non-admitted replay).
+Closed canonical JSONL fields reject duplicates, unsupported kinds and unknown
+keys. Context pins service host/boot/invocation/process start/network namespace,
+producer instance, ABI, runtime and semantics. Source pins are caller-supplied;
+producer-local open/receive sequences identify connection/request incarnations.
+Authentication, dispatch, explicit scheduler result and reply delivery are
+distinct. Missing outcome stays unknown; failed delivery is not denial. Terminal
+counters, open lifetimes and unknown client attribution remain explicit. Limits
+are 64 MiB and 100,000 event records; excess input is rejected, not truncated.
+This boundary creates no normalized authority operations and changes no R/G/A/E/U
+classification. Neither a clean stream nor a supplied semantics hash establishes
+producer trust or platform qualification. Live adapters and exact client joins
+remain separate gates.
+
 `service_runtime_diagnostic` owns `ambit.service-runtime-diagnostic/v0.2`, a
 non-admitted administrative report. It preserves two process/service snapshots,
 raw unit/TCP table data, executable digest/metadata, ELF command results and errors.

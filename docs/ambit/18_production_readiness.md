@@ -24,8 +24,17 @@ claim that one more local scheduler fix would finish measurement coverage.
 
 ## Scheduler library/RPC investigation and network attribution — 2026-11-11
 
-**Current next action:** implement validated object-bound ABI and request/response
-evidence contracts, then qualify exact request/client joining and loss accounting.
+**Implemented locally, tests pending:** generic object/debug identity and function
+file-offset validation, a fresh-output verification CLI, and the closed scheduler
+request/response replay contract. These are non-admitted foundations; no live
+producer or authority-pipeline integration is added. Regression cases preserve
+unknown outcome, distinguish denial from failed transport, reject identity reuse
+and retain loss. The assistant has not run Python/pytest under the user restriction.
+
+**Current next action:** user-run focused regressions and preserved-object CLI
+verification, followed by validated layout/probe semantics, exact request/client
+joining and live producer/loss qualification. The ELF checker does not validate
+DWARF field semantics or grant attachment qualification.
 Original debug packages were preserved in campaign
 `scheduler-debug-packages-20261111-001`. Local package hashes, binary/debug build
 IDs, debug-link CRC32 checks and the library's supplementary link passed. All 38

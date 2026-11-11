@@ -2097,3 +2097,16 @@ explicit missing/ambiguous matches and loss. Client stdout, endpoint matching,
 UID and clock proximity cannot fill missing fields. Inspect the installed daemon
 first; do not enable logging, restrict controller authority, or adopt a daemon
 instrumentation ABI before that evidence is available.
+
+The next software boundary is object identity plus a closed request-lifecycle
+contract, not a new live sensor. Verify exact binary/debug SHA-256 pins, ELF build
+IDs, debug-link CRC and supplementary identity before resolving any function's
+file offset through executable load segments. This check does not establish
+DWARF field semantics, live attachment or client attribution. The request contract
+keeps producer-local connection/request incarnations, authentication, dispatch,
+explicit scheduler result, reply delivery and termination separate. An explicit
+authenticated admission denial may precede dispatch; authentication rejection or
+failed transport alone cannot imply scheduler denial. Pin the semantics adapter
+separately. Represented replay remains non-admitted until the producer, layouts,
+exact client join and loss behavior are independently qualified. Existing
+measurements and unresolved observations are not reinterpreted by this boundary.

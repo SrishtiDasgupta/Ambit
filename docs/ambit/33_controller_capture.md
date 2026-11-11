@@ -103,14 +103,61 @@ are `temp/scheduler-debug-analysis-20261111-001/identity-verification-002.json`
 and `layout-comparison.json`; the former supersedes the initial report's
 overbroad supplementary-file annotation.
 
-Next implement a validated, object-bound ABI description and request/response
-evidence contract before attaching an observer. Require exact connection/request
-incarnations, client attribution and explicit loss accounting. Keep authenticated
-receipt, dispatch, scheduler result and reply transport outcome distinct. The
-dispatch function has a void return and there are multiple response paths; a
-function exit cannot establish scheduler success. No debug-package installation,
-daemon restart, probe attachment, RPC attribution qualification or complete-G
-claim follows from this local inspection.
+The local implementation now has two explicit, non-admitted boundaries:
+
+* `service_elf_identity.verify_object_abi` verifies caller-pinned object/debug
+  bytes, matching GNU build IDs, debug-link CRC and any referenced supplementary
+  object. It resolves requested defined functions to file offsets through one
+  executable load segment and a matching executable section. Imports, IFUNCs,
+  zero-sized, ambiguous, non-executable or unmapped definitions fail closed.
+  Duplicate representations of the same exact symbol in two symbol tables are
+  allowed. The initial parser supports ELF64 little-endian x86-64 executables and
+  shared objects; supplementary DWZ files may be relocatable. Other encodings or
+  extended table topologies are rejected. This is identity validation, not a
+  DWARF layout validator: `layout_verified` and `attachment_qualified` stay false.
+* `scheduler_rpc_evidence.replay_scheduler_rpc_stream` validates canonical JSONL
+  under externally supplied source, service-lifetime, ABI, producer-runtime and
+  semantics pins. Each connection ID is its open record sequence; each request
+  ID is its receive record sequence. IDs never recycle in a stream. Per-connection
+  ordinals are contiguous; interleaved requests are joined by their explicit
+  references. Source SHA-256 plus sequence supplies the external namespace.
+
+The closed lifecycle is connection open, request receipt, optional authentication,
+dispatch, explicit scheduler result, reply delivery, request end and connection
+close. Stages cannot repeat or refer to unknown/ended requests. Dispatch requires
+accepted authentication. A scheduler denial can occur after authentication but
+before dispatch; success/failure requires dispatch. A result code and a typed
+outcome are separate adapter assertions: no numeric-code mapping is guessed here.
+Authentication rejection, a void dispatch return, missing response, successful
+delivery and failed delivery cannot manufacture a scheduler operation result.
+Multiple replies/retries and resumed captures beginning inside an existing
+connection are not represented by this initial contract and cannot be silently
+folded into it.
+
+Terminal accounting requires `events_observed = events_written + dropped_events`
+and `events_written` equal to the event-record count. Identity/write failures and
+loss remain explicit. An otherwise valid stream ending with open connections or
+requests is incomplete. Dangling references or impossible transitions reject
+replay. Capture completeness describes the supplied stream only, never hook
+coverage. Every request keeps unknown outcome and evidence-quality flags
+separately; client attribution remains unresolved. Every report sets
+`measurement_admissible`, `platform_qualified`, and
+`scheduler_non_applicability_established` false, including clean empty captures.
+
+`python -m src.ambit.service_elf_identity_cli --help` exposes local verification of
+preserved objects. It reads regular, non-symlink, non-group/world-writable files,
+checks exact supplied pins, never executes a selected object, and creates a fresh
+private diagnostic report without overwriting an existing path. No daemon change,
+probe attachment, authority-pipeline integration or historical reinterpretation
+is part of this implementation. Focused tests cover synthetic ELF segment
+translation and corruption, supplementary identities, concurrent request
+interleaving, incarnation reuse, source substitution, missing outcomes, denial
+versus delivery, loss, unsafe files and overwrite refusal. They must be run by
+the user; the assistant has not executed Python or pytest.
+
+Remaining work is validated layout/probe semantics, a qualified live producer,
+exact client-to-request joining and real-platform loss qualification. Function
+offsets alone do not close any of these gates or complete G.
 
 #### Descriptor I/O and outcome interpretation implementation
 
