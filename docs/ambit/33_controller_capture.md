@@ -73,14 +73,44 @@ object pinned above. Both objects have debug-link sections but lack embedded
 debug type information in the inspected section inventory. Selected symbol
 locations alone cannot establish the layout of `slurm_msg_t` or connection state.
 
-Next preserve the exact two objects, matching installed debug-file candidates and
-package/source metadata for local ABI analysis. Debug-file names/build-ID paths
-are selectors, not proof: verify their contents against the exact object before
-using type layouts. No guessed offsets, debug-package installation, service
-restart or attachment is authorized by this diagnostic receipt. Source inspection
-also shows a void dispatch return and multiple response paths, so function exit
-must not be interpreted as scheduler success. Exact client-to-request joining and
-loss accounting remain separate implementation/qualification obligations.
+Preservation `scheduler-rpc-abi-20261111-002` retained both exact objects and
+identified installed packages as Slurm 25.05.3-1. Matching debug files were absent
+from the installed filesystem. Preservation `scheduler-debug-packages-20261111-001`
+then fetched the original build's two debug packages from `/var/tmp/slurm-build`
+without installing them. Local analysis checked each package against its retained
+source SHA-256, both binary digests and embedded GNU build IDs, both debug-file
+build IDs and GNU debug-link CRC32 values, and the library's supplementary DWZ
+build-ID link. All these identity checks passed.
+
+| Preserved artifact | SHA-256 |
+|---|---|
+| `slurm-smd-slurmctld-dbgsym_25.05.3-1_amd64.ddeb` | `81acb1ed6cc11d997be55d0af3ff9bdd026f271401ecf03b525340afdff98a0e` |
+| `slurm-smd-dbgsym_25.05.3-1_amd64.ddeb` | `305b4476c87d2a1975878747d95b4e5533efa7f95276c218bf58c0c9245ac762` |
+| Daemon debug file | `cccc6aa5dbad21c2bbc6f780f1c892f171385f56f11ec4b3e1df8c120f669a0b` |
+| Library debug file | `25ce6cbed992b4036c3d94ddefa66047bd8fbf4b3467eb2e5e9bebae1eca8482` |
+| Supplementary `slurm-smd.debug` | `a9c66deddc30ce4437cefb3b8beb5332e497bd72396562d109372fb90e4fa9b7` |
+
+The daemon/library debug-link CRC32 values are respectively `af12288d` and
+`19a134ab`; the library's supplementary build ID is
+`68cf0943f2c0efe20f052c359e9ca9d0ed60aa41`. The daemon debug file does not require
+that supplementary link. Native local DWARF inspection found 12 daemon and 26
+supplementary-library definitions of `slurm_msg`, all with the same 440-byte size
+and member offsets. Selected byte offsets are `auth_ids_set=148`,
+`conmgr_fd=184`, `data=192`, `tls_conn=216`, `msg_type=224`, and
+`protocol_version=226`. These are diagnostic facts for the exact pinned objects,
+not portable constants or an admitted attachment profile. The diagnostic reports
+are `temp/scheduler-debug-analysis-20261111-001/identity-verification-002.json`
+and `layout-comparison.json`; the former supersedes the initial report's
+overbroad supplementary-file annotation.
+
+Next implement a validated, object-bound ABI description and request/response
+evidence contract before attaching an observer. Require exact connection/request
+incarnations, client attribution and explicit loss accounting. Keep authenticated
+receipt, dispatch, scheduler result and reply transport outcome distinct. The
+dispatch function has a void return and there are multiple response paths; a
+function exit cannot establish scheduler success. No debug-package installation,
+daemon restart, probe attachment, RPC attribution qualification or complete-G
+claim follows from this local inspection.
 
 #### Descriptor I/O and outcome interpretation implementation
 

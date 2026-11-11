@@ -1,5 +1,18 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Original scheduler debug identities and request layouts verified
+
+Inspected successful preservation of exact scheduler binaries and two original
+debug packages from the management host's retained build directory. Extracted
+only the selected debug objects locally, without package installation. Verified
+package/source hashes, binary/debug build IDs, debug-link CRC32 values and the
+library's supplementary DWZ identity. Native DWARF inspection and a local Ruby
+comparison found all 38 selected request-structure definitions agree. Recorded
+pins and the diagnostic-only layout in the controller component page. Next is a
+validated object-bound ABI/evidence contract, not a version-name offset guess.
+No production behavior changed; no Python, pytest or Git commands were run by the
+assistant. No observer attached, scheduler attribution qualified or G completed.
+
 ## 2026-11-11 — Exact scheduler reply library located
 
 Inspected `scheduler-service-runtime-20261111-002`: consistent views, complete

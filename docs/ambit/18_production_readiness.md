@@ -24,8 +24,15 @@ claim that one more local scheduler fix would finish measurement coverage.
 
 ## Scheduler library/RPC investigation and network attribution — 2026-11-11
 
-**Current next action:** preserve exact daemon/library objects and matching
-debug/build metadata to establish argument layouts before selecting probes.
+**Current next action:** implement validated object-bound ABI and request/response
+evidence contracts, then qualify exact request/client joining and loss accounting.
+Original debug packages were preserved in campaign
+`scheduler-debug-packages-20261111-001`. Local package hashes, binary/debug build
+IDs, debug-link CRC32 checks and the library's supplementary link passed. All 38
+inspected `slurm_msg` definitions agreed on size and member offsets. This removes
+the missing-layout investigation blocker; it does not qualify an attachment ABI,
+RPC coverage or complete G. Exact receipt pins are in the component page.
+
 Mapped-object diagnostic `scheduler-service-runtime-20261111-002` completed with
 consistent views and no object errors. Ten requested symbols have unique
 definitions; `slurm_send_msg` is absent. Reply definitions are in the digest-bound
