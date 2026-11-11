@@ -1,5 +1,17 @@
 # Network-Service Sensor Semantics
 
+## Controller collector death qualification
+
+The generic controller fault campaign v0.5 independently kills each of the three
+native network producers through a verified pidfd while its worker is held at
+the first proposal. The expected result is launch failure, worker and producer
+termination, an empty workload scope, a surviving receiver and retained abort
+evidence. It is not a clean network capture. A missing terminal after SIGKILL
+remains missing; no loss-free terminal or event count is inferred. Context,
+configuration, process lifetime and failure evidence are independently replayed
+before the campaign is sealed. Native ABIs/collectors are unchanged. This new
+qualification path still requires portable and White Lion validation.
+
 ## Local wildcard bindings
 
 IPv4 `0.0.0.0` and IPv6 `::` are valid observed local wildcard bindings, including

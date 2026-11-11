@@ -68,11 +68,24 @@ def test_output_requires_scoped_results_and_preserves_unknown_full_workflow():
 
 def test_shared_count_check_uses_the_closed_suite_case_counts():
     value = play()
-    assert value['vars']['ambit_controller_qualifier_cell_counts'] == {'nominal': 3, 'fault': 6}
+    assert value['vars']['ambit_controller_qualifier_cell_counts'] == {'nominal': 3, 'fault': 9}
     tasks = {item['name']: item for item in value['tasks']}
     checks = tasks['Require exact scoped qualification replay']['ansible.builtin.assert']['that']
     assert 'ambit_controller_qualifier_verified.cells | length == ambit_controller_qualifier_cell_counts[ambit_controller_qualifier_suite]' in checks
     assert 'ambit_controller_qualifier_verified.cells | length == 3' not in checks
+
+
+def test_collector_exit_acceptance_requires_each_role_and_containment():
+    tasks = {item['name']: item for item in play()['tasks']}
+    checks = tasks['Require demonstrated loss and interruption handling']['ansible.builtin.assert']['that']
+    assert 'ambit_controller_qualifier_verified.network_collector_exit_qualified == true' in checks
+    for index, role in ((5, 'dns'), (6, 'socket-connect-shutdown'), (7, 'socket-lifecycle-transfer')):
+        prefix = f'ambit_controller_qualifier_verified.cells[{index}]'
+        for condition in (f"role == '{role}'", 'network_collector_exit_qualified == true',
+                          'owned_collectors_exited == 3', 'worker_exited == true',
+                          'receiver_alive == true', 'cgroup_populated_after == false',
+                          'successful_launch_published == false'):
+            assert prefix + '.' + condition in checks
 
 
 def test_filesystem_operating_point_is_pinned_before_running_and_release_covers_both_sensors():

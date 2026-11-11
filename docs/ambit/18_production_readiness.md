@@ -1,5 +1,36 @@
 # AMBIT Production Readiness and Release Gates
 
+## Independent network collector exit implemented, not yet qualified — 2026-11-11
+
+The generic fault runner now has nine mandatory cells. DNS, connect/shutdown and
+lifecycle/transfer each receive a separate SIGKILL through a lifetime-pinned
+pidfd while the controller waits at its first proposal. Frozen launch/profile,
+collector executable, parent, host/boot and cgroup evidence constrain the target.
+Acceptance requires bounded launch failure, all three network collectors and the
+worker observed exited, an empty unchanged workload cgroup, and a surviving
+receiver. Replay checks retained abort evidence and refuses successful capture
+publication. Missing killed-collector terminals are retained as missing.
+
+Portable tests and a fresh White Lion nine-cell qualification are pending. The
+accepted six-cell reader-loss receipt below remains valid only for its original
+scope/runtime. Full workflow G, other controller authority channels, scheduler
+cross-source qualification and corroborated state/evaluation remain open. Oracle
+work is outside this change.
+
+## Network reader-loss qualification accepted — 2026-11-11
+
+Inspected the successful native run and independent replay for
+`controller-capture-qualification-20261111-nl-001`, followed by the read-only
+retained-report and checksum check (8 tasks, no changes/failures). Manifest
+`d2b3f1bd51abe4a038377f9be80278ab1978ff789e5651026eeb38211bbf5f68`
+binds the six-cell package under runtime
+`ccefaed8286f23932c4941f973a1f731405b44f1d416fb14d558d2520eb0a15f`.
+DNS ring loss was 36482, shutdown loss 28352, transfer loss 28354. Each task
+exited zero while network/combined trace quality remained false. Existing process
+and filesystem loss and receiver interruption also passed. Network reader loss
+is qualified for these frozen cells; independent collector exit is explicitly
+unqualified and remains the next implementation gate. Complete G remains open.
+
 ## Six-cell reporting assertion corrected — 2026-11-11
 
 Saved `controller-capture-qualification-20261111-nl-001` log shows the native

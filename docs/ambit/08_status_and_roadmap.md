@@ -1,5 +1,27 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Independent network collector exit cells implemented
+
+Added three role-specific collector deaths to the generic fault campaign, now
+nine cells/report v0.5. Lifetime-pinned signalling and closed proof replay require
+worker/producer exit, unchanged empty cgroup, live receiver, retained failure
+prefixes and no successful publication. Regression coverage includes each role,
+false success, worker executable and collector-parent substitution, unexpected
+native files, changed abort evidence and exact Ansible acceptance. Tests were
+authored but not run by the implementation agent under the user's instruction;
+portable tests and fresh White Lion qualification remain pending. No complete-G
+claim and no oracle change.
+
+## 2026-11-11 — Six-cell network loss receipt accepted
+
+Retained checks for `controller-capture-qualification-20261111-nl-001` passed
+without rerunning the workload. Native execution and independent replay had
+already passed before the Ansible cell-count assertion error. Manifest:
+`d2b3f1bd51abe4a038377f9be80278ab1978ff789e5651026eeb38211bbf5f68`.
+DNS/shutdown/transfer ring losses 36482/28352/28354 remained explicit despite
+task exit zero. All six declared cells passed. Independent network collector
+exit testing remains unimplemented/unqualified; no complete-G claim.
+
 ## 2026-11-11 — Correct qualification suite count assertion
 
 The six-cell network-loss run and independent replay completed successfully;

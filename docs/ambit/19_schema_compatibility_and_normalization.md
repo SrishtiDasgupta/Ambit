@@ -1,12 +1,27 @@
 # AMBIT Schema Compatibility and Normalization
 
-Controller fault qualification report v0.4 requires six ordered cells: process
+Controller fault qualification report v0.5 requires nine ordered cells: process
+loss, filesystem loss, DNS loss, shutdown loss, transfer loss, DNS exit, shutdown
+exit, transfer exit, receiver interruption. Exit cells freeze zero stress
+iterations and a role-specific kill action; only the first waiting proposal is
+allowed. New `ambit.controller-network-collector-exit/v0.1` proof binds the run,
+role, all three collector process observations, worker observation, receiver PID,
+pidfd signalling, boot-time interval, exit observations and scope population.
+Independent replay checks that proof against the frozen native configuration,
+contexts, enrollment and failure prefixes. An absent terminal is not synthesized
+or interpreted as clean. Only a complete nine-cell replay may report
+`network_collector_exit_qualified=true`; this remains an engineering-cell claim.
+Native collector ABIs and the live launcher schema are unchanged. Older campaign
+packages remain immutable and require their original runtime for replay; no
+compatibility path upgrades them into nine-cell qualifications.
+
+The preceding controller fault qualification report v0.4 required six ordered cells: process
 loss, filesystem loss, DNS loss, shutdown loss, transfer loss, receiver interruption.
 Network worker documents add a frozen DNS port. Native configuration/ABI and
 pause evidence formats are unchanged. Each network loss result reports its exact
 native producer role and observed ring loss; the report may mark network loss
 qualified only after replaying all required cells. Collector-exit qualification
-remains false. Older three-cell evidence is immutable and must use its original
+remained false. Older three-cell evidence is immutable and must use its original
 runtime for replay; it does not qualify this new campaign.
 
 2026-11-11 local wildcard validation revision: native v0.3 collector validation

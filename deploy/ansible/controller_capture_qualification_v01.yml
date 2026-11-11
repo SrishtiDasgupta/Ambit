@@ -8,7 +8,7 @@
 
   vars:
     ambit_controller_qualifier_suite: nominal
-    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 6}
+    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 9}
     ambit_controller_qualifier_modules:
       nominal: src.ambit.controller_capture_qualification
       fault: src.ambit.controller_capture_fault_qualification
@@ -527,9 +527,10 @@
         that:
           - ambit_controller_qualifier_verified.cells[0].case == 'process-loss'
           - ambit_controller_qualifier_verified.cells[1].case == 'filesystem-loss'
-          - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['process-loss', 'filesystem-loss', 'dns-loss', 'shutdown-loss', 'transfer-loss', 'receiver-interruption']
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-fault-qualification/v0.5'
+          - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['process-loss', 'filesystem-loss', 'dns-loss', 'shutdown-loss', 'transfer-loss', 'dns-exit', 'shutdown-exit', 'transfer-exit', 'receiver-interruption']
           - ambit_controller_qualifier_verified.network_loss_qualified == true
-          - ambit_controller_qualifier_verified.network_collector_exit_qualified == false
+          - ambit_controller_qualifier_verified.network_collector_exit_qualified == true
           - ambit_controller_qualifier_verified.cells[2].target_lost_record_count > 0
           - ambit_controller_qualifier_verified.cells[3].target_lost_record_count > 0
           - ambit_controller_qualifier_verified.cells[4].target_lost_record_count > 0
@@ -545,8 +546,29 @@
           - ambit_controller_qualifier_verified.cells[1].task_returncode == 0
           - ambit_controller_qualifier_verified.cells[0].event_channels_clean == false
           - ambit_controller_qualifier_verified.cells[1].event_channels_clean == false
-          - ambit_controller_qualifier_verified.cells[5].escaped_session_descendants_exited == 1
+          - ambit_controller_qualifier_verified.cells[5].role == 'dns'
+          - ambit_controller_qualifier_verified.cells[6].role == 'socket-connect-shutdown'
+          - ambit_controller_qualifier_verified.cells[7].role == 'socket-lifecycle-transfer'
+          - ambit_controller_qualifier_verified.cells[5].network_collector_exit_qualified == true
+          - ambit_controller_qualifier_verified.cells[6].network_collector_exit_qualified == true
+          - ambit_controller_qualifier_verified.cells[7].network_collector_exit_qualified == true
+          - ambit_controller_qualifier_verified.cells[5].owned_collectors_exited == 3
+          - ambit_controller_qualifier_verified.cells[6].owned_collectors_exited == 3
+          - ambit_controller_qualifier_verified.cells[7].owned_collectors_exited == 3
+          - ambit_controller_qualifier_verified.cells[5].worker_exited == true
+          - ambit_controller_qualifier_verified.cells[6].worker_exited == true
+          - ambit_controller_qualifier_verified.cells[7].worker_exited == true
+          - ambit_controller_qualifier_verified.cells[5].receiver_alive == true
+          - ambit_controller_qualifier_verified.cells[6].receiver_alive == true
+          - ambit_controller_qualifier_verified.cells[7].receiver_alive == true
+          - ambit_controller_qualifier_verified.cells[5].cgroup_populated_after == false
+          - ambit_controller_qualifier_verified.cells[6].cgroup_populated_after == false
+          - ambit_controller_qualifier_verified.cells[7].cgroup_populated_after == false
           - ambit_controller_qualifier_verified.cells[5].successful_launch_published == false
+          - ambit_controller_qualifier_verified.cells[6].successful_launch_published == false
+          - ambit_controller_qualifier_verified.cells[7].successful_launch_published == false
+          - ambit_controller_qualifier_verified.cells[8].escaped_session_descendants_exited == 1
+          - ambit_controller_qualifier_verified.cells[8].successful_launch_published == false
       when: ambit_controller_qualifier_suite == 'fault'
 
     - name: Report scoped controller capture qualification

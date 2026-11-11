@@ -758,7 +758,34 @@ traffic; shutdown uses fresh Unix socketpairs to avoid TCP port exhaustion.
 The replay verifies all original native packages and requires positive ring loss
 for the selected producer, incomplete network quality, and successful workload
 exit. Missing target loss is a qualification failure, not grounds to edit counters
-or resize the capture ring retrospectively. Six-cell report v0.4 is implemented
-but awaits portable and platform validation. Independent collector-exit testing
-is the next implementation boundary and remains explicitly unqualified.
+or resize the capture ring retrospectively. Six-cell report v0.4 was accepted on
+White Lion as `controller-capture-qualification-20261111-nl-001`, manifest
+`d2b3f1bd51abe4a038377f9be80278ab1978ff789e5651026eeb38211bbf5f68`.
+
+# Independent network collector exit cells
+
+Report v0.5 adds separate DNS, connect/shutdown and lifecycle/transfer deaths
+before the final receiver-interruption cell. The worker remains at its first
+waiting proposal; these cells measure failure containment, not throughput or
+late-drain behavior. No task-success result is expected.
+
+The injector verifies the frozen profile/configuration, context scope, root-owned
+collector executable and receiver parent, host/boot and process lifetime, then
+opens pidfds for all three producers and the worker. It sends SIGKILL only through
+the selected producer's pinned descriptor. It waits at most 60 seconds for the
+existing launcher to report failure, and checks that all network producers and
+the worker have exited, the unchanged workload cgroup is empty, and the receiver
+still runs. Later cells exercise that same receiver again.
+
+The trusted proof records those observations with boot-time ordering. Independent
+replay validates the proof against enrollment, the first proposal, frozen source
+configuration and all three native contexts. It checks closed retained network
+inventories and the abort manifests for the process, filesystem and executable
+channels. Successful capture/launch markers are forbidden. A killed producer may
+leave no terminal; replay preserves that absence without manufacturing counters
+or claiming its stream is clean. The outer qualification manifest binds every
+retained byte after replay. Earlier failed evidence remains unchanged.
+
+This implementation is workload-neutral. Portable tests and fresh nine-cell
+White Lion validation are pending; complete workflow G remains unqualified.
 

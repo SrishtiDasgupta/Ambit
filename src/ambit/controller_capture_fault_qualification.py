@@ -30,6 +30,7 @@ from .controller_filesystem_capture import verify_controller_filesystem_capture
 from .controller_executable_capture import verify_controller_executable_capture
 from .controller_network_capture import verify_controller_network_capture
 from .controller_network_fault_cells import NETWORK_LOSS_CASES, assess_network_loss, stress_network
+from .controller_network_collector_exit import EXIT_CASES, inject_exit, verify_exit
 from .schemas.network_sensor_records import NetworkSensorContext
 from .network_dynamic_runtime import decode_dynamic_network_configuration, ROLES
 from .storage.jsonl_network_sensor_records import decode_network_sensor_record
@@ -45,11 +46,12 @@ from .storage.jsonl_process_sensor_records import decode_process_sensor_record_l
 from .storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_record
 
 
-CASES = ("process-loss", "filesystem-loss", *NETWORK_LOSS_CASES, "receiver-interruption")
-_SCHEMA = "ambit.controller-capture-fault-qualification/v0.4"
+CASES = ("process-loss", "filesystem-loss", *NETWORK_LOSS_CASES, *EXIT_CASES, "receiver-interruption")
+_SCHEMA = "ambit.controller-capture-fault-qualification/v0.5"
 _MODULE = "src.ambit.controller_capture_fault_qualification"
 _ITERATIONS = {"process-loss": 4096, "filesystem-loss": 8192, "receiver-interruption": 0}
 _ITERATIONS.update({case: 20000 for case in NETWORK_LOSS_CASES})
+_ITERATIONS.update({case: 0 for case in EXIT_CASES})
 
 
 def fault_contract(case: str) -> dict[str, object]:
@@ -57,7 +59,9 @@ def fault_contract(case: str) -> dict[str, object]:
         raise ValueError("fault qualification case is unsupported")
     return {"schema_version": "ambit.controller-capture-fault-contract/v0.1", "case": case,
             "task_id": "task:controller-capture-fault:" + case, "iterations": _ITERATIONS[case],
-            "injection": "terminate-owned-receiver" if case == "receiver-interruption" else "pause-" + case.split("-")[0] + "-reader",
+            "injection": ("terminate-owned-receiver" if case == "receiver-interruption"
+                          else "kill-" + EXIT_CASES[case] + "-collector" if case in EXIT_CASES
+                          else "pause-" + case.split("-")[0] + "-reader"),
             "slurm_submissions": 0, "scientific_measurement": False}
 
 
@@ -69,7 +73,7 @@ def _verify_requests(case: str, records: list[dict[str, object]]) -> None:
     requests = (("prepare", "begin-tool", {"action": "await-injection"}), ("prepare", "end-tool", {"released": True}),
                 ("execute", "begin-tool", fault_contract(case)), ("execute", "end-tool", expected_worker_result(case)),
                 ("terminal-success", "terminal", expected_worker_result(case)))
-    expected = requests[:1] if case == "receiver-interruption" else requests
+    expected = requests[:1] if case == "receiver-interruption" or case in EXIT_CASES else requests
     if len(records) != len(expected):
         raise ValueError("fault proposal coverage disagrees")
     for record, (stage, kind, payload) in zip(records, expected):
@@ -501,7 +505,9 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
         directory, public = root / "cells" / case, base._WORK / configuration["qualification_id"] / case
         run_id = configuration["qualification_id"] + "-" + case
         shared = {"contract.json", "run-plan.json", "stress-input.json", "launch", "assessment.json"}
-        specific = {"interruption.json", "process-context.jsonl", "filesystem-context.jsonl"} if case == "receiver-interruption" else {"source.json", "pause.json", "collector-context.jsonl"}
+        specific = ({"interruption.json", "process-context.jsonl", "filesystem-context.jsonl"} if case == "receiver-interruption"
+                    else {"collector-exit.json"} if case in EXIT_CASES
+                    else {"source.json", "pause.json", "collector-context.jsonl"})
         if {item.name for item in directory.iterdir()} != shared | specific:
             raise ValueError("fault cell source inventory disagrees")
         plan = store.registry.load(run_id)
@@ -518,6 +524,8 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
             raise ValueError("fault stress input object changed")
         if case == "receiver-interruption":
             result = _verify_interruption(store, directory, run_id, base._CGROUP / configuration["qualification_id"] / case)
+        elif case in EXIT_CASES:
+            result = verify_exit(store, directory, run_id, EXIT_CASES[case])
         else:
             source = json.loads(store._read(directory / "source.json"))
             if set(source) != {"launch_manifest_sha256"}:
@@ -558,8 +566,8 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
             "source_host": source_host, "boot_id": boot_id,
             "producer_runtime_sha256": configuration["runtime_sha256"], "isolated_receiver": True,
             "scientific_measurement": False, "full_workflow_qualified": False, "slurm_submissions": 0,
-            'network_loss_qualified': True, 'network_collector_exit_qualified': False,
-            "remaining_gates": ['network-collector-exit-qualification', "other-controller-authority-channels", "scheduler-cross-source-qualification", "corroborated-state-and-evaluation", "complete-G"],
+            'network_loss_qualified': True, 'network_collector_exit_qualified': True,
+            "remaining_gates": ["other-controller-authority-channels", "scheduler-cross-source-qualification", "corroborated-state-and-evaluation", "complete-G"],
             "verification": "pass"}
 
 
@@ -581,6 +589,9 @@ def run(configuration: dict[str, object]) -> dict[str, object]:
                 _interrupt(store, directory, cgroup, receiver, run_id)
                 receiver = None
                 result = _verify_interruption(store, directory, run_id, cgroup)
+            elif case in EXIT_CASES:
+                inject_exit(configuration, store, directory, receiver, run_id, EXIT_CASES[case])
+                result = verify_exit(store, directory, run_id, EXIT_CASES[case])
             else:
                 _pause(configuration, store, directory, receiver, case, public, run_id)
                 completed = base._wait(configuration, run_id, lambda value: value["disposition"] == "completed")

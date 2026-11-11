@@ -6,7 +6,7 @@ from src.ambit.controller_network_fault_cells import NETWORK_LOSS_CASES, assess_
 def test_runner_has_three_distinct_native_targets_before_receiver_interruption():
     from src.ambit.controller_capture_fault_qualification import CASES, fault_contract, _ITERATIONS
     assert CASES == ('process-loss', 'filesystem-loss', 'dns-loss', 'shutdown-loss',
-                     'transfer-loss', 'receiver-interruption')
+                     'transfer-loss', 'dns-exit', 'shutdown-exit', 'transfer-exit', 'receiver-interruption')
     assert set(NETWORK_LOSS_CASES.values()) == {'dns', 'socket-connect-shutdown', 'socket-lifecycle-transfer'}
     for case in NETWORK_LOSS_CASES:
         assert fault_contract(case)['iterations'] == _ITERATIONS[case] == 20000
