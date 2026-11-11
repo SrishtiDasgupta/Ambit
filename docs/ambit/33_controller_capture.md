@@ -4,6 +4,43 @@
 
 ## Native scheduler-client execution audit
 
+### Network attribution and remaining scheduler investigation
+
+`controller_network_attribution` independently replays the original process and
+network capture packages, requires identical frozen launch/enrollment/host/boot
+bindings, derives process lineage, and joins every normalized socket or DNS
+outcome using the existing network/process binder. Operations remain in separate
+producer sequence namespaces; their raw references bind the original network
+manifest and producer role. DNS wire query counts are retained separately from
+resolution outcomes. Loss prevents publication of this clean attribution package;
+the original failed capture remains available.
+
+The package contains per-producer operations and process bindings, the derived
+process projection, a contact JSONL view, source pins and a summary. The contact
+view preserves network outcomes and endpoint bytes. Observations outside the
+observed controller execution interval remain unresolved; contract-task attribution
+requires the exact thread membership and active interval. No service identity is
+inferred from a port or executable name. Scheduler operations are unset and
+scheduler outcomes remain unknown, including for successful/failed connections.
+An empty result establishes neither scheduler non-applicability nor complete G.
+
+Use the existing trusted administration CLI `controller_capture_cli attribute-network`
+with process/network capture paths and manifest pins, producer and derivation
+runtime pins, and a fresh destination. `verify-network-attribution` recomputes the
+package from those sources. This can inspect retained qualification captures
+without rerunning a workload. It is implemented but not platform-qualified.
+
+The missing semantic source is scheduler-side RPC evidence and its exact join to
+the observed client. [Slurm's configuration documentation](https://slurm.schedmd.com/slurm.conf.html#OPT_AuditRPCs)
+describes an `AuditRPCs` flag recording incoming RPC type and origin before processing;
+that is not proof of the operation's outcome. The installed version's support and
+exact identity fields must be inspected before implementation/admission. The
+read-only `controller_scheduler_access_diagnostic_v01.yml` playbook saves version
+and reported configuration (including command errors) in a private local JSON file.
+Run through the wrapper with `AMBIT_ANSIBLE_LIMIT=white-lion-login` and an absolute
+`ambit_scheduler_access_report` under the repository's `temp/` directory. It does
+not change Slurm settings or constitute an authority or qualification receipt.
+
 ### Outside-gateway qualification campaign
 
 `controller_scheduler_execution_qualification` adds three bounded engineering

@@ -1,5 +1,31 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Correct portable network-attribution cgroup fixture
+
+The user's run reported 11 setup failures and 50 passes. The new combined fixture
+kept a logical `/sys/fs/cgroup` path for network schema validation but omitted the
+filesystem adapter needed by process runtime validation on portable hosts. Map only
+that simulated target's stat check to the real temporary cgroup directory already
+created by the shared fixture. The original safety validator still rejects missing,
+non-directory and symlink backing paths, and validates every other runtime input
+unchanged. Added regression cases for those properties. Production runtime,
+identity checks and evidence replay are unchanged. Python/pytest/Git were not run
+by the assistant; the user's rerun is pending.
+
+## 2026-11-11 — Investigated scheduler bypass evidence and added network attribution
+
+Existing native network collection observes activity independently of selected
+client executable digests, but has no Slurm RPC decoder or service identity source.
+Implemented source-replayed network/process attribution and admin CLI creation/
+verification for retained captures. Preserved producer namespaces, endpoints,
+network outcomes, unresolved identities and separate unknown scheduler outcomes.
+Required matching trusted enrollment and launch; refused dirty capture and sealed
+derived substitution. Added regression tests before implementation, plus a
+read-only White Lion version/configuration diagnostic that saves private local
+output. Updated the research plan before any affected platform qualification.
+No Python, pytest or Git commands were run by the assistant. Tests and platform
+replay remain pending. Library/RPC operation coverage and G are not closed.
+
 ## 2026-11-11 — Outside-gateway selected-client detection qualified
 
 Inspected `temp/controller-scheduler-execution-qualification-20261111-001.log`

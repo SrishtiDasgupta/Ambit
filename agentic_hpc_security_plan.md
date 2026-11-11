@@ -2042,3 +2042,21 @@ not proof of a scheduler operation, successful submission or excess authority.
 This diagnostic selection is not a permission allowlist. Executions of other
 bytes, failed exec attempts, library calls and raw RPC remain outside its claim;
 the audit cannot remove the outside-gateway coverage blocker or establish G.
+
+Controller network/process investigation (2026-11-11): derive a separate,
+source-replayed attribution package from the existing native network and process
+captures of the same frozen launch and trusted enrollment. Keep all three network
+producer namespaces and their loss accounting. Native network outcomes do not
+establish scheduler operations or outcomes; endpoint addresses do not establish
+the service's identity. Unresolved process/thread and contract-task joins remain
+explicit. Empty captures do not establish scheduler non-applicability. This
+derivation introduces no new sensor, permission restriction or scientific claim.
+
+Closing library/raw-RPC scheduler coverage requires independently established
+service endpoints and scheduler-origin operation evidence with an exact client
+attribution mechanism, plus negative and loss qualification. Investigate installed
+Slurm version and configuration before selecting that mechanism. Current upstream
+Slurm documents `AuditRPCs` for inbound RPC identity/type logging; availability,
+fields, outcomes, attribution uniqueness and completeness on White Lion are not
+assumed. UID/address/time proximity alone is insufficient. Do not enable new debug
+logging or claim this closes G on the basis of the diagnostic report.

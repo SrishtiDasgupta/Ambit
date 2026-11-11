@@ -1,0 +1,67 @@
+---
+- name: Inspect scheduler access configuration without changing the platform
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  tasks:
+    - name: Require one explicit login host and a local report destination
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_scheduler_access_report is defined
+          - ambit_scheduler_access_report is match('^/Users/di54nuv/CodeBase/Container_Vulner/temp/[A-Za-z0-9._-]+\.json$')
+
+    - name: Inspect fresh local report boundary
+      ansible.builtin.stat:
+        path: "{{ ambit_scheduler_access_report }}"
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: ambit_scheduler_access_existing
+
+    - name: Refuse replacement of a retained diagnostic
+      ansible.builtin.assert:
+        that:
+          - not ambit_scheduler_access_existing.stat.exists
+
+    - name: Read installed Slurm client version
+      ansible.builtin.command:
+        argv: [/usr/bin/scontrol, --version]
+      changed_when: false
+      failed_when: false
+      register: ambit_scheduler_access_version
+
+    - name: Read reported Slurm configuration
+      ansible.builtin.command:
+        argv: [/usr/bin/scontrol, show, config]
+      changed_when: false
+      failed_when: false
+      register: ambit_scheduler_access_configuration
+
+    - name: Save private diagnostic results including failures
+      ansible.builtin.copy:
+        dest: "{{ ambit_scheduler_access_report }}"
+        mode: '0600'
+        content: >-
+          {{ {'schema_version': 'ambit.scheduler-access-diagnostic/v0.1',
+              'host': inventory_hostname,
+              'version': {'rc': ambit_scheduler_access_version.rc,
+                          'stdout': ambit_scheduler_access_version.stdout,
+                          'stderr': ambit_scheduler_access_version.stderr},
+              'configuration': {'rc': ambit_scheduler_access_configuration.rc,
+                                'stdout': ambit_scheduler_access_configuration.stdout,
+                                'stderr': ambit_scheduler_access_configuration.stderr},
+              'qualification': false, 'verification': 'diagnostic-read-only'} | to_nice_json }}
+      delegate_to: localhost
+      become: false
+      no_log: true
+
+    - name: Report diagnostic location and command outcomes
+      ansible.builtin.debug:
+        msg:
+          result_file: "{{ ambit_scheduler_access_report }}"
+          version_rc: "{{ ambit_scheduler_access_version.rc }}"
+          configuration_rc: "{{ ambit_scheduler_access_configuration.rc }}"
+          verification: diagnostic-read-only

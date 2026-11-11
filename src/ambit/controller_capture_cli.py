@@ -21,6 +21,7 @@ from .controller_process_capture import verify_controller_process_capture
 from .controller_filesystem_capture import verify_controller_filesystem_capture
 from .controller_executable_capture import verify_controller_executable_capture
 from .controller_network_capture import verify_controller_network_capture
+from .controller_network_attribution import materialize_network_attribution, verify_network_attribution
 from .controller_credential_capture import capture_controller_credentials, verify_controller_credentials
 from .controller_coverage import materialize_controller_coverage, verify_controller_coverage, require_controller_coverage
 from .controller_scheduler_coverage import SchedulerCoverageSource, SchedulerInventorySource
@@ -143,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
                  "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
                  "coverage", "verify-coverage", "require-coverage", "init-scheduler-inventory",
                  "seal-scheduler-inventory", "verify-scheduler-inventory", "bind-slurm-sources", "verify-slurm-sources",
-                 "audit-scheduler-execs", "verify-scheduler-execs"):
+                 "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
@@ -152,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
         if name in {"verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "verify-network", "project-process", "verify-projection",
                     "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
                     "coverage", "verify-coverage", "require-coverage", "seal-scheduler-inventory", "verify-scheduler-inventory",
-                    "audit-scheduler-execs", "verify-scheduler-execs"}:
+                    "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution"}:
             command.add_argument("--capture-runtime-sha256",
                                  help="Expected original capture producer digest; defaults to the loaded runtime digest")
         if name in {"enroll", "verify", "proposals", "capture-credentials"}:
@@ -181,9 +182,14 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
-        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory", "verify-scheduler-execs"}:
+        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory", "verify-scheduler-execs", "verify-network-attribution"}:
             command.add_argument("--directory", type=Path, required=True)
             command.add_argument("--manifest-sha256", required=True)
+        elif name == 'attribute-network':
+            for field in ('process-capture', 'network-capture', 'destination'):
+                command.add_argument('--' + field, type=Path, required=True)
+            for field in ('process-manifest-sha256', 'network-manifest-sha256'):
+                command.add_argument('--' + field, required=True)
         elif name == 'audit-scheduler-execs':
             for field in ('projection', 'executable-capture', 'inventory', 'destination'):
                 command.add_argument('--' + field, type=Path, required=True)
@@ -261,6 +267,14 @@ def main(argv: list[str] | None = None) -> int:
                 runtime_sha256=arguments.runtime_sha256, destination=arguments.destination)
         elif arguments.command == 'verify-scheduler-execs':
             result = verify_execution_audit(store=store, directory=arguments.directory,
+                expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
+        elif arguments.command == 'attribute-network':
+            result = materialize_network_attribution(store=store, process_capture=arguments.process_capture,
+                process_manifest_sha256=arguments.process_manifest_sha256, network_capture=arguments.network_capture,
+                network_manifest_sha256=arguments.network_manifest_sha256, runtime_sha256=arguments.runtime_sha256,
+                destination=arguments.destination)
+        elif arguments.command == 'verify-network-attribution':
+            result = verify_network_attribution(store=store, directory=arguments.directory,
                 expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
         elif arguments.command == "enroll":
             subject = observe_controller_process(pid=arguments.pid)

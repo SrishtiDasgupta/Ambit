@@ -22,6 +22,26 @@ None of these rows is closed by passing unit tests alone. Unsupported topology,
 missing evidence and loss remain explicit. This checklist replaces an implied
 claim that one more local scheduler fix would finish measurement coverage.
 
+## Scheduler library/RPC investigation and network attribution — 2026-11-11
+
+Code inspection confirms existing native network capture is independent of the
+selected executable audit. It retains socket activity and DNS evidence, but does
+not identify Slurm RPC operations. Added a source-replayed controller network
+attribution package/CLI to connect these events to observed process/thread and
+task lifetimes, preserving uncertainty and all producer namespaces. This supports
+inspection of retained captures without new workload submissions. It does not
+discharge the outside-gateway scheduler admission blocker.
+
+Regression tests cover actual encoded capture replay, connection failure,
+empty clean capture, source/pin mismatch, changed derived data, loss and CLI
+publication/replay. Kernel collection and installation are test seams; source
+verifiers run normally. Tests have not been run by the assistant. Platform replay
+and installed Slurm version/configuration inspection are pending; the read-only
+diagnostic playbook is ready. Do not enable logging or narrow controller permissions
+as an implicit workaround. Next: inspect endpoint/Slurm audit capabilities and
+establish whether exact RPC-to-client attribution is available before claiming
+library access coverage. Other checklist rows remain open.
+
 ## Outside-gateway native client qualification accepted — 2026-11-11
 
 The generic `scheduler-execs` suite runs a direct read-only query, a query through
