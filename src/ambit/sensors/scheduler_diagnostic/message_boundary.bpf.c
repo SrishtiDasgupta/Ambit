@@ -66,15 +66,22 @@ static __always_inline int capture(__u64 pointer, __u32 direction)
             b.processed != 0 || !b.size || b.size > AMBIT_FRAME_MAX) {
             e->error = 6;
         } else {
-            __u32 remaining = b.size;
 #pragma unroll
             for (int i = 0; i < 3; i++) {
-                __u32 size = remaining > AMBIT_FRAME_PART ? AMBIT_FRAME_PART : remaining;
+                /* Keep a full-width check next to the helper call. The volatile
+                 * round trip prevents LLVM eliminating it using facts that the
+                 * 5.15 verifier loses across 32-bit arithmetic/extensions.
+                 */
+                volatile __u64 checked_size = ambit_boundary_chunk_length(b.size, i);
+                __u64 size = checked_size;
+                if (size > AMBIT_FRAME_PART) {
+                    e->error = 9;
+                    continue;
+                }
                 e->lengths[i] = size;
                 if (size && bpf_probe_read_user(e->data[i], size,
                                                (void *)(b.head + i * AMBIT_FRAME_PART)))
                     e->error = 7;
-                remaining -= size;
             }
         }
     }

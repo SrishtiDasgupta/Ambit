@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Fix verifier-visible receive chunk bounds
+
+Inspected the saved first live diagnostic failure. The collector exited 65 at
+BPF load, before readiness and query execution. The verifier log identifies a
+negative possible helper length after repeated subtraction, not absent sudo
+permissions. Added exhaustive native span regressions before replacing the running
+remainder with independent original-length spans and an explicit full-width
+check preserved at each read. Direct C tests passed every valid length and invalid
+boundaries, alongside byte initialization/guard checks. Retained the failed
+capture and logs unchanged. Python/pytest, Git and White Lion build/attachment
+were not executed by the assistant. No new authority or feasibility claim is made.
+
 ## 2026-11-12 — Avoid unsupported large BPF memset without exposing stale bytes
 
 White Lion rejected the record-wide `memset`. Added a native guard-byte regression

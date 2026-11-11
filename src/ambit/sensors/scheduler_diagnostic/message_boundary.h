@@ -15,6 +15,21 @@ struct ambit_boundary_event {
     unsigned char data[3][AMBIT_FRAME_PART];
 };
 
+/* Independent spans avoid carrying a potentially underflowing remaining value
+ * between unrolled iterations. Invalid totals/indices never produce a span.
+ */
+static inline __attribute__((always_inline))
+unsigned long long ambit_boundary_chunk_length(unsigned long long total, unsigned int part)
+{
+    if (!total || total > AMBIT_FRAME_MAX || part >= 3U)
+        return 0;
+    unsigned long long offset = (unsigned long long)part * AMBIT_FRAME_PART;
+    if (total <= offset)
+        return 0;
+    unsigned long long length = total - offset;
+    return length > AMBIT_FRAME_PART ? AMBIT_FRAME_PART : length;
+}
+
 /* Volatile byte stores cannot be folded back into an unsupported BPF memset.
  * Byte access also covers structure padding without alignment/aliasing tricks.
  * The BPF translation unit fully unrolls this fixed-size, diagnostic-only clear.

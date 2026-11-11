@@ -194,6 +194,16 @@ int main(int argc, char **argv)
 {
     if (argc == 3 && !strcmp(argv[1], "--query-pair")) return query_pair(argv[2]);
     if (argc == 2 && !strcmp(argv[1], "--self-test")) {
+        for (unsigned long long total = 1; total <= AMBIT_FRAME_MAX; total++) {
+            unsigned long long sum = 0;
+            for (unsigned int part = 0; part < 3; part++) {
+                unsigned long long size = ambit_boundary_chunk_length(total, part);
+                if (size > AMBIT_FRAME_PART || (size && part * AMBIT_FRAME_PART + size > total))
+                    fail("receive span self-test failed");
+                sum += size;
+            }
+            if (sum != total) fail("receive span coverage self-test failed");
+        }
         struct ambit_boundary_event sample; char line[1024];
         memset(&sample, 0xa5, sizeof(sample));
         ambit_boundary_event_clear(&sample);

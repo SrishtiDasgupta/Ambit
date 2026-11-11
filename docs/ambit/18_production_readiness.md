@@ -2,6 +2,16 @@
 
 ## Checkpoint prototype prepared, not platform demonstrated — 2026-11-12
 
+Build `20261112-feasibility-003` completed on White Lion, but diagnostic
+`scheduler-message-boundary-20261112-001` failed BPF load before readiness.
+The verifier rejected a potentially negative third-chunk read length; both query
+tasks were skipped. Retained `commands.json` contains the verifier log and the
+context-only capture has SHA256
+`15cd5b59ccfbf3c6f33a31bbf276ea2d5d6ca5ea316755497e4cfcd69c77b837`.
+Independent receive spans plus a preserved full-width bound check are now
+implemented. Direct native tests passed all 3072 valid lengths and invalid input
+boundaries. Fresh user-run build, self-test and verifier acceptance remain open.
+
 First user-run Linux build failed because `config` collided with a typedef in
 the retained kernel header. Namespaced all three BPF maps and updated collector
 lookups, with a namespace/lookup regression. Fresh Linux build and native self-test

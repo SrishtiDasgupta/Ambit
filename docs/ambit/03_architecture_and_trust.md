@@ -312,6 +312,19 @@ no `memset` call). These are initializer checks, not BPF verifier or performance
 qualification. The extra stores are bounded diagnostic overhead; no production
 throughput claim is made. Record layout and capture-error handling are unchanged.
 
+The first attachment attempt (`scheduler-message-boundary-20261112-001`) was
+rejected by the 5.15 verifier: the third receive chunk's helper length retained
+a possible negative minimum after repeated subtraction and 32-bit extension.
+Replaced the running remainder with independent spans derived from the original
+frame size. A volatile 64-bit round trip preserves an explicit unsigned bound
+check at the helper call, rather than relying on compiler facts the verifier
+cannot recover. Native tests cover every accepted length 1–3072 and invalid
+totals/indices; each frame is covered exactly without out-of-range reads. The
+existing maximum, nonzero-offset rejection and failure accounting remain intact.
+This fixes the diagnosed arithmetic/proof boundary; live verifier acceptance is
+still pending. Do not reinterpret the load error as an administrative permission
+problem or weaken the capture bounds.
+
 The collector accepts only library SHA256
 `764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54`, verifies its
 root-owned regular input and executable device/inode mapping in the target, and

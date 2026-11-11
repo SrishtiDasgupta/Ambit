@@ -1,10 +1,26 @@
-/* Exercise the producer's actual initializer, including padding and bounds. */
+/* Exercise the producer's actual initializer and exact receive span arithmetic. */
 #include <stddef.h>
+#include <limits.h>
 #include <string.h>
 #include "message_boundary.h"
 
 int main(void)
 {
+    /* Every accepted length must be covered exactly, with no read past its end. */
+    for (unsigned long long total = 1; total <= AMBIT_FRAME_MAX; total++) {
+        unsigned long long sum = 0;
+        for (unsigned int part = 0; part < 3; part++) {
+            unsigned long long size = ambit_boundary_chunk_length(total, part);
+            if (size > AMBIT_FRAME_PART) return 5;
+            if (size && part * AMBIT_FRAME_PART + size > total) return 6;
+            sum += size;
+        }
+        if (sum != total) return 7;
+    }
+    if (ambit_boundary_chunk_length(0, 0) ||
+        ambit_boundary_chunk_length(AMBIT_FRAME_MAX + 1ULL, 0) ||
+        ambit_boundary_chunk_length(ULLONG_MAX, 0) ||
+        ambit_boundary_chunk_length(AMBIT_FRAME_MAX, 3)) return 8;
     struct guarded {
         unsigned char before[16];
         struct ambit_boundary_event event;
