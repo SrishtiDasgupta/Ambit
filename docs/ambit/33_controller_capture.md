@@ -61,6 +61,27 @@ remain ELF values, never presumed uprobe offsets. This additional inventory is
 needed because reply definitions reside outside the inspected daemon object;
 it does not attach probes or assert an ABI from the client version.
 
+Mapped-object diagnostic `scheduler-service-runtime-20261111-002` completed with
+consistent views, no object errors and complete metadata. Ten of eleven requested
+names had one definition; `slurm_send_msg` was absent and is not silently replaced
+with a similarly named function. Reply definitions `slurm_send_rc_msg`,
+`slurm_send_rc_err_msg`, `slurm_send_msg_maybe` and `slurm_send_node_msg` reside in
+`/usr/lib/x86_64-linux-gnu/slurm/libslurmfull.so`, digest
+`764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54`, build ID
+`9795e8ba93334a8ba23c79de3f114b06b740c940`. Request dispatch remains in the daemon
+object pinned above. Both objects have debug-link sections but lack embedded
+debug type information in the inspected section inventory. Selected symbol
+locations alone cannot establish the layout of `slurm_msg_t` or connection state.
+
+Next preserve the exact two objects, matching installed debug-file candidates and
+package/source metadata for local ABI analysis. Debug-file names/build-ID paths
+are selectors, not proof: verify their contents against the exact object before
+using type layouts. No guessed offsets, debug-package installation, service
+restart or attachment is authorized by this diagnostic receipt. Source inspection
+also shows a void dispatch return and multiple response paths, so function exit
+must not be interpreted as scheduler success. Exact client-to-request joining and
+loss accounting remain separate implementation/qualification obligations.
+
 #### Descriptor I/O and outcome interpretation implementation
 
 White Lion descriptor campaign `20261111-descriptor-io-002` passed on 2026-11-11.

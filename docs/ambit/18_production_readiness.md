@@ -24,8 +24,16 @@ claim that one more local scheduler fix would finish measurement coverage.
 
 ## Scheduler library/RPC investigation and network attribution — 2026-11-11
 
-**Current next action:** inspect the exact mapped objects that define the RPC
-reply functions. Service diagnostic `scheduler-service-runtime-20261111-001`
+**Current next action:** preserve exact daemon/library objects and matching
+debug/build metadata to establish argument layouts before selecting probes.
+Mapped-object diagnostic `scheduler-service-runtime-20261111-002` completed with
+consistent views and no object errors. Ten requested symbols have unique
+definitions; `slurm_send_msg` is absent. Reply definitions are in the digest-bound
+`libslurmfull.so`; both selected objects have debug links but no embedded type
+information. The component receipt records exact digests/build IDs. This is
+feasibility evidence, not an attachment ABI or operation-coverage qualification.
+
+Service diagnostic `scheduler-service-runtime-20261111-001`
 completed without errors on `white-lion-mgmt`: the two views agreed, and the
 selected daemon owned the port-6817 listener. The daemon defines `slurmctld_req`
 but imports the inspected reply functions; attaching to those names in the daemon

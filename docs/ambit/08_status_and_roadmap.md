@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Exact scheduler reply library located
+
+Inspected `scheduler-service-runtime-20261111-002`: consistent views, complete
+metadata and no object errors. Ten requested symbols have unique definitions;
+one optional candidate (`slurm_send_msg`) is absent. Recorded exact daemon and
+reply-library digests/build IDs in the component receipt. Both are stripped with
+debug links; function symbols do not prove argument layouts. Prepared bounded
+read-only preservation of exact objects, any installed matching debug candidates
+and package/source metadata for local analysis. No package installation, daemon
+change, uprobe attachment, RPC attribution or complete-G claim.
+
 ## 2026-11-11 — Live daemon identity inspected; reply definitions are imported
 
 Inspected management-node service diagnostic `scheduler-service-runtime-20261111-001`:
