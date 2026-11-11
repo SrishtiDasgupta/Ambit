@@ -812,6 +812,14 @@ leave no terminal; replay preserves that absence without manufacturing counters
 or claiming its stream is clean. The outer qualification manifest binds every
 retained byte after replay. Earlier failed evidence remains unchanged.
 
-This implementation is workload-neutral. Portable tests and fresh nine-cell
-White Lion validation are pending; complete workflow G remains unqualified.
+This implementation is workload-neutral. White Lion nine-cell qualification
+`controller-capture-qualification-20261111-ne-002` and independent semantic replay
+passed. Manifest:
+`6f8800513fa7d7edf073f2824204cd4d912473544ffdecfd7a531c1fdc1c5baa`;
+runtime: `68b0894d00fc866cf1b809035163e4007640207ecc994ed68a349e0f562a8d6a`.
+Each of the three exit cells met the stated containment and retention checks.
+The same campaign passed all five loss cells and final receiver interruption.
+This qualifies the frozen failure-handling cases; complete workflow G remains
+unqualified. The result is based on review of the saved trusted-launcher report
+and its successful independent replay assertions.
 

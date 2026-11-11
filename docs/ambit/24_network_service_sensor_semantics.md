@@ -9,8 +9,13 @@ termination, an empty workload scope, a surviving receiver and retained abort
 evidence. It is not a clean network capture. A missing terminal after SIGKILL
 remains missing; no loss-free terminal or event count is inferred. Context,
 configuration, process lifetime and failure evidence are independently replayed
-before the campaign is sealed. Native ABIs/collectors are unchanged. This new
-qualification path still requires portable and White Lion validation.
+before the campaign is sealed. Native ABIs/collectors are unchanged. The nine-cell
+White Lion campaign `controller-capture-qualification-20261111-ne-002` passed
+with independent semantic replay, manifest
+`6f8800513fa7d7edf073f2824204cd4d912473544ffdecfd7a531c1fdc1c5baa`.
+All three independent producer deaths met the stated containment checks. This
+qualifies those frozen fault cells, not clean network evidence from killed
+collectors or complete workflow G.
 
 ## Local wildcard bindings
 

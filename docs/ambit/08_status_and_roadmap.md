@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Nine-cell fault campaign platform receipt accepted
+
+Reviewed `controller-capture-qualification-20261111-ne-002.log`: nine fault cells
+and independent semantic replay passed on White Lion login; 38 tasks passed,
+zero failures, one expected skip, total 210.85 seconds. Manifest
+`6f8800513fa7d7edf073f2824204cd4d912473544ffdecfd7a531c1fdc1c5baa`
+binds runtime `68b0894d00fc866cf1b809035163e4007640207ecc994ed68a349e0f562a8d6a`.
+All five loss tasks exited zero with observed loss retained. All three network
+collector-exit cells confirmed worker/producer termination, empty workload scope,
+live receiver, failure-prefix retention and no false success. Receiver interruption
+also passed. These frozen engineering cells qualify network loss and collector
+exit handling; complete workflow G and the report's other remaining gates stay
+open. The failed earlier campaign is not reclassified or rewritten.
+
 ## 2026-11-11 — Control publication race corrected; qualification pending
 
 Inspected saved `controller-network-exit-diagnostic-20261111-ne-001.log`.

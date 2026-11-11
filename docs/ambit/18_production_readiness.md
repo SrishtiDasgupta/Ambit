@@ -1,6 +1,34 @@
 # AMBIT Production Readiness and Release Gates
 
-## Control publication race blocks nine-cell qualification — 2026-11-11
+## Nine-cell controller fault qualification passed — 2026-11-11
+
+Reviewed saved `controller-capture-qualification-20261111-ne-002.log`: 38 tasks
+passed, zero failures and one expected nominal-suite skip. The campaign and
+independent semantic replay passed; replay took 10.40 seconds and total Ansible
+elapsed time was 210.85 seconds. Receipt identifiers:
+
+- Package: `/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261111-ne-002`.
+- Manifest: `6f8800513fa7d7edf073f2824204cd4d912473544ffdecfd7a531c1fdc1c5baa`.
+- Runtime: `68b0894d00fc866cf1b809035163e4007640207ecc994ed68a349e0f562a8d6a`.
+- Host: `white-lion-login`; boot: `14cb03b8-5370-48fc-a01b-9e76a1b33281`.
+- Report: `ambit.controller-capture-fault-qualification/v0.5`.
+
+Process/filesystem losses were 5852/7809; DNS/shutdown/transfer losses were
+36482/28352/28354. All five loss workloads exited zero while trace quality
+remained incomplete. Each independent network collector death exited all three
+network collectors and the worker, emptied the workload scope, retained failure
+prefixes, kept the receiver alive and published no successful launch. Receiver
+interruption also exited both owned processes, including one escaped-session
+descendant, without publishing success.
+
+This qualifies network reader loss and independent collector exit for these
+frozen engineering cells, and demonstrates the revised control publisher in this
+campaign. It does not establish arbitrary workload/topology coverage or eliminate
+all possible concurrency failures. Other controller authority channels, scheduler
+cross-source qualification, corroborated state/evaluation and complete G remain
+open. The earlier failed `ne-001` evidence remains failed and unchanged.
+
+## Earlier control publication failure and correction — 2026-11-11
 
 The retained `controller-capture-qualification-20261111-ne-001` diagnostics show
 DNS loss 36482, an incomplete DNS trace, and worker return code 65 with
