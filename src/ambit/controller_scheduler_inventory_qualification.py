@@ -350,7 +350,8 @@ def _verify_cell(config: dict, store: ControllerCaptureStore, root: Path, case: 
 
 def _replay(config: dict, store: ControllerCaptureStore, root: Path) -> dict:
     base_config = _base_configuration(config)
-    if (store._read(root / 'configuration.json') != _canonical(base_config)
+    if (root != base._OUTPUT / config['qualification_id'] or store.root != base._capture_root(config)
+            or store._read(root / 'configuration.json') != _canonical(base_config)
             or store._read(root / 'scheduler-configuration.json') != _canonical(config)
             or {p.name for p in (root / 'cells').iterdir()} != set(CASES)
             or {p.name for p in (root / 'inventories').iterdir()} != {config['qualification_id'] + '-' + c for c in CASES}
@@ -363,8 +364,14 @@ def _replay(config: dict, store: ControllerCaptureStore, root: Path) -> dict:
         raise ValueError('scheduler qualification executable digest disagrees')
     results = [_verify_cell(config, store, root, case) for case in CASES]
     probe = _omission_probe(store, root / 'omission-probe')
+    return _report(config, results, probe)
+
+
+def _report(config: dict, results: list[dict], probe: dict) -> dict:
+    """Assemble the report after replay has verified its isolated capture roots."""
     return {'schema_version': SCHEMA, 'qualification_id': config['qualification_id'],
         'status': 'registered-scheduler-gateway-boundaries-passed', 'cells': results, 'omission_probe': probe,
+        'isolated_receiver': True,
         'all_scheduler_access_covered': False, 'scheduler_cross_source_qualified': False,
         'slurm_submissions': 0, 'scientific_measurement': False, 'full_workflow_qualified': False,
         'verification': 'pass'}

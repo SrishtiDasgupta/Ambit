@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -135,3 +137,31 @@ def test_playbook_stages_real_scheduler_and_runs_inventory_suite_with_independen
     assert any('all_scheduler_access_covered == false' in c for c in checks)
     names = list(tasks)
     assert names.index('Install immutable scheduler query executable') < names.index('Freeze qualification configuration before any controller starts')
+
+
+def test_inventory_report_satisfies_every_shared_playbook_assertion_field():
+    path = Path(__file__).resolve().parents[2] / 'deploy/ansible/controller_capture_qualification_v01.yml'
+    play = yaml.safe_load(path.read_text())[0]
+    task = next(t for t in play['tasks'] if t['name'] == 'Require exact scoped qualification replay')
+    required = set(re.findall(r'ambit_controller_qualifier_verified\.([a-z_]+)',
+                             '\n'.join(task['ansible.builtin.assert']['that'])))
+    config = inventory_configuration()
+    cells = [{'case': case} for case in qualification.CASES]
+    report = qualification._report(config, cells, {'rejected': True})
+    assert required <= report.keys(), 'producer omitted a field required by its shared consumer'
+    assert report['status'] == play['vars']['ambit_controller_qualifier_statuses']['inventory']
+    assert len(report['cells']) == play['vars']['ambit_controller_qualifier_cell_counts']['inventory']
+    assert report['isolated_receiver'] is True
+    assert report['scientific_measurement'] is False
+    assert report['full_workflow_qualified'] is False
+    assert report['slurm_submissions'] == 0
+
+
+@pytest.mark.parametrize('foreign_root', [False, True])
+def test_replay_rejects_foreign_capture_roots_before_claiming_receiver_isolation(foreign_root):
+    config = inventory_configuration()
+    root = qualification.base._OUTPUT / config['qualification_id']
+    captured = qualification.base._capture_root(config)
+    store = SimpleNamespace(root=captured if foreign_root else captured.parent / 'foreign-capture')
+    with pytest.raises(ValueError, match='campaign inventory'):
+        qualification._replay(config, store, root.parent / 'foreign-campaign' if foreign_root else root)

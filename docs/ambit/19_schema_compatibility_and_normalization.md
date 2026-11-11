@@ -1,5 +1,14 @@
 # AMBIT Schema Compatibility and Normalization
 
+The inventory qualification report v0.1 now includes the shared
+`isolated_receiver` member, emitted only after its campaign and capture roots pass
+replay. Its first White Lion invocation completed the native checks and replay
+but failed the final Ansible assertion because this member was omitted. The
+producer/consumer regression now reads the actual playbook's shared field set.
+This corrects the unreleased report contract; raw evidence and other schemas are
+unchanged. That first sealed report is not edited and remains tied to its original
+runtime. The new producer requires a fresh runtime/campaign for qualification.
+
 Scheduler inventory engineering qualification adds report
 `ambit.controller-scheduler-inventory-qualification/v0.1`, configuration
 `ambit.controller-scheduler-inventory-qualification-configuration/v0.1`, contract

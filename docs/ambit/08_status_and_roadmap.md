@@ -1,5 +1,15 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Scheduler inventory shared report contract corrected
+
+Inspected the saved `scheduler-inventory-001` log: all four cells, independent
+replay and inventory-specific acceptance passed, followed by an overall Ansible
+failure for a missing `isolated_receiver` report member. Corrected the producer's
+shared report contract and added a regression against the real playbook consumer
+requirements. Replay explicitly rejects foreign campaign/capture roots before
+asserting isolation. The original sealed report remains unchanged. The agent did
+not run Python, pytest or git; verification and a fresh campaign are pending.
+
 ## 2026-11-11 — Registered scheduler inventory platform harness implemented
 
 After the user's report that the preceding tests passed and changes were pushed,

@@ -1,5 +1,22 @@
 # AMBIT Production Readiness and Release Gates
 
+## Scheduler inventory cells replayed; shared report omission corrected — 2026-11-11
+
+The retained log for `controller-capture-qualification-20261111-scheduler-inventory-001`
+shows the four native cells completed in 86.20 seconds, independent replay passed
+in 4.80 seconds, and all inventory-specific assertions passed. The playbook then
+failed at its shared assertion because the report lacked `isolated_receiver`.
+The overall invocation therefore returned 2; this is not a fully passing campaign
+receipt. Runtime was `f15803d9d135428b7c718389e4c12920629bdf8979a8e575c9e20d100a267990`.
+
+The producer now includes the required isolation field after explicit replay of
+the campaign and capture roots. A regression compares the actual shared playbook's
+field requirements with the producer report, and negative tests reject foreign
+roots. No assertion is removed or defaulted to success. Original evidence is
+untouched; the prior report continues to use its original pinned verifier.
+New portable verification and a fresh build/campaign remain pending. No scientific
+measurement, outside-gateway scheduler coverage or complete G is established.
+
 ## Registered scheduler inventory qualification harness implemented — 2026-11-11
 
 The user reports the preceding tests passed and the changes were pushed; no exact

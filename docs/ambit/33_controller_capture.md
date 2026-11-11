@@ -4,6 +4,15 @@
 
 ## Registered scheduler inventory qualification harness — 2026-11-11
 
+First live invocation `controller-capture-qualification-20261111-scheduler-inventory-001`
+completed all four cells, independent replay and inventory-specific checks, but
+its final shared Ansible assertion failed for the omitted `isolated_receiver`
+report member. The producer now emits this member after checking the exact
+campaign/capture roots. Portable regression checks the actual shared consumer's
+required fields and rejects foreign roots. Overall qualification of the corrected
+producer remains pending; the earlier sealed report is preserved with its original
+runtime and is not rewritten.
+
 `controller_scheduler_inventory_qualification` adds a workload-neutral, four-cell
 engineering campaign to the existing trusted qualification staging. It starts an
 isolated receiver with a campaign-private inventory root; the installed receiver
