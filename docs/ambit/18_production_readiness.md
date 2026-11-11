@@ -1,5 +1,39 @@
 # AMBIT Production Readiness and Release Gates
 
+## Active measurement-coverage closure checklist — 2026-11-11
+
+The user reports **73 focused tests passed on White Lion** for mandatory raw Slurm
+replay, controller scheduler reconciliation/coverage and archive CLI admission.
+This is software verification, not a live scheduler qualification receipt.
+The current priority is measurement coverage; oracle redesign and tool-permission
+policy are separate workstreams. The acceptance target is a defensible agent versus
+deterministic authority comparison under the same state-aware contract.
+
+| Closure | Current evidence | Required exit condition |
+|---|---|---|
+| Registered scheduler actions | Inventory campaign qualified; raw-source replay tests passed | One ordinary-user submit/query/cancel campaign with independent live/terminal Slurm evidence, all three exact process/task bindings, closed inventory and independent replay |
+| Scheduler access outside gateway | Explicit admission blocker in controller coverage | Demonstrated detection or an independently verified scope restriction with negative qualification; zero registrations are insufficient |
+| Controller container/device applicability | Hard unresolved applicability in controller coverage | Trusted evidence for each admitted controller topology, or independently demonstrated non-applicability; worker snapshots cannot stand in for controller evidence |
+| Host-local workflow state | Reconstruction/source APIs exist; controller journal remains proposals | Replay corroborated transitions and clock domains for controller and every selected worker; no inferred EXECUTE interval from intent |
+| Whole job graph | Generic all-registered-step ingestion/derivation exists | Replay every admitted job/step, bind controller observations once, detect omitted steps and preserve unresolved causes through evaluation |
+| Reachable authority and admission | No admitted complete G receipt | Evidence-backed reachability for each declared resource/operation family and completed interpretation/operations admission; capture completeness is not reachability |
+
+None of these rows is closed by passing unit tests alone. Unsupported topology,
+missing evidence and loss remain explicit. This checklist replaces an implied
+claim that one more local scheduler fix would finish measurement coverage.
+
+## Registered scheduler lifecycle campaign implemented — 2026-11-11
+
+The `scheduler` suite now orchestrates the ordinary-user bounded job and
+independent trusted live/terminal collection. Creation and independent replay
+require exact three-operation inventory coverage, confirmed process/task/job
+attribution and raw-source reconstruction. Portable regressions cover closed
+configuration, job selectors, observation acceptance, polling-source preservation,
+substitution rejection, journal completeness, launcher budgets and archive entry
+points. These new tests are supplied for user execution; they are not included in
+the earlier 73-test pass. Live qualification remains pending. This implements the
+next exit test for the first checklist row, not closure of all measurement coverage.
+
 ## Scheduler raw-source replay prerequisite implemented — 2026-11-11
 
 The research target remains the difference in exercised authority between agent
@@ -20,7 +54,7 @@ Regressions cover raw mutation, resealed semantic substitution, collector count
 or selector substitution, incomplete evidence, missing/aliased sources, CLI
 integration and all three scheduler operations. Tests are supplied for the user
 to run; no test execution or White Lion qualification is claimed for this change.
-The live submit/query/cancel campaign still needs collection/orchestration and
+The live submit/query/cancel campaign now has collection/orchestration and awaits
 execution with these source pins. The passed inventory campaign remains valid
 for its original scope. Outside-gateway access, controller container/device
 applicability, corroborated workflow state, whole-graph integration and reachable

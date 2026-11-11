@@ -1,5 +1,38 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Complete polling fixture metadata alignment
+
+The first fixture correction missed `meta.slurm.cluster`. The successful command
+therefore produced a `malformed-source` normalization rejection, leaving no
+acceptable observation. The raw metadata, job record and request now all use the
+configured cluster. Fixture construction checks the first command's rejection
+and the second command's normalized RUNNING observation before replay. A separate
+regression requires foreign metadata to remain rejected despite command success.
+Production validation is unchanged. Tests remain for the user to run.
+
+## 2026-11-11 — Correct scheduler polling regression fixture identity
+
+The user reported 83 passes and one polling replay failure. Source inspection
+found the fixture configured cluster `fixture` but created requests and raw job
+records for `white-lion`. Both now use the configured fixture cluster. Added a
+regression that first replays the valid fixture, then requires an explicit
+identity rejection for a substituted configured cluster. Production replay and
+qualification acceptance are unchanged. The assistant did not execute tests;
+rerun and live qualification remain pending.
+
+## 2026-11-11 — Bounded scheduler reconciliation campaign implemented
+
+After the user reported 73 focused tests passing on White Lion, added the generic
+registered submit/query/cancel qualification. One ordinary-user job is observed
+independently by trusted live-job/step and terminal Slurm collectors. Every polling
+attempt, gateway operation, native controller receipt and process/task binding is
+retained and independently replayed. The shared launcher has an explicit fourth
+suite, pinned scheduler binaries and a one-submission budget; other suites remain
+zero-submission. Failed campaigns retain evidence and cancel only a positively
+recorded owned job. Added portable regressions before behavior and documented a
+finite measurement-coverage closure checklist. New tests have not been run by
+the assistant; live campaign and broader coverage gates remain pending.
+
 ## 2026-11-11 — Mandatory raw Slurm replay before controller reconciliation
 
 Before extending the inventory campaign to live submit/query/cancel, inspection

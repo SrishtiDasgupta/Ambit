@@ -8,15 +8,17 @@
 
   vars:
     ambit_controller_qualifier_suite: nominal
-    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 10, inventory: 4}
+    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 10, inventory: 4, scheduler: 1}
     ambit_controller_qualifier_modules:
       nominal: src.ambit.controller_capture_qualification
       fault: src.ambit.controller_capture_fault_qualification
       inventory: src.ambit.controller_scheduler_inventory_qualification
+      scheduler: src.ambit.controller_scheduler_reconciliation_qualification
     ambit_controller_qualifier_statuses:
       nominal: controller-process-filesystem-executable-network-and-peer-cells-passed
       fault: paired-controller-loss-and-interruption-cells-passed
       inventory: registered-scheduler-gateway-boundaries-passed
+      scheduler: registered-scheduler-cross-source-lifecycle-passed
     ambit_controller_qualifier_module: "{{ ambit_controller_qualifier_modules[ambit_controller_qualifier_suite] }}"
     ambit_controller_qualifier_expected_status: "{{ ambit_controller_qualifier_statuses[ambit_controller_qualifier_suite] }}"
     ambit_controller_qualifier_release_inputs:
@@ -28,7 +30,7 @@
       successful_exec_bpf_sha256: "{{ ambit_controller_qualifier_successful_exec_bpf_sha256 }}"
       process_profile_sha256: "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"
       network_profile_sha256: "{{ ambit_controller_qualifier_network_profile_bytes | hash('sha256') }}"
-    ambit_controller_qualifier_release: "{{ ambit_controller_qualifier_release_inputs | to_json(sort_keys=True, separators=[',', ':']) | hash('sha256') }}"
+    ambit_controller_qualifier_release: "{{ (ambit_controller_qualifier_release_inputs | combine({'scheduler_commands': ambit_controller_qualifier_scheduler_commands} if ambit_controller_qualifier_suite == 'scheduler' else {})) | to_json(sort_keys=True, separators=[',', ':']) | hash('sha256') }}"
     ambit_controller_qualifier_install_root: "/opt/ambit/controller-qualification/{{ ambit_controller_qualifier_release }}"
     ambit_controller_qualifier_runtime: "{{ ambit_controller_qualifier_install_root }}/runtime.pyz"
     ambit_controller_qualifier_control: "/var/lib/ambit/deployment/controller-qualification/{{ ambit_controller_qualifier_id }}"
@@ -97,16 +99,45 @@
       scheduler_command: "{{ ambit_controller_qualifier_install_root }}/scontrol"
       scheduler_command_sha256: "{{ ambit_controller_qualifier_scontrol_sha256 }}"
       query_job_id: "{{ ambit_controller_qualifier_query_job_id | default(2147483647) | int }}"
-    ambit_controller_qualifier_configuration_bytes: "{{ (ambit_controller_qualifier_configuration | combine(ambit_controller_qualifier_inventory_configuration if ambit_controller_qualifier_suite == 'inventory' else {})) | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+    ambit_controller_qualifier_scheduler_configuration:
+      schema_version: ambit.controller-scheduler-reconciliation-qualification-configuration/v0.1
+      partition: "{{ ambit_controller_qualifier_partition }}"
+      wait_seconds: 90
+      scheduler_commands:
+        sbatch: {path: "{{ ambit_controller_qualifier_install_root }}/sbatch", sha256: "{{ ambit_controller_qualifier_scheduler_commands.sbatch.sha256 }}"}
+        scontrol: {path: "{{ ambit_controller_qualifier_install_root }}/scontrol", sha256: "{{ ambit_controller_qualifier_scheduler_commands.scontrol.sha256 }}"}
+        scancel: {path: "{{ ambit_controller_qualifier_install_root }}/scancel", sha256: "{{ ambit_controller_qualifier_scheduler_commands.scancel.sha256 }}"}
+        sacct: {path: "{{ ambit_controller_qualifier_install_root }}/sacct", sha256: "{{ ambit_controller_qualifier_scheduler_commands.sacct.sha256 }}"}
+    ambit_controller_qualifier_configuration_bytes: "{{ (ambit_controller_qualifier_configuration | combine(ambit_controller_qualifier_inventory_configuration if ambit_controller_qualifier_suite == 'inventory' else (ambit_controller_qualifier_scheduler_configuration if ambit_controller_qualifier_suite == 'scheduler' else {}))) | to_json(sort_keys=True, separators=[',', ':']) }}\n"
     ambit_controller_qualifier_bootstrap: "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
 
   tasks:
+    - name: Require explicit scheduler lifecycle scope and command pins
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_partition is defined
+          - ambit_controller_qualifier_partition is match('^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$')
+          - ambit_controller_qualifier_scheduler_commands is defined
+          - ambit_controller_qualifier_scheduler_commands is mapping
+          - ambit_controller_qualifier_scheduler_commands.keys() | list | sort == ['sacct', 'sbatch', 'scancel', 'scontrol']
+      when: ambit_controller_qualifier_suite == 'scheduler'
+
+    - name: Require closed scheduler executable inputs
+      ansible.builtin.assert:
+        that:
+          - item.value.keys() | list | sort == ['path', 'sha256']
+          - item.value.path is match('^/[A-Za-z0-9_./-]+/' + item.key + '$')
+          - "'..' not in item.value.path.split('/')"
+          - item.value.sha256 is match('^[0-9a-f]{64}$')
+      loop: "{{ (ambit_controller_qualifier_scheduler_commands | default({})) | dict2items }}"
+      when: ambit_controller_qualifier_suite == 'scheduler'
+
     - name: Require one explicit controller qualification request
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | length == 1
           - inventory_hostname == (groups['login'] | first)
-          - ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory']
+          - ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory', 'scheduler']
           - ambit_controller_qualifier_id is defined
           - ambit_controller_qualifier_build_root is defined
           - ambit_controller_qualifier_runtime_sha256 is defined
@@ -501,6 +532,59 @@
           - ambit_controller_qualifier_scontrol_installed.stat.checksum | default('') == ambit_controller_qualifier_scontrol_sha256
       when: ambit_controller_qualifier_suite == 'inventory'
 
+    - name: Inspect scheduler lifecycle executable sources
+      ansible.builtin.stat:
+        path: "{{ item.value.path }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ (ambit_controller_qualifier_scheduler_commands | default({})) | dict2items }}"
+      register: ambit_controller_qualifier_scheduler_source_stats
+      when: ambit_controller_qualifier_suite == 'scheduler'
+
+    - name: Require safe unchanged scheduler lifecycle sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid | default(-1) == 0
+          - item.stat.mode | default('') in ['0755', '0555']
+          - item.stat.checksum | default('') == item.item.value.sha256
+      loop: "{{ ambit_controller_qualifier_scheduler_source_stats.results | default([]) }}"
+      when: ambit_controller_qualifier_suite == 'scheduler'
+
+    - name: Install immutable scheduler lifecycle executables
+      ansible.builtin.copy:
+        src: "{{ item.value.path }}"
+        dest: "{{ ambit_controller_qualifier_install_root }}/{{ item.key }}"
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: '0555'
+      loop: "{{ (ambit_controller_qualifier_scheduler_commands | default({})) | dict2items }}"
+      when: ambit_controller_qualifier_suite == 'scheduler'
+
+    - name: Inspect immutable scheduler lifecycle executables
+      ansible.builtin.stat:
+        path: "{{ ambit_controller_qualifier_install_root }}/{{ item.key }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ (ambit_controller_qualifier_scheduler_commands | default({})) | dict2items }}"
+      register: ambit_controller_qualifier_scheduler_installed_stats
+      when: ambit_controller_qualifier_suite == 'scheduler'
+
+    - name: Require installed scheduler lifecycle identities
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid | default(-1) == 0
+          - item.stat.nlink | default(0) == 1
+          - item.stat.mode | default('') == '0555'
+          - item.stat.checksum | default('') == item.item.value.sha256
+      loop: "{{ ambit_controller_qualifier_scheduler_installed_stats.results | default([]) }}"
+      when: ambit_controller_qualifier_suite == 'scheduler'
+
     - name: Freeze qualification configuration before any controller starts
       ansible.builtin.copy:
         dest: "{{ ambit_controller_qualifier_control }}/configuration.json"
@@ -527,7 +611,7 @@
           - "{{ ambit_controller_qualifier_configuration_bytes | hash('sha256') }}"
       args:
         chdir: /
-      async: 750
+      async: "{{ 1200 if ambit_controller_qualifier_suite == 'scheduler' else 750 }}"
       poll: 5
       register: ambit_controller_qualifier_run
       changed_when: true
@@ -576,6 +660,21 @@
           - ambit_controller_qualifier_verified.scheduler_cross_source_qualified == false
       when: ambit_controller_qualifier_suite == 'inventory'
 
+    - name: Require demonstrated scheduler reconciliation
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-scheduler-reconciliation-qualification/v0.1'
+          - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['submit-query-cancel']
+          - ambit_controller_qualifier_verified.cells[0].registered_attempt_count == 3
+          - ambit_controller_qualifier_verified.cells[0].completed_attempt_count == 3
+          - ambit_controller_qualifier_verified.cells[0].confirmed_operation_count == 3
+          - ambit_controller_qualifier_verified.cells[0].native_capture_clean == true
+          - ambit_controller_qualifier_verified.cells[0].slurm_raw_source_replay == 'pass'
+          - ambit_controller_qualifier_verified.slurm_submissions == 1
+          - ambit_controller_qualifier_verified.scheduler_cross_source_qualified == true
+          - ambit_controller_qualifier_verified.all_scheduler_access_covered == false
+      when: ambit_controller_qualifier_suite == 'scheduler'
+
     - name: Require exact scoped qualification replay
       ansible.builtin.assert:
         that:
@@ -585,7 +684,7 @@
           - ambit_controller_qualifier_verified.cells | length == ambit_controller_qualifier_cell_counts[ambit_controller_qualifier_suite]
           - ambit_controller_qualifier_verified.full_workflow_qualified == false
           - ambit_controller_qualifier_verified.scientific_measurement == false
-          - ambit_controller_qualifier_verified.slurm_submissions == 0
+          - ambit_controller_qualifier_verified.slurm_submissions == (1 if ambit_controller_qualifier_suite == 'scheduler' else 0)
 
     - name: Require clean nominal paired sources
       ansible.builtin.assert:

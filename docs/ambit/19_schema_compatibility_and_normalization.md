@@ -1,5 +1,18 @@
 # AMBIT Schema Compatibility and Normalization
 
+The registered scheduler lifecycle engineering suite owns
+`ambit.controller-scheduler-reconciliation-qualification-configuration/v0.1`,
+`ambit.controller-scheduler-reconciliation-worker/v0.1`,
+`ambit.controller-scheduler-reconciliation-contract/v0.1` and
+`ambit.controller-scheduler-reconciliation-qualification/v0.1`.
+Configuration extends the shared v0.5 capture pins with exactly four scheduler
+command pins, an explicit partition and a bounded polling wait. It admits one
+submit/query/cancel cell and does not accept the earlier inventory-only schema.
+It consumes current inventory, process projection, raw Slurm source binding and
+reconciliation v0.2 without changing those schemas. Its report keeps
+`all_scheduler_access_covered=false`, `full_workflow_qualified=false` and
+`scientific_measurement=false` even when registered attribution passes.
+
 Controller scheduler reconciliation input and report are now v0.2. Creation
 requires `slurm_sources` and `slurm_sources_sha256`; the report includes
 `slurm_raw_source_replay=pass`. The source-selection schema is

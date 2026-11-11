@@ -2,6 +2,44 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Registered scheduler lifecycle qualification
+
+`controller_scheduler_reconciliation_qualification` adds an engineering campaign
+for one ordinary-user submit/query/cancel lifecycle. It reuses the existing
+controller capture, trusted gateway inventory, process projection and mandatory
+raw Slurm replay. It has no workload-specific identities or adapters.
+
+The frozen contract permits one scheduler-selected node, one task, one CPU,
+128 MiB and four minutes in an explicitly selected partition. The worker uses
+the ordinary scheduler gateway; root only administers capture and independently
+collects Slurm snapshots outside the measured controller cgroup. The four
+scheduler executables, runtime and existing collector profiles are pinned.
+Release controls separate submission, live-job/step collection, query, cancellation
+and terminal collection. Every polling attempt is retained; replay verifies the
+first acceptable selection, exact commands, raw bytes and normalization.
+
+Success requires three completed registered operations, three independently
+confirmed process/task/job bindings, running live job and numeric step 0,
+cancelled final accounting, a consistent four-source reconciliation, clean
+native controller capture and the exact seven controller proposals. A separate
+verify process replays all inputs and compares the final report. Only then is
+`scheduler_cross_source_qualified=true`. This attributes the successful cancel
+command to the independently observed job; it does not establish that this
+command was the sole cause of the terminal state.
+
+Failure preserves the prefix without a qualification manifest. Cleanup may
+cancel only the positively recorded job ID, as its ordinary owner. If submission
+was not acknowledged with a verifiable ID, no guessed job is cancelled; the
+fixed four-minute job limit bounds an allocated job. Queue wait is separately
+bounded by the qualifier; a pending job without an acknowledged ID still needs
+operator diagnosis. The qualifier never retries submission automatically.
+
+This suite qualifies registered gateway attribution only. Outside-gateway access,
+controller container/device applicability, corroborated workflow state and
+complete G remain open. Controller proposals remain proposals; an engineering
+contract and trusted releases do not replace scientific workflow-state evidence.
+No new live platform result is claimed until the documented campaign passes.
+
 ## Independent Slurm sources for scheduler reconciliation
 
 The authority comparison needs evidence that a controller exercised a scheduler

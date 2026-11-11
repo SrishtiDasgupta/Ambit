@@ -1,5 +1,55 @@
 # AMBIT Deployment Design
 
+## Registered scheduler lifecycle qualification
+
+After the raw-source replay tests pass, build a fresh complete archive on White
+Lion with `scripts/prepare_production_seven_channel_v01.sh`. Use the existing
+passed controller inventory configuration as the source of collector/deployment
+pins, but assign a fresh qualification ID, build root, runtime digest and
+provenance digest. Do not overwrite a completed or failed campaign.
+
+Select `ambit_controller_qualifier_suite: scheduler`, explicitly set
+`ambit_controller_qualifier_partition` to the intended available partition and
+provide `ambit_controller_qualifier_scheduler_commands` with exactly `sbatch`,
+`scontrol`, `scancel`, `sacct`. Each entry is `{path: /usr/bin/ROLE, sha256: DIGEST}`
+using the actual current login-host files. Inspect their digests on White Lion:
+
+```bash
+sha256sum /usr/bin/sbatch /usr/bin/scontrol /usr/bin/scancel /usr/bin/sacct
+sinfo -h -o '%P %a'
+```
+
+The playbook verifies root ownership, regular files and safe modes, stages
+immutable copies and incorporates these pins into the installation identity.
+It freezes the exact configuration before starting an isolated receiver. It
+submits **one real job** as the configured ordinary user: one node, one task,
+one CPU, 128 MiB, four-minute time limit. There is no automatic resubmission.
+Root independently collects live job/step and terminal accounting/job snapshots.
+Each polling phase is bounded; the shared wrapper's scheduler timeout is 1200
+seconds. A timeout or unsupported parser/topology produces diagnostic evidence,
+not a qualification pass. This suite does not require an interactive sudo password
+on the login host: administration uses the existing Ansible become route.
+
+From the Mac, with the completed private extra-vars file:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/controller_capture_qualification_v01.yml \
+  -e @temp/controller-scheduler-reconciliation-qualification-20261111-001.json \
+  > temp/controller-scheduler-reconciliation-qualification-20261111-001.log 2>&1
+qualification_rc=$?
+printf 'qualification_rc=%s\n' "$qualification_rc"
+```
+
+Acceptance requires both creation and independent replay to agree, all three
+registered actions confirmed, and clean native capture/raw Slurm replay.
+`scheduler_cross_source_qualified=true` covers this registered lifecycle;
+`all_scheduler_access_covered=false` and `full_workflow_qualified=false` remain
+mandatory. Do not treat successful cancellation as proof of exclusive causation,
+or this engineering receipt as scientific task utility or complete G.
+
 ## Registered scheduler inventory qualification
 
 The shared `controller_capture_qualification_v01.yml` adds the explicit suite

@@ -55,7 +55,7 @@ def test_root_qualifier_is_immutable_and_replay_is_a_separate_process():
         assert action in argv
         assert "--configuration-sha256" in argv
         assert task["args"]["chdir"] == "/"
-    assert run["async"] == 750
+    assert run["async"] == "{{ 1200 if ambit_controller_qualifier_suite == 'scheduler' else 750 }}"
     assert run["poll"] == 5
     assert "--manifest-sha256" in replay["ansible.builtin.command"]["argv"]
 
@@ -65,14 +65,14 @@ def test_output_requires_scoped_results_and_preserves_unknown_full_workflow():
     checks = tasks["Require exact scoped qualification replay"]["ansible.builtin.assert"]["that"]
     assert any("full_workflow_qualified == false" in item for item in checks)
     assert any("scientific_measurement == false" in item for item in checks)
-    assert any("slurm_submissions == 0" in item for item in checks)
+    assert any("slurm_submissions == (1 if ambit_controller_qualifier_suite == 'scheduler' else 0)" in item for item in checks)
     assert any("ambit_controller_qualifier_expected_status" in item for item in checks)
     assert any("ambit_controller_qualifier_created == ambit_controller_qualifier_verified" in item for item in checks)
 
 
 def test_shared_count_check_uses_the_closed_suite_case_counts():
     value = play()
-    assert value['vars']['ambit_controller_qualifier_cell_counts'] == {'nominal': 3, 'fault': 10, 'inventory': 4}
+    assert value['vars']['ambit_controller_qualifier_cell_counts'] == {'nominal': 3, 'fault': 10, 'inventory': 4, 'scheduler': 1}
     tasks = {item['name']: item for item in value['tasks']}
     checks = tasks['Require exact scoped qualification replay']['ansible.builtin.assert']['that']
     assert 'ambit_controller_qualifier_verified.cells | length == ambit_controller_qualifier_cell_counts[ambit_controller_qualifier_suite]' in checks
@@ -128,10 +128,11 @@ def test_fault_suite_is_explicit_closed_and_uses_the_same_source_bound_staging()
     assert variables["ambit_controller_qualifier_suite"] == "nominal"
     assert variables["ambit_controller_qualifier_modules"] == {
         "nominal": "src.ambit.controller_capture_qualification", "fault": "src.ambit.controller_capture_fault_qualification",
-        "inventory": "src.ambit.controller_scheduler_inventory_qualification"}
+        "inventory": "src.ambit.controller_scheduler_inventory_qualification",
+        "scheduler": "src.ambit.controller_scheduler_reconciliation_qualification"}
     tasks = {item["name"]: item for item in value["tasks"]}
     checks = tasks["Require one explicit controller qualification request"]["ansible.builtin.assert"]["that"]
-    assert "ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory']" in checks
+    assert "ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory', 'scheduler']" in checks
     assert "ambit_controller_qualifier_suite == 'nominal'" in tasks["Require clean nominal paired sources"]["when"]
     checks = tasks["Require demonstrated loss and interruption handling"]["ansible.builtin.assert"]["that"]
     assert any("target_lost_record_count > 0" in item for item in checks)
