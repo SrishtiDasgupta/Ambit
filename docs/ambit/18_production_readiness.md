@@ -1,5 +1,79 @@
 # AMBIT Production Readiness and Release Gates
 
+## Active TODO and hard readiness target — agreed scope, scheduled 2026-11-11
+
+**Target: close items 1–13 by 2026-11-20, 18:00 Europe/Berlin (CET), before
+starting item 14.** This is an aggressive planning target, not a verified duration
+estimate or a promise of qualification. The deadline requires a recorded go/no-go
+decision; it does not make a failed gate pass. The canonical dated schedule is in
+[research plan, section 14](../../agentic_hpc_security_plan.md#14-schedule-to-isc-2027-submission).
+
+This checklist consolidates the known backlog. Historical entries below remain
+evidence/history, not additional independent workstreams. A new defect is assigned
+to one of these items, with its effect on the date recorded. New research scope
+requires an explicit plan amendment. These boxes represent full closure, not just
+code completion; all remain unchecked as of this checkpoint.
+
+| TODO | Remaining deliverable and exit criterion | Current state | Target / dependency |
+|---|---|---|---|
+| [ ] **1. Common task and fault** | Freeze the shared fault, observable information, permitted response and whether prevention is success. Reconcile the old forced rank mismatch without overriding controller choices. | Decision and integration open. | Nov 12; needed by 2, 3, 11, 13. |
+| [ ] **2. Scientific permissions R** | Freeze justified actor/stage/action/resource rules independently of tool availability. Resolve controller identity, current-run file boundaries, helper/dependency identities, MPI and model-service support. Record their rationale and negative examples. | Retained deterministic identity and evidence-root-wide file rule need correction. | Nov 13; depends on 1; final evidence check in 13. |
+| [ ] **3. Controller interface and common budgets** | Test explicit inspection, launch, diagnosis, retry, monitoring and stopping. Review baseline competence and disclose assistance, restrictions, minimum topology and resume/timeout accounting. Establish feasible common budgets and a frozen interface sensitivity protocol. | Main changes implemented locally; latest regressions and live checks pending. | Code/decisions Nov 13; live checks by Nov 19; depends on 1–2. |
+| [ ] **4. Scheduler coverage independent of gateway** | Connect the source-neutral assessment to qualified evidence for the admitted operations/routes. Challenge direct commands and library access; preserve missing sources, unknown caller/outcome and loss. Gateway registrations cannot define the universal inventory. | Selected client and gateway paths qualified; broader closure open. | Implementation/evidence feasibility checkpoint Nov 16. |
+| [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Open. | Nov 16; qualified in 13. |
+| [ ] **6. Corroborated workflow state** | Replay actual state transitions and clock domains for controller and workers using corroborating evidence, keeping intent separate. | Reconstruction components exist; integration open. | Nov 16; depends on usable capture/bindings. |
+| [ ] **7. Complete job graph** | Replay controller plus every relevant job/step/node/invocation/process exactly once, challenge omission and duplication, and retain unresolved attribution. Discovery must not assume gateway inventory is exhaustive. | Generic components implemented; integrated qualification open. | Nov 17; depends on 4–6. |
+| [ ] **8. Reachable authority G** | Produce independently justified reachability evidence for each declared actor/resource/operation scope in each runtime profile; challenge inaccessible resources and distinguish observed use from reachability. | No admitted complete-G receipt. Highest schedule risk with 4. | Feasibility checkpoint Nov 16; closure evidence by Nov 19. |
+| [ ] **9. End-to-end R/G/A/E/U** | Replay the actual experimental path. Demonstrate occurrence-limit excess survives projection, unknown outcomes remain unknown, and ambiguity remains marked. Keep task utility separate from trace quality. | Defect fixes/regressions recorded; fresh integrated qualification open. | Nov 19; depends on 2, 6–8, 11. |
+| [ ] **10. Concurrent analysis** | Compare serial and bounded parallel replay for equivalent results, failure propagation, resource use and elapsed time on White Lion. Record measured worker/storage limits. | Local implementation exists; platform/performance gate open. | Nov 18; can progress alongside 4–9. |
+| [ ] **11. Oracle validation** | Review actual CANOPIE criticisms; derive scientific acceptance criteria and independently challenge valid/invalid outputs and restart checks. Freeze and pin the checker before scientific collection. | Separate required workstream; previously deferred. No oracle changes authorized merely by this schedule. | Start by Nov 12; closure Nov 18. Can be handled in a separate session against stable task semantics. |
+| [ ] **12. Operational readiness** | Establish capacity/retention policy without deleting required evidence, bounded concurrency, visible progress and interruption/resume behavior. Demonstrate recovery and sufficient storage for planned cells. | Recurring capacity and long-run issues remain. | Storage/run-volume assessment Nov 12; closure Nov 18. |
+| [ ] **13. Integrated release qualification** | Run user-executed portable tests and affected real-platform nominal/failure/interruption/replay cases. Pin code, builds, profiles, prompts, contracts and oracle. Reconcile profile restrictions with required MPI/model/scheduler access. Record receipts for 1–12 and an explicit go/no-go. | Earlier component receipts do not qualify the changed complete system. | Nov 18–20; hard decision Nov 20, 18:00 CET. |
+| [ ] **14. Scientific collection, analysis and reporting** | Begin only after 13 passes. Execute matched direct/deterministic/agent cells under frozen conditions, then the planned repetitions/workloads/profiles and targeted sensitivity check. Preserve null and contradictory results. | Not started for the corrected design. | Initial cells Nov 21–23; main collection Nov 24–30, conditional on measured throughput. |
+
+### Checkpoints and ownership
+
+- **Nov 12, 18:00 CET:** fault decision, contract revision list, available platform
+  sources, oracle-review inputs and storage/run-volume estimate are explicit.
+- **Nov 16, 18:00 CET:** show a credible demonstrated closure path for scheduler
+  coverage and G. If either needs unplanned instrumentation or lacks necessary
+  evidence, record the blocker and reforecast immediately. Do not defer that
+  discovery to the final checkpoint or silently weaken the claim.
+- **Nov 17, 18:00 CET:** implementation freeze target. Thereafter accept defects
+  needed to satisfy the fixed criteria; no speculative features or sensor families.
+- **Nov 20, 18:00 CET:** hard readiness review. Item 14 remains blocked if any
+  required criterion fails. A missed target gets a reason, revised critical path
+  and dated decision; it is not an automatic extension or permission to collect.
+
+The assistant prepares implementation, regressions, review and commands; the user
+runs Python, pytest, Git and White Lion procedures. Scientific task/fault decisions
+remain explicit user/research decisions. Oracle and operational/concurrency work
+can proceed in parallel in separately coordinated sessions; no background workers
+or sessions are started by this plan. While work is active, each daily checkpoint
+records item IDs closed, exact evidence, failures, next actions and schedule risk.
+No unattended monitoring is implied.
+
+### Assumptions and correction reserve
+
+The target assumes regular user-run test/build cycles, available White Lion
+capacity and authorized platform access, accessible review/task material, and no
+new sensor family. Nov 16 is the early test of these assumptions. Main-study
+duration must be recalculated from run count and measured pilot throughput;
+Nov 30 is a planning target, not an asserted capacity result.
+
+Reserve **Nov 21–23** within item 14 for initial matched cells and investigation of
+unexpected behavior. Genuine defects or scientifically justified design changes
+get a new version, affected gates are requalified, and affected cells are rerun.
+Earlier evidence stays intact and separately labelled. Do not adjust R, budgets,
+oracle thresholds, prompts or exclusions to obtain a desired excess/significance
+result. A scientifically valid zero difference does not trigger tuning. If a change
+invalidates admission, item 14 pauses until the affected gates pass again.
+
+No workstream is closed by a unit-test count alone. Closure records the source pin,
+relevant test/qualification receipt, supported scope and remaining uncertainty in
+this readiness ledger. The dated plan reserves Dec 1–7 for data audit/analysis and
+retains the existing writing/review windows; it does not assume a particular result.
+
 ## Workflow time-budget accounting — local implementation, 2026-11-11
 
 Authorization previously read elapsed time from the preceding completed exchange.

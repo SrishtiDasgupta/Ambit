@@ -1717,17 +1717,43 @@ The exact tag and branch names must be confirmed before changing Git history.
 - audit traces and task validity; and
 - make the recorded go/no-go decision.
 
-### 2026-11-11 to 2026-11-27
+### Recovery schedule adopted 2026-11-11
 
-- freeze the final design and analysis;
-- execute the full sweep; and
-- begin methods and system-description writing from frozen implementation facts.
+The earlier November full-sweep window was not reached: controller-interface,
+measurement-coverage, reachability and validation gates remain open. This schedule
+supersedes that window. The actionable 14-item backlog and closure evidence are
+tracked in [the readiness TODO](docs/ambit/18_production_readiness.md).
 
-### 2026-11-28 to 2026-12-07
+**Hard pre-collection readiness checkpoint: 2026-11-20, 18:00 Europe/Berlin
+(CET).** Target closure of TODO 1–13 before scientific collection (14). This is an
+aggressive target, not a verified effort estimate or guaranteed completion date.
+A deadline never waives calibration, task validity, oracle validity or required
+coverage. A failed gate means no-go and an explicit reforecast.
 
-- freeze derived data;
-- complete analysis and figures; and
-- write results without post-hoc metric invention.
+| Dates, all CET | Target |
+|---|---|
+| Nov 12–13 | Freeze common task/fault, justified R and controller/budget decisions; test recent changes. Start independent oracle validation and operational preparation. |
+| Nov 14–17 | Close source-neutral scheduler assessment, applicability, state/graph integration and G evidence path. Finish outstanding implementation. In parallel qualify concurrency, oracle and storage/recovery. |
+| Nov 16, 18:00 | Early feasibility review: scheduler coverage and G must have a demonstrated route to closure. Escalate missing evidence or unplanned instrumentation now; record revised dates if needed. |
+| Nov 17, 18:00 | Target implementation freeze; subsequent changes limited to defects against agreed criteria. |
+| Nov 18–20 | Integrated native qualification, full evaluation replay and release/source pinning. Hard go/no-go on Nov 20 at 18:00. |
+| Nov 21–23 | If admitted, begin item 14 with initial matched cells; reserve time for genuine defects and justified corrections. Freeze a new version and requalify/rerun affected cells when necessary. |
+| Nov 24–30 | Main planned collection and targeted interface sensitivity check, conditional on measured run throughput and frozen run counts. Begin methods/system writing from verified facts. |
+| Dec 1–7 | Audit and freeze derived data; complete analysis and figures; write results without post-hoc metric invention. |
+
+The schedule assumes frequent user-run test/build cycles, available cluster
+capacity and authorized access, accessible scientific/review material, and no new
+sensor family. Nov 12 includes a storage/run-volume estimate; Nov 16 checks the
+largest coverage risks. Parallel work means independently coordinated oracle,
+operations and concurrency tasks alongside the measurement critical path, not
+an assumption of unlimited engineering or cluster capacity. User restrictions on
+assistant-executed Python, pytest and Git remain in force.
+
+Correction reserve is for validity and implementation defects, not tuning for a
+desired excess or statistical result. Retain null/contradictory results and all
+sealed earlier evidence. Method changes require rationale, new pins and affected
+requalification before collection resumes. No code-complete milestone alone
+authorizes scientific data collection.
 
 ### 2026-12-01 to 2026-12-14
 

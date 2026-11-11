@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Consolidate remaining work and set a readiness deadline
+
+Added the active 14-item TODO with per-item exit criteria, dependencies and target
+dates to the readiness ledger. Revised canonical plan section 14 to target closure
+of items 1–13 by Nov 20, 18:00 CET, with a Nov 16 scheduler/G feasibility review,
+Nov 17 implementation freeze target and Nov 18–20 integrated qualification. The
+date is a hard decision checkpoint, not a guarantee or permission to waive gates.
+Reserved Nov 21–23 for initial matched cells and evidence-preserving corrections,
+followed by conditional main collection Nov 24–30 and analysis Dec 1–7. Changes to
+obtain a desired effect are not an acceptance condition. No code, evidence, test
+result, deployment or qualification status changed in this scheduling update.
+
 ## 2026-11-11 — Replay authorization time instead of stale completion time
 
 Found a shared harness bug that authorized the next action using the last action's
