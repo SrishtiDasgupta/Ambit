@@ -12,6 +12,11 @@ inspection report without changing raw evidence. No Python/pytest/Git commands
 were run by the assistant. This demonstrates bounded acquisition and candidate
 request correspondence, not complete RPC attribution or checkpoint completion.
 
+Checked the subsequently saved user-run `analysis.json` against the unchanged
+capture digest and independently inspected pairs. Counts and exact pair sequences
+agree; all authority flags remain false. Diagnostic analyzer replay is now recorded,
+without promoting the ambiguous replies or claiming overlapping requests.
+
 ## 2026-11-12 — Keep diagnostic module ownership separate from query privilege
 
 Run 002 reached both-attachment readiness with build 004, then Ansible failed

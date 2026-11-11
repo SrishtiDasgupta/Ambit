@@ -10,8 +10,11 @@ failures; both query children exited zero. Two distinct request digests each
 occur once at client send and once at service receive. The identical 20-byte
 replies form one ambiguous group (two sends, two receives); 34 other send frames
 have no matching receive in this capture. Observed query exchanges are sequential,
-so overlapping-request attribution is not demonstrated. Inspection is not product
-CLI replay. Typed outcomes, causal request/reply identity, rejection/transport
+so overlapping-request attribution is not demonstrated. The subsequently saved
+user-run analyzer output agrees with the inspection: two unique pairs, one
+ambiguous group, 34 unmatched sends, zero unmatched receives, and all authority
+admission flags false. The retained capture digest is unchanged. Typed outcomes,
+causal request/reply identity, rejection/transport
 separation and cross-host evidence remain open; the feasibility gate is not closed.
 
 Build `20261112-feasibility-004` reached both-attachment readiness in diagnostic
