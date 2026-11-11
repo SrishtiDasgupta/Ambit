@@ -1,5 +1,30 @@
 # AMBIT Deployment Design
 
+## Scheduler service implementation diagnostic
+
+Run `scheduler_service_runtime_diagnostic_v01.yml` through the standard wrapper
+from the Mac. This explicitly targets the management node hosting slurmctld,
+not the wrapper's default compute set. The probe only reads service state and
+procfs/executable metadata; it neither restarts services nor changes logging.
+It stages a root-owned digest-specific diagnostic source, avoiding a full sensor
+rebuild. A new local report is required and contains retained failures as well as
+data; diagnostic exit zero is not a qualification result.
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-mgmt \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/scheduler_service_runtime_diagnostic_v01.yml \
+  -e ambit_service_diagnostic_host=white-lion-mgmt \
+  -e ambit_service_diagnostic_unit=slurmctld.service \
+  -e ambit_service_diagnostic_report=/Users/di54nuv/CodeBase/Container_Vulner/temp/scheduler-service-runtime-20261111-001.json
+```
+
+Inspect errors, both views and optional ELF command results before selecting an
+RPC mechanism. Snapshot consistency cannot establish historical service identity,
+continuous coverage or scheduler operation attribution. This report is not an
+admitted authority package. Python/pytest verification is user-run:
+`python -m pytest -q tests/ambit/test_service_runtime_diagnostic.py`.
+
 ## Registered scheduler lifecycle qualification
 
 After the raw-source replay tests pass, build a fresh complete archive on White

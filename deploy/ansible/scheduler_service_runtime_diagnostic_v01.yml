@@ -1,0 +1,100 @@
+---
+- name: Inspect selected scheduler daemon implementation without changing its service
+  hosts: "{{ ambit_service_diagnostic_host }}"
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    service_diagnostic_source: "{{ playbook_dir }}/../../src/ambit/service_runtime_diagnostic.py"
+    service_diagnostic_install: "/var/lib/ambit/diagnostic-tools/{{ service_diagnostic_local.stat.checksum }}/service_runtime_diagnostic.py"
+  tasks:
+    - name: Require one explicit service and private report destination
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == [ambit_service_diagnostic_host]
+          - ambit_service_diagnostic_unit is match('^[A-Za-z0-9][A-Za-z0-9_.@-]{0,127}\.service$')
+          - ambit_service_diagnostic_report is match('^/Users/di54nuv/CodeBase/Container_Vulner/temp/[A-Za-z0-9._-]+\.json$')
+    - name: Inspect fresh local report boundary
+      ansible.builtin.stat:
+        path: "{{ ambit_service_diagnostic_report }}"
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: service_diagnostic_existing
+    - name: Preserve existing reports
+      ansible.builtin.assert:
+        that: not service_diagnostic_existing.stat.exists
+    - name: Inspect exact local diagnostic implementation
+      ansible.builtin.stat:
+        path: "{{ service_diagnostic_source }}"
+        follow: false
+        checksum_algorithm: sha256
+      delegate_to: localhost
+      become: false
+      register: service_diagnostic_local
+    - name: Require regular local diagnostic source
+      ansible.builtin.assert:
+        that:
+          - service_diagnostic_local.stat.isreg
+          - not service_diagnostic_local.stat.islnk
+    - name: Prepare source-specific administrative tool directory
+      ansible.builtin.file:
+        path: "{{ service_diagnostic_install | dirname }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+    - name: Stage immutable diagnostic implementation
+      ansible.builtin.copy:
+        src: "{{ service_diagnostic_source }}"
+        dest: "{{ service_diagnostic_install }}"
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+    - name: Inspect installed diagnostic implementation
+      ansible.builtin.stat:
+        path: "{{ service_diagnostic_install }}"
+        follow: false
+        checksum_algorithm: sha256
+      register: service_diagnostic_remote
+    - name: Require exact trusted installed implementation
+      ansible.builtin.assert:
+        that:
+          - service_diagnostic_remote.stat.isreg
+          - not service_diagnostic_remote.stat.islnk
+          - service_diagnostic_remote.stat.uid == 0
+          - service_diagnostic_remote.stat.nlink == 1
+          - service_diagnostic_remote.stat.mode == '0400'
+          - service_diagnostic_remote.stat.checksum == service_diagnostic_local.stat.checksum
+    - name: Read daemon process lifetime sockets and executable metadata
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - "{{ service_diagnostic_install }}"
+          - --unit
+          - "{{ ambit_service_diagnostic_unit }}"
+          - --expected-source-sha256
+          - "{{ service_diagnostic_local.stat.checksum }}"
+      changed_when: false
+      register: service_diagnostic_result
+      no_log: true
+    - name: Save private diagnostic on the Mac
+      ansible.builtin.copy:
+        dest: "{{ ambit_service_diagnostic_report }}"
+        mode: '0600'
+        content: "{{ service_diagnostic_result.stdout }}\n"
+      delegate_to: localhost
+      become: false
+      no_log: true
+    - name: Report diagnostic location and explicit limits
+      ansible.builtin.debug:
+        msg:
+          result_file: "{{ ambit_service_diagnostic_report }}"
+          errors: "{{ (service_diagnostic_result.stdout | from_json).errors | length }}"
+          snapshot_consistent: "{{ (service_diagnostic_result.stdout | from_json).assessment.snapshot_consistent }}"
+          rpc_attribution_established: false
+          verification: diagnostic-read-only

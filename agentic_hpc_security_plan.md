@@ -2079,3 +2079,21 @@ Slurm documents `AuditRPCs` for inbound RPC identity/type logging; availability,
 fields, outcomes, attribution uniqueness and completeness on White Lion are not
 assumed. UID/address/time proximity alone is insufficient. Do not enable new debug
 logging or claim this closes G on the basis of the diagnostic report.
+
+Service/RPC mechanism selection (2026-11-11): inspect the actual daemon rather
+than assuming the client version identifies its implementation. A source-pinned,
+read-only service diagnostic may capture unit invocation, boot/PID/start ticks,
+the open executable's digest/build metadata, network namespace and owned socket
+inodes at two observation points. This is setup evidence only: neither matching
+views nor a matching listener address authenticates historical traffic or proves
+uninterrupted service identity. It introduces no new sensor family.
+
+Slurm 25.05.3 upstream `_on_primary_msg` audit logging occurs before dispatch;
+authentication/unpacking rejection follows separate branches. Inbound RPC receipt
+must remain separate from authentication failure, dispatch, accepted operation and
+returned outcome. An eventual adapter must retain source-provided request/connection
+incarnation and lifecycle evidence sufficient for an exact client join, with
+explicit missing/ambiguous matches and loss. Client stdout, endpoint matching,
+UID and clock proximity cannot fill missing fields. Inspect the installed daemon
+first; do not enable logging, restrict controller authority, or adopt a daemon
+instrumentation ABI before that evidence is available.

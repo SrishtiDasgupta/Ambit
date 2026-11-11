@@ -6,6 +6,38 @@
 
 ### Network attribution and remaining scheduler investigation
 
+#### Scheduler service/RPC mechanism selection
+
+The retained diagnostic reports client Slurm 25.05.3, controller host
+`white-lion-mgmt`, `DebugFlags=(null)` and controller debug level `info`. These
+client-reported settings do not identify the live daemon executable or establish
+an RPC evidence source. Upstream 25.05.3
+[`controller.c`](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/slurmctld/controller.c)
+logs authenticated RPC receipt in `_on_primary_msg` before rate limiting/dispatch.
+Authentication and unpacking failures take separate paths. The entry does not
+itself record operation completion or prove a unique client-process join.
+Enabling `AuditRPCs` alone is therefore not the proposed closure.
+
+`service_runtime_diagnostic` is a standalone, standard-library administrative
+probe for an explicitly selected systemd service. It reads two unit/process views,
+hashes an opened procfs executable handle, retains ELF notes/symbol-command results,
+and joins TCP listener rows to the process's exact socket descriptors by inode.
+It retains boot identity, PID start ticks, invocation identity and namespace.
+Malformed sources, process/executable changes and descriptor races remain explicit;
+optional command errors/truncation are preserved. Matching views do not establish
+continuity, historical service identity or RPC attribution. The diagnostic is
+not admitted by the authority pipeline and cannot remove a coverage blocker.
+
+The playbook stages exact source under a digest-specific private directory,
+verifies its bytes, runs one read-only probe and saves a fresh private Mac report.
+It does not invoke the daemon, attach probes, change logging or submit jobs.
+Regression tests cover PID reuse/restarts, malformed data, foreign socket inodes,
+IPv6, descriptor races and refusal to promote consistent snapshots into authority.
+Portable tests and the real-daemon probe must be run by the user. Next determine
+whether installed interfaces can provide exact request/connection incarnation,
+authenticated operation and outcome evidence; record missing fields before
+selecting instrumentation.
+
 #### Descriptor I/O and outcome interpretation implementation
 
 White Lion descriptor campaign `20261111-descriptor-io-002` passed on 2026-11-11.

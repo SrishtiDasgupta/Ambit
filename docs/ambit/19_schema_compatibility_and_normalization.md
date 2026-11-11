@@ -1,5 +1,14 @@
 # AMBIT Schema Compatibility and Normalization
 
+`service_runtime_diagnostic` owns `ambit.service-runtime-diagnostic/v0.1`, a
+non-admitted administrative report. It preserves two process/service snapshots,
+raw unit/TCP table data, executable digest/metadata, ELF command results and errors.
+Socket ownership uses exact descriptor inode membership, never port/name/UID alone.
+Snapshot consistency is distinct from authority: service identity, RPC attribution,
+continuous coverage, historical attribution and platform qualification remain false.
+Missing/changed sources remain explicit; there is no normalization into scheduler
+observations or migration of existing evidence.
+
 `controller_network_attribution` owns
 `ambit.controller-network-attribution-input/v0.2` and
 `ambit.controller-network-attribution/v0.2`. It replays unchanged controller

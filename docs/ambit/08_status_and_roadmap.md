@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Bounded scheduler-service mechanism probe implemented
+
+Inspected upstream Slurm 25.05.3 dispatch and retained White Lion configuration.
+Inbound audit receipt alone cannot establish completion or exact client attribution.
+Added a workload-neutral read-only service diagnostic and single-target playbook
+to inspect daemon executable, invocation, process lifetime, namespace, owned
+listener inodes and ELF metadata. Matching snapshots explicitly do not authorize
+retrospective joins or prove continuity. Added portable regressions before
+implementation; tests are left for the user under the session command restriction.
+Ruby YAML parsing passed. No restart, new sensor, logging change or complete-G claim.
+
 ## 2026-11-11 — Fresh attribution demonstrates recovered query sends
 
 Inspected replay summaries, all contact records and manifest-covered worker output

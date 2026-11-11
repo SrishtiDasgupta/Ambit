@@ -24,6 +24,15 @@ claim that one more local scheduler fix would finish measurement coverage.
 
 ## Scheduler library/RPC investigation and network attribution — 2026-11-11
 
+**Current next action:** run the source-pinned service-runtime diagnostic on
+`white-lion-mgmt`. Implementation and portable regressions are present; neither
+has been executed by the assistant. Source inspection of Slurm 25.05.3 shows
+inbound audit receipt precedes dispatch and does not establish completion.
+The diagnostic records daemon executable and process/socket metadata to select
+a feasible exact-attribution mechanism. It is not an authority source: RPC
+attribution and historical/continuous service identity remain false. It introduces
+no new sensor, daemon change or logging configuration.
+
 **Latest bounded platform receipt:** descriptor campaign `20261111-descriptor-io-002`
 passed creation and independent replay: 19 tasks, no failures; 27 transfer/lifecycle
 events and six connect/shutdown events, both clean. Exact scalar/vector/socket
