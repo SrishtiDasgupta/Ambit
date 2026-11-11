@@ -34,6 +34,7 @@ from .host_process_projection import derive_host_process_projection
 from .pilot_task_ancestry_normalizer import VerifiedProcessAnchor
 from .production_native_run_evidence import _file
 from .trusted_capture_inputs import trusted_file, trusted_metadata as _trusted_metadata
+from .trusted_control_publication import publish_trusted_control
 from .controller_network_capture import verify_controller_network_capture, _configuration as network_configuration
 from .network_dynamic_runtime import _artifacts as network_artifacts, ROLES
 from .network_channel_dynamic_capture import DynamicNetworkComponent, build_dynamic_network_capture
@@ -401,8 +402,7 @@ def _worker_configuration(configuration: dict[str, object], case: str, filesyste
 
 
 def _public_write(store: ControllerCaptureStore, path: Path, payload: bytes) -> None:
-    store._write(path, payload, mode=0o444)
-    path.chmod(0o444)
+    publish_trusted_control(path, payload, trusted_uid=store.trusted_uid)
 
 
 def _launch_document(configuration: dict[str, object], case: str, filesystem_probes: dict[str, object]) -> dict[str, object]:

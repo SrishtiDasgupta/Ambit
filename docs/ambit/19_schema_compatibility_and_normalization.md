@@ -1,5 +1,14 @@
 # AMBIT Schema Compatibility and Normalization
 
+Trusted qualification control publication now finalizes bytes and mode before
+exposing the single-link filename through a native exclusive rename. Existing
+destinations (including symlinks) are rejected, and there is no in-place writer or
+post-publication chmod. Control paths, bytes, 0444 mode, ownership checks and
+strict read semantics are unchanged; no schema migration or weaker reader is
+introduced. Linux and macOS use their respective exclusive rename operations;
+an unsupported platform/filesystem fails closed. Updated runtime pins and a fresh
+run distinguish this publisher from prior failed campaigns.
+
 Controller fault qualification report v0.5 requires nine ordered cells: process
 loss, filesystem loss, DNS loss, shutdown loss, transfer loss, DNS exit, shutdown
 exit, transfer exit, receiver interruption. Exit cells freeze zero stress

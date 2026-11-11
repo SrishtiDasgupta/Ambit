@@ -2,6 +2,32 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Concurrent control-file publication
+
+The trusted qualifier publishes worker configuration and release/finish controls
+through `trusted_control_publication.publish_trusted_control`. A temporary file
+in the same trusted directory receives all bytes and its final 0444 mode and is
+fsynced and closed before publication. A descriptor-relative exclusive rename
+then exposes the final name, and the directory is synced. No file metadata or
+content is changed after publication. Existing files, symlinks and directories
+cannot be replaced, including when publishers race.
+
+This uses Linux `renameat2(RENAME_NOREPLACE)` and macOS
+`renameatx_np(RENAME_EXCL)` as defined in the
+[Linux UAPI](https://github.com/torvalds/linux/blob/master/include/uapi/linux/fs.h)
+and [Darwin headers](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/sys/stdio.h).
+Unsupported exclusive rename is an error. A check-then-rename fallback would lose
+exclusion, and a hard-link/unlink sequence would expose link-count/ctime changes
+to strict readers. Neither fallback is used. Failures before publication remove
+only the temporary file owned by that call; failures syncing the directory after
+publication propagate without deleting the published file.
+
+This corrects a race exposed by the `20261111-ne-001` DNS-loss worker: the previous
+publisher made the final name visible while writing, then applied chmod. The
+worker correctly rejected an unstable read. Loss/task-success requirements,
+ownership and stable-read checks remain intact. Native collector evidence is not
+rewritten; fresh runtime qualification is required.
+
 ## Network lifecycle integration boundary — 2026-11-11
 
 The controller launcher now invokes the generic three-producer lifecycle through

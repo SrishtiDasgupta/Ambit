@@ -1,5 +1,18 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Control publication race corrected; qualification pending
+
+Inspected saved `controller-network-exit-diagnostic-20261111-ne-001.log`.
+DNS recorded the intended 36482 ring losses, but its worker exited 65 after a
+strict reader reported `package file changed during read`. Source inspection
+found final-name creation before write completion and a subsequent chmod in
+the shared control publisher. Replaced that sequence with private preparation,
+fsync and exclusive atomic publication, with regression coverage for immediate
+readers, destination preservation, concurrent writers and pre-publication errors.
+Reader validation and qualification criteria are unchanged. Python/pytest/git
+were not run by the implementation agent. Portable tests and fresh nine-cell
+qualification remain pending; failed evidence is retained unchanged.
+
 ## 2026-11-11 — Independent network collector exit cells implemented
 
 Added three role-specific collector deaths to the generic fault campaign, now

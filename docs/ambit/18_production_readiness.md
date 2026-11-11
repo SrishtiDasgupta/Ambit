@@ -1,5 +1,21 @@
 # AMBIT Production Readiness and Release Gates
 
+## Control publication race blocks nine-cell qualification — 2026-11-11
+
+The retained `controller-capture-qualification-20261111-ne-001` diagnostics show
+DNS loss 36482, an incomplete DNS trace, and worker return code 65 with
+`package file changed during read`. Process/filesystem loss cells passed; the
+campaign stopped in DNS loss before the new collector-exit cells. The strict
+qualification rejection was correct.
+
+The control publisher exposed the final filename before completing its write and
+then changed its mode, allowing a waiting reader to observe a content or ctime
+change. Publication now writes, sets mode and syncs privately before an exclusive
+atomic rename. Existing targets cannot be replaced; strict reads are unchanged.
+This is a source-level correction of the observed race, not a successful rerun.
+Portable regression tests and a fresh nine-cell White Lion campaign remain
+pending. Keep the failed campaign unchanged and use a new runtime/run ID.
+
 ## Independent network collector exit implemented, not yet qualified — 2026-11-11
 
 The generic fault runner now has nine mandatory cells. DNS, connect/shutdown and
