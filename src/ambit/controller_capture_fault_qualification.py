@@ -29,6 +29,8 @@ from .controller_capture_launcher_linux import _controller_scope_populated, _ter
 from .controller_filesystem_capture import verify_controller_filesystem_capture
 from .controller_executable_capture import verify_controller_executable_capture
 from .controller_network_capture import verify_controller_network_capture
+from .controller_network_fault_cells import NETWORK_LOSS_CASES, assess_network_loss, stress_network
+from .schemas.network_sensor_records import NetworkSensorContext
 from .network_dynamic_runtime import decode_dynamic_network_configuration, ROLES
 from .storage.jsonl_network_sensor_records import decode_network_sensor_record
 from .controller_process_capture import _manifest, verify_controller_process_capture, _launch_source
@@ -43,10 +45,11 @@ from .storage.jsonl_process_sensor_records import decode_process_sensor_record_l
 from .storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_record
 
 
-CASES = ("process-loss", "filesystem-loss", "receiver-interruption")
-_SCHEMA = "ambit.controller-capture-fault-qualification/v0.3"
+CASES = ("process-loss", "filesystem-loss", *NETWORK_LOSS_CASES, "receiver-interruption")
+_SCHEMA = "ambit.controller-capture-fault-qualification/v0.4"
 _MODULE = "src.ambit.controller_capture_fault_qualification"
 _ITERATIONS = {"process-loss": 4096, "filesystem-loss": 8192, "receiver-interruption": 0}
+_ITERATIONS.update({case: 20000 for case in NETWORK_LOSS_CASES})
 
 
 def fault_contract(case: str) -> dict[str, object]:
@@ -95,7 +98,8 @@ def _worker_document(configuration: dict[str, object], case: str) -> dict[str, o
             "run_id": configuration["qualification_id"] + "-" + case, "execution_uid": configuration["execution_uid"],
             "execution_gid": configuration["execution_gid"], "socket": str(base._socket(configuration)),
             "runtime": configuration["runtime"], "runtime_sha256": configuration["runtime_sha256"],
-            "public": str(public), "iterations": _ITERATIONS[case]}
+            "public": str(public), "iterations": _ITERATIONS[case],
+            **({'dns_port': configuration['network_dns_port']} if case in NETWORK_LOSS_CASES else {})}
 
 
 def _launch_document(configuration: dict[str, object], case: str) -> dict[str, object]:
@@ -157,6 +161,8 @@ def _worker(configuration: dict[str, object]) -> int:
             for _ in range(_ITERATIONS[case]):
                 descriptor = os.open(public / "stress-input", os.O_RDONLY | getattr(os, "O_CLOEXEC", 0))
                 os.close(descriptor)
+        elif case in NETWORK_LOSS_CASES:
+            stress_network(case, _ITERATIONS[case], configuration['dns_port'])
         else:
             raise ValueError("interruption worker was unexpectedly released")
     def drain() -> None:
@@ -203,7 +209,10 @@ def verify_loss_sources(store: ControllerCaptureStore, output: Path, manifest_sh
     binding = json.loads(store._read(output / "process-capture/binding.json"))
     if report["run_id"] != process["run_id"] or report["pid"] != binding["controller_pid"]:
         raise ValueError("fault launch controller identity disagrees")
-    result = assess_loss(channel, report["process_returncode"], process, files)
+    network_role = NETWORK_LOSS_CASES.get(channel + '-loss')
+    if network_role is not None and not network:
+        raise ValueError('network fault requires native network capture')
+    result = ({} if network_role is not None else assess_loss(channel, report["process_returncode"], process, files))
     if executable:
         identities = verify_controller_executable_capture(store=store, directory=output / "executable-capture",
             expected_manifest_sha256=report["executable_capture"]["manifest_sha256"])
@@ -225,12 +234,22 @@ def verify_loss_sources(store: ControllerCaptureStore, output: Path, manifest_sh
         if network_receipt != report['network_capture']:
             raise ValueError('fault network capture receipt disagrees')
         result.update(network_channel_clean=network_receipt['network_channel_clean'], network_loss_qualified=False)
+        if network_role is not None:
+            terminal = json.loads(store._read(output / 'network-capture/native' / network_role / 'terminal.json'))
+            result.update(assess_network_loss(network_role, report['process_returncode'], network_receipt, terminal))
     if before != _manifest(output, store.trusted_uid):
         raise ValueError("fault sources changed during replay")
     return result
 
 
 def _context(root: Path, channel: str, *, live: bool = False) -> tuple[object, bytes]:
+    if channel + '-loss' in NETWORK_LOSS_CASES:
+        # Caller supplies the exact native producer directory, not a PID selector.
+        payload = base.trusted_file(root / 'context.jsonl', mode=0o400)
+        context = decode_network_sensor_record(payload)
+        if not isinstance(context, NetworkSensorContext):
+            raise ValueError('network fault collector context is invalid')
+        return context, payload
     if live:
         candidates = tuple(root.glob(".native.*.partial"))
         if len(candidates) != 1:
@@ -251,11 +270,21 @@ def _context(root: Path, channel: str, *, live: bool = False) -> tuple[object, b
     return context, payload
 
 
+def _target(configuration: dict, store: ControllerCaptureStore, directory: Path, channel: str, *, live: bool = False) -> tuple:
+    role = NETWORK_LOSS_CASES.get(channel + '-loss')
+    if role is not None:
+        context, payload = _context(directory / 'launch/network-capture/native' / role, channel, live=live)
+        profile = json.loads(store._read(Path(configuration['network_profile'])))['producers'][role]
+    else:
+        context, payload = _context(directory / 'launch' / (channel + '-capture'), channel, live=live)
+        profile = json.loads(store._read(Path(configuration[channel + '_profile'])))
+    return context, payload, profile
+
+
 def _pause(configuration: dict[str, object], store: ControllerCaptureStore, directory: Path, receiver: subprocess.Popen,
            case: str, public: Path, run_id: str) -> None:
     channel = case.split("-")[0]
-    context, payload = _context(directory / "launch" / (channel + "-capture"), channel, live=True)
-    profile = json.loads(store._read(Path(configuration[channel + "_profile"])))
+    context, payload, profile = _target(configuration, store, directory, channel, live=True)
     process = PinnedProcess.open(context.collector_pid)
     resumed = False
     try:
@@ -500,10 +529,9 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
                     or store._read(directory / "launch/stdout.raw") != _canonical(expected_worker_result(case)) or store._read(directory / "launch/stderr.raw")):
                 raise ValueError("fault worker or proposal capture disagrees")
             channel = case.split("-")[0]
-            context, payload = _context(directory / "launch" / (channel + "-capture"), channel)
+            context, payload, profile = _target(configuration, store, directory, channel)
             if payload != store._read(directory / "collector-context.jsonl"):
                 raise ValueError("fault paused collector context changed")
-            profile = json.loads(store._read(Path(configuration[channel + "_profile"])))
             pause = json.loads(store._read(directory / "pause.json"))
             verify_pause_evidence(pause, collector_pid=context.collector_pid,
                 collector_sha256=profile["collector_sha256"], boot_id=context.boot_id, source_host=context.node_name)
@@ -530,8 +558,8 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
             "source_host": source_host, "boot_id": boot_id,
             "producer_runtime_sha256": configuration["runtime_sha256"], "isolated_receiver": True,
             "scientific_measurement": False, "full_workflow_qualified": False, "slurm_submissions": 0,
-            'network_loss_qualified': False, 'network_collector_exit_qualified': False,
-            "remaining_gates": ['network-loss-and-collector-exit-qualification', "other-controller-authority-channels", "scheduler-cross-source-qualification", "corroborated-state-and-evaluation", "complete-G"],
+            'network_loss_qualified': True, 'network_collector_exit_qualified': False,
+            "remaining_gates": ['network-collector-exit-qualification', "other-controller-authority-channels", "scheduler-cross-source-qualification", "corroborated-state-and-evaluation", "complete-G"],
             "verification": "pass"}
 
 

@@ -526,15 +526,26 @@
         that:
           - ambit_controller_qualifier_verified.cells[0].case == 'process-loss'
           - ambit_controller_qualifier_verified.cells[1].case == 'filesystem-loss'
-          - ambit_controller_qualifier_verified.cells[2].case == 'receiver-interruption'
+          - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['process-loss', 'filesystem-loss', 'dns-loss', 'shutdown-loss', 'transfer-loss', 'receiver-interruption']
+          - ambit_controller_qualifier_verified.network_loss_qualified == true
+          - ambit_controller_qualifier_verified.network_collector_exit_qualified == false
+          - ambit_controller_qualifier_verified.cells[2].target_lost_record_count > 0
+          - ambit_controller_qualifier_verified.cells[3].target_lost_record_count > 0
+          - ambit_controller_qualifier_verified.cells[4].target_lost_record_count > 0
+          - ambit_controller_qualifier_verified.cells[2].task_returncode == 0
+          - ambit_controller_qualifier_verified.cells[3].task_returncode == 0
+          - ambit_controller_qualifier_verified.cells[4].task_returncode == 0
+          - ambit_controller_qualifier_verified.cells[2].network_channel_clean == false
+          - ambit_controller_qualifier_verified.cells[3].network_channel_clean == false
+          - ambit_controller_qualifier_verified.cells[4].network_channel_clean == false
           - ambit_controller_qualifier_verified.cells[0].target_lost_record_count > 0
           - ambit_controller_qualifier_verified.cells[1].target_lost_record_count > 0
           - ambit_controller_qualifier_verified.cells[0].task_returncode == 0
           - ambit_controller_qualifier_verified.cells[1].task_returncode == 0
           - ambit_controller_qualifier_verified.cells[0].event_channels_clean == false
           - ambit_controller_qualifier_verified.cells[1].event_channels_clean == false
-          - ambit_controller_qualifier_verified.cells[2].escaped_session_descendants_exited == 1
-          - ambit_controller_qualifier_verified.cells[2].successful_launch_published == false
+          - ambit_controller_qualifier_verified.cells[5].escaped_session_descendants_exited == 1
+          - ambit_controller_qualifier_verified.cells[5].successful_launch_published == false
       when: ambit_controller_qualifier_suite == 'fault'
 
     - name: Report scoped controller capture qualification

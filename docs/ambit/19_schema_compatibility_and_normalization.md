@@ -1,5 +1,14 @@
 # AMBIT Schema Compatibility and Normalization
 
+Controller fault qualification report v0.4 requires six ordered cells: process
+loss, filesystem loss, DNS loss, shutdown loss, transfer loss, receiver interruption.
+Network worker documents add a frozen DNS port. Native configuration/ABI and
+pause evidence formats are unchanged. Each network loss result reports its exact
+native producer role and observed ring loss; the report may mark network loss
+qualified only after replaying all required cells. Collector-exit qualification
+remains false. Older three-cell evidence is immutable and must use its original
+runtime for replay; it does not qualify this new campaign.
+
 2026-11-11 local wildcard validation revision: native v0.3 collector validation
 accepts all-zero IPv4/IPv6 addresses only for local endpoints. Those bytes represent
 wildcard bindings, not a specific interface or remote peer. Required lengths,

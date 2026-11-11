@@ -737,3 +737,28 @@ the enrolled lifetime with controller process traces and scheduler reconciliatio
 activate the existing controller sensor families, derive corroborated per-host
 state, and close streaming evaluation and reachability. This reusable boundary
 does not claim those remaining implementations or qualifications are complete.
+# Integrated nominal platform receipt — 2026-11-11
+
+`controller-capture-qualification-20261111-network-004` passed three nominal cells
+and independent semantic replay on White Lion login (kernel 5.15.0-179-generic).
+Manifest: `eb09a4c951adb0cc42a6aeeaec35c0c5db9ec703bf773f70489b10801ac7f63d`.
+All four capture families were clean, executable identities resolved 9/9 per cell,
+TCP coverage included all seven operations and one corroborated EINPROGRESS
+attempt, and DNS included one query/response. Task exits were 0/0/7. This qualifies
+the frozen nominal engineering cells only: workflow state remains proposals-only,
+network loss/collector-exit flags remain false and complete G remains open.
+
+# Network reader-loss qualification implementation
+
+The fault campaign now separately pauses each of the three network readers using
+trusted context and executable pins plus the existing pidfd lifetime/parent check.
+Twenty thousand frozen traffic iterations execute between pause and resume. DNS
+uses sequential loopback query/response pairs; transfer uses Unix socketpair byte
+traffic; shutdown uses fresh Unix socketpairs to avoid TCP port exhaustion.
+The replay verifies all original native packages and requires positive ring loss
+for the selected producer, incomplete network quality, and successful workload
+exit. Missing target loss is a qualification failure, not grounds to edit counters
+or resize the capture ring retrospectively. Six-cell report v0.4 is implemented
+but awaits portable and platform validation. Independent collector-exit testing
+is the next implementation boundary and remains explicitly unqualified.
+

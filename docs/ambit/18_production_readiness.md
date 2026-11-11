@@ -1,5 +1,47 @@
 # AMBIT Production Readiness and Release Gates
 
+## Network reader-loss cells awaiting validation — 2026-11-11
+
+Three native network loss targets are now wired into the generic fault runner:
+DNS, connect/shutdown and lifecycle/transfer. Reports v0.4 can qualify network
+reader loss only after all frozen cells independently replay with positive native
+target ring loss, zero task exit, exact pidfd pause evidence and failed trace
+quality. User tests and fresh White Lion qualification remain pending. Previous
+nominal and fault receipts do not qualify this implementation. Independent network
+collector-exit cells remain unimplemented (`network_collector_exit_qualified=false`).
+Complete G and downstream state/evaluation gates remain open.
+
+## Combined existing fault cells qualified — 2026-11-11
+
+Saved White Lion `controller-capture-qualification-20261111-nf-001` log confirms
+38 successful tasks, zero failures and one expected skip in 98.556 seconds;
+independent replay passed in 4.52 seconds. Manifest
+`86a7f7641b0abd6afa074f171a1d5832e5bfc1e251621170928467080d79281b`.
+Process loss (5852 records) left executable binding unresolved; filesystem loss
+(7809 records) failed trace quality. Both tasks exited zero and network capture
+remained clean. Receiver interruption emptied the cgroup, exited two owned
+processes including one escaped-session descendant, retained failure prefixes and
+published no successful channels/launch. This qualifies these existing fault cells
+with network enabled, not network-reader loss or independent collector exit.
+Those two flags remain false. Scheduler/state/evaluation, applicable remaining
+authority channels and complete G remain open; no production promotion is claimed.
+
+## Integrated controller nominal qualification passed — 2026-11-11
+
+Inspected saved White Lion log for `controller-capture-qualification-20261111-network-004`:
+38 successful tasks, zero failures, one expected skip, 105.321 seconds total;
+independent semantic replay passed in 4.56 seconds. Manifest
+`eb09a4c951adb0cc42a6aeeaec35c0c5db9ec703bf773f70489b10801ac7f63d`
+under runtime `a94c9f532a1f99999bc3f6632e0084443943cd18511203ca7a6681e58b70fbcb`.
+All three cells have clean process/filesystem/executable/network capture, nine
+resolved executable identities with zero unresolved, all seven TCP operations,
+one corroborated EINPROGRESS attempt and one DNS query/response. Expected task
+exits are 0/0/7, independently of trace quality. This supersedes nominal-pending
+notes below only for these cells and exact artifacts. Workflow state remains
+proposals-only. Combined fault qualification, network-specific loss/collector-exit,
+other applicable authority channels, scheduler/state/evaluation and complete G
+remain open. The production receiver was not promoted.
+
 ## Local wildcard collector correction pending qualification — 2026-11-11
 
 Socket subtree 003 passed independent replay (manifest

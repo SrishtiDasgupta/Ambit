@@ -1,5 +1,42 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Three network reader-loss cells implemented
+
+The generic controller fault runner now includes DNS, connect/shutdown and
+lifecycle/transfer reader-loss cells, before receiver interruption. Each freezes
+20,000 workload iterations, identifies the native collector from its trusted
+context and executable profile, and uses the existing birth/parent-checked pidfd
+pause/resume mechanism. Replay checks the exact pause/execute ordering and native
+context, independently replays all network sources, and requires positive target
+ring reservation loss with task exit zero and incomplete combined trace quality.
+No terminal records are synthesized. Shutdown stress uses Unix socketpairs to
+avoid ephemeral-port exhaustion. Fault report v0.4 and the playbook require all
+six cells. Tests were supplied; Python/pytest/git were not run by the agent.
+Independent collector-exit cells are still unimplemented and their flag stays
+false. New runtime build and White Lion validation are required for reader loss.
+
+## 2026-11-11 — Combined existing fault qualification passed
+
+Inspected `controller-capture-qualification-20261111-nf-001`: all three fault
+cells and independent replay passed, 38 tasks, no failures, 98.556 seconds.
+Manifest `86a7f7641b0abd6afa074f171a1d5832e5bfc1e251621170928467080d79281b`.
+Process/filesystem injected loss stayed incomplete despite task exit zero;
+receiver interruption retained failure evidence without successful publication.
+Network capture was enabled, but network-specific loss and collector-exit gates
+remain false. Next implementation gap is those explicit network fault cells and
+their independent native-evidence replay. No complete-G claim.
+
+## 2026-11-11 — Integrated nominal controller capture qualified
+
+White Lion `controller-capture-qualification-20261111-network-004` passed all three
+nominal cells and independent replay (38 tasks, zero failures, 105.321 seconds).
+Manifest `eb09a4c951adb0cc42a6aeeaec35c0c5db9ec703bf773f70489b10801ac7f63d`.
+Process/filesystem/executable/network sources are clean; each cell resolves nine
+executables, covers seven TCP operations, retains one corroborated asynchronous
+connect attempt and one DNS query/response. Task exits 0/0/7 match expectations.
+No complete-G or scientific claim. Next is combined existing fault qualification;
+network-specific loss/collector-exit implementation/qualification remains open.
+
 ## 2026-11-11 — Native local wildcard endpoint validation
 
 Subtree qualification 003 passed all 19 tasks and independent replay, manifest
