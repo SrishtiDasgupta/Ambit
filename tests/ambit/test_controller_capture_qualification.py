@@ -322,7 +322,8 @@ def test_qualification_clients_use_the_ordinary_user_interface(tmp_path, monkeyp
 
 
 def configuration():
-    return {"schema_version": "ambit.controller-capture-qualification-configuration/v0.3",
+    return {"schema_version": "ambit.controller-capture-qualification-configuration/v0.4",
+            "network_profile": "/var/lib/ambit/network.json", "network_profile_sha256": "4" * 64, "network_dns_port": 15353,
             "qualification_id": "controller-capture-qualification-fixture", "runtime": "/opt/qualifier/runtime.pyz",
             "runtime_sha256": "e" * 64, "producer_runtime": "/opt/qualifier/runtime.pyz", "producer_runtime_sha256": "e" * 64,
             "python_sha256": "a" * 64, "process_profile": "/var/lib/ambit/profile.json", "process_profile_sha256": "b" * 64,
@@ -348,7 +349,8 @@ def test_worker_controls_are_readable_without_opening_private_capture_roots():
     assert launch["cwd"].startswith("/var/lib/ambit-controller-qualification-work/")
     assert launch["output_directory"].startswith("/var/lib/ambit/qualification-evidence/")
     assert launch["argv"][5] == config["runtime"]
-    assert launch["schema_version"] == "ambit.controller-launch-plan/v0.4"
+    assert launch["schema_version"] == "ambit.controller-launch-plan/v0.5"
+    assert launch['network_capture_profile_sha256'] == config['network_profile_sha256']
     assert launch["capture_socket"] != "/run/ambit/controller/service.sock"
     assert launch["filesystem_capture_profile_sha256"] == config["filesystem_profile_sha256"]
     assert launch["process_capture_profile_sha256"] == config["process_profile_sha256"]

@@ -47,7 +47,8 @@ def phase_requests(case: str, child_count: int) -> tuple[tuple[str, str, bytes],
 
 def run_workload(*, case: str, child_count: int, capture: ControllerProposalSink,
                  wait_release: Callable[[], None], spawn_child: Callable[[], None],
-                 filesystem_probe: Callable[[], None] | None = None) -> tuple[dict[str, object], int]:
+                 filesystem_probe: Callable[[], None] | None = None,
+                 network_probe: Callable[[], None] | None = None) -> tuple[dict[str, object], int]:
     """Exercise the common proposal interface; no platform truth is synthesized."""
     expected_result(case, child_count)
     controller = CapturedController(capture)
@@ -56,6 +57,8 @@ def run_workload(*, case: str, child_count: int, capture: ControllerProposalSink
     def action():
         if filesystem_probe is not None:
             filesystem_probe()
+        if network_probe is not None:
+            network_probe()
         for _ in range(child_count):
             spawn_child()
         if case == "table-summary":
@@ -87,8 +90,8 @@ def run_workload(*, case: str, child_count: int, capture: ControllerProposalSink
 
 def worker(configuration: dict[str, object]) -> int:
     """Run only after the real receiver has released this dropped-UID worker."""
-    if (configuration.get("schema_version") != "ambit.controller-capture-qualification-worker-configuration/v0.2"
-            or "filesystem_probes" not in configuration
+    if (configuration.get("schema_version") != "ambit.controller-capture-qualification-worker-configuration/v0.3"
+            or "filesystem_probes" not in configuration or "network_probes" not in configuration
             or os.geteuid() != configuration["execution_uid"] or os.getegid() != configuration["execution_gid"]
             or os.environ.get("AMBIT_RUN_ID") != configuration["run_id"]
             or os.environ.get("AMBIT_CONTROLLER_CAPTURE_SOCKET") != configuration["socket"]):
@@ -117,10 +120,12 @@ def worker(configuration: dict[str, object]) -> int:
                                 timeout=5, check=False)
         if result.returncode != 0 or result.stdout or result.stderr:
             raise ValueError("qualification child execution disagrees")
+    from .controller_qualification_network_probes import execute_network_probes
     result, code = run_workload(case=configuration["case"], child_count=configuration["child_count"],
         capture=ControllerCaptureClient(run_id=configuration["run_id"], socket_path=Path(configuration["socket"])),
         wait_release=release, spawn_child=spawn,
-        filesystem_probe=lambda: _filesystem_probe(configuration["filesystem_probes"]))
+        filesystem_probe=lambda: _filesystem_probe(configuration["filesystem_probes"]),
+        network_probe=lambda: execute_network_probes(configuration['network_probes']))
     if _file(child) != configuration["child_executable_sha256"]:
         raise ValueError("qualification child executable changed")
     os.write(1, _canonical(result))

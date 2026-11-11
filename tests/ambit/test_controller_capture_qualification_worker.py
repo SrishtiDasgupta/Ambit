@@ -14,6 +14,15 @@ class Capture:
         self.events.append(event)
 
 
+def test_network_probe_runs_inside_execute_before_declared_failure():
+    actions = []
+    result, code = run_workload(case='declared-failure', child_count=1, capture=Capture(),
+        wait_release=lambda: actions.append('release'), spawn_child=lambda: actions.append('child'),
+        network_probe=lambda: actions.append('network'))
+    assert actions == ['release', 'network', 'child']
+    assert code == 7 and result['declared_outcome'] == 'failed'
+
+
 @pytest.mark.parametrize("case,value,returncode", [
     ("table-summary", 5, 0), ("socket-diagnostic", "health", 0), ("declared-failure", None, 7),
 ])

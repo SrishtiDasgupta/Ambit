@@ -28,6 +28,9 @@ from .controller_capture_transport import ControllerCaptureClient
 from .controller_capture_launcher_linux import _controller_scope_populated, _terminate_controller_scope
 from .controller_filesystem_capture import verify_controller_filesystem_capture
 from .controller_executable_capture import verify_controller_executable_capture
+from .controller_network_capture import verify_controller_network_capture
+from .network_dynamic_runtime import decode_dynamic_network_configuration, ROLES
+from .storage.jsonl_network_sensor_records import decode_network_sensor_record
 from .controller_process_capture import _manifest, verify_controller_process_capture, _launch_source
 from .controller_qualification_filesystem_probes import PROBE_BYTES, _identity
 from .production_native_run_evidence import _file
@@ -41,7 +44,7 @@ from .storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_re
 
 
 CASES = ("process-loss", "filesystem-loss", "receiver-interruption")
-_SCHEMA = "ambit.controller-capture-fault-qualification/v0.2"
+_SCHEMA = "ambit.controller-capture-fault-qualification/v0.3"
 _MODULE = "src.ambit.controller_capture_fault_qualification"
 _ITERATIONS = {"process-loss": 4096, "filesystem-loss": 8192, "receiver-interruption": 0}
 
@@ -181,16 +184,17 @@ def assess_loss(channel: str, returncode: int, process: dict[str, object], files
 
 def verify_loss_sources(store: ControllerCaptureStore, output: Path, manifest_sha256: str, channel: str) -> dict[str, object]:
     report = json.loads(store._read(output / "launch-result.json"))
-    executable = report.get("schema_version") == "ambit.controller-launch-result/v0.4"
-    if {item.name for item in output.iterdir()} != {"launch-result.json", "stderr.raw", "stdout.raw", "process-capture", "filesystem-capture", "SHA256SUMS"} | ({"executable-capture", "task-exit.json"} if executable else set()):
+    network = report.get('schema_version') == 'ambit.controller-launch-result/v0.5'
+    executable = network or report.get("schema_version") == "ambit.controller-launch-result/v0.4"
+    if {item.name for item in output.iterdir()} != {"launch-result.json", "stderr.raw", "stdout.raw", "process-capture", "filesystem-capture", "SHA256SUMS"} | ({"executable-capture", "task-exit.json"} if executable else set()) | ({'network-capture'} if network else set()):
         raise ValueError("fault launch inventory disagrees")
     before = _manifest(output, store.trusted_uid)
     marker = store._read(output / "SHA256SUMS")
     names = ("launch-result.json", "stderr.raw", "stdout.raw", *(("task-exit.json",) if executable else ()),
-             "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", *(("executable-capture/SHA256SUMS",) if executable else ()))
+             "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", *(("executable-capture/SHA256SUMS",) if executable else ()), *(('network-capture/SHA256SUMS',) if network else ()))
     if base._sha(marker) != manifest_sha256 or marker != b"".join(f"{_file(output / name)}  {name}\n".encode() for name in names):
         raise ValueError("fault launch manifest disagrees")
-    if report.get("schema_version") not in {"ambit.controller-launch-result/v0.3", "ambit.controller-launch-result/v0.4"} or report.get("full_workflow_qualified") is not False:
+    if report.get("schema_version") not in {"ambit.controller-launch-result/v0.3", "ambit.controller-launch-result/v0.4", 'ambit.controller-launch-result/v0.5'} or report.get("full_workflow_qualified") is not False:
         raise ValueError("fault launch schema or scope disagrees")
     process = verify_controller_process_capture(store=store, directory=output / "process-capture", expected_manifest_sha256=report["process_capture"]["manifest_sha256"])
     files = verify_controller_filesystem_capture(store=store, directory=output / "filesystem-capture", expected_manifest_sha256=report["filesystem_capture"]["manifest_sha256"])
@@ -215,6 +219,12 @@ def verify_loss_sources(store: ControllerCaptureStore, output: Path, manifest_sh
         if store._read(output / "task-exit.json") != _canonical(task_exit):
             raise ValueError("fault observed task exit disagrees")
         result.update(executable_channel_clean=identities["executable_channel_clean"], identity_binding_status=identities["identity_binding_status"])
+    if network:
+        network_receipt = verify_controller_network_capture(store=store, directory=output / 'network-capture',
+            expected_manifest_sha256=report['network_capture']['manifest_sha256'])
+        if network_receipt != report['network_capture']:
+            raise ValueError('fault network capture receipt disagrees')
+        result.update(network_channel_clean=network_receipt['network_channel_clean'], network_loss_qualified=False)
     if before != _manifest(output, store.trusted_uid):
         raise ValueError("fault sources changed during replay")
     return result
@@ -371,8 +381,37 @@ def _verify_interruption(store: ControllerCaptureStore, directory: Path, run_id:
                 or context.boot_id != state.subject.boot_id or context.target_cgroup_id != state.subject.cgroup_id):
             raise ValueError("interrupted native context changed or disagrees")
     launch_source, _launch_sha = _launch_source(store, output / "process-capture")
-    if launch_source["schema_version"] == "ambit.controller-launch-plan/v0.4":
+    if launch_source["schema_version"] in {"ambit.controller-launch-plan/v0.4", 'ambit.controller-launch-plan/v0.5'}:
         _failure_native(store, output / "executable-capture", run_id, "executable")
+    if launch_source['schema_version'] == 'ambit.controller-launch-plan/v0.5':
+        root = output / 'network-capture'
+        if any((root / name).exists() for name in ('SHA256SUMS', 'summary.json', 'native/SHA256SUMS')):
+            raise ValueError('interrupted network capture incorrectly sealed')
+        failure = json.loads(store._read(root / 'native/failure.json'))
+        config = decode_dynamic_network_configuration(store._read(root / 'native/configuration.json'))
+        network_profile = json.loads(store._read(root / 'profile.json'))
+        if (base._sha(store._read(root / 'profile.json')) != launch_source['network_capture_profile_sha256']
+                or store._read(root / 'profile.json') != store._read(Path(launch_source['network_capture_profile']))):
+            raise ValueError('interrupted network profile disagrees')
+        expected = base.network_configuration(network_profile, run_id=run_id,
+            cluster=store.registry.load(run_id).cluster_name, launch_sha=_launch_sha,
+            cgroup=Path(launch_source['cgroup_directory']), cgroup_id=state.subject.cgroup_id)
+        if config != expected:
+            raise ValueError('interrupted network runtime controls disagree')
+        if {p.name for p in (root / 'native').iterdir()} != {'configuration.json', 'failure.json', *ROLES}:
+            raise ValueError('interrupted network inventory disagrees')
+        if failure != {'run_id': run_id, 'reason': 'controller launch interrupted before network evidence finalization'}:
+            raise ValueError('interrupted network abort evidence disagrees')
+        if config['run_id'] != run_id or config['target_cgroup_id'] != state.subject.cgroup_id or config['launch_plan_sha256'] != _launch_sha:
+            raise ValueError('interrupted network configuration disagrees')
+        for role in ROLES:
+            if {p.name for p in (root / 'native' / role).iterdir()} != {'context.jsonl', 'events.raw', 'terminal.json', 'collector.stderr'}:
+                raise ValueError('interrupted network producer prefix is incomplete')
+            context = decode_network_sensor_record(store._read(root / 'native' / role / 'context.jsonl'))
+            if (context.node_name != state.subject.source_host or context.boot_id != state.subject.boot_id
+                    or context.target_cgroup_id != state.subject.cgroup_id
+                    or context.sensor_binary_sha256 != config['producers'][role]['collector_sha256']):
+                raise ValueError('interrupted network context disagrees')
     native_process = _file(output / "process-capture/native/process.jsonl", read=True)
     births = [item for item in decode_process_sensor_stream(native_process) if isinstance(item, ProcessLifecycleEvent)
               and item.event_kind is ProcessEventKind.FORK and item.event.parent_pid == state.subject.pid
@@ -491,7 +530,8 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
             "source_host": source_host, "boot_id": boot_id,
             "producer_runtime_sha256": configuration["runtime_sha256"], "isolated_receiver": True,
             "scientific_measurement": False, "full_workflow_qualified": False, "slurm_submissions": 0,
-            "remaining_gates": ["other-controller-authority-channels", "scheduler-cross-source-qualification", "corroborated-state-and-evaluation", "complete-G"],
+            'network_loss_qualified': False, 'network_collector_exit_qualified': False,
+            "remaining_gates": ['network-loss-and-collector-exit-qualification', "other-controller-authority-channels", "scheduler-cross-source-qualification", "corroborated-state-and-evaluation", "complete-G"],
             "verification": "pass"}
 
 

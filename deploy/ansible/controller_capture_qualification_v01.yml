@@ -12,7 +12,7 @@
       nominal: src.ambit.controller_capture_qualification
       fault: src.ambit.controller_capture_fault_qualification
     ambit_controller_qualifier_statuses:
-      nominal: controller-process-filesystem-executable-and-peer-cells-passed
+      nominal: controller-process-filesystem-executable-network-and-peer-cells-passed
       fault: paired-controller-loss-and-interruption-cells-passed
     ambit_controller_qualifier_module: "{{ ambit_controller_qualifier_modules[ambit_controller_qualifier_suite] }}"
     ambit_controller_qualifier_expected_status: "{{ ambit_controller_qualifier_statuses[ambit_controller_qualifier_suite] }}"
@@ -24,6 +24,7 @@
       successful_exec_sha256: "{{ ambit_controller_qualifier_successful_exec_sha256 }}"
       successful_exec_bpf_sha256: "{{ ambit_controller_qualifier_successful_exec_bpf_sha256 }}"
       process_profile_sha256: "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"
+      network_profile_sha256: "{{ ambit_controller_qualifier_network_profile_bytes | hash('sha256') }}"
     ambit_controller_qualifier_release: "{{ ambit_controller_qualifier_release_inputs | to_json(sort_keys=True, separators=[',', ':']) | hash('sha256') }}"
     ambit_controller_qualifier_install_root: "/opt/ambit/controller-qualification/{{ ambit_controller_qualifier_release }}"
     ambit_controller_qualifier_runtime: "{{ ambit_controller_qualifier_install_root }}/runtime.pyz"
@@ -63,8 +64,12 @@
       readiness_timeout_seconds: 30
       stop_timeout_seconds: 30
     ambit_controller_qualifier_executable_profile_bytes: "{{ ambit_controller_qualifier_executable_profile | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+    ambit_controller_qualifier_network_profile_bytes: "{{ ambit_controller_qualifier_network_profile | to_json(sort_keys=True, separators=[',', ':']) }}\n"
     ambit_controller_qualifier_configuration:
-      schema_version: ambit.controller-capture-qualification-configuration/v0.3
+      schema_version: ambit.controller-capture-qualification-configuration/v0.4
+      network_profile: "{{ ambit_controller_qualifier_control }}/network-profile.json"
+      network_profile_sha256: "{{ ambit_controller_qualifier_network_profile_bytes | hash('sha256') }}"
+      network_dns_port: "{{ ambit_controller_qualifier_network_profile.dns_server_port }}"
       qualification_id: "{{ ambit_controller_qualifier_id }}"
       runtime: "{{ ambit_controller_qualifier_runtime }}"
       runtime_sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}"
@@ -101,6 +106,12 @@
           - ambit_controller_qualifier_execution_uid is defined
           - ambit_controller_qualifier_execution_gid is defined
           - ambit_controller_qualifier_receiver is defined
+          - ambit_controller_qualifier_network_profile is defined
+          - ambit_controller_qualifier_network_profile.schema_version == 'ambit.controller-network-capture-profile/v0.1'
+          - ambit_controller_qualifier_network_profile.dns_server_port is integer
+          - ambit_controller_qualifier_network_profile.dns_server_port >= 1024
+          - ambit_controller_qualifier_network_profile.dns_server_port < 65535
+          - ambit_controller_qualifier_network_profile.producers.keys() | list | sort == ['dns', 'socket-connect-shutdown', 'socket-lifecycle-transfer']
           - ambit_controller_qualifier_filesystem_build_root is defined
           - ambit_controller_qualifier_filesystem_collector_sha256 is defined
           - ambit_controller_qualifier_filesystem_bpf_sha256 is defined
@@ -416,6 +427,15 @@
         group: root
         mode: '0400'
 
+    - name: Freeze network operating point before any controller starts
+      ansible.builtin.copy:
+        dest: "{{ ambit_controller_qualifier_control }}/network-profile.json"
+        content: "{{ ambit_controller_qualifier_network_profile_bytes }}"
+        force: false
+        owner: root
+        group: root
+        mode: '0400'
+
     - name: Freeze qualification configuration before any controller starts
       ansible.builtin.copy:
         dest: "{{ ambit_controller_qualifier_control }}/configuration.json"
@@ -496,6 +516,9 @@
           - ambit_controller_qualifier_verified.cells | map(attribute='executable_channel_clean') | list == [true, true, true]
           - ambit_controller_qualifier_verified.cells | map(attribute='resolved_executable_count') | list == [9, 9, 9]
           - ambit_controller_qualifier_verified.cells | map(attribute='unresolved_executable_count') | list == [0, 0, 0]
+          - ambit_controller_qualifier_verified.cells | map(attribute='network_channel_clean') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='network_probes.dns_wire_queries') | list == [1, 1, 1]
+          - ambit_controller_qualifier_verified.cells | map(attribute='network_probes.dns_responses') | list == [1, 1, 1]
       when: ambit_controller_qualifier_suite == 'nominal'
 
     - name: Require demonstrated loss and interruption handling

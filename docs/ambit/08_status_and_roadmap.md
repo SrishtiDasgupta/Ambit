@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Combined controller qualification runner upgraded
+
+Added frozen TCP/DNS probes and native replay checks, qualification v0.4 controls,
+worker v0.3 and engineering contract v0.4. Nominal cells use launch v0.5 and retain
+the network receipt and probe plan. The trusted login playbook freezes installed
+network-artifact profile pins. Process/filesystem fault checks include network
+receipts and unsealed abort evidence. Network-specific loss and collector-exit
+qualification remain false. Tests cover missing/substituted probe evidence, exact
+packets, worker ordering, launch pins, fault receipt mismatch and playbook controls.
+No Python, pytest or git commands were run by the agent. User testing and live
+qualification remain pending; no complete-G or scientific result is claimed.
+
 ## 2026-11-11 — Controller network enrollment and launch integration
 
 Added the generic controller network adapter, independent `verify-network` action

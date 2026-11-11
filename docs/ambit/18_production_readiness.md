@@ -1,5 +1,15 @@
 # AMBIT Production Readiness and Release Gates
 
+## Combined nominal controller qualification implementation — 2026-11-11
+
+The runner and trusted login playbook now freeze network profile pins and produce
+v0.5 launches. All three nominal cells require actual TCP/DNS probe coverage and
+native semantic replay alongside process/filesystem/executable checks. Existing
+process/filesystem fault checks account for network receipts and abort prefixes.
+Regression tests are supplied but user execution is pending. No integrated White
+Lion receipt exists yet. Network-specific reader loss and independent collector
+exit gates remain open, explicitly false in the reports. Complete G stays open.
+
 ## Controller network launch wiring — 2026-11-11
 
 Plan/result/receipt v0.5 now require and retain controller network capture.

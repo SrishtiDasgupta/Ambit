@@ -15,11 +15,25 @@ and phase interval to the retained native capture. `verify-network` independentl
 replays these bindings and the native streams. Loss makes aggregate channel
 quality false without changing the independently retained task return code.
 
-This is local implementation, not a live qualification receipt. The existing v0.4
-qualification runner must be upgraded with a frozen network profile and actual
-network probes before running against this launcher. Earlier sealed evidence
-remains replayable; earlier plans cannot initiate a new live launch. Combined
-nominal/loss/interruption qualification and complete G remain pending.
+The qualification runner now generates v0.5 plans with a frozen network profile
+and actual loopback TCP/DNS probes. This is local implementation, not a live
+qualification receipt. Integrated platform execution and complete G remain pending.
+
+Qualification configuration/report v0.4 adds network profile path/digest and a
+declared DNS port. Each nominal cell binds `network-probes.json` into its frozen
+engineering contract. The dropped-UID controller sequentially performs TCP
+bind/listen/connect/accept/send/receive/shutdown and one UDP DNS query/response.
+No helper thread or process changes the process-count oracle. TCP uses DNS port
+plus one; both ports must be unprivileged and available. Conflicts fail closed.
+
+Replay requires clean native sources, all seven TCP operations at the frozen
+loopback endpoint, exact DNS wire bytes and query/socket correspondence, matching
+controller PID/TGID/UID/GID/cgroup, one namespace, and the corroborated execute
+interval. Process-lifetime and enrollment replay are prerequisites. Worker output
+does not substitute for native observations. Existing process/filesystem fault
+replay includes the network receipt and verifies an unsealed network abort on
+interruption. These checks do not qualify network reader loss or independently
+observed collector exits; both qualification flags remain explicitly false.
 
 ## Scope and trust
 

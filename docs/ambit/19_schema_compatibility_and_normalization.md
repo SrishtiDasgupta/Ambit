@@ -1,5 +1,16 @@
 # AMBIT Schema Compatibility and Normalization
 
+Controller qualification configuration/report v0.4 requires network profile
+path/digest and DNS port. Worker configuration v0.3 contains frozen network probes;
+engineering contract v0.4 binds their digest. Probe schema
+`ambit.controller-network-probes/v0.1` fixes DNS/TCP ports and wire payloads.
+Each nominal cell retains that document and requires launch result v0.5. Status
+`controller-process-filesystem-executable-network-and-peer-cells-passed` requires
+original channel replay and exact probe coverage; it is not a scientific result.
+Fault report v0.3 recognizes the extra network boundary and preserves separate
+`network_loss_qualified=false` and `network_collector_exit_qualified=false` gates.
+Native ABIs and sealed evidence are unchanged.
+
 Controller launch plan/result/receipt v0.5 adds mandatory network profile pins,
 network capture receipt and nested manifest. New live launches reject prior plan
 versions; retained older packages retain their original replay interpretation.

@@ -1,5 +1,21 @@
 # AMBIT Deployment Design
 
+Controller qualification v0.4 requires an explicit
+`ambit_controller_qualifier_network_profile` mapping in the private extra-vars file.
+It has exactly `schema_version: ambit.controller-network-capture-profile/v0.1`,
+`dns_server_port`, `readiness_timeout_seconds`, `stop_timeout_seconds`, and
+`producers`. Producers has exactly `dns`, `socket-connect-shutdown`, and
+`socket-lifecycle-transfer`; each supplies `collector`, `collector_sha256`,
+`bpf_object`, `bpf_object_sha256`. Paths must refer to already installed root-owned
+immutable artifacts under `/opt/ambit`; source/build paths are not accepted.
+Use the qualified dynamic-DNS and socket-subtree artifacts. The DNS port must be
+1024 through 65534; the bounded TCP probe uses the next port. Both are loopback.
+The playbook freezes the profile and hashes it into the release and configuration;
+the runner verifies every artifact and custody chain before starting a controller.
+Run through `run_white_lion_ansible.sh` on the Mac with explicit
+`AMBIT_ANSIBLE_LIMIT=white-lion-login`. New runtime build/pins and a fresh ID are
+required. Do not reuse an older private configuration unchanged.
+
 [Previous: Collector lifecycle](06_collector_lifecycle_and_failure.md) ·
 [Documentation index](README.md) · [Next: Status and roadmap](08_status_and_roadmap.md)
 

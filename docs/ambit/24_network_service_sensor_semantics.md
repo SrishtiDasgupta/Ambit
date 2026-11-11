@@ -1,5 +1,13 @@
 # Network-Service Sensor Semantics
 
+The combined controller nominal qualifier now exercises all seven TCP socket
+operations and an exact UDP DNS query/answer under the same controller subtree.
+`controller_qualification_network_probes` compares original decoded evidence with
+the frozen engineering probe and verified controller lifetime/phase binding.
+Query attempts remain distinct from responses. Missing operations, wrong actors,
+changed endpoints, late responses or source loss fail qualification regardless of
+worker exit. Live combined execution is pending; this is no new platform receipt.
+
 ## Combined native lifecycle — local implementation, 2026-11-11
 
 `network_dynamic_runtime` owns DNS and both socket producers as one capture.

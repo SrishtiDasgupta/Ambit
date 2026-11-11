@@ -14,6 +14,53 @@ from src.ambit.controller_capture_fault_qualification import assess_loss, fault_
 from tests.ambit.test_controller_capture_qualification import cell
 
 
+def test_fault_launch_requires_the_same_frozen_network_profile():
+    from tests.ambit.test_controller_capture_qualification import configuration
+    from src.ambit.controller_capture_fault_qualification import _launch_document
+    config = configuration()
+    launch = _launch_document(config, 'process-loss')
+    assert launch['schema_version'] == 'ambit.controller-launch-plan/v0.5'
+    assert launch['network_capture_profile_sha256'] == config['network_profile_sha256']
+
+
+def test_loss_replay_includes_the_network_receipt_and_rejects_disagreement(tmp_path, monkeypatch):
+    import src.ambit.controller_capture_fault_qualification as module
+    captured, directory, source = cell(tmp_path, monkeypatch, paired=True, executable=True, filesystem_loss=1)
+    output = directory / 'launch'
+    network = output / 'network-capture'
+    network.mkdir(mode=0o700)
+    captured._write(network / 'SHA256SUMS', b'fixture-network\n')
+    path = output / 'launch-result.json'
+    report = json.loads(path.read_bytes())
+    receipt = {'manifest_sha256': 'a' * 64, 'network_channel_clean': True}
+    report.update(schema_version='ambit.controller-launch-result/v0.5', network_capture=receipt)
+    path.chmod(0o600); path.write_bytes(_canonical(report)); path.chmod(0o400)
+    marker_path = output / 'SHA256SUMS'
+    marker = marker_path.read_bytes() + f"{module._file(network / 'SHA256SUMS')}  network-capture/SHA256SUMS\n".encode()
+    marker_path.chmod(0o600); marker_path.write_bytes(marker); marker_path.chmod(0o400)
+    # Changing the fixture report invalidates its original manifest entry.
+    # Check rejection before sealing the complete new fixture generation.
+    with pytest.raises(ValueError, match='fault launch manifest disagrees'):
+        verify_loss_sources(captured, output, hashlib.sha256(marker).hexdigest(), 'filesystem')
+    names = ('launch-result.json', 'stderr.raw', 'stdout.raw', 'task-exit.json',
+             'process-capture/SHA256SUMS', 'filesystem-capture/SHA256SUMS',
+             'executable-capture/SHA256SUMS', 'network-capture/SHA256SUMS')
+    marker = b''.join(f"{hashlib.sha256((output / name).read_bytes()).hexdigest()}  {name}\n".encode()
+                      for name in names)
+    marker_path.chmod(0o600); marker_path.write_bytes(marker); marker_path.chmod(0o400)
+    calls = []
+    def verify(**kwargs):
+        calls.append(kwargs)
+        return dict(receipt)
+    monkeypatch.setattr(module, 'verify_controller_network_capture', verify)
+    result = verify_loss_sources(captured, output, module.base._sha(marker), 'filesystem')
+    assert calls[0]['directory'] == network
+    assert result['network_channel_clean'] is True and result['network_loss_qualified'] is False
+    receipt['network_channel_clean'] = False
+    with pytest.raises(ValueError, match='network capture receipt'):
+        verify_loss_sources(captured, output, module.base._sha(marker), 'filesystem')
+
+
 @pytest.mark.parametrize("channel", ["process", "filesystem"])
 def test_loss_requires_positive_real_counter_and_failed_channel_with_successful_task(channel):
     process = {"process_channel_clean": channel != "process", "lost_record_count": int(channel == "process")}

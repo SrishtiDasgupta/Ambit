@@ -12,12 +12,23 @@ def play():
     return yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8"))[0]
 
 
+def test_network_profile_is_frozen_and_nominal_probe_coverage_is_required():
+    value = play()
+    tasks = {item['name']: item for item in value['tasks']}
+    freeze = tasks['Freeze network operating point before any controller starts']['ansible.builtin.copy']
+    assert freeze['mode'] == '0400' and freeze['owner'] == 'root' and freeze['force'] is False
+    assert 'network_profile_sha256' in value['vars']['ambit_controller_qualifier_release_inputs']
+    checks = tasks['Require clean nominal paired sources']['ansible.builtin.assert']['that']
+    assert any('network_channel_clean' in check for check in checks)
+    assert any('dns_responses' in check for check in checks)
+
+
 def test_qualification_targets_login_and_isolates_the_new_receiver_epoch():
     value = play()
     assert value["hosts"] == "login"
     assert value["become_user"] == "root"
     configuration = value["vars"]["ambit_controller_qualifier_configuration"]
-    assert configuration["schema_version"] == "ambit.controller-capture-qualification-configuration/v0.3"
+    assert configuration["schema_version"] == "ambit.controller-capture-qualification-configuration/v0.4"
     assert configuration["producer_runtime_sha256"] == "{{ ambit_controller_qualifier_runtime_sha256 }}"
     assert configuration["producer_runtime"] == configuration["runtime"]
     assert configuration["process_profile_sha256"] == "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"
@@ -64,7 +75,7 @@ def test_filesystem_operating_point_is_pinned_before_running_and_release_covers_
     assert "ambit_controller_qualifier_process_profile.cgroup_probe" in profile["cgroup_probe"]
     release = value["vars"]["ambit_controller_qualifier_release_inputs"]
     assert set(release) == {"runtime_sha256", "filesystem_collector_sha256", "filesystem_bpf_sha256", "process_profile_sha256",
-                            "handoff_sha256", "successful_exec_sha256", "successful_exec_bpf_sha256"}
+                            "handoff_sha256", "successful_exec_sha256", "successful_exec_bpf_sha256", 'network_profile_sha256'}
     freeze = tasks["Freeze filesystem operating point before any controller starts"]["ansible.builtin.copy"]
     assert freeze["force"] is False and freeze["mode"] == "0400" and freeze["owner"] == "root"
     installed = tasks["Require exact trusted filesystem collector before execution"]["ansible.builtin.assert"]["that"]
