@@ -16,8 +16,12 @@ typed service result for a query-only feasibility proof. Client-only returns and
 dispatch-only observation are insufficient. The current network ABI has no frame
 identity; no normalizer or completeness flag was changed. Next preflight reuses
 the existing service diagnostic to inspect the shortlisted boundaries in mapped
-objects. Neither symbol availability nor attachment is currently demonstrated
-for that shortlist; the cross-host causal join remains unproved.
+objects. The saved `scheduler-feasibility-boundaries-20261112-001` report now
+establishes all ten definitions without missing/ambiguous entries in consistent
+service snapshots. Its SHA256 is
+`6434a418431e67fdb4d1b625118f576772f2c2f8b77c05ca5bafbf0c16afa223`.
+Attachment, client-side observation and the cross-host causal join remain
+unproved. The next gate is the bounded live query proof, not another inventory.
 
 ## TODO 4 existing-source feasibility finding — 2026-11-11
 

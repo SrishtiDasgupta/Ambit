@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Scheduler feasibility shortlist is available in service mappings
+
+Inspected the user's completed diagnostic and saved log: all ten shortlisted
+functions have unique definitions, metadata is complete, snapshots are consistent
+and no diagnostic/mapping errors or failed/unreachable tasks are reported. The
+daemon/library byte identities match the retained objects. Recorded report digest
+`6434a418431e67fdb4d1b625118f576772f2c2f8b77c05ca5bafbf0c16afa223`.
+This closes function availability only. Live client capture, argument layouts,
+attachment and causal request/result joins remain unproved; no new qualification
+or complete-G claim is made. No Python, pytest, Git or platform command was run
+by the assistant. The next checkpoint gate is the minimal live query proof.
+
 ## 2026-11-11 — Feasibility investigation selects a bounded query candidate
 
 Inspected exact-version upstream communication and controller receive code and

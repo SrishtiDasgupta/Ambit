@@ -255,6 +255,35 @@ reused for this preflight; symbol presence is not proof of safe attachment or
 semantic feasibility. Stop this candidate if exact framing and causal linkage
 require open-ended decoding or intrusive changes beyond the timebox.
 
+#### Shortlist availability receipt — 2026-11-11
+
+Inspected `temp/scheduler-feasibility-boundaries-20261112-001.json`, SHA256
+`6434a418431e67fdb4d1b625118f576772f2c2f8b77c05ca5bafbf0c16afa223`.
+Despite the report label, its accompanying run log is dated Nov 11, 23:50 CET.
+The management-host diagnostic completed with no failed/unreachable tasks. Both
+sampled service views were consistent, with no diagnostic or mapped-object
+errors. All ten shortlisted symbols have exactly one definition; metadata is
+complete, with no missing or ambiguous definitions. The service was PID 1024,
+start ticks 4722, under systemd invocation
+`6e88d162d5554e6c8e556cb7e9bd046e`, on kernel `5.15.0-202-generic`.
+
+The daemon SHA256 is
+`a56d74d7544f4b22e03e8a2834ae32181a4782f1154c022a30bbf0ad80e2077f`;
+the selected mapped library SHA256 is
+`764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54`.
+These match the retained objects already inspected. This establishes shortlist
+availability in the sampled service mappings only. The report explicitly leaves
+attachment ABI, RPC attribution and platform qualification false; it does not
+inspect a live client process or qualify argument layouts. Reported ELF values
+must not be used directly as file offsets.
+
+Next acceptance step is the bounded query proof: demonstrate actual observations
+at the selected boundaries, exact framing and caller linkage for two same-UID
+clients, and distinct scheduler-rejection versus communication-failure outcomes.
+Do not repeat symbol inventory in place of that proof. Any fresh attachment must
+recheck its actual target identity rather than treating this sampled PID as a
+standing authorization. The one-day deadline and no-go conditions are unchanged.
+
 ## System context
 
 ```mermaid
