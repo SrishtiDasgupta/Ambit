@@ -1,5 +1,21 @@
 # AMBIT Production Readiness and Release Gates
 
+## Controller scheduler applicability bridge implemented; qualification pending — 2026-11-11
+
+Coverage v0.2 independently consumes multiple existing scheduler reconciliation
+packages under explicit manifest/runtime pins. It rejects foreign controller
+captures and duplicate operation identities, preserves unresolved bindings and
+failed attempts, and permits observed scheduler applicability only with confirmed
+controller/process/Slurm evidence. The coverage package and CLI retain/replay
+the selected set. Tests were added before the implementation but were not run by
+the agent. This is local implementation, not platform qualification.
+
+Closure still requires a positive real-platform scheduler reconciliation campaign
+and a trusted complete scheduler-operation inventory. Selected-source agreement
+cannot prove the latter: `operation_inventory_complete=false` continues to block
+full admission. Container/device applicability, corroborated workflow state,
+complete G and evaluation admission remain open. No prior receipt is upgraded.
+
 ## Controller coverage assessment nominal receipt accepted — 2026-11-11
 
 White Lion login campaign `controller-capture-qualification-20261111-coverage-001`

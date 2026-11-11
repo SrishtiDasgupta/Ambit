@@ -23,6 +23,7 @@ from .controller_executable_capture import verify_controller_executable_capture
 from .controller_network_capture import verify_controller_network_capture
 from .controller_credential_capture import capture_controller_credentials, verify_controller_credentials
 from .controller_coverage import materialize_controller_coverage, verify_controller_coverage, require_controller_coverage
+from .controller_scheduler_coverage import SchedulerCoverageSource
 from .controller_process_projection import materialize_controller_process_projection, verify_controller_process_projection
 from .controller_scheduler_reconciliation import (
     materialize_controller_scheduler_reconciliation, verify_controller_scheduler_reconciliation,
@@ -161,6 +162,8 @@ def main(argv: list[str] | None = None) -> int:
         elif name in {"coverage", "require-coverage"}:
             command.add_argument("--launch-output", type=Path, required=True)
             command.add_argument("--launch-manifest-sha256", required=True)
+            command.add_argument("--scheduler-reconciliation", nargs=3, action='append', default=[],
+                                 metavar=('DIRECTORY', 'MANIFEST_SHA256', 'RUNTIME_SHA256'))
             if name == 'coverage':
                 command.add_argument("--destination", type=Path, required=True)
         elif name == "capture-credentials":
@@ -217,13 +220,17 @@ def main(argv: list[str] | None = None) -> int:
         elif arguments.command == "coverage":
             result = materialize_controller_coverage(store=store, launch_output=arguments.launch_output,
                 launch_manifest_sha256=arguments.launch_manifest_sha256, destination=arguments.destination,
-                runtime_sha256=arguments.runtime_sha256)
+                runtime_sha256=arguments.runtime_sha256,
+                scheduler_sources=tuple(SchedulerCoverageSource(Path(path), digest, runtime)
+                    for path, digest, runtime in arguments.scheduler_reconciliation))
         elif arguments.command == "verify-coverage":
             result = verify_controller_coverage(store=store, directory=arguments.directory,
                 expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
         elif arguments.command == "require-coverage":
             result = require_controller_coverage(store=store, launch_output=arguments.launch_output,
-                launch_manifest_sha256=arguments.launch_manifest_sha256)
+                launch_manifest_sha256=arguments.launch_manifest_sha256,
+                scheduler_sources=tuple(SchedulerCoverageSource(Path(path), digest, runtime)
+                    for path, digest, runtime in arguments.scheduler_reconciliation))
         elif arguments.command == "project-process":
             result = materialize_controller_process_projection(store=store, process_capture=arguments.process_capture,
                 process_capture_manifest_sha256=arguments.process_manifest_sha256,

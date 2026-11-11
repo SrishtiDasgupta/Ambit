@@ -1,5 +1,16 @@
 # AMBIT Schema Compatibility and Normalization
 
+Controller coverage report/source v0.2 adds exact scheduler reconciliation
+references (directory, manifest and replay runtime). The report includes
+`ambit.controller-scheduler-coverage/v0.1`, preserving operation IDs/sequences,
+attempt outcomes, binding reasons and scheduler job identities. Confirmed
+cross-source evidence can establish observed applicability; neither selected-set
+agreement nor an empty set establishes complete inventory or non-applicability.
+Explicit operation-inventory and unresolved-operation blockers prevent full
+admission. Source v0.1 remains tied to its original verifier; no raw packages are
+rewritten. Existing per-operation reconciliation and scheduler wire schemas are
+unchanged. Fresh platform qualification is required for this new coverage path.
+
 `ambit.controller-coverage/v0.1` records source-replayed controller capture scopes,
 component completeness, unresolved applicability, source manifest pins and exact
 run/task/lifetime/clock identity. It distinguishes represented capture quality

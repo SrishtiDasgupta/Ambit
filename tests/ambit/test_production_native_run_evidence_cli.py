@@ -76,7 +76,7 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
     ("controller_capture_cli", ("capture-credentials",),
      (b"--classification-sha256", b"--snapshot-sequence", b"--capture-runtime-sha256")),
     ("controller_capture_cli", ("verify-credentials",), (b"--manifest-sha256",)),
-    ("controller_capture_cli", ("coverage",), (b"--launch-output", b"--launch-manifest-sha256", b"--destination")),
+    ("controller_capture_cli", ("coverage",), (b"--launch-output", b"--launch-manifest-sha256", b"--destination", b"--scheduler-reconciliation")),
     ("controller_capture_cli", ("verify-coverage",), (b"--manifest-sha256",)),
     ("controller_capture_cli", ("require-coverage",), (b"--launch-output", b"--launch-manifest-sha256")),
     ("controller_launch_cli", (), (b"start", b"status")),

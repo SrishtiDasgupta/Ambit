@@ -2,6 +2,40 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Scheduler reconciliation inputs to controller coverage — 2026-11-11
+
+Coverage report/source v0.2 accepts a set of explicit scheduler reconciliation
+sources. For `coverage` and `require-coverage`, repeat
+`--scheduler-reconciliation DIRECTORY MANIFEST_SHA256 RUNTIME_SHA256` for each
+source. Publication binds all source paths, manifests and replay runtime epochs;
+`verify-coverage` reloads and independently replays that exact set.
+
+`controller_scheduler_coverage` invokes the existing per-operation reconciliation
+verifier, then requires its process projection to bind the coverage gate's exact
+process-capture manifest, run, contract task, enrolled process lifetime, source
+host and host clock. That subordinate replay binds the gateway attempt and the
+independent Slurm reconciliation. Duplicate source directories, operation IDs,
+source sequences, source operation IDs and bound operation IDs fail closed.
+Confirmed bindings require the exact controller identity and scheduler job;
+valid unresolved bindings retain their original reasons and cannot establish
+observed applicability. Failed scheduler commands retain their failed outcome.
+
+At least one confirmed binding changes scheduler applicability to
+`observed-applicable`; an empty set stays `unresolved` and never means not
+applicable. `all_selected_operations_reconciled` describes only the supplied set.
+`operation_inventory_complete=false` and the explicit
+`scheduler-operation-inventory-completeness` admission blocker remain, because a
+selected list cannot prove that no other scheduler actions occurred. Unresolved
+selected bindings add their own blocker. Container/device applicability and full
+controller admission remain open. There is no workload-name or UID-only join.
+
+Tests use the existing portable gateway/process/Slurm fixture producers and real
+reconciliation replay for submit/query/cancel, failed queries, foreign scope,
+unresolved lineage, duplicate package copies and resealed task substitution.
+The agent did not execute Python/pytest. Positive scheduler-source platform
+qualification and a trusted complete operation inventory remain pending; the
+earlier nominal no-Slurm receipt does not qualify this new path.
+
 ## Controller coverage and applicability gate — 2026-11-11
 
 `controller_coverage` independently replays a manifested v0.6 launch and its five

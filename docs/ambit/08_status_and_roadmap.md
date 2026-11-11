@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Controller coverage consumes reconciled scheduler operation sets
+
+Added a workload-neutral scheduler-source join to coverage v0.2 and the admin CLI.
+Every selected source independently replays controller projection, gateway and
+Slurm reconciliation and must match the exact current process-capture manifest,
+run/task/lifetime/host/clock. Duplicate operations and substituted captures are
+rejected. Confirmed attribution preserves failed command outcomes; unresolved
+bindings keep their reasons. Positive evidence can establish observed scheduler
+applicability, while complete inventory remains explicitly unproven and blocking.
+Supplied regression cases cover submit/query/cancel, failed query, empty input,
+unresolved lineage, foreign scope, copied duplicates and resealed substitution.
+Python, pytest and git were not run by the agent. Positive platform calibration
+and complete inventory implementation remain open, along with other graph gates.
+
 ## 2026-11-11 — Controller coverage assessment nominal qualification passed
 
 Reviewed `controller-capture-qualification-20261111-coverage-001.log`: three nominal

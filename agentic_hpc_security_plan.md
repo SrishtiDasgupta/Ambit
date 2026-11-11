@@ -2000,3 +2000,11 @@ stays unresolved: worker allocation evidence, no observed operations, controller
 intent and operator assertions cannot substitute for controller applicability.
 No generic caller-authored exemption or not-applicable flag is an admission input.
 Credential request-boundary coverage remains limited to the enrolled process.
+
+Positive controller scheduler applicability requires independently reconciled
+gateway, controller process/task attribution and scheduler-origin evidence for
+the exact captured controller lifetime. A selected set of confirmed operations
+establishes observed applicability, not a complete operation inventory. Omitted
+operations, interrupted attempts and scheduler access outside that selected set
+remain a separate coverage obligation. A failed scheduler command may still have
+confirmed attribution; its attempt/result must remain failed in the graph.
