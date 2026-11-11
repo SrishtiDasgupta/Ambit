@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Gate scheduler submission on verified controller enrollment
+
+Inspected the saved scheduler reconciliation `001` log: immutable input staging
+passed, but execution returned 65 with the capture run directory absent. The
+launcher starts asynchronously; the qualifier polled an inventory whose replay
+requires completed enrollment. Added a bounded enrollment wait and verified empty
+inventory before releasing submission. Only absence of the enrollment journal is
+pending; validation failures still abort. Portable regressions use real capture
+and inventory storage to reproduce the ordering and reject changed controls or
+early operations. No test execution or platform success claimed. Failed evidence
+is preserved and the next qualification must use a fresh ID.
+
 ## 2026-11-11 — Complete polling fixture metadata alignment
 
 The first fixture correction missed `meta.slurm.cluster`. The successful command

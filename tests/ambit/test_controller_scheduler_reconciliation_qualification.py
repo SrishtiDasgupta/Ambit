@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -185,3 +187,47 @@ def test_qualification_journal_requires_all_three_actions_and_terminal_declarati
     journal[1]['request']['payload_sha256'] = 'b' * 64
     with pytest.raises(ValueError):
         module.require_journal(journal, results)
+
+
+def test_submission_barrier_waits_for_enrollment_then_replays_the_empty_inventory(tmp_path):
+    from tests.ambit.test_controller_capture import store, subject
+    from tests.ambit.test_controller_capture_launcher import profile
+    from tests.ambit.test_controller_scheduler_inventory import live_profile, NORMALIZER
+
+    captured, frozen = store(tmp_path)
+    captured.runtime_sha256 = 'd' * 64
+    launch = tmp_path / 'launch.json'
+    payload = module._canonical(live_profile({**profile(), 'run_id': frozen.run_id}))
+    captured._write(launch, payload)
+    digest = hashlib.sha256(payload).hexdigest()
+    parent = tmp_path / 'inventories'
+    parent.mkdir(mode=0o700)
+    inventory = parent / frozen.run_id
+    module.initialize_inventory(store=captured, launch_plan=launch, launch_plan_sha256=digest,
+        inventory_root=inventory, normalizer_path=NORMALIZER, clock=lambda: 1, observer=lambda pid: subject())
+    before = {p: p.read_bytes() for p in inventory.rglob('*') if p.is_file()}
+    # Reproduce the failed lifecycle ordering without a fake launcher or sleeps.
+    with pytest.raises(FileNotFoundError):
+        module._entries(captured, inventory)
+    assert module._enrollment_ready(captured, inventory, frozen.run_id) is False
+    captured.enroll(run_id=frozen.run_id, subject=subject(), requester_uid=captured.trusted_uid,
+        launch_plan_sha256=digest)
+    assert module._enrollment_ready(captured, inventory, frozen.run_id) is True
+    assert before == {p: p.read_bytes() for p in inventory.rglob('*') if p.is_file()}
+    # Enrollment presence must not conceal corruption in the frozen controls.
+    header = json.loads((inventory / 'header.json').read_bytes())
+    header['launch_plan_sha256'] = 'f' * 64
+    (inventory / 'header.json').unlink()
+    captured._write(inventory / 'header.json', module._canonical(header))
+    with pytest.raises(ValueError, match='frozen controls disagree'):
+        module._enrollment_ready(captured, inventory, frozen.run_id)
+
+
+def test_submission_barrier_rejects_already_registered_operations(tmp_path):
+    from tests.ambit.test_controller_scheduler_inventory import fixture, execute
+    from src.ambit.controller_scheduler_inventory import LocalInventoryClient
+
+    captured, frozen, inventory, call = fixture(tmp_path)
+    execute(tmp_path, frozen, LocalInventoryClient(frozen.run_id, call))
+    with pytest.raises(ValueError, match='before submission release'):
+        module._enrollment_ready(captured, inventory, frozen.run_id)

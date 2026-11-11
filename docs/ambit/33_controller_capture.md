@@ -17,6 +17,11 @@ scheduler executables, runtime and existing collector profiles are pinned.
 Release controls separate submission, live-job/step collection, query, cancellation
 and terminal collection. Every polling attempt is retained; replay verifies the
 first acceptable selection, exact commands, raw bytes and normalization.
+Before releasing submission, the qualifier waits up to 60 seconds for the trusted
+enrollment journal and replays the initialized inventory against that enrollment.
+The inventory must still be empty. Launcher `running` status alone only means a
+future was scheduled; it does not establish enrollment. Missing enrollment waits,
+while invalid controls or pre-release registrations fail closed.
 
 Success requires three completed registered operations, three independently
 confirmed process/task/job bindings, running live job and numeric step 0,

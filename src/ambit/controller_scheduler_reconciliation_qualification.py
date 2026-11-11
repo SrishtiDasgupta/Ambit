@@ -258,6 +258,19 @@ def _entries(store: ControllerCaptureStore, inventory: Path) -> list[dict]:
         return replay_open_inventory(store=store, root=inventory)
 
 
+def _enrollment_ready(store: ControllerCaptureStore, inventory: Path, run_id: str) -> bool:
+    # Launch status "running" describes a scheduled future, not enrollment.
+    # The trusted store creates the journal after writing the enrollment inputs.
+    # Presence is only a wait condition: inventory replay verifies those inputs.
+    try:
+        (store._root(run_id) / 'phase-journal.jsonl').lstat()
+    except FileNotFoundError:
+        return False
+    if _entries(store, inventory):
+        raise ValueError('scheduler operations registered before submission release')
+    return True
+
+
 def _wait_completed(config: dict, store: ControllerCaptureStore, inventory: Path, count: int) -> list[dict]:
     deadline = time.monotonic() + 50
     while time.monotonic() < deadline:
@@ -484,6 +497,8 @@ def run_qualification(config: dict) -> dict:
         store._write(directory / 'slurm/version.txt', version.stdout)
         receiver = base._start_receiver(base_configuration(config), root, inventory_root=inventories)
         base._client(config, 'src.ambit.controller_launch_cli', ['start', plan.run_id, '--socket', str(base._socket(config))])
+        base._wait(config, plan.run_id,
+            lambda _: _enrollment_ready(store, inventory, plan.run_id), timeout=60)
         base._public_write(store, public / 'submit.release', b'release\n')
         _wait_completed(config, store, inventory, 1)
         submit = verify_controller_scheduler_operation_package(inventory / 'attempt-000001/gateway', normalizer_path=public / 'normalizer.py')

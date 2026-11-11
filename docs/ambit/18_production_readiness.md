@@ -24,6 +24,15 @@ claim that one more local scheduler fix would finish measurement coverage.
 
 ## Registered scheduler lifecycle campaign implemented — 2026-11-11
 
+The first live campaign `controller-capture-qualification-20261111-scheduler-reconciliation-001`
+failed during startup with an absent per-run capture directory. Inspection found
+inventory polling began after asynchronous launch acceptance but before enrollment.
+Added a bounded enrollment barrier with independent empty-inventory replay before
+submission release. Regression tests reproduce the pre-enrollment failure and
+require rejection of corrupt controls and pre-existing registrations. The failed
+campaign remains diagnostic evidence; a fresh build and campaign are required.
+Neither the correction's tests nor its live qualification have been run by the assistant.
+
 The `scheduler` suite now orchestrates the ordinary-user bounded job and
 independent trusted live/terminal collection. Creation and independent replay
 require exact three-operation inventory coverage, confirmed process/task/job
