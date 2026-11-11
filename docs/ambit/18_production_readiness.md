@@ -1,5 +1,21 @@
 # AMBIT Production Readiness and Release Gates
 
+## Credential policy-failure platform receipt accepted — 2026-11-11
+
+White Lion login campaign `controller-capture-qualification-20261111-credential-failure-001`
+passed all ten fault cells and independent semantic replay in 236.29 seconds:
+38 successful tasks, zero failures and one expected skip. Independent replay took
+12.07 seconds. Manifest
+`c3897cc672c5dc25b4af02e06dfd4aa86f3ecfb61649a29a0f53a66885492e19`
+binds runtime `675443860462743cd2900c2c97355df88e5793f70b1f0163083cbcc64731670e`.
+The new policy-input fault retained its first completed snapshot, rejected request
+two and its retry, stopped the worker and all three network collectors, left the
+cgroup empty and kept the receiver alive. Neither launch nor credential lifecycle
+success was published. This qualifies the declared unsafe-policy rejection and
+containment slice on this frozen platform configuration. Arbitrary credential
+reader failures, broader controller applicability, scheduler cross-source
+qualification, corroborated state/evaluation and complete G remain open.
+
 ## Credential policy fault cell implemented; qualification pending — 2026-11-11
 
 Fault qualifier v0.7 adds a tenth generic cell that changes only the unsealed

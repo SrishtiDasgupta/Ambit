@@ -33,7 +33,15 @@ rejection, not all procfs reader errors, all credential carriers, continuous
 coverage or complete G. Portable tests use injected clocks and transports only
 inside tests; the White Lion cell uses actual file metadata, sockets, pidfds and
 the production receiver/launcher with no monkeypatches. Implementation is present;
-tests have not been run by the agent and fresh platform qualification is pending.
+tests have not been run by the agent. White Lion login campaign
+`controller-capture-qualification-20261111-credential-failure-001` subsequently
+passed all ten cells and independent semantic replay with runtime
+`675443860462743cd2900c2c97355df88e5793f70b1f0163083cbcc64731670e`.
+Manifest `c3897cc672c5dc25b4af02e06dfd4aa86f3ecfb61649a29a0f53a66885492e19`
+binds this receipt. The policy cell retained one completed snapshot, observed two
+rejections and verified worker/collector termination, an empty cgroup, a live
+receiver and no successful launch/lifecycle publication. The declared policy-input
+failure slice is qualified for that configuration; broader reader faults remain open.
 
 ## Bounded qualification socket addresses — 2026-11-11
 

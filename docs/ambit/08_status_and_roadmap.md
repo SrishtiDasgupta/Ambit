@@ -1,5 +1,18 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Ten-cell credential policy-failure campaign passed
+
+Reviewed the saved `controller-capture-qualification-20261111-credential-failure-001.log`:
+ten fault cases and independent semantic replay passed in 236.29 seconds, with
+zero failed tasks. Manifest
+`c3897cc672c5dc25b4af02e06dfd4aa86f3ecfb61649a29a0f53a66885492e19`
+binds runtime `675443860462743cd2900c2c97355df88e5793f70b1f0163083cbcc64731670e`.
+The policy fault preserved one snapshot and observed two rejection responses,
+worker/collector termination, an empty cgroup and a live receiver, without
+successful launch or lifecycle publication. This closes only the declared
+unsafe-policy failure calibration; arbitrary reader faults and complete G remain
+open. No scientific measurement or broader applicability claim is added.
+
 ## 2026-11-11 — Generic credential policy-failure qualification implemented
 
 Added a tenth fault cell using a real metadata change to the unsealed policy copy,
