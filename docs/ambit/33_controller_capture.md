@@ -47,6 +47,18 @@ or scientific measurement. The next investigation uses a fresh read-only
 scheduler-client capture with these exact artifacts to inspect descriptor traffic;
 old captures cannot supply events the earlier collector did not instrument.
 
+Fresh campaign `controller-capture-qualification-20261111-descriptor-scheduler-001`
+passed creation and independent replay with the same updated collectors.
+Manifest: `f513fe0d40334922f08fabfaa0a44a46a65e0a997b0f57b6223aa481b36e73b3`.
+The inspected log records 44 successful tasks, no failures, 97 seconds total;
+direct-query, renamed-query and no-client retained unaccounted execution counts
+`[1, 1, 0]`, zero unresolved executions and clean captures. Both query workers
+reported return code 1. Their scheduler outcomes remain unknown; this receipt
+does not establish successful queries or explain those return codes. Fresh
+network attribution and inspection of manifest-covered worker output are next,
+without rerunning workloads. Descriptor traffic recovery and scheduler RPC
+semantics are not inferred from this execution-audit receipt alone.
+
 The existing socket transfer object now includes read/write/readv/writev entry and
 exit hooks. These entries remain candidates until `sock_read_iter` or
 `sock_write_iter` identifies the actual kernel socket file. The message security

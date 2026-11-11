@@ -45,6 +45,14 @@ Five loss cells, three network collector exits, unsafe credential policy and
 receiver interruption passed. Updated-collector integration and these declared
 fault gates are closed. Library/RPC semantics and G remain open.
 
+Fresh scheduler-client campaign `20261111-descriptor-scheduler-001` passed creation
+and independent replay using these artifacts: 44 tasks, no failures, 97 seconds,
+manifest `f513fe0d40334922f08fabfaa0a44a46a65e0a997b0f57b6223aa481b36e73b3`.
+Direct/renamed/no-client execution counts were `[1, 1, 0]`, with zero unresolved
+executions and clean capture. Both query workers returned 1; scheduler outcomes
+remain unknown. Network attribution and worker-output inspection are pending;
+this receipt does not establish recovered descriptor traffic or RPC coverage.
+
 Descriptor-I/O extension is qualified only at the bounded operating points above;
 nonblocking return interpretation still requires its measurement-path checks.
 The existing collector now pairs read/write/readv/writev

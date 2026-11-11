@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Fresh scheduler-client capture with descriptor collectors
+
+Inspected campaign `controller-capture-qualification-20261111-descriptor-scheduler-001`:
+creation and independent replay passed, 44 tasks and no failures in 97 seconds.
+Manifest `f513fe0d40334922f08fabfaa0a44a46a65e0a997b0f57b6223aa481b36e73b3`.
+Direct/renamed/no-client unaccounted execution counts were `[1, 1, 0]`, with zero
+unresolved executions and clean capture. Both query workers returned 1; their
+scheduler outcomes remain unknown. Prepared attribution replay and fetching of
+manifest-covered worker output to inspect network events and the query errors.
+No recovered-traffic, RPC-coverage or complete-G claim is made yet.
+
 ## 2026-11-11 — Updated descriptor collectors passed fault requalification
 
 Inspected the saved log for
