@@ -1,5 +1,13 @@
 # AMBIT Schema Compatibility and Normalization
 
+2026-11-11 local wildcard validation revision: native v0.3 collector validation
+accepts all-zero IPv4/IPv6 addresses only for local endpoints. Those bytes represent
+wildcard bindings, not a specific interface or remote peer. Required lengths,
+transport/kind, padding and operation-dependent port checks remain unchanged.
+The Python endpoint codec already represents these addresses; ABI/schema versions
+are unchanged. New collector digests identify the validation revision. Failed
+captures remain failed, and fresh native qualification is required.
+
 2026-11-11 integrated TCP probe revision: socket ABI v0.3 retains observed local
 IPv4/IPv6 tuples for kernel-bound sockets, including accepted connections. Zero
 local port before autobind remains absent; failed reads remain loss. Existing

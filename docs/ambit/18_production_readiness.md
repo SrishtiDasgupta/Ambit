@@ -1,5 +1,15 @@
 # AMBIT Production Readiness and Release Gates
 
+## Local wildcard collector correction pending qualification — 2026-11-11
+
+Socket subtree 003 passed independent replay (manifest
+`3adc7c268aa5c559886c815ae6db695401a27f913d06a7d3559ab8d783f85981`).
+Integrated controller attempt 003 remains failed: clean shutdown/DNS, one rejected
+transfer ABI record. Local wildcard validation was inconsistent with newly captured
+kernel UDP bindings and is corrected without admitting unspecified remote peers.
+The actual C validator passes its strict compiled regression harness; Python tests
+and new native build/live replay remain pending. No full-workflow qualification.
+
 ## Integrated probe semantics correction — 2026-11-11
 
 Socket subtree qualification 002 passed independent replay (manifest

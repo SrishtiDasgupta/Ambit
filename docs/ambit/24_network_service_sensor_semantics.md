@@ -1,5 +1,14 @@
 # Network-Service Sensor Semantics
 
+## Local wildcard bindings
+
+IPv4 `0.0.0.0` and IPv6 `::` are valid observed local wildcard bindings, including
+UDP autobind. Retain them literally; do not substitute a routed interface address
+or interpret them as a concrete peer. Native v0.3 local endpoint validation admits
+these values while remote peer validation continues to reject unspecified IPs.
+Port, length, padding and transport checks remain strict. The 2026-11-11 revision
+has compiled validator regression coverage but still needs live qualification.
+
 ## Asynchronous connect and accepted local endpoints
 
 The engineering controller probe uses timeout-enabled sockets: Linux connect may

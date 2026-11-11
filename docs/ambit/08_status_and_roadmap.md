@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Native local wildcard endpoint validation
+
+Subtree qualification 003 passed all 19 tasks and independent replay, manifest
+`3adc7c268aa5c559886c815ae6db695401a27f913d06a7d3559ab8d783f85981`.
+Integrated attempt 003 retained 8/8 clean shutdown records and two clean DNS
+records, but transfer capture rejected one UDP receive ABI record after local
+tuple capture was added. The diagnostic does not retain its address bytes.
+Inspection found that the native validator rejects all-zero local IP addresses,
+including valid UDP wildcard/autobind addresses. Local and remote validation now
+distinguish that case: local wildcard is valid, remote unspecified remains invalid.
+The compiled production-validator harness passed strict C warnings and positive/
+negative IPv4/IPv6 cases. Python/pytest/git were not run by the agent. User tests,
+new native collector pins and live qualification remain required; failed evidence
+is unchanged and complete G remains unqualified.
+
 ## 2026-11-11 — Retained integrated TCP probe diagnosis
 
 Subtree qualification 002 passed all 19 tasks and independent replay, manifest

@@ -244,7 +244,8 @@ static int valid_v03_endpoint(
     const ambit_collector_u8 *address,
     ambit_collector_u16 transport,
     int allow_absent,
-    int allow_zero_ip_port)
+    int allow_zero_ip_port,
+    int allow_unspecified_local_ip)
 {
     const ambit_collector_u16 kind = kind_and_flags & 0x7fffU;
 
@@ -256,7 +257,9 @@ static int valid_v03_endpoint(
         && (kind_and_flags & 0x8000U) == 0U
         && (port != 0U || allow_zero_ip_port)
         && length == (family == 2U ? 4U : 16U)
-        && any_nonzero(address, length))
+        /* INADDR_ANY/in6addr_any is a real local binding, including UDP
+         * autobind. It is not an identified remote peer. */
+        && (allow_unspecified_local_ip || any_nonzero(address, length)))
         return zero_tail(address, length, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
     if (family == 16U
         && (transport == 3U || transport == 4U)
@@ -325,19 +328,19 @@ static int valid_record(
                     record->local_endpoint_kind, record->local_port,
                     record->local_address_length, record->local_address,
                     record->transport_protocol, 0,
-                    record->operation == 1U || record->operation == 2U)
+                    record->operation == 1U || record->operation == 2U, 1)
                 && valid_v03_endpoint(record->remote_address_family,
                     record->remote_endpoint_kind, record->remote_port,
                     record->remote_address_length, record->remote_address,
-                    record->transport_protocol, 1, 0))
+                    record->transport_protocol, 1, 0, 0))
             : (valid_v03_endpoint(record->local_address_family,
                     record->local_endpoint_kind, record->local_port,
                     record->local_address_length, record->local_address,
-                    record->transport_protocol, 1, 0)
+                    record->transport_protocol, 1, 0, 1)
                 && valid_v03_endpoint(record->remote_address_family,
                     record->remote_endpoint_kind, record->remote_port,
                     record->remote_address_length, record->remote_address,
-                    record->transport_protocol, record->operation == 6U, 0)))
+                    record->transport_protocol, record->operation == 6U, 0, 0)))
         && (((record->operation == 5U || record->operation == 6U)
                 && record->result_errno == 0U)
             ? record->has_bytes_transferred == 1U
