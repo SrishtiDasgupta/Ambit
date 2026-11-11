@@ -1,5 +1,18 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — One-day scheduler feasibility checkpoint accepted
+
+Recorded the user's agreement to a bounded checkpoint ending Nov 12 at 23:45 CET
+in the canonical plan, architecture and readiness ledger. Defined alternative
+observation boundaries, same-UID concurrent caller/request/result proof,
+rejection-versus-transport-failure checks, evidence retention and explicit stop
+conditions. Inspected retained daemon/library object reports: both leave layout
+and attachment unqualified. No prototype or platform proof is claimed. This is a
+timeboxed investigation, not authorization for an unbounded new sensor family,
+mandatory gateway or silent narrowing of scientific scope. No Python, pytest,
+Git or live platform command was executed. Existing qualification receipts remain
+valid within their documented boundaries.
+
 ## 2026-11-11 — Existing-source scheduler audit identifies the actual blocker
 
 Inspected retained Slurm 25.05.3 configuration and consistent-but-non-admitted

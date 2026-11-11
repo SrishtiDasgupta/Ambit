@@ -36,6 +36,14 @@ erase current coverage blockers. Further custom Slurm RPC/DWARF/register-probe
 development is deferred while evidence requirements and existing platform
 interfaces are assessed per operation. Binary-identity and RPC-contract foundations
 are retained as non-admitted work, not assumed prerequisites for the product.
+On 2026-11-11 the user authorized a bounded one-day scheduler-observation
+feasibility checkpoint, ending **2026-11-12 at 23:45 Europe/Berlin (CET)**.
+This authorizes investigation and preparation of a minimal proof, not a new
+production sensor family or a change to the measurement scope. The checkpoint
+must assess exact caller/request/result attribution without mandatory gateway
+routing; its evidence and stop conditions are specified in the architecture
+document. An unavailable or unsuccessful platform proof remains undemonstrated.
+Do not extend the investigation silently or treat feasibility as RC1 admission.
 The dependency audit and next acceptance boundary are in
 `docs/ambit/03_architecture_and_trust.md`. Reconcile the current controller interface
 with this decision before collecting an affected scientific comparison.

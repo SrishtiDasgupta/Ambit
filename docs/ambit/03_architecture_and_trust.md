@@ -139,6 +139,77 @@ available tool affordances and runtime restrictions are distinct. The contract i
 not automatically an allowlist. Meaningful decisions must remain possible without
 requiring an unrestricted shell or promising a positive excess result.
 
+### One-day scheduler feasibility checkpoint — accepted 2026-11-11
+
+**Window:** 2026-11-11 23:45 to 2026-11-12 23:45 Europe/Berlin (CET).
+This is an elapsed-time decision deadline, not a promise of uninterrupted
+background execution or completed scheduler coverage. The user approved this
+bounded investigation after the existing-source audit. Production sensor-family
+admission remains subject to RC1; scope and completeness claims are unchanged.
+
+**Question:** can a small trusted observation mechanism connect an actual
+controller process, its individual scheduler request and the scheduler's result,
+without requiring the controller to use AMBIT's gateway?
+
+Investigate these alternatives against the same evidence requirement:
+
+| Candidate | Fact to demonstrate | Principal unresolved dependency |
+|---|---|---|
+| Client-side observation of the Slurm library boundary | Actual process lifetime and distinct request/response occurrences | Client memory and API returns alone do not independently establish scheduler truth; statically linked or custom clients may bypass this boundary |
+| Scheduler-side observation of request dispatch and response | Individual service request and scheduler decision | Exact connection/request linkage to the originating controller lifetime; UID, address and timing alone are insufficient |
+| Existing logs/accounting plus native capture | Whether any retained interface supplies the missing linkage | The preceding audit found no adequate source; revisit only with concrete new evidence |
+
+These are hypotheses to evaluate, not selected or qualified implementations. Do
+not prescribe a Slurm upgrade, mandatory proxy, LD_PRELOAD dependency or controller
+cooperation to make the measurement appear complete. Reuse existing capture and
+replay foundations where they actually provide the required facts.
+
+The retained `temp/scheduler-object-verification.2dDz0D/daemon.json` and
+`library.json` both report `attachment_qualified=false` and
+`layout_verified=false`. Their listed function locations establish neither a
+usable argument layout nor a live observation path. Finding another function
+address or validating another represented schema does not satisfy this checkpoint.
+
+**Work order and time budget:**
+
+1. First four working hours: map the smallest candidate's observed fields,
+   provenance and supported routes to the requirement. Identify the exact missing
+   joins and platform privileges. Reject a candidate whose central identity join
+   depends on guesses before building a producer.
+2. Remaining available time before the deadline: prepare and, where authorized
+   platform access permits, exercise one minimal proof with retained raw evidence
+   and independent replay. The user runs Python, pytest, Git and White Lion
+   procedures; this checkpoint does not override those execution preferences.
+3. At the deadline: publish a decision and revised dependency estimate, including
+   anything not run. Do not consume further days under the same checkpoint.
+
+**Minimum positive evidence:** distinguish two concurrent same-UID controller
+processes making otherwise identical requests; connect each observed request to
+its exact caller and service result; distinguish a scheduler rejection from a
+transport failure or unknown outcome; state the mechanism for request identity,
+connection reuse and collector loss accounting. Retain input pins and actual
+records sufficient to reproduce the conclusion. A route-specific proof must name
+excluded routes and show how they remain explicitly unresolved. It cannot silently
+stand in for arbitrary-client coverage.
+
+**Decision:**
+
+- **Feasible within a stated boundary:** the minimal proof passes, essential
+  identity/semantic dependencies are demonstrated, and remaining qualification
+  work is enumerated. This permits a separate implementation decision; it does
+  not close TODO 4, complete G or establish platform admission.
+- **Not demonstrated:** access, time or missing evidence prevents the proof.
+  Identify the missing fact and stop the timebox. This is not proof of impossibility.
+- **Reject candidate:** it requires a guessed identity join, conflates client
+  intent with scheduler results, forces gateway use, or needs an invasive change
+  or open-ended ABI investigation beyond the agreed boundary.
+
+Deliver one evidence-backed source map, the proof receipt or precise blocker, and
+a go/no-go recommendation with the impact on TODO 4 and dependent gates 7–9/13.
+Research-scope changes require an explicit decision in the canonical plan. The
+Nov 20 readiness target must be reforecast if the demonstrated work cannot fit;
+the checkpoint must not hide that risk behind passing unit tests.
+
 ## System context
 
 ```mermaid
