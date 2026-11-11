@@ -1,5 +1,15 @@
 # AMBIT Production Readiness and Release Gates
 
+## Six-cell reporting assertion corrected — 2026-11-11
+
+Saved `controller-capture-qualification-20261111-nl-001` log shows the native
+campaign and independent semantic replay both returned successfully. The shared
+Ansible assertion still expected three cells and rejected the six-cell report.
+It now selects the closed suite-specific count (nominal 3, fault 6), with a
+regression test. No runtime/evidence semantics changed; no workload rerun is
+required. Inspection of the retained report and manifest is pending before
+accepting the network-loss platform receipt.
+
 ## Network reader-loss cells awaiting validation — 2026-11-11
 
 Three native network loss targets are now wired into the generic fault runner:

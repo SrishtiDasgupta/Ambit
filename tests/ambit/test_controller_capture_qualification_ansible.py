@@ -66,6 +66,15 @@ def test_output_requires_scoped_results_and_preserves_unknown_full_workflow():
     assert any("ambit_controller_qualifier_created == ambit_controller_qualifier_verified" in item for item in checks)
 
 
+def test_shared_count_check_uses_the_closed_suite_case_counts():
+    value = play()
+    assert value['vars']['ambit_controller_qualifier_cell_counts'] == {'nominal': 3, 'fault': 6}
+    tasks = {item['name']: item for item in value['tasks']}
+    checks = tasks['Require exact scoped qualification replay']['ansible.builtin.assert']['that']
+    assert 'ambit_controller_qualifier_verified.cells | length == ambit_controller_qualifier_cell_counts[ambit_controller_qualifier_suite]' in checks
+    assert 'ambit_controller_qualifier_verified.cells | length == 3' not in checks
+
+
 def test_filesystem_operating_point_is_pinned_before_running_and_release_covers_both_sensors():
     value = play()
     tasks = {item["name"]: item for item in value["tasks"]}

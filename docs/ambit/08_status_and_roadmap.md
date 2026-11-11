@@ -1,5 +1,13 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Correct qualification suite count assertion
+
+The six-cell network-loss run and independent replay completed successfully;
+Ansible then rejected the old shared three-cell count. Added closed nominal/fault
+counts and regression coverage. A read-only retained-package inspection can
+complete review without recollecting evidence. Native runtime rebuild is not
+needed; full platform acceptance awaits the retained report details.
+
 ## 2026-11-11 — Three network reader-loss cells implemented
 
 The generic controller fault runner now includes DNS, connect/shutdown and

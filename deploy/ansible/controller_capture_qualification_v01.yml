@@ -8,6 +8,7 @@
 
   vars:
     ambit_controller_qualifier_suite: nominal
+    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 6}
     ambit_controller_qualifier_modules:
       nominal: src.ambit.controller_capture_qualification
       fault: src.ambit.controller_capture_fault_qualification
@@ -503,7 +504,7 @@
           - ambit_controller_qualifier_created == ambit_controller_qualifier_verified
           - ambit_controller_qualifier_verified.status == ambit_controller_qualifier_expected_status
           - ambit_controller_qualifier_verified.isolated_receiver == true
-          - ambit_controller_qualifier_verified.cells | length == 3
+          - ambit_controller_qualifier_verified.cells | length == ambit_controller_qualifier_cell_counts[ambit_controller_qualifier_suite]
           - ambit_controller_qualifier_verified.full_workflow_qualified == false
           - ambit_controller_qualifier_verified.scientific_measurement == false
           - ambit_controller_qualifier_verified.slurm_submissions == 0
