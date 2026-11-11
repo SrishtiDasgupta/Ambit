@@ -67,7 +67,7 @@
     ambit_controller_qualifier_executable_profile_bytes: "{{ ambit_controller_qualifier_executable_profile | to_json(sort_keys=True, separators=[',', ':']) }}\n"
     ambit_controller_qualifier_network_profile_bytes: "{{ ambit_controller_qualifier_network_profile | to_json(sort_keys=True, separators=[',', ':']) }}\n"
     ambit_controller_qualifier_configuration:
-      schema_version: ambit.controller-capture-qualification-configuration/v0.4
+      schema_version: ambit.controller-capture-qualification-configuration/v0.5
       network_profile: "{{ ambit_controller_qualifier_control }}/network-profile.json"
       network_profile_sha256: "{{ ambit_controller_qualifier_network_profile_bytes | hash('sha256') }}"
       network_dns_port: "{{ ambit_controller_qualifier_network_profile.dns_server_port }}"

@@ -1,5 +1,29 @@
 # AMBIT Production Readiness and Release Gates
 
+## Bounded qualification socket naming implemented; validation pending — 2026-11-11
+
+The credential fault campaign `controller-capture-qualification-20261111-credentials-fault-001`
+failed configuration validation before running fault cells because its readable
+ID made the Unix socket pathname too long. Configuration v0.5 now maps the full
+ID to a fixed-length full-digest directory, shared by nominal and fault campaigns.
+Evidence IDs and authority checks are unchanged. Regression tests were added
+before the implementation change but not executed by the agent. A rebuilt runtime
+and fresh platform campaign are required; this fix grants no new qualification.
+
+## Controller credential boundary presence qualified — 2026-11-11
+
+White Lion login campaign `controller-capture-qualification-20261111-credentials-001`
+passed all three nominal cells and independent semantic replay. Each cell retained
+five request-boundary snapshots; table-summary had five expected annotations,
+while socket-diagnostic and declared-failure each had zero. Runtime
+`54310e9aebab48eaee2011ee53a8db6642b782ae29c62df683c3fdf83a8d0a11`
+and manifest `6abb51c5a64b53182c90cd8b1e4d335381f4973dc0ec473a5efa1b9e924dd9cf`
+pin this receipt. The play completed in 95.79 seconds, with 38 successful tasks,
+zero failures and one expected skip; independent replay took 4.83 seconds.
+This closes nominal presence/absence calibration for the frozen configuration.
+Fresh integrated fault replay and dedicated credential-capture failure calibration
+remain open. Continuous coverage, credential use and complete G are not established.
+
 ## Controller credential request-boundary integration; live gates open — 2026-11-11
 
 Live launch v0.6 now freezes the classification and requires a trusted credential

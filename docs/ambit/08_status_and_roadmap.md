@@ -1,5 +1,28 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Qualification socket addresses decoupled from readable IDs
+
+The saved credential fault log showed a pre-capture socket-length rejection.
+Replacing the readable ID with a shorter one was an operational workaround.
+Configuration v0.5 instead derives a fixed-length socket directory from all
+256 SHA-256 bits of the ID, URL-safe base64 encoded. Both campaign suites use the
+same mapping and retain exclusive boundary creation and byte-length validation.
+Regression tests cover maximum IDs, the reported ID, common-prefix isolation,
+mapping stability and oversized roots. No Python, pytest or git was run by the
+agent. Portable and platform checks remain pending; old evidence is unchanged.
+
+## 2026-11-11 — Controller credential nominal platform receipt accepted
+
+Reviewed the saved `controller-capture-qualification-20261111-credentials-001.log`.
+Three nominal cells and independent semantic replay passed on White Lion login:
+five snapshots per cell, five expected synthetic-presence annotations in
+table-summary, and zero in each other cell. Manifest
+`6abb51c5a64b53182c90cd8b1e4d335381f4973dc0ec473a5efa1b9e924dd9cf`
+binds runtime `54310e9aebab48eaee2011ee53a8db6642b782ae29c62df683c3fdf83a8d0a11`.
+The play completed in 95.79 seconds with zero failures. This is a narrow nominal
+request-boundary presence receipt; integrated fault replay, dedicated credential
+failure calibration and complete G remain open.
+
 ## 2026-11-11 — Credential snapshots integrated at authenticated request boundaries
 
 Added mandatory classification pins to live launch v0.6 and trusted receiver

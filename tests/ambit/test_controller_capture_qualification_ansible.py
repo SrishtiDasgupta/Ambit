@@ -30,7 +30,7 @@ def test_qualification_targets_login_and_isolates_the_new_receiver_epoch():
     assert value["hosts"] == "login"
     assert value["become_user"] == "root"
     configuration = value["vars"]["ambit_controller_qualifier_configuration"]
-    assert configuration["schema_version"] == "ambit.controller-capture-qualification-configuration/v0.4"
+    assert configuration["schema_version"] == "ambit.controller-capture-qualification-configuration/v0.5"
     assert configuration["producer_runtime_sha256"] == "{{ ambit_controller_qualifier_runtime_sha256 }}"
     assert configuration["producer_runtime"] == configuration["runtime"]
     assert configuration["process_profile_sha256"] == "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"

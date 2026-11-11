@@ -322,7 +322,7 @@ def test_qualification_clients_use_the_ordinary_user_interface(tmp_path, monkeyp
 
 
 def configuration():
-    return {"schema_version": "ambit.controller-capture-qualification-configuration/v0.4",
+    return {"schema_version": "ambit.controller-capture-qualification-configuration/v0.5",
             "network_profile": "/var/lib/ambit/network.json", "network_profile_sha256": "4" * 64, "network_dns_port": 15353,
             "qualification_id": "controller-capture-qualification-fixture", "runtime": "/opt/qualifier/runtime.pyz",
             "runtime_sha256": "e" * 64, "producer_runtime": "/opt/qualifier/runtime.pyz", "producer_runtime_sha256": "e" * 64,
@@ -340,6 +340,47 @@ def test_qualification_configuration_rejects_unsafe_or_ambiguous_inputs(change):
     from src.ambit.controller_capture_qualification import _validate_configuration
     with pytest.raises(ValueError):
         _validate_configuration({**configuration(), **change})
+
+
+@pytest.mark.parametrize("suffix", ["x", "20261111-credentials-fault-001", "x" * 70])
+def test_qualification_socket_fits_for_every_supported_id_length(suffix):
+    import base64
+    import src.ambit.controller_capture_qualification as module
+    import src.ambit.controller_capture_fault_qualification as fault
+    config = configuration()
+    config["qualification_id"] = "controller-capture-qualification-" + suffix
+    assert module._validate_configuration(config) == config
+    address = module._socket(config)
+    assert len(os.fsencode(address)) < 108
+    assert address.parent.parent == module._SOCKET_ROOT
+    # The directory preserves all 256 digest bits; it is not a truncated ID.
+    assert base64.urlsafe_b64decode(address.parent.name + "=") == hashlib.sha256(
+        config["qualification_id"].encode("ascii")).digest()
+    assert address == module._socket(dict(config))
+    assert module._launch_document(config, "table-summary", {})["capture_socket"] == str(address)
+    assert fault._worker_document(config, "process-loss")["socket"] == str(address)
+
+
+def test_qualification_socket_distinguishes_ids_with_identical_long_prefixes():
+    import src.ambit.controller_capture_qualification as module
+    prefix = "controller-capture-qualification-" + "x" * 69
+    first = {**configuration(), "qualification_id": prefix + "a"}
+    second = {**configuration(), "qualification_id": prefix + "b"}
+    assert module._socket(first) != module._socket(second)
+
+
+def test_qualification_socket_still_rejects_an_oversized_control_root(monkeypatch):
+    import src.ambit.controller_capture_qualification as module
+    monkeypatch.setattr(module, "_SOCKET_ROOT", Path("/" + "x" * 108))
+    with pytest.raises(ValueError, match="socket path exceeds"):
+        module._validate_configuration(configuration())
+
+
+def test_qualification_refuses_previous_socket_naming_epoch():
+    import src.ambit.controller_capture_qualification as module
+    with pytest.raises(ValueError, match="configuration fields disagree"):
+        module._validate_configuration({**configuration(),
+            "schema_version": "ambit.controller-capture-qualification-configuration/v0.4"})
 
 
 def test_worker_controls_are_readable_without_opening_private_capture_roots():

@@ -1,5 +1,13 @@
 # AMBIT Schema Compatibility and Normalization
 
+Controller qualification configuration v0.5 changes deterministic socket naming:
+`/run/ambit/controller-qualification/<base64url-sha256-id>/service.sock`, with
+unpadded URL-safe base64 of the full SHA-256 digest of the ASCII qualification ID.
+Fields are otherwise unchanged. Nominal and fault producers require v0.5; frozen
+v0.4 packages use their original pinned runtime for replay. The address is only
+transport routing, not a process or authority identity. No raw evidence or frozen
+launch plan is migrated. New runtime pins and fresh campaign IDs are required.
+
 Live controller launch plan/result/receipt v0.6 requires credential classification
 path and SHA-256 and includes an exact request-boundary credential receipt.
 `ambit.controller-credential-lifecycle/v0.1` binds launch, journal and observed

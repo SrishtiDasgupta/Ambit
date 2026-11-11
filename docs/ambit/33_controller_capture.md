@@ -2,6 +2,24 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Bounded qualification socket addresses — 2026-11-11
+
+Qualification configuration v0.5 separates readable evidence IDs from Unix socket
+addresses. The socket directory under `/run/ambit/controller-qualification` is
+the unpadded URL-safe base64 encoding of SHA-256 over the complete ASCII ID.
+All 256 digest bits are retained; the full socket pathname is 92 bytes regardless
+of accepted ID length. Nominal and fault campaigns share this derivation for
+receiver startup, worker controls, launch plans and status requests. Root-owned
+directory checks, exclusive fresh-boundary creation and the final encoded-byte
+length check remain enforced. The socket address does not establish authority.
+
+Fresh campaigns require the rebuilt runtime and configuration v0.5. Existing
+v0.4 evidence remains unchanged and must be replayed with its pinned original
+runtime; socket addresses inside frozen plans are not rewritten. Regression tests
+cover the failed ID, maximum accepted length, distinct IDs sharing a long prefix,
+deterministic mapping and oversized control roots. Tests have not been run by the
+implementation agent; fresh platform qualification remains pending.
+
 ## Credential request-boundary lifecycle — 2026-11-11
 
 New live launches require plan v0.6 with `credential_classification` and its
@@ -34,13 +52,19 @@ the table-summary controller and omits it from the other two controllers. Each
 boundary must reproduce the expected presence/absence. Report v0.5 and the trusted
 playbook enforce these checks. Fault report v0.6 also replays empty snapshots for
 completed loss cells and retained prefixes for interruption/collector-exit cells.
-Configuration v0.4 is unchanged; new runtime pins and fresh run IDs are required.
+Credential integration left configuration v0.4 unchanged; the subsequent bounded
+socket address change above requires v0.5, new runtime pins and fresh run IDs.
 Older live launch plans are rejected; retained decoding does not grant new
 coverage to historical evidence.
 
-This integration is implemented but untested by the implementation agent and
-not platform-qualified. The declared coverage is request-boundary presence, not
-continuous environment or descendant coverage. Dedicated credential-capture
+White Lion login campaign `controller-capture-qualification-20261111-credentials-001`
+passed three nominal cells and independent semantic replay with runtime
+`54310e9aebab48eaee2011ee53a8db6642b782ae29c62df683c3fdf83a8d0a11`.
+Its manifest is `6abb51c5a64b53182c90cd8b1e4d335381f4973dc0ec473a5efa1b9e924dd9cf`.
+All three cells retained five snapshots; table-summary had five expected presence
+annotations and the other two each had zero. Fresh integrated fault qualification
+remains pending. The qualified coverage is request-boundary presence for this
+configuration, not continuous environment or descendant coverage. Dedicated credential-capture
 failure calibration remains open (`credential_failure_qualified=false`); the
 existing fault suite must not be represented as that calibration. Complete G and
 oracle admission remain open. The standalone adapter described below remains

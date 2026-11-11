@@ -7,6 +7,7 @@ not observed allocations. This engineering qualifier cannot publish scientific G
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -52,7 +53,7 @@ from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 
 
 _SCHEMA = "ambit.controller-capture-qualification/v0.5"
-_CONFIG = "ambit.controller-capture-qualification-configuration/v0.4"
+_CONFIG = "ambit.controller-capture-qualification-configuration/v0.5"
 _INPUT_FIELDS = {"schema_version", "qualification_id", "runtime", "runtime_sha256", "producer_runtime",
                  "producer_runtime_sha256", "python_sha256", "process_profile", "process_profile_sha256",
                  "deployment", "deployment_sha256", "execution_uid", "execution_gid", "cluster_name",
@@ -346,7 +347,11 @@ def _client(configuration: dict[str, object], module: str, arguments: list[str])
 
 
 def _socket(configuration: dict[str, object]) -> Path:
-    return _SOCKET_ROOT / configuration["qualification_id"] / "service.sock"
+    # Preserve every digest bit while bounding the pathname independently of the
+    # readable qualification ID. This is an address, never an authority identity.
+    digest = hashlib.sha256(configuration["qualification_id"].encode("ascii")).digest()
+    component = base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+    return _SOCKET_ROOT / component / "service.sock"
 
 
 def _capture_root(configuration: dict[str, object]) -> Path:
