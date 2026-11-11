@@ -9,6 +9,20 @@ silently enter the redesigned experiment.
 
 ## 1. Repository zones
 
+### Complete archive import checks — 2026-11-11
+
+The complete Python archive builder checks explicit static internal module imports
+against the exact source bytes collected for the archive before publishing an
+executable. A missing internal module or invalid source fails the build and names
+the importing file. Merely matching the archive inventory to an incomplete checkout
+is insufficient. This check does not resolve dynamic imports or imported symbols;
+the qualification entry points also have isolated archive regressions using
+`-I -S`, an unrelated working directory and the deployed runpy bootstrap.
+
+Publish newly added source files as well as their importers before rebuilding on
+White Lion. Retain failed builds/qualification evidence and use a fresh build label.
+These packaging checks do not establish native platform qualification.
+
 ```mermaid
 flowchart LR
     subgraph Active[Active AMBIT product]

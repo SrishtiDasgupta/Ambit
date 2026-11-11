@@ -1,5 +1,21 @@
 # AMBIT Production Readiness and Release Gates
 
+## Source-neutral qualification blocked at archive import — 2026-11-11
+
+Inspected `temp/controller-capture-qualification-20261111-source-neutral-001.log`.
+The qualifier exited during imports, before running cells, because archive
+`fc9936d679e77dbb504da7d407cde6bf7e3ae40a3d3e813e1479ebb918723b07`
+lacked `src.ambit.schemas.workflow_observation_request`. That source exists locally;
+the complete builder includes discovered AMBIT Python files. The remote checkout
+and publication state have not been inspected, so the exact omission point is not
+established. This run supplies no sensor or source-neutral qualification result.
+
+Added a pre-publication explicit internal-module check to the complete builder and
+isolated archive entry-point regressions. Include the observation-request module
+and its existing tests in the next publication, then rebuild with a fresh label.
+Python/pytest and platform execution of this correction remain pending with the
+user. No sealed evidence was modified and no coverage gate was waived.
+
 ## Active TODO and hard readiness target — agreed scope, scheduled 2026-11-11
 
 **Target: close items 1–13 by 2026-11-20, 18:00 Europe/Berlin (CET), before

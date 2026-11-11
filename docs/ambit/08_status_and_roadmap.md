@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Reject incomplete archive module sets before deployment
+
+The source-neutral qualifier failed at import before cells started: the deployed
+archive could not import `schemas.workflow_observation_request`, which exists in
+the Mac checkout. Added regressions for missing absolute, relative and deferred
+static imports before adding a build gate over the captured source bytes. Added
+isolated archive help tests for all five controller qualification entry points.
+Prepared explicit publication paths including the observation-request source and
+tests. Remote Git state was not inspected; the exact publication omission is not
+claimed. No Python, pytest, Git or live platform command was run by the assistant.
+The failed qualification remains retained and TODO 4 remains open.
+
 ## 2026-11-11 — Source-neutral scheduler coverage integration, TODO 4 still open
 
 Added a generic scheduler evidence assessment and integrated independently replayed

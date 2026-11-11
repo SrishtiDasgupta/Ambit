@@ -12,10 +12,54 @@ import pytest
 from src.ambit.production_seven_channel_zipapp import (
     ProductionSevenChannelZipappBuildError,
     build_production_seven_channel_zipapp_v01,
+    build_ambit_python_zipapp_v01,
 )
 
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.parametrize("source", [
+    "from .schemas.workflow_observation_request import WorkflowObservationRequest\n",
+    "from src.ambit.schemas.workflow_observation_request import WorkflowObservationRequest\n",
+    "def delayed():\n    import src.ambit.schemas.workflow_observation_request\n",
+])
+def test_complete_builder_refuses_missing_internal_module_before_publishing(tmp_path, source):
+    root = tmp_path / "repo"
+    package = root / "src/ambit"
+    (package / "schemas").mkdir(parents=True)
+    (package / "__init__.py").write_text("")
+    (package / "schemas/__init__.py").write_text("")
+    (package / "entry.py").write_text(source)
+    output = tmp_path / "runtime.pyz"
+    main = b"from src.ambit.entry import main\n"
+    with pytest.raises(ProductionSevenChannelZipappBuildError,
+                       match=r"entry\.py.*src\.ambit\.schemas\.workflow_observation_request"):
+        build_ambit_python_zipapp_v01(root, output, main_source=main)
+    assert not output.exists()
+    (package / "schemas/workflow_observation_request.py").write_text(
+        "class WorkflowObservationRequest:\n    pass\n")
+    build_ambit_python_zipapp_v01(root, output, main_source=main)
+    assert output.is_file()
+
+
+def test_controller_qualification_modules_load_from_isolated_archive(tmp_path):
+    artifact = tmp_path / "runtime.pyz"
+    build_production_seven_channel_zipapp_v01(ROOT, artifact)
+    bootstrap = "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
+    for module in (
+        "controller_capture_qualification", "controller_capture_fault_qualification",
+        "controller_scheduler_inventory_qualification",
+        "controller_scheduler_reconciliation_qualification",
+        "controller_scheduler_execution_qualification",
+    ):
+        completed = subprocess.run(
+            [sys.executable, "-I", "-S", "-c", bootstrap, str(artifact),
+             "src.ambit." + module, "run", "--help"],
+            cwd=tmp_path, capture_output=True, text=True, check=False, timeout=30,
+        )
+        assert completed.returncode == 0, (module, completed.stderr)
+        assert "--configuration" in completed.stdout
 
 
 def test_prepare_script_removes_read_only_comparison_artifact_noninteractively() -> None:

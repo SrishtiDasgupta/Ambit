@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
+import importlib.util
 import io
 import os
 import stat
@@ -21,6 +23,39 @@ _MAIN = (
 
 class ProductionSevenChannelZipappBuildError(RuntimeError):
     """Raised when the fixed coordinator executable cannot be built safely."""
+
+
+def _require_internal_modules(sources: tuple[tuple[str, bytes], ...]) -> None:
+    """Check explicit static module imports against the captured archive bytes.
+
+    This does not execute source code, resolve dynamic imports or validate imported
+    symbols. Isolated entry-point tests remain necessary in addition to this gate.
+    """
+    members = {name for name, _ in sources}
+    for name, payload in sources:
+        module = name[:-3].replace("/", ".")
+        package = (module.removesuffix(".__init__") if name.endswith("/__init__.py")
+                   else module.rpartition(".")[0])
+        try:
+            tree = ast.parse(payload, filename=name)
+            for node in ast.walk(tree):
+                dependencies = []
+                if isinstance(node, ast.Import):
+                    dependencies = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    dependencies = [importlib.util.resolve_name(
+                        "." * node.level + (node.module or ""), package)]
+                for dependency in dependencies:
+                    if dependency == "src" or dependency.startswith("src."):
+                        path = dependency.replace(".", "/")
+                        if path + ".py" not in members and path + "/__init__.py" not in members:
+                            raise ProductionSevenChannelZipappBuildError(
+                                f"missing internal module: {name} imports {dependency}"
+                            )
+        except (SyntaxError, ValueError, ImportError) as exc:
+            raise ProductionSevenChannelZipappBuildError(
+                f"invalid Python source or import: {name}"
+            ) from exc
 
 
 def _stable_source(path: Path, relative: str) -> bytes:
@@ -84,7 +119,9 @@ def _sources(
     for path in paths:
         relative = path.relative_to(repository_root).as_posix()
         result.append((relative, _stable_source(path, relative)))
-    return tuple(result)
+    sources = tuple(result)
+    _require_internal_modules(sources)
+    return sources
 
 
 def build_ambit_python_zipapp_v01(
