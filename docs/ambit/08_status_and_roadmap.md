@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Existing-source scheduler audit identifies the actual blocker
+
+Inspected retained Slurm 25.05.3 configuration and consistent-but-non-admitted
+service snapshots; traced the current raw job/step replay and native network
+attribution paths; consulted exact-version upstream dispatcher/configuration code
+and official accounting/statistics documentation. Recorded a source-capability
+matrix, local diagnostic hashes, indistinguishable-request counterexamples and
+minimum additional evidence requirements in the architecture document. Current
+sources do not establish arbitrary library/RPC request/caller/result causality.
+TODO 4 remains blocked on a suitable source or explicit research-scope decision;
+the two integration receipts remain valid in their bounded scope. No speculative
+parser, UID/time join, sensor family, Slurm change or new completeness flag was
+implemented. No Python, pytest, Git or live platform command was executed. This is
+an audit finding, not a platform qualification or a claim to have closed TODO 4.
+
 ## 2026-11-11 — Source-neutral optional-adapter lifecycle receipt inspected
 
 Inspected `source-neutral-adapter-001`: job 14516 had three registered/completed/

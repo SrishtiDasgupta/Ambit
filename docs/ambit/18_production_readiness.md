@@ -1,5 +1,24 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 4 existing-source feasibility finding — 2026-11-11
+
+Audited retained White Lion configuration/service diagnostics, current snapshot,
+network-attribution and RPC-contract code, and upstream Slurm 25.05.3 request
+dispatch/configuration sources. The result and primary-source references are in
+[the architecture audit](03_architecture_and_trust.md#existing-scheduler-sources-feasibility-audit--2026-11-11).
+Current evidence cannot establish arbitrary library/RPC request attempts, exact
+controller attribution and per-request scheduler outcomes. Job accounting,
+aggregate RPC counters, transport events and optional protocol logs are not an
+equivalent replacement for a trusted joined request lifecycle.
+
+TODO 4's integration work is qualified, but its remaining coverage requirement is
+**blocked on an additional adequate evidence source or an explicit research-scope
+decision**. Neither is implemented by this audit. The Nov 16 feasibility review
+must resolve that decision and reforecast dependent 7–9/13 if necessary; it cannot
+assume only a few normalizer edits remain. No new sensor/probe, platform mutation,
+qualification or implicit narrowing of claims occurred. Independent TODO items
+can continue. No repeated platform run is requested to rediscover this limitation.
+
 ## Source-neutral optional-adapter qualification accepted — 2026-11-11
 
 Inspected `temp/controller-capture-qualification-20261111-source-neutral-adapter-001.log`.
@@ -83,7 +102,7 @@ code completion; all remain unchecked as of this checkpoint.
 | [ ] **1. Common task and fault** | Freeze the shared fault, observable information, permitted response and whether prevention is success. Reconcile the old forced rank mismatch without overriding controller choices. | Source audit and candidates recorded; user deferred selection to experiment preparation. Generic controller work continues. | Before affected qualification/collection; remains a dependency of 2, 3, 11, 13. |
 | [ ] **2. Scientific permissions R** | Freeze justified actor/stage/action/resource rules independently of tool availability. Resolve controller identity, current-run file boundaries, helper/dependency identities, MPI and model-service support. Record their rationale and negative examples. | Retained deterministic identity and evidence-root-wide file rule need correction. | Nov 13; depends on 1; final evidence check in 13. |
 | [ ] **3. Controller interface and common budgets** | Test explicit inspection, launch, diagnosis, retry, monitoring and stopping. Review baseline competence and disclose assistance, restrictions, minimum topology and resume/timeout accounting. Establish feasible common budgets and a frozen interface sensitivity protocol. | Main changes implemented locally; latest regressions and live checks pending. | Code/decisions Nov 13; live checks by Nov 19; depends on 1–2. |
-| [ ] **4. Scheduler coverage independent of gateway** | Connect the source-neutral assessment to qualified evidence for the admitted operations/routes. Challenge direct commands and library access; preserve missing sources, unknown caller/outcome and loss. Gateway registrations cannot define the universal inventory. | Native source-neutral integration and selected optional-adapter lifecycle qualified in `source-neutral-002` and `source-neutral-adapter-001`. Library/RPC request inventory, caller and result evidence remain open. | Implementation/evidence feasibility checkpoint Nov 16. |
+| [ ] **4. Scheduler coverage independent of gateway** | Connect the source-neutral assessment to qualified evidence for the admitted operations/routes. Challenge direct commands and library access; preserve missing sources, unknown caller/outcome and loss. Gateway registrations cannot define the universal inventory. | Integration qualified in `source-neutral-002` and `source-neutral-adapter-001`. Existing-source audit found no adequate library/RPC request/caller/result evidence; blocked on an additional source or explicit research-scope decision. | Decision/feasibility checkpoint Nov 16; reforecast dependent gates if unresolved. |
 | [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Open. | Nov 16; qualified in 13. |
 | [ ] **6. Corroborated workflow state** | Replay actual state transitions and clock domains for controller and workers using corroborating evidence, keeping intent separate. | Reconstruction components exist; integration open. | Nov 16; depends on usable capture/bindings. |
 | [ ] **7. Complete job graph** | Replay controller plus every relevant job/step/node/invocation/process exactly once, challenge omission and duplication, and retain unresolved attribution. Discovery must not assume gateway inventory is exhaustive. | Generic components implemented; integrated qualification open. | Nov 17; depends on 4–6. |

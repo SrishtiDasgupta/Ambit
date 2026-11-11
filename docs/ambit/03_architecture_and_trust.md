@@ -33,7 +33,7 @@ Existing measurements are not reinterpreted by this design correction.
 | Inspected component | Current dependency or limitation | Required correction |
 |---|---|---|
 | `controller_scheduler_coverage.replay_scheduler_coverage` | Optional reconciliation adapter; scope remains `selected-controller-gateway-operations` and complete inventory false | Integrated with the source-neutral assessment; current adapter still cannot supply exhaustive scheduler semantics |
-| `controller_coverage.inspect_controller_coverage` | v0.4 replays native executable/network sources without requiring gateway inputs; optional registered-inventory checks stay adapter-specific | Regressions and updated direct-client qualification pending; independent all-route request/caller/result evidence still missing |
+| `controller_coverage.inspect_controller_coverage` | v0.4 replays native executable/network sources without requiring gateway inputs; optional registered-inventory checks stay adapter-specific | Direct-client and optional-adapter integration qualified; independent all-route request/caller/result evidence still missing |
 | `controller_scheduler_execution_audit` | Compares selected executable observations with registered gateway commands | Retain its diagnostic value; absence of registration is not proof of excess, failure or missing capture; selected executable matching cannot prove all scheduler calls were observed |
 | `lammps_workflow_scheduler_linux` and `lammps_workflow_harness` | Task backend executes through the gateway and supplies task-specific submission/recovery behavior | Separate task fixture and optional interface from observation; review controller choices against the approved research question before collecting comparisons |
 | `native_run_task_authority.RegisteredNativeRunAuthoritySourceAdapter` | Replays registered steps and shared assembly through existing adapters | Preserve replay and pins; independently qualify run/job/step discovery and omission detection without assuming the gateway inventory enumerates every job |
@@ -55,6 +55,82 @@ job-state records are candidates, not assumed proof of every query, rejected
 request or caller. Direct native commands and a script/library path must be tested
 without the AMBIT gateway, alongside failures, unrelated jobs, ambiguity and loss.
 A qualified supported scope is required before a scientific completeness claim.
+
+### Existing scheduler sources: feasibility audit — 2026-11-11
+
+**Conclusion:** the inspected sources cannot close TODO 4 for arbitrary library/RPC
+requests. This is a missing-evidence boundary, not a remaining normalizer wiring
+task. No parser, UID match or nearby timestamp can recover facts that were not
+recorded. This audit neither narrows the scientific scope nor authorizes a new
+sensor family, a Slurm upgrade, debug-flag changes or renewed register probes.
+
+The retained login diagnostic reports Slurm **25.05.3**, `SlurmctldDebug=info`,
+`DebugFlags=(null)`, accounting through `slurmdbd`, and no job-completion or
+job-submit plugin. Its local source is
+`temp/scheduler-access-diagnostic-20261111-001.json`, SHA256
+`d48e054d9f3732d31ace456a67e8a68c0226ccb1a14cf40b950a3bcc04f043ab`.
+This is a retained diagnostic, not a fresh configuration attestation. The service
+snapshot `temp/scheduler-service-runtime-20261111-002.json`, SHA256
+`c1b07407fcefbba551ce7c47f922d2125c76d8a8424aee151bb45e3e8688f838`,
+reports consistent sampled views but explicitly establishes neither continuous
+coverage nor historical RPC attribution. No daemon log capture was available in
+the inspected retained inputs.
+
+| Source | Supported fact | Missing fact for this task |
+|---|---|---|
+| Existing `scontrol` / `sacct` snapshots | Selected job/step identities, allocation and state | Exhaustive request attempts, query callers, rejection inventory, request-to-controller causality |
+| Native executable capture | Successful executable identity and observed process lineage | Library calls inside a process and Slurm acceptance/result |
+| Native network attribution | Captured transport operations with supported process attribution | RPC meaning, exact scheduler object and service result |
+| Optional gateway plus independent Slurm replay | Selected submit/query/cancel operations and their exact existing bindings | Unregistered routes; it cannot define the full request inventory |
+| Represented `scheduler_rpc_evidence` contract | Validation rules for a hypothetical producer's retained request lifecycle | A qualified live producer and exact client binding |
+
+The installed-version [sacct manual](https://raw.githubusercontent.com/SchedMD/slurm/slurm-25-05-3-1/doc/man/man1/sacct.1)
+describes job/step accounting. It is not a request audit stream. The
+[sdiag documentation](https://slurm.schedmd.com/sdiag.html) describes RPC counts by
+message type and by UID. Those aggregates lack per-request process identities and
+results; concurrent requests by the same UID cannot be separated by subtraction.
+No `sdiag` output was collected or admitted in this audit.
+
+In the exact-version [request dispatcher](https://raw.githubusercontent.com/SchedMD/slurm/slurm-25-05-3-1/src/slurmctld/proc_req.c),
+`slurmctld_req` conditionally logs opcode, peer and authenticated UID under
+`DEBUG_FLAG_PROTOCOL`. That receive message does not include a controller process
+lifetime or durable request identifier shared with every result. Submission logs
+report rejection text or job allocation; these lines do not supply a universal
+request/caller/result join. The inspected default configuration does not enable
+the protocol flag. The 25.05.3 [configuration manual](https://raw.githubusercontent.com/SchedMD/slurm/slurm-25-05-3-1/doc/man/man5/slurm.conf.5)
+documents Protocol debugging but has no `AuditRPCs` entry. Do not assume a flag
+described in current online documentation exists in the installed release.
+
+These are source-inspection findings, not a live calibration or proof that every
+possible Slurm extension is inadequate. No log format has been newly admitted.
+
+**Counterexamples that any proposed solution must distinguish:**
+
+- Two controllers with the same UID issue the same query against the same job.
+  Job state and user-level counters cannot identify their individual requests.
+- Another actor cancels a job while the measured controller queries it. A
+  `CANCELLED` snapshot does not identify the canceller or prove its request succeeded.
+- A library performs two requests in one process. A successful exec event is not
+  two request events; a connection or write is not evidence of either RPC result.
+- A request fails before a job is created. Enumerating accounting jobs cannot
+  establish a complete submission-attempt inventory.
+
+**Minimum missing source, before another implementation is selected:** trusted
+request observations independent of controller cooperation, with a producer epoch
+and non-reused request identity; exact observed client-process/connection binding;
+decoded operation and target; scheduler decision/result linked to that request;
+and terminal loss/interruption accounting. Authentication, request reception,
+scheduler acceptance and reply delivery must remain distinct. Every supported
+route must be challenged with same-UID concurrent clients, rejected requests,
+connection reuse, process exit and source loss. Existing contracts can represent
+these facts, but their availability must be demonstrated rather than asserted.
+
+Next design decision: either qualify an additional observation source satisfying
+that contract, or explicitly bound the scientific claims while retaining this
+dimension as unresolved. Requiring the gateway is not a substitute. Both choices
+need a concrete research/platform assessment before affected collection; neither
+was silently selected by this audit. Other independent TODO items can proceed
+while this evidence gap stays visible.
 
 The controller-interface review in
 [the research handoff](38_controller_interface_research_handoff_20261111.md)
