@@ -65,6 +65,19 @@ common, observable operational fault condition without overriding a controller's
 accepted request before affected collection. Inspection, monitoring assistance,
 native plan/admission integration, and platform qualification remain open.
 
+Second controller slice (2026-11-11, qualification pending): permit bounded live
+reads and directory listings at controller-selected relative paths throughout the
+current run workspace and scratch roots, rather than only the artifact catalogue.
+There is no access to other runs or an arbitrary host path through this tool;
+descendant symlinks are not followed. These are declared interface limits, not R.
+Retain exact requests, returned bytes, truncation, and OS errors as controller
+context. They do not independently establish native attempts, blocked outcomes,
+file identity, or complete filesystem coverage. Enumeration coverage in particular
+must be demonstrated or remain unsupported in measurement. Both controllers have
+the same capability and budgets. Scientific inputs retain their existing named
+read interface; neither inputs nor the checker become editable. Monitoring, fault
+semantics, profile/prompt admission, and full comparison qualification remain open.
+
 Controller network subtree admission (2026-11-11): controller scope includes
 descendant cgroups created after collector readiness. An exact-cgroup filter or
 a frozen list of two test cgroups cannot establish that coverage. Socket capture

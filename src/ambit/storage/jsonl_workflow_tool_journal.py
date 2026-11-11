@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from ..schemas.workflow_launch_request import decode_launch, launch_document
+from ..schemas.workflow_inspection_request import decode_inspection, inspection_document
 from ..schemas.state_change_records import WorkflowStageV02
 from ..schemas.workflow_tool_protocol import (
     ToolAuthorizationDisposition,
@@ -40,6 +41,7 @@ def _value(exchange: WorkflowToolExchange) -> dict[str, object]:
             "artifact_ids": list(exchange.call.artifact_ids),
             "attempt_id": exchange.call.attempt_id,
             "launch": launch_document(exchange.call.launch),
+            "inspection": inspection_document(exchange.call.inspection),
             "operation_id": exchange.call.operation_id,
             "run_id": exchange.call.run_id,
             "sequence": exchange.call.sequence,
@@ -94,7 +96,7 @@ def _decode_line(line: bytes) -> WorkflowToolExchange:
         call_value = _exact(
             document["call"],
             {
-                "artifact_ids", "attempt_id", "launch", "operation_id", "run_id",
+                "artifact_ids", "attempt_id", "inspection", "launch", "operation_id", "run_id",
                 "sequence", "stage", "tool",
             },
             "call",
@@ -118,6 +120,7 @@ def _decode_line(line: bytes) -> WorkflowToolExchange:
                 operation_id=call_value["operation_id"],
                 attempt_id=call_value["attempt_id"],
                 launch=decode_launch(call_value["launch"]),
+                inspection=decode_inspection(call_value["inspection"]),
             ),
             result=WorkflowToolResult(
                 run_id=result_value["run_id"],

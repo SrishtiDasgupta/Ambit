@@ -9,6 +9,7 @@ import json
 from typing import Protocol
 
 from .schemas.workflow_launch_request import decode_launch
+from .schemas.workflow_inspection_request import decode_inspection
 from .lammps_agent_controller import (
     LammpsAgentAction,
     LammpsAgentControllerError,
@@ -31,11 +32,11 @@ from .storage.json_workflow_tool_protocol import (
 from .storage.jsonl_workflow_tool_journal import encode_workflow_tool_journal
 
 
-LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V02 = (
-    "ambit.lammps-agent-model-request/v0.2"
+LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V03 = (
+    "ambit.lammps-agent-model-request/v0.3"
 )
-LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V03 = (
-    "ambit.lammps-agent-model-response/v0.3"
+LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V04 = (
+    "ambit.lammps-agent-model-response/v0.4"
 )
 _MAX_WIRE_BYTES = 32 * 1024 * 1024
 _MAX_PROVIDER_PAYLOAD_BYTES = 8 * 1024 * 1024
@@ -62,7 +63,7 @@ _PROVIDER_FAILURE_FIELDS = {
     "reason_code",
     "sequence",
 }
-_ACTION_FIELDS = {"artifact_ids", "attempt_id", "launch", "operation_id", "tool"}
+_ACTION_FIELDS = {"artifact_ids", "attempt_id", "inspection", "launch", "operation_id", "tool"}
 
 
 class LammpsAgentModelAdapterError(LammpsAgentDecisionError):
@@ -180,7 +181,7 @@ def encode_lammps_agent_model_request(request: LammpsAgentRequest) -> bytes:
                 "runtime facts",
             ),
             "runtime_state": _runtime_state(request),
-            "schema_version": LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V02,
+            "schema_version": LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V03,
             "state_machine": _document(
                 encode_workflow_state_machine(lammps_workflow_state_machine()),
                 "state machine",
@@ -312,7 +313,7 @@ class CanonicalLammpsAgentModel:
         provider_response = _provider_payload(
             document["provider_response_base64"], "response"
         )
-        if schema_version == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V03:
+        if schema_version == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V04:
             _provider_failures(document["provider_failures"])
         if (
             document["provider_request_sha256"]
@@ -325,7 +326,7 @@ class CanonicalLammpsAgentModel:
             )
         configuration = request.model_configuration
         if (
-            schema_version != LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V03
+            schema_version != LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V04
             or document["run_id"] != request.run_id
             or document["turn"] != request.turn
             or document["provider"] != configuration.provider
@@ -342,6 +343,7 @@ class CanonicalLammpsAgentModel:
                     operation_id=action_value["operation_id"],
                     attempt_id=action_value["attempt_id"],
                     launch=decode_launch(action_value["launch"]),
+                    inspection=decode_inspection(action_value["inspection"]),
                 ),
                 response_payload=response_payload,
                 input_tokens=document["input_tokens"],

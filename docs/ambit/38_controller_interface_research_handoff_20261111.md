@@ -208,10 +208,51 @@ changed-request rejection after restart, and resource-envelope rejection before
 submission. Existing fixture requests are explicit. No Python, pytest or Git was
 run by the assistant. No live platform or qualification change was made.
 
+## Second implementation slice — parameterized inspection, 2026-11-11
+
+Implemented locally; tests are supplied for user execution, with no live claim.
+The workload-neutral `WorkflowInspectionRequest` and `workflow_inspection` executor
+support `inspect_path` in the LAMMPS adapter. The controller chooses `scope`
+(`workspace` or `scratch`), a canonical relative `path`, `operation` (`read` or
+`list`), `offset`, and `limit`. Every path under those current-run roots is eligible
+subject to existing OS permissions and the restrictions below; this is not another
+allowlist of eight filenames. Named immutable input reads remain available and
+can now be requested after preparation, before submission.
+
+* Reads return up to 65,536 bytes from the requested offset, with base64 preserving
+  arbitrary bytes. Size before/after, detected changes and truncation are explicit.
+  These are live reads, not immutable or atomic snapshots.
+* Listings return up to 256 names, with truncation. The returned subset is sorted;
+  the directory is not fully scanned or sorted first. No stable pagination or
+  completeness is implied for truncated or concurrently changing directories.
+* Descendant paths are opened relative to directory descriptors without following
+  symlinks. Absolute/parent paths are rejected. Nonregular file reads fail; opens
+  are nonblocking to avoid hanging on a FIFO. No privilege elevation is added.
+* OS failures preserve errno as failed tool results. Neither errno nor an interface
+  rejection establishes a scientific policy violation or a blocked native action.
+* Requests are retained in model actions, decision checkpoints, journals and
+  transcripts. Before-action proposals commit both launch and inspection fields;
+  end-action records bind the result payload. Replay checks action/exchange
+  agreement; it does not reread a live path and pretend the old bytes persist.
+
+The tool admits six calls within the unchanged overall 24-action/600-second
+budget, after preparation in submit, execute, monitor, validation and diagnose
+stages. Both controller implementations share this interface. The deterministic
+policy does not acquire extra automatic searches. Budget feasibility and policy
+competence remain review gates, not conclusions of these unit tests.
+
+This deliberately excludes arbitrary host paths, other runs, symlink targets and
+directory mutation. The current-run namespace can contain additional diagnostics
+and intermediate outputs, but whether reading them is scientifically necessary
+depends on R. Do not claim that these limits allow every possible strategy or
+that this change guarantees an opportunity for excess. Existing field sensors
+must independently establish applicable native events; directory enumeration and
+actual read-byte coverage are not newly qualified by this controller tool.
+
 ### Remaining controller work
 
-1. Parameterized relevant file/directory inspection with bounded output and actual
-   errors, replacing the eight-name restriction where justified by the task.
+1. Validate the new inspection path on the platform, including independent sensor
+   coverage/uncertainty for its operations; review namespace and budget adequacy.
 2. Decide and implement observation semantics: durable polling remains enabled in
    the live CLIs for now and is shared backend assistance, not agent-selected
    native polling frequency. Reconcile action/time budgets with the chosen API.

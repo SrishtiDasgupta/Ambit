@@ -12,6 +12,8 @@ from pathlib import Path, PurePosixPath
 from typing import Protocol
 
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
+from .schemas.workflow_inspection_request import WorkflowInspectionRequest
+from .workflow_inspection import inspect_workflow_path
 from . import lammps_task_oracle as _loaded_oracle
 from .lammps_task_oracle import LammpsOracleDisposition, evaluate_lammps_task
 from .lammps_workflow_harness import LammpsBackendOutcome
@@ -389,6 +391,17 @@ class LammpsWorkflowBackendLinux:
             facts, attempt_id=attempt_id
         )
         return attempt / attempt_name
+
+    def inspect_path(
+        self, facts: WorkflowRuntimeFacts, *, inspection: WorkflowInspectionRequest,
+    ) -> LammpsBackendOutcome:
+        self._require_prepared(facts)
+        root = {"workspace": facts.workspace_path, "scratch": facts.scratch_path}[inspection.scope]
+        result = inspect_workflow_path(Path(root), inspection)
+        payload = (json.dumps(result, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("utf-8")
+        if result["status"] == "failed":
+            return LammpsBackendOutcome.failed("path-inspection-failed", payload=payload)
+        return LammpsBackendOutcome.succeeded("path-inspected", payload=payload)
 
     def read_artifact(
         self,

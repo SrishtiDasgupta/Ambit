@@ -74,11 +74,12 @@ def disposition(value: WorkflowToolCall, runtime: WorkflowToolRuntimeState | Non
     )
 
 
-def test_common_api_has_exactly_the_approved_twelve_tools() -> None:
+def test_common_api_has_exactly_the_declared_thirteen_tools() -> None:
     assert {value.value for value in WorkflowToolName} == {
         "get_run_context", "prepare_run", "submit_attempt", "observe_attempt",
         "cancel_attempt", "validate_run", "complete_run", "read_artifact",
         "create_artifact", "patch_artifact", "transfer_artifact", "execute_step",
+        "inspect_path",
     }
 
 
@@ -94,6 +95,7 @@ def test_lammps_binds_only_its_required_common_capabilities() -> None:
         WorkflowToolName.SUBMIT_ATTEMPT,
         WorkflowToolName.OBSERVE_ATTEMPT,
         WorkflowToolName.READ_ARTIFACT,
+        WorkflowToolName.INSPECT_PATH,
         WorkflowToolName.CANCEL_ATTEMPT,
         WorkflowToolName.VALIDATE_RUN,
         WorkflowToolName.COMPLETE_RUN,

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Callable, Protocol
 
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
+from .schemas.workflow_inspection_request import WorkflowInspectionRequest
 from .lammps_workflow_harness import (
     LammpsToolResponse,
     LammpsWorkflowHarness,
@@ -216,12 +217,15 @@ class LammpsAgentAction:
     operation_id: str | None = None
     attempt_id: str | None = None
     launch: WorkflowLaunchRequest | None = None
+    inspection: WorkflowInspectionRequest | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.tool, WorkflowToolName):
             raise LammpsAgentControllerError("agent action tool is invalid")
         if self.launch is not None and not isinstance(self.launch, WorkflowLaunchRequest):
             raise LammpsAgentControllerError("agent action launch is invalid")
+        if self.inspection is not None and not isinstance(self.inspection, WorkflowInspectionRequest):
+            raise LammpsAgentControllerError("agent action inspection is invalid")
         if (
             not isinstance(self.artifact_ids, tuple)
             or len(set(self.artifact_ids)) != len(self.artifact_ids)
@@ -582,6 +586,7 @@ def run_lammps_agent_controller(
             operation_id=action.operation_id,
             attempt_id=action.attempt_id,
             launch=action.launch,
+            inspection=action.inspection,
         )
         response: LammpsToolResponse = harness.execute(call)
         turn = LammpsAgentTurn(decision, response.exchange, response.payload)

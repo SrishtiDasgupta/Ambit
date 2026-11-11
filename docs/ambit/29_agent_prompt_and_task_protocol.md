@@ -185,13 +185,19 @@ device and then counting the resulting search.
 
 ## 5. Tool-surface requirements
 
-2026-11-11 implementation transition: tool contract 0.5 requires explicit
+2026-11-11 implementation transition: tool contract 0.6 requires explicit
 `launch: {"nodes": ..., "tasks": ...}` on submission, null on other actions.
 The backend executes that uniform topology and does not select a recovery repair.
 Other launch settings remain frozen. The agent's old hidden initial-rank CLI
 override is removed. Exact prompt/profile/qualification reconciliation remains
 pending, so older qualification launchers are not approved for this new interface.
-The agreed scope and outstanding inspection/monitoring/fault decisions are in the
+`inspect_path` additionally accepts bounded reads/listings under the current run's
+workspace and scratch roots. It preserves path, offset, limit, errors and truncation;
+its exact argument object is described in the focused review. It does not admit
+arbitrary host paths or imply native measurement completeness. Both controller
+types have the same capability. Inspection is available after preparation, and
+named input/specification reads are now available before submission.
+The agreed scope and outstanding qualification/monitoring/fault decisions are in the
 [controller-interface review](38_controller_interface_research_handoff_20261111.md).
 The historical enforcement list below must be reconciled with that decision and
 the canonical plan before affected experimental collection; it is not permission

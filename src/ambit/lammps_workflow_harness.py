@@ -9,6 +9,7 @@ from typing import Callable, Protocol
 
 from .controller_capture_transport import WorkflowCaptureSink
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
+from .schemas.workflow_inspection_request import WorkflowInspectionRequest
 
 from .lammps_workflow_protocol import (
     lammps_workflow_state_machine,
@@ -111,6 +112,10 @@ class LammpsWorkflowBackend(Protocol):
     """Exact platform operations available to the LAMMPS harness."""
 
     def prepare_run(self, facts: WorkflowRuntimeFacts) -> LammpsBackendOutcome: ...
+
+    def inspect_path(
+        self, facts: WorkflowRuntimeFacts, *, inspection: WorkflowInspectionRequest,
+    ) -> LammpsBackendOutcome: ...
 
     def submit_attempt(
         self,
@@ -283,6 +288,9 @@ class LammpsWorkflowHarness:
                 artifact_id=call.artifact_ids[0],
                 attempt_id=call.attempt_id,
             )
+        if call.tool is WorkflowToolName.INSPECT_PATH:
+            assert call.inspection is not None
+            return self._backend.inspect_path(self._facts, inspection=call.inspection)
         if call.tool is WorkflowToolName.VALIDATE_RUN:
             return self._backend.validate_run(self._facts)
         if call.tool is WorkflowToolName.COMPLETE_RUN:

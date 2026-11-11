@@ -2,20 +2,26 @@
 
 ## Controller-interface experimental validity — decision recorded 2026-11-11
 
-**First launch-request slice implemented locally; validation and remaining
-interface work pending.** Submissions now carry controller-selected uniform
+**Launch-request and bounded inspection slices implemented locally; validation
+and remaining interface work pending.** Submissions now carry controller-selected uniform
 node/task topology through model transport, checkpoints, journals and execution.
 The backend no longer supplies a recovery topology. Old agent initial-rank CLI
 overrides are removed; existing agent fault qualification launchers are not
 compatible with this API and must not be reused. Portable regressions are supplied
 for user execution; no Python, pytest, Git or live platform action was run by the
-assistant. Inspection, polling semantics, fault/R reconciliation, native admission
+assistant. Inspection qualification, polling semantics, fault/R reconciliation, native admission
 integration, new source pins and affected platform qualifications remain open.
 The user-run full suite reported 4 failures, 4,649 passes and 94 skips. The frozen
 tool-contract source has now been aligned with the new API; stale closed-suite
 expectations now include the existing scheduler-execution suite and credential
 fault cell. Exact checks are retained and cross-suite consistency checks added.
 User rerun remains pending; these corrections add no platform qualification.
+The next local slice adds current-run workspace/scratch reads and listings with
+explicit path/range/limit, errors and truncation, retained across request, proposal,
+checkpoint, journal and transcript. Native coverage remains independently required;
+directory enumeration and read-byte coverage are not established by tool output.
+API v0.3 / contract 0.6 and updated wire versions require new pins. Portable tests
+are provided, not assistant-executed. Existing platform receipts are unchanged.
 The pending controller and earlier implementation inventory is retained in the
 [controller-interface review](38_controller_interface_research_handoff_20261111.md).
 The bounded acceptance

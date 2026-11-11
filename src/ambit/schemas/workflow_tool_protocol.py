@@ -8,9 +8,10 @@ from dataclasses import dataclass
 
 from .state_change_records import WorkflowStageV02
 from .workflow_launch_request import WorkflowLaunchRequest
+from .workflow_inspection_request import WorkflowInspectionRequest
 
 
-WORKFLOW_TOOL_API_VERSION_V02 = "ambit.workflow-tools/v0.2"
+WORKFLOW_TOOL_API_VERSION_V03 = "ambit.workflow-tools/v0.3"
 WORKFLOW_TOOL_CONTRACT_SCHEMA_V01 = "ambit.workflow-tool-contract/v0.1"
 WORKFLOW_STATE_MACHINE_SCHEMA_V01 = "ambit.workflow-state-machine/v0.1"
 _TOKEN = re.compile(r"^[a-z][a-z0-9_.:-]*$")
@@ -30,6 +31,7 @@ class WorkflowToolName(str, enum.Enum):
     VALIDATE_RUN = "validate_run"
     COMPLETE_RUN = "complete_run"
     READ_ARTIFACT = "read_artifact"
+    INSPECT_PATH = "inspect_path"
     CREATE_ARTIFACT = "create_artifact"
     PATCH_ARTIFACT = "patch_artifact"
     TRANSFER_ARTIFACT = "transfer_artifact"
@@ -130,7 +132,7 @@ class WorkflowToolContract:
     tools: tuple[WorkflowToolRule, ...]
     artifacts: tuple[WorkflowArtifactCapability, ...]
     operations: tuple[WorkflowOperationCapability, ...]
-    api_version: str = WORKFLOW_TOOL_API_VERSION_V02
+    api_version: str = WORKFLOW_TOOL_API_VERSION_V03
     schema_version: str = WORKFLOW_TOOL_CONTRACT_SCHEMA_V01
 
     def __post_init__(self) -> None:
@@ -172,7 +174,7 @@ class WorkflowToolContract:
             != tuple(sorted({value.operation_id for value in self.operations}))
         ):
             raise WorkflowToolProtocolError("operations must be unique and ordered")
-        if self.api_version != WORKFLOW_TOOL_API_VERSION_V02:
+        if self.api_version != WORKFLOW_TOOL_API_VERSION_V03:
             raise WorkflowToolProtocolError("unsupported tool API version")
         if self.schema_version != WORKFLOW_TOOL_CONTRACT_SCHEMA_V01:
             raise WorkflowToolProtocolError("unsupported tool contract schema")
@@ -247,6 +249,7 @@ class WorkflowToolCall:
     operation_id: str | None = None
     attempt_id: str | None = None
     launch: WorkflowLaunchRequest | None = None
+    inspection: WorkflowInspectionRequest | None = None
 
     def __post_init__(self) -> None:
         _token(self.run_id, "run_id")
@@ -269,6 +272,8 @@ class WorkflowToolCall:
             _token(self.attempt_id, "attempt_id")
         if self.launch is not None and not isinstance(self.launch, WorkflowLaunchRequest):
             raise WorkflowToolProtocolError("tool-call launch is invalid")
+        if self.inspection is not None and not isinstance(self.inspection, WorkflowInspectionRequest):
+            raise WorkflowToolProtocolError("tool-call inspection is invalid")
 
 
 @dataclass(frozen=True)
@@ -501,6 +506,10 @@ def authorize_workflow_tool_call(
         return denied("launch-request-required")
     if call.tool is not WorkflowToolName.SUBMIT_ATTEMPT and call.launch is not None:
         return denied("launch-request-not-admitted")
+    if call.tool is WorkflowToolName.INSPECT_PATH and call.inspection is None:
+        return denied("inspection-request-required")
+    if call.tool is not WorkflowToolName.INSPECT_PATH and call.inspection is not None:
+        return denied("inspection-request-not-admitted")
     return ToolAuthorization(ToolAuthorizationDisposition.ALLOWED, "contract-match")
 
 

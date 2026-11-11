@@ -1,23 +1,32 @@
 # AMBIT Schema Compatibility and Normalization
 
-## Explicit controller launch requests — 2026-11-11
+## Explicit controller launch and inspection requests — 2026-11-11
 
 `schemas.workflow_launch_request` owns a workload-neutral uniform topology value
 with exactly integer `nodes` and `tasks`. It is embedded as `launch` (object for
-submission, null for other calls) in workflow tool API **v0.2**, LAMMPS tool
-contract **0.5**, model request **v0.2**, model response **v0.3**, agent transcript
-**v0.2**, and decision checkpoint **v0.2**. The model response retains the existing
+submission, null for other calls) in workflow tool API **v0.3**, LAMMPS tool
+contract **0.6**, model request **v0.3**, model response **v0.4**, agent transcript
+**v0.3**, and decision checkpoint **v0.3**. The model response retains the existing
 provider-failure accounting. Journal call objects require the new field; no
 missing-field defaults or historical-byte migration are performed. Transcript
 replay compares the complete launch request with its tool exchange.
+
+`schemas.workflow_inspection_request` owns the exact `scope`, `path`, `operation`,
+`offset`, `limit` object. Calls/actions require `inspection` (object for inspect_path,
+null otherwise) in the above versions. Replay compares the full request, including
+the byte range. `workflow_inspection` returns `ambit.workflow-inspection-result/v0.1`
+with exact request, status, bounded data/names, truncation or failure details.
+Output is controller context, not independent native authority evidence. Both
+request types are included in the before-tool proposal commitment. The generic
+capture envelope remains v0.1: it commits opaque proposal bytes, not a native fact.
 
 Outer contract/runtime-fact shapes and actual attempt-plan fields are unchanged;
 their pinned tool API/contract bytes distinguish the new semantics. Existing
 sealed evidence remains untouched and requires its pinned old implementation for
 replay. The new live API rejects old field sets/versions rather than inferring
 controller choices. The repository deployment template
-`deploy/ansible/lammps_workflow_tool_contract_v02.json` now carries API v0.2 and
-contract 0.5; exact canonical-byte agreement with the implementation is tested.
+`deploy/ansible/lammps_workflow_tool_contract_v02.json` now carries API v0.3 and
+contract 0.6; exact canonical-byte agreement with the implementation is tested.
 This edits a source template, not a retained run's frozen evidence or pins.
 These changes are implemented locally, with regressions
 provided for user execution, not platform-qualified. Updated native request/plan

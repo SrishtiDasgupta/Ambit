@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Parameterized current-run inspection and request commitments
+
+Added workload-neutral bounded file reads and directory listings, integrated as
+inspect_path through the controller, model wire, checkpoint, journal and transcript.
+Requests select current-run workspace/scratch paths beyond the artifact catalogue;
+absolute/parent paths and descendant symlink traversal are excluded. Returned
+bytes, live-read changes, truncation and OS errors remain explicit. Input reads
+are also available after preparation before submission. Before-tool proposals now
+commit launch and inspection parameters, closing an omission in the earlier slice.
+Updated the frozen source contract to API v0.3 / contract 0.6 and bumped affected
+wire schemas. Regressions were written before behavior changes. No Python, pytest,
+Git, deployment or evidence mutation was performed by the assistant. User tests,
+native coverage checks, interface reconciliation and platform qualifications remain
+pending. This does not close G, oracle validation or experiment admission.
+
 ## 2026-11-11 — Reconcile frozen launch contract and qualification-suite regressions
 
 The user reported 4 failures, 4,649 passes and 94 skips after the explicit-launch
