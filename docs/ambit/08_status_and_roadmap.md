@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Retained scheduler execution audit independently replayed
+
+Reviewed `temp/controller-scheduler-execution-audit-20261111-001.log`: 18 tasks
+passed with no failures, about 25.5 seconds elapsed. Seven native execs included
+three selected scheduler-client execs; all three uniquely matched registrations.
+Unaccounted/unresolved counts were zero and no registration lacked a unique exec.
+Creation and separate replay agreed, and retained campaign `002` member digests
+and manifest pin were unchanged. Audit manifest:
+`74d173a12ad13e0aef671011ce119f94da6570632f8698b0cb0f61b6cadcbf60`.
+Runtime: `a9dd2cde6673428c9881e89061d352ae049306f1537f74de7e14a00bc602ae0f`.
+No new scheduler submission occurred. Recorded only the registered-path replay
+receipt; outside-gateway detection, library/RPC coverage and complete G stay open.
+The four other native execs are outside this audit's selected digest set.
+
 ## 2026-11-11 — Correct scheduler execution audit fixture clock ordering
 
 The user's portable run reported 84 passes and one rejection in the registered

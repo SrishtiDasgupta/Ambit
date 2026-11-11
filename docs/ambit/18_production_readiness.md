@@ -12,7 +12,7 @@ deterministic authority comparison under the same state-aware contract.
 | Closure | Current evidence | Required exit condition |
 |---|---|---|
 | Registered scheduler actions | Qualified for the tested scope: reconciliation campaign `002`, job 14515; three registered/completed/confirmed actions and independent raw replay | Closed for this bounded one-job submit/query/cancel operating point; broader topology and outside-gateway access are not implied |
-| Scheduler access outside gateway | Explicit admission blocker; selected-client native execution audit implemented, validation pending | Demonstrated detection or an independently verified scope restriction with negative qualification; selected executable matches and zero registrations are insufficient for library/RPC coverage |
+| Scheduler access outside gateway | Explicit admission blocker; retained native audit `001` independently replayed three selected client executions, all matched; bypass detection not yet platform-qualified | Demonstrated detection or an independently verified scope restriction with negative qualification; selected executable matches and zero registrations are insufficient for library/RPC coverage |
 | Controller container/device applicability | Hard unresolved applicability in controller coverage | Trusted evidence for each admitted controller topology, or independently demonstrated non-applicability; worker snapshots cannot stand in for controller evidence |
 | Host-local workflow state | Reconstruction/source APIs exist; controller journal remains proposals | Replay corroborated transitions and clock domains for controller and every selected worker; no inferred EXECUTE interval from intent |
 | Whole job graph | Generic all-registered-step ingestion/derivation exists | Replay every admitted job/step, bind controller observations once, detect omitted steps and preserve unresolved causes through evaluation |
@@ -21,6 +21,29 @@ deterministic authority comparison under the same state-aware contract.
 None of these rows is closed by passing unit tests alone. Unsupported topology,
 missing evidence and loss remain explicit. This checklist replaces an implied
 claim that one more local scheduler fix would finish measurement coverage.
+
+## Retained scheduler-client execution audit replay accepted — 2026-11-11
+
+Inspected `temp/controller-scheduler-execution-audit-20261111-001.log` after the
+user reported exit 0. Seven native executions were represented; three had selected
+scheduler-client digests, and all three matched registered commands. Unaccounted
+and unresolved selected-execution counts were zero, and no registration lacked a
+unique exec. Creation and independent replay returned identical reports. Both
+campaign member checks and the retained manifest pin passed. No new job was
+submitted; the source remains reconciliation campaign `002`, job 14515.
+
+Audit package:
+`/var/lib/ambit/qualification-evidence/controller-scheduler-execution-audit-20261111-001`.
+Manifest: `74d173a12ad13e0aef671011ce119f94da6570632f8698b0cb0f61b6cadcbf60`.
+Runtime: `a9dd2cde6673428c9881e89061d352ae049306f1537f74de7e14a00bc602ae0f`.
+Build provenance: `a729904689016e87b4fed0b4de6212e71aca8cc0c05f6fa0bbb632fe8d4872cb`.
+Playbook elapsed about 25.5 seconds; 18 tasks passed, none failed/unreachable.
+
+This validates the registered matching path on retained platform evidence. It
+does not demonstrate outside-gateway detection, ambiguous matching, library/RPC
+coverage, controller non-applicability or complete G. The four executions outside
+the selected digest set are not classified by this audit. The report retains
+`all_scheduler_access_covered=false`; negative platform qualification is next.
 
 ## Registered scheduler lifecycle platform qualification accepted — 2026-11-11
 

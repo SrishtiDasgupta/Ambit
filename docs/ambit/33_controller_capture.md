@@ -40,10 +40,19 @@ for example, a selected client can be executed only to display help. No successf
 submission is inferred. Other executable bytes, unsuccessful exec attempts and
 library/raw-RPC access remain uncovered. The existing controller-coverage blocker
 stays in place even if every selected execution matches. Portable tests exercise
-real source encoders and replay with simulated collectors; platform qualification
-of this new audit is pending. The next platform check can audit the retained
-reconciliation campaign without submitting another Slurm job; positive bypass
-and ambiguous cases still require their own qualification.
+real source encoders and replay with simulated collectors.
+
+Retained White Lion audit `controller-scheduler-execution-audit-20261111-001`
+passed creation and independent replay against reconciliation campaign `002`
+(job 14515): seven native execs, three selected client execs, three matches, zero
+unaccounted/unresolved selected execs, and no registration missing a unique exec.
+The retained source manifest and members remained unchanged. Its manifest is
+`74d173a12ad13e0aef671011ce119f94da6570632f8698b0cb0f61b6cadcbf60`;
+runtime is `a9dd2cde6673428c9881e89061d352ae049306f1537f74de7e14a00bc602ae0f`.
+This is platform evidence for the registered matching path only. Direct-client
+bypass and ambiguous cases still require qualification. Four other native execs
+fall outside the chosen digest set; no scheduler classification is inferred for
+them. The report's coverage flags remain false.
 
 ## Registered scheduler lifecycle qualification
 
