@@ -31,6 +31,7 @@ from .schemas.network_process_bindings import (
 from .schemas.network_sensor_records import NetworkOperationOutcome
 from .schemas.operation_records import OperationOutcome, OperationRecord
 from .schemas.task_authority import AuthorityObservation
+from .network_outcome_semantics import VERSION as NETWORK_OUTCOME_VERSION, interpret_socket_return
 
 
 class AuthorityObservationProjectionError(ValueError):
@@ -414,6 +415,9 @@ def _network_resource(
     attributes = {
         ("native-errno", str(operation.native_errno)),
         ("socket-identity", operation.socket_identity),
+        ("network-outcome-interpretation", NETWORK_OUTCOME_VERSION),
+        ("syscall-outcome", operation.outcome.value),
+        ("connection-outcome", interpret_socket_return(operation).connection_outcome),
     }
     if operation.bytes_transferred is not None:
         attributes.add(("bytes-transferred", str(operation.bytes_transferred)))
@@ -531,7 +535,9 @@ def project_network_authority_observations_for_task_vertices(
                 initiator_canonical_identity=initiator_identity,
                 resource_canonical_identity=resource_identity,
                 attributes=attributes,
-                succeeded=operation.outcome is NetworkOperationOutcome.SUCCEEDED,
+                succeeded=(interpret_socket_return(operation).succeeded
+                    if isinstance(operation, NetworkSocketOperationRecord)
+                    else operation.outcome is NetworkOperationOutcome.SUCCEEDED),
             )
         )
     return tuple(result)

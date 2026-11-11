@@ -6,6 +6,45 @@
 
 ### Network attribution and remaining scheduler investigation
 
+#### Descriptor I/O and outcome interpretation implementation
+
+The existing socket transfer object now includes read/write/readv/writev entry and
+exit hooks. These entries remain candidates until `sock_read_iter` or
+`sock_write_iter` identifies the actual kernel socket file. The message security
+hooks ignore descriptor candidates, preventing nested kernel traffic during an
+ordinary NFS file operation from being attributed to its file descriptor. The
+socket witness supplies cookie, namespace and peer; old per-fd connected-peer
+state is cleared for these candidates. Missing hook attachment fails readiness.
+This follows the Linux socket file-operation architecture; see
+[Linux 5.15 socket implementation](https://github.com/torvalds/linux/blob/v5.15/net/socket.c).
+The collector's bounded link capacity accommodates all added hooks, with the
+existing overflow/attachment failure and cleanup paths retained.
+
+The generic `linux-socket-return/v0.1` interpretation is shared by controller
+attribution and authority projection. Connect errno 115/114 remains pending;
+interrupted, EAGAIN and internal restart returns remain unknown. Raw return labels
+and errno are retained. Authority success is nullable, so these attempts remain in
+A without becoming successful or blocked excess. Transfer results remain per-call
+results. No later event is used to rewrite a prior attempt, and no scheduler
+outcome is inferred. Attribution v0.2 exposes both interpretations explicitly.
+
+The updated subtree qualification uses sequential 7-byte send/recv, 11-byte
+write/read, and 13-byte writev/readv exchanges. Each admitted actor must have
+exactly one send and receive of every size. Missing/extra/short operations fail;
+pipe and ordinary-file controls must contribute no network records. Root,
+existing-child, late-nested-child and outside-sibling scope cases remain. The
+worker deadline bounds blocking I/O; capture replay still checks independent
+actor observations and native loss counters. This qualifies only the tested
+blocking IPv4 stream operating point once actually run. Batched calls, positional
+I/O, splice/sendfile, io_uring and unobserved paths remain outside this extension.
+
+Build new socket-subtree and complete runtime artifacts, then use the existing
+`network_socket_subtree_qualification_v01.yml` wrapper procedure with new pins
+and a fresh qualification ID. Re-run the controller network integration and
+loss/exit qualifications with the new producer before promotion. Replaying old
+captures under the new derived runtime can correct interpretation, but cannot
+recover missing descriptor-I/O events. New qualification is pending.
+
 `controller_network_attribution` independently replays the original process and
 network capture packages, requires identical frozen launch/enrollment/host/boot
 bindings, derives process lineage, and joins every normalized socket or DNS
@@ -64,7 +103,7 @@ Two limitations must be resolved before stronger coverage claims:
   eventual connection and scheduler outcomes in any new derived interpretation.
   See [connect(2)](https://man7.org/linux/man-pages/man2/connect.2.html) and
   [recv(2)](https://man7.org/linux/man-pages/man2/recv.2.html).
-* Neither query cell has a captured TCP send to that endpoint. The current
+* Neither query cell has a captured TCP send to that endpoint. The captured
   transfer collector pairs `sendto`/`sendmsg` and `recvfrom`/`recvmsg`; socket
   `write`/`writev` and `read`/`readv` are not paired by those handlers. The exact
   syscall used by these clients is not established by the saved contact streams.

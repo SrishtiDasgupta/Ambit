@@ -24,6 +24,19 @@ claim that one more local scheduler fix would finish measurement coverage.
 
 ## Scheduler library/RPC investigation and network attribution — 2026-11-11
 
+Descriptor-I/O extension and nonblocking return interpretation are implemented,
+not platform-qualified. The existing collector now pairs read/write/readv/writev
+with actual socket file-operation witnesses, excluding ordinary-file/pipe and
+nested NFS socket activity. Subtree qualification now demands exact scalar/vector
+transfer counts and bytes plus non-socket negative controls. New producer/runtime
+builds, subtree qualification and controller integration/loss/exit requalification
+are required before promotion. Authority projection and attribution v0.2 share
+nullable connect outcome semantics; a pending connect remains attempted with
+unknown outcome rather than failed excess. Portable regressions were added before
+behavior changes; Python/pytest have not been run by the assistant. The extracted
+C witness guard harness compiled with strict warnings and passed locally; this
+does not verify eBPF attachment or collection on White Lion.
+
 Code inspection confirms existing native network capture is independent of the
 selected executable audit. It retains socket activity and DNS evidence, but does
 not identify Slurm RPC operations. Added a source-replayed controller network
@@ -47,7 +60,7 @@ and controller port 6817. Exact package pins and evidence limits are recorded in
 
 Inspection exposed two limits: connect errno 115 is nonblocking progress, not an
 eventual failed connection; and query captures have TCP receives but no TCP sends.
-The current collector does not pair socket write/writev or read/readv calls.
+The captured producer did not pair socket write/writev or read/readv calls.
 Which calls these clients used remains unproven. Next establish I/O-path coverage
 and explicit syscall-versus-connection outcome semantics, then determine whether
 scheduler evidence supports an exact RPC-to-client join. Clean collector counters

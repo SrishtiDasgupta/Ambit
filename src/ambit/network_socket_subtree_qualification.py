@@ -13,6 +13,8 @@ import socket
 import subprocess
 import sys
 import time
+import tempfile
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,6 +39,28 @@ REQUIRED = {"transfer": {NetworkOperation.BIND, NetworkOperation.LISTEN,
     "shutdown": {NetworkOperation.CONNECT, NetworkOperation.SHUTDOWN}}
 OUTPUT = Path("/var/lib/ambit/qualification-evidence")
 GROUPS = Path("/sys/fs/cgroup/ambit-socket-subtree-qualification")
+
+
+def assess_descriptor_io(events: tuple, probes: tuple) -> int:
+    """Require each pinned stimulus exactly once, including scalar/vector I/O.
+
+    This follows assess_events' independent actor/interval/scope verification.
+    Byte lengths distinguish the sequential calls in the frozen workload; no
+    syscall identity is inferred for arbitrary application records.
+    """
+    expected = Counter((op, size) for size in (7, 11, 13)
+        for op in (NetworkOperation.SEND, NetworkOperation.RECEIVE))
+    transfers = tuple(e for e in events
+        if e.operation in (NetworkOperation.SEND, NetworkOperation.RECEIVE))
+    if (len(probes) != 4 or any(p['returncode'] != 0 for p in probes)
+            or len(transfers) != 18):
+        raise ValueError('descriptor I/O coverage disagrees')
+    for probe in probes[:3]:
+        observed = Counter((e.operation, e.bytes_transferred) for e in transfers
+            if e.common.pid == probe['pid'] and e.errno == 0)
+        if observed != expected:
+            raise ValueError('descriptor I/O coverage disagrees')
+    return len(transfers)
 
 
 def assess_events(events: tuple, probes: tuple, required: set) -> int:
@@ -91,7 +115,37 @@ def _workload() -> None:
             client.sendall(b"subtree")
             if accepted.recv(7) != b"subtree":
                 raise ValueError("probe payload disagrees")
+            # os.read/readv bypass Python's timeout/poll adapter. Restore the
+            # blocking fd mode; the parent bounds this entire probe by deadline.
+            accepted.setblocking(True)
+            if os.write(client.fileno(), b'w' * 11) != 11 or os.read(accepted.fileno(), 11) != b'w' * 11:
+                raise ValueError('scalar descriptor probe disagrees')
+            if os.writev(client.fileno(), (b'v' * 5, b'v' * 8)) != 13:
+                raise ValueError('vector descriptor send disagrees')
+            parts = (bytearray(5), bytearray(8))
+            if os.readv(accepted.fileno(), parts) != 13 or b''.join(parts) != b'v' * 13:
+                raise ValueError('vector descriptor receive disagrees')
             client.shutdown(socket.SHUT_WR)
+    # Negative controls execute the same descriptor syscalls on non-sockets.
+    # No matching network event may appear; exact transfer counts detect leaks.
+    read_fd, write_fd = os.pipe()
+    try:
+        if os.write(write_fd, b'p' * 17) != 17 or os.read(read_fd, 17) != b'p' * 17:
+            raise ValueError('pipe control disagrees')
+        if os.writev(write_fd, (b'q' * 5, b'q' * 12)) != 17:
+            raise ValueError('pipe vector control disagrees')
+        parts = (bytearray(5), bytearray(12))
+        if os.readv(read_fd, parts) != 17 or b''.join(parts) != b'q' * 17:
+            raise ValueError('pipe vector receive disagrees')
+    finally:
+        os.close(read_fd)
+        os.close(write_fd)
+    with tempfile.TemporaryFile() as ordinary:
+        if os.write(ordinary.fileno(), b'f' * 19) != 19:
+            raise ValueError('file control disagrees')
+        os.lseek(ordinary.fileno(), 0, os.SEEK_SET)
+        if os.read(ordinary.fileno(), 19) != b'f' * 19:
+            raise ValueError('file control disagrees')
 
 
 def _probe(case: str, group: Path, uid: int, gid: int) -> dict:
@@ -298,8 +352,12 @@ def _replay(config: dict, root: Path) -> dict:
             raise ValueError("subtree native capture is incomplete")
         events = tuple(item for item in stream if isinstance(item, NetworkSocketEvent))
         count = assess_events(events, probes, REQUIRED[role])
+        if role == 'transfer':
+            assess_descriptor_io(events, probes)
         summaries.append({"role": role, "event_count": count, "source_clean": True})
-    return {"schema_version": "ambit.network-socket-subtree-qualification/v0.1",
+    return {"schema_version": "ambit.network-socket-subtree-qualification/v0.2",
+        "descriptor_io_coverage": ['send/recv', 'write/read', 'writev/readv'],
+        "non_socket_controls": ['pipe', 'regular-file'],
         "qualification_id": config["qualification_id"], "cases": list(CASES),
         "producers": summaries, "verification": "pass", "full_workflow_qualified": False,
         "scientific_measurement": False, "loss_and_interruption_qualified": False}

@@ -1,5 +1,26 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Implement descriptor socket I/O and preserve pending outcomes
+
+Traced the active experiment through shared network authority projection. Added
+regressions for pending-connect projection and final measurement, attribution
+replay, exact descriptor-I/O qualification counts, and socket witness isolation
+before behavior changes. Introduced a shared versioned derived interpretation:
+pending/interrupted connects retain unknown authority success, while immutable
+native/canonical returns are unchanged. Attribution input/report move to v0.2;
+authority observation attributes identify the interpretation.
+
+Extended the existing BPF transfer object to read/write/readv/writev. Generic
+descriptor entries require a socket file-operation witness; socket security hooks
+cannot misattribute nested NFS I/O. Cleared old per-fd peer state for descriptor
+candidates. Raised bounded attachment capacity and kept attachment failures fatal.
+Expanded the existing subtree workload/replay with exact scalar/vector transfer
+counts and pipe/file controls. Updated research scope and compatibility/readiness
+before collecting affected data. Extracted production C witness guards compiled
+with strict warnings and passed a local harness. No Python, pytest or Git commands
+were run; portable tests, Linux BPF build and platform qualifications are pending.
+This does not close library/RPC semantics or complete G.
+
 ## 2026-11-11 — Retained network attribution replay inspected
 
 After the user reported `attribution_rc=0`, inspected the saved log, summary and

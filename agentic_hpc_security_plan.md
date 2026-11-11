@@ -2052,6 +2052,25 @@ the service's identity. Unresolved process/thread and contract-task joins remain
 explicit. Empty captures do not establish scheduler non-applicability. This
 derivation introduces no new sensor, permission restriction or scientific claim.
 
+Socket outcome and descriptor-I/O closure (2026-11-11): preserve native syscall
+returns separately from eventual connection completion. Linux EINPROGRESS and
+EALREADY connects remain pending; interrupted/restart and EAGAIN connects remain
+unknown unless separately corroborated. They must not become failed/blocked
+excess merely because the syscall return is nonzero. Successful transfers do not
+retroactively rewrite a prior attempt or imply a scheduler operation. A versioned
+derived interpretation may reprocess old raw sources into a new package; it cannot
+rewrite their original normalization or add events that were never captured.
+
+Extend the existing socket sensor to scalar/vector descriptor read/write calls,
+requiring the kernel socket file-operation witness before attributing generic
+descriptor I/O to a socket. Nested network traffic caused by an NFS file operation
+is not proof that its file descriptor is a socket. Qualification must distinguish
+the frozen scalar/vector/socket stimuli, reject omissions and duplicates, and
+exclude pipe/file controls. These admitted syscall forms do not imply coverage of
+io_uring, splice/sendfile, positional/vector variants or batched message calls.
+New producer artifacts need real-platform qualification; prior receipts do not
+qualify the extension, and clean ring counters do not establish hook completeness.
+
 Closing library/raw-RPC scheduler coverage requires independently established
 service endpoints and scheduler-origin operation evidence with an exact client
 attribution mechanism, plus negative and loss qualification. Investigate installed

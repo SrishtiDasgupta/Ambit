@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from src.ambit.network_socket_subtree_qualification import assess_events
+from src.ambit.network_socket_subtree_qualification import assess_events, assess_descriptor_io
 from src.ambit.schemas.network_sensor_records import NetworkOperation as Op
 from tests.ambit.test_network_sensor_records import connect_event as socket_event
 
@@ -50,6 +50,41 @@ def test_no_worker_success_can_replace_required_socket_operations():
         assess_events(events, altered, {Op.SHUTDOWN})
 
 
+def descriptor_events():
+    probes, base = fixture()
+    events = tuple(replace(event, operation=op, bytes_transferred=size)
+        for event in base for size in (7, 11, 13) for op in (Op.SEND, Op.RECEIVE))
+    return probes, events
+
+
+def test_descriptor_io_requires_exact_scalar_vector_and_socket_transfer_counts():
+    probes, events = descriptor_events()
+    assert assess_descriptor_io(events, probes) == 18
+
+
+@pytest.mark.parametrize('change', ['omit-write', 'omit-writev', 'duplicate', 'pipe', 'short'])
+def test_descriptor_io_cannot_pass_with_missing_duplicate_or_non_socket_records(change):
+    probes, source = descriptor_events()
+    events = list(source)
+    if change == 'omit-write':
+        events.pop(2)
+    elif change == 'omit-writev':
+        events.pop(4)
+    elif change == 'duplicate':
+        events.append(events[0])
+    elif change == 'pipe':
+        events.append(replace(events[0], bytes_transferred=17))
+    else:
+        events[0] = replace(events[0], bytes_transferred=6)
+    with pytest.raises(ValueError, match='descriptor I/O coverage'):
+        assess_descriptor_io(tuple(events), probes)
+
+
+def test_descriptor_workload_performs_real_io_without_native_capture_claim():
+    from src.ambit.network_socket_subtree_qualification import _workload
+    _workload()
+
+
 def test_playbook_pins_all_sources_and_separately_replays_without_scope_overclaim():
     source = (Path(__file__).resolve().parents[2] / "deploy/ansible/network_socket_subtree_qualification_v01.yml").read_text()
     assert "hosts: login" in source and "become_user: root" in source
@@ -57,3 +92,6 @@ def test_playbook_pins_all_sources_and_separately_replays_without_scope_overclai
     assert "Independently replay retained native evidence" in source
     assert "loss_and_interruption_qualified" in source
     assert "not (tree_replay.stdout | from_json).full_workflow_qualified" in source
+    assert "ambit.network-socket-subtree-qualification/v0.2" in source
+    assert '.descriptor_io_coverage' in source
+    assert '.non_socket_controls' in source

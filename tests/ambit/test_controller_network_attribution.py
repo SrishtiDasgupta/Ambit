@@ -54,7 +54,7 @@ def test_simulated_cgroup_still_uses_real_filesystem_safety_checks(tmp_path, kin
 
 
 def inputs(tmp_path, monkeypatch, *, loss=False, empty=False, tid=1234, event_time=160,
-           outcome=NetworkOperationOutcome.SUCCEEDED):
+           outcome=NetworkOperationOutcome.SUCCEEDED, native_errno=None):
     store, plan, _, process = fixture(tmp_path, monkeypatch)
     # Kernel and installation seams only; real enrollment, native encoders,
     # capture verifiers and derived-source replay run below.
@@ -88,7 +88,8 @@ def inputs(tmp_path, monkeypatch, *, loss=False, empty=False, tid=1234, event_ti
     source = backend.producers[Role.SOCKET_CONNECT_SHUTDOWN.value]
     observed = record(entry_boot_ns=event_time - 10, exit_boot_ns=event_time, pid=tid, tgid=1234,
         cgroup_id=42, operation=NetworkOperation.CONNECT, remote_endpoint=ipv4(6817),
-        result_errno=111 if outcome is NetworkOperationOutcome.FAILED else 0)
+        result_errno=native_errno if native_errno is not None else
+            111 if outcome is NetworkOperationOutcome.FAILED else 0)
     backend.producers[Role.SOCKET_CONNECT_SHUTDOWN.value] = replace(source,
         raw_payload=encode_network_socket_operation_record_v03(observed))
     if empty:
@@ -139,6 +140,22 @@ def test_failed_connection_is_not_promoted_to_blocked_scheduler_operation(tmp_pa
     assert row['network_outcome'] == 'failed'
     assert row['native_errno'] == 111
     assert row['scheduler_outcome'] == 'unknown' and row['scheduler_outcome_uncertain'] is True
+
+
+def test_pending_connect_keeps_raw_return_but_not_failed_connection(tmp_path, monkeypatch):
+    options = inputs(tmp_path, monkeypatch, native_errno=115)
+    root = tmp_path / 'derived'
+    report = module.materialize_network_attribution(**options, destination=root)
+    rows = [json.loads(line) for line in (root / 'contacts.jsonl').read_bytes().splitlines()]
+    row = next(row for row in rows if row['operation'] == 'network.connect')
+    assert row['syscall_outcome'] == 'failed'
+    assert row['connection_outcome'] == 'pending'
+    assert row['operation_succeeded'] is None
+    assert report['unknown_network_outcome_count'] == 1
+    assert row['network_outcome_uncertain'] is True
+    assert row['scheduler_outcome'] == 'unknown'
+    assert module.verify_network_attribution(store=options['store'], directory=root,
+        expected_manifest_sha256=report['manifest_sha256'], runtime_sha256='e' * 64) == report
 
 
 @pytest.mark.parametrize('changes', [{'tid': 9999}, {'event_time': 100}])

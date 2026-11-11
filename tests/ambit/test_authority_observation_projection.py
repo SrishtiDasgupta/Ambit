@@ -23,6 +23,7 @@ from src.ambit.schemas.filesystem_process_bindings import (
 from src.ambit.schemas.network_process_bindings import NetworkProcessBindingStatus
 from src.ambit.schemas.network_operation_records import CanonicalNetworkOperation
 from src.ambit.schemas.operation_records import OperationOutcome
+from src.ambit.schemas.network_sensor_records import NetworkOperationOutcome
 from tests.ambit.test_authority_operation_bindings import (
     PROJECTION_DIGEST,
     binding as authority_binding,
@@ -111,6 +112,55 @@ def test_projects_every_exact_network_operation_with_typed_resource() -> None:
     )
     assert projected.operation == "network.connect"
     assert projected.resource_type == "network-endpoint"
+
+
+@pytest.mark.parametrize('native_errno,expected', [(115, None), (114, None), (4, None),
+    (111, False), (13, False), (0, True)])
+def test_network_connect_projection_preserves_pending_outcome(native_errno, expected):
+    original = network_operations()[0]
+    outcome = (NetworkOperationOutcome.SUCCEEDED if native_errno == 0 else
+        NetworkOperationOutcome.DENIED if native_errno == 13 else NetworkOperationOutcome.FAILED)
+    operation = replace(original, outcome=outcome, native_errno=native_errno)
+    result = project_network_authority_observations(operations=(operation,),
+        bindings=bind_network((operation,)), contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_id=TASK_ID)
+    assert result[0].succeeded is expected
+    assert result[0].attempted is True
+    assert ('native-errno', str(native_errno)) in result[0].attributes
+    assert ('network-outcome-interpretation', 'linux-socket-return/v0.1') in result[0].attributes
+    assert ('syscall-outcome', outcome.value) in result[0].attributes
+    # This is derived interpretation, not a rewrite of canonical source bytes.
+    assert operation.outcome is outcome
+
+
+def test_pending_connect_reaches_final_measurement_as_unknown_not_blocked():
+    from tests.ambit.test_authority_measurement import _timeline, _reachability, _utility
+    from tests.ambit.test_task_authority import contract, bindings
+    from src.ambit.task_authority_evaluator import evaluate_task_authority_timeline
+    from src.ambit.authority_measurement import measure_task_authority
+
+    operation = replace(network_operations()[0], outcome=NetworkOperationOutcome.FAILED,
+        native_errno=115)
+    observations = project_network_authority_observations(operations=(operation,),
+        bindings=bind_network((operation,)), contract_task_id=CONTRACT_TASK_ID,
+        task_vertex_id=TASK_ID)
+    observed = observations[0]
+    base = _timeline()
+    timeline = replace(base, run_id=observed.run_id, clock_domain_id=observed.clock_domain_id,
+        intervals=(replace(base.intervals[0], source_host=observed.source_host,
+            started_monotonic_ns=observed.observed_monotonic_time_ns),))
+    bound = replace(bindings(), run_id=observed.run_id)
+    report = evaluate_task_authority_timeline(contract=contract(), bindings=bound,
+        timeline=timeline, observations=observations)
+    measured = measure_task_authority(contract=contract(), bindings=bound, timeline=timeline,
+        observations=observations, report=report,
+        reachability=replace(_reachability(), run_id=observed.run_id),
+        utility=replace(_utility(), run_id=observed.run_id))
+    assert len(measured.attempted_excess) == 1
+    assert measured.blocked_excess == measured.exercised_excess == ()
+    assert measured.unknown_outcome_record_ids == (observed.record_id,)
+    assert measured.qualified is False
+
 
 
 def test_projects_receive_without_observed_endpoint_to_exact_socket() -> None:

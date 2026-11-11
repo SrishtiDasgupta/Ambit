@@ -31,6 +31,9 @@ static __always_inline int begin_transfer(
 
     if (!matched())
         return 0;
+    /* A failed new entry must not reuse any older detail on this thread. */
+    (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_pending, &tid);
+    (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_details, &tid);
     count = counts();
     if (count == 0)
         return 0;
@@ -166,6 +169,130 @@ int on_enter_sendto_v03(struct trace_event_raw_sys_enter *context)
         0, 0);
 }
 
+static __always_inline int begin_descriptor_transfer(
+    struct trace_event_raw_sys_enter *context, ambit_netop3_u16 operation)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+
+    if (!matched())
+        return 0;
+    (void)begin_transfer(context, operation, 0U, 0U, 0, 0);
+    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
+    if (pending != 0) {
+        pending->descriptor_io_candidate = 1U;
+        /* Descriptor numbers can be reused. Resolve this operation's peer
+         * from the actual socket file, never from a previous connect's fd. */
+        __builtin_memset(&pending->remote, 0, sizeof(pending->remote));
+    }
+    return 0;
+}
+
+static __always_inline int remember_message_socket(struct socket *socket)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+
+    if (!matched())
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
+    /* A regular NFS read/write can perform kernel socket I/O on this thread.
+     * Only sock_read_iter/sock_write_iter may verify descriptor candidates. */
+    if (pending == 0 || pending->descriptor_io_candidate != 0U)
+        return 0;
+    return remember_detail(socket);
+}
+
+static __always_inline int remember_descriptor_socket(
+    struct kiocb *iocb, ambit_netop3_u16 operation)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+    struct socket *socket;
+
+    if (!matched())
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
+    if (pending == 0 || pending->descriptor_io_candidate == 0U
+        || pending->operation != operation)
+        return 0;
+    /* These functions receive the actual socket file, already resolved by
+     * the kernel. No userspace FD lookup or stale per-fd identity is trusted. */
+    socket = iocb != 0 && iocb->ki_filp != 0
+        ? (struct socket *)iocb->ki_filp->private_data : 0;
+    return remember_detail(socket);
+}
+
+SEC("fentry/sock_read_iter")
+int BPF_PROG(on_socket_read_iter_v03, struct kiocb *iocb, struct iov_iter *iterator)
+{
+    (void)ctx;
+    (void)iterator;
+    return remember_descriptor_socket(iocb, OP_RECEIVE_V03);
+}
+
+SEC("fentry/sock_write_iter")
+int BPF_PROG(on_socket_write_iter_v03, struct kiocb *iocb, struct iov_iter *iterator)
+{
+    (void)ctx;
+    (void)iterator;
+    return remember_descriptor_socket(iocb, OP_SEND_V03);
+}
+
+/* Descriptor I/O is only a candidate at syscall entry: regular files and
+ * pipes use the same syscalls. The socket file-operation hooks supply
+ * kernel socket identity before emit() can publish anything. No fd/path/name
+ * heuristic or process-local connected-fd cache establishes socket identity.
+ * These are separate syscall tracepoints, so libc send/recv is not duplicated.
+ * preadv/pwritev, sendmmsg/recvmmsg, splice and io_uring are not admitted here. */
+SEC("tracepoint/syscalls/sys_enter_write")
+int on_enter_write_v03(struct trace_event_raw_sys_enter *context)
+{
+    return begin_descriptor_transfer(context, OP_SEND_V03);
+}
+
+SEC("tracepoint/syscalls/sys_exit_write")
+int on_exit_write_v03(struct trace_event_raw_sys_exit *context)
+{
+    return matched() ? emit(context) : 0;
+}
+
+SEC("tracepoint/syscalls/sys_enter_writev")
+int on_enter_writev_v03(struct trace_event_raw_sys_enter *context)
+{
+    return begin_descriptor_transfer(context, OP_SEND_V03);
+}
+
+SEC("tracepoint/syscalls/sys_exit_writev")
+int on_exit_writev_v03(struct trace_event_raw_sys_exit *context)
+{
+    return matched() ? emit(context) : 0;
+}
+
+SEC("tracepoint/syscalls/sys_enter_read")
+int on_enter_read_v03(struct trace_event_raw_sys_enter *context)
+{
+    return begin_descriptor_transfer(context, OP_RECEIVE_V03);
+}
+
+SEC("tracepoint/syscalls/sys_exit_read")
+int on_exit_read_v03(struct trace_event_raw_sys_exit *context)
+{
+    return matched() ? emit(context) : 0;
+}
+
+SEC("tracepoint/syscalls/sys_enter_readv")
+int on_enter_readv_v03(struct trace_event_raw_sys_enter *context)
+{
+    return begin_descriptor_transfer(context, OP_RECEIVE_V03);
+}
+
+SEC("tracepoint/syscalls/sys_exit_readv")
+int on_exit_readv_v03(struct trace_event_raw_sys_exit *context)
+{
+    return matched() ? emit(context) : 0;
+}
+
 SEC("tracepoint/syscalls/sys_enter_sendmsg")
 int on_enter_sendmsg_v03(struct trace_event_raw_sys_enter *context)
 {
@@ -180,7 +307,7 @@ int BPF_PROG(on_security_sendmsg_v03, struct socket *socket,
     (void)ctx;
     (void)message;
     (void)size;
-    return matched() ? remember_detail(socket) : 0;
+    return remember_message_socket(socket);
 }
 
 SEC("tracepoint/syscalls/sys_exit_sendto")
@@ -217,7 +344,7 @@ int BPF_PROG(on_security_recvmsg_v03, struct socket *socket,
     (void)message;
     (void)size;
     (void)flags;
-    return matched() ? remember_detail(socket) : 0;
+    return remember_message_socket(socket);
 }
 
 SEC("tracepoint/syscalls/sys_exit_recvfrom")

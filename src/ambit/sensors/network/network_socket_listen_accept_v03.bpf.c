@@ -61,6 +61,9 @@ struct pending_v03 {
     /* Syscall entry data was incomplete. Charge the loss only if a later
      * socket hook proves that this candidate was a network operation. */
     ambit_netop3_u8 entry_capture_failed;
+    /* Generic descriptor I/O needs a socket file-operation witness; an LSM
+     * socket hook during a regular NFS file operation is not that witness. */
+    ambit_netop3_u8 descriptor_io_candidate;
     struct endpoint_v03 local;
     struct endpoint_v03 remote;
     ambit_netop3_u8 comm[AMBIT_NETWORK_SOCKET_COMM_BYTES_V03];

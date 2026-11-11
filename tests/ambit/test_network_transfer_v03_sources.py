@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
+import subprocess
 
 import pytest
 
@@ -108,7 +110,91 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "if (pending == 0 || detail == 0)" in lifecycle
     assert "family == 16U" in collector
     assert "transport == 3U || transport == 4U" in collector
-    assert "struct bpf_link *links[32]" in collector
+    assert "struct bpf_link *links[64]" in collector
+
+
+@pytest.mark.parametrize('call,operation', [('read', 'OP_RECEIVE_V03'),
+    ('readv', 'OP_RECEIVE_V03'), ('write', 'OP_SEND_V03'), ('writev', 'OP_SEND_V03')])
+def test_descriptor_io_requires_socket_hook_before_emission(call, operation):
+    source = (SENSOR / 'network_socket_transfer_v03.bpf.c').read_text()
+    entry = source.split(f'int on_enter_{call}_v03(', 1)[1].split('\n}', 1)[0]
+    leave = source.split(f'int on_exit_{call}_v03(', 1)[1].split('\n}', 1)[0]
+    assert f'begin_descriptor_transfer(context, {operation})' in entry
+    assert 'emit(context)' in leave
+    assert f'SEC("tracepoint/syscalls/sys_enter_{call}")' in source
+    assert f'SEC("tracepoint/syscalls/sys_exit_{call}")' in source
+    lifecycle = (SENSOR / 'network_socket_listen_accept_v03.bpf.c').read_text()
+    emit = lifecycle.split('static __always_inline int emit(', 1)[1]
+    assert 'if (pending == 0 || detail == 0)' in emit
+
+
+def test_descriptor_io_uses_socket_file_operations_not_nested_kernel_network_io():
+    source = (SENSOR / 'network_socket_transfer_v03.bpf.c').read_text()
+    for direction, operation in [('read', 'OP_RECEIVE_V03'), ('write', 'OP_SEND_V03')]:
+        body = source.split(f'int BPF_PROG(on_socket_{direction}_iter_v03,', 1)[1].split('\n}', 1)[0]
+        assert f'remember_descriptor_socket(iocb, {operation})' in body
+        assert '(void)ctx;' in body
+        assert f'SEC("fentry/sock_{direction}_iter")' in source
+    for direction in ('sendmsg', 'recvmsg'):
+        body = source.split(f'int BPF_PROG(on_security_{direction}_v03,', 1)[1].split('\n}', 1)[0]
+        assert 'remember_message_socket(socket)' in body
+    guard = source.split('static __always_inline int remember_message_socket(', 1)[1].split('\n}', 1)[0]
+    assert 'pending->descriptor_io_candidate != 0U' in guard
+    assert 'return 0;' in guard
+    detail = source.split('static __always_inline int remember_descriptor_socket(', 1)[1].split('\n}', 1)[0]
+    assert 'iocb->ki_filp' in detail and 'private_data' in detail
+    assert 'pending->operation != operation' in detail
+
+
+def test_socket_witness_guards_execute_without_admitting_nested_nfs_io(tmp_path):
+    compiler = shutil.which('cc')
+    if compiler is None:
+        pytest.skip('C compiler unavailable')
+    source = (SENSOR / 'network_socket_transfer_v03.bpf.c').read_text()
+    bodies = '\n'.join('static inline int ' + name + '(' +
+        source.split('static __always_inline int ' + name + '(', 1)[1].split('\n}', 1)[0] + '\n}'
+        for name in ('remember_message_socket', 'remember_descriptor_socket'))
+    unit = tmp_path / 'witness.c'
+    unit.write_text('''#include <stdint.h>
+typedef uint32_t ambit_netop3_u32;
+typedef uint16_t ambit_netop3_u16;
+struct pending_v03 { unsigned descriptor_io_candidate, operation; };
+struct socket { int token; };
+struct file { void *private_data; };
+struct kiocb { struct file *ki_filp; };
+static struct pending_v03 pending;
+static int ambit_netop3_lifecycle_pending, present = 1, in_scope = 1, witnessed;
+static struct socket *seen;
+static int matched(void) { return in_scope; }
+static uint64_t bpf_get_current_pid_tgid(void) { return 9; }
+static void *bpf_map_lookup_elem(const void *map, const void *key) {
+    (void)map; (void)key; return present ? &pending : 0;
+}
+static int remember_detail(struct socket *socket) { witnessed++; seen = socket; return 0; }
+''' + bodies + '''
+int main(void) {
+    struct socket actual = {1}, nfs = {2};
+    struct file file = {&actual}; struct kiocb io = {&file};
+    pending.descriptor_io_candidate = 1; pending.operation = 5;
+    remember_message_socket(&nfs); if (witnessed) return 1;
+    remember_descriptor_socket(&io, 6); if (witnessed) return 2;
+    remember_descriptor_socket(&io, 5); if (witnessed != 1 || seen != &actual) return 3;
+    remember_message_socket(&actual); if (witnessed != 1) return 4;
+    pending.descriptor_io_candidate = 0;
+    remember_descriptor_socket(&io, 5); if (witnessed != 1) return 5;
+    remember_message_socket(&actual); if (witnessed != 2) return 6;
+    present = 0; remember_descriptor_socket(&io, 5); remember_message_socket(&nfs);
+    if (witnessed != 2) return 7;
+    present = 1; in_scope = 0; pending.descriptor_io_candidate = 1;
+    remember_descriptor_socket(&io, 5); remember_message_socket(&nfs);
+    return witnessed != 2;
+}
+''')
+    binary = tmp_path / 'witness'
+    result = subprocess.run([compiler, '-std=c11', '-Wall', '-Wextra', '-Werror',
+        '-pedantic', str(unit), '-o', str(binary)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert subprocess.run([str(binary)], check=False).returncode == 0
 
 
 def test_peerless_transfers_reuse_connected_endpoint_or_preserve_absence() -> None:

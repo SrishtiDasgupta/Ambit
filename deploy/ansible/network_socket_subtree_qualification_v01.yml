@@ -191,6 +191,9 @@
         that:
           - (tree_run.stdout | from_json) == (tree_replay.stdout | from_json)
           - (tree_replay.stdout | from_json).verification == 'pass'
+          - (tree_replay.stdout | from_json).schema_version == 'ambit.network-socket-subtree-qualification/v0.2'
+          - "(tree_replay.stdout | from_json).descriptor_io_coverage == ['send/recv', 'write/read', 'writev/readv']"
+          - "(tree_replay.stdout | from_json).non_socket_controls == ['pipe', 'regular-file']"
           - not (tree_replay.stdout | from_json).full_workflow_qualified
           - not (tree_replay.stdout | from_json).scientific_measurement
           - not (tree_replay.stdout | from_json).loss_and_interruption_qualified

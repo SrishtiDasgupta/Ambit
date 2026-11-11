@@ -15,7 +15,7 @@ def test_shared_socket_hooks_and_lengths_are_strict_warning_safe():
         source = (SOURCES / f"network_socket_{name}_v03.bpf.c").read_text()
         bodies.extend(re.findall(r"int BPF_PROG\(.*?\n\{(.*?)\n\}", source, re.S))
         assert "result > sizeof(endpoint->address)" not in source
-    assert len(bodies) == 10
+    assert len(bodies) == 12
     assert all("(void)ctx;" in body for body in bodies)
     shared = (SOURCES / "network_socket_listen_accept_v03.bpf.c").read_text()
     assert "int index;" not in shared

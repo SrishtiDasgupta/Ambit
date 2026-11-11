@@ -18,6 +18,8 @@ from .network_channel_capture import NetworkChannelComponentRole as Role
 from .network_channel_dynamic_capture import DynamicNetworkComponent, build_dynamic_network_capture
 from .network_operation_normalizer import _socket, _resolution
 from .network_process_binding import bind_network_operations_to_processes
+from .network_outcome_semantics import VERSION as OUTCOME_VERSION, interpret_socket_return
+from .schemas.network_operation_records import NetworkSocketOperationRecord
 from .process_channel_capture_run import _read as read_stream
 from .schemas.network_sensor_records import NetworkSocketEvent
 from .schemas.network_process_bindings import NetworkProcessBindingStatus as Binding
@@ -27,8 +29,8 @@ from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 from .storage.json_pilot_task_process_projection import decode_pilot_task_process_projection
 from .storage.json_network_process_bindings import encode_network_process_binding_set
 
-SCHEMA = 'ambit.controller-network-attribution/v0.1'
-INPUT = 'ambit.controller-network-attribution-input/v0.1'
+SCHEMA = 'ambit.controller-network-attribution/v0.2'
+INPUT = 'ambit.controller-network-attribution-input/v0.2'
 _BASE = {'source-binding.json', 'summary.json', 'contacts.jsonl', 'task-process-projection.json'}
 _FILES = _BASE | {role.value + suffix for role in Role for suffix in ('.operations.jsonl', '.bindings.json')}
 
@@ -108,9 +110,17 @@ def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) ->
                     and task['active_from_boottime_ns'] is not None
                     and task['active_from_boottime_ns'] <= binding.operation_boot_ns < task['active_until_boottime_ns']):
                 task_id = task['contract_task_id']
+            interpretation = (interpret_socket_return(operation)
+                if isinstance(operation, NetworkSocketOperationRecord) else None)
+            succeeded = (interpretation.succeeded if interpretation is not None
+                else operation.outcome.value == 'succeeded')
             contacts.append({'producer_role': role, 'record_id': binding.operation_record_id,
                 'source_sequence': binding.operation_source_sequence, 'boot_ns': binding.operation_boot_ns,
                 'operation': operation.operation.value, 'network_outcome': operation.outcome.value,
+                'syscall_outcome': interpretation.syscall_outcome if interpretation else None,
+                'connection_outcome': interpretation.connection_outcome if interpretation else 'not-applicable',
+                'operation_succeeded': succeeded, 'network_outcome_uncertain': succeeded is None,
+                'outcome_interpretation': OUTCOME_VERSION if interpretation else 'resolver-return',
                 'observed_tgid': binding.tgid, 'observed_tid': binding.tid,
                 'socket_identity': data.get('socket_identity'), 'socket_cookie': data.get('socket_cookie'),
                 'native_errno': data.get('native_errno'), 'bytes_transferred': data.get('bytes_transferred'),
@@ -133,6 +143,7 @@ def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) ->
         'confirmed_process_count': sum(row['process_vertex_id'] is not None for row in contacts),
         'unresolved_process_count': sum(row['process_vertex_id'] is None for row in contacts),
         'unresolved_thread_count': sum(row['task_vertex_id'] is None for row in contacts),
+        'unknown_network_outcome_count': sum(row['network_outcome_uncertain'] for row in contacts),
         'scheduler_operation_coverage': 'not-established', 'scheduler_endpoint_identity': 'not-established',
         'full_workflow_qualified': False, 'platform_qualified': False, 'verification': 'pass'}
     outputs['summary.json'] = _canonical(report)
