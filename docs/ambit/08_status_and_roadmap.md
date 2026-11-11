@@ -1,5 +1,21 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Registered scheduler reconciliation platform gate passed
+
+Reviewed `temp/controller-scheduler-reconciliation-qualification-20261111-002.log`
+after the user reported exit 0. Creation and separate independent replay passed
+and their full returned reports matched. Job 14515 had one submission, three
+registered/completed attempts and three confirmed submit/query/cancel operations;
+native controller capture was clean and raw Slurm source replay passed.
+Package manifest:
+`26132c3ff0ef2af6bb27e71f35aac27e8cc3cac52aff23a37755db619cec5c16`.
+Runtime: `60a022d9eb4f24a89d6901a980daa21c4d6334d6745701cb8db2feb3787099c8`.
+The playbook completed in about 87 seconds with no failed/unreachable hosts.
+Recorded the registered scheduler gate as qualified for this bounded operating
+point. Outside-gateway scheduler access, other controller applicability, trusted
+workflow state, whole-graph integration and complete G remain open. No scientific
+measurement or concurrent-analysis performance claim follows from this receipt.
+
 ## 2026-11-11 — Gate scheduler submission on verified controller enrollment
 
 Inspected the saved scheduler reconciliation `001` log: immutable input staging

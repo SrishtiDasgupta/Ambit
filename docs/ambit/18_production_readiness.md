@@ -11,7 +11,7 @@ deterministic authority comparison under the same state-aware contract.
 
 | Closure | Current evidence | Required exit condition |
 |---|---|---|
-| Registered scheduler actions | Inventory campaign qualified; raw-source replay tests passed | One ordinary-user submit/query/cancel campaign with independent live/terminal Slurm evidence, all three exact process/task bindings, closed inventory and independent replay |
+| Registered scheduler actions | Qualified for the tested scope: reconciliation campaign `002`, job 14515; three registered/completed/confirmed actions and independent raw replay | Closed for this bounded one-job submit/query/cancel operating point; broader topology and outside-gateway access are not implied |
 | Scheduler access outside gateway | Explicit admission blocker in controller coverage | Demonstrated detection or an independently verified scope restriction with negative qualification; zero registrations are insufficient |
 | Controller container/device applicability | Hard unresolved applicability in controller coverage | Trusted evidence for each admitted controller topology, or independently demonstrated non-applicability; worker snapshots cannot stand in for controller evidence |
 | Host-local workflow state | Reconstruction/source APIs exist; controller journal remains proposals | Replay corroborated transitions and clock domains for controller and every selected worker; no inferred EXECUTE interval from intent |
@@ -22,6 +22,37 @@ None of these rows is closed by passing unit tests alone. Unsupported topology,
 missing evidence and loss remain explicit. This checklist replaces an implied
 claim that one more local scheduler fix would finish measurement coverage.
 
+## Registered scheduler lifecycle platform qualification accepted — 2026-11-11
+
+Inspected the saved Mac log
+`temp/controller-scheduler-reconciliation-qualification-20261111-002.log`.
+White Lion login campaign
+`controller-capture-qualification-20261111-scheduler-reconciliation-002`
+passed creation and a separate independent replay; the playbook required their
+complete returned reports to match. It reported:
+
+- Job 14515, one submission, three registered and completed attempts, three
+  confirmed operations (submit/query/cancel).
+- `native_capture_clean=true`, `slurm_raw_source_replay=pass`,
+  `scheduler_cross_source_qualified=true`.
+- `all_scheduler_access_covered=false`, `full_workflow_qualified=false`,
+  `scientific_measurement=false`.
+- Manifest SHA-256
+  `26132c3ff0ef2af6bb27e71f35aac27e8cc3cac52aff23a37755db619cec5c16`.
+- Runtime SHA-256
+  `60a022d9eb4f24a89d6901a980daa21c4d6334d6745701cb8db2feb3787099c8`;
+  build provenance SHA-256
+  `1de7af21deb6ba0e186179a5b1eb67f3f29fa4bf4c9c96ca2120b0366c036b08`.
+
+Evidence package: `/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261111-scheduler-reconciliation-002`.
+The playbook finished with 45 successful tasks and zero failed or unreachable
+hosts, about 87 seconds total (42.42 seconds creation, 4.70 seconds replay).
+These are timings for this engineering campaign, not analysis scaling results.
+This closes the registered scheduler row for the tested operating point. The
+next coverage gap is scheduler access outside the registered gateway; the other
+rows and complete G remain open. Evidence review here was of the saved platform
+log; no new remote replay was performed by the assistant.
+
 ## Registered scheduler lifecycle campaign implemented — 2026-11-11
 
 The first live campaign `controller-capture-qualification-20261111-scheduler-reconciliation-001`
@@ -30,7 +61,7 @@ inventory polling began after asynchronous launch acceptance but before enrollme
 Added a bounded enrollment barrier with independent empty-inventory replay before
 submission release. Regression tests reproduce the pre-enrollment failure and
 require rejection of corrupt controls and pre-existing registrations. The failed
-campaign remains diagnostic evidence; a fresh build and campaign are required.
+campaign remains diagnostic evidence; the fresh `002` build/campaign above passed.
 Neither the correction's tests nor its live qualification have been run by the assistant.
 
 The `scheduler` suite now orchestrates the ordinary-user bounded job and
@@ -40,8 +71,8 @@ attribution and raw-source reconstruction. Portable regressions cover closed
 configuration, job selectors, observation acceptance, polling-source preservation,
 substitution rejection, journal completeness, launcher budgets and archive entry
 points. These new tests are supplied for user execution; they are not included in
-the earlier 73-test pass. Live qualification remains pending. This implements the
-next exit test for the first checklist row, not closure of all measurement coverage.
+the earlier 73-test pass. Live qualification subsequently passed in `002` above;
+this does not close all measurement coverage.
 
 ## Scheduler raw-source replay prerequisite implemented — 2026-11-11
 
@@ -63,8 +94,8 @@ Regressions cover raw mutation, resealed semantic substitution, collector count
 or selector substitution, incomplete evidence, missing/aliased sources, CLI
 integration and all three scheduler operations. Tests are supplied for the user
 to run; no test execution or White Lion qualification is claimed for this change.
-The live submit/query/cancel campaign now has collection/orchestration and awaits
-execution with these source pins. The passed inventory campaign remains valid
+The live submit/query/cancel campaign subsequently passed with these source pins
+in `002` above. The passed inventory campaign remains valid
 for its original scope. Outside-gateway access, controller container/device
 applicability, corroborated workflow state, whole-graph integration and reachable
 authority remain separate closures. Concurrent analysis has not gained a new

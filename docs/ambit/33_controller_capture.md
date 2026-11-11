@@ -43,7 +43,13 @@ This suite qualifies registered gateway attribution only. Outside-gateway access
 controller container/device applicability, corroborated workflow state and
 complete G remain open. Controller proposals remain proposals; an engineering
 contract and trusted releases do not replace scientific workflow-state evidence.
-No new live platform result is claimed until the documented campaign passes.
+White Lion campaign `controller-capture-qualification-20261111-scheduler-reconciliation-002`
+passed creation and independent replay for job 14515: three registered, completed
+and confirmed operations, clean native capture and raw Slurm source replay.
+Its manifest is
+`26132c3ff0ef2af6bb27e71f35aac27e8cc3cac52aff23a37755db619cec5c16`.
+The saved platform log and runtime pins are recorded in the readiness ledger.
+This qualification establishes only the tested registered lifecycle scope.
 
 ## Independent Slurm sources for scheduler reconciliation
 
