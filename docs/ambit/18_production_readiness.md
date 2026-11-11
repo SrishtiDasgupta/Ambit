@@ -7,6 +7,12 @@ the retained kernel header. Namespaced all three BPF maps and updated collector
 lookups, with a namespace/lookup regression. Fresh Linux build and native self-test
 remain pending; no warning was suppressed and no admission flag changed.
 
+The next build rejected large `memset` lowering. Replaced it with a shared
+fully initialized volatile-byte clear, preserving padding and unused-payload
+initialization. Direct native guard-byte testing and optimized host-Clang IR
+inspection passed locally. User-run pytest, fresh Linux BPF compilation and
+verifier acceptance remain pending; these local checks do not close the checkpoint.
+
 Implemented a bounded diagnostic for the initial frame-correlation question.
 It attaches two temporary uprobes to the exact pinned mapped Slurm library,
 records process/thread lifetimes and complete bounded frame digests, and accounts

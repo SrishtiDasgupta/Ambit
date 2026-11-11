@@ -1,3 +1,4 @@
+#define AMBIT_BOUNDARY_BPF 1
 #include "vmlinux.h"
 #include <bpf/bpf_helpers.h>
 #include <bpf/bpf_tracing.h>
@@ -33,7 +34,7 @@ static __always_inline int capture(__u64 pointer, __u32 direction)
     struct ambit_boundary_event *e = bpf_ringbuf_reserve(&ambit_mb_events, sizeof(*e), 0);
     if (!e) { __sync_fetch_and_add(&n->lost, 1); return 0; }
     /* Never emit unused bytes from the ring reservation. */
-    __builtin_memset(e, 0, sizeof(*e));
+    ambit_boundary_event_clear(e);
     e->sequence = seq; e->pid = id >> 32; e->tid = (__u32)id;
     e->monotonic_ns = bpf_ktime_get_ns();
     e->direction = direction;

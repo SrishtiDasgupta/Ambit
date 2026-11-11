@@ -194,7 +194,12 @@ int main(int argc, char **argv)
 {
     if (argc == 3 && !strcmp(argv[1], "--query-pair")) return query_pair(argv[2]);
     if (argc == 2 && !strcmp(argv[1], "--self-test")) {
-        struct ambit_boundary_event sample = {0}; char line[1024];
+        struct ambit_boundary_event sample; char line[1024];
+        memset(&sample, 0xa5, sizeof(sample));
+        ambit_boundary_event_clear(&sample);
+        const unsigned char *sample_bytes = (const unsigned char *)&sample;
+        for (size_t i = 0; i < sizeof(sample); i++)
+            if (sample_bytes[i]) fail("record initialization self-test failed");
         sample.sequence = 1; sample.pid = sample.tid = 1;
         sample.monotonic_ns = sample.process_start_ns = sample.thread_start_ns = 1; sample.direction = 1;
         for (unsigned int i = 0; i < 3; i++) {

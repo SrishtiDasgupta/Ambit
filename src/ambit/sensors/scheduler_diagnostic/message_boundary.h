@@ -14,4 +14,19 @@ struct ambit_boundary_event {
     unsigned int lengths[3];
     unsigned char data[3][AMBIT_FRAME_PART];
 };
+
+/* Volatile byte stores cannot be folded back into an unsupported BPF memset.
+ * Byte access also covers structure padding without alignment/aliasing tricks.
+ * The BPF translation unit fully unrolls this fixed-size, diagnostic-only clear.
+ */
+static inline __attribute__((always_inline))
+void ambit_boundary_event_clear(struct ambit_boundary_event *event)
+{
+    volatile unsigned char *bytes = (volatile unsigned char *)event;
+#ifdef AMBIT_BOUNDARY_BPF
+#pragma unroll
+#endif
+    for (unsigned int i = 0; i < sizeof(*event); i++)
+        bytes[i] = 0;
+}
 #endif

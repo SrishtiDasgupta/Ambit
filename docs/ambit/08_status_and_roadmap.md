@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Avoid unsupported large BPF memset without exposing stale bytes
+
+White Lion rejected the record-wide `memset`. Added a native guard-byte regression
+before replacing initialization with shared volatile-byte stores, fully unrolled
+in the BPF translation unit. Extended the native self-test to start from dirty
+memory and verify every byte before the segmented-hash check. Added an optimized
+IR regression against reintroducing memset. Direct C regression execution and
+host-Clang IR inspection passed locally: 3136 zero stores, no memset. Shell build
+syntax also passed. No Python, pytest, Git or Linux BPF compilation was executed
+by the assistant. The record layout, loss accounting and non-admission flags are
+unchanged; fresh platform build and verifier acceptance are still required.
+
 ## 2026-11-12 — Namespace diagnostic maps against kernel-header collisions
 
 The user-run build rejected `config`, already declared as a typedef in White

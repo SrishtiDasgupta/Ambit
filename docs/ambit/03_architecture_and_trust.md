@@ -303,6 +303,15 @@ lookups use the same names. A regression checks the declaration/lookup contract.
 Strict warnings remain enabled. This internal rename changes build hashes, not
 record semantics, and does not establish successful Linux compilation.
 
+The subsequent White Lion compilation rejected the record-wide `memset`.
+The producer now shares an explicit volatile-byte initializer with the native
+self-test. Its fixed-size BPF loop is fully unrolled; it initializes all 3136
+record bytes, including padding and unused payload. Native guard-byte regression
+and optimized host-Clang IR inspection passed locally (3136 volatile stores,
+no `memset` call). These are initializer checks, not BPF verifier or performance
+qualification. The extra stores are bounded diagnostic overhead; no production
+throughput claim is made. Record layout and capture-error handling are unchanged.
+
 The collector accepts only library SHA256
 `764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54`, verifies its
 root-owned regular input and executable device/inode mapping in the target, and

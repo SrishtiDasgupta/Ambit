@@ -6,10 +6,41 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
 
 import pytest
 
 from src.ambit.scheduler_message_boundary_diagnostic import analyze_boundary_records, main
+
+
+def test_native_initializer_clears_every_byte_without_overwriting_guards(tmp_path):
+    compiler = shutil.which("cc")
+    if compiler is None:
+        pytest.skip("native C compiler unavailable")
+    root = Path(__file__).resolve().parents[2]
+    binary = tmp_path / "initialization-test"
+    subprocess.run([compiler, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                    "-I", str(root / "src/ambit/sensors/scheduler_diagnostic"),
+                    str(root / "tests/ambit/native/scheduler_boundary_initialization.c"),
+                    "-o", str(binary)], check=True, capture_output=True, text=True)
+    subprocess.run([str(binary)], check=True, capture_output=True, text=True)
+
+
+def test_optimized_initializer_does_not_reintroduce_a_memset_call(tmp_path):
+    compiler = shutil.which("clang")
+    if compiler is None:
+        pytest.skip("Clang unavailable for initializer lowering check")
+    root = Path(__file__).resolve().parents[2]
+    ir = tmp_path / "clear.ll"
+    subprocess.run([compiler, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                    "-S", "-emit-llvm", "-I", str(root / "src/ambit/sensors/scheduler_diagnostic"),
+                    str(root / "tests/ambit/native/scheduler_boundary_clear_ir.c"),
+                    "-o", str(ir)], check=True, capture_output=True, text=True)
+    lowered = ir.read_text()
+    assert "store volatile i8 0" in lowered
+    assert "llvm.memset" not in lowered
+    assert not re.search(r"\bcall\b.*@memset", lowered)
 
 
 def test_bpf_map_namespace_and_collector_lookups_agree():
