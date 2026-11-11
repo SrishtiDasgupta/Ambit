@@ -1,5 +1,21 @@
 # AMBIT Production Readiness and Release Gates
 
+## Controller coverage assessment nominal receipt accepted — 2026-11-11
+
+White Lion login campaign `controller-capture-qualification-20261111-coverage-001`
+passed three nominal cells and independent semantic replay in 104.86 seconds,
+with 38 successful tasks, zero failures and one expected skip. Replay took 5.76
+seconds. Manifest `ee3f1f7423f019dc78f9732459222400024486675d84aa7532d7a3987cb1e1d2`
+binds runtime `a42c642a133b54d1e2b58463100552e80e57e6f59ca702c404e182b461e2d5e4`.
+All cells report clean represented capture and blocked controller admission with
+scheduler, Apptainer and device applicability unresolved. Task return codes 0/0/7
+are preserved independently of capture quality. This receipt exercises the
+source-replayed assessment through the nominal qualifier, not the separate
+coverage-package CLI publication path or a successful full-coverage admission.
+Next implementation boundary is controller scheduler reconciliation/applicability;
+container/device applicability, corroborated state, graph integration and complete
+G remain open. Historical fault receipts retain their original runtime pins.
+
 ## Controller coverage gate implemented; qualification pending — 2026-11-11
 
 Added source-bound v0.1 controller coverage diagnostics and fail-closed admission.

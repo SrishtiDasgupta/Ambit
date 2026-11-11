@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Controller coverage assessment nominal qualification passed
+
+Reviewed `controller-capture-qualification-20261111-coverage-001.log`: three nominal
+cells and independent replay passed in 104.86 seconds with zero failed tasks.
+Manifest `ee3f1f7423f019dc78f9732459222400024486675d84aa7532d7a3987cb1e1d2`
+binds runtime `a42c642a133b54d1e2b58463100552e80e57e6f59ca702c404e182b461e2d5e4`.
+Every cell reported clean represented capture while explicitly blocking admission
+for unresolved scheduler, container and device applicability. The deliberately
+failing task retained return code 7 and clean capture. This qualifies the nominal
+source-replayed assessment, not full controller G or the separate package CLI.
+
 ## 2026-11-11 — Source-replayed controller coverage admission boundary implemented
 
 Added generic coverage inspection, manifested diagnostic create/verify and a

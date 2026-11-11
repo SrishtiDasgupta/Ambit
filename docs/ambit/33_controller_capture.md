@@ -42,7 +42,15 @@ unresolved executable identities, omitted boundaries, unsupported credential
 scope, older launch epochs, resealed pass claims, upstream failure and archive
 CLI exposure. Some isolated package tests substitute the upstream verifier to
 test publication/replay failure behaviour; White Lion qualification calls actual
-verifiers. Python/pytest were not run by the agent; platform qualification is pending.
+verifiers. Python/pytest were not run by the agent. White Lion login campaign
+`controller-capture-qualification-20261111-coverage-001` subsequently passed all
+three nominal cells and independent semantic replay with runtime
+`a42c642a133b54d1e2b58463100552e80e57e6f59ca702c404e182b461e2d5e4`.
+Manifest `ee3f1f7423f019dc78f9732459222400024486675d84aa7532d7a3987cb1e1d2`
+binds the receipt. All assessments preserved clean represented capture and the
+same three applicability blockers; task exits were 0/0/7. This qualifies nominal
+assessment replay through the qualifier. Standalone coverage-package CLI platform
+qualification and the missing applicability producers remain open.
 
 ## Credential policy-input failure qualification — 2026-11-11
 
