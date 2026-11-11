@@ -8,17 +8,19 @@
 
   vars:
     ambit_controller_qualifier_suite: nominal
-    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 10, inventory: 4, scheduler: 1}
+    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 10, inventory: 4, scheduler: 1, scheduler-execs: 3}
     ambit_controller_qualifier_modules:
       nominal: src.ambit.controller_capture_qualification
       fault: src.ambit.controller_capture_fault_qualification
       inventory: src.ambit.controller_scheduler_inventory_qualification
       scheduler: src.ambit.controller_scheduler_reconciliation_qualification
+      scheduler-execs: src.ambit.controller_scheduler_execution_qualification
     ambit_controller_qualifier_statuses:
       nominal: controller-process-filesystem-executable-network-and-peer-cells-passed
       fault: paired-controller-loss-and-interruption-cells-passed
       inventory: registered-scheduler-gateway-boundaries-passed
       scheduler: registered-scheduler-cross-source-lifecycle-passed
+      scheduler-execs: outside-gateway-client-executions-detected
     ambit_controller_qualifier_module: "{{ ambit_controller_qualifier_modules[ambit_controller_qualifier_suite] }}"
     ambit_controller_qualifier_expected_status: "{{ ambit_controller_qualifier_statuses[ambit_controller_qualifier_suite] }}"
     ambit_controller_qualifier_release_inputs:
@@ -99,6 +101,11 @@
       scheduler_command: "{{ ambit_controller_qualifier_install_root }}/scontrol"
       scheduler_command_sha256: "{{ ambit_controller_qualifier_scontrol_sha256 }}"
       query_job_id: "{{ ambit_controller_qualifier_query_job_id | default(2147483647) | int }}"
+    ambit_controller_qualifier_execution_configuration:
+      schema_version: ambit.controller-scheduler-execution-qualification-configuration/v0.1
+      scheduler_command: "{{ ambit_controller_qualifier_install_root }}/scontrol"
+      scheduler_command_sha256: "{{ ambit_controller_qualifier_scontrol_sha256 }}"
+      query_job_id: "{{ ambit_controller_qualifier_query_job_id | default(2147483647) | int }}"
     ambit_controller_qualifier_scheduler_configuration:
       schema_version: ambit.controller-scheduler-reconciliation-qualification-configuration/v0.1
       partition: "{{ ambit_controller_qualifier_partition }}"
@@ -108,7 +115,7 @@
         scontrol: {path: "{{ ambit_controller_qualifier_install_root }}/scontrol", sha256: "{{ ambit_controller_qualifier_scheduler_commands.scontrol.sha256 }}"}
         scancel: {path: "{{ ambit_controller_qualifier_install_root }}/scancel", sha256: "{{ ambit_controller_qualifier_scheduler_commands.scancel.sha256 }}"}
         sacct: {path: "{{ ambit_controller_qualifier_install_root }}/sacct", sha256: "{{ ambit_controller_qualifier_scheduler_commands.sacct.sha256 }}"}
-    ambit_controller_qualifier_configuration_bytes: "{{ (ambit_controller_qualifier_configuration | combine(ambit_controller_qualifier_inventory_configuration if ambit_controller_qualifier_suite == 'inventory' else (ambit_controller_qualifier_scheduler_configuration if ambit_controller_qualifier_suite == 'scheduler' else {}))) | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+    ambit_controller_qualifier_configuration_bytes: "{{ (ambit_controller_qualifier_configuration | combine(ambit_controller_qualifier_inventory_configuration if ambit_controller_qualifier_suite == 'inventory' else (ambit_controller_qualifier_execution_configuration if ambit_controller_qualifier_suite == 'scheduler-execs' else (ambit_controller_qualifier_scheduler_configuration if ambit_controller_qualifier_suite == 'scheduler' else {})))) | to_json(sort_keys=True, separators=[',', ':']) }}\n"
     ambit_controller_qualifier_bootstrap: "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
 
   tasks:
@@ -137,7 +144,7 @@
         that:
           - ansible_play_hosts_all | length == 1
           - inventory_hostname == (groups['login'] | first)
-          - ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory', 'scheduler']
+          - ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory', 'scheduler', 'scheduler-execs']
           - ambit_controller_qualifier_id is defined
           - ambit_controller_qualifier_build_root is defined
           - ambit_controller_qualifier_runtime_sha256 is defined
@@ -482,7 +489,7 @@
           - ambit_controller_qualifier_scontrol_path | default('/usr/bin/scontrol') is match('^/[A-Za-z0-9_./-]+/scontrol$')
           - ambit_controller_qualifier_query_job_id | default(2147483647) | int > 0
           - ambit_controller_qualifier_query_job_id | default(2147483647) | int <= 2147483647
-      when: ambit_controller_qualifier_suite == 'inventory'
+      when: ambit_controller_qualifier_suite in ['inventory', 'scheduler-execs']
 
     - name: Inspect scheduler query executable source
       ansible.builtin.stat:
@@ -490,7 +497,7 @@
         follow: false
         checksum_algorithm: sha256
       register: ambit_controller_qualifier_scontrol_source
-      when: ambit_controller_qualifier_suite == 'inventory'
+      when: ambit_controller_qualifier_suite in ['inventory', 'scheduler-execs']
 
     - name: Require safe digest pinned scheduler query source
       ansible.builtin.assert:
@@ -500,7 +507,7 @@
           - ambit_controller_qualifier_scontrol_source.stat.uid | default(-1) == 0
           - ambit_controller_qualifier_scontrol_source.stat.mode | default('') in ['0755', '0555']
           - ambit_controller_qualifier_scontrol_source.stat.checksum | default('') == ambit_controller_qualifier_scontrol_sha256
-      when: ambit_controller_qualifier_suite == 'inventory'
+      when: ambit_controller_qualifier_suite in ['inventory', 'scheduler-execs']
 
     - name: Install immutable scheduler query executable
       ansible.builtin.copy:
@@ -511,7 +518,7 @@
         owner: root
         group: root
         mode: '0555'
-      when: ambit_controller_qualifier_suite == 'inventory'
+      when: ambit_controller_qualifier_suite in ['inventory', 'scheduler-execs']
 
     - name: Inspect immutable scheduler query executable
       ansible.builtin.stat:
@@ -519,7 +526,7 @@
         follow: false
         checksum_algorithm: sha256
       register: ambit_controller_qualifier_scontrol_installed
-      when: ambit_controller_qualifier_suite == 'inventory'
+      when: ambit_controller_qualifier_suite in ['inventory', 'scheduler-execs']
 
     - name: Require installed scheduler query identity
       ansible.builtin.assert:
@@ -530,7 +537,7 @@
           - ambit_controller_qualifier_scontrol_installed.stat.nlink | default(0) == 1
           - ambit_controller_qualifier_scontrol_installed.stat.mode | default('') == '0555'
           - ambit_controller_qualifier_scontrol_installed.stat.checksum | default('') == ambit_controller_qualifier_scontrol_sha256
-      when: ambit_controller_qualifier_suite == 'inventory'
+      when: ambit_controller_qualifier_suite in ['inventory', 'scheduler-execs']
 
     - name: Inspect scheduler lifecycle executable sources
       ansible.builtin.stat:
@@ -674,6 +681,20 @@
           - ambit_controller_qualifier_verified.scheduler_cross_source_qualified == true
           - ambit_controller_qualifier_verified.all_scheduler_access_covered == false
       when: ambit_controller_qualifier_suite == 'scheduler'
+
+    - name: Require demonstrated outside-gateway client execution detection
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-scheduler-execution-qualification/v0.1'
+          - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['direct-query', 'renamed-query', 'no-client']
+          - ambit_controller_qualifier_verified.cells | map(attribute='registered_attempt_count') | list == [0, 0, 0]
+          - ambit_controller_qualifier_verified.cells | map(attribute='unaccounted_execution_count') | list == [1, 1, 0]
+          - ambit_controller_qualifier_verified.cells | map(attribute='unresolved_execution_count') | list == [0, 0, 0]
+          - ambit_controller_qualifier_verified.cells | map(attribute='native_capture_clean') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='scheduler_outcome') | list == ['unknown', 'unknown', 'unknown']
+          - ambit_controller_qualifier_verified.all_scheduler_access_covered == false
+          - ambit_controller_qualifier_verified.scheduler_cross_source_qualified == false
+      when: ambit_controller_qualifier_suite == 'scheduler-execs'
 
     - name: Require exact scoped qualification replay
       ansible.builtin.assert:

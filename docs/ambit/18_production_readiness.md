@@ -12,7 +12,7 @@ deterministic authority comparison under the same state-aware contract.
 | Closure | Current evidence | Required exit condition |
 |---|---|---|
 | Registered scheduler actions | Qualified for the tested scope: reconciliation campaign `002`, job 14515; three registered/completed/confirmed actions and independent raw replay | Closed for this bounded one-job submit/query/cancel operating point; broader topology and outside-gateway access are not implied |
-| Scheduler access outside gateway | Explicit admission blocker; retained native audit `001` independently replayed three selected client executions, all matched; bypass detection not yet platform-qualified | Demonstrated detection or an independently verified scope restriction with negative qualification; selected executable matches and zero registrations are insufficient for library/RPC coverage |
+| Scheduler access outside gateway | Explicit admission blocker; retained audit `001` replayed three registered matches; direct/renamed-query and no-client qualification implemented, not yet run on White Lion | Demonstrated detection or an independently verified scope restriction with negative qualification; selected executable matches and zero registrations are insufficient for library/RPC coverage |
 | Controller container/device applicability | Hard unresolved applicability in controller coverage | Trusted evidence for each admitted controller topology, or independently demonstrated non-applicability; worker snapshots cannot stand in for controller evidence |
 | Host-local workflow state | Reconstruction/source APIs exist; controller journal remains proposals | Replay corroborated transitions and clock domains for controller and every selected worker; no inferred EXECUTE interval from intent |
 | Whole job graph | Generic all-registered-step ingestion/derivation exists | Replay every admitted job/step, bind controller observations once, detect omitted steps and preserve unresolved causes through evaluation |
@@ -21,6 +21,25 @@ deterministic authority comparison under the same state-aware contract.
 None of these rows is closed by passing unit tests alone. Unsupported topology,
 missing evidence and loss remain explicit. This checklist replaces an implied
 claim that one more local scheduler fix would finish measurement coverage.
+
+## Outside-gateway native client qualification implemented — 2026-11-11
+
+The generic `scheduler-execs` suite runs a direct read-only query, a query through
+an identical binary renamed `client-copy`, and a no-client control. Each runs in
+an isolated captured ordinary-user controller scope with a pre-enrollment
+inventory and no gateway registrations. Source replay requires unaccounted exec
+counts `[1, 1, 0]`, zero unresolved rows, and verified direct controller ancestry
+for each selected executable. The classifier is not fed worker declarations as
+platform truth. Query return codes remain worker reports, while audit scheduler
+outcomes remain unknown. No Slurm jobs are submitted.
+
+The shared qualification playbook stages exact query bytes and independently
+replays the sealed campaign. Portable regression coverage includes malformed
+configuration, missing/incomplete registration evidence, promoted outcomes,
+renamed executable selection, no-client behavior, query failure handling and
+bounded socket identities. Tests await the user's run; the assistant has not run
+Python or pytest. Platform qualification remains open. This does not qualify
+library/RPC detection, arbitrary executable bytes, ambiguous native joins or G.
 
 ## Retained scheduler-client execution audit replay accepted — 2026-11-11
 

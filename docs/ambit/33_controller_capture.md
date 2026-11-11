@@ -4,6 +4,52 @@
 
 ## Native scheduler-client execution audit
 
+### Outside-gateway qualification campaign
+
+`controller_scheduler_execution_qualification` adds three bounded engineering
+cells using the existing controller capture and closed empty inventory:
+
+| Cell | Ordinary-user stimulus | Required native audit result |
+|---|---|---|
+| `direct-query` | Direct pinned `scontrol show job JOB_ID`, without the gateway | One unaccounted selected-client exec, confirmed as a child of the enrolled controller |
+| `renamed-query` | Identical executable bytes installed as root-owned `client-copy`, same query | The same detection despite the different filename |
+| `no-client` | Controller completes without launching a scheduler client | Zero selected execs; scheduler non-applicability remains unestablished |
+
+All cells require a closed inventory with zero registrations, clean native
+channels and zero unresolved audit rows. The worker preserves its query return
+code and stdout/stderr bytes in its captured report. A nonzero query exit is
+allowed: this qualification tests native client-exec detection, not the success
+or independent reconciliation of a query against Slurm. Audit scheduler outcomes
+remain `unknown`. No submission, cancellation or sensor reconfiguration by the
+measured controller is supported. The frozen worker only accepts the read-only
+query shape and an explicit bounded job ID.
+
+Creation and independent replay bind the exact contract, run plan, launch,
+worker controls, executable copy, proposal journal, complete native launch
+capture, inventory, process projection and audit. The receipt cannot substitute
+a different audit selection or a foreign source tree. Fresh case/campaign paths
+are mandatory; failure preserves the prefix and terminates only the owned
+controller scope and isolated receiver. The enrollment wait reuses verified
+journal/inventory readiness, and socket addressing uses the shared bounded
+constructor for every supported qualification ID length.
+
+On the Mac, the existing `controller_capture_qualification_v01.yml` trusted
+administration playbook accepts `ambit_controller_qualifier_suite=scheduler-execs`
+with `AMBIT_ANSIBLE_LIMIT=white-lion-login`. It requires the usual capture/runtime
+pins and `ambit_controller_qualifier_scontrol_sha256`, optionally
+`ambit_controller_qualifier_scontrol_path` (default `/usr/bin/scontrol`) and
+`ambit_controller_qualifier_query_job_id` (default `2147483647`). The selected job
+need not exist: a failed read-only query still exercises real executable capture.
+This playbook is a platform qualification interface, not the ordinary-user job
+submission API. The generic worker runs as the registered ordinary user.
+
+Implementation and portable regressions are present; this new campaign has not
+yet been run on White Lion. Passing it would qualify the two tested direct-client
+cases only. Library/raw-RPC coverage, arbitrary executable bytes, ambiguous joins
+and complete G remain separate obligations.
+
+### Audit package and retained registered-path receipt
+
 `controller_scheduler_execution_audit` compares trusted successful executable
 observations with the closed registered gateway inventory. It is workload-neutral
 and reuses process, executable-handoff/success and raw Slurm reconciliation sources.

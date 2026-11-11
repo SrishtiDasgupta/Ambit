@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Outside-gateway executable detection campaign implemented
+
+Added the generic `scheduler-execs` qualification suite: direct pinned read-only
+query, the same bytes under another filename, and a no-client control. The
+ordinary-user stimulus bypasses the gateway; trusted native evidence and a
+closed empty inventory must reproduce exactly one, one and zero unaccounted
+client executions respectively. Reused the existing sensor runtime, verified
+enrollment barrier, bounded socket naming, native audit and independent replay.
+Worker-reported query failures do not become capture failures or inferred blocked
+scheduler outcomes. Added tests before implementation and wired the shared
+trusted-launcher playbook and archive CLI admission. YAML was parsed locally;
+Python/pytest/Git were not run by the assistant. Portable and White Lion campaign
+validation are pending. Library/RPC coverage and complete G are not promoted.
+
 ## 2026-11-11 — Retained scheduler execution audit independently replayed
 
 Reviewed `temp/controller-scheduler-execution-audit-20261111-001.log`: 18 tasks

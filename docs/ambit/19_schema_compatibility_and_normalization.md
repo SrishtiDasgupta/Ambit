@@ -1,5 +1,20 @@
 # AMBIT Schema Compatibility and Normalization
 
+Outside-gateway executable qualification owns
+`ambit.controller-scheduler-execution-qualification-configuration/v0.1`,
+`ambit.controller-scheduler-execution-worker/v0.1`,
+`ambit.controller-scheduler-execution-contract/v0.1` and
+`ambit.controller-scheduler-execution-qualification/v0.1`.
+The closed configuration extends shared capture configuration v0.5 with a pinned
+`scontrol` executable and bounded query job ID. Its closed cell set is
+`direct-query`, `renamed-query`, `no-client`. It consumes existing launch v0.6,
+inventory v0.1, process projection v0.1 and execution audit v0.1 without changing
+their schemas. Query stdout/stderr are preserved as canonical lowercase hex in
+the worker report, alongside its actual subprocess return code. They are worker
+reports, not independently reconciled scheduler observations. The qualification
+report retains unknown scheduler outcomes, zero submissions, and false full
+workflow, all-scheduler-access and scientific-measurement flags.
+
 Scheduler executable auditing owns
 `ambit.controller-scheduler-execution-audit-input/v0.1` and
 `ambit.controller-scheduler-execution-audit/v0.1`. The input binds the original
