@@ -142,7 +142,8 @@ def test_descriptor_io_uses_socket_file_operations_not_nested_kernel_network_io(
     assert 'pending->descriptor_io_candidate != 0U' in guard
     assert 'return 0;' in guard
     detail = source.split('static __always_inline int remember_descriptor_socket(', 1)[1].split('\n}', 1)[0]
-    assert 'iocb->ki_filp' in detail and 'private_data' in detail
+    assert 'bpf_sock_from_file(iocb->ki_filp)' in detail
+    assert 'private_data' not in detail
     assert 'pending->operation != operation' in detail
 
 
@@ -165,6 +166,12 @@ struct kiocb { struct file *ki_filp; };
 static struct pending_v03 pending;
 static int ambit_netop3_lifecycle_pending, present = 1, in_scope = 1, witnessed;
 static struct socket *seen;
+static int helper_calls, no_socket;
+static struct file *helper_file;
+static struct socket *bpf_sock_from_file(struct file *file) {
+    helper_calls++; helper_file = file;
+    return no_socket ? 0 : file->private_data;
+}
 static int matched(void) { return in_scope; }
 static uint64_t bpf_get_current_pid_tgid(void) { return 9; }
 static void *bpf_map_lookup_elem(const void *map, const void *key) {
@@ -179,6 +186,7 @@ int main(void) {
     remember_message_socket(&nfs); if (witnessed) return 1;
     remember_descriptor_socket(&io, 6); if (witnessed) return 2;
     remember_descriptor_socket(&io, 5); if (witnessed != 1 || seen != &actual) return 3;
+    if (helper_calls != 1 || helper_file != &file) return 8;
     remember_message_socket(&actual); if (witnessed != 1) return 4;
     pending.descriptor_io_candidate = 0;
     remember_descriptor_socket(&io, 5); if (witnessed != 1) return 5;
@@ -187,7 +195,17 @@ int main(void) {
     if (witnessed != 2) return 7;
     present = 1; in_scope = 0; pending.descriptor_io_candidate = 1;
     remember_descriptor_socket(&io, 5); remember_message_socket(&nfs);
-    return witnessed != 2;
+    if (witnessed != 2 || helper_calls != 1) return 9;
+    in_scope = 1; no_socket = 1;
+    remember_descriptor_socket(&io, 5);
+    /* A null helper result must reach the existing missing-socket loss path,
+     * never fall back to untyped private_data or a cached descriptor. */
+    if (witnessed != 3 || seen != 0 || helper_calls != 2) return 10;
+    io.ki_filp = 0;
+    remember_descriptor_socket(&io, 5);
+    if (witnessed != 4 || seen != 0 || helper_calls != 2) return 11;
+    remember_descriptor_socket(0, 5);
+    return witnessed != 5 || seen != 0 || helper_calls != 2;
 }
 ''')
     binary = tmp_path / 'witness'

@@ -37,6 +37,14 @@ behavior changes; Python/pytest have not been run by the assistant. The extracte
 C witness guard harness compiled with strict warnings and passed locally; this
 does not verify eBPF attachment or collection on White Lion.
 
+The first descriptor campaign failed collector readiness. Fetched verifier output
+identifies an untyped opaque file-data pointer dereference in
+`on_socket_read_iter_v03`, not a stimulus/counting failure. Replaced the cast with
+the typed `bpf_sock_from_file` helper and extended null/identity guard regressions.
+The updated strict C harness passed; the Linux verifier and platform qualification
+are still pending. Preserve the failed campaign and rebuild only the native bundle;
+the qualification runtime is unchanged. No coverage claim is promoted.
+
 Code inspection confirms existing native network capture is independent of the
 selected executable audit. It retains socket activity and DNS evidence, but does
 not identify Slurm RPC operations. Added a source-replayed controller network

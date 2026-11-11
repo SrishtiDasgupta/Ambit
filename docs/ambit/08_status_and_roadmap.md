@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Correct descriptor socket verifier typing
+
+Inspected fetched diagnostics for descriptor campaign `001`. The transfer object
+was rejected during load: `on_socket_read_iter_v03` dereferenced an opaque
+`file.private_data` scalar as a socket (`R9 invalid mem access 'inv'`). No workload
+probe ran. Added regression requirements before replacing the cast with
+`bpf_sock_from_file(iocb->ki_filp)`. This supplies a kernel-validated typed socket
+while preserving the actual socket-file witness, null-result loss accounting and
+exclusion of nested NFS traffic. Extended the extracted production C guard harness
+for exact-file forwarding and null file/helper outcomes; strict compilation and
+execution passed locally. Python/pytest/Git were not run. New native build and
+fresh White Lion qualification remain required; runtime/schema/measurement
+semantics and retained evidence are unchanged.
+
 ## 2026-11-11 — Implement descriptor socket I/O and preserve pending outcomes
 
 Traced the active experiment through shared network authority projection. Added

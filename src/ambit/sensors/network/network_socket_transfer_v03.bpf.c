@@ -216,10 +216,11 @@ static __always_inline int remember_descriptor_socket(
     if (pending == 0 || pending->descriptor_io_candidate == 0U
         || pending->operation != operation)
         return 0;
-    /* These functions receive the actual socket file, already resolved by
-     * the kernel. No userspace FD lookup or stale per-fd identity is trusted. */
+    /* These functions receive the actual file, already resolved by the
+     * kernel. The helper returns a verifier-typed socket or NULL; a C cast
+     * of the file's opaque data cannot establish a BTF socket pointer. */
     socket = iocb != 0 && iocb->ki_filp != 0
-        ? (struct socket *)iocb->ki_filp->private_data : 0;
+        ? bpf_sock_from_file(iocb->ki_filp) : 0;
     return remember_detail(socket);
 }
 

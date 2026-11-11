@@ -20,6 +20,20 @@ This follows the Linux socket file-operation architecture; see
 The collector's bounded link capacity accommodates all added hooks, with the
 existing overflow/attachment failure and cleanup paths retained.
 
+Descriptor campaign `20261111-descriptor-io-001` failed before probe release:
+the verifier rejected `on_socket_read_iter_v03` with `R9 invalid mem access 'inv'`
+after the opaque `file.private_data` load. A C cast did not preserve the kernel
+socket pointer's BTF type. The implementation now calls `bpf_sock_from_file` on
+the actual `ki_filp`; its typed nullable socket result feeds the existing detail
+capture. Null results retain the missing-socket loss path. The socket-file witness
+and exclusion of nested NFS activity remain mandatory. See the
+[kernel helper prototype](https://linux.googlesource.com/linux/kernel/git/torvalds/linux/+/6f8319e3e9a44dd537d17f41565a8453c560a581/net/core/filter.c).
+Strict C harness checks cover exact file forwarding, null file/helper results,
+operation/scope guards and non-duplication. They do not replace Linux verifier
+qualification. Rebuild the native artifact and use a fresh campaign; the complete
+runtime `1bfb5e4162d5cb92cd17c236ecd956cc57d989bce66b814271d4584dd1b48f17`
+is unchanged by this native-only correction.
+
 The generic `linux-socket-return/v0.1` interpretation is shared by controller
 attribution and authority projection. Connect errno 115/114 remains pending;
 interrupted, EAGAIN and internal restart returns remain unknown. Raw return labels
