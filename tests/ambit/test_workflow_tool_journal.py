@@ -47,6 +47,7 @@ def test_records_nominal_calls_and_binds_only_returned_attempt() -> None:
             ("workspace-prepared",),
         ),
         elapsed_wall_time_seconds=1,
+        authorization_elapsed_wall_time_seconds=state.elapsed_wall_time_seconds,
     )
     assert state.stage is WorkflowStageV02.SUBMIT_OR_LAUNCH
 
@@ -74,6 +75,7 @@ def test_records_nominal_calls_and_binds_only_returned_attempt() -> None:
             attempt_id="attempt-1",
         ),
         elapsed_wall_time_seconds=2,
+        authorization_elapsed_wall_time_seconds=state.elapsed_wall_time_seconds,
     )
     assert state.stage is WorkflowStageV02.MONITOR
     assert state.bound_attempt_ids == ("attempt-1",)
@@ -120,6 +122,7 @@ def test_recovery_submission_atomically_crosses_internal_retry_stage() -> None:
         call=call,
         result=result,
         elapsed_wall_time_seconds=21,
+        authorization_elapsed_wall_time_seconds=state.elapsed_wall_time_seconds,
     )
 
     assert updated.stage is WorkflowStageV02.MONITOR
@@ -155,6 +158,7 @@ def test_denied_call_is_counted_but_cannot_change_state() -> None:
         call=call,
         result=result,
         elapsed_wall_time_seconds=1,
+        authorization_elapsed_wall_time_seconds=state.elapsed_wall_time_seconds,
     )
 
     assert updated.stage is WorkflowStageV02.PREPARE
@@ -186,6 +190,7 @@ def test_rejects_forged_result_and_unmeasured_elapsed_time() -> None:
             call=call,
             result=forged,
             elapsed_wall_time_seconds=1,
+            authorization_elapsed_wall_time_seconds=state.elapsed_wall_time_seconds,
         )
     with pytest.raises(WorkflowToolProtocolError, match="elapsed wall time"):
         record_workflow_tool_result(
@@ -202,4 +207,5 @@ def test_rejects_forged_result_and_unmeasured_elapsed_time() -> None:
                 "preparation-failed",
             ),
             elapsed_wall_time_seconds=-1,
+            authorization_elapsed_wall_time_seconds=state.elapsed_wall_time_seconds,
         )

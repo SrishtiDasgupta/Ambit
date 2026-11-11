@@ -47,6 +47,24 @@ evidence distinguishes success, failure, and uncertainty. Then freeze the
 configuration for testing. This stop condition does not waive other experiment
 admission gates or establish complete G.
 
+## Time-budget implementation audit — 2026-11-11
+
+The interface budget must include time between actions, including model responses.
+The old harness authorized against the previous action's completion time, so a
+late decision could still submit work. The corrected shared harness records a new
+authorization timestamp and independently replays the decision against that time.
+Capture acknowledgement delay counts before dispatch. An operation admitted before
+expiry keeps its real completion outcome; it is not retrospectively called blocked.
+Once the journal records expiry, agent control stops additional decisions and
+returns incomplete without silently cancelling active work.
+
+This corrects accounting, not the scientific authority contract or budget values.
+The existing stopped-process interval is not charged on resume; model/backend calls
+are not forcibly interrupted. Portable regression execution and live qualification
+remain pending. The frozen fault and justified R still require reconciliation:
+the retained exact deterministic controller binding and evidence-root-wide file
+policy cannot be assumed suitable for the new comparison.
+
 ## Peer-reviewed basis and limits of the argument
 
 * [SWE-agent, NeurIPS 2024](https://proceedings.nips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html)

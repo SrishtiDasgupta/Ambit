@@ -62,11 +62,69 @@ def run_package(tmp_path: Path):
     )
 
 
+def test_budget_expiry_replays_with_retained_model_usage_and_no_submission(tmp_path: Path) -> None:
+    from tests.ambit.test_workflow_observation_request import Clock
+
+    clock = Clock()
+    backend = Backend()
+    harness = LammpsWorkflowHarness(
+        facts=runtime_facts(), backend=backend, monotonic=clock.monotonic,
+    )
+
+    class SlowModel(ScriptedModel):
+        def decide(self, request):
+            if request.turn == 2:
+                clock.now = 600
+            return super().decide(request)
+
+    result = run_lammps_agent_controller_package(
+        harness=harness,
+        model=SlowModel([
+            action(WorkflowToolName.PREPARE_RUN),
+            action(WorkflowToolName.SUBMIT_ATTEMPT, operation="lammps-attempt"),
+        ]),
+        model_configuration=configuration(), system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT, destination=tmp_path / "expired",
+    )
+    assert result.controller.reason == "workflow-time-limit-reached"
+    assert result.controller.disposition is LammpsAgentControllerDisposition.INCOMPLETE
+    assert result.controller.input_tokens == 203
+    assert backend.launches == []
+    assert verify_lammps_agent_controller_package(result.destination) == result
+
+
 def remove_v04_checkpoints(root: Path) -> None:
     checkpoint_root = root / "checkpoints"
     for path in checkpoint_root.iterdir():
         path.unlink()
     checkpoint_root.rmdir()
+
+
+def test_resealed_budget_expiry_claim_requires_recorded_expiry(tmp_path: Path) -> None:
+    from tests.ambit.test_workflow_observation_request import Clock
+
+    clock = Clock()
+    result = run_lammps_agent_controller_package(
+        harness=LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend(),
+                                     monotonic=clock.monotonic),
+        model=ScriptedModel([action(WorkflowToolName.PREPARE_RUN)]),
+        model_configuration=configuration(), system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT, destination=tmp_path / "not-expired", maximum_turns=1,
+    )
+    root = result.destination
+    path = root / "controller-result.json"
+    value = json.loads(path.read_bytes())
+    value["reason"] = "workflow-time-limit-reached"
+    path.chmod(0o600)
+    path.write_bytes((json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode())
+    manifest = root / "SHA256SUMS"
+    manifest.chmod(0o600)
+    manifest.write_bytes(b"".join(
+        f"{hashlib.sha256(item.read_bytes()).hexdigest()}  {item.relative_to(root).as_posix()}\n".encode()
+        for item in sorted(root.rglob("*")) if item.is_file() and item != manifest
+    ))
+    with pytest.raises(LammpsAgentControllerPackageError, match="budget expiry"):
+        verify_lammps_agent_controller_package(root)
 
 
 def test_seals_and_independently_replays_complete_agent_evidence(

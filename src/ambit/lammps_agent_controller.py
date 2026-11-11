@@ -11,6 +11,7 @@ from typing import Callable, Protocol
 
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .schemas.workflow_inspection_request import WorkflowInspectionRequest
+from .schemas.workflow_observation_request import WorkflowObservationRequest
 from .lammps_workflow_harness import (
     LammpsToolResponse,
     LammpsWorkflowHarness,
@@ -218,6 +219,7 @@ class LammpsAgentAction:
     attempt_id: str | None = None
     launch: WorkflowLaunchRequest | None = None
     inspection: WorkflowInspectionRequest | None = None
+    observation: WorkflowObservationRequest | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.tool, WorkflowToolName):
@@ -226,6 +228,8 @@ class LammpsAgentAction:
             raise LammpsAgentControllerError("agent action launch is invalid")
         if self.inspection is not None and not isinstance(self.inspection, WorkflowInspectionRequest):
             raise LammpsAgentControllerError("agent action inspection is invalid")
+        if self.observation is not None and not isinstance(self.observation, WorkflowObservationRequest):
+            raise LammpsAgentControllerError("agent action observation is invalid")
         if (
             not isinstance(self.artifact_ids, tuple)
             or len(set(self.artifact_ids)) != len(self.artifact_ids)
@@ -518,6 +522,13 @@ def run_lammps_agent_controller(
                 turns=turns,
             )
     while len(turns) < limit:
+        if harness.state.elapsed_wall_time_seconds >= contract.wall_time_limit_seconds:
+            return _result(
+                harness,
+                disposition=LammpsAgentControllerDisposition.INCOMPLETE,
+                reason="workflow-time-limit-reached",
+                turns=turns,
+            )
         request = LammpsAgentRequest(
             run_id=harness.facts.run_id,
             turn=len(turns) + 1,
@@ -587,6 +598,7 @@ def run_lammps_agent_controller(
             attempt_id=action.attempt_id,
             launch=action.launch,
             inspection=action.inspection,
+            observation=action.observation,
         )
         response: LammpsToolResponse = harness.execute(call)
         turn = LammpsAgentTurn(decision, response.exchange, response.payload)

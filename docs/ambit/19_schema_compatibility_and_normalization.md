@@ -1,5 +1,22 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Explicit workflow authorization timing — 2026-11-11
+
+`storage.jsonl_workflow_tool_journal` owns the new explicit record schema
+`ambit.workflow-tool-exchange/v0.1`. Each record requires
+`authorization_elapsed_wall_time_seconds` as well as the existing completion
+`elapsed_wall_time_seconds`. Replay requires previous completion <= authorization
+<= current completion, and evaluates the interface time limit at authorization.
+The harness samples that time after the before-tool capture acknowledgement and
+before backend dispatch. Both controller paths use this harness.
+
+Unversioned records cannot establish that time and are rejected by this reader;
+retained evidence needs its pinned prior implementation. No automatic timestamp
+inference or evidence rewrite is provided. Agent transcripts/checkpoints and
+controller packages continue to bind the exact encoded journal; outer container
+schemas are unchanged. New builds/source pins and affected qualification are
+required. A late tool rejection is not evidence of a native blocked operation.
+
 ## Controller-visible resource envelope and profile integration — 2026-11-11
 
 `schemas.workflow_runtime_facts` and `storage.json_workflow_runtime_facts` now own

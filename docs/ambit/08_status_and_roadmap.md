@@ -1,5 +1,18 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Replay authorization time instead of stale completion time
+
+Found a shared harness bug that authorized the next action using the last action's
+elapsed time. Added explicit authorization/completion timing to a versioned tool
+exchange, checked ordered timing during replay, and used the live authorization
+sample before dispatch. Agent control stops further model decisions when retained
+elapsed time exhausts the interface budget, while preserving received model usage
+and actual outcomes. Added semantic regressions before implementation, including
+slow-model no-submit and complete package replay. Python, pytest, Git and live
+platform commands were not executed. User testing and new qualification remain
+pending. Common fault/R reconciliation, complete G, concurrent-analysis qualification
+and oracle work are not closed by this correction.
+
 ## 2026-11-11 — Align controller context and launchers with topology envelopes
 
 Added runtime facts v0.2 with explicit minimum/maximum topology and per-node memory.

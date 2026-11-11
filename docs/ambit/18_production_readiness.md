@@ -1,5 +1,26 @@
 # AMBIT Production Readiness and Release Gates
 
+## Workflow time-budget accounting — local implementation, 2026-11-11
+
+Authorization previously read elapsed time from the preceding completed exchange.
+Model latency or idle time could therefore allow a late submission. The shared
+harness now records authorization time separately and independent journal replay
+uses it. Agent control stops requesting further model turns once retained elapsed
+time reaches the limit; a decision already received retains its usage and denied
+tool request. Actions admitted before the deadline retain their actual result even
+if completion occurs later. No automatic cancellation or native blocked claim is
+introduced.
+
+Regression tests cover the exact deadline, capture delay, late model submission,
+completion after the deadline, timestamp substitution, resumed elapsed accounting,
+and package replay. **Not executed by the assistant**, per the user's instruction.
+Only static source/call-site checks were performed. Existing budget sizes remain
+provisional; this does not qualify budget feasibility or platform behavior.
+The accounting retains the existing resume convention: recorded elapsed time plus
+time in the resumed harness, excluding the stopped-process interval. It is not an
+absolute deadline across downtime, nor a mechanism to interrupt an in-flight model
+or backend call. Those limits must remain explicit in experimental reporting.
+
 ## Controller/profile envelope integration — local implementation, 2026-11-11
 
 Runtime facts v0.2 now expose `min_nodes`, `max_nodes`, `max_mpi_ranks`, and fixed

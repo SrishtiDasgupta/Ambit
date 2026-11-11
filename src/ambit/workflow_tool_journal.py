@@ -35,5 +35,6 @@ def replay_workflow_tool_journal(
             call=exchange.call,
             result=exchange.result,
             elapsed_wall_time_seconds=exchange.elapsed_wall_time_seconds,
+            authorization_elapsed_wall_time_seconds=exchange.authorization_elapsed_wall_time_seconds,
         )
     return state

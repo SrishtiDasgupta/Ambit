@@ -325,11 +325,16 @@ class LammpsWorkflowHarness:
     def execute(self, call: WorkflowToolCall) -> LammpsToolResponse:
         """Execute one requested tool call and retain its complete exchange."""
 
-        authorization = authorize_workflow_tool_call(
-            contract=self._contract, state=self._state, call=call
-        )
         if self._capture is not None:
             self._capture.before_tool(call)
+        authorization_elapsed = self._elapsed()
+        if authorization_elapsed < self._state.elapsed_wall_time_seconds:
+            raise LammpsWorkflowHarnessError("monotonic clock moved backwards")
+        authorization = authorize_workflow_tool_call(
+            contract=self._contract,
+            state=replace(self._state, elapsed_wall_time_seconds=authorization_elapsed),
+            call=call,
+        )
         payload: bytes | None = None
         if authorization.disposition is ToolAuthorizationDisposition.DENIED:
             result = WorkflowToolResult(
@@ -370,6 +375,7 @@ class LammpsWorkflowHarness:
             call=call,
             result=result,
             elapsed_wall_time_seconds=self._elapsed(),
+            authorization_elapsed_wall_time_seconds=authorization_elapsed,
         )
         self._state = record_workflow_tool_result(
             contract=self._contract,
@@ -378,6 +384,7 @@ class LammpsWorkflowHarness:
             call=call,
             result=result,
             elapsed_wall_time_seconds=exchange.elapsed_wall_time_seconds,
+            authorization_elapsed_wall_time_seconds=exchange.authorization_elapsed_wall_time_seconds,
         )
         self._exchanges.append(exchange)
         if self._capture is not None:

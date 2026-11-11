@@ -50,6 +50,7 @@ def exchanges() -> tuple[WorkflowToolExchange, ...]:
                 ("workspace-prepared",),
             ),
             elapsed_wall_time_seconds=1,
+            authorization_elapsed_wall_time_seconds=0,
         ),
         WorkflowToolExchange(
             call=WorkflowToolCall(
@@ -71,6 +72,7 @@ def exchanges() -> tuple[WorkflowToolExchange, ...]:
                 attempt_id="attempt-1",
             ),
             elapsed_wall_time_seconds=2,
+            authorization_elapsed_wall_time_seconds=1,
         ),
     )
 

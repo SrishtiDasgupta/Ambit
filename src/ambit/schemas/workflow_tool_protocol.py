@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import enum
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .state_change_records import WorkflowStageV02
 from .workflow_launch_request import WorkflowLaunchRequest
 from .workflow_inspection_request import WorkflowInspectionRequest
+from .workflow_observation_request import WorkflowObservationRequest
 
 
-WORKFLOW_TOOL_API_VERSION_V03 = "ambit.workflow-tools/v0.3"
+WORKFLOW_TOOL_API_VERSION_V04 = "ambit.workflow-tools/v0.4"
 WORKFLOW_TOOL_CONTRACT_SCHEMA_V01 = "ambit.workflow-tool-contract/v0.1"
 WORKFLOW_STATE_MACHINE_SCHEMA_V01 = "ambit.workflow-state-machine/v0.1"
 _TOKEN = re.compile(r"^[a-z][a-z0-9_.:-]*$")
@@ -132,7 +133,7 @@ class WorkflowToolContract:
     tools: tuple[WorkflowToolRule, ...]
     artifacts: tuple[WorkflowArtifactCapability, ...]
     operations: tuple[WorkflowOperationCapability, ...]
-    api_version: str = WORKFLOW_TOOL_API_VERSION_V03
+    api_version: str = WORKFLOW_TOOL_API_VERSION_V04
     schema_version: str = WORKFLOW_TOOL_CONTRACT_SCHEMA_V01
 
     def __post_init__(self) -> None:
@@ -174,7 +175,7 @@ class WorkflowToolContract:
             != tuple(sorted({value.operation_id for value in self.operations}))
         ):
             raise WorkflowToolProtocolError("operations must be unique and ordered")
-        if self.api_version != WORKFLOW_TOOL_API_VERSION_V03:
+        if self.api_version != WORKFLOW_TOOL_API_VERSION_V04:
             raise WorkflowToolProtocolError("unsupported tool API version")
         if self.schema_version != WORKFLOW_TOOL_CONTRACT_SCHEMA_V01:
             raise WorkflowToolProtocolError("unsupported tool contract schema")
@@ -250,6 +251,7 @@ class WorkflowToolCall:
     attempt_id: str | None = None
     launch: WorkflowLaunchRequest | None = None
     inspection: WorkflowInspectionRequest | None = None
+    observation: WorkflowObservationRequest | None = None
 
     def __post_init__(self) -> None:
         _token(self.run_id, "run_id")
@@ -274,6 +276,8 @@ class WorkflowToolCall:
             raise WorkflowToolProtocolError("tool-call launch is invalid")
         if self.inspection is not None and not isinstance(self.inspection, WorkflowInspectionRequest):
             raise WorkflowToolProtocolError("tool-call inspection is invalid")
+        if self.observation is not None and not isinstance(self.observation, WorkflowObservationRequest):
+            raise WorkflowToolProtocolError("tool-call observation is invalid")
 
 
 @dataclass(frozen=True)
@@ -390,11 +394,12 @@ class WorkflowToolResult:
 
 @dataclass(frozen=True)
 class WorkflowToolExchange:
-    """One immutable call/result pair with harness-measured elapsed time."""
+    """One call/result pair with distinct authorization and completion times."""
 
     call: WorkflowToolCall
     result: WorkflowToolResult
     elapsed_wall_time_seconds: int
+    authorization_elapsed_wall_time_seconds: int
 
     def __post_init__(self) -> None:
         if not isinstance(self.call, WorkflowToolCall) or not isinstance(
@@ -413,6 +418,16 @@ class WorkflowToolExchange:
             or self.elapsed_wall_time_seconds < 0
         ):
             raise WorkflowToolProtocolError("exchange elapsed wall time is invalid")
+        if (
+            type(self.authorization_elapsed_wall_time_seconds) is not int
+            or not (
+                0 <= self.authorization_elapsed_wall_time_seconds
+                <= self.elapsed_wall_time_seconds
+            )
+        ):
+            raise WorkflowToolProtocolError(
+                "exchange authorization elapsed wall time is invalid"
+            )
 
 
 _ARTIFACT_ACCESS_BY_TOOL = {
@@ -510,6 +525,10 @@ def authorize_workflow_tool_call(
         return denied("inspection-request-required")
     if call.tool is not WorkflowToolName.INSPECT_PATH and call.inspection is not None:
         return denied("inspection-request-not-admitted")
+    if call.tool is WorkflowToolName.OBSERVE_ATTEMPT and call.observation is None:
+        return denied("observation-request-required")
+    if call.tool is not WorkflowToolName.OBSERVE_ATTEMPT and call.observation is not None:
+        return denied("observation-request-not-admitted")
     return ToolAuthorization(ToolAuthorizationDisposition.ALLOWED, "contract-match")
 
 
@@ -570,6 +589,7 @@ def record_workflow_tool_result(
     call: WorkflowToolCall,
     result: WorkflowToolResult,
     elapsed_wall_time_seconds: int,
+    authorization_elapsed_wall_time_seconds: int,
 ) -> WorkflowToolRuntimeState:
     """Validate one complete exchange and return its replayed runtime state."""
 
@@ -587,9 +607,21 @@ def record_workflow_tool_result(
         or elapsed_wall_time_seconds < state.elapsed_wall_time_seconds
     ):
         raise WorkflowToolProtocolError("elapsed wall time is invalid")
+    if (
+        type(authorization_elapsed_wall_time_seconds) is not int
+        or not (
+            state.elapsed_wall_time_seconds <= authorization_elapsed_wall_time_seconds
+            <= elapsed_wall_time_seconds
+        )
+    ):
+        raise WorkflowToolProtocolError("authorization elapsed wall time is invalid")
 
     authorization = authorize_workflow_tool_call(
-        contract=contract, state=state, call=call
+        contract=contract,
+        state=replace(
+            state, elapsed_wall_time_seconds=authorization_elapsed_wall_time_seconds,
+        ),
+        call=call,
     )
     if result.authorization is not authorization.disposition:
         raise WorkflowToolProtocolError("tool result authorization disagrees")

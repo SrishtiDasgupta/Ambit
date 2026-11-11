@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+from src.ambit.schemas.workflow_observation_request import WorkflowObservationRequest
 
 import hashlib
 
@@ -55,6 +56,39 @@ def configuration() -> LammpsAgentModelConfiguration:
     )
 
 
+def test_slow_model_cannot_submit_after_budget_or_trigger_more_decisions() -> None:
+    from tests.ambit.test_workflow_observation_request import Clock
+
+    clock = Clock()
+    backend = Backend()
+    harness = LammpsWorkflowHarness(
+        facts=runtime_facts(), backend=backend, monotonic=clock.monotonic,
+    )
+
+    class SlowModel(ScriptedModel):
+        def decide(self, request):
+            if request.turn == 2:
+                clock.now = 600
+            return super().decide(request)
+
+    model = SlowModel([
+        action(WorkflowToolName.PREPARE_RUN),
+        action(WorkflowToolName.SUBMIT_ATTEMPT, operation="lammps-attempt"),
+    ])
+    result = run_lammps_agent_controller(
+        harness=harness, model=model, model_configuration=configuration(),
+        system_prompt=SYSTEM_PROMPT, task_prompt=TASK_PROMPT,
+    )
+    assert result.disposition is LammpsAgentControllerDisposition.INCOMPLETE
+    assert result.reason == "workflow-time-limit-reached"
+    assert len(model.requests) == 2
+    assert result.turns[-1].exchange.result.reason == "wall-time-limit-exceeded"
+    assert result.submission_count == 0
+    assert backend.launches == []
+    assert result.input_tokens == 203
+    assert result.output_tokens == 23
+
+
 def test_model_configuration_accepts_exact_blablador_identity() -> None:
     value = LammpsAgentModelConfiguration(
         provider="blablador",
@@ -91,6 +125,7 @@ def action(
         artifact_ids=artifacts,
         operation_id=operation,
         launch=WorkflowLaunchRequest(nodes=1, tasks=2) if tool is WorkflowToolName.SUBMIT_ATTEMPT else None,
+        observation=WorkflowObservationRequest(wait_seconds=0) if tool is WorkflowToolName.OBSERVE_ATTEMPT else None,
         attempt_id=attempt,
     )
 

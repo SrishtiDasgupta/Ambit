@@ -51,6 +51,13 @@ sensitivity check on the existing workload, or narrow the claim if it is omitted
 The agreed acceptance criteria, peer-reviewed basis, paper wording, and limits are
 in [the controller-interface review](docs/ambit/38_controller_interface_research_handoff_20261111.md).
 These are design obligations, not implemented or platform-qualified behaviour.
+Interface time limits are evaluated at the recorded authorization instant, not at
+the preceding tool's completion. Preserve both times for replay; an action admitted
+before expiry retains its actual outcome even if it finishes later. Rejection by
+this interface budget does not establish a native attempt or blocked outcome.
+The current implementation carries recorded elapsed time across controller resume
+but excludes downtime; disclose that convention and in-flight timeout behavior
+when freezing the common budgets. Accounting fixes do not establish feasible limits.
 They add no workload family, runtime-profile matrix, sensor family, or protection
 product. Oracle redesign remains outside this interface change, with its separate
 validation still required for scientific claims.
