@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Keep diagnostic module ownership separate from query privilege
+
+Run 002 reached both-attachment readiness with build 004, then Ansible failed
+preparing temporary files for the unprivileged query user. Neither query ran.
+Added a launcher regression before retaining root ownership of command/async
+modules and using `runuser` for the query child. Query launch failures now survive
+into the local command report; the final gate also checks query completion and
+return code. Existing binary pins and failed evidence remain unchanged. No Python,
+pytest, Git or White Lion commands were run by the assistant. A fresh diagnostic
+is needed; this does not close the feasibility checkpoint.
+
 ## 2026-11-12 — Fix verifier-visible receive chunk bounds
 
 Inspected the saved first live diagnostic failure. The collector exited 65 at

@@ -165,20 +165,23 @@
     - name: Release two ordinary same-UID scheduler queries from one pipe barrier
       ansible.builtin.command:
         argv:
+          - /usr/sbin/runuser
+          - -u
+          - "{{ boundary_user }}"
+          - --
           - "{{ boundary_input_root }}/ambit-scheduler-message-boundary"
           - --query-pair
           - "{{ ambit_boundary_scontrol_sha256 }}"
         chdir: /
-      become_user: "{{ boundary_user }}"
       async: 15
       poll: 0
       changed_when: false
       when: not (boundary_ready.failed | default(false))
       register: boundary_queries
+      ignore_errors: true
     - name: Retain both query outcomes without reinterpreting them
       ansible.builtin.async_status:
         jid: "{{ boundary_queries.ansible_job_id }}"
-      become_user: "{{ boundary_user }}"
       when: boundary_queries.ansible_job_id is defined
       register: boundary_query_results
       until: boundary_query_results.finished | default(false)
@@ -198,7 +201,7 @@
       ansible.builtin.copy:
         dest: "{{ boundary_local }}/commands.json"
         mode: '0600'
-        content: "{{ {'capture': boundary_capture_result, 'queries': boundary_query_results, 'readiness': boundary_ready, 'platform_qualified': false} | to_nice_json }}\n"
+        content: "{{ {'capture': boundary_capture_result, 'query_launch': boundary_queries, 'queries': boundary_query_results, 'readiness': boundary_ready, 'platform_qualified': false} | to_nice_json }}\n"
       delegate_to: localhost
       become: false
       no_log: true
@@ -227,3 +230,5 @@
         that:
           - not (boundary_ready.failed | default(true))
           - (boundary_capture_result.rc | default(65)) == 0
+          - boundary_query_results.finished | default(false)
+          - (boundary_query_results.rc | default(65)) == 0

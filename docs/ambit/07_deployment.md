@@ -37,6 +37,12 @@ Mac under `temp/<ambit_boundary_id>/`. It retains failures before its final asse
 Capture detaches on exit and does not modify Slurm configuration or restart it.
 Do not reuse a run ID or overwrite failed captures.
 
+Query command and async-status modules run as root; `/usr/sbin/runuser` drops
+privilege only for the pinned query helper. This avoids Ansible's cross-user
+temporary-file ACL dependency while keeping the actual Slurm queries unprivileged.
+Launch errors are retained in `commands.json` before the final gate. Build 004
+can be reused for this playbook-only correction with a fresh diagnostic ID.
+
 For local inspection, the user runs:
 
 ```bash
@@ -46,8 +52,8 @@ python -m src.ambit.scheduler_message_boundary_diagnostic \
 ```
 
 All correspondences remain diagnostic. A zero command return code or successful
-frame match does not close the feasibility checkpoint. Linux compilation and
-attachment remain pending until user-run evidence is inspected. Portable checks:
+frame match does not close the feasibility checkpoint. Build 004 reached attachment
+readiness; query capture and correspondence analysis remain pending. Portable checks:
 `python -m pytest -q tests/ambit/test_scheduler_message_boundary_diagnostic.py`.
 
 ## Scheduler service implementation diagnostic

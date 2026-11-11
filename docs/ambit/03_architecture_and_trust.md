@@ -321,8 +321,12 @@ check at the helper call, rather than relying on compiler facts the verifier
 cannot recover. Native tests cover every accepted length 1–3072 and invalid
 totals/indices; each frame is covered exactly without out-of-range reads. The
 existing maximum, nonzero-offset rejection and failure accounting remain intact.
-This fixes the diagnosed arithmetic/proof boundary; live verifier acceptance is
-still pending. Do not reinterpret the load error as an administrative permission
+Build 004 subsequently reached both-attachment readiness, but Ansible failed
+before launching either query. Command and async-status modules now remain root;
+only the query child drops privilege through `runuser`. The helper still refuses
+root execution and verifies the pinned scontrol binary. Temporary-file permissions
+are not relaxed. Fresh capture and correspondence analysis remain pending.
+Do not reinterpret the earlier load error as an administrative permission
 problem or weaken the capture bounds.
 
 The collector accepts only library SHA256

@@ -10,8 +10,34 @@ import shutil
 import subprocess
 
 import pytest
+import yaml
 
 from src.ambit.scheduler_message_boundary_diagnostic import analyze_boundary_records, main
+
+
+def test_query_child_is_unprivileged_while_async_modules_keep_root_ownership():
+    root = Path(__file__).resolve().parents[2]
+    play = yaml.safe_load((root / "deploy/ansible/scheduler_message_boundary_diagnostic_v01.yml").read_text())[0]
+    assert play["become"] is True and play["become_user"] == "root"
+    tasks = play["tasks"]
+    launch = next(task for task in tasks if task.get("register") == "boundary_queries")
+    poll = next(task for task in tasks if task.get("register") == "boundary_query_results")
+    for task in (launch, poll):
+        assert task.get("become_user", play["become_user"]) == "root"
+        assert task.get("become", play["become"]) is True
+    assert launch["ansible.builtin.command"]["argv"] == [
+        "/usr/sbin/runuser", "-u", "{{ boundary_user }}", "--",
+        "{{ boundary_input_root }}/ambit-scheduler-message-boundary",
+        "--query-pair", "{{ ambit_boundary_scontrol_sha256 }}",
+    ]
+    assert launch["ignore_errors"] is True
+    assert poll["when"] == "boundary_queries.ansible_job_id is defined"
+    retention = next(task for task in tasks if task["name"] == "Save command results privately on the Mac")
+    assert "'query_launch': boundary_queries" in retention["ansible.builtin.copy"]["content"]
+    assert retention["ansible.builtin.copy"]["mode"] == "0600"
+    checks = tasks[-1]["ansible.builtin.assert"]["that"]
+    assert "(boundary_query_results.rc | default(65)) == 0" in checks
+    assert "boundary_query_results.finished | default(false)" in checks
 
 
 def test_native_initializer_clears_every_byte_without_overwriting_guards(tmp_path):

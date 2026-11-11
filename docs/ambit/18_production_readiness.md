@@ -2,6 +2,15 @@
 
 ## Checkpoint prototype prepared, not platform demonstrated — 2026-11-12
 
+Build `20261112-feasibility-004` reached both-attachment readiness in diagnostic
+`scheduler-message-boundary-20261112-002`. Query launch then failed in Ansible's
+unprivileged-user temporary-file ACL setup, before either query executed.
+The launcher now keeps command and async-status modules under root and uses
+`runuser` only for the unprivileged query child. Launch failures are retained and
+the final gate requires query completion as well as a clean collector exit.
+This playbook change needs no collector rebuild. A fresh diagnostic remains
+required; attachment readiness alone does not establish frame correspondence.
+
 Build `20261112-feasibility-003` completed on White Lion, but diagnostic
 `scheduler-message-boundary-20261112-001` failed BPF load before readiness.
 The verifier rejected a potentially negative third-chunk read length; both query
@@ -10,7 +19,7 @@ context-only capture has SHA256
 `15cd5b59ccfbf3c6f33a31bbf276ea2d5d6ca5ea316755497e4cfcd69c77b837`.
 Independent receive spans plus a preserved full-width bound check are now
 implemented. Direct native tests passed all 3072 valid lengths and invalid input
-boundaries. Fresh user-run build, self-test and verifier acceptance remain open.
+boundaries. Build 004 subsequently reached attachment readiness as recorded above.
 
 First user-run Linux build failed because `config` collided with a typedef in
 the retained kernel header. Namespaced all three BPF maps and updated collector
