@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Long-ID integrated fault campaign passed
+
+Reviewed `controller-capture-qualification-20261111-credentials-socket-bound-fault-001.log`:
+all nine fault cells and independent semantic replay passed on White Lion login,
+with 38 successful tasks and zero failures in 206.42 seconds. Manifest
+`02c4cf4a9c499feeca27858f094a318f03cb3800efcb9e4a36dfc0e17dde7377`
+binds runtime `76f0c8b86a2cedcf07a683d673c8a57ea7c1770b4ae063128466bc64a3668d76`.
+The 92-byte socket address handled an ID that previously produced 125 bytes.
+Five loss cells, three network collector-exit cells and receiver interruption
+passed with credential lifecycle replay integrated. Dedicated credential-capture
+failure calibration and complete G remain open; no scientific measurement claim.
+
 ## 2026-11-11 — Qualification socket addresses decoupled from readable IDs
 
 The saved credential fault log showed a pre-capture socket-length rejection.

@@ -1,14 +1,24 @@
 # AMBIT Production Readiness and Release Gates
 
-## Bounded qualification socket naming implemented; validation pending — 2026-11-11
+## Bounded qualification socket naming and integrated fault receipt — 2026-11-11
 
 The credential fault campaign `controller-capture-qualification-20261111-credentials-fault-001`
 failed configuration validation before running fault cells because its readable
 ID made the Unix socket pathname too long. Configuration v0.5 now maps the full
 ID to a fixed-length full-digest directory, shared by nominal and fault campaigns.
 Evidence IDs and authority checks are unchanged. Regression tests were added
-before the implementation change but not executed by the agent. A rebuilt runtime
-and fresh platform campaign are required; this fix grants no new qualification.
+before the implementation change but not executed by the agent.
+
+Fresh campaign `controller-capture-qualification-20261111-credentials-socket-bound-fault-001`
+passed all nine fault cells and independent semantic replay on White Lion login.
+This ID would require a 125-byte legacy socket path; the new path is 92 bytes.
+Manifest `02c4cf4a9c499feeca27858f094a318f03cb3800efcb9e4a36dfc0e17dde7377`
+binds runtime `76f0c8b86a2cedcf07a683d673c8a57ea7c1770b4ae063128466bc64a3668d76`.
+The play completed in 206.42 seconds with 38 successful tasks, zero failures and
+one expected skip; independent replay took 10.73 seconds. Five loss cells, three
+network collector-exit cells and receiver interruption passed with credential
+snapshot/prefix replay integrated. Dedicated credential-capture failure injection
+and complete G remain open; this is not a scientific measurement.
 
 ## Controller credential boundary presence qualified — 2026-11-11
 
@@ -21,8 +31,9 @@ and manifest `6abb51c5a64b53182c90cd8b1e4d335381f4973dc0ec473a5efa1b9e924dd9cf`
 pin this receipt. The play completed in 95.79 seconds, with 38 successful tasks,
 zero failures and one expected skip; independent replay took 4.83 seconds.
 This closes nominal presence/absence calibration for the frozen configuration.
-Fresh integrated fault replay and dedicated credential-capture failure calibration
-remain open. Continuous coverage, credential use and complete G are not established.
+Integrated fault replay subsequently passed on the rebuilt runtime recorded above.
+Dedicated credential-capture failure calibration remains open. Continuous coverage,
+credential use and complete G are not established.
 
 ## Controller credential request-boundary integration; live gates open — 2026-11-11
 

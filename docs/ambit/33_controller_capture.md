@@ -18,7 +18,14 @@ v0.4 evidence remains unchanged and must be replayed with its pinned original
 runtime; socket addresses inside frozen plans are not rewritten. Regression tests
 cover the failed ID, maximum accepted length, distinct IDs sharing a long prefix,
 deterministic mapping and oversized control roots. Tests have not been run by the
-implementation agent; fresh platform qualification remains pending.
+implementation agent. Fresh White Lion login campaign
+`controller-capture-qualification-20261111-credentials-socket-bound-fault-001`
+passed all nine fault cells and independent semantic replay with runtime
+`76f0c8b86a2cedcf07a683d673c8a57ea7c1770b4ae063128466bc64a3668d76`.
+Manifest `02c4cf4a9c499feeca27858f094a318f03cb3800efcb9e4a36dfc0e17dde7377`
+binds the receipt. Its readable ID would exceed the legacy socket limit; the new
+92-byte address was exercised successfully. Dedicated credential-capture failure
+calibration and full-workflow qualification remain open.
 
 ## Credential request-boundary lifecycle — 2026-11-11
 
@@ -62,8 +69,8 @@ passed three nominal cells and independent semantic replay with runtime
 `54310e9aebab48eaee2011ee53a8db6642b782ae29c62df683c3fdf83a8d0a11`.
 Its manifest is `6abb51c5a64b53182c90cd8b1e4d335381f4973dc0ec473a5efa1b9e924dd9cf`.
 All three cells retained five snapshots; table-summary had five expected presence
-annotations and the other two each had zero. Fresh integrated fault qualification
-remains pending. The qualified coverage is request-boundary presence for this
+annotations and the other two each had zero. Integrated fault qualification
+subsequently passed as recorded above. The qualified coverage is request-boundary presence for this
 configuration, not continuous environment or descendant coverage. Dedicated credential-capture
 failure calibration remains open (`credential_failure_qualified=false`); the
 existing fault suite must not be represented as that calibration. Complete G and
