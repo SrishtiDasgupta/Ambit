@@ -1,5 +1,30 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Correct cancellation regression's initial-state expectation
+
+The user reported one failure, 4,692 passes and 94 skips. The cancellation fixture
+had submitted an attempt, placing it in MONITOR, but the test incorrectly expected
+EXECUTE without observing a running state first. Parameterized the regression to
+cover both paths and assert the exact stage before and after cancellation. Retained
+the successful-command, backend-call and empty-transition checks. No production
+behavior or acceptance rule changed. The assistant did not run Python, pytest or
+Git; the focused user rerun and platform qualification remain pending.
+
+## 2026-11-11 — Controller-selected monitoring replaces hidden polling
+
+Added an explicit bounded observation wait carried through model, capture proposal,
+checkpoint, journal and transcript. Removed durable backend polling; each scheduler
+observation returns one query's state. Deterministic control now explicitly checks
+again after active states rather than stopping. Delays are checked against remaining
+wall time before waiting and query dispatch. Own-run cancellation is exposed during
+execute/monitor, preserving the distinction between an accepted command and an
+observed stopped job. Diagnostic status reads preserve stage. API v0.4 / contract
+0.7 supersedes the local inspection API; existing sealed evidence is unchanged.
+Tests cover individual queries, completing states, explicit waits, budget exhaustion,
+replay, changed request detection and cancellation status semantics. The assistant
+did not run Python, pytest or Git. Common budgets remain provisional; no claim of
+platform qualification, adequate experimental limits, complete G or oracle closure.
+
 ## 2026-11-11 — Parameterized current-run inspection and request commitments
 
 Added workload-neutral bounded file reads and directory listings, integrated as

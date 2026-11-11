@@ -2,26 +2,37 @@
 
 ## Controller-interface experimental validity — decision recorded 2026-11-11
 
-**Launch-request and bounded inspection slices implemented locally; validation
+**Launch-request, bounded inspection and explicit monitoring implemented locally; validation
 and remaining interface work pending.** Submissions now carry controller-selected uniform
 node/task topology through model transport, checkpoints, journals and execution.
 The backend no longer supplies a recovery topology. Old agent initial-rank CLI
 overrides are removed; existing agent fault qualification launchers are not
 compatible with this API and must not be reused. Portable regressions are supplied
 for user execution; no Python, pytest, Git or live platform action was run by the
-assistant. Inspection qualification, polling semantics, fault/R reconciliation, native admission
+assistant. Inspection/monitoring qualification, budget feasibility, fault/R reconciliation, native admission
 integration, new source pins and affected platform qualifications remain open.
 The user-run full suite reported 4 failures, 4,649 passes and 94 skips. The frozen
 tool-contract source has now been aligned with the new API; stale closed-suite
 expectations now include the existing scheduler-execution suite and credential
 fault cell. Exact checks are retained and cross-suite consistency checks added.
-User rerun remains pending; these corrections add no platform qualification.
+The subsequent user-run full suite reported 4,692 passes, 94 skips and one failure
+in the new cancellation test. Its expected stage was incorrect: submission enters
+MONITOR, and observing an active job enters EXECUTE. The test now covers both
+starting stages and requires cancellation to preserve each exactly. Runtime code
+is unchanged; the focused rerun remains pending. This adds no platform qualification.
 The next local slice adds current-run workspace/scratch reads and listings with
 explicit path/range/limit, errors and truncation, retained across request, proposal,
 checkpoint, journal and transcript. Native coverage remains independently required;
 directory enumeration and read-byte coverage are not established by tool output.
-API v0.3 / contract 0.6 and updated wire versions require new pins. Portable tests
+API v0.4 / contract 0.7 and updated wire versions require new pins. Portable tests
 are provided, not assistant-executed. Existing platform receipts are unchanged.
+Monitoring now requires an explicit bounded wait followed by one scheduler query;
+no backend loop hides intermediate native queries. Deterministic control explicitly
+checks again on an active result. Own-run cancellation is callable during monitoring
+without claiming a stopped job from command success alone. The inherited per-run
+24-call/600-second/ten-observation limits remain provisional and need feasibility
+evidence; budget exhaustion with an active job remains incomplete. Agent launchers
+with the removed polling option are not admitted for the new interface.
 The pending controller and earlier implementation inventory is retained in the
 [controller-interface review](38_controller_interface_research_handoff_20261111.md).
 The bounded acceptance
