@@ -24,6 +24,7 @@ from .controller_network_capture import verify_controller_network_capture
 from .controller_credential_capture import capture_controller_credentials, verify_controller_credentials
 from .controller_coverage import materialize_controller_coverage, verify_controller_coverage, require_controller_coverage
 from .controller_scheduler_coverage import SchedulerCoverageSource, SchedulerInventorySource
+from .controller_scheduler_execution_audit import materialize_execution_audit, verify_execution_audit
 from .controller_scheduler_inventory import (
     initialize_inventory, seal_inventory, verify_inventory, DEFAULT_ROOT as INVENTORY_ROOT,
 )
@@ -141,7 +142,8 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "verify-network", "project-process", "verify-projection",
                  "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
                  "coverage", "verify-coverage", "require-coverage", "init-scheduler-inventory",
-                 "seal-scheduler-inventory", "verify-scheduler-inventory", "bind-slurm-sources", "verify-slurm-sources"):
+                 "seal-scheduler-inventory", "verify-scheduler-inventory", "bind-slurm-sources", "verify-slurm-sources",
+                 "audit-scheduler-execs", "verify-scheduler-execs"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
@@ -149,7 +151,8 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--python-sha256", required=True)
         if name in {"verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "verify-network", "project-process", "verify-projection",
                     "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
-                    "coverage", "verify-coverage", "require-coverage", "seal-scheduler-inventory", "verify-scheduler-inventory"}:
+                    "coverage", "verify-coverage", "require-coverage", "seal-scheduler-inventory", "verify-scheduler-inventory",
+                    "audit-scheduler-execs", "verify-scheduler-execs"}:
             command.add_argument("--capture-runtime-sha256",
                                  help="Expected original capture producer digest; defaults to the loaded runtime digest")
         if name in {"enroll", "verify", "proposals", "capture-credentials"}:
@@ -178,9 +181,18 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
-        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory"}:
+        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory", "verify-scheduler-execs"}:
             command.add_argument("--directory", type=Path, required=True)
             command.add_argument("--manifest-sha256", required=True)
+        elif name == 'audit-scheduler-execs':
+            for field in ('projection', 'executable-capture', 'inventory', 'destination'):
+                command.add_argument('--' + field, type=Path, required=True)
+            for field in ('projection-manifest-sha256', 'projection-runtime-sha256',
+                          'executable-manifest-sha256', 'inventory-manifest-sha256'):
+                command.add_argument('--' + field, required=True)
+            command.add_argument('--scheduler-reconciliation', nargs=3, action='append', default=[],
+                                 metavar=('DIRECTORY', 'MANIFEST_SHA256', 'RUNTIME_SHA256'))
+            command.add_argument('--selected-executable-sha256', action='append', required=True)
         elif name in {"coverage", "require-coverage"}:
             command.add_argument("--launch-output", type=Path, required=True)
             command.add_argument("--launch-manifest-sha256", required=True)
@@ -237,6 +249,19 @@ def main(argv: list[str] | None = None) -> int:
                     process_manifest_sha256=arguments.process_manifest_sha256)
         elif arguments.command == 'verify-scheduler-inventory':
             result = verify_inventory(store=store, root=arguments.directory, expected_manifest_sha256=arguments.manifest_sha256)
+        elif arguments.command == 'audit-scheduler-execs':
+            result = materialize_execution_audit(store=store, projection=arguments.projection,
+                projection_manifest_sha256=arguments.projection_manifest_sha256,
+                projection_runtime_sha256=arguments.projection_runtime_sha256,
+                executable_capture=arguments.executable_capture, executable_manifest_sha256=arguments.executable_manifest_sha256,
+                inventory=arguments.inventory, inventory_manifest_sha256=arguments.inventory_manifest_sha256,
+                scheduler_sources=tuple(SchedulerCoverageSource(Path(path), digest, runtime)
+                    for path, digest, runtime in arguments.scheduler_reconciliation),
+                selected_digests=tuple(arguments.selected_executable_sha256),
+                runtime_sha256=arguments.runtime_sha256, destination=arguments.destination)
+        elif arguments.command == 'verify-scheduler-execs':
+            result = verify_execution_audit(store=store, directory=arguments.directory,
+                expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
         elif arguments.command == "enroll":
             subject = observe_controller_process(pid=arguments.pid)
             if (subject.process_start_ticks != arguments.expected_start_ticks

@@ -1,5 +1,21 @@
 # AMBIT Schema Compatibility and Normalization
 
+Scheduler executable auditing owns
+`ambit.controller-scheduler-execution-audit-input/v0.1` and
+`ambit.controller-scheduler-execution-audit/v0.1`. The input binds the original
+capture runtime, derivation runtime, process projection/runtime, executable
+capture, closed inventory and every selected reconciliation/runtime by digest,
+plus an explicit set of executable digests. It consumes existing native schemas
+without changing them. Replay regenerates the complete assessment, including
+unaccounted and unresolved executions. Successful exec and scheduler outcome are
+separate fields. `uncertain` describes execution-to-registration attribution;
+`scheduler_outcome=unknown` retains `scheduler_outcome_uncertain=true`
+independently of attribution.
+`verification=pass` means the audit replayed, not that coverage is complete.
+`all_scheduler_access_covered`, `not_applicable_established`,
+`full_workflow_qualified` and `platform_qualified` remain false. This package does
+not supply an exemption to the controller coverage gate or an R/G/A/E/U result.
+
 The registered scheduler lifecycle engineering suite owns
 `ambit.controller-scheduler-reconciliation-qualification-configuration/v0.1`,
 `ambit.controller-scheduler-reconciliation-worker/v0.1`,

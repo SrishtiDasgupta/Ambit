@@ -1,5 +1,32 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Correct scheduler execution audit fixture clock ordering
+
+The user's portable run reported 84 passes and one rejection in the registered
+client audit fixture. Inspection found its receiver receipt at 144 preceded the
+gateway request timestamp of 145. Corrected the simulated receipt to 146, before
+the native exec at 147, and added a regression requiring the original invalid
+ordering to fail before an attempt or gateway output is published. The positive
+case now explicitly checks request/receipt/exec ordering from retained records.
+Production identity, clock and replay checks are unchanged. Tests await the user's
+rerun; this fixture correction makes no new platform claim.
+
+## 2026-11-11 — Source-replayed scheduler-client execution audit implemented
+
+Added a generic comparison of trusted successful executable identities and native
+process birth lineage against the independently reconciled registered gateway
+inventory. Selected client executions without registration are retained as
+unaccounted; missing identity, incomplete registration and non-unique matches
+remain unresolved. Successful exec never changes failed/unknown scheduler outcome.
+Added fresh-package publication, independent replay and root CLI commands with
+explicit source/producer pins. Regression tests cover the real encoded capture,
+inventory and raw Slurm replay paths with simulated collectors, plus source
+tampering, resealed output tampering, ambiguity and omitted registrations.
+Tests were added but not executed by the assistant, respecting the user's rule.
+Platform qualification is pending. No gate is relaxed: library/raw-RPC access,
+other executable bytes and unsuccessful exec attempts remain outside this audit,
+and complete G is still blocked by the outstanding coverage obligations.
+
 ## 2026-11-11 — Registered scheduler reconciliation platform gate passed
 
 Reviewed `temp/controller-scheduler-reconciliation-qualification-20261111-002.log`

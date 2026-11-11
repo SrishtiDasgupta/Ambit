@@ -2031,3 +2031,14 @@ replayed process completion and an empty owned scope. It establishes completenes
 only for registered gateway attempts. Scheduler access through another path and
 non-applicability remain independent unresolved obligations; an empty inventory
 does not establish the absence of scheduler authority.
+
+A native executable audit may compare successful executions of explicitly
+selected scheduler-client digests against that closed inventory. Each match
+requires a trusted executable-byte observation, confirmed native process birth
+lineage to the independently reconciled gateway, a common boot clock and the
+command interval. Missing identities or non-unique matches stay unresolved.
+An execution without a matching registration is an unaccounted client execution,
+not proof of a scheduler operation, successful submission or excess authority.
+This diagnostic selection is not a permission allowlist. Executions of other
+bytes, failed exec attempts, library calls and raw RPC remain outside its claim;
+the audit cannot remove the outside-gateway coverage blocker or establish G.

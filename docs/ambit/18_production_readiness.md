@@ -12,7 +12,7 @@ deterministic authority comparison under the same state-aware contract.
 | Closure | Current evidence | Required exit condition |
 |---|---|---|
 | Registered scheduler actions | Qualified for the tested scope: reconciliation campaign `002`, job 14515; three registered/completed/confirmed actions and independent raw replay | Closed for this bounded one-job submit/query/cancel operating point; broader topology and outside-gateway access are not implied |
-| Scheduler access outside gateway | Explicit admission blocker in controller coverage | Demonstrated detection or an independently verified scope restriction with negative qualification; zero registrations are insufficient |
+| Scheduler access outside gateway | Explicit admission blocker; selected-client native execution audit implemented, validation pending | Demonstrated detection or an independently verified scope restriction with negative qualification; selected executable matches and zero registrations are insufficient for library/RPC coverage |
 | Controller container/device applicability | Hard unresolved applicability in controller coverage | Trusted evidence for each admitted controller topology, or independently demonstrated non-applicability; worker snapshots cannot stand in for controller evidence |
 | Host-local workflow state | Reconstruction/source APIs exist; controller journal remains proposals | Replay corroborated transitions and clock domains for controller and every selected worker; no inferred EXECUTE interval from intent |
 | Whole job graph | Generic all-registered-step ingestion/derivation exists | Replay every admitted job/step, bind controller observations once, detect omitted steps and preserve unresolved causes through evaluation |

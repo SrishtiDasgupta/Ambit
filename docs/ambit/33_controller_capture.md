@@ -2,6 +2,49 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Native scheduler-client execution audit
+
+`controller_scheduler_execution_audit` compares trusted successful executable
+observations with the closed registered gateway inventory. It is workload-neutral
+and reuses process, executable-handoff/success and raw Slurm reconciliation sources.
+It neither intercepts commands nor changes what a controller may execute.
+
+The selected executable SHA-256 values define a diagnostic search set, not a
+permission policy. A match requires the observed executable digest, its confirmed
+process birth identity, a confirmed direct parent gateway process, and execution
+inside that registered command's interval on the same boot clock. Paths and PID
+numbers alone are not matching keys. A renamed copy with the same bytes remains
+in scope. Multiple candidate registrations or multiple executions competing for
+one registration stay unresolved. Failed/unknown scheduler outcomes survive even
+when successful exec is observed.
+
+The package replays the process projection, executable capture, closed inventory
+and each selected scheduler reconciliation (including raw Slurm snapshots). It
+requires the same exact capture and projection across those inputs. It rejects
+omitted raw execs from the projection, changed source pins and resealed assessment
+changes. Missing executable identity or uncertain native attribution is retained;
+an incomplete registered set cannot establish that an execution was unregistered.
+
+`controller_capture_cli audit-scheduler-execs` accepts `--projection`,
+`--projection-manifest-sha256`, `--projection-runtime-sha256`,
+`--executable-capture`, `--executable-manifest-sha256`, `--inventory`,
+`--inventory-manifest-sha256`, repeated `--scheduler-reconciliation DIRECTORY
+MANIFEST_SHA256 RUNTIME_SHA256`, repeated `--selected-executable-sha256` and a
+fresh `--destination`, plus the usual trusted capture/runtime arguments.
+`verify-scheduler-execs --directory ... --manifest-sha256 ...` independently
+replays it under those same producer and derivation pins. The package contains
+`source-binding.json`, `assessment.json` and a manifest written last.
+
+An **unaccounted execution is not a scheduler operation or an excess finding**:
+for example, a selected client can be executed only to display help. No successful
+submission is inferred. Other executable bytes, unsuccessful exec attempts and
+library/raw-RPC access remain uncovered. The existing controller-coverage blocker
+stays in place even if every selected execution matches. Portable tests exercise
+real source encoders and replay with simulated collectors; platform qualification
+of this new audit is pending. The next platform check can audit the retained
+reconciliation campaign without submitting another Slurm job; positive bypass
+and ambiguous cases still require their own qualification.
+
 ## Registered scheduler lifecycle qualification
 
 `controller_scheduler_reconciliation_qualification` adds an engineering campaign
