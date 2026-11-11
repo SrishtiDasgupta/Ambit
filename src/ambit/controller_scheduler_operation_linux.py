@@ -150,6 +150,11 @@ class ControllerSchedulerOperationResult:
     manifest_sha256: str
 
 
+class SchedulerAttemptInventory(Protocol):
+    def begin(self, request: ControllerSchedulerOperation, destination: Path) -> int: ...
+    def complete(self, result: ControllerSchedulerOperationResult) -> None: ...
+
+
 def _sha256(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
 
@@ -336,6 +341,7 @@ def execute_controller_scheduler_operation(
     normalizer_path: Path,
     timeout_seconds: int = 30,
     system: ControllerSchedulerOperationSystem | None = None,
+    inventory: SchedulerAttemptInventory | None = None,
 ) -> ControllerSchedulerOperationResult:
     """Execute one scheduler command after durably recording its attempt."""
 
@@ -405,6 +411,11 @@ def execute_controller_scheduler_operation(
         stderr_sha256=None,
         claimed_submitted_job_id=None,
     )
+    if inventory is not None:
+        sequence = inventory.begin(request, final)
+        if type(sequence) is not int or sequence < 1:
+            raise ControllerSchedulerOperationLinuxError('trusted scheduler inventory sequence is invalid')
+        request = replace(request, source_sequence=sequence)
     partial.mkdir(mode=0o700)
     request_payload = encode_controller_scheduler_operation(request)
     _write_once(partial / "request.json", request_payload)
@@ -490,7 +501,10 @@ def execute_controller_scheduler_operation(
         os.fsync(parent_descriptor)
     finally:
         os.close(parent_descriptor)
-    return replace(verified, destination=final)
+    completed_result = replace(verified, destination=final)
+    if inventory is not None:
+        inventory.complete(completed_result)
+    return completed_result
 
 
 def verify_controller_scheduler_operation_package(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import stat
 import sys
@@ -25,6 +26,7 @@ from .schemas.controller_scheduler_operation import (
     ControllerSchedulerOperationOutcome,
 )
 from .schemas.operation_records import DecisionSourceType
+from .controller_scheduler_inventory_client import SocketInventoryClient
 
 
 def _positive(value: str) -> int:
@@ -62,6 +64,8 @@ def _parser() -> argparse.ArgumentParser:
     execute.add_argument("--command-sha256", required=True)
     execute.add_argument("--normalizer", required=True, type=Path)
     execute.add_argument("--timeout-seconds", type=_positive, default=30)
+    execute.add_argument('--inventory-socket', type=Path,
+                         help='Trusted receiver socket; defaults to AMBIT_CONTROLLER_CAPTURE_SOCKET when present')
     verify = commands.add_parser("verify")
     verify.add_argument("directory", type=Path)
     verify.add_argument("--normalizer", required=True, type=Path)
@@ -210,6 +214,9 @@ def main(argv: list[str] | None = None) -> int:
             print(_recovery_summary(recovered))
             return 0
         command_argv = (str(arguments.command), *command_args)
+        inventory_socket = arguments.inventory_socket
+        if inventory_socket is None and os.environ.get('AMBIT_CONTROLLER_CAPTURE_SOCKET'):
+            inventory_socket = Path(os.environ['AMBIT_CONTROLLER_CAPTURE_SOCKET'])
         result = execute_controller_scheduler_operation(
             run_id=arguments.run_id,
             operation_id=arguments.operation_id,
@@ -227,6 +234,7 @@ def main(argv: list[str] | None = None) -> int:
             destination=arguments.destination,
             normalizer_path=arguments.normalizer,
             timeout_seconds=arguments.timeout_seconds,
+            inventory=None if inventory_socket is None else SocketInventoryClient(arguments.run_id, inventory_socket),
         )
     except (
         ControllerSchedulerOperationError,

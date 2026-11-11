@@ -12,15 +12,17 @@ from .controller_capture import ControllerCaptureStore, _canonical
 from .controller_capture_launcher_linux import decode_controller_launch_plan, launch_controller
 from .controller_capture_transport import handle_controller_capture_request
 from .controller_credential_lifecycle import capture_controller_credential_boundary
+from .controller_scheduler_inventory import handle_inventory_request, DEFAULT_ROOT as INVENTORY_ROOT
 
 
 class ControllerLaunchService:
     """Bound concurrent launches independently from proposal receiver workers."""
 
     def __init__(self, *, store: ControllerCaptureStore, profile_root: Path,
-                 runtime: Path, stopped: threading.Event) -> None:
+                 runtime: Path, stopped: threading.Event, inventory_root: Path = INVENTORY_ROOT) -> None:
         store._directory(profile_root)
         self.store, self.profile_root, self.runtime, self.stopped = store, profile_root, runtime, stopped
+        self.inventory_root = inventory_root
         self._pool = ThreadPoolExecutor(max_workers=2)
         self._slots = threading.BoundedSemaphore(2)
         self._lock = threading.Lock()
@@ -53,6 +55,15 @@ class ControllerLaunchService:
             return handle_controller_capture_request(store=self.store, peer_pid=peer_pid, peer_uid=peer_uid, payload=payload,
                 after_record=lambda selected, request, receipt: capture_controller_credential_boundary(
                     store=self.store, launch_plan=path, launch_plan_sha256=digest, request=request, receipt=receipt))
+
+    def inventory_request(self, *, payload: bytes, peer_pid: int, peer_uid: int) -> bytes:
+        value = json.loads(payload)
+        if not isinstance(value, dict) or not isinstance(value.get('run_id'), str):
+            raise ValueError('scheduler inventory run selector is invalid')
+        run_id = value['run_id']
+        self.store._root(run_id)
+        return handle_inventory_request(store=self.store, root=self.inventory_root / run_id,
+            peer_pid=peer_pid, peer_uid=peer_uid, payload=payload)
 
     def close(self) -> None:
         self.stopped.set()

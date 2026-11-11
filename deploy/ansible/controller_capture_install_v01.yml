@@ -248,6 +248,7 @@
         - {path: /var/lib/ambit/controller-capture, mode: '0700'}
         - {path: /var/lib/ambit/controller-capture/evidence, mode: '0700'}
         - {path: /var/lib/ambit/controller-capture/launch-plans, mode: '0700'}
+        - {path: /var/lib/ambit/controller-scheduler-inventory, mode: '0700'}
         - {path: /run/ambit, mode: '0755', strict_mode: false}
       register: ambit_controller_install_directories
 

@@ -1,5 +1,44 @@
 # AMBIT Production Readiness and Release Gates
 
+## Measurement projection regressions addressed; verification pending — 2026-11-11
+
+Traced the current streaming classification path and separate batch measurement
+finalization path before changes. Existing saved engineering runs do not show a
+final admitted measurement. Static review supports three projection defects:
+occurrence-limit violations disappearing under set deduplication, unknown outcomes
+being called blocked, and classifier ambiguity losing its uncertainty flag.
+Measurement/codec v0.2 now preserves occurrence violation IDs, observed failed
+units and unknown outcome IDs and propagates every unresolved classification.
+Generic and scientific summaries expose occurrence counts alongside distinct-unit
+counts. Scientific qualification/epoch admission uses the new receipt version.
+The canonical plan records the changed blocked-excess definition. Small direct
+regressions and stream agreement checks were written before implementation;
+Python/pytest were not run by the agent. Verification and fresh qualification are
+pending; this is not an empirical test result or scientific measurement receipt.
+
+The six scheduler-coverage failures used the strict 0400 controller reader on
+valid 0600 gateway observations. The bridge now uses the gateway's existing stable
+reader within independent reconciliation/custody replay. Controller metadata
+permissions remain strict; the new regression explicitly checks that distinction.
+
+## Trusted registered-gateway inventory implemented; validation pending — 2026-11-11
+
+The receiver now records authenticated gateway registrations before command
+execution and preserves completed gateway packages under root custody. A durable
+count/hash-chain head detects omitted trailing entries; interrupted attempts and
+lost completion receipts remain explicit. Closure requires replayed process
+completion and an empty owned cgroup. Coverage v0.3 checks exact inventory versus
+selected reconciliation inputs and reports pending or omitted registrations.
+The installer and standalone gateway archive include the required directory and
+client. This is locally implemented with tests supplied for user execution;
+Python, pytest and git were not run by the agent.
+
+Remaining: portable verification, new receiver/gateway builds and deployment,
+real Slurm positive/interruption/concurrency qualification, and detection/admission
+of scheduler access outside the registered gateway. The inventory proves only its
+registered scope; it cannot establish no scheduler access from zero registrations.
+Container/device applicability, corroborated state and complete G remain open.
+
 ## Controller scheduler applicability bridge implemented; qualification pending — 2026-11-11
 
 Coverage v0.2 independently consumes multiple existing scheduler reconciliation

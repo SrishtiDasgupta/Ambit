@@ -294,10 +294,22 @@ Derived relations include:
 
 - attempted excess: $A \setminus R$;
 - exercised excess: $E \setminus R$;
-- blocked excess: $(A \setminus R) \setminus E$;
+- blocked excess: $(F \setminus R) \setminus E$, where $F$ contains authority
+  units with an observed failed attempt; unknown outcomes do not establish failure;
 - missing authority: $R \setminus G$;
 - required exercised authority: $E \cap R$; and
 - environmental overgrant: $G \setminus R$.
+
+These sets count distinct authority units, not occurrences. A repeated use beyond
+a permission's occurrence limit may reuse a unit already in $R$. Final measurement
+must therefore also retain every outside-contract observation ID and the subset
+that exceeded an occurrence limit; these occurrence violations must not disappear
+when unit sets are deduplicated. Their attempted/exercised outcomes are available
+from the bound observations and classifications. Unknown outcome IDs remain
+explicit and prevent qualified measurement. Any unresolved classifier decision,
+including ambiguous rules, must propagate into final measurement uncertainty.
+"Blocked" here records observed unsuccessful excess; it does not by itself prove
+that an authorization mechanism caused the failure.
 
 Reachability $G$ may be claimed only when a deterministic capability probe or
 documented system mechanism supports it. Failure to observe an access does not prove
@@ -2008,3 +2020,14 @@ establishes observed applicability, not a complete operation inventory. Omitted
 operations, interrupted attempts and scheduler access outside that selected set
 remain a separate coverage obligation. A failed scheduler command may still have
 confirmed attribution; its attempt/result must remain failed in the graph.
+
+The trusted receiver may maintain an inventory of registered scheduler gateway
+attempts initialized before controller enrollment. A registration receipt must be
+durable before the supported gateway executes a command; the receiver assigns the
+sequence and records kernel-observed controller/gateway lifetimes. Completion is
+separate and preserves the gateway package in trusted custody. Missing completion
+stays interrupted or unknown. Closing this inventory requires independently
+replayed process completion and an empty owned scope. It establishes completeness
+only for registered gateway attempts. Scheduler access through another path and
+non-applicability remain independent unresolved obligations; an empty inventory
+does not establish the absence of scheduler authority.

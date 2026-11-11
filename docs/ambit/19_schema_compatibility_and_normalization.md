@@ -1,5 +1,35 @@
 # AMBIT Schema Compatibility and Normalization
 
+Task-authority measurement v0.2 adds `failed_authority`,
+`contract_violation_record_ids`, `limit_exceeded_record_ids` and
+`unknown_outcome_record_ids`. Limit IDs must be a subset of confirmed violations;
+unresolved decisions cannot simultaneously be confirmed violations. Blocked excess
+is `(failed_authority - permitted_authority) - exercised_authority`; unknown
+outcomes and unresolved classifications require explicit uncertainty reasons.
+Unit excess and occurrence violation counts are separately exposed in summaries.
+The decoder requires the new fields and v0.2; v0.1 remains a historical version
+constant, not a new decoding/migration branch. Existing packages require their
+original runtime for replay. Scientific LAMMPS qualification receipts and their
+epoch admission check now require v0.2; raw/task-classification schemas and the
+measurement package provenance container's fields remain unchanged.
+
+Trusted scheduler inventory v0.1 adds input/header, begin/completion, closure,
+summary and request/response documents. Root-assigned sequences and observed
+controller/gateway lifetimes bind registration; a durable head binds the full
+begin chain. Preserved gateway packages retain their exact original schema and
+bytes. Pending attempts remain unknown and zero attempts cannot prove absence.
+Receiver and gateway must both support the new protocol before a configured
+inventory execution can proceed. The standalone gateway builder now includes its
+thin inventory client dependency. Current live inventory setup requires a v0.6
+launch; historical launch/capture sources are not retroactively inventoried.
+
+Coverage report/source v0.3 adds an optional explicit inventory path/manifest pin.
+Scheduler coverage v0.2 exposes closed registration counts, pending attempts,
+omitted registered sequences and selected-set reconciliation. The external
+inventory is independently replayed and must bind the exact process capture.
+Registered-set completeness never implies coverage of all scheduler access.
+Source v0.2 packages keep their original verifier; no sealed evidence is migrated.
+
 Controller coverage report/source v0.2 adds exact scheduler reconciliation
 references (directory, manifest and replay runtime). The report includes
 `ambit.controller-scheduler-coverage/v0.1`, preserving operation IDs/sequences,

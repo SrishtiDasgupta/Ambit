@@ -13,6 +13,9 @@ from .controller_capture import ControllerCaptureStore
 from .controller_process_projection import _digest
 from .controller_scheduler_reconciliation import verify_controller_scheduler_reconciliation
 from .storage.json_controller_scheduler_operation import decode_controller_scheduler_operation
+from .controller_scheduler_inventory import verify_inventory
+from .production_native_run_evidence import _file
+from .controller_scheduler_operation_linux import _read_regular as _gateway_bytes
 
 
 @dataclass(frozen=True)
@@ -33,15 +36,39 @@ class SchedulerCoverageSource:
                 'runtime_sha256': self.runtime_sha256}
 
 
+@dataclass(frozen=True)
+class SchedulerInventorySource:
+    directory: Path
+    manifest_sha256: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.directory, Path) or not self.directory.is_absolute() or '..' in self.directory.parts:
+            raise ValueError('scheduler inventory source directory is invalid')
+        _digest(self.manifest_sha256)
+
+    def document(self) -> dict[str, str]:
+        return {'directory': str(self.directory), 'manifest_sha256': self.manifest_sha256}
+
+
 def replay_scheduler_coverage(*, store: ControllerCaptureStore, sources: tuple[SchedulerCoverageSource, ...],
         run_id: str, task_id: str, process_capture_manifest_sha256: str,
-        controller_process_identity: str, source_host: str, clock_domain_id: str) -> dict[str, object]:
+        controller_process_identity: str, source_host: str, clock_domain_id: str,
+        inventory_source: SchedulerInventorySource | None = None) -> dict[str, object]:
     """Reject foreign/duplicate evidence and preserve each verified binding outcome."""
     _digest(process_capture_manifest_sha256)
     if (not isinstance(sources, tuple) or any(not isinstance(item, SchedulerCoverageSource) for item in sources)):
         raise ValueError('scheduler coverage source inventory is invalid')
     if len({source.directory for source in sources}) != len(sources):
         raise ValueError('duplicate scheduler coverage source')
+    inventory = None
+    if inventory_source is not None:
+        if not isinstance(inventory_source, SchedulerInventorySource):
+            raise ValueError('scheduler inventory source type is invalid')
+        inventory = verify_inventory(store=store, root=inventory_source.directory,
+                                     expected_manifest_sha256=inventory_source.manifest_sha256)
+        if (inventory['run_id'] != run_id or inventory['task_id'] != task_id
+                or inventory['process_capture_manifest_sha256'] != process_capture_manifest_sha256):
+            raise ValueError('scheduler coverage inventory belongs to another capture')
     operations = []
     seen = set()
     for source in sorted(sources, key=lambda item: str(item.directory)):
@@ -58,9 +85,17 @@ def replay_scheduler_coverage(*, store: ControllerCaptureStore, sources: tuple[S
                 or projection_report['source_host'] != source_host
                 or projection_report['clock_domain_id'] != clock_domain_id):
             raise ValueError('scheduler coverage projection or controller scope disagrees')
-        observation = decode_controller_scheduler_operation(store._read(Path(binding['gateway']) / 'observation.json'))
+        observation = decode_controller_scheduler_operation(_gateway_bytes(
+            Path(binding['gateway']) / 'observation.json', 'replayed scheduler gateway observation'))
         if observation.run_id != run_id:
             raise ValueError('scheduler coverage gateway run disagrees')
+        if inventory is not None:
+            registered = [entry for entry in inventory['attempts'] if entry['sequence'] == observation.source_sequence]
+            if (len(registered) != 1 or registered[0]['operation_id'] != observation.operation_id
+                    or registered[0]['request_sha256'] != _file(Path(binding['gateway']) / 'request.json')
+                    or (registered[0]['gateway_manifest_sha256'] is not None
+                        and registered[0]['gateway_manifest_sha256'] != binding['gateway_manifest_sha256'])):
+                raise ValueError('scheduler coverage operation was not registered in this inventory')
         identities = (('operation-id', observation.operation_id), ('source-sequence', observation.source_sequence),
                       ('source-operation', report['source_operation_record_id']),
                       ('bound-operation', report['bound_operation_record_id']))
@@ -87,11 +122,23 @@ def replay_scheduler_coverage(*, store: ControllerCaptureStore, sources: tuple[S
             raise ValueError('scheduler coverage source changed during replay')
     operations.sort(key=lambda item: item['source_sequence'])
     confirmed_count = sum(item['status'] == 'confirmed' for item in operations)
-    return {'schema_version': 'ambit.controller-scheduler-coverage/v0.1',
+    selected_sequences = {item['source_sequence'] for item in operations}
+    omitted = ([] if inventory is None else [entry['sequence'] for entry in inventory['attempts']
+                                             if entry['sequence'] not in selected_sequences])
+    if inventory_source is not None and inventory != verify_inventory(store=store, root=inventory_source.directory,
+            expected_manifest_sha256=inventory_source.manifest_sha256):
+        raise ValueError('scheduler coverage inventory changed during replay')
+    return {'schema_version': 'ambit.controller-scheduler-coverage/v0.2',
             'applicability': 'observed-applicable' if confirmed_count else 'unresolved',
             'selected_operation_count': len(operations), 'confirmed_operation_count': confirmed_count,
             'unresolved_operation_count': len(operations) - confirmed_count,
             'all_selected_operations_reconciled': bool(operations) and confirmed_count == len(operations),
             'operation_inventory_complete': False, 'not_applicable_established': False,
+            'registered_inventory_closed': inventory is not None,
+            'registered_attempt_count': None if inventory is None else inventory['registered_attempt_count'],
+            'pending_registered_attempt_count': None if inventory is None else inventory['pending_attempt_count'],
+            'omitted_registered_sequences': omitted,
+            'registered_attempts_reconciled': (inventory is not None and not omitted
+                and inventory['pending_attempt_count'] == 0 and confirmed_count == len(operations)),
             'scope': 'selected-controller-gateway-operations', 'operations': operations,
             'full_workflow_qualified': False, 'verification': 'pass'}

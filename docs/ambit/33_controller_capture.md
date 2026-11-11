@@ -2,6 +2,70 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Trusted scheduler gateway inventory — 2026-11-11
+
+The root receiver now supports a separate scheduler inventory protocol. Trusted
+setup calls `init-scheduler-inventory` before controller enrollment, supplying
+the frozen launch plan/digest and the normalizer implementation. The receiver
+installation stages `/var/lib/ambit/controller-scheduler-inventory` as root-owned
+0700. Per-run files are private; measured controllers cannot choose that root.
+Initialization binds the registry plan/task, launch, runtime, normalizer and host
+boot/BOOTTIME. Initialization after enrollment fails closed.
+
+The ordinary scheduler gateway uses `--inventory-socket`, defaulting to its
+inherited `AMBIT_CONTROLLER_CAPTURE_SOCKET`. When configured, it must receive a
+root-authenticated registration receipt before creating its operation prefix or
+running Slurm. The receiver observes the gateway and its parent through procfs,
+requires the exact enrolled parent lifetime and same UID/cgroup/host/boot, and
+supports only a direct gateway child. Caller-supplied identities cannot establish
+the binding. The root receiver assigns the source sequence; per-run file locking
+serializes allocation independently of other runs.
+
+Each durable `attempt-NNNNNN/begin.json` joins a hash chain. An atomically replaced
+root-owned head binds count and chain tip before acknowledgement, so removal of
+even the last attempt is detected. An interrupted unacknowledged write remains
+an invalid retained prefix rather than being silently repaired. Duplicate operation
+IDs cannot be retried into a second command execution. Completion is a separate
+authenticated event for the same observed lifetimes. The receiver replays the
+gateway package and preserves its exact bytes in a root-owned `gateway/` snapshot
+before acknowledging completion. Original controller-owned output can subsequently
+be removed without losing this source. Conflicting completion cannot replace an
+earlier result. Missing completion remains explicitly pending.
+
+`seal-scheduler-inventory` requires the exact completed process-capture source and
+checks the owned cgroup identity and emptiness. It freezes closure/summary and
+publishes a final manifest. `verify-scheduler-inventory` semantically replays all
+registrations and preserved packages without live procfs. Sealing may retain
+pending attempts as incomplete evidence; it never upgrades them to completed
+commands. Zero registrations never establishes not-applicable. Live appends check
+the protected metadata chain without rereading all prior raw output; sealing and
+offline verification replay every completed snapshot.
+
+CLI inventory setup/seal use `--run-id` and optional `--inventory-root` (the
+trusted site root); setup additionally requires `--launch-plan`,
+`--launch-plan-sha256`, `--normalizer`; sealing takes `--process-capture` and
+`--process-manifest-sha256`. Verification uses `--directory` and
+`--manifest-sha256`. These share the root administration/runtime/interpreter
+pins. Receiver `serve --scheduler-inventory-root` is trusted setup, not a measured
+controller option. Existing ungated gateway execution has no inventory guarantee.
+
+Coverage v0.3 accepts `--scheduler-inventory DIRECTORY MANIFEST_SHA256`. It requires
+the exact run/task/process-capture manifest, joins normalized request digests and
+gateway manifests to the selected reconciliations, and exposes omitted registered
+sequences and pending attempts. Root custody copies are joined by bound content,
+not filename identity. A closed, fully reconciled registered set can satisfy the
+registered-inventory obligation. `all_scheduler_access_covered=false` and an
+explicit outside-gateway-access blocker remain: these receipts are registration
+and custody evidence, not proof that all scheduler access used this gateway.
+
+Portable tests cover acknowledgement-before-execution, sequence assignment,
+same-UID unrelated peers, interrupted attempts, duplicate IDs, lost trailing
+attempts, custody after original deletion, empty-scope closure and independently
+replayed omission detection. Tests use controlled process/clock fixtures and the
+real storage/gateway/replay implementations. The agent has not run Python/pytest;
+real-platform interruption, concurrent registration and positive Slurm calibration
+remain pending. No whole-scheduler or complete-G qualification is claimed.
+
 ## Scheduler reconciliation inputs to controller coverage — 2026-11-11
 
 Coverage report/source v0.2 accepts a set of explicit scheduler reconciliation

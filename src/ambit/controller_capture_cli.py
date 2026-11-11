@@ -23,7 +23,11 @@ from .controller_executable_capture import verify_controller_executable_capture
 from .controller_network_capture import verify_controller_network_capture
 from .controller_credential_capture import capture_controller_credentials, verify_controller_credentials
 from .controller_coverage import materialize_controller_coverage, verify_controller_coverage, require_controller_coverage
-from .controller_scheduler_coverage import SchedulerCoverageSource
+from .controller_scheduler_coverage import SchedulerCoverageSource, SchedulerInventorySource
+from .controller_scheduler_inventory import (
+    initialize_inventory, seal_inventory, verify_inventory, DEFAULT_ROOT as INVENTORY_ROOT,
+)
+from .controller_scheduler_inventory_client import REQUEST as INVENTORY_REQUEST
 from .controller_process_projection import materialize_controller_process_projection, verify_controller_process_projection
 from .controller_scheduler_reconciliation import (
     materialize_controller_scheduler_reconciliation, verify_controller_scheduler_reconciliation,
@@ -60,7 +64,9 @@ def _connection(connection: socket.socket, store: ControllerCaptureStore, launch
             pid, uid, _gid = peer_identity(connection)
             payload = receive_line(connection)
             value = json.loads(payload)
-            if isinstance(value, dict) and value.get("schema_version") == "ambit.controller-launch-request/v0.1":
+            if isinstance(value, dict) and value.get('schema_version') == INVENTORY_REQUEST:
+                result = launches.inventory_request(payload=payload, peer_pid=pid, peer_uid=uid)
+            elif isinstance(value, dict) and value.get("schema_version") == "ambit.controller-launch-request/v0.1":
                 result = launches.handle(payload=payload, peer_uid=uid)
             else:
                 result = launches.record(peer_pid=pid, peer_uid=uid, payload=payload)
@@ -81,7 +87,7 @@ def _worker(connection: socket.socket, store: ControllerCaptureStore, launches: 
 
 
 def serve_controller_capture(*, store: ControllerCaptureStore, socket_path: Path, socket_gid: int,
-                             profile_root: Path, runtime: Path) -> None:
+                             profile_root: Path, runtime: Path, inventory_root: Path = INVENTORY_ROOT) -> None:
     """Serve a closed proposal endpoint; enrollment is not a client operation."""
     parent = socket_path.parent
     metadata = parent.lstat()
@@ -91,7 +97,8 @@ def serve_controller_capture(*, store: ControllerCaptureStore, socket_path: Path
             or stat.S_IMODE(metadata.st_mode) != 0o750 or socket_path.exists() or socket_path.is_symlink()):
         raise ValueError("controller capture socket boundary is unsafe or already exists")
     stopped = threading.Event()
-    launches = ControllerLaunchService(store=store, profile_root=profile_root, runtime=runtime, stopped=stopped)
+    launches = ControllerLaunchService(store=store, profile_root=profile_root, runtime=runtime, stopped=stopped,
+                                      inventory_root=inventory_root)
     previous = {number: signal.signal(number, lambda signum, frame: stopped.set())
                 for number in (signal.SIGINT, signal.SIGTERM)}
     identity = None
@@ -130,7 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "verify-network", "project-process", "verify-projection",
                  "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
-                 "coverage", "verify-coverage", "require-coverage"):
+                 "coverage", "verify-coverage", "require-coverage", "init-scheduler-inventory",
+                 "seal-scheduler-inventory", "verify-scheduler-inventory"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
@@ -138,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--python-sha256", required=True)
         if name in {"verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "verify-network", "project-process", "verify-projection",
                     "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
-                    "coverage", "verify-coverage", "require-coverage"}:
+                    "coverage", "verify-coverage", "require-coverage", "seal-scheduler-inventory", "verify-scheduler-inventory"}:
             command.add_argument("--capture-runtime-sha256",
                                  help="Expected original capture producer digest; defaults to the loaded runtime digest")
         if name in {"enroll", "verify", "proposals", "capture-credentials"}:
@@ -147,6 +155,17 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--socket", type=Path, required=True)
             command.add_argument("--socket-gid", type=int, required=True)
             command.add_argument("--launch-plan-root", type=Path, required=True)
+            command.add_argument('--scheduler-inventory-root', type=Path, default=INVENTORY_ROOT)
+        elif name in {'init-scheduler-inventory', 'seal-scheduler-inventory'}:
+            command.add_argument('--run-id', required=True)
+            command.add_argument('--inventory-root', type=Path, default=INVENTORY_ROOT)
+            if name == 'init-scheduler-inventory':
+                command.add_argument('--launch-plan', type=Path, required=True)
+                command.add_argument('--launch-plan-sha256', required=True)
+                command.add_argument('--normalizer', type=Path, required=True)
+            else:
+                command.add_argument('--process-capture', type=Path, required=True)
+                command.add_argument('--process-manifest-sha256', required=True)
         elif name == "enroll":
             command.add_argument("--pid", type=int, required=True)
             command.add_argument("--expected-start-ticks", type=int, required=True)
@@ -156,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
-        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage"}:
+        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory"}:
             command.add_argument("--directory", type=Path, required=True)
             command.add_argument("--manifest-sha256", required=True)
         elif name in {"coverage", "require-coverage"}:
@@ -164,6 +183,7 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-manifest-sha256", required=True)
             command.add_argument("--scheduler-reconciliation", nargs=3, action='append', default=[],
                                  metavar=('DIRECTORY', 'MANIFEST_SHA256', 'RUNTIME_SHA256'))
+            command.add_argument('--scheduler-inventory', nargs=2, metavar=('DIRECTORY', 'MANIFEST_SHA256'))
             if name == 'coverage':
                 command.add_argument("--destination", type=Path, required=True)
         elif name == "capture-credentials":
@@ -186,9 +206,27 @@ def main(argv: list[str] | None = None) -> int:
         store = _configuration(arguments)
         if arguments.command == "serve":
             serve_controller_capture(store=store, socket_path=arguments.socket, socket_gid=arguments.socket_gid,
-                                      profile_root=arguments.launch_plan_root, runtime=arguments.runtime)
+                                      profile_root=arguments.launch_plan_root, runtime=arguments.runtime,
+                                      inventory_root=arguments.scheduler_inventory_root)
             return 0
-        if arguments.command == "enroll":
+        if arguments.command in {'init-scheduler-inventory', 'seal-scheduler-inventory'}:
+            store._root(arguments.run_id)
+            root = arguments.inventory_root / arguments.run_id
+            if arguments.command == 'init-scheduler-inventory':
+                launch = json.loads(store._read(arguments.launch_plan))
+                if launch.get('run_id') != arguments.run_id:
+                    raise ValueError('scheduler inventory launch run disagrees')
+                initialize_inventory(store=store, launch_plan=arguments.launch_plan,
+                    launch_plan_sha256=arguments.launch_plan_sha256, inventory_root=root,
+                    normalizer_path=arguments.normalizer)
+                result = {'run_id': arguments.run_id, 'inventory': str(root), 'status': 'initialized-before-enrollment',
+                          'full_workflow_qualified': False, 'verification': 'pass'}
+            else:
+                result = seal_inventory(store=store, root=root, process_capture=arguments.process_capture,
+                    process_manifest_sha256=arguments.process_manifest_sha256)
+        elif arguments.command == 'verify-scheduler-inventory':
+            result = verify_inventory(store=store, root=arguments.directory, expected_manifest_sha256=arguments.manifest_sha256)
+        elif arguments.command == "enroll":
             subject = observe_controller_process(pid=arguments.pid)
             if (subject.process_start_ticks != arguments.expected_start_ticks
                     or subject.executable_sha256 != arguments.expected_executable_sha256):
@@ -222,7 +260,9 @@ def main(argv: list[str] | None = None) -> int:
                 launch_manifest_sha256=arguments.launch_manifest_sha256, destination=arguments.destination,
                 runtime_sha256=arguments.runtime_sha256,
                 scheduler_sources=tuple(SchedulerCoverageSource(Path(path), digest, runtime)
-                    for path, digest, runtime in arguments.scheduler_reconciliation))
+                    for path, digest, runtime in arguments.scheduler_reconciliation),
+                inventory_source=None if arguments.scheduler_inventory is None else SchedulerInventorySource(
+                    Path(arguments.scheduler_inventory[0]), arguments.scheduler_inventory[1]))
         elif arguments.command == "verify-coverage":
             result = verify_controller_coverage(store=store, directory=arguments.directory,
                 expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
@@ -230,7 +270,9 @@ def main(argv: list[str] | None = None) -> int:
             result = require_controller_coverage(store=store, launch_output=arguments.launch_output,
                 launch_manifest_sha256=arguments.launch_manifest_sha256,
                 scheduler_sources=tuple(SchedulerCoverageSource(Path(path), digest, runtime)
-                    for path, digest, runtime in arguments.scheduler_reconciliation))
+                    for path, digest, runtime in arguments.scheduler_reconciliation),
+                inventory_source=None if arguments.scheduler_inventory is None else SchedulerInventorySource(
+                    Path(arguments.scheduler_inventory[0]), arguments.scheduler_inventory[1]))
         elif arguments.command == "project-process":
             result = materialize_controller_process_projection(store=store, process_capture=arguments.process_capture,
                 process_capture_manifest_sha256=arguments.process_manifest_sha256,

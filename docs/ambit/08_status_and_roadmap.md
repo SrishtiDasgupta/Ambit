@@ -1,5 +1,33 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Measurement path audited and three projection regressions addressed
+
+Confirmed the active stream-classification path shares the batch classifier,
+whereas final R/G/A/E/U packaging calls the batch measurement projection. The
+retained native pipeline checkpoint and controller qualifications do not establish
+execution of a final measurement. Added small regressions for lost occurrence
+violations, unknown-as-blocked outcomes and discarded classifier ambiguity, with
+stream agreement and codec checks. Measurement v0.2 preserves occurrence IDs and
+failed units, keeps unknown outcomes explicit and propagates classification
+uncertainty. Summary consumers and scientific receipt/epoch versions were updated;
+the canonical plan documents the revised blocked relation and unit/count split.
+The scheduler bridge's 0600 gateway source reader was corrected without relaxing
+controller metadata rules. The agent has not run Python, pytest or git, and does
+not claim reproduced failures, passing tests or new platform qualification.
+
+## 2026-11-11 — Trusted scheduler gateway registration inventory implemented
+
+Added pre-enrollment inventory initialization, authenticated receiver begin/end
+events, root sequence allocation, durable count/hash-chain omission detection and
+gateway hooks before command execution. Completed source bytes are copied into
+trusted custody. Interrupted registrations remain pending; closure binds process
+completion and empty scope and offline verification replays the entire inventory.
+Coverage v0.3 joins the inventory to exact selected reconciliations and blocks
+missing or pending attempts. Receiver deployment and gateway archive closure were
+updated. Tests precede behaviour changes; the agent did not run Python, pytest
+or git. Portable and real-platform qualification remain pending. Scope is the
+registered gateway path; outside-path scheduler access and complete G stay open.
+
 ## 2026-11-11 — Controller coverage consumes reconciled scheduler operation sets
 
 Added a workload-neutral scheduler-source join to coverage v0.2 and the admin CLI.

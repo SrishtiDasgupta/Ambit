@@ -15,6 +15,7 @@ _SHEBANG = b"#!/usr/bin/python3.10\n"
 _FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 _RUNTIME_SOURCES = (
     "src/ambit/controller_scheduler_operation_cli.py",
+    "src/ambit/controller_scheduler_inventory_client.py",
     "src/ambit/controller_scheduler_operation_linux.py",
     "src/ambit/controller_scheduler_operation_normalizer.py",
     "src/ambit/controller_scheduler_operation_recovery.py",

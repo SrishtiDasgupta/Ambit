@@ -59,6 +59,7 @@ def test_gateway_zipapp_has_exact_runtime_dependency_closure(
         members = set(archive.namelist())
     assert {
         "src/ambit/controller_scheduler_operation_cli.py",
+        "src/ambit/controller_scheduler_inventory_client.py",
         "src/ambit/controller_scheduler_operation_linux.py",
         "src/ambit/controller_scheduler_operation_normalizer.py",
         "src/ambit/controller_scheduler_operation_recovery.py",

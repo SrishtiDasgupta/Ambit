@@ -14,9 +14,9 @@ from .controller_network_capture import verify_controller_network_capture
 from .controller_credential_lifecycle import verify_controller_credential_lifecycle
 from .controller_process_projection import _digest
 from .production_native_run_evidence import _file
-from .controller_scheduler_coverage import SchedulerCoverageSource, replay_scheduler_coverage
+from .controller_scheduler_coverage import SchedulerCoverageSource, SchedulerInventorySource, replay_scheduler_coverage
 
-SCHEMA = 'ambit.controller-coverage/v0.2'
+SCHEMA = 'ambit.controller-coverage/v0.3'
 _ROLES = ('process', 'filesystem', 'executable', 'network', 'credential')
 _SCOPES = {'process': 'declared-controller-cgroup-process-lifecycle',
            'filesystem': 'declared-native-filesystem-operation-set',
@@ -59,7 +59,8 @@ def assess_controller_coverage(receipts: dict[str, dict[str, object]], *, journa
 
 def inspect_controller_coverage(*, store: ControllerCaptureStore, launch_output: Path,
                                 launch_manifest_sha256: str,
-                                scheduler_sources: tuple[SchedulerCoverageSource, ...] = ()) -> dict[str, object]:
+                                scheduler_sources: tuple[SchedulerCoverageSource, ...] = (),
+                                inventory_source: SchedulerInventorySource | None = None) -> dict[str, object]:
     """Replay all represented native sources and their exact launch/enrollment joins."""
     _digest(launch_manifest_sha256)
     store._directory(launch_output)
@@ -132,13 +133,14 @@ def inspect_controller_coverage(*, store: ControllerCaptureStore, launch_output:
     scheduler = replay_scheduler_coverage(store=store, sources=scheduler_sources, run_id=run_id, task_id=plan.task_id,
         process_capture_manifest_sha256=receipts['process']['manifest_sha256'],
         controller_process_identity=actor.process_identity, source_host=actor.source_host,
-        clock_domain_id='linux-boottime:' + actor.boot_id)
+        clock_domain_id='linux-boottime:' + actor.boot_id, inventory_source=inventory_source)
     if scheduler['applicability'] == 'observed-applicable':
         assessment['unresolved_applicability'].remove('scheduler')
     assessment['scheduler_coverage'] = scheduler
     assessment['admission_blockers'] = (assessment['incomplete_components'] + assessment['unresolved_applicability']
                                        + (['unresolved-scheduler-operations'] if scheduler['unresolved_operation_count'] else [])
-                                       + ['scheduler-operation-inventory-completeness'])
+                                       + ([] if scheduler['registered_attempts_reconciled'] else ['scheduler-operation-inventory-completeness'])
+                                       + ['scheduler-access-outside-registered-gateway'])
     return {**assessment,
             'run_id': run_id, 'task_id': plan.task_id, 'controller_process_identity': actor.process_identity,
             'source_host': actor.source_host, 'clock_domain_id': 'linux-boottime:' + actor.boot_id,
@@ -149,38 +151,45 @@ def inspect_controller_coverage(*, store: ControllerCaptureStore, launch_output:
 
 def require_controller_coverage(*, store: ControllerCaptureStore, launch_output: Path,
                                 launch_manifest_sha256: str,
-                                scheduler_sources: tuple[SchedulerCoverageSource, ...] = ()) -> dict[str, object]:
+                                scheduler_sources: tuple[SchedulerCoverageSource, ...] = (),
+                                inventory_source: SchedulerInventorySource | None = None) -> dict[str, object]:
     """Admission consumes replayed sources, never a caller-authored pass document."""
     report = inspect_controller_coverage(store=store, launch_output=launch_output,
-                                         launch_manifest_sha256=launch_manifest_sha256, scheduler_sources=scheduler_sources)
+                                         launch_manifest_sha256=launch_manifest_sha256, scheduler_sources=scheduler_sources,
+                                         inventory_source=inventory_source)
     if report['controller_coverage_admitted'] is not True:
         raise ValueError('controller coverage admission blocked: ' + ', '.join(
-            report['incomplete_components'] + report['unresolved_applicability'] + ['scheduler-operation-inventory-completeness']))
+            report.get('admission_blockers', report['incomplete_components'] + report['unresolved_applicability'])))
     return report
 
 
 def _derive(*, store: ControllerCaptureStore, launch_output: Path, launch_manifest_sha256: str,
-            runtime_sha256: str, scheduler_sources: tuple[SchedulerCoverageSource, ...] = ()) -> tuple[dict[str, bytes], dict[str, object]]:
+            runtime_sha256: str, scheduler_sources: tuple[SchedulerCoverageSource, ...] = (),
+            inventory_source: SchedulerInventorySource | None = None) -> tuple[dict[str, bytes], dict[str, object]]:
     _digest(runtime_sha256)
     report = inspect_controller_coverage(store=store, launch_output=launch_output,
-                                         launch_manifest_sha256=launch_manifest_sha256, scheduler_sources=scheduler_sources)
-    binding = {'schema_version': 'ambit.controller-coverage-source/v0.2', 'launch_output': str(launch_output),
+                                         launch_manifest_sha256=launch_manifest_sha256, scheduler_sources=scheduler_sources,
+                                         inventory_source=inventory_source)
+    binding = {'schema_version': 'ambit.controller-coverage-source/v0.3', 'launch_output': str(launch_output),
                'launch_manifest_sha256': launch_manifest_sha256, 'capture_runtime_sha256': store.runtime_sha256,
                'runtime_sha256': runtime_sha256,
-               'scheduler_sources': [item.document() for item in sorted(scheduler_sources, key=lambda item: str(item.directory))]}
+               'scheduler_sources': [item.document() for item in sorted(scheduler_sources, key=lambda item: str(item.directory))],
+               'inventory_source': None if inventory_source is None else inventory_source.document()}
     return {'source-binding.json': _canonical(binding), 'coverage.json': _canonical(report)}, report
 
 
 def materialize_controller_coverage(*, store: ControllerCaptureStore, launch_output: Path,
                                    launch_manifest_sha256: str, destination: Path,
                                    runtime_sha256: str,
-                                   scheduler_sources: tuple[SchedulerCoverageSource, ...] = ()) -> dict[str, object]:
+                                   scheduler_sources: tuple[SchedulerCoverageSource, ...] = (),
+                                   inventory_source: SchedulerInventorySource | None = None) -> dict[str, object]:
     """Publish replayable diagnostics; publication does not mean graph admission."""
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
     store._directory(destination.parent)
     payloads, report = _derive(store=store, launch_output=launch_output,
-        launch_manifest_sha256=launch_manifest_sha256, runtime_sha256=runtime_sha256, scheduler_sources=scheduler_sources)
+        launch_manifest_sha256=launch_manifest_sha256, runtime_sha256=runtime_sha256, scheduler_sources=scheduler_sources,
+        inventory_source=inventory_source)
     destination.mkdir(mode=0o700)
     for name, payload in sorted(payloads.items()):
         store._write(destination / name, payload)
@@ -200,17 +209,21 @@ def verify_controller_coverage(*, store: ControllerCaptureStore, directory: Path
     if hashlib.sha256(marker).hexdigest() != expected_manifest_sha256 or marker != _manifest(directory, store.trusted_uid):
         raise ValueError('controller coverage package manifest disagrees')
     binding = json.loads(store._read(directory / 'source-binding.json'))
-    if (not isinstance(binding, dict) or binding.get('schema_version') != 'ambit.controller-coverage-source/v0.2'
+    if (not isinstance(binding, dict) or binding.get('schema_version') != 'ambit.controller-coverage-source/v0.3'
             or not isinstance(binding.get('scheduler_sources'), list)
             or any(not isinstance(item, dict) or set(item) != {'directory', 'manifest_sha256', 'runtime_sha256'}
                    for item in binding['scheduler_sources'])):
         raise ValueError('controller coverage source schema disagrees')
+    inventory = binding.get('inventory_source')
+    if inventory is not None and (not isinstance(inventory, dict) or set(inventory) != {'directory', 'manifest_sha256'}):
+        raise ValueError('controller coverage inventory source disagrees')
     if binding['capture_runtime_sha256'] != store.runtime_sha256 or binding['runtime_sha256'] != runtime_sha256:
         raise ValueError('controller coverage producer or replay runtime disagrees')
     payloads, report = _derive(store=store, launch_output=Path(binding['launch_output']),
         launch_manifest_sha256=binding['launch_manifest_sha256'], runtime_sha256=runtime_sha256,
         scheduler_sources=tuple(SchedulerCoverageSource(Path(item['directory']), item['manifest_sha256'], item['runtime_sha256'])
-                                for item in binding['scheduler_sources']))
+                                for item in binding['scheduler_sources']),
+        inventory_source=None if inventory is None else SchedulerInventorySource(Path(inventory['directory']), inventory['manifest_sha256']))
     if (any(store._read(directory / name) != payload for name, payload in payloads.items())
             or marker != _manifest(directory, store.trusted_uid)):
         raise ValueError('controller coverage semantic replay disagrees')
