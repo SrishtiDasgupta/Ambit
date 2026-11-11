@@ -1,5 +1,53 @@
 # AMBIT Production Readiness and Release Gates
 
+## Source-neutral optional-adapter qualification accepted — 2026-11-11
+
+Inspected `temp/controller-capture-qualification-20261111-source-neutral-adapter-001.log`.
+Run and independent replay passed on `white-lion-login`, with zero failed or
+unreachable hosts. Job **14516** has three registered, completed and confirmed
+operations in the submit/query/cancel cell; native capture is clean and independent
+Slurm raw-source replay passed. One job was submitted. The source-neutral report's
+nested optional-adapter checks passed without promoting selected operations to
+complete scheduler coverage.
+
+Package: `/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261111-source-neutral-adapter-001`.
+Manifest: `dd4e7b5d411b86864ecf36882cf91b83c04a0e66fb3ecdbcdfe75d9a7ba1bbdf`.
+Runtime: `156f2ba9df79ab80b8a5b38d6a7ecdbece782ac54085654b751b53512fab283b`.
+Build provenance: `ad508b3532be998145960cd89ae5f2a9f243a80c6ab2d9405700c92ceaed3c9e`.
+
+Together with `source-neutral-002`, this closes qualification of the changed native
+supporting-evidence and selected optional-adapter integration. It does not close
+TODO 4's independent library/RPC attempt, caller and result evidence gap.
+`all_scheduler_access_covered=false` and `full_workflow_qualified=false` remain
+explicit. Further qualification of unchanged paths is unnecessary without a new
+defect or change. Next work is the remaining evidence gap, not another repeat of
+these two campaigns. No assistant-run Python, pytest, Git or platform action occurred.
+
+## Source-neutral direct-client qualification accepted — 2026-11-11
+
+Inspected `temp/controller-capture-qualification-20261111-source-neutral-002.log`.
+The run and independent replay passed on `white-lion-login`; recap has zero failed
+or unreachable hosts. Report v0.2 retains native executable/network supporting
+sources with `gateway_required=false` and `gateway_adapter=null` in all three cells.
+Direct query and renamed query each have one selected unaccounted client execution;
+the no-client control has zero. Registered attempts and unresolved selected
+executions are zero in every cell. Native executable counts are 2/2/1 and network
+event counts 49/49/15, respectively; these are capture counts, not Slurm requests.
+The two query workers returned 1, while scheduler outcomes correctly remained
+unknown. All represented native captures were clean.
+
+Package: `/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261111-source-neutral-002`.
+Manifest: `8293c669673042156b45b9dc1ea4ffd41643716fb0a44b0e32a3217a6cd6be90`.
+Runtime: `156f2ba9df79ab80b8a5b38d6a7ecdbece782ac54085654b751b53512fab283b`.
+Build provenance: `ad508b3532be998145960cd89ae5f2a9f243a80c6ab2d9405700c92ceaed3c9e`.
+
+This qualifies source-neutral supporting-evidence integration for the three tested
+cells. It does not establish successful query semantics, library/RPC request
+coverage, complete G or workflow admission. The changed optional-adapter lifecycle
+path passed separately as recorded above. The failed `source-neutral-001`
+run remains retained. The assistant inspected logs; it did not execute platform,
+Python, pytest or Git commands.
+
 ## Source-neutral qualification blocked at archive import — 2026-11-11
 
 Inspected `temp/controller-capture-qualification-20261111-source-neutral-001.log`.
@@ -35,7 +83,7 @@ code completion; all remain unchecked as of this checkpoint.
 | [ ] **1. Common task and fault** | Freeze the shared fault, observable information, permitted response and whether prevention is success. Reconcile the old forced rank mismatch without overriding controller choices. | Source audit and candidates recorded; user deferred selection to experiment preparation. Generic controller work continues. | Before affected qualification/collection; remains a dependency of 2, 3, 11, 13. |
 | [ ] **2. Scientific permissions R** | Freeze justified actor/stage/action/resource rules independently of tool availability. Resolve controller identity, current-run file boundaries, helper/dependency identities, MPI and model-service support. Record their rationale and negative examples. | Retained deterministic identity and evidence-root-wide file rule need correction. | Nov 13; depends on 1; final evidence check in 13. |
 | [ ] **3. Controller interface and common budgets** | Test explicit inspection, launch, diagnosis, retry, monitoring and stopping. Review baseline competence and disclose assistance, restrictions, minimum topology and resume/timeout accounting. Establish feasible common budgets and a frozen interface sensitivity protocol. | Main changes implemented locally; latest regressions and live checks pending. | Code/decisions Nov 13; live checks by Nov 19; depends on 1–2. |
-| [ ] **4. Scheduler coverage independent of gateway** | Connect the source-neutral assessment to qualified evidence for the admitted operations/routes. Challenge direct commands and library access; preserve missing sources, unknown caller/outcome and loss. Gateway registrations cannot define the universal inventory. | Source-neutral assessment and native-capture integration implemented; regressions and changed direct-client qualification pending. Library/RPC request inventory, caller and result evidence remain open. | Implementation/evidence feasibility checkpoint Nov 16. |
+| [ ] **4. Scheduler coverage independent of gateway** | Connect the source-neutral assessment to qualified evidence for the admitted operations/routes. Challenge direct commands and library access; preserve missing sources, unknown caller/outcome and loss. Gateway registrations cannot define the universal inventory. | Native source-neutral integration and selected optional-adapter lifecycle qualified in `source-neutral-002` and `source-neutral-adapter-001`. Library/RPC request inventory, caller and result evidence remain open. | Implementation/evidence feasibility checkpoint Nov 16. |
 | [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Open. | Nov 16; qualified in 13. |
 | [ ] **6. Corroborated workflow state** | Replay actual state transitions and clock domains for controller and workers using corroborating evidence, keeping intent separate. | Reconstruction components exist; integration open. | Nov 16; depends on usable capture/bindings. |
 | [ ] **7. Complete job graph** | Replay controller plus every relevant job/step/node/invocation/process exactly once, challenge omission and duplication, and retain unresolved attribution. Discovery must not assume gateway inventory is exhaustive. | Generic components implemented; integrated qualification open. | Nov 17; depends on 4–6. |
@@ -219,8 +267,8 @@ dependency audit and acceptance boundary are in
 The source-neutral scheduler assessment is now implemented, retaining gateway
 reconciliation as one optional adapter. Native executable/network receipts are
 replayed without gateway inputs. Per-operation inventory, attribution, outcome and
-loss limitations remain explicit. Regression tests and the updated existing
-`scheduler-execs` campaign need user execution; this is not a new platform receipt.
+loss limitations remain explicit. The updated `scheduler-execs` campaign passed
+as `source-neutral-002`; the optional-adapter lifecycle passed as `source-neutral-adapter-001`.
 The remaining concrete blocker is independent attempt/caller/result evidence for
 library/RPC routes, not missing gateway registrations. Do not mark TODO 4 closed
 or start custom probes based on this report alone.

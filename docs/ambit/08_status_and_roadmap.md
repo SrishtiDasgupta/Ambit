@@ -1,5 +1,33 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Source-neutral optional-adapter lifecycle receipt inspected
+
+Inspected `source-neutral-adapter-001`: job 14516 had three registered/completed/
+confirmed operations, clean native capture and passing independent Slurm raw-source
+replay. Run and replay both passed; package manifest is
+`dd4e7b5d411b86864ecf36882cf91b83c04a0e66fb3ecdbcdfe75d9a7ba1bbdf`.
+Recorded the receipt and updated pending integration gates. Both changed paths are
+now qualified: native supporting evidence without registrations and selected
+optional-adapter reconciliation. No new runtime change or repeated campaign is
+needed for those paths. Independent library/RPC attempt/caller/result evidence
+still prevents closing TODO 4 or claiming complete scheduler coverage/G. This
+update changes documentation only; the assistant executed no Python, pytest, Git
+or live platform command.
+
+## 2026-11-11 — Source-neutral direct-client platform receipt inspected
+
+The saved `source-neutral-002` log records successful run and independent replay
+of direct-query, renamed-query and no-client cells. Selected client exec counts
+are 1/1/0, with no registrations and no unresolved selected execs. Native sources
+remain present without a gateway adapter. Query worker return codes are 1/1;
+scheduler outcomes remain unknown rather than being inferred from execution or
+transport. Recorded package manifest
+`8293c669673042156b45b9dc1ea4ffd41643716fb0a44b0e32a3217a6cd6be90`
+and the new runtime/provenance pins in readiness. This closes the changed direct
+client qualification only. Optional-adapter lifecycle validation and independent
+library/RPC semantics remain open; TODO 4, complete G and workflow admission are
+not closed. No platform, Python, pytest or Git commands were run by the assistant.
+
 ## 2026-11-11 — Reject incomplete archive module sets before deployment
 
 The source-neutral qualifier failed at import before cells started: the deployed

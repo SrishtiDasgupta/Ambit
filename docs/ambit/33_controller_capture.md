@@ -4,6 +4,21 @@
 
 ## Source-neutral scheduler assessment implemented — 2026-11-11
 
+**Platform receipt:** `source-neutral-002` passed run and independent replay on
+White Lion with report v0.2 and manifest
+`8293c669673042156b45b9dc1ea4ffd41643716fb0a44b0e32a3217a6cd6be90`.
+Direct/renamed/no-client selected exec counts were 1/1/0 with zero registrations.
+Both queries returned worker code 1; scheduler outcomes stayed unknown. This
+qualifies native supporting-evidence integration without a gateway for these cells,
+not exhaustive scheduler semantics. See readiness for exact build pins and limits.
+
+**Optional-adapter receipt:** `source-neutral-adapter-001` passed run and independent
+replay for job 14516, confirming all three selected submit/query/cancel operations
+against Slurm raw sources. Its manifest is
+`dd4e7b5d411b86864ecf36882cf91b83c04a0e66fb3ecdbcdfe75d9a7ba1bbdf`.
+Both integration paths are now qualified in their declared scope. Exhaustive
+library/RPC semantics and complete workflow coverage remain open.
+
 `controller_coverage` v0.4 independently replays and scope-joins the existing
 executable and network captures even when no gateway reconciliation or registered
 inventory is supplied. `scheduler_evidence_coverage` records their exact manifests,
@@ -33,8 +48,9 @@ passing gateway inputs and retain the assessment in each cell. Acceptance requir
 native supporting sources to remain visible, gateway independence and unknown
 scheduler semantics. It still makes no claim about library/RPC coverage or full G.
 Run with a fresh build/qualification ID; prior reports need their pinned prior
-reader. Portable regressions and this changed platform acceptance are pending user
-execution. Existing `coverage`, `verify-coverage` and `require-coverage` commands
+reader. The receipt above records the changed direct-client platform acceptance;
+the optional-adapter lifecycle passed separately as recorded above. Existing
+`coverage`, `verify-coverage` and `require-coverage` commands
 remain the entry points; no new controller-facing tool or sensor is introduced.
 
 ## Architecture correction — 2026-11-11
