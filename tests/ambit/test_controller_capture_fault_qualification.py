@@ -19,7 +19,8 @@ def test_fault_launch_requires_the_same_frozen_network_profile():
     from src.ambit.controller_capture_fault_qualification import _launch_document
     config = configuration()
     launch = _launch_document(config, 'process-loss')
-    assert launch['schema_version'] == 'ambit.controller-launch-plan/v0.5'
+    assert launch['schema_version'] == 'ambit.controller-launch-plan/v0.6'
+    assert "AMBIT_QUALIFICATION_CREDENTIAL" not in launch["environment"]
     assert launch['network_capture_profile_sha256'] == config['network_profile_sha256']
 
 

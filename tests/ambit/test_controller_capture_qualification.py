@@ -343,13 +343,15 @@ def test_qualification_configuration_rejects_unsafe_or_ambiguous_inputs(change):
 
 
 def test_worker_controls_are_readable_without_opening_private_capture_roots():
-    from src.ambit.controller_capture_qualification import _launch_document, _validate_configuration
+    from src.ambit.controller_capture_qualification import _launch_document, _validate_configuration, _credential_policy
     config = _validate_configuration(configuration())
     launch = _launch_document(config, "table-summary", {})
     assert launch["cwd"].startswith("/var/lib/ambit-controller-qualification-work/")
     assert launch["output_directory"].startswith("/var/lib/ambit/qualification-evidence/")
     assert launch["argv"][5] == config["runtime"]
-    assert launch["schema_version"] == "ambit.controller-launch-plan/v0.5"
+    assert launch["schema_version"] == "ambit.controller-launch-plan/v0.6"
+    assert launch["credential_classification_sha256"] == hashlib.sha256(_credential_policy()).hexdigest()
+    assert launch["environment"]["AMBIT_QUALIFICATION_CREDENTIAL"] == "synthetic-not-a-secret"
     assert launch['network_capture_profile_sha256'] == config['network_profile_sha256']
     assert launch["capture_socket"] != "/run/ambit/controller/service.sock"
     assert launch["filesystem_capture_profile_sha256"] == config["filesystem_profile_sha256"]

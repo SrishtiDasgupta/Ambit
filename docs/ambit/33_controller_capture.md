@@ -2,6 +2,50 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Credential request-boundary lifecycle — 2026-11-11
+
+New live launches require plan v0.6 with `credential_classification` and its
+SHA-256, in addition to the four existing event-channel profiles. Trusted setup
+copies the policy before starting the gate. The root receiver authenticates each
+proposal, retains its journal record, and captures the enrolled process before
+acknowledging it. There is no pre-release gate snapshot. The actual observations
+remain snapshots of the enrolled lifetime; successful controller execution is
+established separately by the existing process/executable sources.
+
+`controller_credential_lifecycle` retains one `proposal-NNNNNN/` package per
+request, containing the exact journal event, the unmodified snapshot package and
+its receipt. Retransmission replays that package instead of resampling. Failures
+leave a sticky value-free failure record, refuse success acknowledgement, and
+cause the launcher to terminate its owned scope. The receiver serializes requests
+per run, with separate locks for other runs; native capture is outside the
+store's global journal-write lock. A private file lock also excludes finalization
+while a boundary is being captured.
+
+Finalization requires a terminal journal and exactly one snapshot per record;
+snapshot times must follow that request and precede the next request or observed
+process exit. The outer manifest binds the copied launch/policy, all boundary
+packages, journal manifest digest and observed task-exit digest. Launch result
+and receipt v0.6 include the credential lifecycle receipt. Interrupted runs retain
+an unsealed prefix; replay checks the retained snapshots without declaring the
+prefix complete. Existing raw artifacts are not rewritten.
+
+The nominal engineering qualifier now supplies a synthetic declared variable to
+the table-summary controller and omits it from the other two controllers. Each
+boundary must reproduce the expected presence/absence. Report v0.5 and the trusted
+playbook enforce these checks. Fault report v0.6 also replays empty snapshots for
+completed loss cells and retained prefixes for interruption/collector-exit cells.
+Configuration v0.4 is unchanged; new runtime pins and fresh run IDs are required.
+Older live launch plans are rejected; retained decoding does not grant new
+coverage to historical evidence.
+
+This integration is implemented but untested by the implementation agent and
+not platform-qualified. The declared coverage is request-boundary presence, not
+continuous environment or descendant coverage. Dedicated credential-capture
+failure calibration remains open (`credential_failure_qualified=false`); the
+existing fault suite must not be represented as that calibration. Complete G and
+oracle admission remain open. The standalone adapter described below remains
+available for trusted diagnostics.
+
 ## Enrollment-bound credential snapshots — 2026-11-11
 
 `controller_credential_capture` adapts the existing credential-context producer
@@ -52,14 +96,11 @@ does not claim an atomic process-state snapshot. The native schema's
 the wrapper always reports `continuous_coverage=false`,
 `descendant_coverage=false`, and `full_workflow_qualified=false`.
 
-This is an administrative capture/replay adapter, not yet a lifecycle-integrated
-or White Lion-qualified controller channel. A future gated integration must
-define sampling points relative to the actual controller exec and test known
-presence/absence plus failures; sampling the launch gate must not be labeled a
-post-exec environment observation. No controller launch plan or existing
-qualification receipt is upgraded by this change. Portable tests are provided
-but were not run by the implementation agent; platform qualification and complete
-G remain open.
+The standalone adapter is administrative capture/replay. The request-boundary
+integration above uses the same adapter with explicit event bindings; neither
+path is White Lion-qualified by portable tests. Existing qualification receipts
+are not upgraded. Sampling the launch gate must not be labeled a post-exec
+environment observation. Platform qualification and complete G remain open.
 
 ## Concurrent control-file publication
 

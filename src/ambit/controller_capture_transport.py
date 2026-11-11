@@ -50,6 +50,7 @@ def receive_line(connection: socket.socket) -> bytes:
 def handle_controller_capture_request(
     *, store: ControllerCaptureStore, peer_pid: int, peer_uid: int, payload: bytes,
     observer: Callable[[int], ControllerProcessObservation] | None = None,
+    after_record: Callable[[str, dict[str, object], dict[str, object]], None] | None = None,
 ) -> bytes:
     if len(payload) > _MAX:
         raise ValueError("controller capture request is oversized")
@@ -66,6 +67,8 @@ def handle_controller_capture_request(
     subject = observe_controller_process(pid=peer_pid) if observer is None else observer(peer_pid)
     receipt = store.record(run_id=value["run_id"], request=value["event"], peer_pid=peer_pid,
                            peer_uid=peer_uid, subject=subject)
+    if after_record is not None:
+        after_record(value["run_id"], value["event"], receipt)
     return _canonical({"schema_version": _RESPONSE, "run_id": value["run_id"],
                        "receipt": receipt, "verification": "pass"})
 

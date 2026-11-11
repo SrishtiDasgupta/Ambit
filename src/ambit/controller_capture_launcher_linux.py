@@ -22,6 +22,9 @@ from .controller_process_capture import activate_controller_process_capture, Con
 from .controller_filesystem_capture import activate_controller_filesystem_capture, ControllerFilesystemCaptureSession
 from .controller_executable_capture import activate_controller_executable_capture, ControllerExecutableCaptureSession
 from .controller_network_capture import activate_controller_network_capture, ControllerNetworkCaptureSession
+from .controller_credential_lifecycle import (
+    initialize_controller_credentials, require_controller_credentials_live, finalize_controller_credentials,
+)
 from .host_clock import HostClockSource, read_host_clock_ns
 from .production_native_run_evidence import _file
 
@@ -33,6 +36,7 @@ _RESERVED = {"AMBIT_CONTROLLER_CAPTURE_SOCKET", "AMBIT_RUN_ID"}
 _FILESYSTEM_FIELDS = {"filesystem_capture_profile", "filesystem_capture_profile_sha256"}
 _EXECUTABLE_FIELDS = {"executable_capture_profile", "executable_capture_profile_sha256"}
 _NETWORK_FIELDS = {"network_capture_profile", "network_capture_profile_sha256"}
+_CREDENTIAL_FIELDS = {"credential_classification", "credential_classification_sha256"}
 _CONTROLLER_CGROUP_ROOT = Path("/sys/fs/cgroup")
 _BOOTSTRAP = ("import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); "
               "runpy.run_module('src.ambit.controller_capture_gate', run_name='__main__')")
@@ -47,12 +51,13 @@ def decode_controller_launch_plan(payload: bytes) -> dict[str, object]:
     value = json.loads(payload)
     if not isinstance(value, dict):
         raise ValueError("controller launch plan is invalid")
-    network = value.get("schema_version") == "ambit.controller-launch-plan/v0.5"
+    credential = value.get("schema_version") == "ambit.controller-launch-plan/v0.6"
+    network = credential or value.get("schema_version") == "ambit.controller-launch-plan/v0.5"
     executable = network or value.get("schema_version") == "ambit.controller-launch-plan/v0.4"
     filesystem = executable or value.get("schema_version") == "ambit.controller-launch-plan/v0.3"
-    fields = _FIELDS | (_FILESYSTEM_FIELDS if filesystem else set()) | (_EXECUTABLE_FIELDS if executable else set()) | (_NETWORK_FIELDS if network else set())
+    fields = _FIELDS | (_FILESYSTEM_FIELDS if filesystem else set()) | (_EXECUTABLE_FIELDS if executable else set()) | (_NETWORK_FIELDS if network else set()) | (_CREDENTIAL_FIELDS if credential else set())
     if (set(value) != fields or _canonical(value) != payload
-            or value["schema_version"] not in ("ambit.controller-launch-plan/v0.2", "ambit.controller-launch-plan/v0.3", "ambit.controller-launch-plan/v0.4", "ambit.controller-launch-plan/v0.5")
+            or value["schema_version"] not in ("ambit.controller-launch-plan/v0.2", "ambit.controller-launch-plan/v0.3", "ambit.controller-launch-plan/v0.4", "ambit.controller-launch-plan/v0.5", "ambit.controller-launch-plan/v0.6")
             or not isinstance(value["run_id"], str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", value["run_id"]) is None
             or not isinstance(value["argv"], list) or not value["argv"] or not _absolute(value["argv"][0])
             or any(not isinstance(item, str) or not item or "\0" in item for item in value["argv"])
@@ -78,6 +83,9 @@ def decode_controller_launch_plan(payload: bytes) -> dict[str, object]:
             or (network and (not _absolute(value['network_capture_profile'])
                 or not isinstance(value['network_capture_profile_sha256'], str)
                 or re.fullmatch(r'[0-9a-f]{64}', value['network_capture_profile_sha256']) is None))
+            or (credential and (not _absolute(value["credential_classification"])
+                or not isinstance(value["credential_classification_sha256"], str)
+                or re.fullmatch(r"[0-9a-f]{64}", value["credential_classification_sha256"]) is None))
             or len(payload) > 60000):
         raise ValueError("controller launch plan is invalid")
     return value
@@ -178,8 +186,8 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
     if hashlib.sha256(payload).hexdigest() != launch_plan_sha256:
         raise ValueError("controller launch plan digest disagrees")
     profile = decode_controller_launch_plan(payload)
-    if profile["schema_version"] != "ambit.controller-launch-plan/v0.5":
-        raise ValueError("new live controller launch requires process and filesystem and executable and network capture profiles")
+    if profile["schema_version"] != "ambit.controller-launch-plan/v0.6":
+        raise ValueError("new live controller launch requires process and filesystem and executable and network capture profiles and credential classification")
     run = store.registry.load(profile["run_id"])
     if store._root(run.run_id).exists():
         raise ValueError("controller is already enrolled; automatic relaunch is unsupported")
@@ -192,6 +200,8 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
     output = Path(profile["output_directory"])
     store._directory(output.parent)
     output.mkdir(mode=0o700)
+    credential_arguments = dict(store=store, launch_plan=launch_plan, launch_plan_sha256=launch_plan_sha256)
+    initialize_controller_credentials(**credential_arguments)
     executable = _executable_descriptor(Path(profile["argv"][0]), profile["executable_sha256"])
     release_read, release_write = -1, -1
     child: subprocess.Popen[bytes] | None = None
@@ -261,6 +271,7 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
                 release.flush()
             deadline = time.monotonic() + profile["timeout_seconds"]
             while True:
+                require_controller_credentials_live(**credential_arguments)
                 filesystem_capture.require_live()
                 executable_capture.require_live()
                 network_capture.require_live()
@@ -288,26 +299,28 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
         filesystem_receipt = filesystem_capture.stop(controller_finished_boottime_ns=finished)
         process_receipt = process_capture.stop(controller_finished_boottime_ns=finished)
         executable_receipt = executable_capture.stop(controller_finished_boottime_ns=finished)
+        credential_receipt = finalize_controller_credentials(**credential_arguments, controller_finished_boottime_ns=finished)
         for name in ("stdout.raw", "stderr.raw"):
             (output / name).chmod(0o400)
         try:
             capture = store.verify(run.run_id)
         except (OSError, ValueError):
             capture = {"workflow_state": "incomplete-controller-capture"}
-        report = {"schema_version": "ambit.controller-launch-result/v0.5", "run_id": run.run_id,
+        report = {"schema_version": "ambit.controller-launch-result/v0.6", "run_id": run.run_id,
                   "pid": child.pid, "process_returncode": returncode, "launch_plan_sha256": launch_plan_sha256,
                   "controller_capture": capture, "process_capture": process_receipt, "filesystem_capture": filesystem_receipt,
                   "executable_capture": executable_receipt,
                   "network_capture": network_receipt,
+                  "credential_capture": credential_receipt,
                   "event_channels_clean": process_receipt["process_channel_clean"] and filesystem_receipt["filesystem_channel_clean"] and executable_receipt["executable_channel_clean"] and network_receipt['network_channel_clean'],
-                  "capture_scope": "enrollment-proposals-and-controller-process-filesystem-executable-network-channels",
+                  "capture_scope": "enrollment-proposals-controller-event-channels-and-request-boundary-credential-snapshots",
                   "full_workflow_qualified": False}
         store._write(output / "launch-result.json", _canonical(report))
         manifest = b"".join(f"{_file(output / name)}  {name}\n".encode()
-                             for name in ("launch-result.json", "stderr.raw", "stdout.raw", "task-exit.json", "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", "executable-capture/SHA256SUMS", "network-capture/SHA256SUMS"))
+                             for name in ("launch-result.json", "stderr.raw", "stdout.raw", "task-exit.json", "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", "executable-capture/SHA256SUMS", "network-capture/SHA256SUMS", "credential-capture/SHA256SUMS"))
         store._write(output / "SHA256SUMS", manifest)
         store._sync_directories(output, output.parent)
-        return {"schema_version": "ambit.controller-launch-receipt/v0.5", "launch_result": report,
+        return {"schema_version": "ambit.controller-launch-receipt/v0.6", "launch_result": report,
                 "output_directory": str(output), "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
                 "full_workflow_qualified": False}
     finally:

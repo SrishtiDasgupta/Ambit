@@ -512,6 +512,13 @@
     - name: Require clean nominal paired sources
       ansible.builtin.assert:
         that:
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-qualification/v0.5'
+          - ambit_controller_qualifier_verified.credential_boundary_presence_qualified == true
+          - ambit_controller_qualifier_verified.credential_failure_qualified == false
+          - ambit_controller_qualifier_verified.cells[0].credential_snapshot_count > 0
+          - ambit_controller_qualifier_verified.cells[0].credential_annotation_count == ambit_controller_qualifier_verified.cells[0].credential_snapshot_count
+          - ambit_controller_qualifier_verified.cells[1].credential_annotation_count == 0
+          - ambit_controller_qualifier_verified.cells[2].credential_annotation_count == 0
           - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_channel_clean') | list == [true, true, true]
           - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_lost_record_count') | list == [0, 0, 0]
           - ambit_controller_qualifier_verified.cells | map(attribute='executable_channel_clean') | list == [true, true, true]
@@ -527,7 +534,7 @@
         that:
           - ambit_controller_qualifier_verified.cells[0].case == 'process-loss'
           - ambit_controller_qualifier_verified.cells[1].case == 'filesystem-loss'
-          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-fault-qualification/v0.5'
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-fault-qualification/v0.6'
           - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['process-loss', 'filesystem-loss', 'dns-loss', 'shutdown-loss', 'transfer-loss', 'dns-exit', 'shutdown-exit', 'transfer-exit', 'receiver-interruption']
           - ambit_controller_qualifier_verified.network_loss_qualified == true
           - ambit_controller_qualifier_verified.network_collector_exit_qualified == true

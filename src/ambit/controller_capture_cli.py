@@ -27,7 +27,7 @@ from .controller_scheduler_reconciliation import (
     materialize_controller_scheduler_reconciliation, verify_controller_scheduler_reconciliation,
 )
 from .controller_capture_linux import observe_controller_process
-from .controller_capture_transport import handle_controller_capture_request, peer_identity, receive_line
+from .controller_capture_transport import peer_identity, receive_line
 from .controller_launch_service import ControllerLaunchService
 from .production_native_run_evidence import _file
 from .production_native_run_evidence_cli import require_pinned_runtime
@@ -61,7 +61,7 @@ def _connection(connection: socket.socket, store: ControllerCaptureStore, launch
             if isinstance(value, dict) and value.get("schema_version") == "ambit.controller-launch-request/v0.1":
                 result = launches.handle(payload=payload, peer_uid=uid)
             else:
-                result = handle_controller_capture_request(store=store, peer_pid=pid, peer_uid=uid, payload=payload)
+                result = launches.record(peer_pid=pid, peer_uid=uid, payload=payload)
         except (OSError, TypeError, ValueError, RuntimeError):
             result = _canonical({"verification": "fail", "reason": "controller-capture-rejected"})
         try:

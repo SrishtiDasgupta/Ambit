@@ -1,5 +1,22 @@
 # AMBIT Production Readiness and Release Gates
 
+## Controller credential request-boundary integration; live gates open — 2026-11-11
+
+Live launch v0.6 now freezes the classification and requires a trusted credential
+snapshot for every authenticated request before success acknowledgement. Exact
+retransmission replays retained evidence; failure prevents acknowledgement and
+overall launch publication. Final replay requires the complete journal mapping,
+sampling intervals and observed task-exit binding. Per-run locks keep independent
+controllers separate. No gate snapshot is called a controller execution sample.
+
+Nominal qualifier v0.5 checks declared synthetic presence in one controller and
+absence in two others. Fault qualifier v0.6 replays snapshots/prefixes alongside
+existing loss and containment checks. These are implementation changes, not new
+platform receipts. Portable tests have been added but were not run by the agent.
+Next gates are portable verification, fresh White Lion nominal and fault runs,
+and dedicated credential-capture failure calibration. Continuous/descendant
+credential coverage is not claimed. Complete G and oracle admission remain open.
+
 ## Controller credential binding adapter implemented; qualification open — 2026-11-11
 
 The existing credential-context producer now has a generic controller adapter and

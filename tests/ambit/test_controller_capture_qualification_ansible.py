@@ -21,6 +21,8 @@ def test_network_profile_is_frozen_and_nominal_probe_coverage_is_required():
     checks = tasks['Require clean nominal paired sources']['ansible.builtin.assert']['that']
     assert any('network_channel_clean' in check for check in checks)
     assert any('dns_responses' in check for check in checks)
+    assert any('credential_boundary_presence_qualified' in check for check in checks)
+    assert any('credential_annotation_count' in check for check in checks)
 
 
 def test_qualification_targets_login_and_isolates_the_new_receiver_epoch():

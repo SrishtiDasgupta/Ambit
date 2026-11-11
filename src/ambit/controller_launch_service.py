@@ -10,6 +10,8 @@ from pathlib import Path
 
 from .controller_capture import ControllerCaptureStore, _canonical
 from .controller_capture_launcher_linux import decode_controller_launch_plan, launch_controller
+from .controller_capture_transport import handle_controller_capture_request
+from .controller_credential_lifecycle import capture_controller_credential_boundary
 
 
 class ControllerLaunchService:
@@ -23,6 +25,34 @@ class ControllerLaunchService:
         self._slots = threading.BoundedSemaphore(2)
         self._lock = threading.Lock()
         self._runs: dict[str, Future[dict[str, object]]] = {}
+        self._proposal_locks: dict[str, threading.Lock] = {}
+
+    def record(self, *, payload: bytes, peer_pid: int, peer_uid: int) -> bytes:
+        """Serialize a run's proposals through snapshot acknowledgement, not other runs."""
+        value = json.loads(payload)
+        if isinstance(value, dict) and value.get("action") == "probe":
+            return handle_controller_capture_request(store=self.store, peer_pid=peer_pid, peer_uid=peer_uid, payload=payload)
+        if not isinstance(value, dict) or not isinstance(value.get("run_id"), str):
+            raise ValueError("controller proposal selector is invalid")
+        run_id = value["run_id"]
+        self.store._root(run_id)
+        if self.store.registry.load(run_id).execution_uid != peer_uid:
+            raise ValueError("controller proposal requester is not authorized")
+        path = self.profile_root / (run_id + ".json")
+        source = self.store._read(path)
+        profile = decode_controller_launch_plan(source)
+        if profile["run_id"] != run_id or profile["schema_version"] != "ambit.controller-launch-plan/v0.6":
+            raise ValueError("live controller proposals require the exact v0.6 profile")
+        digest = hashlib.sha256(source).hexdigest()
+        with self._lock:
+            lock = self._proposal_locks.setdefault(run_id, threading.Lock())
+        with lock:
+            session, _records = self.store._load(run_id)
+            if session.enrollment["launch_plan_sha256"] != digest:
+                raise ValueError("controller proposal launch binding disagrees")
+            return handle_controller_capture_request(store=self.store, peer_pid=peer_pid, peer_uid=peer_uid, payload=payload,
+                after_record=lambda selected, request, receipt: capture_controller_credential_boundary(
+                    store=self.store, launch_plan=path, launch_plan_sha256=digest, request=request, receipt=receipt))
 
     def close(self) -> None:
         self.stopped.set()

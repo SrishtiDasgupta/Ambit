@@ -1970,3 +1970,23 @@ schema which cannot represent them. Platform qualification must corroborate
 callers with independent blocked-child procfs observations and exercise actual
 duplicate keys, wrong peers, unanswered queries and reader overflow before
 controller integration/admission.
+
+Controller credential-context remains a sensitivity annotation, not an additive
+authority-operation plane. The declared environment-presence slice uses trusted
+snapshots at authenticated proposal boundaries. A frozen launch plan pins the
+classification before release. The receiver observes the enrolled process after
+authenticating and retaining each request, and completes capture before returning
+a successful acknowledgement. These requests are sampling triggers, not evidence
+that their proposed workflow state is true. No launch-gate snapshot is represented
+as the executed controller's environment. Successful exec attribution still comes
+from the independent process/executable streams.
+
+Admission of this narrow slice requires an exact snapshot-to-request mapping,
+including the terminal request, independent semantic replay, declared-present and
+declared-absent calibration, and explicit failure behavior. A missing snapshot
+prevents complete publication; it cannot be backfilled after exit or replaced by
+a retry at a different instant. This does not claim continuous environment
+coverage, descendant credentials, credential use, or credential-file access.
+Unsupported or unobserved carrier scope stays explicit. Complete G remains
+conditional on all other graph coverage and applicability gates, and this slice
+cannot be used to label all credential behavior observed.

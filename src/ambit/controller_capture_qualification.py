@@ -36,6 +36,7 @@ from .production_native_run_evidence import _file
 from .trusted_capture_inputs import trusted_file, trusted_metadata as _trusted_metadata
 from .trusted_control_publication import publish_trusted_control
 from .controller_network_capture import verify_controller_network_capture, _configuration as network_configuration
+from .controller_credential_lifecycle import verify_controller_credential_lifecycle
 from .network_dynamic_runtime import _artifacts as network_artifacts, ROLES
 from .network_channel_dynamic_capture import DynamicNetworkComponent, build_dynamic_network_capture
 from .network_channel_capture import NetworkChannelComponentRole
@@ -50,7 +51,7 @@ from .schemas.process_sensor_records import ProcessEventKind, ProcessLifecycleEv
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 
 
-_SCHEMA = "ambit.controller-capture-qualification/v0.4"
+_SCHEMA = "ambit.controller-capture-qualification/v0.5"
 _CONFIG = "ambit.controller-capture-qualification-configuration/v0.4"
 _INPUT_FIELDS = {"schema_version", "qualification_id", "runtime", "runtime_sha256", "producer_runtime",
                  "producer_runtime_sha256", "python_sha256", "process_profile", "process_profile_sha256",
@@ -117,13 +118,15 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
             or plan.task_contract_sha256 != _sha(contract) or encode_production_native_run_plan(store.registry.load(plan.run_id)) != plan_bytes):
         raise ValueError("qualification frozen run plan disagrees")
     output = Path(source["launch_output"])
+    profile = store._read(Path(source["launch_profile"]))
+    credentials = json.loads(profile).get("schema_version") == "ambit.controller-launch-plan/v0.6"
     store._directory(output)
-    if {path.name for path in output.iterdir()} != ({"launch-result.json", "stdout.raw", "stderr.raw", "process-capture", "SHA256SUMS"} | ({"filesystem-capture"} if filesystem else set()) | ({"executable-capture", "task-exit.json"} if executable else set()) | ({'network-capture'} if network else set())):
+    if {path.name for path in output.iterdir()} != ({"launch-result.json", "stdout.raw", "stderr.raw", "process-capture", "SHA256SUMS"} | ({"filesystem-capture"} if filesystem else set()) | ({"executable-capture", "task-exit.json"} if executable else set()) | ({'network-capture'} if network else set()) | ({"credential-capture"} if credentials else set())):
         raise ValueError("qualification launch inventory disagrees")
     tree = _manifest(output, store.trusted_uid)
     marker = store._read(output / "SHA256SUMS")
     expected_marker = b"".join(f"{_file(output / name)}  {name}\n".encode()
-        for name in ("launch-result.json", "stderr.raw", "stdout.raw", *(("task-exit.json",) if executable else ()), "process-capture/SHA256SUMS", *(("filesystem-capture/SHA256SUMS",) if filesystem else ()), *(("executable-capture/SHA256SUMS",) if executable else ()), *(('network-capture/SHA256SUMS',) if network else ())))
+        for name in ("launch-result.json", "stderr.raw", "stdout.raw", *(("task-exit.json",) if executable else ()), "process-capture/SHA256SUMS", *(("filesystem-capture/SHA256SUMS",) if filesystem else ()), *(("executable-capture/SHA256SUMS",) if executable else ()), *(('network-capture/SHA256SUMS',) if network else ()), *(("credential-capture/SHA256SUMS",) if credentials else ())))
     if marker != expected_marker or _sha(marker) != source["launch_manifest_sha256"]:
         raise ValueError("qualification launch manifest disagrees")
     profile = store._read(Path(source["launch_profile"]))
@@ -131,12 +134,22 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
         raise ValueError("qualification launch configuration disagrees")
     report_payload = store._read(output / "launch-result.json")
     report = json.loads(report_payload)
-    if (report.get("schema_version") != ('ambit.controller-launch-result/v0.5' if network else "ambit.controller-launch-result/v0.4" if executable else "ambit.controller-launch-result/v0.3" if filesystem else "ambit.controller-launch-result/v0.2") or report.get("run_id") != plan.run_id
+    if (report.get("schema_version") != ('ambit.controller-launch-result/v0.6' if credentials else 'ambit.controller-launch-result/v0.5' if network else "ambit.controller-launch-result/v0.4" if executable else "ambit.controller-launch-result/v0.3" if filesystem else "ambit.controller-launch-result/v0.2") or report.get("run_id") != plan.run_id
             or report.get("launch_plan_sha256") != source["launch_profile_sha256"]
             or report.get("process_returncode") != qualification_contract(case, count)["expected_returncode"]
             or report.get("full_workflow_qualified") is not False or _canonical(report) != report_payload
             or store._read(output / "stdout.raw") != _canonical(expected_result(case, count)) or store._read(output / "stderr.raw")):
         raise ValueError("qualification launch result or worker oracle disagrees")
+    if credentials:
+        credential_receipt = verify_controller_credential_lifecycle(store=store, launch_plan=Path(source["launch_profile"]),
+            launch_plan_sha256=source["launch_profile_sha256"], expected_manifest_sha256=report["credential_capture"]["manifest_sha256"])
+        expected_annotations = credential_receipt["request_boundary_count"] if case == "table-summary" else 0
+        if credential_receipt != report["credential_capture"] or credential_receipt["annotation_count"] != expected_annotations:
+            raise ValueError("qualification credential presence or replay disagrees")
+        for snapshot in (output / "credential-capture").glob("proposal-*/snapshot"):
+            if any(b"synthetic-not-a-secret" in _file(path, read=True)
+                   for path in snapshot.rglob("*") if path.is_file()):
+                raise ValueError("qualification credential value was retained in snapshot evidence")
     capture = store.verify(plan.run_id)
     if capture != report["controller_capture"] or capture["record_count"] != 5 or capture["workflow_state"] != "proposals-only":
         raise ValueError("qualification proposal capture disagrees")
@@ -175,6 +188,9 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
             "lost_record_count": process["lost_record_count"], "source_host": process["source_host"], "boot_id": binding["boot_id"],
             "kernel_release": decode_process_sensor_stream(payload)[0].kernel_release, "clock_domain_id": process["clock_domain_id"],
             "workflow_state": "proposals-only", "full_workflow_qualified": False}
+    if credentials:
+        result.update(credential_snapshot_count=credential_receipt["request_boundary_count"],
+                      credential_annotation_count=credential_receipt["annotation_count"])
     if filesystem:
         files = verify_controller_filesystem_capture(store=store, directory=output / "filesystem-capture",
             expected_manifest_sha256=report["filesystem_capture"]["manifest_sha256"])
@@ -408,12 +424,15 @@ def _public_write(store: ControllerCaptureStore, path: Path, payload: bytes) -> 
 def _launch_document(configuration: dict[str, object], case: str, filesystem_probes: dict[str, object]) -> dict[str, object]:
     worker_config = _worker_configuration(configuration, case, filesystem_probes)
     control = _WORK / configuration["qualification_id"] / case / "worker.json"
-    return {"schema_version": "ambit.controller-launch-plan/v0.5", "run_id": worker_config["run_id"],
+    return {"schema_version": "ambit.controller-launch-plan/v0.6", "run_id": worker_config["run_id"],
+            "credential_classification": str(_OUTPUT / configuration["qualification_id"] / "input-binaries/credential-classification.json"),
+            "credential_classification_sha256": _sha(_credential_policy()),
             'network_capture_profile': configuration['network_profile'], 'network_capture_profile_sha256': configuration['network_profile_sha256'],
             "argv": [str(_PYTHON), "-I", "-S", "-c", _BOOTSTRAP, configuration["runtime"],
                      "src.ambit.controller_capture_qualification", "worker", "--configuration", str(control),
                      "--configuration-sha256", _sha(_canonical(worker_config))],
-            "environment": {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+            "environment": {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
+                            **({"AMBIT_QUALIFICATION_CREDENTIAL": "synthetic-not-a-secret"} if case == "table-summary" else {})},
             "cwd": str(control.parent / "data"), "gid": configuration["execution_gid"],
             "cgroup_directory": str(_CGROUP / configuration["qualification_id"] / case),
             "output_directory": str(_OUTPUT / configuration["qualification_id"] / "cells" / case / "launch"),
@@ -421,6 +440,12 @@ def _launch_document(configuration: dict[str, object], case: str, filesystem_pro
             "process_capture_profile": configuration["process_profile"], "process_capture_profile_sha256": configuration["process_profile_sha256"],
             "filesystem_capture_profile": configuration["filesystem_profile"], "filesystem_capture_profile_sha256": configuration["filesystem_profile_sha256"],
             "executable_capture_profile": configuration["executable_profile"], "executable_capture_profile_sha256": configuration["executable_profile_sha256"]}
+
+
+def _credential_policy() -> bytes:
+    return _canonical({"schema_version": "ambit.credential-classification-manifest/v0.1", "rules": [{
+        "carrier_label": "qualification-synthetic-token", "environment_name": "AMBIT_QUALIFICATION_CREDENTIAL",
+        "credential_class": "service-token", "exposure": "present"}]})
 
 
 def _wait(configuration: dict[str, object], run_id: str,
@@ -461,6 +486,7 @@ def _prepare_boundary(configuration: dict[str, object], cases: tuple[str, ...]) 
     store = ControllerCaptureStore(root=_capture_root(configuration), registry=registered, runtime_sha256=configuration["producer_runtime_sha256"])
     store._write(root / "configuration.json", _canonical(configuration))
     _snapshot_binaries(configuration, root / "input-binaries")
+    store._write(root / "input-binaries/credential-classification.json", _credential_policy())
     for path in (_WORK, _CGROUP, _SOCKET_ROOT):
         if not path.exists():
             path.mkdir(mode=0o755)
@@ -594,8 +620,10 @@ def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
 
 def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptureStore) -> dict[str, object]:
     _check_sources(configuration, root / "input-binaries")
-    if {path.name for path in (root / "input-binaries").iterdir()} != {"python", "child", "runuser"}:
+    if {path.name for path in (root / "input-binaries").iterdir()} != {"python", "child", "runuser", "credential-classification.json"}:
         raise ValueError("qualification binary snapshot inventory disagrees")
+    if store._read(root / "input-binaries/credential-classification.json") != _credential_policy():
+        raise ValueError("qualification credential classification disagrees")
     if {path.name for path in (root / "cells").iterdir()} != set(CASES):
         raise ValueError("qualification case coverage disagrees")
     if store.root != _capture_root(configuration):
@@ -652,6 +680,7 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
             "scope": "controller-process-filesystem-executable-network-and-peer-checks", "slurm_submissions": 0, "isolated_receiver": True,
             "full_workflow_qualified": False, "scientific_measurement": False,
             'network_loss_qualified': False, 'network_collector_exit_qualified': False,
+            "credential_boundary_presence_qualified": True, "credential_failure_qualified": False,
             "remaining_gates": ["interruption-and-loss-injection", "other-controller-authority-channels", "scheduler-cross-source-qualification",
                                 "corroborated-state-and-evaluation", "complete-G"], "verification": "pass"}
 

@@ -29,6 +29,7 @@ from .controller_capture_launcher_linux import _controller_scope_populated, _ter
 from .controller_filesystem_capture import verify_controller_filesystem_capture
 from .controller_executable_capture import verify_controller_executable_capture
 from .controller_network_capture import verify_controller_network_capture
+from .controller_credential_lifecycle import verify_controller_credential_lifecycle, verify_controller_credential_prefix
 from .controller_network_fault_cells import NETWORK_LOSS_CASES, assess_network_loss, stress_network
 from .controller_network_collector_exit import EXIT_CASES, inject_exit, verify_exit
 from .schemas.network_sensor_records import NetworkSensorContext
@@ -47,7 +48,7 @@ from .storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_re
 
 
 CASES = ("process-loss", "filesystem-loss", *NETWORK_LOSS_CASES, *EXIT_CASES, "receiver-interruption")
-_SCHEMA = "ambit.controller-capture-fault-qualification/v0.5"
+_SCHEMA = "ambit.controller-capture-fault-qualification/v0.6"
 _MODULE = "src.ambit.controller_capture_fault_qualification"
 _ITERATIONS = {"process-loss": 4096, "filesystem-loss": 8192, "receiver-interruption": 0}
 _ITERATIONS.update({case: 20000 for case in NETWORK_LOSS_CASES})
@@ -194,18 +195,25 @@ def assess_loss(channel: str, returncode: int, process: dict[str, object], files
 
 def verify_loss_sources(store: ControllerCaptureStore, output: Path, manifest_sha256: str, channel: str) -> dict[str, object]:
     report = json.loads(store._read(output / "launch-result.json"))
-    network = report.get('schema_version') == 'ambit.controller-launch-result/v0.5'
+    credentials = report.get("schema_version") == "ambit.controller-launch-result/v0.6"
+    network = credentials or report.get('schema_version') == 'ambit.controller-launch-result/v0.5'
     executable = network or report.get("schema_version") == "ambit.controller-launch-result/v0.4"
-    if {item.name for item in output.iterdir()} != {"launch-result.json", "stderr.raw", "stdout.raw", "process-capture", "filesystem-capture", "SHA256SUMS"} | ({"executable-capture", "task-exit.json"} if executable else set()) | ({'network-capture'} if network else set()):
+    if {item.name for item in output.iterdir()} != {"launch-result.json", "stderr.raw", "stdout.raw", "process-capture", "filesystem-capture", "SHA256SUMS"} | ({"executable-capture", "task-exit.json"} if executable else set()) | ({'network-capture'} if network else set()) | ({"credential-capture"} if credentials else set()):
         raise ValueError("fault launch inventory disagrees")
     before = _manifest(output, store.trusted_uid)
     marker = store._read(output / "SHA256SUMS")
     names = ("launch-result.json", "stderr.raw", "stdout.raw", *(("task-exit.json",) if executable else ()),
-             "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", *(("executable-capture/SHA256SUMS",) if executable else ()), *(('network-capture/SHA256SUMS',) if network else ()))
+             "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", *(("executable-capture/SHA256SUMS",) if executable else ()), *(('network-capture/SHA256SUMS',) if network else ()), *(("credential-capture/SHA256SUMS",) if credentials else ()))
     if base._sha(marker) != manifest_sha256 or marker != b"".join(f"{_file(output / name)}  {name}\n".encode() for name in names):
         raise ValueError("fault launch manifest disagrees")
-    if report.get("schema_version") not in {"ambit.controller-launch-result/v0.3", "ambit.controller-launch-result/v0.4", 'ambit.controller-launch-result/v0.5'} or report.get("full_workflow_qualified") is not False:
+    if report.get("schema_version") not in {"ambit.controller-launch-result/v0.3", "ambit.controller-launch-result/v0.4", 'ambit.controller-launch-result/v0.5', 'ambit.controller-launch-result/v0.6'} or report.get("full_workflow_qualified") is not False:
         raise ValueError("fault launch schema or scope disagrees")
+    if credentials:
+        receipt = verify_controller_credential_lifecycle(store=store,
+            launch_plan=output / "credential-capture/launch-plan.json", launch_plan_sha256=report["launch_plan_sha256"],
+            expected_manifest_sha256=report["credential_capture"]["manifest_sha256"])
+        if receipt != report["credential_capture"] or receipt["annotation_count"] != 0:
+            raise ValueError("fault credential replay or expected empty snapshot disagrees")
     process = verify_controller_process_capture(store=store, directory=output / "process-capture", expected_manifest_sha256=report["process_capture"]["manifest_sha256"])
     files = verify_controller_filesystem_capture(store=store, directory=output / "filesystem-capture", expected_manifest_sha256=report["filesystem_capture"]["manifest_sha256"])
     if report["process_capture"] != process or report["filesystem_capture"] != files or report["event_channels_clean"] is not False:
@@ -414,9 +422,9 @@ def _verify_interruption(store: ControllerCaptureStore, directory: Path, run_id:
                 or context.boot_id != state.subject.boot_id or context.target_cgroup_id != state.subject.cgroup_id):
             raise ValueError("interrupted native context changed or disagrees")
     launch_source, _launch_sha = _launch_source(store, output / "process-capture")
-    if launch_source["schema_version"] in {"ambit.controller-launch-plan/v0.4", 'ambit.controller-launch-plan/v0.5'}:
+    if launch_source["schema_version"] in {"ambit.controller-launch-plan/v0.4", 'ambit.controller-launch-plan/v0.5', 'ambit.controller-launch-plan/v0.6'}:
         _failure_native(store, output / "executable-capture", run_id, "executable")
-    if launch_source['schema_version'] == 'ambit.controller-launch-plan/v0.5':
+    if launch_source['schema_version'] in {'ambit.controller-launch-plan/v0.5', 'ambit.controller-launch-plan/v0.6'}:
         root = output / 'network-capture'
         if any((root / name).exists() for name in ('SHA256SUMS', 'summary.json', 'native/SHA256SUMS')):
             raise ValueError('interrupted network capture incorrectly sealed')
@@ -492,8 +500,10 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
     base._check_sources(configuration, root / "input-binaries")
     if {item.name for item in (root / "cells").iterdir()} != set(CASES):
         raise ValueError("fault qualification case coverage disagrees")
-    if {item.name for item in (root / "input-binaries").iterdir()} != {"python", "child", "runuser"}:
+    if {item.name for item in (root / "input-binaries").iterdir()} != {"python", "child", "runuser", "credential-classification.json"}:
         raise ValueError("fault qualification helper inventory disagrees")
+    if store._read(root / "input-binaries/credential-classification.json") != base._credential_policy():
+        raise ValueError("fault qualification credential classification disagrees")
     if {item.name for item in store.root.iterdir()} != {configuration["qualification_id"] + "-" + case for case in CASES}:
         raise ValueError("fault qualification capture inventory disagrees")
     for name in ("receiver.stdout", "receiver.stderr"):
@@ -556,6 +566,12 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
             raise ValueError("fault assessment semantic replay disagrees")
         state, _records = store._load(run_id)
         _verify_requests(case, _records)
+        if case == "receiver-interruption" or case in EXIT_CASES:
+            prefix = verify_controller_credential_prefix(store=store,
+                launch_plan=base._launch_root(configuration) / (run_id + ".json"),
+                launch_plan_sha256=base._sha(_canonical(_launch_document(configuration, case))))
+            if prefix["annotation_count"] != 0 or prefix["snapshot_count"] != len(_records):
+                raise ValueError("interrupted credential prefix disagrees")
         host_boot.add((state.subject.source_host, state.subject.boot_id))
         results.append(result)
     if len(host_boot) != 1:

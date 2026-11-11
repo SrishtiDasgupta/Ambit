@@ -44,7 +44,7 @@ def _sources(store: ControllerCaptureStore, root: Path) -> tuple[dict, str, dict
     profile_payload = store._read(root / 'profile.json')
     profile = json.loads(profile_payload)
     profile_sha = hashlib.sha256(profile_payload).hexdigest()
-    if (launch['schema_version'] != 'ambit.controller-launch-plan/v0.5'
+    if (launch['schema_version'] not in {'ambit.controller-launch-plan/v0.5', 'ambit.controller-launch-plan/v0.6'}
             or profile_payload != _canonical(profile)
             or launch['network_capture_profile_sha256'] != profile_sha
             or store._read(Path(launch['network_capture_profile'])) != profile_payload
@@ -156,7 +156,7 @@ def activate_controller_network_capture(*, store: ControllerCaptureStore, run_id
     if hashlib.sha256(payload).hexdigest() != profile_sha256 or hashlib.sha256(launch_payload).hexdigest() != launch_plan_sha256:
         raise ValueError('controller network profile or launch digest disagrees')
     profile, launch = json.loads(payload), decode_controller_launch_plan(launch_payload)
-    if (payload != _canonical(profile) or launch['schema_version'] != 'ambit.controller-launch-plan/v0.5'
+    if (payload != _canonical(profile) or launch['schema_version'] not in {'ambit.controller-launch-plan/v0.5', 'ambit.controller-launch-plan/v0.6'}
             or launch['run_id'] != run_id or launch['network_capture_profile'] != str(profile_path)
             or launch['network_capture_profile_sha256'] != profile_sha256
             or launch['cgroup_directory'] != str(target_cgroup)

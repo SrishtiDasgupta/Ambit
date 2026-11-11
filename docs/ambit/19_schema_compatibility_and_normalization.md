@@ -1,5 +1,21 @@
 # AMBIT Schema Compatibility and Normalization
 
+Live controller launch plan/result/receipt v0.6 requires credential classification
+path and SHA-256 and includes an exact request-boundary credential receipt.
+`ambit.controller-credential-lifecycle/v0.1` binds launch, journal and observed
+exit digests, boundary/annotation counts, the exit clock, and explicit limited
+coverage. Native snapshot and proposal wire schemas are unchanged. Each boundary
+retains the exact existing journal event plus snapshot receipt under its own
+manifest; retries cannot change that event's observation instant. Missing or
+failed capture prevents the lifecycle seal. Historical plan decoding remains
+available for retained sources, but new launches require v0.6 with no downgrade.
+
+Nominal qualification report v0.5 adds boundary presence/absence checks and
+`credential_failure_qualified=false`; fault report v0.6 adds snapshot and prefix
+replay to the existing nine cells. Configuration v0.4 fields are unchanged.
+Fresh runtime and run pins are required; historical qualification packages stay
+bound to their original runtime and do not acquire credential coverage.
+
 Controller credential adapter v0.1 adds three exact canonical documents:
 `ambit.controller-credential-capture-input/v0.1` (run/plan/enrollment,
 classification and producer pins, snapshot sequence),

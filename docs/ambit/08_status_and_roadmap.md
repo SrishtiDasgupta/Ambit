@@ -1,5 +1,24 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Credential snapshots integrated at authenticated request boundaries
+
+Added mandatory classification pins to live launch v0.6 and trusted receiver
+sampling before acknowledgement. One retained snapshot joins each exact proposal
+journal record; duplicates replay instead of resampling. Capture failure is
+sticky, prevents success acknowledgement and terminates the owned launch.
+Independent final replay checks exact boundary coverage, temporal ordering,
+terminal journal and observed task exit. Interrupted prefixes stay incomplete.
+Per-run serialization permits other controllers to proceed independently.
+
+Updated generic nominal and nine-cell fault qualification to retain/replay these
+snapshots, with explicit synthetic presence/absence cases in nominal report v0.5
+and fault report v0.6. Added semantic tests for retries, missing boundaries,
+substitution, peer authentication, failure containment, service integration and
+mandatory launch pins. Python, pytest and git were not run by the agent. Portable
+verification and fresh platform qualification remain pending; dedicated credential
+failure calibration, complete G and oracle admission remain open. No continuous
+environment coverage, descendant coverage or credential-use claim was added.
+
 ## 2026-11-11 — Generic controller credential snapshot binding implemented
 
 Added an enrollment-bound adapter around the existing value-free credential

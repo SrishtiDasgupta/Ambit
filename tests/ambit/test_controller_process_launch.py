@@ -25,7 +25,8 @@ def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enroll
     cgroup.mkdir()
     (cgroup / "cgroup.procs").write_text("")
     (cgroup / "cgroup.events").write_text("populated 0\n")
-    launch = {**profile(), "schema_version": "ambit.controller-launch-plan/v0.5", "run_id": frozen.run_id,
+    launch = {**profile(), "schema_version": "ambit.controller-launch-plan/v0.6", "run_id": frozen.run_id,
+              "credential_classification": "/var/lib/credentials.json", "credential_classification_sha256": "a" * 64,
               "network_capture_profile": "/var/lib/ambit/controller-profiles/network.json", "network_capture_profile_sha256": "f" * 64,
               "output_directory": str(tmp_path / "output"),
               "filesystem_capture_profile": "/var/lib/ambit/controller-profiles/filesystem.json",
@@ -37,6 +38,14 @@ def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enroll
     executable = tmp_path / "executable"
     executable.write_bytes(b"fixture executable")
     events = []
+    def initialize_credentials(**kwargs):
+        (tmp_path / "output/credential-capture").mkdir(mode=0o700)
+    def finish_credentials(**kwargs):
+        captured._write(tmp_path / "output/credential-capture/SHA256SUMS", b"credential-fixture-marker\n")
+        return {"continuous_coverage": False, "full_workflow_qualified": False}
+    monkeypatch.setattr(module, "initialize_controller_credentials", initialize_credentials)
+    monkeypatch.setattr(module, "require_controller_credentials_live", lambda **kwargs: None)
+    monkeypatch.setattr(module, "finalize_controller_credentials", finish_credentials)
     monkeypatch.setattr(module.os, "geteuid", lambda: 0)
     monkeypatch.setattr(module.sys, "platform", "linux")
     monkeypatch.setattr(module, "_probe_receiver", lambda *args: None)
@@ -216,6 +225,33 @@ def test_sensor_readiness_failure_prevents_controller_spawn(tmp_path: Path, monk
     assert not (tmp_path / "output/SHA256SUMS").exists()
 
 
+def test_credential_failure_stops_the_owned_launch_and_preserves_no_success(tmp_path, monkeypatch):
+    events, options = setup_launch(tmp_path, monkeypatch)
+    def failed(**kwargs):
+        raise ValueError("credential capture failed")
+    monkeypatch.setattr(module, "require_controller_credentials_live", failed)
+    with pytest.raises(ValueError, match="credential capture failed"):
+        module.launch_controller(**options)
+    assert "terminate-child" in events
+    assert "abort-network" in events and "abort-capture" in events
+    assert not (tmp_path / "output/SHA256SUMS").exists()
+
+
+def test_new_live_launch_does_not_silently_omit_credential_capture(tmp_path, monkeypatch):
+    _events, options = setup_launch(tmp_path, monkeypatch)
+    path = options["launch_plan"]
+    value = json.loads(path.read_bytes())
+    value["schema_version"] = "ambit.controller-launch-plan/v0.5"
+    del value["credential_classification"]
+    del value["credential_classification_sha256"]
+    path.chmod(0o600)
+    path.write_bytes(_canonical(value))
+    path.chmod(0o400)
+    options["launch_plan_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="credential classification"):
+        module.launch_controller(**options)
+
+
 def test_enrollment_failure_never_releases_controller_and_aborts_after_reaping(tmp_path: Path, monkeypatch) -> None:
     events, options = setup_launch(tmp_path, monkeypatch, enrollment_failure=True)
     with pytest.raises(ValueError, match="enrollment failed"):
@@ -261,6 +297,11 @@ def test_old_process_only_profile_cannot_start_a_new_live_launch(tmp_path, monke
     del value["executable_capture_profile_sha256"]
     del value['network_capture_profile']
     del value['network_capture_profile_sha256']
+    del value["credential_classification"]
+    del value["credential_classification_sha256"]
+    # Exercise live-epoch rejection of a valid historical profile, not an
+    # earlier schema error from leaving newer fields in the fixture.
+    assert module.decode_controller_launch_plan(_canonical(value)) == value
     path.chmod(0o600)
     path.write_bytes(_canonical(value))
     path.chmod(0o400)
