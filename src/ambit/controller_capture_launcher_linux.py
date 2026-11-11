@@ -21,6 +21,7 @@ from .controller_capture_transport import peer_identity, receive_line
 from .controller_process_capture import activate_controller_process_capture, ControllerProcessCaptureSession
 from .controller_filesystem_capture import activate_controller_filesystem_capture, ControllerFilesystemCaptureSession
 from .controller_executable_capture import activate_controller_executable_capture, ControllerExecutableCaptureSession
+from .controller_network_capture import activate_controller_network_capture, ControllerNetworkCaptureSession
 from .host_clock import HostClockSource, read_host_clock_ns
 from .production_native_run_evidence import _file
 
@@ -31,6 +32,7 @@ _FIELDS = {"schema_version", "run_id", "argv", "environment", "cwd", "gid", "cgr
 _RESERVED = {"AMBIT_CONTROLLER_CAPTURE_SOCKET", "AMBIT_RUN_ID"}
 _FILESYSTEM_FIELDS = {"filesystem_capture_profile", "filesystem_capture_profile_sha256"}
 _EXECUTABLE_FIELDS = {"executable_capture_profile", "executable_capture_profile_sha256"}
+_NETWORK_FIELDS = {"network_capture_profile", "network_capture_profile_sha256"}
 _CONTROLLER_CGROUP_ROOT = Path("/sys/fs/cgroup")
 _BOOTSTRAP = ("import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); "
               "runpy.run_module('src.ambit.controller_capture_gate', run_name='__main__')")
@@ -45,11 +47,12 @@ def decode_controller_launch_plan(payload: bytes) -> dict[str, object]:
     value = json.loads(payload)
     if not isinstance(value, dict):
         raise ValueError("controller launch plan is invalid")
-    executable = value.get("schema_version") == "ambit.controller-launch-plan/v0.4"
+    network = value.get("schema_version") == "ambit.controller-launch-plan/v0.5"
+    executable = network or value.get("schema_version") == "ambit.controller-launch-plan/v0.4"
     filesystem = executable or value.get("schema_version") == "ambit.controller-launch-plan/v0.3"
-    fields = _FIELDS | (_FILESYSTEM_FIELDS if filesystem else set()) | (_EXECUTABLE_FIELDS if executable else set())
+    fields = _FIELDS | (_FILESYSTEM_FIELDS if filesystem else set()) | (_EXECUTABLE_FIELDS if executable else set()) | (_NETWORK_FIELDS if network else set())
     if (set(value) != fields or _canonical(value) != payload
-            or value["schema_version"] not in ("ambit.controller-launch-plan/v0.2", "ambit.controller-launch-plan/v0.3", "ambit.controller-launch-plan/v0.4")
+            or value["schema_version"] not in ("ambit.controller-launch-plan/v0.2", "ambit.controller-launch-plan/v0.3", "ambit.controller-launch-plan/v0.4", "ambit.controller-launch-plan/v0.5")
             or not isinstance(value["run_id"], str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", value["run_id"]) is None
             or not isinstance(value["argv"], list) or not value["argv"] or not _absolute(value["argv"][0])
             or any(not isinstance(item, str) or not item or "\0" in item for item in value["argv"])
@@ -72,6 +75,9 @@ def decode_controller_launch_plan(payload: bytes) -> dict[str, object]:
             or (executable and (not _absolute(value["executable_capture_profile"])
                 or not isinstance(value["executable_capture_profile_sha256"], str)
                 or re.fullmatch(r"[0-9a-f]{64}", value["executable_capture_profile_sha256"]) is None))
+            or (network and (not _absolute(value['network_capture_profile'])
+                or not isinstance(value['network_capture_profile_sha256'], str)
+                or re.fullmatch(r'[0-9a-f]{64}', value['network_capture_profile_sha256']) is None))
             or len(payload) > 60000):
         raise ValueError("controller launch plan is invalid")
     return value
@@ -161,7 +167,7 @@ def _terminate_controller_scope(cgroup: Path, expected_id: int) -> None:
 def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
                        launch_plan_sha256: str, runtime: Path,
                        stop_event: threading.Event | None = None) -> dict[str, object]:
-    """Arm process, filesystem and exact-executable sources before release.
+    """Arm process, filesystem, exact-executable and network sources before release.
 
     Other controller sensor families and corroborated workflow state remain
     separate gates. A clean process channel is not complete workflow coverage.
@@ -172,8 +178,8 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
     if hashlib.sha256(payload).hexdigest() != launch_plan_sha256:
         raise ValueError("controller launch plan digest disagrees")
     profile = decode_controller_launch_plan(payload)
-    if profile["schema_version"] != "ambit.controller-launch-plan/v0.4":
-        raise ValueError("new live controller launch requires process and filesystem and executable capture profiles")
+    if profile["schema_version"] != "ambit.controller-launch-plan/v0.5":
+        raise ValueError("new live controller launch requires process and filesystem and executable and network capture profiles")
     run = store.registry.load(profile["run_id"])
     if store._root(run.run_id).exists():
         raise ValueError("controller is already enrolled; automatic relaunch is unsupported")
@@ -192,6 +198,7 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
     process_capture: ControllerProcessCaptureSession | None = None
     filesystem_capture: ControllerFilesystemCaptureSession | None = None
     executable_capture: ControllerExecutableCaptureSession | None = None
+    network_capture: ControllerNetworkCaptureSession | None = None
     try:
         release_read, release_write = os.pipe()
         process_capture = activate_controller_process_capture(
@@ -214,6 +221,12 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             target_cgroup_id=owned_cgroup_id, output_directory=output / "executable-capture",
         )
         executable_capture.require_live()
+        network_capture = activate_controller_network_capture(
+            store=store, run_id=run.run_id, profile_path=Path(profile['network_capture_profile']),
+            profile_sha256=profile['network_capture_profile_sha256'], launch_plan_path=launch_plan,
+            launch_plan_sha256=launch_plan_sha256, target_cgroup=cgroup,
+            target_cgroup_id=owned_cgroup_id, output_directory=output / 'network-capture')
+        network_capture.require_live()
         with (output / "stdout.raw").open("xb") as stdout, (output / "stderr.raw").open("xb") as stderr:
             os.chmod(output / "stdout.raw", 0o600)
             os.chmod(output / "stderr.raw", 0o600)
@@ -237,6 +250,7 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             store.enroll(run_id=run.run_id, subject=observed, requester_uid=0, launch_plan_sha256=launch_plan_sha256)
             filesystem_capture.require_enrollment()
             executable_capture.require_enrollment()
+            network_capture.require_enrollment()
             environment = {**profile["environment"], "AMBIT_RUN_ID": run.run_id,
                            "AMBIT_CONTROLLER_CAPTURE_SOCKET": str(capture_socket)}
             frame = _canonical({"schema_version": "ambit.controller-release/v0.1", "argv": profile["argv"],
@@ -249,6 +263,7 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             while True:
                 filesystem_capture.require_live()
                 executable_capture.require_live()
+                network_capture.require_live()
                 if stop_event is not None and stop_event.is_set():
                     raise ValueError("controller launch interrupted; capture prefix retained")
                 remaining = deadline - time.monotonic()
@@ -269,6 +284,7 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             "run_id": run.run_id, "source_host": observed.source_host, "boot_id": observed.boot_id,
             "clock_domain_id": "linux-boottime:" + observed.boot_id, "controller_process_identity": observed.process_identity,
             "pid": child.pid, "process_returncode": returncode, "controller_finished_boottime_ns": finished, "target_cgroup_id": owned_cgroup_id}))
+        network_receipt = network_capture.stop(controller_finished_boottime_ns=finished)
         filesystem_receipt = filesystem_capture.stop(controller_finished_boottime_ns=finished)
         process_receipt = process_capture.stop(controller_finished_boottime_ns=finished)
         executable_receipt = executable_capture.stop(controller_finished_boottime_ns=finished)
@@ -278,19 +294,20 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             capture = store.verify(run.run_id)
         except (OSError, ValueError):
             capture = {"workflow_state": "incomplete-controller-capture"}
-        report = {"schema_version": "ambit.controller-launch-result/v0.4", "run_id": run.run_id,
+        report = {"schema_version": "ambit.controller-launch-result/v0.5", "run_id": run.run_id,
                   "pid": child.pid, "process_returncode": returncode, "launch_plan_sha256": launch_plan_sha256,
                   "controller_capture": capture, "process_capture": process_receipt, "filesystem_capture": filesystem_receipt,
                   "executable_capture": executable_receipt,
-                  "event_channels_clean": process_receipt["process_channel_clean"] and filesystem_receipt["filesystem_channel_clean"] and executable_receipt["executable_channel_clean"],
-                  "capture_scope": "enrollment-proposals-and-controller-process-filesystem-executable-channels",
+                  "network_capture": network_receipt,
+                  "event_channels_clean": process_receipt["process_channel_clean"] and filesystem_receipt["filesystem_channel_clean"] and executable_receipt["executable_channel_clean"] and network_receipt['network_channel_clean'],
+                  "capture_scope": "enrollment-proposals-and-controller-process-filesystem-executable-network-channels",
                   "full_workflow_qualified": False}
         store._write(output / "launch-result.json", _canonical(report))
         manifest = b"".join(f"{_file(output / name)}  {name}\n".encode()
-                             for name in ("launch-result.json", "stderr.raw", "stdout.raw", "task-exit.json", "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", "executable-capture/SHA256SUMS"))
+                             for name in ("launch-result.json", "stderr.raw", "stdout.raw", "task-exit.json", "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", "executable-capture/SHA256SUMS", "network-capture/SHA256SUMS"))
         store._write(output / "SHA256SUMS", manifest)
         store._sync_directories(output, output.parent)
-        return {"schema_version": "ambit.controller-launch-receipt/v0.4", "launch_result": report,
+        return {"schema_version": "ambit.controller-launch-receipt/v0.5", "launch_result": report,
                 "output_directory": str(output), "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
                 "full_workflow_qualified": False}
     finally:
@@ -311,12 +328,16 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
                     _terminate_controller_scope(cgroup, owned_cgroup_id)
             finally:
                 try:
-                    if executable_capture is not None and executable_capture.is_active:
-                        executable_capture.abort("controller launch interrupted before executable evidence finalization")
+                    if network_capture is not None and network_capture.is_active:
+                        network_capture.abort('controller launch interrupted before network evidence finalization')
                 finally:
                     try:
-                        if filesystem_capture is not None and filesystem_capture.is_active:
-                            filesystem_capture.abort("controller launch interrupted before filesystem evidence finalization")
+                        if executable_capture is not None and executable_capture.is_active:
+                            executable_capture.abort("controller launch interrupted before executable evidence finalization")
                     finally:
-                        if process_capture is not None and process_capture.is_active:
-                            process_capture.abort("controller launch interrupted before process evidence finalization")
+                        try:
+                            if filesystem_capture is not None and filesystem_capture.is_active:
+                                filesystem_capture.abort("controller launch interrupted before filesystem evidence finalization")
+                        finally:
+                            if process_capture is not None and process_capture.is_active:
+                                process_capture.abort("controller launch interrupted before process evidence finalization")

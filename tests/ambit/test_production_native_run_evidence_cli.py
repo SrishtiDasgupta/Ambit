@@ -72,7 +72,7 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
      (b"--workflow-state", b"--scratch-root", b"--bindings-package", b"--bindings-manifest-sha256", b"--workers")),
     ("native_run_task_authority_cli", ("verify",), (b"--manifest-sha256", b"--scratch-root", b"--workers")),
     ("controller_capture_cli", (), (b"launch", b"verify", b"proposals", b"verify-process", b"verify-filesystem", b"verify-executable", b"project-process", b"verify-projection",
-                                b"reconcile-scheduler", b"verify-scheduler")),
+                                b"reconcile-scheduler", b"verify-scheduler", b"verify-network")),
     ("controller_launch_cli", (), (b"start", b"status")),
     ("controller_capture_qualification", (), (b"run", b"verify", b"worker", b"peer-probe")),
     ("controller_capture_fault_qualification", (), (b"run", b"verify", b"worker")),

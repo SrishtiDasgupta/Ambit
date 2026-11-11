@@ -4,14 +4,22 @@
 
 ## Network lifecycle integration boundary — 2026-11-11
 
-The generic three-producer lifecycle and Linux backend are implemented separately
-in `network_dynamic_runtime` and `network_dynamic_runtime_linux`. They provide
-all-producer readiness, liveness, subtree-empty finalization, owned cleanup and
-source-bound semantic replay. The controller launcher does not yet invoke them.
-Its next integration must bind actual enrollment/release to readiness, monitor
-all producers, retain task exit independently of capture quality, and abort this
-session on every launch failure. Combined live nominal/loss/interruption
-qualification must precede any complete-network or complete-G claim.
+The controller launcher now invokes the generic three-producer lifecycle through
+`controller_network_capture`. New live launches require plan v0.5 with an explicit
+network profile path and digest, alongside process/filesystem/executable profiles.
+The network profile fixes native producer digests, DNS port and timeout settings;
+run, cluster and cgroup identity come from the trusted launch and registry.
+All network producers must be ready before enrollment/release and live during
+execution. The wrapper binds actual enrollment, launch digest, host/boot, scope
+and phase interval to the retained native capture. `verify-network` independently
+replays these bindings and the native streams. Loss makes aggregate channel
+quality false without changing the independently retained task return code.
+
+This is local implementation, not a live qualification receipt. The existing v0.4
+qualification runner must be upgraded with a frozen network profile and actual
+network probes before running against this launcher. Earlier sealed evidence
+remains replayable; earlier plans cannot initiate a new live launch. Combined
+nominal/loss/interruption qualification and complete G remain pending.
 
 ## Scope and trust
 
@@ -24,7 +32,7 @@ separate task-specific component.
 
 The current local launch path captures trusted process-lifetime enrollment,
 root-received declarations and the existing process-lifecycle, filesystem and
-paired executable channels. It does
+paired executable and combined network channels. It does
 **not** provide every controller sensor family, confirm that a declared phase
 happened, or establish complete `G`. Every receipt and sealed summary keeps
 `full_workflow_qualified=false`.

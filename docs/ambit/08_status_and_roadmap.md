@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Controller network enrollment and launch integration
+
+Added the generic controller network adapter, independent `verify-network` action
+and mandatory v0.5 live launch schema. Readiness precedes enrollment/release;
+network liveness participates in monitoring; owned cleanup covers interruption
+and partial launch failures. Network loss remains separate from task exit.
+Replay binds the native configuration to frozen launch, registry cluster,
+enrollment, host/boot and phase interval. Shared trusted input reading was moved
+out of the qualification runner to remove a production import cycle without
+relaxing custody checks. Tests were added for the new binding and launch behavior;
+the agent did not execute Python, pytest or git. User verification is pending.
+Next: upgrade qualification generation/probes to v0.5 and qualify the combined
+nominal/loss/interruption lifecycle. No live deployment or complete-G claim.
+
 ## 2026-11-11 — Generic combined network runtime implemented locally
 
 Added a closed three-producer configuration, owned activation/finalization,

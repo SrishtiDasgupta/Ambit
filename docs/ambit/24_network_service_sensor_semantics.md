@@ -16,8 +16,10 @@ can publish a replayable incomplete package, explicitly marked unclean. Replay
 uses the original three native decoders and configuration/artifact pins; it does
 not replace dynamic DNS accounting with the older aggregate terminal format.
 No application paths, workload names or fixed descendant IDs control matching.
-This implementation is not yet wired into controller launch or platform-qualified
-as a combined lifecycle.
+Controller launch v0.5 now wires this lifecycle through `controller_network_capture`,
+including enrollment/host/boot/phase binding and independent CLI replay. Combined
+platform qualification is still pending; individual collector receipts do not
+qualify the integrated lifecycle.
 
 ## Socket subtree candidate — 2026-11-11
 

@@ -58,6 +58,18 @@ def test_live_epoch_requires_explicit_executable_source_pin():
             decode_controller_launch_plan(_canonical({name: item for name, item in value.items() if name != key}))
 
 
+def test_network_launch_epoch_requires_all_four_channel_profiles():
+    from src.ambit.controller_capture import _canonical
+    value = {**profile(), 'schema_version': 'ambit.controller-launch-plan/v0.5'}
+    for role in ('filesystem', 'executable', 'network'):
+        value[role + '_capture_profile'] = '/var/lib/' + role + '.json'
+        value[role + '_capture_profile_sha256'] = 'c' * 64
+    assert decode_controller_launch_plan(_canonical(value)) == value
+    for role in ('process', 'filesystem', 'executable', 'network'):
+        with pytest.raises(ValueError, match='launch plan'):
+            decode_controller_launch_plan(_canonical({k: v for k, v in value.items() if k != role + '_capture_profile_sha256'}))
+
+
 @pytest.mark.parametrize("change", ["uid", "environment", "path", "command", "unknown"])
 def test_launch_profile_rejects_credential_overrides_and_ambiguous_inputs(change: str) -> None:
     value = profile()

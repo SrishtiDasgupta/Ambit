@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .controller_capture import _canonical
-from .controller_capture_qualification import trusted_file
+from .trusted_capture_inputs import trusted_file
 from .controller_process_capture import _manifest
 from .network_channel_capture import NetworkChannelComponentRole as Role
 from .network_channel_dynamic_capture import DynamicNetworkComponent, build_dynamic_network_capture

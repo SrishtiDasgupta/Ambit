@@ -1,5 +1,18 @@
 # AMBIT Schema Compatibility and Normalization
 
+Controller launch plan/result/receipt v0.5 adds mandatory network profile pins,
+network capture receipt and nested manifest. New live launches reject prior plan
+versions; retained older packages retain their original replay interpretation.
+`ambit.controller-network-capture-profile/v0.1` contains exactly schema version,
+three producer declarations, DNS port, readiness timeout and stop timeout.
+`ambit.controller-network-capture/v0.1` binds the original launch/profile,
+controller enrollment and phase journal to a nested dynamic-network package.
+Its exact outer inventory is profile, launch-source, binding, native package,
+summary and SHA256SUMS. Root replay compares regenerated enrollment and context
+host/boot identities and checks readiness/enrollment/phase/completion ordering.
+The profile supplies no controller PID, task name or descendant list. Source wire
+ABIs are unchanged. `full_workflow_qualified` remains false.
+
 Combined network lifecycle adds
 `ambit.network-dynamic-runtime-configuration/v0.1` and
 `ambit.network-dynamic-runtime/v0.1`. The closed configuration binds a launch-plan

@@ -33,6 +33,7 @@ from .filesystem_sensor_abi import FILESYSTEM_SENSOR_RECORD_BYTES_V01, decode_fi
 from .host_process_projection import derive_host_process_projection
 from .pilot_task_ancestry_normalizer import VerifiedProcessAnchor
 from .production_native_run_evidence import _file
+from .trusted_capture_inputs import trusted_file, trusted_metadata as _trusted_metadata
 from .production_native_run_evidence_cli import require_pinned_runtime
 from .production_native_run_registry import (
     ProductionNativeRunAttempt, ProductionNativeRunPlan, ProductionNativeRunRegistry,
@@ -62,30 +63,6 @@ _CHILDREN = 8
 
 def _sha(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
-
-
-def _trusted_metadata(path: Path, mode: int, uid: int = 0) -> os.stat_result:
-    if not path.is_absolute() or ".." in path.parts:
-        raise ValueError("qualification input path is invalid")
-    for parent in path.parents:
-        metadata = parent.lstat()
-        if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != uid or metadata.st_mode & 0o022:
-            raise ValueError("qualification input directory is unsafe")
-    metadata = path.lstat()
-    if (not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != uid or metadata.st_nlink != 1
-            or stat.S_IMODE(metadata.st_mode) != mode):
-        raise ValueError("qualification input is unsafe")
-    return metadata
-
-
-def trusted_file(path: Path, *, mode: int, uid: int = 0) -> bytes:
-    """Read one stable, single-link trusted control file without following a link."""
-    metadata = _trusted_metadata(path, mode, uid)
-    payload = _file(path, read=True)
-    if (metadata.st_dev, metadata.st_ino, metadata.st_size, metadata.st_mtime_ns, metadata.st_ctime_ns) != (
-            path.lstat().st_dev, path.lstat().st_ino, path.lstat().st_size, path.lstat().st_mtime_ns, path.lstat().st_ctime_ns):
-        raise ValueError("qualification input changed while read")
-    return payload
 
 
 def qualification_contract(case: str, child_count: int, *, filesystem_probe_sha256: str | None = None, executable: bool = False) -> dict[str, object]:

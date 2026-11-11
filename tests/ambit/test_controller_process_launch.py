@@ -17,14 +17,16 @@ from tests.ambit.test_controller_capture_launcher import profile
 
 def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enrollment_failure=False,
                  returncode=0, descendants_remain=False, filesystem_readiness_failure=False, filesystem_exited=False, filesystem_clean=True,
-                 executable_readiness_failure=False, executable_exited=False, executable_finalization_failure=False):
+                 executable_readiness_failure=False, executable_exited=False, executable_finalization_failure=False,
+                 network_readiness_failure=False, network_exited=False, network_clean=True, network_finalization_failure=False):
     captured, frozen = store(tmp_path)
     captured.runtime_sha256 = "d" * 64
     cgroup = tmp_path / "cgroup"
     cgroup.mkdir()
     (cgroup / "cgroup.procs").write_text("")
     (cgroup / "cgroup.events").write_text("populated 0\n")
-    launch = {**profile(), "schema_version": "ambit.controller-launch-plan/v0.4", "run_id": frozen.run_id,
+    launch = {**profile(), "schema_version": "ambit.controller-launch-plan/v0.5", "run_id": frozen.run_id,
+              "network_capture_profile": "/var/lib/ambit/controller-profiles/network.json", "network_capture_profile_sha256": "f" * 64,
               "output_directory": str(tmp_path / "output"),
               "filesystem_capture_profile": "/var/lib/ambit/controller-profiles/filesystem.json",
               "filesystem_capture_profile_sha256": "c" * 64,
@@ -128,6 +130,35 @@ def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enroll
         return ExecutableCapture()
     monkeypatch.setattr(module, "activate_controller_executable_capture", activate_executable)
 
+    class NetworkCapture:
+        is_active = True
+        def require_live(self):
+            if network_exited:
+                raise ValueError('network collector exited')
+        def require_enrollment(self):
+            assert 'enroll' in events
+            self.require_live()
+        def stop(self, *, controller_finished_boottime_ns):
+            assert controller_finished_boottime_ns == 180
+            events.append('network-drain')
+            if network_finalization_failure:
+                raise ValueError('network finalization failed')
+            self.is_active = False
+            root = tmp_path / 'output/network-capture'
+            root.mkdir(mode=0o700)
+            captured._write(root / 'SHA256SUMS', b'network-fixture-marker\n')
+            return {'network_channel_clean': network_clean, 'full_workflow_qualified': False}
+        def abort(self, reason):
+            events.append('abort-network')
+            self.is_active = False
+    def activate_network(**kwargs):
+        assert kwargs['target_cgroup'] == cgroup
+        events.append('network-ready')
+        if network_readiness_failure:
+            raise ValueError('network readiness failed')
+        return NetworkCapture()
+    monkeypatch.setattr(module, 'activate_controller_network_capture', activate_network)
+
     class Child:
         pid = 1234
         finished = False
@@ -169,7 +200,7 @@ def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enroll
 def test_launch_orders_sensor_readiness_enrollment_release_and_drain(tmp_path: Path, monkeypatch, returncode) -> None:
     events, options = setup_launch(tmp_path, monkeypatch, returncode=returncode)
     receipt = module.launch_controller(**options)
-    assert events == ["ready", "filesystem-ready", "executable-ready", "spawn", "enroll", "release", "reap", "filesystem-drain", "drain", "executable-drain"]
+    assert events == ["ready", "filesystem-ready", "executable-ready", "network-ready", "spawn", "enroll", "release", "reap", "network-drain", "filesystem-drain", "drain", "executable-drain"]
     assert receipt["launch_result"]["process_returncode"] == returncode
     assert receipt["launch_result"]["process_capture"]["process_channel_clean"] is True
     assert receipt["launch_result"]["filesystem_capture"]["filesystem_channel_clean"] is True
@@ -189,7 +220,7 @@ def test_enrollment_failure_never_releases_controller_and_aborts_after_reaping(t
     events, options = setup_launch(tmp_path, monkeypatch, enrollment_failure=True)
     with pytest.raises(ValueError, match="enrollment failed"):
         module.launch_controller(**options)
-    assert events == ["ready", "filesystem-ready", "executable-ready", "spawn", "enroll", "terminate-child", "not-released", "reap", "abort-executable", "abort-filesystem", "abort-capture"]
+    assert events == ["ready", "filesystem-ready", "executable-ready", "network-ready", "spawn", "enroll", "terminate-child", "not-released", "reap", "abort-network", "abort-executable", "abort-filesystem", "abort-capture"]
     assert not (tmp_path / "output/SHA256SUMS").exists()
 
 
@@ -197,7 +228,7 @@ def test_background_descendants_prevent_clean_finalization(tmp_path: Path, monke
     events, options = setup_launch(tmp_path, monkeypatch, descendants_remain=True)
     with pytest.raises(ValueError, match="descendants remain"):
         module.launch_controller(**options)
-    assert events[-4:] == ["terminate-scope", "abort-executable", "abort-filesystem", "abort-capture"]
+    assert events[-5:] == ["terminate-scope", "abort-network", "abort-executable", "abort-filesystem", "abort-capture"]
     assert "drain" not in events
     assert not (tmp_path / "output/SHA256SUMS").exists()
 
@@ -228,6 +259,8 @@ def test_old_process_only_profile_cannot_start_a_new_live_launch(tmp_path, monke
     del value["filesystem_capture_profile_sha256"]
     del value["executable_capture_profile"]
     del value["executable_capture_profile_sha256"]
+    del value['network_capture_profile']
+    del value['network_capture_profile_sha256']
     path.chmod(0o600)
     path.write_bytes(_canonical(value))
     path.chmod(0o400)
@@ -279,3 +312,30 @@ def test_scope_population_parser_rejects_missing_or_ambiguous_kernel_state(tmp_p
         (tmp_path / "cgroup.events").write_text(payload)
         with pytest.raises(ValueError, match="population"):
             module._controller_scope_populated(tmp_path)
+
+
+@pytest.mark.parametrize('option', ['network_readiness_failure', 'network_exited'])
+def test_network_failure_prevents_spawn_and_cleans_owned_prefix(tmp_path, monkeypatch, option):
+    events, options = setup_launch(tmp_path, monkeypatch, **{option: True})
+    with pytest.raises(ValueError, match='network'):
+        module.launch_controller(**options)
+    assert 'spawn' not in events
+    assert events[-3:] == ['abort-executable', 'abort-filesystem', 'abort-capture']
+    assert not (tmp_path / 'output/SHA256SUMS').exists()
+
+
+def test_network_loss_does_not_change_task_exit_but_invalidates_trace_quality(tmp_path, monkeypatch):
+    events, options = setup_launch(tmp_path, monkeypatch, network_clean=False)
+    report = module.launch_controller(**options)['launch_result']
+    assert report['process_returncode'] == 0
+    assert report['network_capture']['network_channel_clean'] is False
+    assert report['event_channels_clean'] is False
+
+
+def test_network_finalization_failure_retains_task_exit_and_aborts_other_sources(tmp_path, monkeypatch):
+    events, options = setup_launch(tmp_path, monkeypatch, network_finalization_failure=True)
+    with pytest.raises(ValueError, match='network finalization'):
+        module.launch_controller(**options)
+    assert json.loads((tmp_path / 'output/task-exit.json').read_bytes())['process_returncode'] == 0
+    assert events[-4:] == ['abort-network', 'abort-executable', 'abort-filesystem', 'abort-capture']
+    assert not (tmp_path / 'output/SHA256SUMS').exists()

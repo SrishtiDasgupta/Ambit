@@ -1,5 +1,18 @@
 # AMBIT Production Readiness and Release Gates
 
+## Controller network launch wiring — 2026-11-11
+
+Plan/result/receipt v0.5 now require and retain controller network capture.
+The new adapter binds all three native sources to actual trusted enrollment and
+frozen launch, checks readiness before release, monitors liveness, and cleans up
+owned collectors after workload termination. CLI `verify-network` replays both
+native source health and the controller binding. Regression tests cover refused
+release, loss with successful task exit, finalization failure, changed enrollment,
+host mismatch and source substitution; user execution is pending.
+The existing v0.4 qualification generator is not a valid new-live-launch path.
+Updating its probes/configuration and combined nominal/fault platform execution
+are the next gate. No new deployment or complete-G qualification is claimed.
+
 ## Combined network lifecycle implementation — 2026-11-11
 
 `network_dynamic_runtime` and its Linux backend now own the exact three native

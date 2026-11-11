@@ -19,7 +19,7 @@ from pathlib import Path
 from .controller_capture import _canonical, _credentials, _subject, _cgroup_membership
 from .controller_capture_fault_controls import validate_collector
 from .controller_capture_linux import observe_controller_process
-from .controller_capture_qualification import trusted_file
+from .trusted_capture_inputs import trusted_file
 from .controller_process_capture import _manifest
 from .network_connect_qualification_capture import build_network_socket_operation_v03_stream
 from .production_native_run_evidence import _file

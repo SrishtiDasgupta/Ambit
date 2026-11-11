@@ -96,7 +96,7 @@ def _replay(store: ControllerCaptureStore, root: Path) -> dict[str, object]:
     profile_payload = store._read(root / "profile.json")
     profile = decode_controller_filesystem_profile(profile_payload)
     profile_sha = hashlib.sha256(profile_payload).hexdigest()
-    if (launch["schema_version"] not in {"ambit.controller-launch-plan/v0.3", "ambit.controller-launch-plan/v0.4"}
+    if (launch["schema_version"] not in {"ambit.controller-launch-plan/v0.3", "ambit.controller-launch-plan/v0.4", "ambit.controller-launch-plan/v0.5"}
             or launch["filesystem_capture_profile_sha256"] != profile_sha
             or store._read(Path(launch["filesystem_capture_profile"])) != profile_payload
             or root != Path(launch["output_directory"]) / "filesystem-capture"):
@@ -229,7 +229,7 @@ def activate_controller_filesystem_capture(*, store: ControllerCaptureStore, run
     if hashlib.sha256(payload).hexdigest() != profile_sha256 or hashlib.sha256(launch_payload).hexdigest() != launch_plan_sha256:
         raise ValueError("controller filesystem profile or launch digest disagrees")
     profile, launch = decode_controller_filesystem_profile(payload), decode_controller_launch_plan(launch_payload)
-    if (launch["schema_version"] not in {"ambit.controller-launch-plan/v0.3", "ambit.controller-launch-plan/v0.4"} or launch["run_id"] != run_id
+    if (launch["schema_version"] not in {"ambit.controller-launch-plan/v0.3", "ambit.controller-launch-plan/v0.4", "ambit.controller-launch-plan/v0.5"} or launch["run_id"] != run_id
             or launch["filesystem_capture_profile"] != str(profile_path) or launch["filesystem_capture_profile_sha256"] != profile_sha256
             or launch["cgroup_directory"] != str(target_cgroup) or output_directory != Path(launch["output_directory"]) / "filesystem-capture"):
         raise ValueError("controller filesystem frozen launch or scope disagrees")
