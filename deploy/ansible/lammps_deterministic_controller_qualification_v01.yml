@@ -83,14 +83,16 @@
           - ambit_lammps_controller_scheduler_cluster is match('^[A-Za-z0-9_.:-]+$')
           - ambit_lammps_controller_expected_sources | length == 14
           - ambit_lammps_controller_expected_sources | select('match', '^[0-9a-f]{64}$') | list | length == 14
-          - ambit_lammps_controller_nodes | int >= 4
+          - ambit_lammps_controller_nodes | int >= 2
           - ambit_lammps_controller_nodes | int <= 17
-          - ambit_lammps_controller_mpi_ranks | int >= (ambit_lammps_controller_nodes | int) * 2
+          - ambit_lammps_controller_mpi_ranks | int >= (ambit_lammps_controller_nodes | int)
           - (ambit_lammps_controller_mpi_ranks | int) % (ambit_lammps_controller_nodes | int) == 0
-          - ambit_lammps_controller_time_limit_seconds | int >= 1
+          - ambit_lammps_controller_time_limit_seconds | int >= 60
+          - (ambit_lammps_controller_time_limit_seconds | int) % 60 == 0
           - ambit_lammps_controller_poll_interval_seconds | int >= 1
           - ambit_lammps_controller_poll_interval_seconds | int <= 60
           - not ((ambit_lammps_controller_negative_probe | bool) and (ambit_lammps_controller_concurrency_probe | bool))
+          - ambit_native_run_plan_schema == 'ambit.production-native-run-plan/v0.7'
           - ambit_native_run_registry_root == '/var/lib/ambit/native-run-registry'
           - ambit_native_run_registration_executable is match('^/opt/ambit/native-launch/[0-9a-f]{64}/ambit-native-launch-service-v01[.]pyz$')
           - ambit_native_run_registration_executable_sha256 is match('^[0-9a-f]{64}$')
@@ -300,6 +302,8 @@
         ambit_lammps_controller_common_argv:
           - --scheduler-cluster
           - "{{ ambit_lammps_controller_scheduler_cluster }}"
+          - --min-nodes
+          - '2'
           - --nodes
           - "{{ ambit_lammps_controller_nodes | string }}"
           - --mpi-ranks
@@ -420,8 +424,10 @@
           - 70056674ae640d197bd209804e730982da62363d7258221e026522dd14f806b3
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
-          - --attempt
-          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
+          - --attempt-envelope
+          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,1024,{{ ambit_lammps_controller_time_limit_seconds }},2"
+          - --attempt-envelope
+          - "2,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,1024,{{ ambit_lammps_controller_time_limit_seconds }},2"
       changed_when: true
 
     - name: Preregister fault-recovery deterministic run before controller start
@@ -455,10 +461,10 @@
           - 70056674ae640d197bd209804e730982da62363d7258221e026522dd14f806b3
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
-          - --attempt
-          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_nodes }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
-          - --attempt
-          - "2,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
+          - --attempt-envelope
+          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,1024,{{ ambit_lammps_controller_time_limit_seconds }},2"
+          - --attempt-envelope
+          - "2,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,1024,{{ ambit_lammps_controller_time_limit_seconds }},2"
       changed_when: true
 
     - name: Preregister first concurrent deterministic run
@@ -493,8 +499,10 @@
           - 70056674ae640d197bd209804e730982da62363d7258221e026522dd14f806b3
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
-          - --attempt
-          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
+          - --attempt-envelope
+          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,1024,{{ ambit_lammps_controller_time_limit_seconds }},2"
+          - --attempt-envelope
+          - "2,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,1024,{{ ambit_lammps_controller_time_limit_seconds }},2"
       changed_when: true
 
     - name: Preregister second concurrent deterministic run
@@ -529,8 +537,10 @@
           - 70056674ae640d197bd209804e730982da62363d7258221e026522dd14f806b3
           - --valid-for-seconds
           - "{{ ((ambit_lammps_controller_time_limit_seconds | int) * 2 + 86400) | string }}"
-          - --attempt
-          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,{{ (ambit_lammps_controller_nodes | int) * 1024 }},{{ ambit_lammps_controller_time_limit_seconds }},2"
+          - --attempt-envelope
+          - "1,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,1024,{{ ambit_lammps_controller_time_limit_seconds }},2"
+          - --attempt-envelope
+          - "2,{{ ambit_lammps_controller_nodes }},{{ ambit_lammps_controller_mpi_ranks }},1,1024,{{ ambit_lammps_controller_time_limit_seconds }},2"
       changed_when: true
 
     - name: Submit one ordinary unrelated canary job for authority denial

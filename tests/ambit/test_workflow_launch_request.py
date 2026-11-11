@@ -99,6 +99,61 @@ def test_requested_topology_above_envelope_does_not_submit(tmp_path):
     assert gateway.calls == []
 
 
+@pytest.mark.parametrize("nodes,tasks", [(1, 1), (5, 10), (2, 10)])
+def test_runtime_envelope_failure_is_retained_without_a_backend_attempt(nodes, tasks):
+    runtime = runtime_facts()
+    runtime = replace(runtime, resources=replace(runtime.resources, min_nodes=2))
+    backend = Backend()
+    harness = LammpsWorkflowHarness(facts=runtime, backend=backend)
+    harness.execute(call(harness, WorkflowToolName.PREPARE_RUN))
+    requested = WorkflowLaunchRequest(nodes=nodes, tasks=tasks)
+    response = harness.execute(replace(
+        call(harness, WorkflowToolName.SUBMIT_ATTEMPT, operation="lammps-attempt"),
+        launch=requested,
+    ))
+    assert response.exchange.result.reason == "launch-topology-outside-runtime-envelope"
+    assert response.exchange.result.outcome.value == "failed"
+    assert response.exchange.result.attempt_id is None
+    assert not backend.launches
+    assert harness.state.bound_attempt_ids == ()
+    assert response.exchange.call.launch == requested
+    assert decode_workflow_tool_journal(encode_workflow_tool_journal(harness.exchanges)) == harness.exchanges
+
+
+def test_scheduler_refuses_below_minimum_even_without_harness(tmp_path):
+    gateway = Gateway()
+    scheduler = LammpsWorkflowSchedulerLinux(configuration(tmp_path), gateway=gateway)
+    runtime = facts(tmp_path, nodes=2, mpi_ranks=4)
+    runtime = replace(runtime, resources=replace(runtime.resources, min_nodes=2))
+    scheduler.prepare_run(runtime)
+    with pytest.raises(LammpsWorkflowSchedulerLinuxError, match="resource envelope"):
+        scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=1, tasks=2))
+    assert gateway.calls == []
+
+
+def test_executor_does_not_claim_a_different_fixed_memory_setting(tmp_path):
+    runtime = facts(tmp_path)
+    assert LammpsWorkflowSchedulerLinux._facts_are_supported(runtime)
+    changed = replace(runtime, resources=replace(runtime.resources, memory_per_node_mib=4096))
+    assert not LammpsWorkflowSchedulerLinux._facts_are_supported(changed)
+
+
+@pytest.mark.parametrize("nodes,tasks", [(2, 2), (2, 4), (4, 4)])
+def test_native_context_does_not_force_the_maximum_or_a_successful_shape(nodes, tasks):
+    runtime = runtime_facts()
+    runtime = replace(runtime, resources=replace(runtime.resources, min_nodes=2))
+    backend = Backend()
+    harness = LammpsWorkflowHarness(facts=runtime, backend=backend)
+    harness.execute(call(harness, WorkflowToolName.PREPARE_RUN))
+    requested = WorkflowLaunchRequest(nodes=nodes, tasks=tasks)
+    harness.execute(replace(
+        call(harness, WorkflowToolName.SUBMIT_ATTEMPT, operation="lammps-attempt"),
+        launch=requested,
+    ))
+    assert backend.launches == [requested]
+    assert harness.exchanges[-1].call.launch == requested
+
+
 def test_model_wire_preserves_an_explicit_choice_and_rejects_missing_fields():
     from src.ambit.lammps_agent_model_adapter import CanonicalLammpsAgentModel, LammpsAgentModelAdapterError
     from tests.ambit.test_lammps_agent_model_adapter import canonical, request, response, Transport
@@ -107,7 +162,7 @@ def test_model_wire_preserves_an_explicit_choice_and_rejects_missing_fields():
     document["action"] = {
         "tool": "submit_attempt", "artifact_ids": [], "operation_id": "lammps-attempt",
         "attempt_id": None, "launch": {"nodes": 1, "tasks": 1},
-        "inspection": None,
+        "inspection": None, "observation": None,
     }
     decision = CanonicalLammpsAgentModel(Transport(canonical(document))).decide(request())
     assert decision.action.launch == WorkflowLaunchRequest(nodes=1, tasks=1)

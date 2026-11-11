@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Align controller context and launchers with topology envelopes
+
+Added runtime facts v0.2 with explicit minimum/maximum topology and per-node memory.
+The harness records unsupported choices without calling the backend; native
+scheduler submission and recovery check the same limits. Both CLIs propagate the
+minimum; agent/deterministic qualification playbooks select two and preregister two
+identical v0.7 envelopes. Removed forced first-rank and polling parameters from
+agent profiles and shell launchers. Updated prompts, exact profile metadata v0.6,
+and regressions for model-visible limits, replay and source configuration. Preserved
+the deterministic scripted fault exercise as qualification-only, not a proposed
+common experimental fault. Common-fault/R reconciliation and platform qualification
+remain open. Bash syntax, Ruby YAML checks, and obsolete shell invocation rejection
+were checked locally; Python, pytest, Git and live platform work were not executed.
+
 ## 2026-11-11 — Native admission records limits separately from actual allocation
 
 Implemented run plan v0.7 topology envelopes across trusted registration, Slurm

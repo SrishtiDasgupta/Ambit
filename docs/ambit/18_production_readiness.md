@@ -1,5 +1,32 @@
 # AMBIT Production Readiness and Release Gates
 
+## Controller/profile envelope integration — local implementation, 2026-11-11
+
+Runtime facts v0.2 now expose `min_nodes`, `max_nodes`, `max_mpi_ranks`, and fixed
+`memory_per_node_mib`. Native qualification launchers pass minimum two and register
+v0.7 envelopes with identical limits for both attempts, for agent and deterministic
+controllers alike. Profile metadata v0.6 records these limits and declares the
+common fault `not-configured`. Removed the agent profile/launcher initial-rank and
+polling overrides; old positional commands and old extra variables are rejected.
+Prompts now describe explicit launch, inspection and monitoring choices. The
+per-node memory value is 1024 MiB, matching the existing Slurm `--mem=1024M`, rather
+than presenting maximum-allocation total memory as a per-node setting.
+
+The harness retains out-of-envelope requests as failed tool results without a
+backend submission. The scheduler independently checks the same bounds during
+submission and recovery. Scientific permissions and native outcomes remain separate.
+Regressions cover canonical context, model disclosure, CLI propagation, no-submit
+failure, fixed memory, matched registration, and obsolete invocations. Bash syntax,
+Ruby YAML inspection and two local invalid-argument shell checks passed. Python,
+pytest, Git and platform commands were not run by the assistant.
+
+**Still pending:** user-run regressions, new immutable builds/profiles/prompt pins,
+and real-platform qualification of launch choices, inspection, monitoring and
+cancellation. The old deterministic rank-mismatch exercise is retained only as a
+controller-policy qualification; a shared experimental fault, justified R and
+feasible common budgets remain unfrozen. No comparative data, complete G, oracle
+validation or concurrent-analysis qualification is claimed.
+
 ## Native topology envelopes — local implementation, 2026-11-11
 
 Run plan v0.7 separates node/rank ceilings from the actual allocation. Trusted
@@ -16,11 +43,9 @@ out-of-envelope evidence. They have **not been run by the assistant**. The prior
 controller correction was pushed/pulled by the user; no new platform receipt is
 claimed here. Existing exact plans retain exact replay semantics.
 
-**Deployment gate remains closed:** profile/launcher and prompt integration must
-disclose the same minimum and maxima to both controllers, remove old agent launch
-overrides, and freeze the common fault condition without forcing an initial request.
-No current qualification command has been switched to v0.7. New source pins and
-real Slurm qualification over the admitted topology range are required. This change
+The subsequent controller/profile integration above switches the qualification
+sources to v0.7 and discloses the minimum and maxima. **Deployment still requires**
+new source pins and real Slurm qualification over the admitted topology range. This change
 does not complete G, concurrency qualification, oracle validation, or comparative
 experiment admission.
 

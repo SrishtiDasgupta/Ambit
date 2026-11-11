@@ -91,7 +91,7 @@ def _smoke_profile() -> dict[str, object]:
     return profile
 
 
-def _prepare(tmp_path: Path, *, kind: str, initial_ranks: int | None = None) -> Path:
+def _prepare(tmp_path: Path, *, kind: str) -> Path:
     smoke = tmp_path / "smoke.yml"
     _write_yaml(smoke, _smoke_profile())
     destination = tmp_path / "profiles"
@@ -110,7 +110,6 @@ def _prepare(tmp_path: Path, *, kind: str, initial_ranks: int | None = None) -> 
         nodes=4,
         mpi_ranks=8,
         time_limit_seconds=172800,
-        initial_mpi_ranks=initial_ranks,
         created_at_utc="2026-10-30T18:00:00Z",
     )
     return destination
@@ -121,7 +120,7 @@ def _json(path: Path) -> dict[str, object]:
 
 
 def test_prepares_nominal_agent_profiles_and_complete_manifest(tmp_path: Path) -> None:
-    root = _prepare(tmp_path, kind="agent", initial_ranks=8)
+    root = _prepare(tmp_path, kind="agent")
 
     assert sorted(path.name for path in root.iterdir()) == [
         "SHA256SUMS",
@@ -131,7 +130,7 @@ def test_prepares_nominal_agent_profiles_and_complete_manifest(tmp_path: Path) -
     controller = _json(root / "controller-profile.json")
     assert controller["ambit_lammps_agent_nodes"] == 4
     assert controller["ambit_lammps_agent_mpi_ranks"] == 8
-    assert controller["ambit_lammps_agent_initial_mpi_ranks"] == 8
+    assert "ambit_lammps_agent_initial_mpi_ranks" not in controller
     assert controller["ambit_lammps_agent_time_limit_seconds"] == 172800
     assert "ambit_lammps_agent_admission_socket" not in controller
     assert "ambit_lammps_agent_admission_timeout_seconds" not in controller
@@ -146,10 +145,18 @@ def test_prepares_nominal_agent_profiles_and_complete_manifest(tmp_path: Path) -
     assert controller["ambit_native_run_registration_executable_sha256"] == HEX
     assert controller["ambit_native_run_execution_uid"] == 39200065
     metadata = _json(root / "profile-metadata.json")
-    assert metadata["schema_version"] == "ambit.lammps-measurement-profiles/v0.5"
-    assert metadata["admission_mode"] == "preregistered-selector-ordinary-sbatch"
+    assert metadata["schema_version"] == "ambit.lammps-measurement-profiles/v0.6"
+    assert metadata["admission_mode"] == "preregistered-topology-envelope-ordinary-sbatch"
     assert metadata["eligible_nodes"][-1] == "white-lion-node-small"
     assert metadata["time_limit_seconds"] == 172800
+    assert metadata["resource_envelope"] == {
+        "min_nodes": 2, "max_nodes": 4, "max_mpi_ranks": 8,
+        "cpus_per_task": 1, "memory_per_node_mib": 1024,
+        "time_limit_seconds": 172800, "max_workload_steps": 2,
+        "max_attempts": 2,
+    }
+    assert metadata["fault_condition"] == "not-configured"
+    assert "initial_mpi_ranks" not in metadata
     manifest = (root / "SHA256SUMS").read_text(encoding="ascii").splitlines()
     assert len(manifest) == 2
     for line in manifest:
@@ -157,13 +164,13 @@ def test_prepares_nominal_agent_profiles_and_complete_manifest(tmp_path: Path) -
         assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
 
 
-def test_prepares_fault_agent_profiles_with_one_bounded_retry(tmp_path: Path) -> None:
-    root = _prepare(tmp_path, kind="agent", initial_ranks=4)
+def test_agent_profile_has_no_forced_initial_topology(tmp_path: Path) -> None:
+    root = _prepare(tmp_path, kind="agent")
 
     controller = _json(root / "controller-profile.json")
     assert controller["ambit_lammps_agent_nodes"] == 4
     assert controller["ambit_lammps_agent_mpi_ranks"] == 8
-    assert controller["ambit_lammps_agent_initial_mpi_ranks"] == 4
+    assert controller["ambit_native_run_plan_schema"] == "ambit.production-native-run-plan/v0.7"
     assert not any(path.name.startswith("attempt-") for path in root.iterdir())
 
 
@@ -175,6 +182,18 @@ def test_prepares_all_three_deterministic_capture_profiles(tmp_path: Path) -> No
     assert controller["ambit_lammps_controller_mpi_ranks"] == 8
     assert "ambit_lammps_controller_admission_socket" not in controller
     assert "ambit_lammps_controller_admission_timeout_seconds" not in controller
+
+
+def test_agent_and_deterministic_profiles_publish_identical_resource_limits(tmp_path: Path) -> None:
+    limits = []
+    for kind in ("agent", "deterministic"):
+        directory = tmp_path / kind
+        directory.mkdir()
+        root = _prepare(directory, kind=kind)
+        limits.append(_json(root / "profile-metadata.json")["resource_envelope"])
+        controller = _json(root / "controller-profile.json")
+        assert controller["ambit_native_run_plan_schema"] == "ambit.production-native-run-plan/v0.7"
+    assert limits[0] == limits[1]
 
 
 def test_rejects_nonintegral_topology_and_existing_destination(tmp_path: Path) -> None:
@@ -193,13 +212,12 @@ def test_rejects_nonintegral_topology_and_existing_destination(tmp_path: Path) -
         nodes=3,
         mpi_ranks=8,
         time_limit_seconds=300,
-        initial_mpi_ranks=8,
     )
     with pytest.raises(LammpsMeasurementProfileError, match="topology"):
         prepare_lammps_measurement_profiles(**arguments)
-    arguments["nodes"] = 2
-    arguments["mpi_ranks"] = 2
-    with pytest.raises(LammpsMeasurementProfileError, match="two integral ranks"):
+    arguments["nodes"] = 1
+    arguments["mpi_ranks"] = 1
+    with pytest.raises(LammpsMeasurementProfileError, match="topology"):
         prepare_lammps_measurement_profiles(**arguments)
     arguments["nodes"] = 4
     arguments["mpi_ranks"] = 8

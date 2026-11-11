@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "$#" -ne 3 && "$#" -ne 4 ]]; then
-    echo "usage: run_lammps_agent_controller_qualification_v01.sh QUALIFICATION_ID MODEL_PROFILE INITIAL_MPI_RANKS [CAPTURE_PROFILE]" >&2
+if [[ "$#" -ne 2 && "$#" -ne 3 ]]; then
+    echo "usage: run_lammps_agent_controller_qualification_v01.sh QUALIFICATION_ID MODEL_PROFILE [CAPTURE_PROFILE]" >&2
     exit 2
 fi
 
 qualification_id="$1"
 model_profile="$2"
-initial_mpi_ranks="$3"
-capture_profile="${4:-}"
+capture_profile="${3:-}"
 interrupt_sequence="${AMBIT_LAMMPS_AGENT_INTERRUPT_AFTER_DECISION_SEQUENCE:-0}"
 concurrency_probe="${AMBIT_LAMMPS_AGENT_CONCURRENCY_PROBE:-0}"
 if [[ ! "$qualification_id" =~ ^lammps-agent-controller-qualification-[0-9]{8}-[0-9]{3}$ ]]; then
@@ -18,10 +17,6 @@ if [[ ! "$qualification_id" =~ ^lammps-agent-controller-qualification-[0-9]{8}-[
 fi
 if [[ "$model_profile" != "qwen" && "$model_profile" != "gpt-oss" && "$model_profile" != "apertus" && "$model_profile" != "deepseek" ]]; then
     echo "invalid agent-controller model profile: $model_profile" >&2
-    exit 2
-fi
-if [[ "$initial_mpi_ranks" != "4" && "$initial_mpi_ranks" != "8" ]]; then
-    echo "invalid initial MPI rank count: $initial_mpi_ranks" >&2
     exit 2
 fi
 if [[ -n "$capture_profile" && ( "$capture_profile" != /* || ! -f "$capture_profile" || -L "$capture_profile" ) ]]; then
@@ -38,10 +33,6 @@ if [[ "$concurrency_probe" != "0" && "$concurrency_probe" != "1" ]]; then
 fi
 if [[ "$interrupt_sequence" != "0" && "$concurrency_probe" == "1" ]]; then
     echo "agent interruption and concurrency probes are mutually exclusive" >&2
-    exit 2
-fi
-if [[ "$concurrency_probe" == "1" && "$initial_mpi_ranks" != "8" ]]; then
-    echo "agent concurrency qualification requires the ordinary eight-rank topology" >&2
     exit 2
 fi
 
@@ -139,7 +130,6 @@ ansible_arguments=(
     -e "ambit_lammps_agent_qualification_id=$qualification_id" \
     -e "ambit_lammps_agent_scheduler_cluster=white-lion" \
     -e "ambit_lammps_agent_model_profile=$model_profile" \
-    -e "ambit_lammps_agent_initial_mpi_ranks=$initial_mpi_ranks" \
     -e "ambit_lammps_agent_playbook_sha256=$playbook_sha256" \
     -e "ambit_lammps_agent_cli_sha256=$controller_cli_sha256" \
     -e "ambit_lammps_agent_controller_sha256=$controller_sha256" \

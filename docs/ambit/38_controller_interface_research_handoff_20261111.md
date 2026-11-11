@@ -295,6 +295,16 @@ does not establish that every strategy fits the inherited limits.
 
 ### Remaining controller work
 
+Profile/context integration (2026-11-11, locally implemented): runtime facts v0.2
+disclose min/max nodes, maximum ranks and fixed memory per node. The native agent
+and deterministic launchers supply minimum two and register identical v0.7 limits
+for each of two possible attempts. Harness and scheduler reject unsupported
+requests without substituting a topology. Agent profile and launcher initial-rank
+and polling overrides are removed; obsolete commands are rejected. Profile metadata
+v0.6 records limits and says the common fault is not configured. Prompts explain
+controller-owned launch/inspection/monitoring choices. These are implementation
+changes, not new platform qualifications or a frozen comparison protocol.
+
 Native admission slice (2026-11-11, locally implemented): v0.7 run plans now encode
 topology ceilings independently of scientific R. The same frozen envelope can be
 registered for each attempt, and Slurm's actual allocation supplies the immutable
@@ -315,9 +325,8 @@ range qualification remain pending; the old forced-fault launchers remain blocke
 3. Freeze the common fault condition, treatment information, and R; review the
    deterministic recovery rule. The old forced initial-rank mismatch is not an
    admitted replacement for a fault under agent-selected launches.
-4. Integrate the implemented topology-envelope admission with explicit requests;
-   update prompts,
-   profile generation, qualification launchers and interruption/replay checks.
+4. Qualify the integrated topology-envelope context, updated prompts/profile
+   generation and launchers, including interruption/replay checks.
    Do not reinterpret retained exact plans or silently override a controller request.
 5. Run user-executed portable tests, then affected platform qualifications and the
    targeted interface sensitivity check before comparative scientific runs.

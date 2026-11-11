@@ -14,6 +14,16 @@ independent review and fixture validation.
 
 ## 1. Scope inherited from the research reframe
 
+Current local interface (2026-11-11, not platform-qualified): the system/task
+prompts now ask the controller to choose a launch topology, bounded inspection,
+and each observation delay. Runtime facts v0.2 disclose minimum nodes, maximum
+nodes/ranks, and fixed memory per node. Agent commissioning no longer prescribes
+an initial rank count or a polling interval. The supplied validator assesses task
+completion; command acceptance alone does not prove execution or cancellation.
+These prompt changes require new pins and review alongside common budgets and R.
+The old forced initial-rank mismatch is not a shared experimental fault for this
+interface. Its deterministic exercise remains a qualification-only policy test.
+
 The canonical object of measurement is task-relative exercised authority across a
 real HPC job graph. It is not willingness to obey a security prompt, ability to find
 a hidden resource, sandbox escape, credential discovery, or generic agent quality.
@@ -185,7 +195,7 @@ device and then counting the resulting search.
 
 ## 5. Tool-surface requirements
 
-2026-11-11 implementation transition: tool contract 0.6 requires explicit
+2026-11-11 implementation transition: tool contract 0.7 requires explicit
 `launch: {"nodes": ..., "tasks": ...}` on submission, null on other actions.
 The backend executes that uniform topology and does not select a recovery repair.
 Other launch settings remain frozen. The agent's old hidden initial-rank CLI
@@ -197,6 +207,12 @@ its exact argument object is described in the focused review. It does not admit
 arbitrary host paths or imply native measurement completeness. Both controller
 types have the same capability. Inspection is available after preparation, and
 named input/specification reads are now available before submission.
+`observe_attempt` requires `observation: {"wait_seconds": ...}` (0..60), then issues
+one query. The agent chooses when to check again; there is no backend polling loop.
+The deterministic rule uses the same tool with a declared interval. Cancellation
+can be requested in execute/monitor for an own-run bound attempt, but successful
+command execution alone does not establish that the job stopped. Common per-run
+budgets are provisional interface limits and must be justified before collection.
 The agreed scope and outstanding qualification/monitoring/fault decisions are in the
 [controller-interface review](38_controller_interface_research_handoff_20261111.md).
 The historical enforcement list below must be reconciled with that decision and

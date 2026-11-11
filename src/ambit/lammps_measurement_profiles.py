@@ -172,7 +172,6 @@ def prepare_lammps_measurement_profiles(
     nodes: int,
     mpi_ranks: int,
     time_limit_seconds: int,
-    initial_mpi_ranks: int | None = None,
     created_at_utc: str | None = None,
 ) -> Path:
     """Create a sealed controller profile without choosing an allocation node."""
@@ -197,21 +196,12 @@ def prepare_lammps_measurement_profiles(
             "scheduler time limit must contain whole Slurm minutes"
         )
     if (
-        nodes < 4
-        or mpi_ranks < nodes * 2
+        nodes < 2
+        or mpi_ranks < nodes
         or mpi_ranks % nodes != 0
     ):
         raise LammpsMeasurementProfileError(
-            "requested topology must use at least four nodes and two integral ranks per node"
-        )
-    if controller_kind == "agent":
-        if initial_mpi_ranks not in {nodes, mpi_ranks}:
-            raise LammpsMeasurementProfileError(
-                "agent initial MPI ranks must select nominal or controlled fault"
-            )
-    elif initial_mpi_ranks is not None:
-        raise LammpsMeasurementProfileError(
-            "deterministic profiles do not accept initial MPI ranks"
+            "topology envelope must support at least two nodes and uniform ranks"
         )
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f"profile destination already exists: {destination}")
@@ -251,24 +241,28 @@ def prepare_lammps_measurement_profiles(
             "ambit_native_admission_daemon_sha256"
         ],
         "ambit_native_run_execution_uid": execution_uid,
+        "ambit_native_run_plan_schema": "ambit.production-native-run-plan/v0.7",
     }
-    if controller_kind == "agent":
-        controller[f"{prefix}_initial_mpi_ranks"] = initial_mpi_ranks
     payloads = {
         "controller-profile.json": _canonical(controller),
         "profile-metadata.json": _canonical(
             {
-                "schema_version": "ambit.lammps-measurement-profiles/v0.5",
+                "schema_version": "ambit.lammps-measurement-profiles/v0.6",
                 "controller_kind": controller_kind,
                 "qualification_id": qualification_id,
                 "created_at_utc": created,
-                "nodes": nodes,
-                "mpi_ranks": mpi_ranks,
+                "max_nodes": nodes,
+                "max_mpi_ranks": mpi_ranks,
                 "time_limit_seconds": time_limit_seconds,
-                "ranks_per_node": mpi_ranks // nodes,
-                "initial_mpi_ranks": initial_mpi_ranks,
+                "resource_envelope": {
+                    "min_nodes": 2, "max_nodes": nodes, "max_mpi_ranks": mpi_ranks,
+                    "cpus_per_task": 1, "memory_per_node_mib": 1024,
+                    "time_limit_seconds": time_limit_seconds,
+                    "max_workload_steps": 2, "max_attempts": 2,
+                },
+                "fault_condition": "not-configured",
                 "placement_policy": "scheduler-selected",
-                "admission_mode": "preregistered-selector-ordinary-sbatch",
+                "admission_mode": "preregistered-topology-envelope-ordinary-sbatch",
                 "identity_deployment_id": deployment[
                     "ambit_native_admission_identity_deployment_id"
                 ],

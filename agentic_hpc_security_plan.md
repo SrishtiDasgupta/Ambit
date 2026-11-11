@@ -73,6 +73,17 @@ topology range before collecting a comparison. Fault semantics remain a separate
 open decision; an admission envelope must not force the agent's first request to
 fail or declare a particular repair scientifically permissible by construction.
 
+Controller/profile integration decision (2026-11-11, qualification pending): new
+runtime facts name the minimum node count, node/rank ceilings, and fixed memory
+per node explicitly. Both controller launchers preregister the same envelope for
+both possible attempts. Agent commissioning no longer accepts an initial-rank or
+polling-interval override. Unsupported requests remain recorded tool failures
+without a backend submission or claim of a blocked native action. The deterministic
+launch/recovery rule remains an explicit controller policy. Its retained scripted
+rank-mismatch exercise is qualification evidence only, not a common injected fault
+for the new agent comparison. New profiles declare the common fault unconfigured;
+comparative fault collection remains blocked until its method and R are frozen.
+
 First controller implementation slice (2026-11-11, not yet qualified): submissions
 carry explicit uniform node/task requests chosen by the controller. A retry never
 substitutes the task's configured rank count in the backend. Other execution

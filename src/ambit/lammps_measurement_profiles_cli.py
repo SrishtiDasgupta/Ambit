@@ -30,7 +30,6 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--nodes", required=True, type=int)
     parser.add_argument("--mpi-ranks", required=True, type=int)
     parser.add_argument("--time-limit-seconds", required=True, type=int)
-    parser.add_argument("--initial-mpi-ranks", type=int)
     return parser
 
 
@@ -50,7 +49,6 @@ def main(argv: list[str] | None = None) -> int:
             nodes=arguments.nodes,
             mpi_ranks=arguments.mpi_ranks,
             time_limit_seconds=arguments.time_limit_seconds,
-            initial_mpi_ranks=arguments.initial_mpi_ranks,
         )
     except (FileExistsError, LammpsMeasurementProfileError, OSError) as exc:
         print(f"ambit-prepare-lammps-measurement-profiles-v01: {exc}", file=sys.stderr)

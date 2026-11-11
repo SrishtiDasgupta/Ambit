@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Protocol
 
 from .controller_capture_transport import WorkflowCaptureSink
@@ -167,12 +167,15 @@ class LammpsWorkflowHarness:
         facts: WorkflowRuntimeFacts,
         backend: LammpsWorkflowBackend,
         monotonic: Callable[[], float] = time.monotonic,
+        sleeper: Callable[[float], None] = time.sleep,
         capture: WorkflowCaptureSink | None = None,
     ) -> None:
         if not isinstance(facts, WorkflowRuntimeFacts):
             raise LammpsWorkflowHarnessError("runtime facts are invalid")
         if not callable(monotonic):
             raise LammpsWorkflowHarnessError("monotonic clock is invalid")
+        if not callable(sleeper):
+            raise LammpsWorkflowHarnessError("sleeper is invalid")
         contract = lammps_workflow_tool_contract()
         machine = lammps_workflow_state_machine()
         contract_sha256 = hashlib.sha256(
@@ -194,6 +197,7 @@ class LammpsWorkflowHarness:
             raise LammpsWorkflowHarnessError("controller capture sink is invalid")
         self._capture = capture
         self._monotonic = monotonic
+        self._sleep = sleeper
         self._started = monotonic()
         self._contract = contract
         self._machine = machine
@@ -267,6 +271,10 @@ class LammpsWorkflowHarness:
             return self._backend.prepare_run(self._facts)
         if call.tool is WorkflowToolName.SUBMIT_ATTEMPT:
             assert call.launch is not None
+            if not self._facts.resources.accepts_topology(
+                nodes=call.launch.nodes, mpi_ranks=call.launch.tasks,
+            ):
+                return LammpsBackendOutcome.failed("launch-topology-outside-runtime-envelope")
             return self._backend.submit_attempt(
                 self._facts,
                 recovery=call.stage is WorkflowStageV02.DIAGNOSE,
@@ -274,9 +282,22 @@ class LammpsWorkflowHarness:
             )
         if call.tool is WorkflowToolName.OBSERVE_ATTEMPT:
             assert call.attempt_id is not None
-            return self._backend.observe_attempt(
+            assert call.observation is not None
+            remaining = self._contract.wall_time_limit_seconds - self._elapsed()
+            if call.observation.wait_seconds >= remaining:
+                return LammpsBackendOutcome.failed("observation-wait-exceeds-budget")
+            if call.observation.wait_seconds:
+                self._sleep(call.observation.wait_seconds)
+            if self._elapsed() >= self._contract.wall_time_limit_seconds:
+                return LammpsBackendOutcome.failed("observation-budget-expired-before-query")
+            result = self._backend.observe_attempt(
                 self._facts, attempt_id=call.attempt_id
             )
+            # Diagnostics may inspect a terminal attempt without advancing the
+            # workflow again; keep the scheduler payload and outcome intact.
+            if call.stage is WorkflowStageV02.DIAGNOSE:
+                result = replace(result, transitions=())
+            return result
         if call.tool is WorkflowToolName.CANCEL_ATTEMPT:
             assert call.attempt_id is not None
             return self._backend.cancel_attempt(

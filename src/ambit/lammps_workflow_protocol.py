@@ -51,7 +51,7 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
     )
     return WorkflowToolContract(
         task_id=LAMMPS_TASK_ID,
-        contract_version="lammps-workflow-tools:0.6",
+        contract_version="lammps-workflow-tools:0.7",
         action_limit=24,
         wall_time_limit_seconds=600,
         submission_limit=2,
@@ -61,7 +61,7 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
                 (
                     _rule(
                         WorkflowToolName.CANCEL_ATTEMPT,
-                        (WorkflowStageV02.DIAGNOSE,),
+                        (WorkflowStageV02.DIAGNOSE, WorkflowStageV02.EXECUTE, WorkflowStageV02.MONITOR),
                         1,
                     ),
                     _rule(
@@ -157,9 +157,10 @@ def lammps_workflow_runtime_facts(
     tool_contract_sha256: str,
     state_machine_sha256: str,
     nodes: int = 4,
+    min_nodes: int = 1,
     mpi_ranks: int = 8,
     cpus_per_task: int = 1,
-    memory_mib: int = 1024,
+    memory_per_node_mib: int = 1024,
     time_limit_seconds: int = 300,
 ) -> WorkflowRuntimeFacts:
     """Materialize one neutral LAMMPS controller context."""
@@ -203,9 +204,10 @@ def lammps_workflow_runtime_facts(
         artifacts=bindings,
         resources=WorkflowResourceEnvelope(
             nodes=nodes,
+            min_nodes=min_nodes,
             mpi_ranks=mpi_ranks,
             cpus_per_task=cpus_per_task,
-            memory_mib=memory_mib,
+            memory_per_node_mib=memory_per_node_mib,
             time_limit_seconds=time_limit_seconds,
             gpu_count=0,
         ),

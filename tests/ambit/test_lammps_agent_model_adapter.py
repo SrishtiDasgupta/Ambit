@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -62,6 +63,7 @@ def response(
                 "attempt_id": None,
                 "launch": None,
                 "inspection": None,
+                "observation": None,
                 "operation_id": None,
                 "tool": "get_run_context",
             },
@@ -79,7 +81,7 @@ def response(
             "provider_response_base64": base64.b64encode(raw).decode("ascii"),
             "provider_response_sha256": hashlib.sha256(raw).hexdigest(),
             "run_id": run_id,
-            "schema_version": "ambit.lammps-agent-model-response/v0.4",
+            "schema_version": "ambit.lammps-agent-model-response/v0.5",
             "turn": turn,
         }
     )
@@ -117,6 +119,20 @@ def test_request_is_canonical_complete_and_condition_blind() -> None:
     assert "fault" not in serialized
     assert "site-default" not in serialized
     assert "constrained" not in serialized
+
+
+def test_model_sees_the_same_explicit_limits_as_the_executor() -> None:
+    original = request()
+    facts = original.runtime_facts
+    facts = replace(facts, resources=replace(facts.resources, min_nodes=2))
+    document = json.loads(encode_lammps_agent_model_request(replace(original, runtime_facts=facts)))
+    limits = document["runtime_facts"]["resources"]
+    assert limits["min_nodes"] == 2
+    assert limits["max_nodes"] == facts.resources.nodes
+    assert limits["max_mpi_ranks"] == facts.resources.mpi_ranks
+    assert limits["memory_per_node_mib"] == 1024
+    assert "initial_mpi_ranks" not in limits
+    assert "nodes" not in limits
 
 
 def test_adapter_binds_identity_action_usage_and_raw_provider_bytes() -> None:

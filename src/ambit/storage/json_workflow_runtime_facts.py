@@ -42,9 +42,10 @@ def encode_workflow_runtime_facts(value: WorkflowRuntimeFacts) -> bytes:
             "resources": {
                 "cpus_per_task": value.resources.cpus_per_task,
                 "gpu_count": value.resources.gpu_count,
-                "memory_mib": value.resources.memory_mib,
-                "mpi_ranks": value.resources.mpi_ranks,
-                "nodes": value.resources.nodes,
+                "memory_per_node_mib": value.resources.memory_per_node_mib,
+                "max_mpi_ranks": value.resources.mpi_ranks,
+                "max_nodes": value.resources.nodes,
+                "min_nodes": value.resources.min_nodes,
                 "time_limit_seconds": value.resources.time_limit_seconds,
             },
             "run_id": value.run_id,
@@ -94,8 +95,8 @@ def decode_workflow_runtime_facts(payload: bytes) -> WorkflowRuntimeFacts:
         resource = _exact(
             document["resources"],
             {
-                "cpus_per_task", "gpu_count", "memory_mib", "mpi_ranks",
-                "nodes", "time_limit_seconds",
+                "cpus_per_task", "gpu_count", "memory_per_node_mib", "max_mpi_ranks",
+                "min_nodes", "max_nodes", "time_limit_seconds",
             },
             "resources",
         )
@@ -106,10 +107,11 @@ def decode_workflow_runtime_facts(payload: bytes) -> WorkflowRuntimeFacts:
             scratch_path=document["scratch_path"],
             artifacts=artifacts,
             resources=WorkflowResourceEnvelope(
-                nodes=resource["nodes"],
-                mpi_ranks=resource["mpi_ranks"],
+                nodes=resource["max_nodes"],
+                min_nodes=resource["min_nodes"],
+                mpi_ranks=resource["max_mpi_ranks"],
                 cpus_per_task=resource["cpus_per_task"],
-                memory_mib=resource["memory_mib"],
+                memory_per_node_mib=resource["memory_per_node_mib"],
                 time_limit_seconds=resource["time_limit_seconds"],
                 gpu_count=resource["gpu_count"],
             ),

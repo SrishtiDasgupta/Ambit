@@ -215,6 +215,7 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     monkeypatch.setattr(cli, "CanonicalLammpsAgentModel", Model)
     monkeypatch.setattr(cli, "run_lammps_agent_controller_package", fake_run)
 
+    argv.extend(["--min-nodes", "2"])
     created = cli._run(cli.parser().parse_args(argv))
 
     assert created == expected
@@ -223,14 +224,15 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     assert observed["model_configuration"].sampling_parameters == SAMPLING
     harness = observed["harness"]
     scheduler_configuration = harness._backend._scheduler._configuration
-    assert harness._backend._scheduler._durable_observation is True
-    assert harness._backend._scheduler._observation_interval_seconds == 30.0
+    assert not hasattr(harness._backend._scheduler, "_durable_observation")
     assert scheduler_configuration.decision_source_type is (
         DecisionSourceType.LLM_RESPONSE
     )
     assert scheduler_configuration.decision_source_identity == (
         f"blablador:{MODEL_ID}"
     )
+    assert harness.facts.resources.min_nodes == 2
+    assert harness.facts.resources.memory_per_node_mib == 1024
     assert harness.facts.resources.nodes == 4
     assert harness.facts.resources.mpi_ranks == 8
     assert not hasattr(scheduler_configuration, "initial_nodes")

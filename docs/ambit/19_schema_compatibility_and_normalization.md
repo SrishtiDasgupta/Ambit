@@ -1,5 +1,29 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Controller-visible resource envelope and profile integration — 2026-11-11
+
+`schemas.workflow_runtime_facts` and `storage.json_workflow_runtime_facts` now own
+runtime facts **v0.2**, requiring exact resource fields `min_nodes`, `max_nodes`,
+`max_mpi_ranks`, `cpus_per_task`, `memory_per_node_mib`, `time_limit_seconds`, and
+`gpu_count`. The in-memory node/rank fields remain ceilings; memory is explicitly
+per node. Missing limits or relabelled v0.1 documents fail closed. Retained packages
+require their pinned older implementation; no bytes are upgraded in place. The
+model request and controller packages embed/pin these versioned facts, so their
+outer container schemas need no implicit field substitution.
+
+`lammps_measurement_profiles` emits metadata **v0.6**, with explicit resource
+envelope, maximum attempts/steps, common fault `not-configured`, and a controller
+profile requiring native run plan v0.7. `initial_mpi_ranks` and its profile CLI
+option are removed. Agent launcher positional arguments are now qualification ID,
+model profile, optional capture/controller profile; measured-cell launcher requires
+that profile as its third argument. Old extra variables fail the playbook assertions.
+The deterministic initial-launch and observation-interval arguments remain controller
+policy, never backend substitutions. Both native playbooks use two equal envelopes.
+
+New profiles, prompts and binaries require new pins. Earlier successful receipts do
+not qualify the changed interface. The shared scientific fault and R are not chosen
+by profile generation.
+
 ## Native topology admission envelope — 2026-11-11
 
 `production_native_run_registry` owns run plan **v0.7**. Attempt objects contain

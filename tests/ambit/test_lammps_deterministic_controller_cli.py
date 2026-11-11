@@ -169,16 +169,20 @@ def test_run_wires_exact_sources_into_the_production_harness(
 
     monkeypatch.setattr(cli, "run_lammps_deterministic_controller", fake_controller)
 
+    argv.extend(["--min-nodes", "2"])
     created = cli._run(cli.parser().parse_args(argv))
 
     assert created == expected
     assert observed["destination"] == expected.destination
     harness = observed["harness"]
     assert harness.facts.run_id == expected.run_id
+    assert harness.facts.resources.min_nodes == 2
+    assert harness.facts.resources.memory_per_node_mib == 1024
     assert harness.facts.resources.nodes == 4
     assert harness.facts.resources.mpi_ranks == 8
     configuration = harness._backend._scheduler._configuration
-    assert harness._backend._scheduler._durable_observation is True
+    assert not hasattr(harness._backend._scheduler, "_durable_observation")
+    assert observed["poll_interval_seconds"] == 30.0
     assert observed["initial_launch"].nodes == 4
     assert observed["initial_launch"].tasks == 8
     assert not hasattr(configuration, "admission_socket_path")

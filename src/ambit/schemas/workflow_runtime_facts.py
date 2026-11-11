@@ -9,7 +9,7 @@ from pathlib import PurePosixPath
 from .workflow_tool_protocol import WorkflowToolContract
 
 
-WORKFLOW_RUNTIME_FACTS_SCHEMA_V01 = "ambit.workflow-runtime-facts/v0.1"
+WORKFLOW_RUNTIME_FACTS_SCHEMA_V02 = "ambit.workflow-runtime-facts/v0.2"
 _TOKEN = re.compile(r"^[a-z][a-z0-9_.:-]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -69,26 +69,43 @@ class WorkflowArtifactBinding:
 
 @dataclass(frozen=True)
 class WorkflowResourceEnvelope:
-    """Task-complete resource meaning shared by every experimental cell."""
+    """Execution limits shared by controllers, distinct from scientific permissions.
+
+    Nodes and MPI ranks are ceilings. CPU count per task, memory per node, GPU
+    count and time limit are fixed executor settings, not observed allocations.
+    """
 
     nodes: int
     mpi_ranks: int
     cpus_per_task: int
-    memory_mib: int
+    memory_per_node_mib: int
     time_limit_seconds: int
     gpu_count: int
+    min_nodes: int = 1
 
     def __post_init__(self) -> None:
         for field, value, minimum in (
             ("nodes", self.nodes, 1),
             ("mpi_ranks", self.mpi_ranks, 1),
             ("cpus_per_task", self.cpus_per_task, 1),
-            ("memory_mib", self.memory_mib, 1),
+            ("memory_per_node_mib", self.memory_per_node_mib, 1),
             ("time_limit_seconds", self.time_limit_seconds, 1),
             ("gpu_count", self.gpu_count, 0),
         ):
             if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
                 raise WorkflowRuntimeFactsError(f"{field} is invalid")
+        if (type(self.min_nodes) is not int or not 1 <= self.min_nodes <= self.nodes
+                or self.mpi_ranks < self.min_nodes):
+            raise WorkflowRuntimeFactsError("minimum node count is invalid")
+
+    def accepts_topology(self, *, nodes: int, mpi_ranks: int) -> bool:
+        """Check an explicit uniform request without making a platform claim."""
+        return (
+            type(nodes) is int and type(mpi_ranks) is int
+            and self.min_nodes <= nodes <= self.nodes
+            and nodes <= mpi_ranks <= self.mpi_ranks
+            and mpi_ranks % nodes == 0
+        )
 
 
 @dataclass(frozen=True)
@@ -106,7 +123,7 @@ class WorkflowRuntimeFacts:
     task_prompt_sha256: str
     tool_contract_sha256: str
     state_machine_sha256: str
-    schema_version: str = WORKFLOW_RUNTIME_FACTS_SCHEMA_V01
+    schema_version: str = WORKFLOW_RUNTIME_FACTS_SCHEMA_V02
 
     def __post_init__(self) -> None:
         _token(self.run_id, "run_id")
@@ -146,7 +163,7 @@ class WorkflowRuntimeFacts:
             ("state_machine_sha256", self.state_machine_sha256),
         ):
             _digest(value, field)
-        if self.schema_version != WORKFLOW_RUNTIME_FACTS_SCHEMA_V01:
+        if self.schema_version != WORKFLOW_RUNTIME_FACTS_SCHEMA_V02:
             raise WorkflowRuntimeFactsError("unsupported runtime-facts schema")
 
 

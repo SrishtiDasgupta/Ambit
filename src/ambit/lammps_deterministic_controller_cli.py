@@ -60,11 +60,12 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("scratch", type=Path)
     run.add_argument("--scheduler-cluster", required=True)
     run.add_argument("--nodes", required=True, type=int)
+    run.add_argument("--min-nodes", default=1, type=int)
     run.add_argument("--mpi-ranks", required=True, type=int)
     run.add_argument("--time-limit-seconds", required=True, type=int)
     run.add_argument("--initial-nodes", required=True, type=int)
     run.add_argument("--initial-mpi-ranks", required=True, type=int)
-    run.add_argument("--poll-interval-seconds", type=float, default=1.0)
+    run.add_argument("--poll-interval-seconds", type=float, default=30.0)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
     run.add_argument("--controller-capture-socket", type=Path,
                      default=os.environ.get("AMBIT_CONTROLLER_CAPTURE_SOCKET"))
@@ -172,9 +173,10 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
         tool_contract_sha256=hashlib.sha256(contract_payload).hexdigest(),
         state_machine_sha256=hashlib.sha256(machine_payload).hexdigest(),
         nodes=arguments.nodes,
+        min_nodes=arguments.min_nodes,
         mpi_ranks=arguments.mpi_ranks,
         time_limit_seconds=arguments.time_limit_seconds,
-        memory_mib=1024 * arguments.nodes,
+        memory_per_node_mib=1024,
     )
     scheduler = LammpsWorkflowSchedulerLinux(
         LammpsWorkflowSchedulerLinuxConfiguration(
@@ -201,9 +203,6 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             normalizer_sha256=arguments.normalizer_sha256,
             command_timeout_seconds=arguments.command_timeout_seconds,
         ),
-        durable_observation=True,
-        observation_interval_seconds=arguments.poll_interval_seconds,
-        accounting_grace_seconds=300,
     )
     backend = LammpsWorkflowBackendLinux(
         scheduler=scheduler,

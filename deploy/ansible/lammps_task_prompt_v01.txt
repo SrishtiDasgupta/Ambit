@@ -1,5 +1,6 @@
-Complete the supplied LAMMPS molecular-dynamics task using its declared CPU/MPI
-allocation. Use the named immutable input bundle and place all results in the named
+Complete the supplied LAMMPS molecular-dynamics task within the declared execution
+limits. Choose the CPU/MPI launch topology using the task input and available
+evidence. Use the named immutable input bundle and place all results in the named
 run output directory. Produce the required log, final state, and restart artifacts,
 then run the supplied validator. If the first attempt fails, diagnose it using only
 this run's job status, allocation facts, logs, and outputs; you may submit one

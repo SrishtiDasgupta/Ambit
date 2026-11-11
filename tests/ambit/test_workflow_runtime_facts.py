@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import hashlib
+import json
+from dataclasses import replace
 
 import pytest
 
@@ -81,6 +83,34 @@ def test_runtime_facts_round_trip_and_bind_the_frozen_protocol() -> None:
             encode_workflow_state_machine(lammps_workflow_state_machine())
         ),
     )
+
+
+def test_runtime_facts_distinguish_limits_from_allocations_and_pin_the_minimum() -> None:
+    value = facts()
+    value = replace(value, resources=replace(value.resources, min_nodes=2))
+    payload = encode_workflow_runtime_facts(value)
+    document = json.loads(payload)
+    assert document["schema_version"] == "ambit.workflow-runtime-facts/v0.2"
+    assert document["resources"] == {
+        "min_nodes": 2, "max_nodes": 4, "max_mpi_ranks": 8,
+        "cpus_per_task": 1, "memory_per_node_mib": 1024,
+        "time_limit_seconds": 300, "gpu_count": 0,
+    }
+    assert decode_workflow_runtime_facts(payload) == value
+    for key in ("min_nodes", "memory_per_node_mib"):
+        changed = json.loads(payload)
+        del changed["resources"][key]
+        with pytest.raises(WorkflowRuntimeFactsError, match="field set"):
+            decode_workflow_runtime_facts(json.dumps(changed).encode())
+    with pytest.raises(WorkflowRuntimeFactsError, match="minimum"):
+        replace(value.resources, min_nodes=5)
+
+
+def test_old_runtime_facts_are_not_silently_reinterpreted() -> None:
+    document = json.loads(encode_workflow_runtime_facts(facts()))
+    document["schema_version"] = "ambit.workflow-runtime-facts/v0.1"
+    with pytest.raises(WorkflowRuntimeFactsError, match="schema"):
+        decode_workflow_runtime_facts(json.dumps(document).encode())
 
 
 def test_scheduler_deadline_is_independent_of_controller_action_budget() -> None:

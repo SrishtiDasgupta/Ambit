@@ -7,7 +7,6 @@ import json
 import os
 import re
 import stat
-import time
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Callable, Protocol
@@ -326,34 +325,13 @@ class LammpsWorkflowSchedulerLinux:
         configuration: LammpsWorkflowSchedulerLinuxConfiguration,
         *,
         gateway: SchedulerGateway = execute_controller_scheduler_operation,
-        durable_observation: bool = False,
-        observation_interval_seconds: float = 30.0,
-        accounting_grace_seconds: int = 300,
-        sleeper: Callable[[float], None] = time.sleep,
-        monotonic: Callable[[], float] = time.monotonic,
     ) -> None:
         if not isinstance(configuration, LammpsWorkflowSchedulerLinuxConfiguration):
             raise LammpsWorkflowSchedulerLinuxError("configuration is invalid")
-        if (
-            not callable(gateway)
-            or not isinstance(durable_observation, bool)
-            or isinstance(observation_interval_seconds, bool)
-            or not isinstance(observation_interval_seconds, (int, float))
-            or observation_interval_seconds <= 0
-            or isinstance(accounting_grace_seconds, bool)
-            or not isinstance(accounting_grace_seconds, int)
-            or accounting_grace_seconds < 0
-            or not callable(sleeper)
-            or not callable(monotonic)
-        ):
+        if not callable(gateway):
             raise LammpsWorkflowSchedulerLinuxError("scheduler gateway is invalid")
         self._configuration = configuration
         self._gateway = gateway
-        self._durable_observation = durable_observation
-        self._observation_interval_seconds = float(observation_interval_seconds)
-        self._accounting_grace_seconds = accounting_grace_seconds
-        self._sleep = sleeper
-        self._monotonic = monotonic
         self._prepared_run_id: str | None = None
         self._sequence = 0
         self._attempts: dict[str, LammpsAttemptPlan] = {}
@@ -410,7 +388,7 @@ class LammpsWorkflowSchedulerLinux:
             and facts.resources.mpi_ranks >= facts.resources.nodes
             and facts.resources.mpi_ranks % facts.resources.nodes == 0
             and facts.resources.cpus_per_task == 1
-            and facts.resources.memory_mib >= 1024
+            and facts.resources.memory_per_node_mib == 1024
             and facts.resources.time_limit_seconds >= 60
             and facts.resources.time_limit_seconds % 60 == 0
             and facts.resources.gpu_count == 0
@@ -534,8 +512,7 @@ class LammpsWorkflowSchedulerLinux:
                 restart_input=self._configuration.restart_input_path,
             )
             if (
-                plan.nodes > facts.resources.nodes
-                or plan.mpi_ranks > facts.resources.mpi_ranks
+                not facts.resources.accepts_topology(nodes=plan.nodes, mpi_ranks=plan.mpi_ranks)
                 or plan.time_limit_seconds != facts.resources.time_limit_seconds
             ):
                 raise LammpsWorkflowSchedulerLinuxError(
@@ -739,7 +716,7 @@ class LammpsWorkflowSchedulerLinux:
             raise LammpsWorkflowSchedulerLinuxError(
                 "initial attempt was already submitted"
             )
-        if nodes > facts.resources.nodes or ranks > facts.resources.mpi_ranks:
+        if not facts.resources.accepts_topology(nodes=nodes, mpi_ranks=ranks):
             raise LammpsWorkflowSchedulerLinuxError(
                 "attempt topology exceeds the frozen resource envelope"
             )
@@ -836,82 +813,65 @@ class LammpsWorkflowSchedulerLinux:
         self._require_prepared(facts)
         job_id, plan = self._bound(attempt_id)
         configuration = self._configuration
-        deadline = (
-            self._monotonic()
-            + plan.time_limit_seconds
-            + self._accounting_grace_seconds
+        argv = (
+            str(configuration.scontrol_path),
+            "show",
+            "job",
+            str(job_id),
+            "--json",
         )
-        while True:
-            argv = (
-                str(configuration.scontrol_path),
-                "show",
-                "job",
-                str(job_id),
-                "--json",
+        receipt = self._scheduler(
+            facts=facts,
+            kind=ControllerSchedulerOperationKind.QUERY,
+            target_job_id=job_id,
+            command_path=configuration.scontrol_path,
+            command_sha256=configuration.scontrol_sha256,
+            argv=argv,
+        )
+        if (
+            getattr(receipt.observation, "outcome", None)
+            is not ControllerSchedulerOperationOutcome.SUCCEEDED
+        ):
+            return LammpsBackendOutcome.failed(
+                "scheduler-query-failed", payload=receipt.command_stderr
             )
-            receipt = self._scheduler(
-                facts=facts,
-                kind=ControllerSchedulerOperationKind.QUERY,
-                target_job_id=job_id,
-                command_path=configuration.scontrol_path,
-                command_sha256=configuration.scontrol_sha256,
-                argv=argv,
-            )
-            if (
-                getattr(receipt.observation, "outcome", None)
-                is not ControllerSchedulerOperationOutcome.SUCCEEDED
-            ):
+        states = _job_state(
+            receipt.command_stdout,
+            cluster=configuration.scheduler_cluster,
+            job_id=job_id,
+        )
+        terminal_states = states & (_SUCCESS_STATES | _FAILURE_STATES)
+        terminal_completing = (
+            len(terminal_states) == 1
+            and states - terminal_states == frozenset({"COMPLETING"})
+        )
+        if states <= _FAILURE_STATES:
+            self._failed_attempts.add(attempt_id)
+            trigger = "attempt-failed"
+        elif states <= _ACTIVE_STATES or terminal_completing:
+            trigger = "attempt-running"
+        elif states == _SUCCESS_STATES:
+            try:
+                returncode = _returncode(
+                    plan.attempt_directory / "execution.returncode"
+                )
+            except LammpsWorkflowSchedulerLinuxError:
                 return LammpsBackendOutcome.failed(
-                    "scheduler-query-failed", payload=receipt.command_stderr
+                    "attempt-terminal-evidence-unavailable",
+                    payload=receipt.command_stdout,
                 )
-            states = _job_state(
-                receipt.command_stdout,
-                cluster=configuration.scheduler_cluster,
-                job_id=job_id,
-            )
-            terminal_states = states & (_SUCCESS_STATES | _FAILURE_STATES)
-            terminal_completing = (
-                len(terminal_states) == 1
-                and states - terminal_states == frozenset({"COMPLETING"})
-            )
-            if states <= _FAILURE_STATES:
+            trigger = "attempt-completed" if returncode == 0 else "attempt-failed"
+            if returncode != 0:
                 self._failed_attempts.add(attempt_id)
-                trigger = "attempt-failed"
-            elif states <= _ACTIVE_STATES or terminal_completing:
-                trigger = "attempt-running"
-                if self._durable_observation:
-                    remaining = deadline - self._monotonic()
-                    if remaining <= 0:
-                        return LammpsBackendOutcome.failed(
-                            "scheduler-observation-deadline-exceeded",
-                            payload=receipt.command_stdout,
-                        )
-                    self._sleep(
-                        min(self._observation_interval_seconds, remaining)
-                    )
-                    continue
-            elif states == _SUCCESS_STATES:
-                try:
-                    returncode = _returncode(
-                        plan.attempt_directory / "execution.returncode"
-                    )
-                except LammpsWorkflowSchedulerLinuxError:
-                    return LammpsBackendOutcome.failed(
-                        "attempt-terminal-evidence-unavailable",
-                        payload=receipt.command_stdout,
-                    )
-                trigger = "attempt-completed" if returncode == 0 else "attempt-failed"
-                if returncode != 0:
-                    self._failed_attempts.add(attempt_id)
-            else:
-                raise LammpsWorkflowSchedulerLinuxError(
-                    "scheduler job states are contradictory"
-                )
-            return LammpsBackendOutcome.succeeded(
-                "attempt-observed",
-                transitions=(trigger,),
-                payload=receipt.command_stdout,
+        else:
+            raise LammpsWorkflowSchedulerLinuxError(
+                "scheduler job states are contradictory"
             )
+        return LammpsBackendOutcome.succeeded(
+            "attempt-observed",
+            transitions=(trigger,),
+            payload=receipt.command_stdout,
+        )
 
     def cancel_attempt(
         self, facts: WorkflowRuntimeFacts, *, attempt_id: str

@@ -76,7 +76,7 @@ def facts(
         ),
         nodes=nodes,
         mpi_ranks=mpi_ranks,
-        memory_mib=1024 * nodes,
+        memory_per_node_mib=1024,
         time_limit_seconds=time_limit_seconds,
     )
 
@@ -308,20 +308,13 @@ def test_observes_running_then_failed_attempt_from_own_job_and_returncode(
     )
 
 
-def test_durable_observation_waits_within_job_deadline_for_terminal_state(
+def test_each_observation_issues_one_query_and_returns_running(
     tmp_path: Path,
 ) -> None:
     gateway = Gateway()
-    clock = iter((0.0, 0.0, 30.0))
-    waits: list[float] = []
     scheduler = LammpsWorkflowSchedulerLinux(
         configuration(tmp_path),
         gateway=gateway,
-        durable_observation=True,
-        observation_interval_seconds=30,
-        accounting_grace_seconds=300,
-        sleeper=waits.append,
-        monotonic=lambda: next(clock),
     )
     runtime = facts(tmp_path, time_limit_seconds=172800)
     scheduler.prepare_run(runtime)
@@ -333,28 +326,23 @@ def test_durable_observation_waits_within_job_deadline_for_terminal_state(
 
     observed = scheduler.observe_attempt(runtime, attempt_id=submitted.attempt_id)
 
-    assert observed.transitions == ("attempt-completed",)
-    assert waits == [30]
+    assert observed.transitions == ("attempt-running",)
+    assert sum(call["operation"] is ControllerSchedulerOperationKind.QUERY for call in gateway.calls) == 1
+    completed = scheduler.observe_attempt(runtime, attempt_id=submitted.attempt_id)
+    assert completed.transitions == ("attempt-completed",)
     assert sum(
         call["operation"] is ControllerSchedulerOperationKind.QUERY
         for call in gateway.calls
     ) == 2
 
 
-def test_durable_observation_waits_through_completed_completing_transition(
+def test_completing_state_requires_another_controller_observation(
     tmp_path: Path,
 ) -> None:
     gateway = Gateway()
-    clock = iter((0.0, 0.0))
-    waits: list[float] = []
     scheduler = LammpsWorkflowSchedulerLinux(
         configuration(tmp_path),
         gateway=gateway,
-        durable_observation=True,
-        observation_interval_seconds=30,
-        accounting_grace_seconds=300,
-        sleeper=waits.append,
-        monotonic=lambda: next(clock),
     )
     runtime = facts(tmp_path)
     scheduler.prepare_run(runtime)
@@ -366,8 +354,10 @@ def test_durable_observation_waits_through_completed_completing_transition(
 
     observed = scheduler.observe_attempt(runtime, attempt_id=submitted.attempt_id)
 
-    assert observed.transitions == ("attempt-completed",)
-    assert waits == [30]
+    assert observed.transitions == ("attempt-running",)
+    assert sum(call["operation"] is ControllerSchedulerOperationKind.QUERY for call in gateway.calls) == 1
+    completed = scheduler.observe_attempt(runtime, attempt_id=submitted.attempt_id)
+    assert completed.transitions == ("attempt-completed",)
     assert sum(
         call["operation"] is ControllerSchedulerOperationKind.QUERY
         for call in gateway.calls
