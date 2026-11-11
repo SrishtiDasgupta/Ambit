@@ -1,5 +1,40 @@
 # AMBIT Deployment Design
 
+## Registered scheduler inventory qualification
+
+The shared `controller_capture_qualification_v01.yml` adds the explicit suite
+`inventory`. Use a fresh `controller-capture-qualification-...` ID and a freshly
+built production archive containing `controller_scheduler_inventory_qualification`.
+Reuse the exact retained filesystem/executable/network/process operating-point
+pins; do not select artifacts by directory age. Add extra-vars
+`ambit_controller_qualifier_scontrol_path` (default `/usr/bin/scontrol`) and its
+explicit `ambit_controller_qualifier_scontrol_sha256`. The playbook verifies the
+root-owned source, installs an immutable copy and verifies that copy before
+starting the isolated receiver. Optional `ambit_controller_qualifier_query_job_id`
+defaults to 2147483647. An existing visible job may instead be selected; this is
+only a read-only query target, not a registration or authority identity.
+
+From the local Mac, after populating the private source-bound extra-vars file:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/controller_capture_qualification_v01.yml \
+  -e @temp/controller-scheduler-inventory-qualification.json \
+  > temp/controller-scheduler-inventory-qualification.log 2>&1
+```
+
+The extra-vars file must set `ambit_controller_qualifier_suite: inventory`.
+The root runner and independent verifier execute in separate processes. Failure
+retains the campaign prefix and diagnostics; do not rerun under the same ID or
+delete original sealed evidence. A clean query capture may retain a nonzero
+query return code, for example for an absent job. The suite qualifies inventory
+protocol behavior, not Slurm daemon availability, successful job execution,
+outside-gateway access or complete G. Existing nominal/fault invocation stays
+unchanged. See [controller capture](33_controller_capture.md) for the exact four
+cell expectations and the independent omission probe.
+
 Controller qualification v0.4 requires an explicit
 `ambit_controller_qualifier_network_profile` mapping in the private extra-vars file.
 It has exactly `schema_version: ambit.controller-network-capture-profile/v0.1`,

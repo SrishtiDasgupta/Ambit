@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Registered scheduler inventory platform harness implemented
+
+After the user's report that the preceding tests passed and changes were pushed,
+added four workload-neutral engineering cells to the shared login qualification
+staging: completed query, concurrent registrations, interruption before command
+and interruption before completion RPC. Production gateway/service code records
+real queries; pidfd barriers and a separately preserved unacknowledged result
+exercise incomplete registrations without fabricated sensor events. Independent
+replay checks exact counts, native captures and a resealed derived omission probe.
+Portable regressions were written before behavior changes. New tests and live
+qualification remain pending; Python, pytest and git were not run by the agent.
+The campaign does not establish Slurm cross-source reconciliation, outside-gateway
+coverage or complete G. Oracle work is unchanged.
+
 ## 2026-11-11 — Measurement path audited and three projection regressions addressed
 
 Confirmed the active stream-classification path shares the batch classifier,

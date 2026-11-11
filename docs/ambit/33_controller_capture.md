@@ -2,6 +2,51 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Registered scheduler inventory qualification harness — 2026-11-11
+
+`controller_scheduler_inventory_qualification` adds a workload-neutral, four-cell
+engineering campaign to the existing trusted qualification staging. It starts an
+isolated receiver with a campaign-private inventory root; the installed receiver
+is not replaced. Every controller starts through the ordinary-user launch API
+under the five existing capture components. Inventory initialization precedes
+enrollment. All cells execute the production gateway and its root-authenticated
+socket client. A root-installed, digest-pinned `scontrol` performs only
+`show job <frozen-id>`; no jobs are submitted or cancelled.
+
+| Cell | Registered | Acknowledged completions | Pending |
+| --- | ---: | ---: | ---: |
+| Completed query | 1 | 1 | 0 |
+| Concurrent queries | 2 | 2 | 0 |
+| Interruption before command | 1 | 0 | 1 |
+| Interruption before completion RPC | 1 | 0 | 1 |
+
+The engineering gateway driver holds at explicit barriers around the production
+client. The command barrier opens only after the real trusted registration ACK;
+the completion barrier opens after the real command and final gateway package.
+Both concurrent gateways must be observed alive with matching registered kernel
+lifetimes before either command is released. Interruption uses a pidfd for that
+exact gateway. The controller retains actual gateway exit codes and query results;
+a failed query remains a failed query even when its evidence capture succeeds.
+The final unacknowledged gateway package is separately preserved and replayed,
+without synthesizing a trusted completion receipt. These barriers exercise protocol
+boundaries, not scheduler-daemon execution concurrency or arbitrary crash timing.
+
+Closure uses the actual finalized process capture and checks the owned cgroup is
+empty. Independent replay checks all five capture sources, frozen contracts and
+launches, authenticated registrations, query argv/digests, proposal sequence,
+barrier controls, interruption identities, command outcomes and exact pending
+counts. A separate derived copy has its last attempt removed and its manifest
+recomputed: replay must reject the omitted registration for the durable-head
+reason. The original sealed inventory is never edited.
+
+Shared staging adds `suite=inventory` with its own configuration and report v0.1;
+nominal and fault schemas are unchanged. Qualification is implemented with portable
+regressions supplied for user execution; no platform receipt is claimed. Even a
+passing campaign leaves `all_scheduler_access_covered=false`,
+`scheduler_cross_source_qualified=false`, `scientific_measurement=false` and
+`full_workflow_qualified=false`. It does not establish scheduler non-applicability
+or complete G.
+
 ## Trusted scheduler gateway inventory — 2026-11-11
 
 The root receiver now supports a separate scheduler inventory protocol. Trusted

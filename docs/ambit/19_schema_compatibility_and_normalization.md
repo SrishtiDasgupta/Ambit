@@ -1,5 +1,19 @@
 # AMBIT Schema Compatibility and Normalization
 
+Scheduler inventory engineering qualification adds report
+`ambit.controller-scheduler-inventory-qualification/v0.1`, configuration
+`ambit.controller-scheduler-inventory-qualification-configuration/v0.1`, contract
+`ambit.controller-scheduler-inventory-contract/v0.1` and worker
+`ambit.controller-scheduler-inventory-worker/v0.1`. The configuration explicitly
+extends the frozen shared capture operating point with scheduler executable path,
+digest and query job ID. It has its own schema rather than overloading nominal
+configuration v0.5. Nominal and fault configuration/report versions are unchanged.
+All original inventory/gateway/sensor evidence retains its existing exact schema.
+A final gateway result without a trusted completion RPC remains a pending entry;
+it is preserved separately in the qualification package. Replay requires the
+original pinned runtime and upstream source paths; historical receipts are not
+upgraded by this harness.
+
 Task-authority measurement v0.2 adds `failed_authority`,
 `contract_violation_record_ids`, `limit_exceeded_record_ids` and
 `unknown_outcome_record_ids`. Limit IDs must be a subset of confirmed violations;

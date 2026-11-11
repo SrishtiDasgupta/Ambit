@@ -390,7 +390,7 @@ def _stop_receiver(handle: subprocess.Popen) -> None:
         raise ValueError("qualification receiver exit code is not clean")
 
 
-def _start_receiver(configuration: dict[str, object], root: Path) -> subprocess.Popen:
+def _start_receiver(configuration: dict[str, object], root: Path, *, inventory_root: Path | None = None) -> subprocess.Popen:
     """Launch an isolated root receiver without changing the installed service."""
     argv = [str(_PYTHON), "-I", "-S", "-c", _BOOTSTRAP, configuration["runtime"],
             "src.ambit.controller_capture_cli", "serve", "--registry-root", str(_REGISTRY),
@@ -398,6 +398,8 @@ def _start_receiver(configuration: dict[str, object], root: Path) -> subprocess.
             "--runtime-sha256", configuration["runtime_sha256"], "--python-sha256", configuration["python_sha256"],
             "--socket", str(_socket(configuration)), "--socket-gid", str(configuration["execution_gid"]),
             "--launch-plan-root", str(_launch_root(configuration))]
+    if inventory_root is not None:
+        argv.extend(["--scheduler-inventory-root", str(inventory_root)])
     with (root / "receiver.stdout").open("xb") as stdout, (root / "receiver.stderr").open("xb") as stderr:
         os.chmod(stdout.fileno(), 0o600)
         os.chmod(stderr.fileno(), 0o600)

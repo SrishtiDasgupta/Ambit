@@ -1,5 +1,23 @@
 # AMBIT Production Readiness and Release Gates
 
+## Registered scheduler inventory qualification harness implemented — 2026-11-11
+
+The user reports the preceding tests passed and the changes were pushed; no exact
+test count or White Lion inventory receipt was supplied. A new four-cell harness
+now covers completed queries, two concurrent gateway registrations, interruption
+before command execution and interruption after a final gateway result but before
+completion acknowledgement. It uses the production gateway/root service, real
+read-only `scontrol` queries, five native capture components, lifetime-pinned
+signals and independent semantic replay. A resealed derived omission probe must
+fail against the durable registration head. Original evidence remains untouched.
+
+This new harness has tests written for user execution; the agent did not execute
+Python, pytest or git. Remaining steps are portable verification, immutable runtime
+build and real White Lion execution/replay. Passing it qualifies the registered
+gateway protocol only. Submit/query/cancel cross-source Slurm reconciliation,
+outside-gateway access, controller container/device applicability, corroborated
+state and complete G remain separate open gates. No new sensor family is added.
+
 ## Measurement projection regressions addressed; verification pending — 2026-11-11
 
 Traced the current streaming classification path and separate batch measurement

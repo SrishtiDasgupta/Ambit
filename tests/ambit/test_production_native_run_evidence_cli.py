@@ -85,6 +85,7 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
     ("controller_launch_cli", (), (b"start", b"status")),
     ("controller_capture_qualification", (), (b"run", b"verify", b"worker", b"peer-probe")),
     ("controller_capture_fault_qualification", (), (b"run", b"verify", b"worker")),
+    ("controller_scheduler_inventory_qualification", (), (b"run", b"verify", b"worker", b"gateway", b"--configuration-sha256")),
     ("network_dns_dynamic_qualification", (), (b"run", b"verify", b"--configuration-sha256", b"--manifest-sha256")),
     ("network_socket_subtree_qualification", (), (b"run", b"verify", b"--configuration-sha256", b"--manifest-sha256")),
 ])

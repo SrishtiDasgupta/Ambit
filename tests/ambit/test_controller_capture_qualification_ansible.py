@@ -72,7 +72,7 @@ def test_output_requires_scoped_results_and_preserves_unknown_full_workflow():
 
 def test_shared_count_check_uses_the_closed_suite_case_counts():
     value = play()
-    assert value['vars']['ambit_controller_qualifier_cell_counts'] == {'nominal': 3, 'fault': 10}
+    assert value['vars']['ambit_controller_qualifier_cell_counts'] == {'nominal': 3, 'fault': 10, 'inventory': 4}
     tasks = {item['name']: item for item in value['tasks']}
     checks = tasks['Require exact scoped qualification replay']['ansible.builtin.assert']['that']
     assert 'ambit_controller_qualifier_verified.cells | length == ambit_controller_qualifier_cell_counts[ambit_controller_qualifier_suite]' in checks
@@ -127,10 +127,11 @@ def test_fault_suite_is_explicit_closed_and_uses_the_same_source_bound_staging()
     variables = value["vars"]
     assert variables["ambit_controller_qualifier_suite"] == "nominal"
     assert variables["ambit_controller_qualifier_modules"] == {
-        "nominal": "src.ambit.controller_capture_qualification", "fault": "src.ambit.controller_capture_fault_qualification"}
+        "nominal": "src.ambit.controller_capture_qualification", "fault": "src.ambit.controller_capture_fault_qualification",
+        "inventory": "src.ambit.controller_scheduler_inventory_qualification"}
     tasks = {item["name"]: item for item in value["tasks"]}
     checks = tasks["Require one explicit controller qualification request"]["ansible.builtin.assert"]["that"]
-    assert "ambit_controller_qualifier_suite in ['nominal', 'fault']" in checks
+    assert "ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory']" in checks
     assert "ambit_controller_qualifier_suite == 'nominal'" in tasks["Require clean nominal paired sources"]["when"]
     checks = tasks["Require demonstrated loss and interruption handling"]["ansible.builtin.assert"]["that"]
     assert any("target_lost_record_count > 0" in item for item in checks)
