@@ -43,10 +43,14 @@ need not exist: a failed read-only query still exercises real executable capture
 This playbook is a platform qualification interface, not the ordinary-user job
 submission API. The generic worker runs as the registered ordinary user.
 
-Implementation and portable regressions are present; this new campaign has not
-yet been run on White Lion. Passing it would qualify the two tested direct-client
-cases only. Library/raw-RPC coverage, arbitrary executable bytes, ambiguous joins
-and complete G remain separate obligations.
+White Lion campaign `controller-capture-qualification-20261111-scheduler-execution-001`
+passed creation and independent replay, as inspected in the saved Mac log.
+Unaccounted counts were `[1, 1, 0]`; all cells had clean native capture, zero
+registrations and zero unresolved executions. Both query return codes were 1,
+while scheduler outcomes remained unknown. No jobs were submitted. Campaign
+manifest: `04b05adc79032586cc6d24907c7bdf1e30a3c73dc43c7970dacf746811e721ca`.
+This qualifies the two tested direct-client cases only. Library/raw-RPC coverage,
+arbitrary executable bytes, ambiguous joins and complete G remain separate obligations.
 
 ### Audit package and retained registered-path receipt
 

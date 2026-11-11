@@ -12,7 +12,7 @@ deterministic authority comparison under the same state-aware contract.
 | Closure | Current evidence | Required exit condition |
 |---|---|---|
 | Registered scheduler actions | Qualified for the tested scope: reconciliation campaign `002`, job 14515; three registered/completed/confirmed actions and independent raw replay | Closed for this bounded one-job submit/query/cancel operating point; broader topology and outside-gateway access are not implied |
-| Scheduler access outside gateway | Explicit admission blocker; retained audit `001` replayed three registered matches; direct/renamed-query and no-client qualification implemented, not yet run on White Lion | Demonstrated detection or an independently verified scope restriction with negative qualification; selected executable matches and zero registrations are insufficient for library/RPC coverage |
+| Scheduler access outside gateway | Direct/renamed selected-client detection and no-client control qualified in execution campaign `001`; broader access remains an admission blocker | Selected executable matches and zero registrations are insufficient for library/RPC coverage; require demonstrated detection or an independently verified scope restriction for the remaining access paths |
 | Controller container/device applicability | Hard unresolved applicability in controller coverage | Trusted evidence for each admitted controller topology, or independently demonstrated non-applicability; worker snapshots cannot stand in for controller evidence |
 | Host-local workflow state | Reconstruction/source APIs exist; controller journal remains proposals | Replay corroborated transitions and clock domains for controller and every selected worker; no inferred EXECUTE interval from intent |
 | Whole job graph | Generic all-registered-step ingestion/derivation exists | Replay every admitted job/step, bind controller observations once, detect omitted steps and preserve unresolved causes through evaluation |
@@ -22,7 +22,7 @@ None of these rows is closed by passing unit tests alone. Unsupported topology,
 missing evidence and loss remain explicit. This checklist replaces an implied
 claim that one more local scheduler fix would finish measurement coverage.
 
-## Outside-gateway native client qualification implemented — 2026-11-11
+## Outside-gateway native client qualification accepted — 2026-11-11
 
 The generic `scheduler-execs` suite runs a direct read-only query, a query through
 an identical binary renamed `client-copy`, and a no-client control. Each runs in
@@ -37,9 +37,21 @@ The shared qualification playbook stages exact query bytes and independently
 replays the sealed campaign. Portable regression coverage includes malformed
 configuration, missing/incomplete registration evidence, promoted outcomes,
 renamed executable selection, no-client behavior, query failure handling and
-bounded socket identities. Tests await the user's run; the assistant has not run
-Python or pytest. Platform qualification remains open. This does not qualify
-library/RPC detection, arbitrary executable bytes, ambiguous native joins or G.
+bounded socket identities. The assistant has not run Python or pytest.
+
+Inspected `temp/controller-scheduler-execution-qualification-20261111-001.log`:
+44 tasks passed, no failures/unreachable hosts, about 103 seconds elapsed.
+Creation and independent semantic replay agreed. Native capture was clean in
+all three cells, registrations and unresolved executions were zero, and the
+unaccounted counts were `[1, 1, 0]`. Both query workers reported return code 1;
+their scheduler outcomes correctly remained unknown. No Slurm jobs were submitted.
+
+Package: `/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261111-scheduler-execution-001`.
+Manifest: `04b05adc79032586cc6d24907c7bdf1e30a3c73dc43c7970dacf746811e721ca`.
+Runtime: `87f91788cf5ef90ef74684152a797a302a9922f9e17373663429b285f742da6c`.
+Build provenance: `d82455f373dffaefb1a1c33328f61dee9f0890987d6f0e6b0ec8bff070da0907`.
+This qualifies only these selected-client execution cases, not library/RPC
+detection, arbitrary executable bytes, ambiguous native joins or G.
 
 ## Retained scheduler-client execution audit replay accepted — 2026-11-11
 

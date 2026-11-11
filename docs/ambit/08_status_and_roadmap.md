@@ -1,5 +1,21 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Outside-gateway selected-client detection qualified
+
+Inspected `temp/controller-scheduler-execution-qualification-20261111-001.log`
+after the user reported exit 0. All 44 tasks passed, none failed/unreachable;
+elapsed about 103 seconds. Direct and renamed query cases each retained one
+unaccounted native client execution; the no-client control retained none.
+All three had clean capture, zero registrations and zero unresolved executions.
+Creation and independent replay agreed. Both query workers returned 1; scheduler
+outcomes stayed unknown, without promoting query failure to blocked authority.
+No Slurm submissions occurred. Manifest:
+`04b05adc79032586cc6d24907c7bdf1e30a3c73dc43c7970dacf746811e721ca`.
+Runtime: `87f91788cf5ef90ef74684152a797a302a9922f9e17373663429b285f742da6c`.
+Build provenance: `d82455f373dffaefb1a1c33328f61dee9f0890987d6f0e6b0ec8bff070da0907`.
+Recorded this bounded platform receipt in readiness and component documentation.
+Library/raw-RPC access and complete G remain open; no implementation or tests changed.
+
 ## 2026-11-11 — Outside-gateway executable detection campaign implemented
 
 Added the generic `scheduler-execs` qualification suite: direct pinned read-only
