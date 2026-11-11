@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Fresh attribution demonstrates recovered query sends
+
+Inspected replay summaries, all contact records and manifest-covered worker output
+for `controller-network-attribution-20261111-descriptor-001`. Independent replay
+and unchanged-source checks passed. Direct/renamed/control counts are 49/48/15,
+with zero unresolved process/thread bindings. Both query cases now retain TCP
+sends of 216 and 222 bytes and replies; the control has no TCP traffic. Earlier
+query captures had zero TCP sends. Each query's two pending connects retain null
+success and uncertainty. Worker stderr reports an invalid job ID for 14515,
+explaining the client return code without proving scheduler permission denial.
+Recorded derived manifest pins in the component receipt. Trusted service identity
+and library/RPC operation evidence remain the next investigation, separate from
+socket capture coverage; complete G remains unqualified.
+
 ## 2026-11-11 — Fresh scheduler-client capture with descriptor collectors
 
 Inspected campaign `controller-capture-qualification-20261111-descriptor-scheduler-001`:

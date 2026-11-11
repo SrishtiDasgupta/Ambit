@@ -59,6 +59,29 @@ network attribution and inspection of manifest-covered worker output are next,
 without rerunning workloads. Descriptor traffic recovery and scheduler RPC
 semantics are not inferred from this execution-audit receipt alone.
 
+Retained attribution campaign `controller-network-attribution-20261111-descriptor-001`
+passed creation, independent replay and unchanged-source checks. Direct-query,
+renamed-query and no-client retained 49, 48 and 15 operations, all process/thread
+attributed. Derived manifests, respectively:
+`98e02aaa2a74088713fbe74d12eff0f77718d49e28b6cce697f9e39ce738038f`,
+`c0b159700d4d38c1aa8c17465a98537ca4953ce4965dc374bf2399885eb82083`,
+`84692bb4cb72b2ae81fa79b7dc0f41fe0a5a08a514ea996c2400e619f848363c`.
+Each query case has ten TCP operations: two pending connects, two receive calls
+returning EAGAIN, sends of 216 and 222 bytes, and successful receives of 4, 17, 4,
+20 bytes. The no-client control has no TCP events. Earlier query captures had no
+TCP sends. These distinct runs establish observed send coverage at the updated
+operating point, not byte-for-byte equivalence between runs or complete protocol
+coverage. Pending connects retain null operation success and uncertainty; later
+transfers do not rewrite the earlier attempts.
+
+Manifest-covered worker output reports `slurm_load_jobs error: Invalid job id specified`
+for job 14515 in both query cases. This explains their reported return code 1;
+it is client-reported error text, not independent scheduler authority or evidence
+of permission denial. Native endpoints are 10.0.1.155:6817, but service identity
+and RPC operation coverage remain not established. Next investigate a trusted
+service/operation evidence boundary that also covers library callers; do not
+promote endpoint, executable, timing or worker output into scheduler truth.
+
 The existing socket transfer object now includes read/write/readv/writev entry and
 exit hooks. These entries remain candidates until `sock_read_iter` or
 `sock_write_iter` identifies the actual kernel socket file. The message security

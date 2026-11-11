@@ -50,8 +50,14 @@ and independent replay using these artifacts: 44 tasks, no failures, 97 seconds,
 manifest `f513fe0d40334922f08fabfaa0a44a46a65e0a997b0f57b6223aa481b36e73b3`.
 Direct/renamed/no-client execution counts were `[1, 1, 0]`, with zero unresolved
 executions and clean capture. Both query workers returned 1; scheduler outcomes
-remain unknown. Network attribution and worker-output inspection are pending;
-this receipt does not establish recovered descriptor traffic or RPC coverage.
+remain unknown. Subsequent attribution creation/replay and unchanged-source
+checks passed: direct/renamed/control contain 49/48/15 events, all process/thread
+attributed. Each query now includes TCP sends of 216 and 222 bytes, absent from
+the earlier query captures; the control has no TCP events. Two pending connects
+per query preserve null success and uncertainty. Worker output reports an invalid
+job ID (14515), not permission denial. Exact derived pins are in the component
+receipt. The observed send gap is closed for this operating point; trusted
+service identity and RPC operation coverage remain open for library callers.
 
 Descriptor-I/O extension is qualified only at the bounded operating points above;
 nonblocking return interpretation still requires its measurement-path checks.
