@@ -2,6 +2,48 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Controller coverage and applicability gate — 2026-11-11
+
+`controller_coverage` independently replays a manifested v0.6 launch and its five
+capture components. It checks the full launch inventory and manifest, frozen plan,
+registry task, enrollment, process lifetime, host clock, observed exit, terminal
+journal, native channel receipts and executable/process manifest join. A saved
+launch pass or resealed coverage claim cannot replace upstream replay. Task return
+code is preserved separately: a failed task may have clean capture.
+
+The report lists declared scopes, incomplete components and unresolved
+applicability. Clean process/filesystem/network sources, resolved executable
+identities and an exact snapshot-to-request count establish only
+`represented_capture_qualified`. Controller scheduler, Apptainer and device
+applicability remain unresolved in this version. Worker-only evidence is not a
+controller applicability source, and the absence of observed operations does not
+establish non-applicability. The gate accepts no operator-authored exemption.
+Consequently `controller_coverage_admitted=false` and
+`full_workflow_qualified=false` remain mandatory until those producers are wired.
+This implementation exposes and enforces the boundary; it does not close the
+missing applicability producers or the downstream full-graph integration.
+
+Administrative CLI actions share the existing runtime/interpreter/registry/capture
+pins and optional original `--capture-runtime-sha256`:
+
+- `coverage --launch-output PATH --launch-manifest-sha256 SHA --destination PATH`
+  writes a new diagnostic package with `source-binding.json`, `coverage.json` and
+  a final `SHA256SUMS`. A blocked assessment may be sealed as diagnostics.
+- `verify-coverage --directory PATH --manifest-sha256 SHA` replays original sources
+  and compares all derived bytes. A failed upstream replay prevents verification.
+- `require-coverage --launch-output PATH --launch-manifest-sha256 SHA` is the
+  fail-closed admission entry point: it always replays sources and returns failure
+  for unresolved applicability or incomplete capture.
+
+Nominal qualification report v0.6 includes this source-replayed gate in all three
+cells, requiring clean represented capture and explicit unresolved applicability,
+including for the deliberately failing task. Portable tests include receipt loss,
+unresolved executable identities, omitted boundaries, unsupported credential
+scope, older launch epochs, resealed pass claims, upstream failure and archive
+CLI exposure. Some isolated package tests substitute the upstream verifier to
+test publication/replay failure behaviour; White Lion qualification calls actual
+verifiers. Python/pytest were not run by the agent; platform qualification is pending.
+
 ## Credential policy-input failure qualification — 2026-11-11
 
 Fault report v0.7 adds a tenth cell, `credential-policy-unsafe`, before receiver

@@ -38,6 +38,7 @@ from .trusted_capture_inputs import trusted_file, trusted_metadata as _trusted_m
 from .trusted_control_publication import publish_trusted_control
 from .controller_network_capture import verify_controller_network_capture, _configuration as network_configuration
 from .controller_credential_lifecycle import verify_controller_credential_lifecycle
+from .controller_coverage import inspect_controller_coverage
 from .network_dynamic_runtime import _artifacts as network_artifacts, ROLES
 from .network_channel_dynamic_capture import DynamicNetworkComponent, build_dynamic_network_capture
 from .network_channel_capture import NetworkChannelComponentRole
@@ -52,7 +53,7 @@ from .schemas.process_sensor_records import ProcessEventKind, ProcessLifecycleEv
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 
 
-_SCHEMA = "ambit.controller-capture-qualification/v0.5"
+_SCHEMA = "ambit.controller-capture-qualification/v0.6"
 _CONFIG = "ambit.controller-capture-qualification-configuration/v0.5"
 _INPUT_FIELDS = {"schema_version", "qualification_id", "runtime", "runtime_sha256", "producer_runtime",
                  "producer_runtime_sha256", "python_sha256", "process_profile", "process_profile_sha256",
@@ -250,6 +251,13 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
         result.update(network_channel_clean=True, network_probes=probes)
         if tree != _manifest(output, store.trusted_uid):
             raise ValueError('network qualification sources changed during replay')
+    if credentials:
+        coverage = inspect_controller_coverage(store=store, launch_output=output,
+                                               launch_manifest_sha256=source['launch_manifest_sha256'])
+        if (coverage['represented_capture_qualified'] is not True or coverage['controller_coverage_admitted'] is not False
+                or coverage['unresolved_applicability'] != ['scheduler', 'apptainer', 'device-accelerator']):
+            raise ValueError('qualification controller coverage or unresolved applicability disagrees')
+        result['controller_coverage'] = coverage
     return result
 
 

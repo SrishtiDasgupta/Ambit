@@ -22,6 +22,7 @@ from .controller_filesystem_capture import verify_controller_filesystem_capture
 from .controller_executable_capture import verify_controller_executable_capture
 from .controller_network_capture import verify_controller_network_capture
 from .controller_credential_capture import capture_controller_credentials, verify_controller_credentials
+from .controller_coverage import materialize_controller_coverage, verify_controller_coverage, require_controller_coverage
 from .controller_process_projection import materialize_controller_process_projection, verify_controller_process_projection
 from .controller_scheduler_reconciliation import (
     materialize_controller_scheduler_reconciliation, verify_controller_scheduler_reconciliation,
@@ -127,14 +128,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("serve", "enroll", "launch", "verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "verify-network", "project-process", "verify-projection",
-                 "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials"):
+                 "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
+                 "coverage", "verify-coverage", "require-coverage"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
         command.add_argument("--runtime-sha256", required=True)
         command.add_argument("--python-sha256", required=True)
         if name in {"verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "verify-network", "project-process", "verify-projection",
-                    "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials"}:
+                    "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
+                    "coverage", "verify-coverage", "require-coverage"}:
             command.add_argument("--capture-runtime-sha256",
                                  help="Expected original capture producer digest; defaults to the loaded runtime digest")
         if name in {"enroll", "verify", "proposals", "capture-credentials"}:
@@ -152,9 +155,14 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
-        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials"}:
+        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage"}:
             command.add_argument("--directory", type=Path, required=True)
             command.add_argument("--manifest-sha256", required=True)
+        elif name in {"coverage", "require-coverage"}:
+            command.add_argument("--launch-output", type=Path, required=True)
+            command.add_argument("--launch-manifest-sha256", required=True)
+            if name == 'coverage':
+                command.add_argument("--destination", type=Path, required=True)
         elif name == "capture-credentials":
             command.add_argument("--classification", type=Path, required=True)
             command.add_argument("--classification-sha256", required=True)
@@ -206,6 +214,16 @@ def main(argv: list[str] | None = None) -> int:
         elif arguments.command == "verify-credentials":
             result = verify_controller_credentials(store=store, directory=arguments.directory,
                 expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
+        elif arguments.command == "coverage":
+            result = materialize_controller_coverage(store=store, launch_output=arguments.launch_output,
+                launch_manifest_sha256=arguments.launch_manifest_sha256, destination=arguments.destination,
+                runtime_sha256=arguments.runtime_sha256)
+        elif arguments.command == "verify-coverage":
+            result = verify_controller_coverage(store=store, directory=arguments.directory,
+                expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
+        elif arguments.command == "require-coverage":
+            result = require_controller_coverage(store=store, launch_output=arguments.launch_output,
+                launch_manifest_sha256=arguments.launch_manifest_sha256)
         elif arguments.command == "project-process":
             result = materialize_controller_process_projection(store=store, process_capture=arguments.process_capture,
                 process_capture_manifest_sha256=arguments.process_manifest_sha256,

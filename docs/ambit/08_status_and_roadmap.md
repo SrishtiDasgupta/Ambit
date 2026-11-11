@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Source-replayed controller coverage admission boundary implemented
+
+Added generic coverage inspection, manifested diagnostic create/verify and a
+source-replaying admission command. Five existing component verifiers and the
+frozen launch/enrollment/journal/task-exit joins feed one explicit assessment.
+Clean represented capture cannot substitute for unresolved controller scheduler,
+Apptainer and device applicability; the gate remains blocked. Nominal qualification
+now includes the gate for all three workloads with task result kept separate.
+Regression tests and archive CLI checks were supplied for user execution. The
+agent did not run Python, pytest or git. Applicability producers, downstream graph
+integration and fresh platform qualification remain open; no full-G claim added.
+
 ## 2026-11-11 — Ten-cell credential policy-failure campaign passed
 
 Reviewed the saved `controller-capture-qualification-20261111-credential-failure-001.log`:

@@ -1,5 +1,17 @@
 # AMBIT Schema Compatibility and Normalization
 
+`ambit.controller-coverage/v0.1` records source-replayed controller capture scopes,
+component completeness, unresolved applicability, source manifest pins and exact
+run/task/lifetime/clock identity. It distinguishes represented capture quality
+from controller/full-workflow admission. The source document
+`ambit.controller-coverage-source/v0.1` binds original launch output/manifest and
+separate capture/derivation runtime digests. The package is independently replayed;
+an edited and resealed `coverage.json` cannot assert admission. Unsupported or
+missing controller applicability cannot be declared not-applicable by input JSON.
+Nominal qualifier report v0.6 adds this gate per cell. Launch v0.6, qualification
+configuration v0.5 and fault report v0.7 are unchanged. Historical sources retain
+their original pins and coverage claims.
+
 Controller fault qualification report v0.7 adds `credential-policy-unsafe` before
 the final receiver-interruption cell (ten cells total), with explicit
 `credential_policy_failure_qualified` and

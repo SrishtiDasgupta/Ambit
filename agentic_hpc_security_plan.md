@@ -1990,3 +1990,13 @@ coverage, descendant credentials, credential use, or credential-file access.
 Unsupported or unobserved carrier scope stays explicit. Complete G remains
 conditional on all other graph coverage and applicability gates, and this slice
 cannot be used to label all credential behavior observed.
+
+Controller coverage admission must independently replay the complete represented
+launch, enrolled lifetime, task exit, journal and per-component sources under their
+original producer pins. A sealed diagnostic coverage package may establish clean
+capture for its declared operation set without admitting complete controller G.
+Missing scheduler, Apptainer or device applicability for a login-side controller
+stays unresolved: worker allocation evidence, no observed operations, controller
+intent and operator assertions cannot substitute for controller applicability.
+No generic caller-authored exemption or not-applicable flag is an admission input.
+Credential request-boundary coverage remains limited to the enrolled process.

@@ -23,6 +23,8 @@ def test_network_profile_is_frozen_and_nominal_probe_coverage_is_required():
     assert any('dns_responses' in check for check in checks)
     assert any('credential_boundary_presence_qualified' in check for check in checks)
     assert any('credential_annotation_count' in check for check in checks)
+    assert any('controller_coverage.represented_capture_qualified' in check for check in checks)
+    assert any('controller_coverage.controller_coverage_admitted' in check for check in checks)
 
 
 def test_qualification_targets_login_and_isolates_the_new_receiver_epoch():

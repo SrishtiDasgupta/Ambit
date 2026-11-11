@@ -512,7 +512,10 @@
     - name: Require clean nominal paired sources
       ansible.builtin.assert:
         that:
-          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-qualification/v0.5'
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-qualification/v0.6'
+          - ambit_controller_qualifier_verified.cells | map(attribute='controller_coverage.represented_capture_qualified') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='controller_coverage.controller_coverage_admitted') | list == [false, false, false]
+          - ambit_controller_qualifier_verified.cells[0].controller_coverage.unresolved_applicability == ['scheduler', 'apptainer', 'device-accelerator']
           - ambit_controller_qualifier_verified.credential_boundary_presence_qualified == true
           - ambit_controller_qualifier_verified.credential_failure_qualified == false
           - ambit_controller_qualifier_verified.cells[0].credential_snapshot_count > 0

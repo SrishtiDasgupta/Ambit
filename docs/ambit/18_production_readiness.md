@@ -1,5 +1,19 @@
 # AMBIT Production Readiness and Release Gates
 
+## Controller coverage gate implemented; qualification pending — 2026-11-11
+
+Added source-bound v0.1 controller coverage diagnostics and fail-closed admission.
+The gate independently replays all five represented capture components and joins
+their exact launch, enrollment, task, clock, journal and exit sources. It keeps
+task failure separate from capture quality. Missing scheduler/container/device
+applicability stays unresolved; worker evidence and user-authored exemptions
+cannot close those controller gates. No current report is admitted as complete
+controller coverage. Nominal qualifier v0.6 now exercises the gate for all three
+real workloads. Tests and CLI archive checks were added but not run by the agent.
+Next: portable verification, a fresh nominal platform campaign, then trusted
+controller applicability producers and scheduler reconciliation. This does not
+close full G, corroborated state or evaluation admission.
+
 ## Credential policy-failure platform receipt accepted — 2026-11-11
 
 White Lion login campaign `controller-capture-qualification-20261111-credential-failure-001`
