@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable
 
+from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .lammps_workflow_harness import (
     LammpsToolResponse,
     LammpsWorkflowHarness,
@@ -244,6 +245,7 @@ class _Recorder:
         artifacts: tuple[str, ...] = (),
         operation: str | None = None,
         attempt: str | None = None,
+        launch: WorkflowLaunchRequest | None = None,
     ) -> LammpsToolResponse:
         call = WorkflowToolCall(
             run_id=self.harness.facts.run_id,
@@ -253,6 +255,7 @@ class _Recorder:
             artifact_ids=artifacts,
             operation_id=operation,
             attempt_id=attempt,
+            launch=launch,
         )
         response = self.harness.execute(call)
         if response.payload is not None:
@@ -567,6 +570,7 @@ def run_lammps_deterministic_controller(
     *,
     harness: LammpsWorkflowHarness,
     destination: Path,
+    initial_launch: WorkflowLaunchRequest | None = None,
     sleep: Callable[[float], None] = time.sleep,
     poll_interval_seconds: float = 1.0,
     qualification_unrelated_attempt_id: str | None = None,
@@ -575,6 +579,14 @@ def run_lammps_deterministic_controller(
 
     if not isinstance(harness, LammpsWorkflowHarness):
         raise LammpsDeterministicControllerError("harness is invalid")
+    # This is the deterministic controller's declared rule, not a backend repair.
+    recovery_launch = WorkflowLaunchRequest(
+        nodes=harness.facts.resources.nodes, tasks=harness.facts.resources.mpi_ranks
+    )
+    if initial_launch is None:
+        initial_launch = recovery_launch
+    if not isinstance(initial_launch, WorkflowLaunchRequest):
+        raise LammpsDeterministicControllerError("initial launch request is invalid")
     if not callable(sleep) or not isinstance(poll_interval_seconds, (int, float)):
         raise LammpsDeterministicControllerError("poll configuration is invalid")
     if isinstance(poll_interval_seconds, bool) or poll_interval_seconds <= 0:
@@ -600,6 +612,16 @@ def run_lammps_deterministic_controller(
         raise FileExistsError(partial)
     if partial.exists():
         current_attempt = _restore_partial_controller(harness, partial)
+        submitted_requests = [
+            exchange.call.launch
+            for exchange in harness.exchanges
+            if exchange.call.tool is WorkflowToolName.SUBMIT_ATTEMPT
+            and exchange.result.outcome is WorkflowToolResultOutcome.SUCCEEDED
+        ]
+        if submitted_requests and submitted_requests[0] != initial_launch:
+            raise LammpsDeterministicControllerError(
+                "restored initial launch request disagrees with controller policy"
+            )
     else:
         partial.mkdir(mode=0o700)
         (partial / "payloads").mkdir(mode=0o700)
@@ -640,6 +662,7 @@ def run_lammps_deterministic_controller(
             submitted = recorder.call(
                 WorkflowToolName.SUBMIT_ATTEMPT,
                 operation="lammps-attempt",
+                launch=initial_launch,
             )
             if not _succeeded(submitted):
                 reason = "recovery-submission-failed" if (
@@ -721,6 +744,7 @@ def run_lammps_deterministic_controller(
             recovered = recorder.call(
                 WorkflowToolName.SUBMIT_ATTEMPT,
                 operation="lammps-attempt",
+                launch=recovery_launch,
             )
             if not _succeeded(recovered):
                 reason = "recovery-submission-failed"

@@ -18,8 +18,8 @@ from .lammps_agent_controller import (
     LammpsAgentProviderAttempt,
 )
 from .lammps_agent_model_adapter import (
-    LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V01,
-    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02,
+    LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V02,
+    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V03,
 )
 
 
@@ -47,7 +47,7 @@ _MODEL_CONFIGURATION_FIELDS = {
     "sampling_parameters_sha256",
 }
 _SAMPLING_FIELDS = {"max_tokens", "temperature", "top_p"}
-_ACTION_FIELDS = {"artifact_ids", "attempt_id", "operation_id", "tool"}
+_ACTION_FIELDS = {"artifact_ids", "attempt_id", "launch", "operation_id", "tool"}
 _TRANSIENT_HTTP_STATUSES = {502, 503, 504}
 
 
@@ -224,7 +224,11 @@ def _provider_request(
         system
         + "\n\nSelect exactly one next action. Respond with only one JSON object "
         + "having exactly these fields: tool, artifact_ids, operation_id, "
-        + "attempt_id. artifact_ids must be a JSON array; operation_id and "
+        + "attempt_id, launch. launch must be an object with integer nodes and "
+        + "tasks for submit_attempt, and null for every other tool. Select the "
+        + "requested uniform process topology explicitly; the backend will not "
+        + "choose or correct it. Other launch settings remain frozen runtime "
+        + "conditions. artifact_ids must be a JSON array; operation_id and "
         + "attempt_id must be a string or null. artifact_ids must be empty "
         + "except for read_artifact. operation_id must be null except for "
         + "submit_attempt (lammps-attempt) or validate_run "
@@ -359,7 +363,7 @@ class LammpsBlabladorTransport:
             raise LammpsBlabladorTransportError(
                 "canonical model request field set or encoding is invalid"
             )
-        if request["schema_version"] != LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V01:
+        if request["schema_version"] != LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V02:
             raise LammpsBlabladorTransportError(
                 "canonical model request schema disagrees"
             )
@@ -558,7 +562,7 @@ class LammpsBlabladorTransport:
                     response.body
                 ).hexdigest(),
                 "run_id": request["run_id"],
-                "schema_version": LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02,
+                "schema_version": LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V03,
                 "turn": request["turn"],
             }
         )

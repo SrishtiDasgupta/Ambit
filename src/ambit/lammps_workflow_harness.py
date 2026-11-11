@@ -1,4 +1,4 @@
-"""Contract-enforcing controller harness for the LAMMPS pilot workflow."""
+"""Interface-authorizing controller harness for the LAMMPS pilot workflow."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Callable, Protocol
 
 from .controller_capture_transport import WorkflowCaptureSink
+from .schemas.workflow_launch_request import WorkflowLaunchRequest
 
 from .lammps_workflow_protocol import (
     lammps_workflow_state_machine,
@@ -112,7 +113,11 @@ class LammpsWorkflowBackend(Protocol):
     def prepare_run(self, facts: WorkflowRuntimeFacts) -> LammpsBackendOutcome: ...
 
     def submit_attempt(
-        self, facts: WorkflowRuntimeFacts, *, recovery: bool
+        self,
+        facts: WorkflowRuntimeFacts,
+        *,
+        recovery: bool,
+        launch: WorkflowLaunchRequest,
     ) -> LammpsBackendOutcome: ...
 
     def observe_attempt(
@@ -256,9 +261,11 @@ class LammpsWorkflowHarness:
         if call.tool is WorkflowToolName.PREPARE_RUN:
             return self._backend.prepare_run(self._facts)
         if call.tool is WorkflowToolName.SUBMIT_ATTEMPT:
+            assert call.launch is not None
             return self._backend.submit_attempt(
                 self._facts,
                 recovery=call.stage is WorkflowStageV02.DIAGNOSE,
+                launch=call.launch,
             )
         if call.tool is WorkflowToolName.OBSERVE_ATTEMPT:
             assert call.attempt_id is not None

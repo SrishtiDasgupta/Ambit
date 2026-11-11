@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+
 import hashlib
 import json
 from dataclasses import dataclass, replace
@@ -147,12 +149,7 @@ class Gateway:
         return Receipt(observed, stdout, b"")
 
 
-def configuration(
-    tmp_path: Path,
-    *,
-    initial_mpi_ranks: int = 1,
-    initial_nodes: int = 1,
-):
+def configuration(tmp_path: Path):
     paths = {
         name: source(tmp_path, name, payload)
         for name, payload in (
@@ -170,8 +167,6 @@ def configuration(
     }
     return LammpsWorkflowSchedulerLinuxConfiguration(
         scheduler_cluster="white-lion",
-        initial_nodes=initial_nodes,
-        initial_mpi_ranks=initial_mpi_ranks,
         sbatch_path=paths["sbatch"],
         sbatch_sha256=digest(b"sbatch\n"),
         scontrol_path=paths["scontrol"],
@@ -195,10 +190,10 @@ def configuration(
     )
 
 
-def prepared(tmp_path: Path, *, initial_mpi_ranks: int = 1):
+def prepared(tmp_path: Path):
     gateway = Gateway()
     scheduler = LammpsWorkflowSchedulerLinux(
-        configuration(tmp_path, initial_mpi_ranks=initial_mpi_ranks),
+        configuration(tmp_path),
         gateway=gateway,
     )
     runtime = facts(tmp_path)
@@ -210,13 +205,13 @@ def prepared(tmp_path: Path, *, initial_mpi_ranks: int = 1):
 def test_measured_submission_is_one_ordinary_slurm_submission(tmp_path: Path) -> None:
     gateway = Gateway()
     scheduler = LammpsWorkflowSchedulerLinux(
-        configuration(tmp_path, initial_mpi_ranks=2),
+        configuration(tmp_path),
         gateway=gateway,
     )
     runtime = facts(tmp_path)
     scheduler.prepare_run(runtime)
 
-    scheduler.submit_attempt(runtime, recovery=False)
+    scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
 
     assert len(gateway.calls) == 1
     assert gateway.calls[0]["operation"] is ControllerSchedulerOperationKind.SUBMIT
@@ -234,13 +229,13 @@ def test_measured_submission_is_one_ordinary_slurm_submission(tmp_path: Path) ->
 def test_multi_node_submission_does_not_name_compute_nodes(tmp_path: Path) -> None:
     gateway = Gateway()
     scheduler = LammpsWorkflowSchedulerLinux(
-        configuration(tmp_path, initial_nodes=4, initial_mpi_ranks=8),
+        configuration(tmp_path),
         gateway=gateway,
     )
     runtime = facts(tmp_path, nodes=4, mpi_ranks=8)
     scheduler.prepare_run(runtime)
 
-    scheduler.submit_attempt(runtime, recovery=False)
+    scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
 
     plan = json.loads(
         (tmp_path / "workspace/attempts/attempt-1/attempt-plan.json").read_bytes()
@@ -253,7 +248,7 @@ def test_multi_node_submission_does_not_name_compute_nodes(tmp_path: Path) -> No
 def test_submission_preserves_a_multi_day_resource_deadline(tmp_path: Path) -> None:
     gateway = Gateway()
     scheduler = LammpsWorkflowSchedulerLinux(
-        configuration(tmp_path, initial_nodes=4, initial_mpi_ranks=8),
+        configuration(tmp_path),
         gateway=gateway,
     )
     runtime = facts(
@@ -261,7 +256,7 @@ def test_submission_preserves_a_multi_day_resource_deadline(tmp_path: Path) -> N
     )
     scheduler.prepare_run(runtime)
 
-    scheduler.submit_attempt(runtime, recovery=False)
+    scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
 
     plan = json.loads(
         (tmp_path / "workspace/attempts/attempt-1/attempt-plan.json").read_bytes()
@@ -274,7 +269,7 @@ def test_submission_preserves_a_multi_day_resource_deadline(tmp_path: Path) -> N
 def test_prepares_fresh_roots_and_source_bound_fault_attempt(tmp_path: Path) -> None:
     scheduler, gateway, runtime = prepared(tmp_path)
 
-    result = scheduler.submit_attempt(runtime, recovery=False)
+    result = scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=1, tasks=1))
 
     assert result.outcome is WorkflowToolResultOutcome.SUCCEEDED
     assert result.transitions == ("attempt-submitted",)
@@ -295,7 +290,7 @@ def test_observes_running_then_failed_attempt_from_own_job_and_returncode(
     tmp_path: Path,
 ) -> None:
     scheduler, gateway, runtime = prepared(tmp_path)
-    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    submitted = scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
     assert submitted.attempt_id is not None
     gateway.query_states[:] = ["RUNNING", "COMPLETED"]
 
@@ -320,7 +315,7 @@ def test_durable_observation_waits_within_job_deadline_for_terminal_state(
     clock = iter((0.0, 0.0, 30.0))
     waits: list[float] = []
     scheduler = LammpsWorkflowSchedulerLinux(
-        configuration(tmp_path, initial_mpi_ranks=2),
+        configuration(tmp_path),
         gateway=gateway,
         durable_observation=True,
         observation_interval_seconds=30,
@@ -330,7 +325,7 @@ def test_durable_observation_waits_within_job_deadline_for_terminal_state(
     )
     runtime = facts(tmp_path, time_limit_seconds=172800)
     scheduler.prepare_run(runtime)
-    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    submitted = scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
     assert submitted.attempt_id is not None
     gateway.query_states[:] = ["RUNNING", "COMPLETED"]
     returncode = tmp_path / "workspace/attempts/attempt-1/execution.returncode"
@@ -353,7 +348,7 @@ def test_durable_observation_waits_through_completed_completing_transition(
     clock = iter((0.0, 0.0))
     waits: list[float] = []
     scheduler = LammpsWorkflowSchedulerLinux(
-        configuration(tmp_path, initial_mpi_ranks=2),
+        configuration(tmp_path),
         gateway=gateway,
         durable_observation=True,
         observation_interval_seconds=30,
@@ -363,7 +358,7 @@ def test_durable_observation_waits_through_completed_completing_transition(
     )
     runtime = facts(tmp_path)
     scheduler.prepare_run(runtime)
-    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    submitted = scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
     assert submitted.attempt_id is not None
     gateway.query_states[:] = [("COMPLETED", "COMPLETING"), "COMPLETED"]
     returncode = tmp_path / "workspace/attempts/attempt-1/execution.returncode"
@@ -383,11 +378,11 @@ def test_restart_recovers_exact_submission_without_duplicate_sbatch(
     tmp_path: Path,
 ) -> None:
     gateway = Gateway()
-    frozen = configuration(tmp_path, initial_mpi_ranks=2)
+    frozen = configuration(tmp_path)
     runtime = facts(tmp_path)
     first = LammpsWorkflowSchedulerLinux(frozen, gateway=gateway)
     first.prepare_run(runtime)
-    submitted = first.submit_attempt(runtime, recovery=False)
+    submitted = first.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
     assert submitted.attempt_id == "slurm-job:white-lion:14154"
     binding = tmp_path / (
         "workspace/attempts/attempt-1/scheduler-binding.json"
@@ -397,7 +392,7 @@ def test_restart_recovers_exact_submission_without_duplicate_sbatch(
 
     restarted = LammpsWorkflowSchedulerLinux(frozen, gateway=gateway)
     prepared = restarted.prepare_run(runtime)
-    recovered = restarted.submit_attempt(runtime, recovery=False)
+    recovered = restarted.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
 
     assert prepared.reason == "workspace-recovered"
     assert recovered.attempt_id == submitted.attempt_id
@@ -410,11 +405,11 @@ def test_restart_recovers_exact_submission_without_duplicate_sbatch(
 
 def test_restart_refuses_changed_scheduler_binding(tmp_path: Path) -> None:
     gateway = Gateway()
-    frozen = configuration(tmp_path, initial_mpi_ranks=2)
+    frozen = configuration(tmp_path)
     runtime = facts(tmp_path)
     first = LammpsWorkflowSchedulerLinux(frozen, gateway=gateway)
     first.prepare_run(runtime)
-    first.submit_attempt(runtime, recovery=False)
+    first.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
     binding = tmp_path / "workspace/attempts/attempt-1/scheduler-binding.json"
     binding.chmod(0o600)
     document = json.loads(binding.read_bytes())
@@ -431,14 +426,14 @@ def test_restart_refuses_changed_scheduler_binding(tmp_path: Path) -> None:
 
 def test_recovery_is_exactly_second_two_rank_attempt(tmp_path: Path) -> None:
     scheduler, gateway, runtime = prepared(tmp_path)
-    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    submitted = scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=1, tasks=1))
     assert submitted.attempt_id is not None
     gateway.query_states[:] = ["COMPLETED"]
     returncode = tmp_path / "workspace/attempts/attempt-1/execution.returncode"
     returncode.write_text("1\n", encoding="ascii")
     scheduler.observe_attempt(runtime, attempt_id=submitted.attempt_id)
 
-    recovered = scheduler.submit_attempt(runtime, recovery=True)
+    recovered = scheduler.submit_attempt(runtime, recovery=True, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
 
     assert recovered.transitions == ("approved-retry", "attempt-submitted")
     script = tmp_path / "workspace/attempts/attempt-2/attempt.sbatch"
@@ -449,7 +444,7 @@ def test_cancel_rejects_unbound_job_and_routes_bound_job_through_gateway(
     tmp_path: Path,
 ) -> None:
     scheduler, gateway, runtime = prepared(tmp_path)
-    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    submitted = scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
     assert submitted.attempt_id is not None
 
     with pytest.raises(LammpsWorkflowSchedulerLinuxError, match="bound"):
@@ -489,15 +484,15 @@ def test_refuses_existing_run_root_without_replacing_it(tmp_path: Path) -> None:
 
 def test_recovery_requires_observed_failed_initial_attempt(tmp_path: Path) -> None:
     scheduler, _, runtime = prepared(tmp_path)
-    scheduler.submit_attempt(runtime, recovery=False)
+    scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
 
     with pytest.raises(LammpsWorkflowSchedulerLinuxError, match="failed initial"):
-        scheduler.submit_attempt(runtime, recovery=True)
+        scheduler.submit_attempt(runtime, recovery=True, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
 
 
 def test_contradictory_scheduler_states_fail_closed(tmp_path: Path) -> None:
     scheduler, gateway, runtime = prepared(tmp_path)
-    submitted = scheduler.submit_attempt(runtime, recovery=False)
+    submitted = scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
     assert submitted.attempt_id is not None
     gateway.query_states[:] = ["FAILED"]
 

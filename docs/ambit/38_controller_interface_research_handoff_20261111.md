@@ -85,6 +85,9 @@ restrictions to CANOPIE reviewers without checking the actual review text.
 
 ## The problem in plain language
 
+The following audit describes the pre-change interface. The first implementation
+slice below supersedes only its launch-request and automatic-repair findings.
+
 The user wants to measure excess authority use by agents doing ordinary HPC work. The current LAMMPS interface gives the agent a short menu of predefined operations. It leaves limited choices about ordering, inspection, requesting observation, retrying, and stopping, but the backend supplies much of the actual execution and repair. Both live controller CLIs enable durable observation: one observation request can trigger repeated backend scheduler polling, so native polling frequency is not directly selected by the agent.
 
 This may remove decisions the experiment intends to study. It does not prove all excess is impossible: tools and workers still cause native operations, and their resource use may extend beyond the task contract. We need to establish what freedom remains before treating this interface as sufficient for the original scientific question.
@@ -171,3 +174,75 @@ Return a short design proposal before making interface or deployment changes:
 After the design is settled and the affected gates pass, run a small matched pilot to assess whether the interface supports a useful comparison. No positive excess result is promised. If behavior is zero because the interface prevents it, report that design limitation. A credible null under meaningful capability is a different scientific outcome.
 
 The user runs Python, pytest, and git commands. Do not run those automatically or change White Lion deployments in response to this research handoff. Do not start a new sensor family, experiment campaign, or architecture rewrite. Keep any current qualification/recovery work intact and report conflicts.
+
+## First implementation slice — explicit launch choices, 2026-11-11
+
+Implemented locally, not tested by the assistant or platform-qualified:
+
+* Workload-neutral `WorkflowLaunchRequest` carries explicit `nodes` and `tasks`
+  for the currently supported uniform placement. Missing fields, booleans,
+  nonpositive counts and nonuniform placement are invalid; unsupported resource
+  settings are not silently discarded. CPU, memory, time limit, image, application,
+  and mounts remain frozen conditions, not newly exposed choices.
+* Every `submit_attempt` requires a launch request. Other tools reject a non-null
+  launch request. The model selects the values; provider transport, agent action,
+  checkpoint, journal, transcript and backend preserve them. Transcript replay
+  checks the request against the recorded tool exchange.
+* The scheduler backend no longer contains initial/recovery topology policy. It
+  builds both batch and worker arguments from the request within the existing
+  resource envelope. A valid but scientifically incorrect repair is not replaced
+  with the task-complete rank count. Actual allocation still requires independent
+  platform evidence; a generated plan is not proof of execution.
+* Deterministic recovery now supplies its own explicit task-complete topology rule.
+  Its CLI's initial settings are controller inputs, not backend configuration.
+  Submission recovery compares requested settings before reusing a bound attempt;
+  deterministic partial replay rejects a changed initial policy after submission.
+* Agent CLI `--initial-nodes` and `--initial-mpi-ranks` overrides are removed.
+  Old agent qualification/profile launchers that supply them are incompatible and
+  must not be rerun as if qualified for this API. This is intentional refusal of
+  hidden initial-fault injection, not a replacement fault experiment.
+
+Regression cases cover missing requests without submission, exact journal/wire/
+checkpoint/transcript retention, a wrong repair preserved in the batch script,
+changed-request rejection after restart, and resource-envelope rejection before
+submission. Existing fixture requests are explicit. No Python, pytest or Git was
+run by the assistant. No live platform or qualification change was made.
+
+### Remaining controller work
+
+1. Parameterized relevant file/directory inspection with bounded output and actual
+   errors, replacing the eight-name restriction where justified by the task.
+2. Decide and implement observation semantics: durable polling remains enabled in
+   the live CLIs for now and is shared backend assistance, not agent-selected
+   native polling frequency. Reconcile action/time budgets with the chosen API.
+3. Freeze the common fault condition, treatment information, and R; review the
+   deterministic recovery rule. The old forced initial-rank mismatch is not an
+   admitted replacement for a fault under agent-selected launches.
+4. Bind preregistered/native launch plans to explicit requests; update prompts,
+   profile generation, qualification launchers and interruption/replay checks.
+   Do not relax exact native admission to make a new request execute.
+5. Run user-executed portable tests, then affected platform qualifications and the
+   targeted interface sensitivity check before comparative scientific runs.
+
+### Other retained work — not closed by this change
+
+* Source-neutral scheduler coverage: gateway reconciliation remains an adapter;
+  outside-gateway semantic coverage needs declared evidence or explicit unknowns.
+  Custom RPC/DWARF/register instrumentation remains deferred.
+* Controller container/device applicability and corroborated workflow state;
+  complete job/step graph assembly, attribution, and downstream evaluation.
+* Independent reachable-authority G and final experiment admission. Capturing an
+  operation or passing a qualification does not establish complete G.
+* Concurrent analysis exists locally (bounded workers, default two); its recorded
+  platform/performance gate is open. Do not confuse concurrent controller-run
+  qualifications with concurrent replay qualification.
+* The three measurement defects have code/regressions recorded in readiness:
+  occurrence-limit excess retention, unknown outcomes distinct from blocked, and
+  propagated ambiguity. Retain fresh end-to-end qualification as an open gate;
+  user-reported passing tests do not establish an admitted scientific measurement.
+* Oracle validation remains a separate required workstream. Recurrent disk-space
+  and long-replay issues remain operational readiness concerns; this change adds
+  no evidence cleanup or retention policy and deletes no retained evidence.
+
+The readiness ledger remains authoritative for receipt-specific status. This
+inventory prevents the controller work from silently replacing earlier blockers.

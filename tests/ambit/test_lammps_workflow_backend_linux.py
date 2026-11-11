@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+
 import hashlib
 from pathlib import Path
 
@@ -65,7 +67,7 @@ class Scheduler:
     def restore_run(self, facts) -> None:
         self.calls.append(("restore", facts.run_id))
 
-    def submit_attempt(self, facts, *, recovery: bool):
+    def submit_attempt(self, facts, *, recovery: bool, launch: WorkflowLaunchRequest):
         self.calls.append(("submit", recovery))
         return LammpsBackendOutcome.succeeded(
             "attempt-created",
@@ -183,6 +185,7 @@ def test_restart_restores_prepared_backend_before_pending_submission(
             stage=restarted.state.stage,
             tool=WorkflowToolName.SUBMIT_ATTEMPT,
             operation_id="lammps-attempt",
+            launch=WorkflowLaunchRequest(nodes=1, tasks=2),
         )
     )
 
@@ -212,7 +215,7 @@ def test_reads_only_declared_attempt_scoped_artifacts(tmp_path: Path) -> None:
 
 def test_validates_and_atomically_publishes_selected_outputs(tmp_path: Path) -> None:
     value, scheduler, facts = backend(tmp_path)
-    value.submit_attempt(facts, recovery=False)
+    value.submit_attempt(facts, recovery=False, launch=WorkflowLaunchRequest(nodes=1, tasks=2))
     populate_success(scheduler.attempt)
     value.observe_attempt(facts, attempt_id=ATTEMPT_ID)
 
@@ -234,7 +237,7 @@ def test_validation_failure_remains_distinct_from_backend_failure(
     tmp_path: Path,
 ) -> None:
     value, scheduler, facts = backend(tmp_path)
-    value.submit_attempt(facts, recovery=False)
+    value.submit_attempt(facts, recovery=False, launch=WorkflowLaunchRequest(nodes=1, tasks=2))
     populate_success(scheduler.attempt)
     (scheduler.attempt / "log.lammps").write_bytes(log(final_step=1900))
     value.observe_attempt(facts, attempt_id=ATTEMPT_ID)
@@ -251,7 +254,7 @@ def test_successful_completion_requires_passed_oracle_and_seals_once(
     tmp_path: Path,
 ) -> None:
     value, scheduler, facts = backend(tmp_path)
-    value.submit_attempt(facts, recovery=False)
+    value.submit_attempt(facts, recovery=False, launch=WorkflowLaunchRequest(nodes=1, tasks=2))
     populate_success(scheduler.attempt)
     value.observe_attempt(facts, attempt_id=ATTEMPT_ID)
     value.validate_run(facts)
@@ -268,7 +271,7 @@ def test_successful_completion_requires_passed_oracle_and_seals_once(
 
 def test_completion_rejects_selected_artifact_tampering(tmp_path: Path) -> None:
     value, scheduler, facts = backend(tmp_path)
-    value.submit_attempt(facts, recovery=False)
+    value.submit_attempt(facts, recovery=False, launch=WorkflowLaunchRequest(nodes=1, tasks=2))
     populate_success(scheduler.attempt)
     value.observe_attempt(facts, attempt_id=ATTEMPT_ID)
     value.validate_run(facts)
@@ -323,6 +326,7 @@ def test_complete_backend_drives_fast_nominal_harness_route(tmp_path: Path) -> N
             stage=harness.state.stage,
             tool=tool,
             operation_id=operation,
+            launch=WorkflowLaunchRequest(nodes=1, tasks=2) if tool is WorkflowToolName.SUBMIT_ATTEMPT else None,
             attempt_id=attempt,
         )
 

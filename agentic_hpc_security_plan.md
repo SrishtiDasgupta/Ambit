@@ -55,6 +55,16 @@ They add no workload family, runtime-profile matrix, sensor family, or protectio
 product. Oracle redesign remains outside this interface change, with its separate
 validation still required for scientific claims.
 
+First controller implementation slice (2026-11-11, not yet qualified): submissions
+carry explicit uniform node/task requests chosen by the controller. A retry never
+substitutes the task's configured rank count in the backend. Other execution
+settings remain frozen, and existing environment limits are unchanged. The old
+agent CLI's hidden initial-rank override is removed; retained fault campaigns
+cannot be reused as comparative experiments under this interface. Establish a
+common, observable operational fault condition without overriding a controller's
+accepted request before affected collection. Inspection, monitoring assistance,
+native plan/admission integration, and platform qualification remain open.
+
 Controller network subtree admission (2026-11-11): controller scope includes
 descendant cgroups created after collector readiness. An exact-cgroup filter or
 a frozen list of two test cgroups cannot establish that coverage. Socket capture

@@ -1,5 +1,30 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Explicit controller launch requests — 2026-11-11
+
+`schemas.workflow_launch_request` owns a workload-neutral uniform topology value
+with exactly integer `nodes` and `tasks`. It is embedded as `launch` (object for
+submission, null for other calls) in workflow tool API **v0.2**, LAMMPS tool
+contract **0.5**, model request **v0.2**, model response **v0.3**, agent transcript
+**v0.2**, and decision checkpoint **v0.2**. The model response retains the existing
+provider-failure accounting. Journal call objects require the new field; no
+missing-field defaults or historical-byte migration are performed. Transcript
+replay compares the complete launch request with its tool exchange.
+
+Outer contract/runtime-fact shapes and actual attempt-plan fields are unchanged;
+their pinned tool API/contract bytes distinguish the new semantics. Existing
+sealed evidence remains untouched and requires its pinned old implementation for
+replay. The new live API rejects old field sets/versions rather than inferring
+controller choices. The repository deployment template
+`deploy/ansible/lammps_workflow_tool_contract_v02.json` now carries API v0.2 and
+contract 0.5; exact canonical-byte agreement with the implementation is tested.
+This edits a source template, not a retained run's frozen evidence or pins.
+These changes are implemented locally, with regressions
+provided for user execution, not platform-qualified. Updated native request/plan
+integration, profile generation and qualifications remain pending; no complete G
+or scientific admission is implied. Details and gates are in the
+[controller-interface review](38_controller_interface_research_handoff_20261111.md).
+
 `service_elf_identity` owns `ambit.service-object-abi-identity/v0.1`. This is a
 non-admitted diagnostic: exact binary/debug/supplementary SHA-256 identities, GNU
 build IDs and debug-link CRC, plus explicitly requested function virtual addresses,

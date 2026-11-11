@@ -179,8 +179,8 @@ def test_run_wires_exact_sources_into_the_production_harness(
     assert harness.facts.resources.mpi_ranks == 8
     configuration = harness._backend._scheduler._configuration
     assert harness._backend._scheduler._durable_observation is True
-    assert configuration.initial_nodes == 4
-    assert configuration.initial_mpi_ranks == 8
+    assert observed["initial_launch"].nodes == 4
+    assert observed["initial_launch"].tasks == 8
     assert not hasattr(configuration, "admission_socket_path")
 
 

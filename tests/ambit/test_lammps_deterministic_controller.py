@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+
 from pathlib import Path
 
 import pytest
@@ -51,7 +53,7 @@ class Backend:
             "workspace-created", transitions=("workspace-prepared",)
         )
 
-    def submit_attempt(self, facts, *, recovery: bool):
+    def submit_attempt(self, facts, *, recovery: bool, launch: WorkflowLaunchRequest):
         self.calls.append(("submit", recovery))
         self.submissions += 1
         transitions = (
@@ -266,6 +268,7 @@ def test_restart_replays_partial_journal_without_repeating_submission(
             stage=first.state.stage,
             tool=WorkflowToolName.SUBMIT_ATTEMPT,
             operation_id="lammps-attempt",
+            launch=WorkflowLaunchRequest(nodes=4, tasks=8),
         )
     )
     partial = tmp_path / "controller-evidence.partial"

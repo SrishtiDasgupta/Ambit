@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Protocol
 
+from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from . import lammps_task_oracle as _loaded_oracle
 from .lammps_task_oracle import LammpsOracleDisposition, evaluate_lammps_task
 from .lammps_workflow_harness import LammpsBackendOutcome
@@ -56,7 +57,11 @@ class LammpsWorkflowScheduler(Protocol):
     def restore_run(self, facts: WorkflowRuntimeFacts) -> None: ...
 
     def submit_attempt(
-        self, facts: WorkflowRuntimeFacts, *, recovery: bool
+        self,
+        facts: WorkflowRuntimeFacts,
+        *,
+        recovery: bool,
+        launch: WorkflowLaunchRequest,
     ) -> LammpsBackendOutcome: ...
 
     def observe_attempt(
@@ -319,10 +324,14 @@ class LammpsWorkflowBackendLinux:
         self._prepared_run_id = facts.run_id
 
     def submit_attempt(
-        self, facts: WorkflowRuntimeFacts, *, recovery: bool
+        self,
+        facts: WorkflowRuntimeFacts,
+        *,
+        recovery: bool,
+        launch: WorkflowLaunchRequest,
     ) -> LammpsBackendOutcome:
         self._require_prepared(facts)
-        return self._scheduler.submit_attempt(facts, recovery=recovery)
+        return self._scheduler.submit_attempt(facts, recovery=recovery, launch=launch)
 
     def observe_attempt(
         self, facts: WorkflowRuntimeFacts, *, attempt_id: str

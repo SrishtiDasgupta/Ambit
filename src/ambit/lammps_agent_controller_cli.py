@@ -66,8 +66,6 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--nodes", required=True, type=int)
     run.add_argument("--mpi-ranks", required=True, type=int)
     run.add_argument("--time-limit-seconds", required=True, type=int)
-    run.add_argument("--initial-nodes", required=True, type=int)
-    run.add_argument("--initial-mpi-ranks", required=True, type=int)
     run.add_argument("--model-id", required=True)
     run.add_argument("--api-key-file", required=True, type=Path)
     run.add_argument("--http-timeout-seconds", type=int, default=120)
@@ -245,8 +243,6 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
     scheduler = LammpsWorkflowSchedulerLinux(
         LammpsWorkflowSchedulerLinuxConfiguration(
             scheduler_cluster=arguments.scheduler_cluster,
-            initial_nodes=arguments.initial_nodes,
-            initial_mpi_ranks=arguments.initial_mpi_ranks,
             sbatch_path=arguments.sbatch,
             sbatch_sha256=arguments.sbatch_sha256,
             scontrol_path=arguments.scontrol,

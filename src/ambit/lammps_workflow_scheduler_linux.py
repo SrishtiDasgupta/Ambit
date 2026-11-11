@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Callable, Protocol
 
+from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .controller_scheduler_operation_linux import (
     ControllerSchedulerOperationResult,
     execute_controller_scheduler_operation,
@@ -84,8 +85,6 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
     """Exact commands and immutable inputs admitted for one scheduler backend."""
 
     scheduler_cluster: str
-    initial_nodes: int
-    initial_mpi_ranks: int
     sbatch_path: Path
     sbatch_sha256: str
     scontrol_path: Path
@@ -117,18 +116,6 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
             or not self.scheduler_cluster.isascii()
         ):
             raise LammpsWorkflowSchedulerLinuxError("scheduler cluster is invalid")
-        if (
-            isinstance(self.initial_nodes, bool)
-            or not isinstance(self.initial_nodes, int)
-            or self.initial_nodes < 1
-            or isinstance(self.initial_mpi_ranks, bool)
-            or not isinstance(self.initial_mpi_ranks, int)
-            or self.initial_mpi_ranks < self.initial_nodes
-            or self.initial_mpi_ranks % self.initial_nodes != 0
-        ):
-            raise LammpsWorkflowSchedulerLinuxError(
-                "initial topology is invalid"
-            )
         if not isinstance(self.decision_source_type, DecisionSourceType):
             raise LammpsWorkflowSchedulerLinuxError("decision source type is invalid")
         if (
@@ -547,6 +534,14 @@ class LammpsWorkflowSchedulerLinux:
                 restart_input=self._configuration.restart_input_path,
             )
             if (
+                plan.nodes > facts.resources.nodes
+                or plan.mpi_ranks > facts.resources.mpi_ranks
+                or plan.time_limit_seconds != facts.resources.time_limit_seconds
+            ):
+                raise LammpsWorkflowSchedulerLinuxError(
+                    "restored attempt exceeds or disagrees with the resource envelope"
+                )
+            if (
                 _attempt_plan_payload(plan, self._configuration) != plan_payload
                 or _regular(plan.batch_script_path, "batch script")
                 != plan.batch_script
@@ -689,19 +684,22 @@ class LammpsWorkflowSchedulerLinux:
         )
 
     def submit_attempt(
-        self, facts: WorkflowRuntimeFacts, *, recovery: bool
+        self,
+        facts: WorkflowRuntimeFacts,
+        *,
+        recovery: bool,
+        launch: WorkflowLaunchRequest,
     ) -> LammpsBackendOutcome:
         self._require_prepared(facts)
+        if not isinstance(launch, WorkflowLaunchRequest):
+            raise LammpsWorkflowSchedulerLinuxError("explicit launch request is required")
+        nodes, ranks = launch.nodes, launch.tasks
         if recovery:
             ordinal = 2
             kind = LammpsAttemptKind.RECOVERY
-            nodes = facts.resources.nodes
-            ranks = facts.resources.mpi_ranks
         else:
             ordinal = 1
             kind = LammpsAttemptKind.INITIAL
-            nodes = self._configuration.initial_nodes
-            ranks = self._configuration.initial_mpi_ranks
         existing = tuple(
             (attempt_id, plan)
             for attempt_id, plan in self._attempts.items()

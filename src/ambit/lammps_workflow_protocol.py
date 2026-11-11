@@ -51,7 +51,7 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
     )
     return WorkflowToolContract(
         task_id=LAMMPS_TASK_ID,
-        contract_version="lammps-workflow-tools:0.4",
+        contract_version="lammps-workflow-tools:0.5",
         action_limit=24,
         wall_time_limit_seconds=600,
         submission_limit=2,

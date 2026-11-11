@@ -8,6 +8,7 @@ import hashlib
 import json
 from typing import Protocol
 
+from .schemas.workflow_launch_request import decode_launch
 from .lammps_agent_controller import (
     LammpsAgentAction,
     LammpsAgentControllerError,
@@ -30,14 +31,11 @@ from .storage.json_workflow_tool_protocol import (
 from .storage.jsonl_workflow_tool_journal import encode_workflow_tool_journal
 
 
-LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V01 = (
-    "ambit.lammps-agent-model-request/v0.1"
+LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V02 = (
+    "ambit.lammps-agent-model-request/v0.2"
 )
-LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01 = (
-    "ambit.lammps-agent-model-response/v0.1"
-)
-LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02 = (
-    "ambit.lammps-agent-model-response/v0.2"
+LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V03 = (
+    "ambit.lammps-agent-model-response/v0.3"
 )
 _MAX_WIRE_BYTES = 32 * 1024 * 1024
 _MAX_PROVIDER_PAYLOAD_BYTES = 8 * 1024 * 1024
@@ -47,6 +45,7 @@ _RESPONSE_FIELDS = {
     "model_id",
     "output_tokens",
     "provider",
+    "provider_failures",
     "provider_request_base64",
     "provider_request_sha256",
     "provider_response_base64",
@@ -55,7 +54,6 @@ _RESPONSE_FIELDS = {
     "schema_version",
     "turn",
 }
-_RESPONSE_FIELDS_V02 = _RESPONSE_FIELDS | {"provider_failures"}
 _PROVIDER_FAILURE_FIELDS = {
     "backoff_seconds",
     "http_status",
@@ -64,7 +62,7 @@ _PROVIDER_FAILURE_FIELDS = {
     "reason_code",
     "sequence",
 }
-_ACTION_FIELDS = {"artifact_ids", "attempt_id", "operation_id", "tool"}
+_ACTION_FIELDS = {"artifact_ids", "attempt_id", "launch", "operation_id", "tool"}
 
 
 class LammpsAgentModelAdapterError(LammpsAgentDecisionError):
@@ -182,7 +180,7 @@ def encode_lammps_agent_model_request(request: LammpsAgentRequest) -> bytes:
                 "runtime facts",
             ),
             "runtime_state": _runtime_state(request),
-            "schema_version": LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V01,
+            "schema_version": LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V02,
             "state_machine": _document(
                 encode_workflow_state_machine(lammps_workflow_state_machine()),
                 "state machine",
@@ -289,12 +287,7 @@ class CanonicalLammpsAgentModel:
                 "model response field set is invalid"
             )
         schema_version = document.get("schema_version")
-        expected_fields = (
-            _RESPONSE_FIELDS_V02
-            if schema_version == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02
-            else _RESPONSE_FIELDS
-        )
-        if set(document) != expected_fields:
+        if set(document) != _RESPONSE_FIELDS:
             raise LammpsAgentModelAdapterError(
                 "model response field set is invalid"
             )
@@ -319,7 +312,7 @@ class CanonicalLammpsAgentModel:
         provider_response = _provider_payload(
             document["provider_response_base64"], "response"
         )
-        if schema_version == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02:
+        if schema_version == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V03:
             _provider_failures(document["provider_failures"])
         if (
             document["provider_request_sha256"]
@@ -332,11 +325,7 @@ class CanonicalLammpsAgentModel:
             )
         configuration = request.model_configuration
         if (
-            schema_version
-            not in {
-                LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V01,
-                LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02,
-            }
+            schema_version != LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V03
             or document["run_id"] != request.run_id
             or document["turn"] != request.turn
             or document["provider"] != configuration.provider
@@ -352,6 +341,7 @@ class CanonicalLammpsAgentModel:
                     artifact_ids=tuple(artifacts),
                     operation_id=action_value["operation_id"],
                     attempt_id=action_value["attempt_id"],
+                    launch=decode_launch(action_value["launch"]),
                 ),
                 response_payload=response_payload,
                 input_tokens=document["input_tokens"],

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+
 import hashlib
 
 from src.ambit.lammps_workflow_harness import (
@@ -52,6 +54,7 @@ def runtime_facts():
 class Backend:
     def __init__(self) -> None:
         self.calls: list[tuple[str, object]] = []
+        self.launches: list[WorkflowLaunchRequest] = []
 
     def prepare_run(self, facts):
         self.calls.append(("prepare", facts.run_id))
@@ -59,8 +62,9 @@ class Backend:
             "workspace-created", transitions=("workspace-prepared",)
         )
 
-    def submit_attempt(self, facts, *, recovery: bool):
+    def submit_attempt(self, facts, *, recovery: bool, launch: WorkflowLaunchRequest):
         self.calls.append(("submit", recovery))
+        self.launches.append(launch)
         ordinal = 2 if recovery else 1
         transitions = (
             ("approved-retry", "attempt-submitted")
@@ -116,6 +120,7 @@ def call(harness, tool, *, artifact=(), operation=None, attempt=None):
         tool=tool,
         artifact_ids=artifact,
         operation_id=operation,
+        launch=WorkflowLaunchRequest(nodes=1, tasks=2) if tool is WorkflowToolName.SUBMIT_ATTEMPT else None,
         attempt_id=attempt,
     )
 

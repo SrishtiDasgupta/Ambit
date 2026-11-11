@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+
 import pytest
 
 from src.ambit.lammps_workflow_protocol import (
@@ -59,6 +61,7 @@ def call(
         tool=tool,
         artifact_ids=artifacts,
         operation_id=operation,
+        launch=WorkflowLaunchRequest(nodes=1, tasks=2) if tool is WorkflowToolName.SUBMIT_ATTEMPT else None,
         attempt_id=attempt,
     )
 

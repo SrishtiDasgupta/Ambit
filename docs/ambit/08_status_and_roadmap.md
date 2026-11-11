@@ -1,5 +1,33 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-11 — Reconcile frozen launch contract and qualification-suite regressions
+
+The user reported 4 failures, 4,649 passes and 94 skips after the explicit-launch
+change. Updated the repository tool-contract source to API v0.2 / contract 0.5;
+its exact canonical-byte comparison with the implementation remains required.
+Corrected older closed-suite test expectations to include the existing three-cell
+scheduler execution suite and credential-policy fault cell. Added cross-checks
+between suite counts, module/status keys and the two affected runtime case sets.
+No cases, loss checks or qualification requirements were removed, and no runtime
+fault behavior changed. Retained evidence is untouched. The assistant did not run
+Python, pytest or Git; user rerun is pending.
+
+## 2026-11-11 — Explicit controller launch requests replace backend repair selection
+
+Added uniform node/task requests to the common workflow tool API and carried them
+through model transport, agent decisions, checkpoints, journals, transcript replay,
+backend forwarding and scheduler plan construction. Missing submission requests
+are retained as tool rejections without a native submission. A valid but incorrect
+retry is preserved; deterministic recovery now supplies its own explicit policy.
+Removed the agent CLI's hidden initial-topology overrides. Old agent qualification
+launchers therefore remain incompatible pending fault and profile reconciliation.
+Regressions written before behavior changes cover wrong-repair preservation and
+request identity/restart boundaries; existing fixtures now make explicit requests.
+Updated plan, focused guidance, compatibility, readiness and the pending-work
+inventory. No Python, pytest, Git, rollout or evidence rewrite was performed.
+This is one local implementation slice, not completed controller redesign,
+platform qualification, complete G, or experiment admission.
+
 ## 2026-11-11 — Controller-interface scope and reviewer acceptance criteria agreed
 
 Recorded the user-agreed decision/execution boundary, bounded reviewer-response

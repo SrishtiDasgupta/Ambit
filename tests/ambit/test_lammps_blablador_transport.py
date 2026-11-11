@@ -9,7 +9,7 @@ import pytest
 from src.ambit.lammps_agent_controller import LammpsAgentModelConfiguration
 from src.ambit.lammps_agent_model_adapter import (
     CanonicalLammpsAgentModel,
-    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02,
+    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V03,
     encode_lammps_agent_model_request,
 )
 from src.ambit.lammps_blablador_transport import (
@@ -43,7 +43,7 @@ def provider_body(
     model_id: str = MODEL_ID,
     content: str | None = (
         '\n\n{"tool":"get_run_context","artifact_ids":[],'
-        '"operation_id":null,"attempt_id":null}'
+        '"operation_id":null,"attempt_id":null,"launch":null}'
     ),
     choices: int = 1,
 ) -> bytes:
@@ -220,7 +220,7 @@ def test_transport_retries_only_transient_gateway_failures_with_exact_request() 
     assert len(post.calls) == 3
     assert post.calls[0][2] == post.calls[1][2] == post.calls[2][2]
     assert delays == [2.0, 5.0]
-    assert response["schema_version"] == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V02
+    assert response["schema_version"] == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V03
     assert [item["http_status"] for item in response["provider_failures"]] == [
         502,
         503,

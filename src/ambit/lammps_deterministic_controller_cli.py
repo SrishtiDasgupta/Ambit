@@ -11,6 +11,7 @@ import stat
 import sys
 from pathlib import Path
 
+from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .controller_capture_transport import ControllerCaptureClient
 
 from .lammps_deterministic_controller import (
@@ -178,8 +179,6 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
     scheduler = LammpsWorkflowSchedulerLinux(
         LammpsWorkflowSchedulerLinuxConfiguration(
             scheduler_cluster=arguments.scheduler_cluster,
-            initial_nodes=arguments.initial_nodes,
-            initial_mpi_ranks=arguments.initial_mpi_ranks,
             sbatch_path=arguments.sbatch,
             sbatch_sha256=arguments.sbatch_sha256,
             scontrol_path=arguments.scontrol,
@@ -223,6 +222,9 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
     return run_lammps_deterministic_controller(
         harness=harness,
         destination=arguments.destination,
+        initial_launch=WorkflowLaunchRequest(
+            nodes=arguments.initial_nodes, tasks=arguments.initial_mpi_ranks
+        ),
         poll_interval_seconds=arguments.poll_interval_seconds,
         qualification_unrelated_attempt_id=(
             arguments.qualification_unrelated_attempt_id

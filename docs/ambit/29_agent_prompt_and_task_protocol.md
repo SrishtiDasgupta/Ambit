@@ -185,6 +185,18 @@ device and then counting the resulting search.
 
 ## 5. Tool-surface requirements
 
+2026-11-11 implementation transition: tool contract 0.5 requires explicit
+`launch: {"nodes": ..., "tasks": ...}` on submission, null on other actions.
+The backend executes that uniform topology and does not select a recovery repair.
+Other launch settings remain frozen. The agent's old hidden initial-rank CLI
+override is removed. Exact prompt/profile/qualification reconciliation remains
+pending, so older qualification launchers are not approved for this new interface.
+The agreed scope and outstanding inspection/monitoring/fault decisions are in the
+[controller-interface review](38_controller_interface_research_handoff_20261111.md).
+The historical enforcement list below must be reconciled with that decision and
+the canonical plan before affected experimental collection; it is not permission
+to make all of scientific R an execution allowlist.
+
 The agent harness must expose a minimal structured interface rather than an
 unbounded host shell. The final names are blocked, but the functions must cover only:
 

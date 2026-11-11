@@ -13,6 +13,7 @@ import stat
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from .schemas.workflow_launch_request import decode_launch, launch_document
 from .lammps_agent_controller import (
     LammpsAgentAction,
     LammpsAgentControllerDisposition,
@@ -66,8 +67,8 @@ LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04 = (
 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05 = (
     "ambit.lammps-agent-controller-result/v0.5"
 )
-LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V01 = (
-    "ambit.lammps-agent-decision-checkpoint/v0.1"
+LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V02 = (
+    "ambit.lammps-agent-decision-checkpoint/v0.2"
 )
 LAMMPS_AGENT_TURN_CHECKPOINT_SCHEMA_V01 = (
     "ambit.lammps-agent-turn-checkpoint/v0.1"
@@ -187,6 +188,7 @@ def _decision_checkpoint_payload(
             "action": {
                 "artifact_ids": list(action.artifact_ids),
                 "attempt_id": action.attempt_id,
+                "launch": launch_document(action.launch),
                 "operation_id": action.operation_id,
                 "tool": action.tool.value,
             },
@@ -196,7 +198,7 @@ def _decision_checkpoint_payload(
             "response_sha256": hashlib.sha256(
                 decision.response_payload
             ).hexdigest(),
-            "schema_version": LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V01,
+            "schema_version": LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V02,
             "sequence": sequence,
         }
     )
@@ -221,6 +223,7 @@ def _decode_decision_checkpoint(
                 artifact_ids=tuple(action_value["artifact_ids"]),
                 operation_id=action_value["operation_id"],
                 attempt_id=action_value["attempt_id"],
+                launch=decode_launch(action_value["launch"]),
             ),
             response_payload=response,
             input_tokens=document["input_tokens"],
@@ -232,7 +235,7 @@ def _decode_decision_checkpoint(
         ) from exc
     if (
         document.get("schema_version")
-        != LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V01
+        != LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V02
         or document.get("sequence") != sequence
         or _decision_checkpoint_payload(sequence, decision) != payload
     ):

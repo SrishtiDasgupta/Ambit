@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+
 import json
 
 import pytest
@@ -56,6 +58,7 @@ def exchanges() -> tuple[WorkflowToolExchange, ...]:
                 WorkflowStageV02.SUBMIT_OR_LAUNCH,
                 WorkflowToolName.SUBMIT_ATTEMPT,
                 operation_id="lammps-attempt",
+                launch=WorkflowLaunchRequest(nodes=1, tasks=2),
             ),
             result=WorkflowToolResult(
                 RUN_ID,

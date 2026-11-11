@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+
 import hashlib
 from dataclasses import replace
 from pathlib import Path
@@ -46,8 +48,8 @@ JOB_ID = 14428
 
 
 class SlurmBackend(Backend):
-    def submit_attempt(self, facts, *, recovery: bool):
-        result = super().submit_attempt(facts, recovery=recovery)
+    def submit_attempt(self, facts, *, recovery: bool, launch: WorkflowLaunchRequest):
+        result = super().submit_attempt(facts, recovery=recovery, launch=launch)
         return result.__class__(
             outcome=result.outcome,
             reason=result.reason,

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+
 import pytest
 
 from src.ambit.lammps_workflow_protocol import (
@@ -54,6 +56,7 @@ def test_records_nominal_calls_and_binds_only_returned_attempt() -> None:
         WorkflowStageV02.SUBMIT_OR_LAUNCH,
         WorkflowToolName.SUBMIT_ATTEMPT,
         operation_id="lammps-attempt",
+        launch=WorkflowLaunchRequest(nodes=1, tasks=2),
     )
     state = record_workflow_tool_result(
         contract=contract,
@@ -97,6 +100,7 @@ def test_recovery_submission_atomically_crosses_internal_retry_stage() -> None:
         WorkflowStageV02.DIAGNOSE,
         WorkflowToolName.SUBMIT_ATTEMPT,
         operation_id="lammps-attempt",
+        launch=WorkflowLaunchRequest(nodes=1, tasks=2),
     )
     result = WorkflowToolResult(
         RUN_ID,
