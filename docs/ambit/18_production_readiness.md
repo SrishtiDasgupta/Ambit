@@ -13,8 +13,13 @@ Each request has a unique service receive match. The eight identical reply frame
 remain one ambiguous digest group, but each client reply has its own receive-call
 identity. Three pairs of client exchange intervals overlap; this does not establish
 concurrent service dispatch. Another 19 send frames are unmatched. Independent
-inspection is saved separately; product analyzer replay of this capture remains
-pending. Server response decisions and complete causal attribution remain open.
+inspection is saved separately. The subsequent user-run analyzer replay completed
+and its saved report agrees with the unchanged capture and all eight inspected
+link identities: eight unique request pairs, three overlapping client-exchange
+pairs, zero unknown-connection calls, zero unresolved or unlinked connections.
+It retains one ambiguous reply-digest group, 19 unmatched sends and 35 unscoped
+frames. All four outcome/causal/service-response/platform admission flags remain
+false. Server response decisions and complete causal attribution remain open.
 
 Client call/lifetime tracing and v0.2 diagnostic replay are now implemented locally.
 The source audit confirms ping uses separate send/receive calls and the daemon

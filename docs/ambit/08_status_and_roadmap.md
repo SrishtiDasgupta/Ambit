@@ -11,6 +11,12 @@ still form one ambiguous digest group; no service decision is inferred. Saved a
 private independent inspection without changing raw capture. Product analyzer
 replay is the next check; no Python, pytest or Git was run by the assistant.
 
+Subsequently inspected the user's successful analyzer replay. All eight client
+link IDs and record sequences match the independent inspection, as do the three
+overlapping exchange pairs. The capture digest is unchanged. Zero unknown,
+unresolved or unlinked client connections does not resolve the service reply
+decision: raw reply ambiguity, unmatched sends and all non-admission flags remain.
+
 ## 2026-11-12 — Implement bounded client connection and call replay
 
 Inspected exact-version Slurm wrappers, ping and asynchronous daemon paths before
