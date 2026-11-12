@@ -4,7 +4,7 @@
 /* Experimental, exact-build x86-64 capture; not a production sensor ABI. */
 #define AMBIT_FRAME_PART 1024U
 #define AMBIT_FRAME_MAX (3U * AMBIT_FRAME_PART)
-struct ambit_boundary_config { unsigned int service_pid; unsigned int client_uid; };
+struct ambit_boundary_config { unsigned int service_pid; unsigned int client_uid; unsigned int enabled; };
 struct ambit_boundary_counts {
     unsigned long long observed, emitted, lost, read_failures;
     unsigned long long tracking_failures, pending_calls, active_connections;

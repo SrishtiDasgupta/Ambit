@@ -15,6 +15,9 @@ import re
 SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.1"
 CONNECTION_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.2"
 SERVICE_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.3"
+ENDPOINT_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.4"
+CALL_SCHEMAS = (CONNECTION_SCHEMA, SERVICE_SCHEMA, ENDPOINT_SCHEMA)
+SERVICE_SCHEMAS = (SERVICE_SCHEMA, ENDPOINT_SCHEMA)
 
 
 def _integer(value: object, minimum: int = 0) -> bool:
@@ -27,11 +30,16 @@ def analyze_boundary_records(records: list[dict]) -> dict:
             or any(not isinstance(row, dict) for row in records)):
         raise ValueError("invalid boundary record set")
     context, terminal = records[0], records[-1]
-    if (context.get("kind") != "context" or context.get("schema") not in (SCHEMA, CONNECTION_SCHEMA, SERVICE_SCHEMA)
+    if (context.get("kind") != "context" or context.get("schema") not in (SCHEMA, *CALL_SCHEMAS)
             or any(not isinstance(context.get(k), str) or not context[k]
                    for k in ("host", "boot_id", "object_sha256"))
             or not re.fullmatch("[0-9a-f]{64}", context["object_sha256"])):
         raise ValueError("invalid boundary context")
+    if context["schema"] == ENDPOINT_SCHEMA:
+        role = context.get("capture_role")
+        if (role not in ("client-only", "combined") or not _integer(context.get("service_pid"))
+                or (role == "client-only") != (context["service_pid"] == 0)):
+            raise ValueError("invalid endpoint role or service identity")
     if (terminal.get("kind") != "terminal"
             or any(not _integer(terminal.get(k)) for k in
                    ("observed", "emitted", "lost", "read_failures", "write_failures"))
@@ -46,9 +54,9 @@ def analyze_boundary_records(records: list[dict]) -> dict:
         if (not _integer(row.get("sequence"), 1) or row["sequence"] in sequences):
             raise ValueError("duplicate or invalid record sequence")
         sequences.add(row["sequence"])
-        if context["schema"] in (CONNECTION_SCHEMA, SERVICE_SCHEMA) and row.get("kind") == "call":
+        if context["schema"] in CALL_SCHEMAS and row.get("kind") == "call":
             continue
-        if context["schema"] == SERVICE_SCHEMA and row.get("kind") == "service":
+        if context["schema"] in SERVICE_SCHEMAS and row.get("kind") == "service":
             continue
         if (row.get("kind") != "frame" or row.get("direction") not in ("send", "receive")
                 or any(not _integer(row.get(k), 1) for k in
@@ -83,9 +91,9 @@ def analyze_boundary_records(records: list[dict]) -> dict:
             "unmatched_receives": unmatched_receives,
             "scheduler_outcomes_established": False, "causal_attribution_established": False,
             "platform_qualified": False, "verification": "diagnostic-correspondence-only"}
-    if context["schema"] in (CONNECTION_SCHEMA, SERVICE_SCHEMA):
+    if context["schema"] in CALL_SCHEMAS:
         result.update(_connection_analysis(records, frames, pairs))
-    if context["schema"] == SERVICE_SCHEMA:
+    if context["schema"] in SERVICE_SCHEMAS:
         result.update(_service_analysis(records, frames, pairs, result["client_request_reply_links"]))
     return result
 
@@ -97,7 +105,8 @@ def _connection_analysis(records: list[dict], frames: list[dict], pairs: list[di
     Function results describe transport/decode completion, not scheduler decisions.
     """
     terminal = records[-1]
-    if not _integer(records[0].get("service_pid"), 1):
+    client_only = records[0].get("capture_role") == "client-only" and records[0]["schema"] == ENDPOINT_SCHEMA
+    if not _integer(records[0].get("service_pid"), 0 if client_only else 1):
         raise ValueError("invalid connection service context")
     if (any(not _integer(terminal.get(k)) for k in
             ("tracking_failures", "pending_calls", "active_connections"))
@@ -136,7 +145,7 @@ def _connection_analysis(records: list[dict], frames: list[dict], pairs: list[di
             continue
         if (row["kind"] != "call" or row.get("phase") not in ("begin", "end")
                 or row.get("operation") not in ("create", "destroy", "send", "receive", "open")
-                or (row.get("operation") == "open" and records[0]["schema"] != SERVICE_SCHEMA)
+                or (row.get("operation") == "open" and records[0]["schema"] not in SERVICE_SCHEMAS)
                 or row["pid"] == records[0]["service_pid"]
                 or not call_id or type(row.get("result")) is not int
                 or not -(2**63) <= row["result"] < 2**63):
@@ -236,7 +245,17 @@ def _connection_analysis(records: list[dict], frames: list[dict], pairs: list[di
                                  client["receive_call"]["end"]["monotonic_ns"]))
     overlaps = sum(max(a[0], b[0]) < min(a[1], b[1])
                    for i, a in enumerate(client_intervals) for b in client_intervals[i + 1:])
-    return dict(client_request_reply_links=links, overlapping_client_exchanges=overlaps,
+    # Export only locally replayed exchanges; remote joins never synthesize
+    # a combined record stream or compare monotonic clocks across hosts.
+    local_exchanges = [dict(connection_id=cid, pid=c["pid"],
+                           process_start_ns=c["send"]["process_start_ns"],
+                           request_send_sequence=c["send"]["sequence"],
+                           client_response_receive_sequence=c["receive"]["sequence"],
+                           send_begin_ns=c["send_call"]["begin"]["monotonic_ns"],
+                           receive_end_ns=c["receive_call"]["end"]["monotonic_ns"])
+                       for cid, c in sorted(exchanges.items())
+                       if c["send_call"]["end"]["sequence"] < c["receive_call"]["begin"]["sequence"]]
+    return dict(client_request_reply_links=links, client_exchanges=local_exchanges, overlapping_client_exchanges=overlaps,
                 unresolved_connections=len(connections) - len(exchanges), unscoped_frames=unscoped_frames,
                 unlinked_connections=len(connections) - len(links),
                 unknown_connection_calls=sum(c["operation"] not in ("create", "open") and not c["begin"]["connection_id"]
@@ -352,7 +371,7 @@ def _service_analysis(records: list[dict], frames: list[dict], pairs: list[dict]
                if p["receiver"]["pid"] == service_pid and p["sender"]["pid"] != service_pid}
     client_by_request = {r["request_receive_sequence"]: r for r in client_links}
     by_sequence = {r["sequence"]: r for r in frames}
-    decisions = []
+    decisions, local_results = [], []
     for rid, request in sorted(requests.items()):
         decode = calls[request["decode"]]
         if (not request.get("release") or decode["end"]["result"] != 0 or len(decode["frames"]) != 1
@@ -361,8 +380,15 @@ def _service_analysis(records: list[dict], frames: list[dict], pairs: list[dict]
         received = decode["frames"][0]
         anchor = anchors.get(received["sequence"])
         response = calls[request["responses"][0]]
-        if (not anchor or response["begin"]["response_type"] != 8001 or not response["begin"]["code_valid"]
+        if (response["begin"]["response_type"] != 8001 or not response["begin"]["code_valid"]
                 or response["begin"]["sequence"] <= decode["end"]["sequence"]):
+            continue
+        local_results.append(dict(request_id=rid, request_receive_sequence=received["sequence"],
+                                  response_call_id=response["begin"]["call_id"],
+                                  response_send_sequence=response["frames"][0]["sequence"] if len(response["frames"]) == 1 else None,
+                                  return_code=response["begin"]["return_code"],
+                                  response_function_result=response["end"]["result"]))
+        if not anchor:
             continue
         code, delivery = response["begin"]["return_code"], "unknown"
         client = client_by_request.get(received["sequence"])
@@ -382,7 +408,8 @@ def _service_analysis(records: list[dict], frames: list[dict], pairs: list[dict]
                               status="service-reported-success" if code == 0 else "service-reported-nonzero",
                               response_function_result=response["end"]["result"], delivery=delivery,
                               permission_decision="not-classified"))
-    return dict(service_responses=decisions, unresolved_service_requests=len(requests) - len(decisions),
+    return dict(service_responses=decisions, service_request_results=local_results,
+                service_request_count=len(requests), unresolved_service_requests=len(requests) - len(decisions),
                 unknown_request_responses=unknown_responses, service_response_attribution_established=False,
                 service_link_status="diagnostic-explicit-request-lifetime-only")
 
@@ -402,7 +429,7 @@ def verify_three_cases(analysis: dict, commands: dict) -> dict:
     Helper PIDs identify test cells only; request and response associations must
     already have been established by the captured native lifetimes.
     """
-    if analysis.get("schema") != SERVICE_SCHEMA or not isinstance(commands, dict):
+    if analysis.get("schema") not in SERVICE_SCHEMAS or not isinstance(commands, dict):
         raise ValueError("three-case replay requires service diagnostic evidence")
     receipts = []
     all_pids: set[int] = set()

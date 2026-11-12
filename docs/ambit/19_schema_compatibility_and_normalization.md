@@ -2,8 +2,26 @@
 
 ## Experimental scheduler boundary diagnostic — 2026-11-12
 
-New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.3`.
-It adds service decode/response/release records, request and service-call IDs,
+New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.4`.
+It adds `capture_role`: `client-only` requires service PID zero, while `combined`
+requires a positive service PID. Explicit BPF activation is independent of that
+PID; disabled maps cannot collect client-only events. Client-only capture cannot
+contain daemon service records. Earlier sealed diagnostics remain readable without
+invented endpoint-role fields.
+
+`scheduler_boundary_pair_diagnostic` consumes two digest-pinned v0.4 inputs with
+distinct host/boot identities, the prescribed client/service roles, and identical
+library/BPF pins. It replays each endpoint before comparing unique request frames.
+The shared diagnostic replay exposes local `client_exchanges` and
+`service_request_results`; these are validated local facts, not globally attributed
+authority. Pair output uses `analysis_kind=separate-host-diagnostic`, retains both
+contexts and source digests, and namespaces local IDs through endpoint identities.
+Unknown replies, ambiguous requests, unsupported responses and endpoint residual
+counts remain explicit. It never orders events using clocks from different hosts.
+This diagnostic still has no production authority or R/G/A/E/U mapping.
+
+The preceding `ambit.scheduler-message-boundary-diagnostic/v0.3`
+adds service decode/response/release records, request and service-call IDs,
 typed return-code availability, exact uint32 service and wire codes, and terminal
 pending-service-call/active-request counts. Client `open` returns record success
 as zero and a null connection result as -1. Request IDs are generated at decode

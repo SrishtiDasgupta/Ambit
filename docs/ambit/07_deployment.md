@@ -2,6 +2,46 @@
 
 ## Bounded scheduler message diagnostic (feasibility only)
 
+For the new **separate-host proof**, build `20261112-feasibility-007` with the
+same builder below. Use a fresh ID such as
+`scheduler-message-boundary-20261112-006`, pin the newly reported collector/BPF
+hashes, retain the login `/usr/bin/scontrol` pin, and add
+`"ambit_boundary_separate_hosts": true` to the private input JSON. Run from Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login:white-lion-mgmt \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/scheduler_message_boundary_diagnostic_v01.yml \
+  -e @temp/scheduler-message-boundary-20261112-006-inputs.json \
+  > temp/scheduler-message-boundary-20261112-006.log 2>&1
+```
+
+Both hosts must have the exact pinned Slurm library and permit BPF attachment.
+The role on login is `client-only`; no fake daemon PID is supplied. Only login
+runs the query cases. The play uses a linear strategy so both readiness results
+exist before any query. Outputs are retained under separate `white-lion-login/`
+and `white-lion-mgmt/` subdirectories of the private local diagnostic directory.
+Collectors retain the thirty-second bound and detach automatically on exit.
+
+After inspecting both terminal counters, hash both `capture.jsonl` files and the
+login `commands.json` with `shasum -a 256`, then run the paired replay:
+
+```bash
+python -m src.ambit.scheduler_boundary_pair_diagnostic \
+  temp/scheduler-message-boundary-20261112-006/white-lion-login/capture.jsonl \
+  temp/scheduler-message-boundary-20261112-006/white-lion-mgmt/capture.jsonl \
+  --client-sha256 CLIENT_CAPTURE_SHA256 \
+  --service-sha256 SERVICE_CAPTURE_SHA256 \
+  --commands temp/scheduler-message-boundary-20261112-006/white-lion-login/commands.json \
+  --commands-sha256 LOGIN_COMMANDS_SHA256
+```
+
+The two input pins are independently required. Do not concatenate captures or
+reuse the same-host analyzer to infer cross-host lifetimes. Pair output remains
+diagnostic; no source file is rewritten. Add
+`tests/ambit/test_scheduler_boundary_pair_diagnostic.py` to the portable checks
+listed below. Linux build, both-host capture and paired replay are still pending.
+
 This is an experimental thirty-second acquisition test, not an authority
 qualification. It accepts only the Slurm library pinned in the architecture
 checkpoint. Build on White Lion login as `user_srishti` after tests and source
@@ -10,7 +50,7 @@ publication; `AMBIT_VMLINUX_H` must name the retained regular kernel header:
 ```bash
 AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
   ./scripts/prepare_scheduler_message_boundary_diagnostic_v01.sh \
-  20261112-feasibility-006
+  20261112-feasibility-007
 ```
 
 The build uses libbpf and OpenSSL and runs an unprivileged native digest self-test.

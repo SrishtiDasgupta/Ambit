@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Prepare independently replayed two-host query diagnostic
+
+Added semantic regressions before implementing explicit client-only capture and
+two-host correspondence analysis. The shared local replay now exposes validated
+client exchanges and service request results; paired replay consumes those facts
+without merging raw streams or ordering different-host clocks. Identical numeric
+PIDs remain separate identities. The trusted launcher supports a closed login/mgmt
+pair with both-ready gating, per-host evidence and login-only queries. Source pins,
+loss, ambiguity, unsupported codes and unknown delivery remain explicit.
+
+Native fixture/strict C compilation and shell/YAML checks passed; Python/pytest,
+Git and real two-host execution remain user-run steps. This is a bounded
+feasibility increment, not a production sensor-family admission or complete G.
+
 ## 2026-11-12 — Verify live service decisions and three-case replay
 
 User completed build 006, diagnostic 005 and analyzer replay. Independently

@@ -1,5 +1,22 @@
 # AMBIT Production Readiness and Release Gates
 
+## Separate-host diagnostic prepared locally — 2026-11-12
+
+Diagnostic v0.4 adds explicit client-only capture and paired replay of independently
+pinned login/mgmt raw sources. It validates local call/request lifetimes before
+joining unique request bytes, retains host/boot-qualified references, and does not
+compare remote PIDs or clocks. Repeated requests and unknown delivery remain
+unresolved. The shared launcher stages both endpoints and requires both readiness
+receipts before login-side queries; service and client counters remain separate.
+
+Regressions cover equal numeric PIDs, unrelated clocks, repeated requests,
+incompatible objects/roles, loss on either host, unknown response types and changed
+reply bytes. Strict native C fixture and shell/YAML checks passed locally; Python,
+pytest, Git and White Lion execution were not run by the assistant. New build
+`20261112-feasibility-007` and the separate-host platform proof remain pending.
+The successful v0.3 local proof below remains the latest demonstrated boundary.
+No complete-G/TODO-4 claim or extension of the Nov 12 23:45 CET deadline is made.
+
 ## Local service-response proof replayed — 2026-11-12
 
 Build `20261112-feasibility-006`, diagnostic

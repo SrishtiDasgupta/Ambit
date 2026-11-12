@@ -50,7 +50,7 @@ static __always_inline struct ambit_boundary_counts *scope_counts(void)
     __u64 id = bpf_get_current_pid_tgid();
     struct ambit_boundary_config *cfg = bpf_map_lookup_elem(&ambit_mb_cfg, &zero);
     struct ambit_boundary_counts *n = bpf_map_lookup_elem(&ambit_mb_stats, &zero);
-    if (!cfg || !cfg->service_pid || !n || ((__u32)(id >> 32) != cfg->service_pid &&
+    if (!cfg || !cfg->enabled || !n || ((__u32)(id >> 32) != cfg->service_pid &&
                        (__u32)bpf_get_current_uid_gid() != cfg->client_uid))
         return NULL;
     return n;

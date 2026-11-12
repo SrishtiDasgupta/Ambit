@@ -416,6 +416,38 @@ receipts, hashes and residual counts are recorded in readiness. Separate client
 and service hosts remain the next feasibility check; production admission and
 arbitrary-route coverage are still unclaimed.
 
+#### Separate-host query proof — prepared 2026-11-12, not platform-qualified
+
+The v0.4 diagnostic has an explicit `client-only` role for a host without
+slurmctld. Its service PID is zero; an independent activation flag enables capture
+after attachment. The ordinary `combined` role still validates the live daemon's
+mapped library and lifetime. Both roles require the same pinned library and BPF
+object. Client-only operation does not invent a service process or pretend to
+attest every client's mapping; that pre-existing admission limitation remains.
+
+The paired replay validates each host's complete native record stream first.
+It consumes locally replayed client exchanges and service request lifetimes,
+then requires one client send and one service receive for the same full request
+digest and length. Repeated requests remain ambiguous. Response bytes are checked
+only after this request association, and failed/unknown delivery remains separate
+from the numeric service response. References retain source host, boot, process
+lifetime and local sequence IDs. PIDs and clocks are never compared across hosts,
+and raw records are never renumbered or merged into an invented capture.
+
+The existing trusted launcher has a separate-host mode with a closed login/mgmt
+inventory. It stages both hosts before starting capture, uses linear readiness
+barriers, and runs the three query cases only on login after both collectors are
+ready. Each host retains its own command results, raw file and terminal counters.
+Both input capture digests are required by the paired replay; optional diagnostic
+case verification additionally binds the login command receipts. The host scope
+and artifact pins are trusted launcher inputs, not measured-controller settings.
+
+This prepares the distributed query feasibility check without adding a mandatory
+gateway or changing Slurm configuration. It does not qualify arbitrary clients,
+all response types, submits/cancels, connection reuse, source mutation or loss
+handling. All production admission flags remain false, and the checkpoint
+deadline is unchanged. Build 007 and a fresh two-host diagnostic are pending.
+
 #### Captured client lifetimes — prepared 2026-11-12, not platform-qualified
 
 The next diagnostic increment adds entry/return observations of `conn_g_create`,

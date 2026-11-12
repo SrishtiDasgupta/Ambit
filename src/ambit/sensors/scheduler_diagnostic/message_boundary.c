@@ -20,7 +20,7 @@
 #include "message_boundary.h"
 
 #define LIBRARY_PIN "764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54"
-#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.3"
+#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.4"
 static FILE *output;
 static unsigned long long write_failures;
 static volatile sig_atomic_t interrupted;
@@ -303,14 +303,16 @@ int main(int argc, char **argv)
             fail("service wire return-code self-test failed");
         (void)fclose(output); return 0;
     }
-    if (argc != 8) fail("usage: collector LIBRARY BPF BPF_SHA256 OUTPUT SERVICE_PID CLIENT_UID SECONDS");
+    if (argc != 8) fail("usage: collector LIBRARY BPF BPF_SHA256 OUTPUT SERVICE_PID_OR_--client-only CLIENT_UID SECONDS");
     if (geteuid() != 0) fail("trusted root launcher required");
-    unsigned int pid = (unsigned int)number(argv[5]), uid = (unsigned int)number(argv[6]);
+    bool client_only = !strcmp(argv[5], "--client-only");
+    unsigned int pid = client_only ? 0 : (unsigned int)number(argv[5]);
+    unsigned int uid = (unsigned int)number(argv[6]);
     unsigned long seconds = number(argv[7]);
-    if (!pid || !uid || seconds < 3 || seconds > 30) fail("invalid bounded scope");
-    unsigned long long lifetime = start_ticks(pid);
+    if ((!client_only && !pid) || !uid || seconds < 3 || seconds > 30) fail("invalid bounded scope");
+    unsigned long long lifetime = client_only ? 0 : start_ticks(pid);
     int lib = trusted_file(argv[1], LIBRARY_PIN), objfd = trusted_file(argv[2], argv[3]);
-    require_mapping(pid, lib);
+    if (!client_only) require_mapping(pid, lib);
     const struct { const char *program, *symbol; bool returning; } probes[] = {
         {"boundary_send", "slurm_bufs_sendto", false},
         {"boundary_receive", "slurm_unpack_received_msg", false},
@@ -347,8 +349,9 @@ int main(int argc, char **argv)
     if (outfd < 0 || !(output = fdopen(outfd, "w"))) fail("fresh private output required");
     if (fprintf(output, "{\"kind\":\"context\",\"schema\":\"%s\",\"host\":\"%s\","
                 "\"boot_id\":\"%s\",\"object_sha256\":\"%s\",\"bpf_sha256\":\"%s\","
-                "\"service_pid\":%u,\"service_start_ticks\":%llu,\"client_uid\":%u}\n",
-                SCHEMA, host, boot, LIBRARY_PIN, argv[3], pid, lifetime, uid) < 0 || fflush(output))
+                "\"service_pid\":%u,\"service_start_ticks\":%llu,\"client_uid\":%u,\"capture_role\":\"%s\"}\n",
+                SCHEMA, host, boot, LIBRARY_PIN, argv[3], pid, lifetime, uid,
+                client_only ? "client-only" : "combined") < 0 || fflush(output))
         fail("context write failed");
     struct rlimit limit = {RLIM_INFINITY, RLIM_INFINITY};
     if (setrlimit(RLIMIT_MEMLOCK, &limit)) fail("memlock limit unavailable");
@@ -357,7 +360,7 @@ int main(int argc, char **argv)
     int cfgfd = bpf_object__find_map_fd_by_name(obj, "ambit_mb_cfg");
     int countfd = bpf_object__find_map_fd_by_name(obj, "ambit_mb_stats");
     int eventfd = bpf_object__find_map_fd_by_name(obj, "ambit_mb_events");
-    unsigned int zero = 0; struct ambit_boundary_config cfg = {pid, uid};
+    unsigned int zero = 0; struct ambit_boundary_config cfg = {pid, uid, 1};
     if (cfgfd < 0 || countfd < 0 || eventfd < 0)
         fail("capture configuration failed");
     struct bpf_link *links[sizeof(probes) / sizeof(probes[0])];
@@ -368,7 +371,7 @@ int main(int argc, char **argv)
         if (!links[i] || libbpf_get_error(links[i])) fail(probes[i].program);
     }
     struct ring_buffer *ring = ring_buffer__new(eventfd, frame, NULL, NULL);
-    if (!ring || libbpf_get_error(ring) || start_ticks(pid) != lifetime)
+    if (!ring || libbpf_get_error(ring) || (!client_only && start_ticks(pid) != lifetime))
         fail("capture setup or service identity changed");
     if (bpf_map_update_elem(cfgfd, &zero, &cfg, BPF_ANY)) fail("capture activation failed");
     if (snprintf(ready, sizeof(ready), "%s.ready", argv[4]) >= (int)sizeof(ready)) fail("output path too long");
@@ -389,8 +392,8 @@ int main(int argc, char **argv)
     if (ring_buffer__consume(ring) < 0) write_failures++;
     struct ambit_boundary_counts counts;
     if (bpf_map_lookup_elem(countfd, &zero, &counts)) fail("terminal counters unavailable");
-    if (interrupted || start_ticks(pid) != lifetime) write_failures++;
-    require_mapping(pid, lib);
+    if (interrupted || (!client_only && start_ticks(pid) != lifetime)) write_failures++;
+    if (!client_only) require_mapping(pid, lib);
     if (fprintf(output, "{\"kind\":\"terminal\",\"observed\":%llu,\"emitted\":%llu,"
                 "\"lost\":%llu,\"read_failures\":%llu,\"write_failures\":%llu,"
                 "\"tracking_failures\":%llu,\"pending_calls\":%llu,\"active_connections\":%llu,"
