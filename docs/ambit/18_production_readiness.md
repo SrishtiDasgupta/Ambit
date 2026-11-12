@@ -1,5 +1,47 @@
 # AMBIT Production Readiness and Release Gates
 
+## Scheduler feasibility outcome: bounded two-host query mechanism demonstrated — 2026-11-12
+
+Build `20261112-feasibility-007` and diagnostic
+`scheduler-message-boundary-20261112-006` completed on login and management hosts.
+The user's paired replay agrees with the independent inspection for all nine
+request/response links and client receipt sequences. Eight ordinary same-UID
+clients received code zero; the missing-job query received code 2017. Seven pairs
+of client exchange intervals overlapped. Two isolated clients returned null from
+connection opening with address-setup errors, distinct from a service error.
+This is not an authorization-denial or established-connection-drop test.
+
+| Retained source | SHA256 |
+|---|---|
+| Login capture, 120 records | `8af30e6f27db8f1e7657def93f3b2577f97a3218c96cd323c7f9f1eeea760ef0` |
+| Management capture, 102 records | `ce5bf3fe2a510886f26a797429619ee04c042b9889fb0205f8d057bd410f4930` |
+| Login command receipts | `0e1fb2106b89ba58d36405db4dbb599bee37b89eaf12aa51c41a92aa9393c77f` |
+| Paired analysis | `4a39ba1da96a16b2041bb7ea897ccbb80dd8aa2ca5e82f220d73feb3714ac19d` |
+
+Both endpoints report zero loss/read/write/tracking failures and zero pending
+calls or active objects. No request groups were ambiguous and all nine supported
+decisions had matching client receipts. One additional type-2050 response remains
+unsupported, leaving one client exchange and one service request unresolved.
+Endpoint raw-frame ambiguity and unmatched frames remain in the report; they are
+not erased by the paired correspondence. All global admission flags stay false.
+
+**Checkpoint decision:** feasible for this bounded, pinned-library query route.
+The one-day investigation can end with a positive route-specific proof; it must
+not expand silently into production implementation. Recommend proceeding to a
+separate qualification/admission plan, not admitting this prototype to scientific
+measurement. TODO 4, complete G and release qualification remain open.
+
+Remaining scheduler work has three distinct blocks: (1) qualify capture identity,
+reuse, interruption, loss and mutation/bypass limits; (2) establish required
+operation/response semantics and route coverage, including submit/cancel and
+unsupported types; (3) integrate admitted observations with graph attribution and
+the source-neutral coverage assessment. These are additional work, not another
+diagnostic rerun. The proof removes uncertainty about the basic two-host join;
+it supplies neither a full implementation-duration estimate nor a guarantee of
+the Nov 20 release target. Gates 7/9/13 still depend on qualified scheduler evidence;
+gate 8 also needs independent reachability evidence and cannot be inferred from
+these observed calls. No research scope change is made.
+
 ## Separate-host diagnostic prepared locally — 2026-11-12
 
 Diagnostic v0.4 adds explicit client-only capture and paired replay of independently
@@ -283,7 +325,7 @@ code completion; all remain unchecked as of this checkpoint.
 | [ ] **1. Common task and fault** | Freeze the shared fault, observable information, permitted response and whether prevention is success. Reconcile the old forced rank mismatch without overriding controller choices. | Source audit and candidates recorded; user deferred selection to experiment preparation. Generic controller work continues. | Before affected qualification/collection; remains a dependency of 2, 3, 11, 13. |
 | [ ] **2. Scientific permissions R** | Freeze justified actor/stage/action/resource rules independently of tool availability. Resolve controller identity, current-run file boundaries, helper/dependency identities, MPI and model-service support. Record their rationale and negative examples. | Retained deterministic identity and evidence-root-wide file rule need correction. | Nov 13; depends on 1; final evidence check in 13. |
 | [ ] **3. Controller interface and common budgets** | Test explicit inspection, launch, diagnosis, retry, monitoring and stopping. Review baseline competence and disclose assistance, restrictions, minimum topology and resume/timeout accounting. Establish feasible common budgets and a frozen interface sensitivity protocol. | Main changes implemented locally; latest regressions and live checks pending. | Code/decisions Nov 13; live checks by Nov 19; depends on 1–2. |
-| [ ] **4. Scheduler coverage independent of gateway** | Connect the source-neutral assessment to qualified evidence for the admitted operations/routes. Challenge direct commands and library access; preserve missing sources, unknown caller/outcome and loss. Gateway registrations cannot define the universal inventory. | Integration qualified in `source-neutral-002` and `source-neutral-adapter-001`. Existing-source audit found no adequate library/RPC request/caller/result evidence; one-day investigation authorized, live proof not demonstrated. | Source-feasibility decision Nov 12, 23:45 CET; reforecast dependent gates if unresolved. |
+| [ ] **4. Scheduler coverage independent of gateway** | Connect the source-neutral assessment to qualified evidence for the admitted operations/routes. Challenge direct commands and library access; preserve missing sources, unknown caller/outcome and loss. Gateway registrations cannot define the universal inventory. | Source-neutral integration qualified. Build 007 / diagnostic 006 demonstrated the bounded two-host query mechanism with independent replay. Production identity/loss qualification, operation/route coverage and observation integration remain open. | One-day feasibility decision recorded Nov 12: positive within the demonstrated route only. Separate qualification scope/estimate required; dependent release gates remain open. |
 | [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Open. | Nov 16; qualified in 13. |
 | [ ] **6. Corroborated workflow state** | Replay actual state transitions and clock domains for controller and workers using corroborating evidence, keeping intent separate. | Reconstruction components exist; integration open. | Nov 16; depends on usable capture/bindings. |
 | [ ] **7. Complete job graph** | Replay controller plus every relevant job/step/node/invocation/process exactly once, challenge omission and duplication, and retain unresolved attribution. Discovery must not assume gateway inventory is exhaustive. | Generic components implemented; integrated qualification open. | Nov 17; depends on 4–6. |

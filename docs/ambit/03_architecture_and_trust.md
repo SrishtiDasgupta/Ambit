@@ -210,6 +210,31 @@ Research-scope changes require an explicit decision in the canonical plan. The
 Nov 20 readiness target must be reforecast if the demonstrated work cannot fit;
 the checkpoint must not hide that risk behind passing unit tests.
 
+#### Checkpoint outcome — 2026-11-12
+
+**Feasible within a stated boundary:** build 007 / two-host diagnostic 006
+demonstrated request/response correspondence for the pinned ordinary Slurm
+library query path, with independent raw inspection and user-run paired replay.
+Eight same-UID pings, one invalid-job error and two isolated connection-opening
+failures remained distinct. Seven client-exchange pairs overlapped. References
+retain separate host/boot and local call/request lifetimes; no cross-host PID or
+clock join was used. Exact receipts and remaining uncertainty are in readiness.
+
+The proof combines client process/call evidence, unique complete request frames,
+daemon request lifetime/return-code evidence, and the client's received response.
+It does not establish authenticated identity for arbitrary or adversarial clients.
+The extra response type 2050 remains unresolved; address-setup failure is not an
+authorization denial or a dropped established connection. Production mutation,
+mapping, reuse, loss, route and semantic qualifications remain required.
+
+Recommendation: stop the one-day exploratory checkpoint with this bounded
+positive finding and prepare a separate admission/qualification decision. Do not
+claim complete scheduler coverage or G, continue open-ended probe development
+under the checkpoint, or narrow the scientific scope without a research decision.
+The next design deliverable is the operation/route qualification matrix and exact
+mapping into the existing source-neutral assessment. Production implementation is
+still subject to RC1 and the documented admission boundary.
+
 #### First checkpoint finding: select the correlation boundary
 
 Source inspection of Slurm tag `slurm-25-05-3-1` identifies a narrower candidate:

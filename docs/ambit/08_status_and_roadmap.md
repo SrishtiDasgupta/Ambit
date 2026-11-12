@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Record positive bounded two-host feasibility outcome
+
+User-run paired replay for build 007 / diagnostic 006 matches independently
+inspected native request/response and receipt identities. Login retained 120
+records and management retained 102, with zero reported loss/tracking failures or
+pending objects. Eight received zero codes, one received code 2017 and two
+connection-opening failures remain separate. Seven client-exchange pairs overlap;
+the type-2050 exchange remains unresolved. Source/replay hashes are in readiness.
+
+Recorded a positive feasibility decision for the demonstrated pinned-library
+query route and ended the exploratory checkpoint without production admission.
+Next is a separate qualification/coverage/integration plan; TODO 4, independent G
+and the complete release remain open. No Python, pytest or Git was executed by
+the assistant. Raw evidence was not modified.
+
 ## 2026-11-12 — Prepare independently replayed two-host query diagnostic
 
 Added semantic regressions before implementing explicit client-only capture and
