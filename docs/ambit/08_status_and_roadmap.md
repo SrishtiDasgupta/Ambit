@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Verify native query metadata on White Lion
+
+Diagnostic 007 and user-run paired replay for operation-semantics build 001 passed.
+Compared the saved replay against a separate raw-record inspection: all ten
+request identities, target metadata, response types and frame references agree.
+The eight pings and exact missing-job query satisfy the v0.5 semantic checks;
+2049/2050 remains unknown and two failed opens remain transport failures. Both
+captures have clean counters. Readiness records the immutable source/replay pins.
+
+Only the bounded query check is demonstrated. No submission, signal, complete
+scheduler coverage, workflow attribution or G claim is added. Next is owned-job
+submission/signal qualification. The assistant ran no Python, pytest, Git or
+remote commands and did not modify raw evidence.
+
 ## 2026-11-12 — Implement bounded native scheduler operation semantics
 
 Added regression cases before behavior changes, then extended the existing

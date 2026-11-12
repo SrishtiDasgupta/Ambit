@@ -1,7 +1,8 @@
 # Scheduler observation: qualification after the feasibility checkpoint
 
-Status: bounded request/response semantics implemented locally; portable tests,
-Linux build and platform qualification pending. Remaining acceptance criteria are
+Status: bounded request/response semantics implemented; Linux build and the v0.5
+query-field check demonstrated on White Lion with independent replay. Submission,
+signal and broader production qualification remain pending. Remaining criteria are
 planned, not implemented or platform-qualified coverage.
 This is the execution breakdown of existing TODO 4 in
 [production readiness](18_production_readiness.md), not another research workstream.
@@ -81,7 +82,15 @@ and [service submission handling](https://github.com/SchedMD/slurm/blob/slurm-25
 
 ### Next verification
 
-Run the five scheduler-boundary test modules, then build the native collector on
+Completed: build `20261112-operation-semantics-001`, diagnostic 007 and paired
+replay demonstrate native ping and single-job query fields. The independent
+inspection matches all ten retained requests; readiness contains the source pins.
+The next qualification must exercise submission and signals against a job created
+by that qualification and independently corroborate its scheduler state. The
+existing query helper does not implement those cells. Keep this separate from
+production admission and from experimental workflows.
+
+For subsequent code changes, run the five scheduler-boundary test modules, then build the native collector on
 White Lion with a fresh build label. The build self-test exercises decoded metadata
 and serialized submission fields. Re-run the existing bounded query qualification
 with new pins and a fresh run ID first. It checks request types 1008/2021 and the

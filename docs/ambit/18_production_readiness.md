@@ -1,5 +1,34 @@
 # AMBIT Production Readiness and Release Gates
 
+## Native query semantics demonstrated and independently replayed — 2026-11-12
+
+User-run build `20261112-operation-semantics-001`, two-host diagnostic
+`scheduler-message-boundary-20261112-007` and paired replay completed. Replay has
+`decoded_query_semantics_verified=true`. Independent raw inspection agrees with
+all ten request identities, decoded fields, response types, client identities and
+request/reply frame references. Source hashes still match the inspected bytes.
+
+Eight requests have native type 1008, protocol 11008 and received code zero. The
+single-job query has type 2021, exact selector 2147483646 and received code 2017.
+Two isolated clients have native failed-open records. The additional 2049/2050
+exchange is retained with unknown operation/outcome; its frame correspondence is
+not promoted to a typed scheduler decision. Nine client-exchange interval pairs
+overlap. Both hosts report zero loss/read/write/tracking failures and pending
+calls/objects. The captures contain 120 client and 102 service-side events.
+
+| Artifact | SHA256 |
+|---|---|
+| Client capture | `4469510d1058fda097e2022193a1887eb4cb968cbf443fb5fb1285ff33c51833` |
+| Service capture | `61529bd9e56c21284ee4a6586c2a0bc7e062ce61f7ce494779255420042e15ee` |
+| Client command receipts | `816463eaccaa1b9a3d359b7998e623ded5bc59995975c1398132f1c7573d9dce` |
+| Paired replay | `883c77b70c1ef1307027aad605d419d65726de346d5a4eca9d696668c2054601` |
+
+This closes the new bounded query-field check only. All global admission flags
+remain false and workflow attribution remains unresolved. Submit/signal cases,
+other routes, identity/failure qualification, graph integration and G remain open.
+Next is an owned-job submission/signal qualification with independent job-state
+evidence; request acceptance must remain distinct from terminal job state.
+
 ## Bounded scheduler request semantics implemented locally — 2026-11-12
 
 Diagnostic v0.5 captures request type/protocol and selected query/signal targets,
