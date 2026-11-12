@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Inspect live client lifetimes and observed overlap
+
+Diagnostic 004 with build 005 completed. Checked the capture digest, all 115 record
+sequences, 32 paired call identities, eight client request/reply lifetimes and
+their unique service request matches. All query children exited zero and all
+reported capture/tracking failure counters were zero; no calls or connections
+remained open. Three pairs of client exchanges overlapped. Identical server replies
+still form one ambiguous digest group; no service decision is inferred. Saved a
+private independent inspection without changing raw capture. Product analyzer
+replay is the next check; no Python, pytest or Git was run by the assistant.
+
 ## 2026-11-12 — Implement bounded client connection and call replay
 
 Inspected exact-version Slurm wrappers, ping and asynchronous daemon paths before

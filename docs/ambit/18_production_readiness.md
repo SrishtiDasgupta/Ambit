@@ -2,6 +2,20 @@
 
 ## Checkpoint prototype prepared, not platform demonstrated — 2026-11-12
 
+Build `20261112-feasibility-005` and diagnostic
+`scheduler-message-boundary-20261112-004` completed on White Lion. Inspected capture
+SHA256 `298720d5d77055078a163ff0939b75f85d2e53387d015aa5b0199edf6a45f83a`:
+115 records (51 frames, 32 paired calls), complete sequence, zero reported
+loss/read/write/tracking failures, pending calls or active connections. All eight
+query children exited zero. Eight captured client lifetimes each contain a full
+216-byte send (212-byte frame plus prefix), a successful receive and destruction.
+Each request has a unique service receive match. The eight identical reply frames
+remain one ambiguous digest group, but each client reply has its own receive-call
+identity. Three pairs of client exchange intervals overlap; this does not establish
+concurrent service dispatch. Another 19 send frames are unmatched. Independent
+inspection is saved separately; product analyzer replay of this capture remains
+pending. Server response decisions and complete causal attribution remain open.
+
 Client call/lifetime tracing and v0.2 diagnostic replay are now implemented locally.
 The source audit confirms ping uses separate send/receive calls and the daemon
 can decode via conmgr before creating its response connection. Consequently only
