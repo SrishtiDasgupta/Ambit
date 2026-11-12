@@ -13,14 +13,14 @@ from pathlib import Path
 import re
 
 from .scheduler_boundary_semantics import (
-    SEMANTIC_SCHEMA, LIBRARY_PIN, validate_semantic_record, operation_observation,
+    SEMANTIC_SCHEMA, SEMANTIC_SCHEMAS, ATTRIBUTION_SCHEMA, LIBRARY_PIN, validate_semantic_record, operation_observation,
 )
 
 SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.1"
 CONNECTION_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.2"
 SERVICE_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.3"
 ENDPOINT_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.4"
-ENDPOINT_SCHEMAS = (ENDPOINT_SCHEMA, SEMANTIC_SCHEMA)
+ENDPOINT_SCHEMAS = (ENDPOINT_SCHEMA, *SEMANTIC_SCHEMAS)
 CALL_SCHEMAS = (CONNECTION_SCHEMA, SERVICE_SCHEMA, *ENDPOINT_SCHEMAS)
 SERVICE_SCHEMAS = (SERVICE_SCHEMA, *ENDPOINT_SCHEMAS)
 
@@ -40,8 +40,13 @@ def analyze_boundary_records(records: list[dict]) -> dict:
                    for k in ("host", "boot_id", "object_sha256"))
             or not re.fullmatch("[0-9a-f]{64}", context["object_sha256"])):
         raise ValueError("invalid boundary context")
-    if context["schema"] == SEMANTIC_SCHEMA and context["object_sha256"] != LIBRARY_PIN:
+    if context["schema"] in SEMANTIC_SCHEMAS and context["object_sha256"] != LIBRARY_PIN:
         raise ValueError("decoded semantics require the pinned Slurm object")
+    if context['schema'] == ATTRIBUTION_SCHEMA and (
+            not _integer(context.get('capture_started_boot_ns'), 1)
+            or not _integer(terminal.get('capture_finished_boot_ns'), 1)
+            or context['capture_started_boot_ns'] >= terminal['capture_finished_boot_ns']):
+        raise ValueError('scheduler capture boot-time interval is invalid')
     if context["schema"] in ENDPOINT_SCHEMAS:
         role = context.get("capture_role")
         if (role not in ("client-only", "combined") or not _integer(context.get("service_pid"))
@@ -61,7 +66,10 @@ def analyze_boundary_records(records: list[dict]) -> dict:
         if (not _integer(row.get("sequence"), 1) or row["sequence"] in sequences):
             raise ValueError("duplicate or invalid record sequence")
         sequences.add(row["sequence"])
-        if context["schema"] == SEMANTIC_SCHEMA:
+        if context["schema"] == ATTRIBUTION_SCHEMA:
+            if any(not _integer(row.get(key), 1) for key in ("boot_ns", "cgroup_id")):
+                raise ValueError("missing native scheduler attribution clock or cgroup")
+        if context["schema"] in SEMANTIC_SCHEMAS:
             validate_semantic_record(row)
         if context["schema"] in CALL_SCHEMAS and row.get("kind") == "call":
             continue
@@ -287,7 +295,7 @@ def _service_analysis(records: list[dict], frames: list[dict], pairs: list[dict]
     Nonzero return codes remain numeric service results, never generic denials.
     """
     terminal, service_pid = records[-1], records[0]["service_pid"]
-    semantic = records[0]["schema"] == SEMANTIC_SCHEMA
+    semantic = records[0]["schema"] in SEMANTIC_SCHEMAS
     if (any(not _integer(terminal.get(k)) for k in ("pending_service_calls", "active_requests"))
             or terminal["pending_service_calls"]):
         raise ValueError("incomplete service tracking")
@@ -497,7 +505,7 @@ def verify_three_cases(analysis: dict, commands: dict) -> dict:
                 raise ValueError("native service result does not establish diagnostic case")
             if not successful:
                 codes.append(matched[0]["return_code"])
-            if analysis["schema"] == SEMANTIC_SCHEMA:
+            if analysis["schema"] in SEMANTIC_SCHEMAS:
                 expected_type = 1008 if successful else 2021
                 expected_target = dict(kind="scheduler-service") if successful else dict(kind="job", job_id=2147483646)
                 observations = [o for o in analysis.get("operation_observations", [])
@@ -515,7 +523,7 @@ def verify_three_cases(analysis: dict, commands: dict) -> dict:
         if not failures or any(d["client_pid"] == pid for d in decisions):
             raise ValueError("native connection failure does not establish diagnostic case")
     return dict(successful_clients=len(normal["query_pids"]), nonzero_service_codes=codes,
-                decoded_query_semantics_verified=analysis["schema"] == SEMANTIC_SCHEMA,
+                decoded_query_semantics_verified=analysis["schema"] in SEMANTIC_SCHEMAS,
                 communication_failure_clients=len(fault["query_pids"]),
                 permission_denial_established=False, verification="diagnostic-three-cases-observed")
 

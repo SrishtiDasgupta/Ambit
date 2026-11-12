@@ -1,13 +1,157 @@
 # Scheduler observation: qualification after the feasibility checkpoint
 
-Status: bounded request/response semantics implemented; Linux build and the v0.5
-query-field check demonstrated on White Lion with independent replay. Submission,
-signal and broader production qualification remain pending. Remaining criteria are
-planned, not implemented or platform-qualified coverage.
+Status: the bounded native RPC adapter, workflow lineage join, production coverage
+integration and scoped qualification runner are implemented locally. New v0.6
+Linux build and live integration qualification are pending. Existing v0.5 query
+proof and selected submit/query/cancel reconciliation receipts remain valid only
+for their demonstrated scope. TODO 4 is not declared fully closed.
 This is the execution breakdown of existing TODO 4 in
 [production readiness](18_production_readiness.md), not another research workstream.
 
+## Scope audit and stopping point — 2026-11-12
+
+The user requested an audit before further scheduler engineering, then explicitly
+requested completing the needed production integration and scoped qualification.
+That bounded integration is the current task; a universal RPC campaign is not.
+TODO 4 remains open at release; moving on does not change scientific scope or
+admit incomplete evidence.
+
+### What is already sufficient for its stated claim
+
+- Registered submit/query/cancel reconciliation passed for job 14515, and the
+  source-neutral optional-adapter integration passed for job 14516. The retained
+  logs report three confirmed operations and independent Slurm source replay.
+  Do not repeat these unchanged paths merely to obtain another qualification.
+- Direct/renamed client supporting capture and the no-client control passed
+  without requiring gateway inputs. They establish supporting execution/network
+  facts, not every scheduler request or result.
+- Diagnostic 007 establishes the bounded native ping/single-job query fields and
+  cross-host correspondence. It does not establish workflow-level attribution.
+
+At the initial scope audit, `LammpsWorkflowSchedulerLinux._scheduler` routed the backend's
+submit, observe and cancel methods through its optional adapter. That establishes
+the implemented path, not impossibility of other workflow access. It neither
+justifies mandatory gateway use nor proves exhaustive inventory. Separately,
+`assess_scheduler_evidence` then accepted native exec/network facts and the
+selected adapter only. The newly implemented RPC integration below retains false
+complete-inventory/admission flags; its scoped platform gate is still pending.
+
+### Exactly three remaining deliverables
+
+1. **A fixed coverage declaration.** Enumerate operation/target/result semantics,
+   platform versions and execution routes required by the claim. Reuse existing
+   admitted sources where sufficient. Distinguish normal query replies, failed
+   requests and cancellation acceptance from terminal job state. Do not treat
+   every Slurm message as a new requirement, or exclude a route merely because it
+   was inconvenient or absent from one run. Unsupported access that can invalidate
+   the claimed inventory remains a blocker, not an inferred absence.
+2. **Production attribution and integration for that declaration.** An admitted
+   source must independently bind requests to the enrolled workflow and retain
+   attempts, results, unknowns, duplicate/omission accounting and loss through the
+   existing assessment/graph path. Caller PID/UID, helper intent and matching reply
+   bytes alone are insufficient. Diagnostic v0.5 cannot be admitted by toggling a
+   completeness boolean. Which source supplies each fact is an implementation
+   choice; the required fact is fixed.
+3. **Only the missing qualification cases.** Reuse the existing receipts for
+   unchanged paths. A newly admitted source still needs actual submit/query/cancel
+   and relevant failure/ambiguity/loss evidence for its declared scope, including
+   a non-gateway path. Test an owned job where state change is needed. Do not
+   require a second implementation of already proven facts. Conversely, the
+   selected-adapter proof cannot qualify new RPC code by association.
+
+Closure means those three deliverables have scoped replayable receipts. It does
+not mean support for every Slurm release, RPC, topology or administration command,
+nor a new cluster-protection system. A scientific decision to narrow a claim
+requires an explicit plan amendment; this audit makes no such decision.
+
+There is no defensible percentage or duration from the existing diagnostic count:
+production attribution/integration is real remaining implementation work. This is
+not reduced to one final live test. Keep the remainder visible for TODOs 7–9/13,
+but it does not prevent independent progress on TODOs 5, 10 or 12. In particular,
+G remains TODO 8 and must not be inferred from this operation inventory.
+
 ## Starting evidence
+
+### Production integration scope and next gate
+
+The new adapter covers captured requests through the exact pinned Slurm 25.05.3
+library on two x86-64 hosts. It binds a client request to the enrolled workflow
+only after clean process replay establishes ancestry, task lifetime and absence
+of PID reuse, with matching host, boot and native target cgroup. It requires the
+client RPC capture to span the enrolled execution. No UID, executable name,
+gateway registration or reply timing is used as a substitute for ancestry.
+
+| Fact | Source and limit |
+|---|---|
+| Selected submit/query/cancel and independent job evidence | Existing qualified optional-adapter reconciliation; unchanged receipt reused. |
+| Native query/submit/signal type and selected targets/results | Pinned decoded RPC fields; v0.5 query proof exists, v0.6 attribution gate pending. Signal acceptance is not cancellation completion. |
+| Workflow attribution | New independently replayed process lineage plus native boot-time/cgroup event; exact target cgroup only. |
+| Unknown/unsupported/unmatched evidence | Retained explicitly, including local sends without remote correspondence and transport failure annotations. |
+| Complete scheduler inventory and cross-adapter union | Not established. Other libraries/protocols, bulk/admin routes, persistent/multiple exchanges and frames beyond the existing bounded capture remain unsupported; no absence inference. |
+
+The implementation adds `attribute-scheduler-rpc` and `verify-scheduler-rpc` to
+`controller_capture_cli`. `coverage` and `require-coverage` accept an optional
+`--scheduler-rpc DIRECTORY MANIFEST_SHA256 RUNTIME_SHA256`. The adapter does not
+make `require-coverage` succeed while other completeness gates remain open.
+
+The next platform gate is
+`deploy/ansible/controller_scheduler_rpc_qualification_v01.yml`: five-minute
+bounded captures on login and management hosts start before the existing enrolled
+direct/renamed/no-client harness. The direct and renamed cases query the declared
+nonexistent job `2147483646`; acceptance requires native type 2021, protocol 11008,
+exact target, observed reply code 2017, matching workflow lineage and delivery.
+No-client establishes no attributed observed request, never non-applicability.
+Every RPC package and its production coverage package independently replay.
+An ended-too-early capture fails, even if some queries were observed.
+
+This gate qualifies the new query attribution connection only. It is not a new
+submission experiment or proof of all scheduler routes. Actual admission for a
+scientific full-inventory claim still requires sufficient evidence for that claim;
+the existing `operation_inventory_complete=false` is intentional, not a completed
+gate disguised as a limitation.
+
+User-run regression gate from the repository:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_controller_scheduler_rpc.py \
+  tests/ambit/test_controller_scheduler_rpc_qualification.py \
+  tests/ambit/test_scheduler_boundary_semantics.py \
+  tests/ambit/test_scheduler_boundary_pair_diagnostic.py \
+  tests/ambit/test_scheduler_service_boundary_diagnostic.py \
+  tests/ambit/test_scheduler_boundary_connections.py \
+  tests/ambit/test_scheduler_message_boundary_diagnostic.py \
+  tests/ambit/test_scheduler_evidence_coverage.py \
+  tests/ambit/test_controller_coverage.py \
+  tests/ambit/test_controller_scheduler_execution_qualification.py \
+  tests/ambit/test_controller_scheduler_reconciliation_qualification.py
+```
+
+After commit/push and White Lion pull, rebuild both artifacts there:
+
+```bash
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_scheduler_message_boundary_diagnostic_v01.sh 20261112-production-integration-001
+./scripts/prepare_production_seven_channel_v01.sh 20261112-scheduler-rpc-integration-001
+```
+
+The local input template is
+`temp/controller-scheduler-rpc-integration-20261112-001.json`. Replace its four
+`REPLACE_...` digests with the printed collector/BPF/runtime/provenance hashes.
+All unchanged capture-profile pins come from the retained source-neutral input;
+the new run and build identities are fresh. Execute only after tests/builds pass:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login:white-lion-mgmt \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/controller_scheduler_rpc_qualification_v01.yml \
+  -e @temp/controller-scheduler-rpc-integration-20261112-001.json \
+  > temp/controller-scheduler-rpc-integration-20261112-001.log 2>&1
+printf 'qualification_rc=%s\n' "$?"
+```
+
+The template and runtime outputs are private operational files, not release
+sources. Preserve a failed run and select fresh IDs for another acquisition.
 
 Build 007 / diagnostic 006 demonstrated nine two-host query request/response links
 for pinned Slurm objects: eight zero codes and one code 2017. A type-2050 response

@@ -20,7 +20,7 @@
 #include "message_boundary.h"
 
 #define LIBRARY_PIN "764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54"
-#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.5"
+#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.6"
 static FILE *output;
 static unsigned long long write_failures;
 static volatile sig_atomic_t interrupted;
@@ -174,10 +174,10 @@ static int frame(void *ctx_unused, void *data, size_t size)
         if (e->operation < AMBIT_MB_CREATE || e->operation > AMBIT_MB_OPEN ||
             (e->phase != 1 && e->phase != 2)) { write_failures++; return 0; }
         if (fprintf(output, "{\"kind\":\"call\",\"sequence\":%llu,\"phase\":\"%s\",\"operation\":\"%s\","
-                    "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
+                    "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,\"boot_ns\":%llu,\"cgroup_id\":%llu,"
                     "\"call_id\":%llu,\"connection_id\":%llu,\"result\":%lld,\"error\":%u}\n",
                     e->sequence, e->phase == 1 ? "begin" : "end", operations[e->operation],
-                    e->pid, e->tid, e->monotonic_ns, e->process_start_ns, e->thread_start_ns,
+                    e->pid, e->tid, e->monotonic_ns, e->process_start_ns, e->thread_start_ns, e->boot_ns, e->cgroup_id,
                     e->call_id, e->connection_id, e->result, e->error) < 0 || fflush(output))
             write_failures++;
         return 0;
@@ -187,11 +187,11 @@ static int frame(void *ctx_unused, void *data, size_t size)
         if (e->operation < AMBIT_MB_DECODE || e->operation > AMBIT_MB_RELEASE ||
             (e->phase != 1 && e->phase != 2)) { write_failures++; return 0; }
         if (fprintf(output, "{\"kind\":\"service\",\"sequence\":%llu,\"phase\":\"%s\",\"operation\":\"%s\","
-                    "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
+                    "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,\"boot_ns\":%llu,\"cgroup_id\":%llu,"
                     "\"call_id\":%llu,\"request_id\":%llu,\"result\":%lld,\"error\":%u,"
                     "\"response_type\":%u,\"code_valid\":%u,\"return_code\":%u",
                     e->sequence, e->phase == 1 ? "begin" : "end", operations[e->operation - AMBIT_MB_DECODE],
-                    e->pid, e->tid, e->monotonic_ns, e->process_start_ns, e->thread_start_ns,
+                    e->pid, e->tid, e->monotonic_ns, e->process_start_ns, e->thread_start_ns, e->boot_ns, e->cgroup_id,
                     e->call_id, e->request_id, e->result, e->error,
                     e->response_type, e->code_valid, e->return_code) < 0 ||
             request_json(&e->request) < 0 ||
@@ -217,12 +217,12 @@ static int frame(void *ctx_unused, void *data, size_t size)
     unsigned int wire_code = wire_valid ? ambit_boundary_wire_code(e) : 0;
     /* No frame bytes, authentication tokens or process memory are persisted. */
     if (fprintf(output, "{\"kind\":\"frame\",\"sequence\":%llu,\"direction\":\"%s\","
-                "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
+                "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,\"boot_ns\":%llu,\"cgroup_id\":%llu,"
                 "\"message_sha256\":\"%s\",\"length\":%u,\"error\":%u,\"call_id\":%llu,\"connection_id\":%llu,"
                 "\"service_call_id\":%llu,\"request_id\":%llu,\"response_type\":%u,\"code_valid\":%u,"
                 "\"return_code\":%u,\"wire_code_valid\":%u,\"wire_code\":%u",
                 e->sequence, e->direction == 1 ? "send" : "receive", e->pid, e->tid,
-                e->monotonic_ns, e->process_start_ns, e->thread_start_ns, hex, length, e->error,
+                e->monotonic_ns, e->process_start_ns, e->thread_start_ns, e->boot_ns, e->cgroup_id, hex, length, e->error,
                 e->call_id, e->connection_id, e->service_call_id, e->request_id,
                 e->response_type, e->code_valid, e->return_code, wire_valid, wire_code) < 0 ||
         submission_json("submission", e->submission_valid, e->submitted_job_id,
@@ -303,6 +303,7 @@ int main(int argc, char **argv)
             if (sample_bytes[i]) fail("record initialization self-test failed");
         sample.sequence = 1; sample.pid = sample.tid = 1; sample.kind = 1;
         sample.monotonic_ns = sample.process_start_ns = sample.thread_start_ns = 1; sample.direction = 1;
+        sample.boot_ns = 2; sample.cgroup_id = 42;
         for (unsigned int i = 0; i < 3; i++) {
             sample.lengths[i] = 1; sample.data[i][0] = (unsigned char)('a' + i);
         }
@@ -310,6 +311,7 @@ int main(int argc, char **argv)
         (void)frame(NULL, &sample, sizeof(sample)); rewind(output);
         if (write_failures || !fgets(line, sizeof(line), output) ||
             !strstr(line, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") ||
+            !strstr(line, "\"boot_ns\":2") || !strstr(line, "\"cgroup_id\":42") ||
             !strstr(line, "\"length\":3")) fail("segmented-frame digest self-test failed");
         (void)fclose(output);
         ambit_boundary_event_clear(&sample);
@@ -373,7 +375,7 @@ int main(int argc, char **argv)
     unsigned int pid = client_only ? 0 : (unsigned int)number(argv[5]);
     unsigned int uid = (unsigned int)number(argv[6]);
     unsigned long seconds = number(argv[7]);
-    if ((!client_only && !pid) || !uid || seconds < 3 || seconds > 30) fail("invalid bounded scope");
+    if ((!client_only && !pid) || !uid || seconds < 3 || seconds > 600) fail("invalid bounded scope");
     unsigned long long lifetime = client_only ? 0 : start_ticks(pid);
     int lib = trusted_file(argv[1], LIBRARY_PIN), objfd = trusted_file(argv[2], argv[3]);
     if (!client_only) require_mapping(pid, lib);
@@ -411,12 +413,6 @@ int main(int argc, char **argv)
     (void)umask(077);
     int outfd = open(argv[4], O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
     if (outfd < 0 || !(output = fdopen(outfd, "w"))) fail("fresh private output required");
-    if (fprintf(output, "{\"kind\":\"context\",\"schema\":\"%s\",\"host\":\"%s\","
-                "\"boot_id\":\"%s\",\"object_sha256\":\"%s\",\"bpf_sha256\":\"%s\","
-                "\"service_pid\":%u,\"service_start_ticks\":%llu,\"client_uid\":%u,\"capture_role\":\"%s\"}\n",
-                SCHEMA, host, boot, LIBRARY_PIN, argv[3], pid, lifetime, uid,
-                client_only ? "client-only" : "combined") < 0 || fflush(output))
-        fail("context write failed");
     struct rlimit limit = {RLIM_INFINITY, RLIM_INFINITY};
     if (setrlimit(RLIMIT_MEMLOCK, &limit)) fail("memlock limit unavailable");
     struct bpf_object *obj = bpf_object__open_file(object_path, NULL);
@@ -438,6 +434,16 @@ int main(int argc, char **argv)
     if (!ring || libbpf_get_error(ring) || (!client_only && start_ticks(pid) != lifetime))
         fail("capture setup or service identity changed");
     if (bpf_map_update_elem(cfgfd, &zero, &cfg, BPF_ANY)) fail("capture activation failed");
+    struct timespec capture_begin, capture_end;
+    if (clock_gettime(CLOCK_BOOTTIME, &capture_begin)) fail("boot clock unavailable");
+    if (fprintf(output, "{\"kind\":\"context\",\"schema\":\"%s\",\"host\":\"%s\","
+                "\"boot_id\":\"%s\",\"object_sha256\":\"%s\",\"bpf_sha256\":\"%s\","
+                "\"service_pid\":%u,\"service_start_ticks\":%llu,\"client_uid\":%u,\"capture_role\":\"%s\",\"capture_started_boot_ns\":%llu}\n",
+                SCHEMA, host, boot, LIBRARY_PIN, argv[3], pid, lifetime, uid,
+                client_only ? "client-only" : "combined",
+                (unsigned long long)capture_begin.tv_sec * 1000000000ULL + (unsigned long long)capture_begin.tv_nsec) < 0 || fflush(output))
+        fail("context write failed");
+
     if (snprintf(ready, sizeof(ready), "%s.ready", argv[4]) >= (int)sizeof(ready)) fail("output path too long");
     int readyfd = open(ready, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
     if (readyfd < 0 || write(readyfd, "ready\n", 6) != 6 || fsync(readyfd) || close(readyfd))
@@ -450,6 +456,7 @@ int main(int argc, char **argv)
         if (rc < 0 && rc != -EINTR) { write_failures++; break; }
         if (clock_gettime(CLOCK_MONOTONIC, &now)) fail("clock unavailable");
     } while (!interrupted && now.tv_sec - begin.tv_sec < (time_t)seconds);
+    if (clock_gettime(CLOCK_BOOTTIME, &capture_end)) fail("boot clock unavailable");
     struct ambit_boundary_config disabled = {0};
     if (bpf_map_update_elem(cfgfd, &zero, &disabled, BPF_ANY)) fail("capture deactivation failed");
     for (size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); i++) bpf_link__destroy(links[i]);
@@ -461,10 +468,11 @@ int main(int argc, char **argv)
     if (fprintf(output, "{\"kind\":\"terminal\",\"observed\":%llu,\"emitted\":%llu,"
                 "\"lost\":%llu,\"read_failures\":%llu,\"write_failures\":%llu,"
                 "\"tracking_failures\":%llu,\"pending_calls\":%llu,\"active_connections\":%llu,"
-                "\"pending_service_calls\":%llu,\"active_requests\":%llu}\n",
+                "\"pending_service_calls\":%llu,\"active_requests\":%llu,\"capture_finished_boot_ns\":%llu}\n",
                 counts.observed, counts.emitted, counts.lost, counts.read_failures, write_failures,
                 counts.tracking_failures, counts.pending_calls, counts.active_connections,
-                counts.pending_service_calls, counts.active_requests) < 0 ||
+                counts.pending_service_calls, counts.active_requests,
+                (unsigned long long)capture_end.tv_sec * 1000000000ULL + (unsigned long long)capture_end.tv_nsec) < 0 ||
         fflush(output) || fsync(outfd) || fclose(output)) fail("terminal write failed");
     ring_buffer__free(ring); bpf_object__close(obj); (void)close(lib); (void)close(objfd);
     return (counts.lost || counts.read_failures || write_failures || counts.tracking_failures ||

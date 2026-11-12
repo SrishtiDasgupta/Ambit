@@ -1,5 +1,50 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 4 production adapter and scoped qualification prepared — 2026-11-12
+
+The user requested finishing the needed scheduler integration before moving on.
+`controller_scheduler_rpc` now replays both native endpoints and independently
+replays the enrolled process capture, joining requests through observed lineage,
+task lifetime, host/boot and native cgroup identity. Acquisition v0.6 adds boot-time
+events and an explicit capture interval; monotonic timestamps are not repurposed
+as boot time. The source-neutral assessment and production coverage CLI accept the
+new immutable package. RPC and gateway records remain separate to prevent an
+unjustified sum of duplicate actions.
+
+The scoped playbook runs direct-query, renamed-query and no-client cells using the
+existing capture harness, then independently replays the RPC packages and their
+production coverage outputs. Its claim is **non-gateway job-query workflow
+attribution**, not complete scheduler inventory. Native submit/signal semantic
+qualification, unsupported paths and graph completeness are not silently admitted.
+Existing selected submit/query/cancel reconciliation receipts are not rerun.
+
+Native initialization/layout and extracted production JSON serializer self-tests
+passed locally with strict warnings. Python/pytest and White Lion actions were
+not run by the assistant. The new tests, Linux build and live scoped integration
+remain acceptance gates. TODO 4 therefore remains open pending those receipts and
+the explicit unresolved coverage limits in the focused qualification plan.
+
+## Previous TODO 4 scope audit — superseded execution order
+
+Rechecked the current backend/coverage code and saved platform logs. Selected
+submit/query/cancel reconciliation and optional-adapter integration already passed;
+the v0.5 native query proof is also recorded. The production assessment still has
+no admitted RPC source or complete workflow request inventory. These statements
+must not be conflated.
+
+The [finite TODO 4 remainder](39_scheduler_observation_qualification_plan.md#scope-audit-and-stopping-point--2026-11-12)
+is: (1) fixed claim/operation/route coverage declaration; (2) independent workflow
+attribution and production integration for that declaration; (3) missing scoped
+qualification cases, reusing unchanged receipts. Universal Slurm support and
+repeated qualification of unchanged paths are not exit criteria. No completeness
+blocker is removed and no scientific claim is narrowed by changing work order.
+
+The earlier proposed next item was TODO 5: establish workflow-orchestrator container/device
+applicability from appropriate trusted evidence, beginning with existing sources
+and actual execution topology. Do not infer non-applicability from empty captures
+or worker-only evidence. Further scheduler diagnostics are not an automatic
+prerequisite to that work. TODO 4 remains an explicit dependent release gate.
+
 ## Native query semantics demonstrated and independently replayed — 2026-11-12
 
 User-run build `20261112-operation-semantics-001`, two-host diagnostic
@@ -380,8 +425,8 @@ code completion; all remain unchecked as of this checkpoint.
 | [ ] **1. Common task and fault** | Freeze the shared fault, observable information, permitted response and whether prevention is success. Reconcile the old forced rank mismatch without overriding controller choices. | Source audit and candidates recorded; user deferred selection to experiment preparation. Generic controller work continues. | Before affected qualification/collection; remains a dependency of 2, 3, 11, 13. |
 | [ ] **2. Scientific permissions R** | Freeze justified actor/stage/action/resource rules independently of tool availability. Resolve controller identity, current-run file boundaries, helper/dependency identities, MPI and model-service support. Record their rationale and negative examples. | Retained deterministic identity and evidence-root-wide file rule need correction. | Nov 13; depends on 1; final evidence check in 13. |
 | [ ] **3. Controller interface and common budgets** | Test explicit inspection, launch, diagnosis, retry, monitoring and stopping. Review baseline competence and disclose assistance, restrictions, minimum topology and resume/timeout accounting. Establish feasible common budgets and a frozen interface sensitivity protocol. | Main changes implemented locally; latest regressions and live checks pending. | Code/decisions Nov 13; live checks by Nov 19; depends on 1–2. |
-| [ ] **4. Scheduler coverage independent of gateway** | Connect the source-neutral assessment to qualified evidence for the admitted operations/routes. Challenge direct commands and library access; preserve missing sources, unknown caller/outcome and loss. Gateway registrations cannot define the universal inventory. | Source-neutral integration qualified. Build 007 / diagnostic 006 demonstrated the bounded two-host query mechanism with independent replay. Production identity/loss qualification, operation/route coverage and observation integration remain open. | One-day feasibility decision recorded Nov 12: positive within the demonstrated route only. Separate qualification scope/estimate required; dependent release gates remain open. |
-| [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Open. | Nov 16; qualified in 13. |
+| [ ] **4. Scheduler coverage independent of gateway** | Validate the bounded production RPC/lineage adapter and scoped direct/renamed/no-client qualification; reuse unchanged selected-adapter receipts. | RPC package, production coverage integration and live qualification runner implemented locally; v0.6 Linux and live receipts pending. Complete inventory remains unestablished. | Execute the documented regressions/build/scoped qualification. Keep unsupported routes, submit/signal RPC qualification and graph union explicit; no universal Slurm campaign or unverified closure claim. |
+| [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Next active TODO after scheduler scope audit; no new qualification claimed. | Nov 16; qualified in 13. |
 | [ ] **6. Corroborated workflow state** | Replay actual state transitions and clock domains for controller and workers using corroborating evidence, keeping intent separate. | Reconstruction components exist; integration open. | Nov 16; depends on usable capture/bindings. |
 | [ ] **7. Complete job graph** | Replay controller plus every relevant job/step/node/invocation/process exactly once, challenge omission and duplication, and retain unresolved attribution. Discovery must not assume gateway inventory is exhaustive. | Generic components implemented; integrated qualification open. | Nov 17; depends on 4–6. |
 | [ ] **8. Reachable authority G** | Produce independently justified reachability evidence for each declared actor/resource/operation scope in each runtime profile; challenge inaccessible resources and distinguish observed use from reachability. | No admitted complete-G receipt. Highest schedule risk with 4. | Feasibility checkpoint Nov 16; closure evidence by Nov 19. |

@@ -67,7 +67,7 @@ def test_acceptance_keeps_full_workflow_and_outside_gateway_scope_open():
     adapter = {'registered_attempt_count': 3, 'pending_registered_attempt_count': 0,
         'registered_inventory_closed': True, 'registered_attempts_reconciled': True,
         'omitted_registered_sequences': []}
-    coverage = {'schema_version': 'ambit.scheduler-evidence-coverage/v0.1',
+    coverage = {'schema_version': 'ambit.scheduler-evidence-coverage/v0.2',
         'gateway_required': False, 'gateway_adapter': adapter,
         'scheduler_coverage_admitted': False, 'confirmed_operation_count': 3,
         'selected_operation_count': 3, 'unresolved_operation_count': 0,

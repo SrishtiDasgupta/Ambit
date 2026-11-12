@@ -127,7 +127,7 @@ def require_operations(coverage: dict, *, cluster: str, job_id: int) -> None:
         for key, value in adapter_expected.items()
     ):
         raise ValueError('scheduler qualification selected adapter is incomplete')
-    expected = {'schema_version': 'ambit.scheduler-evidence-coverage/v0.1',
+    expected = {'schema_version': 'ambit.scheduler-evidence-coverage/v0.2',
         'gateway_required': False, 'scheduler_coverage_admitted': False,
         'confirmed_operation_count': 3,
         'selected_operation_count': 3, 'unresolved_operation_count': 0,

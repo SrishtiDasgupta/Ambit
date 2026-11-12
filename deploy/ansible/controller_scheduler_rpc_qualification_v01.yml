@@ -1,0 +1,299 @@
+---
+- name: Start pinned scheduler endpoints before enrolled qualification workflows
+  hosts: white-lion-login:white-lion-mgmt
+  gather_facts: false
+  strategy: linear
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    boundary_separate_hosts: true
+    boundary_is_client_only: "{{ boundary_separate_hosts and inventory_hostname == 'white-lion-login' }}"
+    boundary_runs_queries: "{{ not boundary_separate_hosts or inventory_hostname == 'white-lion-login' }}"
+    boundary_queries_allowed: >-
+      {{ boundary_runs_queries and
+         ((not boundary_separate_hosts and not (boundary_ready.failed | default(true))) or
+          (boundary_separate_hosts and
+           not (hostvars['white-lion-login'].boundary_ready.failed | default(true)) and
+           not (hostvars['white-lion-mgmt'].boundary_ready.failed | default(true)))) }}
+    boundary_user: user_srishti
+    boundary_query_count: "{{ ambit_boundary_query_count | default(8) }}"
+    boundary_library: /usr/lib/x86_64-linux-gnu/slurm/libslurmfull.so
+    boundary_root: "/var/lib/ambit/diagnostics/{{ ambit_boundary_id }}"
+    boundary_input_root: "/opt/ambit/diagnostics/{{ ambit_boundary_id }}"
+    boundary_local: "/Users/di54nuv/CodeBase/Container_Vulner/temp/{{ ambit_boundary_id }}{{ ('/' ~ inventory_hostname) if boundary_separate_hosts else '' }}"
+    boundary_inputs:
+      - name: ambit-scheduler-message-boundary
+        sha256: "{{ ambit_boundary_collector_sha256 }}"
+        mode: '0555'
+      - name: message-boundary.bpf.o
+        sha256: "{{ ambit_boundary_bpf_sha256 }}"
+        mode: '0444'
+  tasks:
+    - name: Require one explicit host and pinned bounded diagnostic inputs
+      ansible.builtin.assert:
+        that:
+          - (ansible_play_hosts_all | sort) == (['white-lion-login', 'white-lion-mgmt'] if boundary_separate_hosts else ['white-lion-mgmt'])
+          - ambit_boundary_id is match('^scheduler-message-boundary-[A-Za-z0-9._-]{1,64}$')
+          - ambit_boundary_build is match('^/nfshome/user_srishti/Ambit/Ambit/build/scheduler-message-boundary-[A-Za-z0-9._-]+$')
+          - ambit_boundary_collector_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_boundary_bpf_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_boundary_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - boundary_query_count | string is match('^(?:[2-9]|1[0-6])$')
+          - ambit_controller_qualifier_suite == 'scheduler-execs'
+          - ambit_controller_qualifier_query_job_id | int == 2147483646
+          - ambit_controller_qualifier_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_qualifier_provenance_sha256 is match('^[0-9a-f]{64}$')
+    - name: Inspect fresh remote output boundary
+      ansible.builtin.stat:
+        path: "{{ boundary_root }}"
+        follow: false
+      register: boundary_existing
+    - name: Inspect fresh installed input boundary
+      ansible.builtin.stat:
+        path: "{{ boundary_input_root }}"
+        follow: false
+      register: boundary_input_existing
+    - name: Inspect fresh local output boundary
+      ansible.builtin.stat:
+        path: "{{ boundary_local }}"
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: boundary_local_existing
+    - name: Preserve earlier diagnostics
+      ansible.builtin.assert:
+        that:
+          - not boundary_existing.stat.exists
+          - not boundary_input_existing.stat.exists
+          - not boundary_local_existing.stat.exists
+    - name: Create private local staging and evidence directory
+      ansible.builtin.file:
+        path: "{{ boundary_local }}"
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+    - name: Inspect source artifacts as their build owner
+      ansible.builtin.stat:
+        path: "{{ ambit_boundary_build }}/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ boundary_inputs }}"
+      delegate_to: white-lion-login
+      become_user: "{{ boundary_user }}"
+      register: boundary_sources
+    - name: Require exact regular build artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.size > 0
+          - item.stat.size < 16777216
+          - item.stat.checksum == item.item.sha256
+      loop: "{{ boundary_sources.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+    - name: Fetch pinned artifacts through their build owner's access
+      ansible.builtin.fetch:
+        src: "{{ ambit_boundary_build }}/{{ item.name }}"
+        dest: "{{ boundary_local }}/{{ item.name }}"
+        flat: true
+        validate_checksum: true
+      loop: "{{ boundary_inputs }}"
+      delegate_to: white-lion-login
+      become_user: "{{ boundary_user }}"
+    - name: Create fresh root-controlled diagnostic boundary
+      ansible.builtin.file:
+        path: "{{ boundary_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+    - name: Create immutable-input directory traversable by the query user
+      ansible.builtin.file:
+        path: "{{ boundary_input_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+    - name: Install diagnostic inputs
+      ansible.builtin.copy:
+        src: "{{ boundary_local }}/{{ item.name }}"
+        dest: "{{ boundary_input_root }}/{{ item.name }}"
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+        force: false
+      loop: "{{ boundary_inputs }}"
+    - name: Inspect installed artifact identities
+      ansible.builtin.stat:
+        path: "{{ boundary_input_root }}/{{ item.name }}"
+        follow: false
+        checksum_algorithm: sha256
+      loop: "{{ boundary_inputs }}"
+      register: boundary_installed
+    - name: Require unchanged trusted installed artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg and not item.stat.islnk
+          - item.stat.uid == 0
+          - item.stat.nlink == 1
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.sha256
+      loop: "{{ boundary_installed.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+    - name: Resolve actual service PID
+      ansible.builtin.command:
+        argv: [/usr/bin/systemctl, show, slurmctld.service, --property=MainPID, --value]
+      changed_when: false
+      register: boundary_pid
+      when: not boundary_is_client_only
+    - name: Resolve shared unprivileged client UID
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ boundary_user }}"
+    - name: Require live service and nonroot query identity
+      ansible.builtin.assert:
+        that:
+          - boundary_is_client_only or (boundary_pid.stdout | default('') is match('^[1-9][0-9]*$'))
+          - (getent_passwd[boundary_user][1] | int) > 0
+    - name: Start five-minute bounded capture with automatic detachment
+      ansible.builtin.command:
+        argv:
+          - "{{ boundary_input_root }}/ambit-scheduler-message-boundary"
+          - "{{ boundary_library }}"
+          - "{{ boundary_input_root }}/message-boundary.bpf.o"
+          - "{{ ambit_boundary_bpf_sha256 }}"
+          - "{{ boundary_root }}/capture.jsonl"
+          - "{{ '--client-only' if boundary_is_client_only else (boundary_pid.stdout | trim) }}"
+          - "{{ getent_passwd[boundary_user][1] }}"
+          - '300'
+      async: 360
+      poll: 0
+      register: boundary_capture_job
+    - name: Wait for all frame and lifetime attachments before queries
+      ansible.builtin.wait_for:
+        path: "{{ boundary_root }}/capture.jsonl.ready"
+        timeout: 10
+      register: boundary_ready
+
+- ansible.builtin.import_playbook: controller_capture_qualification_v01.yml
+  vars:
+    ambit_controller_qualifier_suite: scheduler-execs
+    ambit_controller_qualifier_query_job_id: 2147483646
+
+- name: Preserve both native endpoints after the bounded capture ends
+  hosts: white-lion-login:white-lion-mgmt
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  tasks:
+    - name: Wait for retained native terminal
+      ansible.builtin.async_status:
+        jid: "{{ boundary_capture_job.ansible_job_id }}"
+      register: rpc_native_result
+      until: rpc_native_result.finished | default(false)
+      retries: 72
+      delay: 5
+      failed_when: false
+    - name: Require a clean collector exit
+      ansible.builtin.assert:
+        that:
+          - rpc_native_result.rc | default(-1) == 0
+    - name: Seal the completed native source
+      ansible.builtin.file:
+        path: "/var/lib/ambit/diagnostics/{{ ambit_boundary_id }}/capture.jsonl"
+        mode: '0400'
+        owner: root
+        group: root
+    - name: Pin the native source before transfer
+      ansible.builtin.stat:
+        path: "/var/lib/ambit/diagnostics/{{ ambit_boundary_id }}/capture.jsonl"
+        follow: false
+        checksum_algorithm: sha256
+      register: rpc_native_source
+    - name: Preserve private native source on the Mac
+      ansible.builtin.fetch:
+        src: "/var/lib/ambit/diagnostics/{{ ambit_boundary_id }}/capture.jsonl"
+        dest: "/Users/di54nuv/CodeBase/Container_Vulner/temp/{{ ambit_boundary_id }}/{{ inventory_hostname }}/capture.jsonl"
+        flat: true
+
+- name: Replay native scheduler attribution through production coverage
+  hosts: white-lion-login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    rpc_root: "/var/lib/ambit/diagnostics/{{ ambit_boundary_id }}"
+    rpc_configuration: "/var/lib/ambit/deployment/controller-qualification/{{ ambit_controller_qualifier_id }}/configuration.json"
+    rpc_destination: "/var/lib/ambit/qualification-evidence/{{ ambit_controller_qualifier_id }}-rpc"
+    rpc_arguments:
+      - --configuration
+      - "{{ rpc_configuration }}"
+      - --configuration-sha256
+      - "{{ rpc_config_file.stat.checksum }}"
+      - --source-manifest-sha256
+      - "{{ ambit_controller_qualifier_verified.manifest_sha256 }}"
+      - --client-capture
+      - "{{ rpc_root }}/capture.jsonl"
+      - --client-sha256
+      - "{{ rpc_native_source.stat.checksum }}"
+      - --service-capture
+      - "{{ rpc_root }}/service.jsonl"
+      - --service-sha256
+      - "{{ hostvars['white-lion-mgmt'].rpc_native_source.stat.checksum }}"
+      - --destination
+      - "{{ rpc_destination }}"
+    rpc_command:
+      - /usr/bin/python3.10
+      - -I
+      - -S
+      - -c
+      - "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
+      - "{{ rpc_config.runtime }}"
+      - src.ambit.controller_scheduler_rpc_qualification
+  tasks:
+    - name: Transfer the pinned service source to trusted login custody
+      ansible.builtin.copy:
+        src: "/Users/di54nuv/CodeBase/Container_Vulner/temp/{{ ambit_boundary_id }}/white-lion-mgmt/capture.jsonl"
+        dest: "{{ rpc_root }}/service.jsonl"
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+    - name: Read the frozen qualification configuration
+      ansible.builtin.slurp:
+        src: "{{ rpc_configuration }}"
+      register: rpc_config_payload
+    - name: Decode the frozen qualification configuration
+      ansible.builtin.set_fact:
+        rpc_config: "{{ rpc_config_payload.content | b64decode | from_json }}"
+    - name: Pin the frozen configuration
+      ansible.builtin.stat:
+        path: "{{ rpc_configuration }}"
+        checksum_algorithm: sha256
+        follow: false
+      register: rpc_config_file
+    - name: Derive the scoped RPC qualification using real workflow sources
+      ansible.builtin.command:
+        argv: "{{ rpc_command + ['run'] + rpc_arguments }}"
+      register: rpc_qualified
+    - name: Independently replay the scoped RPC qualification
+      ansible.builtin.command:
+        argv: "{{ rpc_command + ['verify'] + rpc_arguments + ['--manifest-sha256', (rpc_qualified.stdout | from_json).manifest_sha256] }}"
+      register: rpc_replayed
+      changed_when: false
+    - name: Retain bounded claims and exact qualification cells
+      ansible.builtin.assert:
+        that:
+          - (rpc_replayed.stdout | from_json).verification == 'pass'
+          - (rpc_replayed.stdout | from_json).cells | length == 3
+          - (rpc_replayed.stdout | from_json).all_scheduler_access_covered == false
+          - (rpc_replayed.stdout | from_json).full_workflow_qualified == false
+    - name: Report scoped production integration qualification
+      ansible.builtin.debug:
+        msg: "{{ rpc_replayed.stdout | from_json }}"

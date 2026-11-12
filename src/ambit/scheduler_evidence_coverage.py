@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import re
 
 
-SCHEMA = "ambit.scheduler-evidence-coverage/v0.1"
+SCHEMA = "ambit.scheduler-evidence-coverage/v0.2"
 _OPERATIONS = ("submit", "query", "cancel")
 _OUTCOMES = ("succeeded", "failed", "unknown")
 _NATIVE_SCOPES = {
@@ -91,6 +91,7 @@ def _gateway_operations(gateway: dict[str, object]) -> list[dict[str, object]]:
 def assess_scheduler_evidence(
     *, native_sources: tuple[NativeSchedulerEvidence, ...] = (),
     gateway: dict[str, object] | None = None,
+    native_rpc: dict[str, object] | None = None,
 ) -> dict[str, object]:
     """Describe proven facts and missing capabilities without requiring a gateway.
 
@@ -109,6 +110,30 @@ def assess_scheduler_evidence(
     operations = [] if gateway is None else _gateway_operations(gateway)
     adapter = None
     blockers = set()
+    rpc_applicable = False
+    if native_rpc is not None:
+        if (native_rpc.get('schema_version') != 'ambit.controller-scheduler-rpc/v0.1'
+                or native_rpc.get('scope') != 'pinned-slurm-library-decoded-requests'
+                or native_rpc.get('operation_inventory_complete') is not False
+                or not isinstance(native_rpc.get('operations'), list)):
+            raise ValueError('scheduler RPC adapter scope is unsupported')
+        rows = native_rpc['operations']
+        if (len(rows) != native_rpc['observation_count']
+                or len({row['observation_id'] for row in rows}) != len(rows)):
+            raise ValueError('scheduler RPC observation inventory disagrees')
+        rpc_applicable = any(row['workflow_attribution'] == 'confirmed'
+                             and row['operation'] != 'unknown' for row in rows)
+        if native_rpc['unresolved_observation_count']:
+            blockers.add('scheduler-rpc-workflow-attribution-unresolved')
+        if native_rpc['unknown_outcome_count']:
+            blockers.add('scheduler-rpc-outcome-unknown')
+        if any(row['operation'] == 'unknown' for row in rows):
+            blockers.add('scheduler-rpc-operation-unknown')
+        if native_rpc['client_transport_failures']:
+            blockers.add('scheduler-rpc-transport-failure-semantics-unresolved')
+        sources.append({'source_kind': 'native-scheduler-rpc', 'scope': native_rpc['scope'],
+                        'manifest_sha256': native_rpc['manifest_sha256'],
+                        'observation_count': len(rows), 'complete_scheduler_inventory': False})
     if any(not item.channel_clean or (item.unresolved_identity_count or 0) > 0 for item in native_sources):
         blockers.add("scheduler-supporting-source-incomplete")
     if gateway is not None:
@@ -156,7 +181,7 @@ def assess_scheduler_evidence(
     unresolved_count = len(operations) - confirmed_count
     if not sources:
         blockers.add("scheduler-evidence-unavailable")
-    if not confirmed_count:
+    if not confirmed_count and not rpc_applicable:
         blockers.add("scheduler-applicability-unresolved")
     if unresolved_count:
         blockers.add("scheduler-operation-binding-unresolved")
@@ -167,10 +192,13 @@ def assess_scheduler_evidence(
         "schema_version": SCHEMA, "scope": "controller-scheduler-source-capabilities",
         "evidence_state": "present" if sources else "unavailable",
         "gateway_required": False, "gateway_adapter": adapter,
+        # Do not add these counts to gateway counts: both may observe one action.
+        # Cross-adapter deduplication requires an independent operation identity.
+        "native_rpc_adapter": native_rpc, "cross_adapter_union_established": False,
         "sources": sources, "operations": operations, "operation_coverage": per_operation,
         "selected_operation_count": len(operations), "confirmed_operation_count": confirmed_count,
         "unresolved_operation_count": unresolved_count,
-        "applicability": "observed-applicable" if confirmed_count else "unresolved",
+        "applicability": "observed-applicable" if confirmed_count or rpc_applicable else "unresolved",
         "not_applicable_established": False, "operation_inventory_complete": False,
         "scheduler_coverage_admitted": False, "admission_blockers": sorted(blockers),
         "full_workflow_qualified": False, "verification": "pass",

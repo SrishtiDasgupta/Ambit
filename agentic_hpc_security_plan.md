@@ -50,6 +50,19 @@ existing diagnostic under the bounded qualification plan in
 `docs/ambit/39_scheduler_observation_qualification_plan.md`; it does not admit a
 production sensor family or close scheduler coverage. New semantics require fresh
 platform qualification before affecting scientific measurements.
+Execution-order correction (2026-11-12): after the v0.5 query proof, audit TODO 4
+against declared measurement claims rather than expanding RPC diagnostics by
+default. Its remaining deliverables are a fixed coverage declaration, independently
+attributed production integration and the missing scoped qualification cases;
+unchanged selected-adapter receipts are reused. The user subsequently requested
+finishing the needed TODO 4 production integration and scoped qualification before
+moving on. The new adapter joins pinned native RPC evidence to independently
+replayed workflow lineage; it does not mandate gateway use, infer permission
+decisions, or assert exhaustive scheduler inventory. Qualify the new attribution
+on direct and renamed clients and retain the no-client control as absence of
+observed requests, never proof of non-applicability. This
+changes work order, not research scope, admission criteria or available authority;
+it does not declare complete scheduler coverage or require universal Slurm support.
 The dependency audit and next acceptance boundary are in
 `docs/ambit/03_architecture_and_trust.md`. Reconcile the current controller interface
 with this decision before collecting an affected scientific comparison.

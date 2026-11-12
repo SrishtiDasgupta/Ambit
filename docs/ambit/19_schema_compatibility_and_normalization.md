@@ -1,8 +1,34 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Scheduler RPC production attribution — 2026-11-12
+
+New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.6`.
+Every native event adds positive `boot_ns` and `cgroup_id`. Context and terminal
+add `capture_started_boot_ns` and `capture_finished_boot_ns`, taken after enabling
+and before disabling capture. Existing monotonic event and process-start fields
+retain their original meaning. Earlier diagnostic schemas remain replay-only and
+cannot enter the production attribution adapter by upgrading their JSON fields.
+
+`controller_scheduler_rpc` owns `ambit.controller-scheduler-rpc/v0.1` and its
+input schema: immutable raw endpoint pins, independent process source manifest,
+separate capture/derivation runtime identities, operations and summary. It requires
+native v0.6 fields, exact client host/boot/scope and a capture spanning enrolled
+execution. Unknown threads, descendant cgroups without independent membership,
+unmatched requests and unsupported semantics remain unresolved. Remote timestamps
+are never compared with local ones. Source mutation and resealed derived edits
+fail independent replay.
+
+`scheduler-evidence-coverage/v0.2` adds the separately identified native RPC adapter
+and explicit unestablished cross-adapter union. `controller-coverage/v0.5` and
+`controller-coverage-source/v0.5` bind the optional RPC package. Neither schema
+promotes request acceptance into permission approval or job termination, nor
+asserts complete inventory. `controller-scheduler-rpc-qualification/v0.1` owns
+the three-cell integration receipt, with a deliberately narrower query attribution
+claim. These mappings are locally implemented, awaiting the new platform gate.
+
 ## Experimental scheduler boundary diagnostic — 2026-11-12
 
-New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.5`.
+The preceding acquisition epoch wrote `ambit.scheduler-message-boundary-diagnostic/v0.5`.
 Service records require `request` (non-null only on successful decode return) and
 `submission` (non-null only for response 4004). Frames require `submission` and
 `wire_submission`; their values must match the bound response and serialized body.

@@ -173,7 +173,7 @@ def require_native_scheduler_coverage(coverage: dict) -> None:
     if (coverage.get('represented_capture_qualified') is not True
             or coverage.get('process_returncode') != 0
             or coverage.get('controller_coverage_admitted') is not False
-            or scheduler.get('schema_version') != 'ambit.scheduler-evidence-coverage/v0.1'
+            or scheduler.get('schema_version') != 'ambit.scheduler-evidence-coverage/v0.2'
             or scheduler.get('gateway_required') is not False
             or scheduler.get('gateway_adapter') is not None
             or scheduler.get('selected_operation_count') != 0

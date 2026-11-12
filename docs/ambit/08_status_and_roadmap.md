@@ -1,5 +1,39 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Implement bounded TODO 4 production integration
+
+At the user's request, resumed the finite scheduler integration before TODO 5.
+Added a source-neutral RPC package with independent endpoint/process replay,
+native boot-time/cgroup attribution, immutable publication and replay rejection of
+source changes or derived tampering. Connected the package to production coverage
+and the trusted CLI without requiring the gateway or summing overlapping adapters.
+
+Prepared the direct/renamed/no-client live integration qualification using the
+existing native capture harness. It checks exact job-query target/result/delivery
+and workflow ancestry, retains unknowns and does not establish complete inventory,
+permission decisions, job termination, G or full-workflow readiness. Existing
+selected submit/query/cancel receipts remain separate evidence.
+
+Strict native initialization and extracted actual serializer self-tests passed;
+qualification YAML parses. Python, pytest, Git and platform execution were left
+to the user. Regression tests and fresh v0.6 live qualification are pending;
+implementation is not labelled platform-qualified or TODO 4 fully closed.
+
+## 2026-11-12 — Bound TODO 4 and select TODO 5 next
+
+Audited the canonical architecture, current workflow scheduler backend,
+source-neutral coverage assessment, and saved reconciliation/source-neutral logs.
+The backend uses the optional adapter for submit/query/cancel; its selected
+qualification is already recorded. The native diagnostic has no production
+coverage adapter and leaves workflow attribution unresolved. No absent-route
+claim or completeness inference follows from the backend's current call path.
+
+Recorded three explicit remaining deliverables under TODO 4 and stopped automatic
+expansion into the next RPC campaign. TODO 5 is the next independent work item.
+Scheduler completeness remains open for dependent release claims. No evidence was
+rewritten, requirement weakened or universal Slurm support added. Documentation
+only; no Python, pytest, Git or platform actions were run by the assistant.
+
 ## 2026-11-12 — Verify native query metadata on White Lion
 
 Diagnostic 007 and user-run paired replay for operation-semantics build 001 passed.

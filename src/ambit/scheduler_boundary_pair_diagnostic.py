@@ -9,7 +9,7 @@ import re
 from .scheduler_message_boundary_diagnostic import (
     ENDPOINT_SCHEMAS, _read_pinned, _unique_json, analyze_boundary_records, verify_three_cases,
 )
-from .scheduler_boundary_semantics import SEMANTIC_SCHEMA, response_wire_confirmed
+from .scheduler_boundary_semantics import SEMANTIC_SCHEMAS, response_wire_confirmed
 
 
 def analyze_boundary_pair(client_records: list[dict], service_records: list[dict]) -> dict:
@@ -84,7 +84,7 @@ def analyze_boundary_pair(client_records: list[dict], service_records: list[dict
                 scheduler_outcomes_established=False, causal_attribution_established=False,
                 service_response_attribution_established=False, platform_qualified=False,
                 verification="diagnostic-two-host-correspondence-only")
-    if cc["schema"] == SEMANTIC_SCHEMA:
+    if cc["schema"] in SEMANTIC_SCHEMAS:
         exchanges = {(cframes[e["request_send_sequence"]]["message_sha256"],
                       cframes[e["request_send_sequence"]]["length"]): e for e in client["client_exchanges"]}
         observations = []

@@ -40,6 +40,7 @@ struct ambit_request_metadata {
 };
 struct ambit_boundary_event {
     unsigned long long sequence, monotonic_ns, process_start_ns, thread_start_ns;
+    unsigned long long boot_ns, cgroup_id;
     unsigned long long connection_id, call_id;
     unsigned long long request_id, service_call_id;
     long long result;

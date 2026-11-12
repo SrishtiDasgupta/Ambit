@@ -8,6 +8,8 @@ from __future__ import annotations
 import re
 
 SEMANTIC_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.5"
+ATTRIBUTION_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.6"
+SEMANTIC_SCHEMAS = (SEMANTIC_SCHEMA, ATTRIBUTION_SCHEMA)
 LIBRARY_PIN = "764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54"
 PROTOCOL = 43 << 8
 _NUMBERS = ("message_type", "protocol_version", "target_kind", "job_id", "step_id",

@@ -67,6 +67,8 @@ static __always_inline struct ambit_boundary_event *new_event(struct ambit_bound
     ambit_boundary_event_clear(e);
     e->sequence = seq; e->pid = id >> 32; e->tid = (__u32)id;
     e->monotonic_ns = bpf_ktime_get_ns();
+    e->boot_ns = bpf_ktime_get_boot_ns();
+    e->cgroup_id = bpf_get_current_cgroup_id();
     struct task_struct *task = (struct task_struct *)bpf_get_current_task();
     e->thread_start_ns = BPF_CORE_READ(task, start_time);
     e->process_start_ns = BPF_CORE_READ(task, group_leader, start_time);

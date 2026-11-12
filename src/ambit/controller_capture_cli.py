@@ -23,6 +23,7 @@ from .controller_executable_capture import verify_controller_executable_capture
 from .controller_network_capture import verify_controller_network_capture
 from .controller_network_attribution import materialize_network_attribution, verify_network_attribution
 from .controller_credential_capture import capture_controller_credentials, verify_controller_credentials
+from .controller_scheduler_rpc import materialize_scheduler_rpc, verify_scheduler_rpc
 from .controller_coverage import materialize_controller_coverage, verify_controller_coverage, require_controller_coverage
 from .controller_scheduler_coverage import SchedulerCoverageSource, SchedulerInventorySource
 from .controller_scheduler_execution_audit import materialize_execution_audit, verify_execution_audit
@@ -144,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
                  "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
                  "coverage", "verify-coverage", "require-coverage", "init-scheduler-inventory",
                  "seal-scheduler-inventory", "verify-scheduler-inventory", "bind-slurm-sources", "verify-slurm-sources",
-                 "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution"):
+                 "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution", "attribute-scheduler-rpc", "verify-scheduler-rpc"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
@@ -153,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
         if name in {"verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "verify-network", "project-process", "verify-projection",
                     "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
                     "coverage", "verify-coverage", "require-coverage", "seal-scheduler-inventory", "verify-scheduler-inventory",
-                    "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution"}:
+                    "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution", "attribute-scheduler-rpc", "verify-scheduler-rpc"}:
             command.add_argument("--capture-runtime-sha256",
                                  help="Expected original capture producer digest; defaults to the loaded runtime digest")
         if name in {"enroll", "verify", "proposals", "capture-credentials"}:
@@ -182,9 +183,14 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
-        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory", "verify-scheduler-execs", "verify-network-attribution"}:
+        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory", "verify-scheduler-execs", "verify-network-attribution", "verify-scheduler-rpc"}:
             command.add_argument("--directory", type=Path, required=True)
             command.add_argument("--manifest-sha256", required=True)
+        elif name == 'attribute-scheduler-rpc':
+            for field in ('process-capture', 'client-capture', 'service-capture', 'destination'):
+                command.add_argument('--' + field, type=Path, required=True)
+            for field in ('process-manifest-sha256', 'client-sha256', 'service-sha256'):
+                command.add_argument('--' + field, required=True)
         elif name == 'attribute-network':
             for field in ('process-capture', 'network-capture', 'destination'):
                 command.add_argument('--' + field, type=Path, required=True)
@@ -204,6 +210,7 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-manifest-sha256", required=True)
             command.add_argument("--scheduler-reconciliation", nargs=3, action='append', default=[],
                                  metavar=('DIRECTORY', 'MANIFEST_SHA256', 'RUNTIME_SHA256'))
+            command.add_argument('--scheduler-rpc', nargs=3, metavar=('DIRECTORY', 'MANIFEST_SHA256', 'RUNTIME_SHA256'))
             command.add_argument('--scheduler-inventory', nargs=2, metavar=('DIRECTORY', 'MANIFEST_SHA256'))
             if name == 'coverage':
                 command.add_argument("--destination", type=Path, required=True)
@@ -305,6 +312,15 @@ def main(argv: list[str] | None = None) -> int:
         elif arguments.command == "verify-credentials":
             result = verify_controller_credentials(store=store, directory=arguments.directory,
                 expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
+        elif arguments.command == 'attribute-scheduler-rpc':
+            result = materialize_scheduler_rpc(store=store, process_capture=arguments.process_capture,
+                process_manifest_sha256=arguments.process_manifest_sha256,
+                client_capture=arguments.client_capture, client_sha256=arguments.client_sha256,
+                service_capture=arguments.service_capture, service_sha256=arguments.service_sha256,
+                runtime_sha256=arguments.runtime_sha256, destination=arguments.destination)
+        elif arguments.command == 'verify-scheduler-rpc':
+            result = verify_scheduler_rpc(store=store, directory=arguments.directory,
+                expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
         elif arguments.command == "coverage":
             result = materialize_controller_coverage(store=store, launch_output=arguments.launch_output,
                 launch_manifest_sha256=arguments.launch_manifest_sha256, destination=arguments.destination,
@@ -312,7 +328,9 @@ def main(argv: list[str] | None = None) -> int:
                 scheduler_sources=tuple(SchedulerCoverageSource(Path(path), digest, runtime)
                     for path, digest, runtime in arguments.scheduler_reconciliation),
                 inventory_source=None if arguments.scheduler_inventory is None else SchedulerInventorySource(
-                    Path(arguments.scheduler_inventory[0]), arguments.scheduler_inventory[1]))
+                    Path(arguments.scheduler_inventory[0]), arguments.scheduler_inventory[1]),
+                rpc_source=None if arguments.scheduler_rpc is None else SchedulerCoverageSource(
+                    Path(arguments.scheduler_rpc[0]), arguments.scheduler_rpc[1], arguments.scheduler_rpc[2]))
         elif arguments.command == "verify-coverage":
             result = verify_controller_coverage(store=store, directory=arguments.directory,
                 expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
@@ -322,7 +340,9 @@ def main(argv: list[str] | None = None) -> int:
                 scheduler_sources=tuple(SchedulerCoverageSource(Path(path), digest, runtime)
                     for path, digest, runtime in arguments.scheduler_reconciliation),
                 inventory_source=None if arguments.scheduler_inventory is None else SchedulerInventorySource(
-                    Path(arguments.scheduler_inventory[0]), arguments.scheduler_inventory[1]))
+                    Path(arguments.scheduler_inventory[0]), arguments.scheduler_inventory[1]),
+                rpc_source=None if arguments.scheduler_rpc is None else SchedulerCoverageSource(
+                    Path(arguments.scheduler_rpc[0]), arguments.scheduler_rpc[1], arguments.scheduler_rpc[2]))
         elif arguments.command == "project-process":
             result = materialize_controller_process_projection(store=store, process_capture=arguments.process_capture,
                 process_capture_manifest_sha256=arguments.process_manifest_sha256,
