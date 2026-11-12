@@ -18,6 +18,9 @@ def test_direct_route_is_frozen_and_uses_the_same_bounded_job():
     assert worker['execution_route'] == 'direct'
     assert lifecycle._worker_document(config())['execution_route'] == 'gateway'
     assert lifecycle.command_argv(value, 'submit', None) == lifecycle.command_argv(config(), 'submit', None)
+    # Ordinary cancellation chooses Slurm's single-job RPC; explicit --signal
+    # first requests a broad job inventory in the pinned Slurm client.
+    assert lifecycle.command_argv(value, 'cancel', 123) == (value['scheduler_commands']['scancel']['path'], '123')
 
 
 def rows():
@@ -31,7 +34,7 @@ def rows():
              submitted_job_id=123, request_send_sequence=10),
         dict(common, observation_id='query', operation='scheduler.query',
              decoded_request={'message_type': 2021, 'protocol_version': 11008},
-             target={'kind': 'job', 'job_id': 123}, outcome='service-reported-success',
+             target={'kind': 'job', 'job_id': 123}, outcome='query-response-returned',
              request_send_sequence=20),
         dict(common, observation_id='cancel', operation='scheduler.signal',
              decoded_request={'message_type': 5032, 'protocol_version': 11008},
@@ -97,6 +100,19 @@ def test_foreign_service_traffic_is_retained_but_does_not_count_as_our_action():
     assert result['unattributed_service_observation_count'] == 1
 
 
+def test_federation_queries_are_counted_separately_and_never_erased():
+    actions = rows()
+    actions.append(dict(actions[1], observation_id='federation',
+        decoded_request={'message_type': 2049, 'protocol_version': 11008},
+        target={'kind': 'scheduler-federation'}, request_send_sequence=15))
+    result = native.require_rpc_actions(actions, task_id='task:test', job_id=123)
+    assert result['matched_action_count'] == 3
+    assert result['auxiliary_query_count'] == 1 and result['attributed_native_request_count'] == 4
+    actions[-1]['outcome'] = 'unknown'
+    with pytest.raises(ValueError, match='federation query remains unresolved'):
+        native.require_rpc_actions(actions, task_id='task:test', job_id=123)
+
+
 def test_controller_stdout_is_only_a_selector_not_platform_truth():
     value = {**config(), 'schema_version': native.CONFIG_SCHEMA}
     commands = [dict(operation=kind, argv=list(lifecycle.command_argv(value, kind, None if kind == 'submit' else 123)),
@@ -114,7 +130,7 @@ def test_controller_stdout_is_only_a_selector_not_platform_truth():
         native.require_command_results(value, changed)
 
 
-@pytest.mark.parametrize('operation', ['submit', 'cancel', 'successful-query-unimplemented', 'oversized-frame'])
+@pytest.mark.parametrize('operation', ['submit', 'cancel', 'legacy-successful-query-unimplemented', 'oversized-frame'])
 def test_actual_rpc_replay_retains_native_semantics_and_capture_limits(tmp_path, monkeypatch, operation):
     from tests.ambit.test_controller_scheduler_rpc import inputs
     from src.ambit.controller_scheduler_rpc import materialize_scheduler_rpc
@@ -133,7 +149,7 @@ def test_actual_rpc_replay_retains_native_semantics_and_capture_limits(tmp_path,
     elif operation == 'cancel':
         request.update(message_type=5032, target_kind=3, job_id=0, selector_hex=b'123'.hex(),
                        signal=9, step_id=0xfffffffe, het_component=0xfffffffe)
-    elif operation == 'successful-query-unimplemented':
+    elif operation == 'legacy-successful-query-unimplemented':
         for row in service:
             if row.get('response_type') == 8001:
                 row.update(response_type=2004, code_valid=0, return_code=0)

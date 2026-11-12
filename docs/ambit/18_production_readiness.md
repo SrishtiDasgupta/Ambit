@@ -1,6 +1,6 @@
 # AMBIT Production Readiness and Release Gates
 
-## TODO 4 finite acceptance suite prepared; closure remains blocked — 2026-11-12
+## TODO 4 lifecycle prerequisites implemented; tests and live gate pending — 2026-11-12
 
 The [scheduler acceptance checklist](39_scheduler_observation_qualification_plan.md)
 now separates reusable qualified receipts, portable negative tests, and the
@@ -10,16 +10,20 @@ inventory. The RPC qualification independently replays this input and requires
 each intended native action exactly once, with no hidden attributed activity.
 Cancellation request acceptance is separate from observed terminal state.
 
-No new platform pass is claimed. Code review found normal job-query reply
-semantics and additional federation-information traffic remain unsupported;
-the small native frame bound may also prevent a real lifecycle capture. The new
-tests preserve these as rejection/unknown behavior rather than asserting support.
-Resolve these specific prerequisites before another live closure attempt. A
-successful intermediate capture or portable test run cannot close TODO 4.
+No new platform pass is claimed. Acquisition v0.7 adds bounded job/federation
+data-reply verification, full-frame hashing up to 48 KiB (16 KiB per outgoing
+segment), and explicit auxiliary-query accounting. Oversize frames and any loss
+still reject qualification. Ordinary single-job cancellation avoids an incidental
+broad inventory query in the test workload; native decoded signal and independent
+final state remain mandatory. A successful intermediate capture or portable test
+run cannot close TODO 4. Rebuild both collector and complete runtime after tests,
+then run the missing non-gateway lifecycle and independent replay.
 
-Python/pytest/Git/White Lion execution remains with the user. YAML parsing was
-checked locally; the new Python tests and native lifecycle have not been run by
-the assistant.
+Python/pytest/Git/White Lion execution remains with the user. Strict host C
+initialization/layout tests, compiler IR inspection and the extracted production
+serializer self-test passed locally, including hashing the large-frame tail.
+These checks do not establish BPF verifier acceptance, live loss behavior or
+platform qualification. The new Python tests have not been run by the assistant.
 
 ## Scoped production RPC integration qualified on White Lion — 2026-11-12
 

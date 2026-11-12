@@ -9,7 +9,9 @@ import re
 
 SEMANTIC_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.5"
 ATTRIBUTION_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.6"
-SEMANTIC_SCHEMAS = (SEMANTIC_SCHEMA, ATTRIBUTION_SCHEMA)
+LIFECYCLE_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.7"
+ATTRIBUTION_SCHEMAS = (ATTRIBUTION_SCHEMA, LIFECYCLE_SCHEMA)
+SEMANTIC_SCHEMAS = (SEMANTIC_SCHEMA, *ATTRIBUTION_SCHEMAS)
 LIBRARY_PIN = "764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54"
 PROTOCOL = 43 << 8
 _NUMBERS = ("message_type", "protocol_version", "target_kind", "job_id", "step_id",
@@ -21,7 +23,7 @@ def _uint(value: object, bits: int = 32) -> bool:
     return type(value) is int and 0 <= value < 2**bits
 
 
-def validate_request(value: object) -> None:
+def validate_request(value: object, *, schema: str = SEMANTIC_SCHEMA) -> None:
     """Reject invented fields, unavailable target claims and truncated encodings."""
     if (not isinstance(value, dict) or set(value) != set((*_NUMBERS, *_STRINGS, "sluid"))
             or not _uint(value["sluid"], 64)
@@ -37,7 +39,7 @@ def validate_request(value: object) -> None:
     msg, protocol = value["message_type"], value["protocol_version"]
     expected = 0
     if protocol == PROTOCOL:
-        if msg in (1008, 4003):
+        if msg in (1008, 4003) or (schema == LIFECYCLE_SCHEMA and msg == 2049):
             expected = 1
         elif msg == 2021:
             expected = 2
@@ -55,10 +57,19 @@ def validate_request(value: object) -> None:
         raise ValueError("unsupported or unrelated request target fields")
 
 
-def validate_semantic_record(row: dict) -> None:
+def validate_semantic_record(row: dict, *, schema: str = SEMANTIC_SCHEMA) -> None:
     """Enforce the v0.5 producer's exact locations for decoded fields."""
     if row.get("kind") not in ("call", "service", "frame"):
         raise ValueError("invalid semantic record kind")
+    if schema == LIFECYCLE_SCHEMA and row['kind'] == 'frame':
+        valid = row.get('wire_data_response_valid')
+        if (type(valid) is not int or valid not in (0, 1) or (valid and (
+                row.get('direction') != 'send' or not row.get('service_call_id')
+                or row.get('response_type') not in (2004, 2050) or row.get('error') != 0
+                or row.get('code_valid') != 0 or row.get('return_code') != 0))):
+            raise ValueError('invalid typed data response wire confirmation')
+    elif 'wire_data_response_valid' in row:
+        raise ValueError('typed data response outside native v0.7 frame')
     if row["kind"] == "call":
         if any(k in row for k in ("request", "submission", "wire_submission")):
             raise ValueError("client call carries service semantic claims")
@@ -77,7 +88,7 @@ def validate_semantic_record(row: dict) -> None:
             raise ValueError("missing decoded request field")
         decoded = row.get("operation") == "decode" and row.get("phase") == "end" and row.get("result") == 0
         if decoded:
-            validate_request(row["request"])
+            validate_request(row["request"], schema=schema)
         elif row["request"] is not None:
             raise ValueError("request metadata outside successful decode return")
     else:
@@ -91,7 +102,8 @@ def validate_semantic_record(row: dict) -> None:
                 raise ValueError("submission response disagrees with captured wire body")
 
 
-def operation_observation(request_id: int, decode: dict, response: dict | None, released: bool) -> dict:
+def operation_observation(request_id: int, decode: dict, response: dict | None, released: bool,
+                          *, schema: str = SEMANTIC_SCHEMA) -> dict:
     """Derive one observation per request; missing result/target stays unknown."""
     metadata = decode["end"]["request"]
     item = dict(request_id=request_id, decode_return_sequence=decode["end"]["sequence"],
@@ -115,6 +127,8 @@ def operation_observation(request_id: int, decode: dict, response: dict | None, 
             reasons.append("unsupported-job-selector")
     elif msg == 4003:
         item.update(operation="scheduler.submit", target={"kind": "scheduler-service"})
+    elif schema == LIFECYCLE_SCHEMA and msg == 2049:
+        item.update(operation='scheduler.query', target={'kind': 'scheduler-federation'})
     elif msg in (5005, 5032):
         # A signal request is not necessarily a cancellation (signal=0, USR1, etc.).
         item["operation"] = "scheduler.signal"
@@ -156,6 +170,13 @@ def operation_observation(request_id: int, decode: dict, response: dict | None, 
         if not reasons:
             # Slurm may return an allocated job and a scheduling warning together.
             item["outcome"] = "submission-accepted"
+    elif schema == LIFECYCLE_SCHEMA and (msg, begin['response_type']) in ((2021, 2004), (2049, 2050)):
+        # Exact native reply type plus verified serialized header/body length.
+        # This establishes returned data, not its contents, permission, or job state.
+        if not frame or frame.get('wire_data_response_valid') != 1:
+            reasons.append('query-reply-wire-unconfirmed')
+        if not reasons:
+            item['outcome'] = 'query-response-returned'
     else:
         reasons.append("unsupported-response-type")
     return item
@@ -163,4 +184,5 @@ def operation_observation(request_id: int, decode: dict, response: dict | None, 
 
 def response_wire_confirmed(frame: dict) -> bool:
     """A typed result must also agree with the captured serialized response."""
-    return bool(frame.get("wire_code_valid") or frame.get("wire_submission") is not None)
+    return bool(frame.get("wire_code_valid") or frame.get("wire_submission") is not None
+                or frame.get('wire_data_response_valid') == 1)

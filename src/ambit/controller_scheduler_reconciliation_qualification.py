@@ -106,7 +106,7 @@ def command_argv(config: dict, operation: str, job_id: int | None) -> tuple[str,
             '--error=/dev/null', '--wrap=/usr/bin/srun --nodes=1 --ntasks=1 /usr/bin/sleep 240')
     if operation == 'query':
         return (command, 'show', 'job', str(job_id))
-    return (command, '--signal=KILL', '--full', str(job_id)) if direct_route(config) else (command, str(job_id))
+    return (command, str(job_id))
 
 
 def accept_snapshot(kind: str, observation: SlurmNormalizedSnapshot | None) -> bool:

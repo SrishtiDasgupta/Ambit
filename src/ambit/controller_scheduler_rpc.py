@@ -17,7 +17,7 @@ from .controller_process_projection import _derive as derive_process, _digest
 from .controller_network_attribution import _source_path
 from .process_channel_capture_run import _read as read_stream
 from .scheduler_boundary_pair_diagnostic import analyze_boundary_pair
-from .scheduler_boundary_semantics import ATTRIBUTION_SCHEMA
+from .scheduler_boundary_semantics import ATTRIBUTION_SCHEMAS
 from .scheduler_message_boundary_diagnostic import _unique_json
 from .storage.json_pilot_task_process_projection import decode_pilot_task_process_projection
 
@@ -65,8 +65,8 @@ def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) ->
     paths = [_source_path(source[role + '_capture']) for role in ('client', 'service')]
     raws = [_raw(store, path, source[role + '_sha256']) for path, role in zip(paths, ('client', 'service'))]
     captures = [[json.loads(line, object_pairs_hook=_unique_json) for line in raw.splitlines()] for raw in raws]
-    if any(not rows or rows[0].get('schema') != ATTRIBUTION_SCHEMA for rows in captures):
-        raise ValueError('scheduler RPC attribution requires native v0.6 clock and cgroup fields')
+    if any(not rows or rows[0].get('schema') not in ATTRIBUTION_SCHEMAS for rows in captures):
+        raise ValueError('scheduler RPC attribution requires native v0.6/v0.7 clock and cgroup fields')
     paired = analyze_boundary_pair(*captures)
     client, service = captures
     if (client[0]['host'] != enrollment['source_host'] or client[0]['boot_id'] != enrollment['boot_id']

@@ -1,5 +1,28 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Bounded scheduler lifecycle acquisition v0.7 — 2026-11-12
+
+New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.7`.
+Context declares exact `frame_part_bytes=16384` and `frame_max_bytes=49152`.
+Every frame adds integer `wire_data_response_valid` (0/1), valid only for a
+service send whose pinned protocol/type/body length agree with a 2004 or 2050
+serialized response. Native records use the larger segment layout; collector
+and BPF must therefore be rebuilt together and pinned as a pair. Zero-filled
+read-only BPF storage initializes the entire record through a checked helper;
+initialization failures enter loss accounting. Hashes cover all captured bytes;
+oversize or incomplete messages do not admit partial success.
+
+Replay derives `query-response-returned` only for request/reply pairs 2021/2004
+and 2049/2050 with confirmed serialization. Delivery still requires independent
+client receive matching and successful transport. Permission and terminal state
+remain unknown. Federation queries target `scheduler-federation` and remain
+separate observations in production coverage and qualification totals. Unsupported
+messages remain explicit. The production adapter accepts v0.6/v0.7 native
+attribution fields; old v0.5/v0.6 semantics and evidence stay unchanged. This is
+schema-bound evidence interpretation, not permission to relabel old captures.
+New live lifecycle qualification is pending; the prior query receipt only
+qualifies its own pinned producer and scope.
+
 ## Native scheduler lifecycle qualification contract — 2026-11-12
 
 `controller_scheduler_reconciliation_qualification` accepts the separate
@@ -17,12 +40,13 @@ selector only; it cannot supply a platform outcome. The RPC qualifier additional
 checks independent native attribution and declared action multiplicity before
 publishing scope `non-gateway-owned-job-lifecycle`. Unknown outcomes, missing
 actions and additional unresolved workflow activity cannot satisfy acceptance.
-No raw sensor ABI, production RPC observation schema or permission meaning is
-changed by this test harness. The missing reply/coverage behavior remains open.
+The test harness itself does not change raw evidence or permission meaning.
+The separate v0.7 acquisition change above supplies the missing bounded replies;
+the native lifecycle platform gate remains open.
 
 ## Scheduler RPC production attribution — 2026-11-12
 
-New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.6`.
+The preceding acquisition epoch wrote `ambit.scheduler-message-boundary-diagnostic/v0.6`.
 Every native event adds positive `boot_ns` and `cgroup_id`. Context and terminal
 add `capture_started_boot_ns` and `capture_finished_boot_ns`, taken after enabling
 and before disabling capture. Existing monotonic event and process-start fields

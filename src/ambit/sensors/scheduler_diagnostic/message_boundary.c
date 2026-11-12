@@ -20,7 +20,7 @@
 #include "message_boundary.h"
 
 #define LIBRARY_PIN "764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54"
-#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.6"
+#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.7"
 static FILE *output;
 static unsigned long long write_failures;
 static volatile sig_atomic_t interrupted;
@@ -220,11 +220,12 @@ static int frame(void *ctx_unused, void *data, size_t size)
                 "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,\"boot_ns\":%llu,\"cgroup_id\":%llu,"
                 "\"message_sha256\":\"%s\",\"length\":%u,\"error\":%u,\"call_id\":%llu,\"connection_id\":%llu,"
                 "\"service_call_id\":%llu,\"request_id\":%llu,\"response_type\":%u,\"code_valid\":%u,"
-                "\"return_code\":%u,\"wire_code_valid\":%u,\"wire_code\":%u",
+                "\"return_code\":%u,\"wire_code_valid\":%u,\"wire_code\":%u,\"wire_data_response_valid\":%u",
                 e->sequence, e->direction == 1 ? "send" : "receive", e->pid, e->tid,
                 e->monotonic_ns, e->process_start_ns, e->thread_start_ns, e->boot_ns, e->cgroup_id, hex, length, e->error,
                 e->call_id, e->connection_id, e->service_call_id, e->request_id,
-                e->response_type, e->code_valid, e->return_code, wire_valid, wire_code) < 0 ||
+                e->response_type, e->code_valid, e->return_code, wire_valid, wire_code,
+                ambit_boundary_wire_data_response(e)) < 0 ||
         submission_json("submission", e->submission_valid, e->submitted_job_id,
                         e->submitted_step_id, e->submission_error) < 0 ||
         submission_json("wire_submission", e->direction == 1 && e->service_call_id &&
@@ -367,6 +368,25 @@ int main(int argc, char **argv)
             !strstr(line, "\"submission\":{\"job_id\":42,\"step_id\":0,\"error_code\":123}") ||
             !strstr(line, "\"wire_submission\":{\"job_id\":42,\"step_id\":0,\"error_code\":123}"))
             fail("submission wire identity self-test failed");
+        (void)fclose(output);
+        ambit_boundary_event_clear(&sample);
+        sample.kind = 1; sample.direction = 1; sample.service_call_id = 9;
+        sample.response_type = 2004; sample.lengths[0] = 10; sample.lengths[2] = 4096;
+        sample.data[0][0] = 43; sample.data[0][4] = 7; sample.data[0][5] = 212;
+        sample.data[0][8] = 16;
+        output = tmpfile(); if (!output) fail("self-test output unavailable");
+        (void)frame(NULL, &sample, sizeof(sample)); rewind(output);
+        if (write_failures || !fgets(line, sizeof(line), output) ||
+            !strstr(line, "\"wire_data_response_valid\":1") || !strstr(line, "\"length\":4106"))
+            fail("large typed data response self-test failed");
+        char before[1024]; memcpy(before, line, sizeof(before));
+        (void)fclose(output);
+        /* The tail beyond the old limit must participate in the full hash. */
+        sample.data[2][4095] = 1;
+        output = tmpfile(); if (!output) fail("self-test output unavailable");
+        (void)frame(NULL, &sample, sizeof(sample)); rewind(output);
+        if (write_failures || !fgets(line, sizeof(line), output) || !strcmp(line, before))
+            fail("large response tail digest self-test failed");
         (void)fclose(output); return 0;
     }
     if (argc != 8) fail("usage: collector LIBRARY BPF BPF_SHA256 OUTPUT SERVICE_PID_OR_--client-only CLIENT_UID SECONDS");
@@ -438,10 +458,12 @@ int main(int argc, char **argv)
     if (clock_gettime(CLOCK_BOOTTIME, &capture_begin)) fail("boot clock unavailable");
     if (fprintf(output, "{\"kind\":\"context\",\"schema\":\"%s\",\"host\":\"%s\","
                 "\"boot_id\":\"%s\",\"object_sha256\":\"%s\",\"bpf_sha256\":\"%s\","
-                "\"service_pid\":%u,\"service_start_ticks\":%llu,\"client_uid\":%u,\"capture_role\":\"%s\",\"capture_started_boot_ns\":%llu}\n",
+                "\"service_pid\":%u,\"service_start_ticks\":%llu,\"client_uid\":%u,\"capture_role\":\"%s\",\"capture_started_boot_ns\":%llu,"
+                "\"frame_part_bytes\":%u,\"frame_max_bytes\":%u}\n",
                 SCHEMA, host, boot, LIBRARY_PIN, argv[3], pid, lifetime, uid,
                 client_only ? "client-only" : "combined",
-                (unsigned long long)capture_begin.tv_sec * 1000000000ULL + (unsigned long long)capture_begin.tv_nsec) < 0 || fflush(output))
+                (unsigned long long)capture_begin.tv_sec * 1000000000ULL + (unsigned long long)capture_begin.tv_nsec,
+                AMBIT_FRAME_PART, AMBIT_FRAME_MAX) < 0 || fflush(output))
         fail("context write failed");
 
     if (snprintf(ready, sizeof(ready), "%s.ready", argv[4]) >= (int)sizeof(ready)) fail("output path too long");

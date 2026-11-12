@@ -1,5 +1,36 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Correct the large-frame regression fixture
+
+The user-run suite reported one failure, 4,964 passes and 94 skips. Inspection
+found that the large-frame fixture increased frame lengths without updating the
+client send result, which includes Slurm's four-byte framing prefix. Production
+replay correctly left delivery unknown for those contradictory records. The
+positive fixture now supplies consistent send evidence at 3,073, 16,000 and
+49,152 bytes; a separate negative regression retains the old short-send case
+and requires unresolved delivery/attribution. Production code and acceptance
+checks are unchanged. The corrected tests await user execution; no Python,
+pytest or Git commands were run by the assistant.
+
+## 2026-11-12 — Implement the bounded lifecycle prerequisites for TODO 4
+
+Added v0.7 native capture with explicit 16 KiB segment / 48 KiB frame bounds,
+typed job/federation reply-header verification, and full-frame hashes. Replayed
+data replies mean only `query-response-returned`; permission, job state and
+delivery remain separate. Auxiliary federation queries stay in production
+observations and qualification totals. Ordinary `scancel JOB_ID` exercises the
+pinned client's single-job cancellation route; the test still requires observed
+KILL semantics and independent CANCELLED accounting.
+
+New regression cases cover the narrow query meaning, wire/delivery disagreement,
+capture loss/bounds, retained auxiliary activity and production coverage replay.
+Strict host C initialization/layout and extracted serializer self-tests passed,
+including the large-frame tail digest; compiler IR contains a checked probe-read
+initialization rather than unsupported memset. No Python/pytest, Git or White
+Lion commands were executed by the assistant. Both rebuilt artifacts and the
+new live qualification remain required before scoped TODO 4 closure. No claim
+of global scheduler inventory, complete G or scientific readiness is added.
+
 ## 2026-11-12 — Freeze TODO 4 acceptance tests and prepare a direct lifecycle
 
 Added the explicit acceptance matrix in document 39 and portable regression

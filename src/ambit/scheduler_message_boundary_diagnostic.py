@@ -13,7 +13,8 @@ from pathlib import Path
 import re
 
 from .scheduler_boundary_semantics import (
-    SEMANTIC_SCHEMA, SEMANTIC_SCHEMAS, ATTRIBUTION_SCHEMA, LIBRARY_PIN, validate_semantic_record, operation_observation,
+    SEMANTIC_SCHEMA, SEMANTIC_SCHEMAS, ATTRIBUTION_SCHEMAS, LIFECYCLE_SCHEMA,
+    LIBRARY_PIN, validate_semantic_record, operation_observation,
 )
 
 SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.1"
@@ -42,11 +43,15 @@ def analyze_boundary_records(records: list[dict]) -> dict:
         raise ValueError("invalid boundary context")
     if context["schema"] in SEMANTIC_SCHEMAS and context["object_sha256"] != LIBRARY_PIN:
         raise ValueError("decoded semantics require the pinned Slurm object")
-    if context['schema'] == ATTRIBUTION_SCHEMA and (
+    if context['schema'] in ATTRIBUTION_SCHEMAS and (
             not _integer(context.get('capture_started_boot_ns'), 1)
             or not _integer(terminal.get('capture_finished_boot_ns'), 1)
             or context['capture_started_boot_ns'] >= terminal['capture_finished_boot_ns']):
         raise ValueError('scheduler capture boot-time interval is invalid')
+    if context['schema'] == LIFECYCLE_SCHEMA and (
+            type(context.get('frame_part_bytes')) is not int or context['frame_part_bytes'] != 16384
+            or type(context.get('frame_max_bytes')) is not int or context['frame_max_bytes'] != 49152):
+        raise ValueError('scheduler frame capture bound disagrees')
     if context["schema"] in ENDPOINT_SCHEMAS:
         role = context.get("capture_role")
         if (role not in ("client-only", "combined") or not _integer(context.get("service_pid"))
@@ -66,11 +71,11 @@ def analyze_boundary_records(records: list[dict]) -> dict:
         if (not _integer(row.get("sequence"), 1) or row["sequence"] in sequences):
             raise ValueError("duplicate or invalid record sequence")
         sequences.add(row["sequence"])
-        if context["schema"] == ATTRIBUTION_SCHEMA:
+        if context["schema"] in ATTRIBUTION_SCHEMAS:
             if any(not _integer(row.get(key), 1) for key in ("boot_ns", "cgroup_id")):
                 raise ValueError("missing native scheduler attribution clock or cgroup")
         if context["schema"] in SEMANTIC_SCHEMAS:
-            validate_semantic_record(row)
+            validate_semantic_record(row, schema=context['schema'])
         if context["schema"] in CALL_SCHEMAS and row.get("kind") == "call":
             continue
         if context["schema"] in SERVICE_SCHEMAS and row.get("kind") == "service":
@@ -78,7 +83,7 @@ def analyze_boundary_records(records: list[dict]) -> dict:
         if (row.get("kind") != "frame" or row.get("direction") not in ("send", "receive")
                 or any(not _integer(row.get(k), 1) for k in
                        ("sequence", "pid", "tid", "monotonic_ns", "process_start_ns", "thread_start_ns", "length"))
-                or row["length"] > 3072 or row.get("error") != 0
+                or row["length"] > (49152 if context['schema'] == LIFECYCLE_SCHEMA else 3072) or row.get("error") != 0
                 or type(row.get("error")) is not int
                 or not isinstance(row.get("message_sha256"), str)
                 or not re.fullmatch("[0-9a-f]{64}", row["message_sha256"])):
@@ -437,7 +442,7 @@ def _service_analysis(records: list[dict], frames: list[dict], pairs: list[dict]
     if semantic:
         result["operation_observations"] = [operation_observation(
             rid, calls[r["decode"]], calls[r["responses"][0]] if len(r["responses"]) == 1 else None,
-            bool(r.get("release"))) for rid, r in sorted(requests.items())]
+            bool(r.get("release")), schema=records[0]['schema']) for rid, r in sorted(requests.items())]
         for item in result["operation_observations"]:
             anchor = anchors.get(item["request_receive_sequence"])
             link = client_by_request.get(item["request_receive_sequence"])

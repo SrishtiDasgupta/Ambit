@@ -59,5 +59,29 @@ int main(void)
     storage.event.data[2][3] = 0x78;
     if (ambit_boundary_wire_code(&storage.event) != 0x12345678U) return 9;
     if (ambit_boundary_wire_u32(storage.event.data[2]) != 0x12345678U) return 10;
+    ambit_boundary_event_clear(&storage.event);
+    storage.event.direction = 1;
+    storage.event.service_call_id = 1;
+    storage.event.response_type = 2004;
+    storage.event.lengths[0] = 10;
+    storage.event.lengths[2] = 4096;
+    storage.event.data[0][0] = 43; /* protocol 11008 */
+    storage.event.data[0][4] = 7;
+    storage.event.data[0][5] = 212; /* RESPONSE_JOB_INFO 2004 */
+    storage.event.data[0][8] = 16; /* body length 4096 */
+    if (!ambit_boundary_wire_data_response(&storage.event)) return 11;
+    storage.event.lengths[2]--;
+    if (ambit_boundary_wire_data_response(&storage.event)) return 12;
+    storage.event.lengths[2]++;
+    storage.event.response_type = 2050;
+    if (ambit_boundary_wire_data_response(&storage.event)) return 13;
+    storage.event.data[0][4] = 8;
+    storage.event.data[0][5] = 2; /* RESPONSE_FED_INFO 2050 */
+    if (!ambit_boundary_wire_data_response(&storage.event)) return 14;
+    storage.event.error = 1;
+    if (ambit_boundary_wire_data_response(&storage.event)) return 15;
+    storage.event.error = 0;
+    storage.event.direction = 2;
+    if (ambit_boundary_wire_data_response(&storage.event)) return 16;
     return 0;
 }

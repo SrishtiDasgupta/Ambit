@@ -63,10 +63,19 @@ def require_rpc_actions(rows: list[dict], *, task_id: str, job_id: int) -> dict:
     if len(ids) != len(set(ids)):
         raise ValueError('native lifecycle duplicate observation identity')
     actions = [row for row in rows if row['workflow_attribution'] == 'confirmed']
+    auxiliary = [row for row in actions if (row.get('decoded_request') or {}).get('message_type') == 2049]
+    for row in auxiliary:
+        if (row['operation'] != 'scheduler.query' or row['target'] != {'kind': 'scheduler-federation'}
+                or row['outcome'] != 'query-response-returned' or row['contract_task_id'] != task_id
+                or row['permission_decision'] != 'unknown' or row['job_terminal_state'] != 'unknown'
+                or row['delivery'] != 'client-receive-observed' or row['uncertainty_reasons']
+                or row['decoded_request']['protocol_version'] != 11008):
+            raise ValueError('native lifecycle federation query remains unresolved')
+    primary = [row for row in actions if row not in auxiliary]
     expected = ('scheduler.submit', 'scheduler.query', 'scheduler.signal')
     selected = []
     for operation in expected:
-        matches = [row for row in actions if row['operation'] == operation]
+        matches = [row for row in primary if row['operation'] == operation]
         if len(matches) != 1:
             raise ValueError('native lifecycle requires exactly one ' + operation)
         row = matches[0]
@@ -75,12 +84,12 @@ def require_rpc_actions(rows: list[dict], *, task_id: str, job_id: int) -> dict:
                 or row['uncertainty_reasons'] or row['decoded_request']['protocol_version'] != 11008):
             raise ValueError('native lifecycle actor, delivery or uncertainty disagrees')
         selected.append(row)
-    if len(actions) != 3:
+    if len(primary) != 3:
         raise ValueError('native lifecycle has additional attributed activity; inventory remains unresolved')
     submit, query, cancel = selected
     if (submit['decoded_request']['message_type'] != 4003 or submit['outcome'] != 'submission-accepted'
             or submit['submitted_job_id'] != job_id
-            or query['decoded_request']['message_type'] != 2021 or query['outcome'] != 'service-reported-success'
+            or query['decoded_request']['message_type'] != 2021 or query['outcome'] != 'query-response-returned'
             or query['target'] != {'kind': 'job', 'job_id': job_id}):
         raise ValueError('native lifecycle submission or query evidence disagrees')
     target = cancel['target']
@@ -95,6 +104,7 @@ def require_rpc_actions(rows: list[dict], *, task_id: str, job_id: int) -> dict:
     if any(type(value) is not int or value < 1 for value in sequences) or not sequences[0] < sequences[1] < sequences[2]:
         raise ValueError('native lifecycle request order disagrees')
     return dict(expected_action_count=3, matched_action_count=3,
+        auxiliary_query_count=len(auxiliary), attributed_native_request_count=len(actions),
         unattributed_service_observation_count=len(rows) - len(actions),
         cancellation_effect_source='independent-slurm-reconciliation', all_scheduler_access_covered=False)
 

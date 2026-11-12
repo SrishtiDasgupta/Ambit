@@ -18,26 +18,32 @@ claim follows from this checklist.
 | Loss, changed bytes and resealed derived output | No successful qualification manifest; independent replay rejects the changed source/result | Existing RPC tests, frame-bound regression and shared snapshot tests |
 | Scope and inventory | All workflow-attributed activity is accounted for; foreign shared-service traffic remains separately counted; unsupported workflow activity blocks closure | Strict `require_rpc_actions`; global inventory flags remain false |
 
-### Code-level blockers found while writing the tests
+### Lifecycle prerequisites implemented; platform verification pending
 
-These are **not new platform failures** and were not demonstrated by assistant-run
-Python/tests. The new regressions make the current behavior explicit:
+The v0.7 producer and replay implement the specific limitations found in the
+acceptance audit. These changes are not yet platform-qualified:
 
-1. The current RPC semantics do not interpret the normal job-information reply
-   (2004). A nonexistent-job error reply is not its substitute.
-2. Acquisition limits each outgoing segment to 1024 bytes and a complete frame
-   to 3072 bytes. Real submit/job-information traffic must fit or the capture
-   rejects it. The actual size for the new workload is not yet measured.
-3. Existing direct-query capture also contains workflow-attributed type-2049
-   traffic. The current decoder leaves it unknown. The lifecycle acceptance
-   refuses to erase additional unknown workflow activity merely to count three
-   desired commands. Slurm's pinned [message declarations](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/common/msg_type.h)
-   identify 2049/2050 as federation information request/reply and 2004 as job
-   information reply; a declaration alone does not qualify capture or replay.
+1. Requests 2021/2049 paired with replies 2004/2050 can establish
+   `query-response-returned`. The serialized header's protocol, type and body
+   length must agree with the native response; full-frame hashing and independent
+   receive evidence establish delivery separately. This does not interpret the
+   returned contents or establish a permission decision or terminal job state.
+2. The declared acquisition bound is 16 KiB per outgoing segment and 48 KiB per
+   complete frame. Every byte participates in the hash. Oversize/read/ring loss
+   remains fatal to qualification; there is no truncated-frame success. The
+   actual workload sizes, verifier acceptance and loss behavior require the new
+   live gate. Fixed-size ring records increase capture cost; no performance claim
+   is made from this capacity change.
+3. Federation-information queries remain in the production observations and
+   total attributed request count. They are separately counted auxiliary queries,
+   never discarded to make the three intended commands appear exhaustive.
+   Unsupported additional workflow activity still blocks acceptance.
 
-**Do not launch another live qualification expecting closure before these
-code-level limitations are addressed.** Passing regressions that check correct
-rejection proves rejection behavior, not support for the rejected operation.
+Slurm's pinned [message declarations](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/common/msg_type.h),
+[header serializer](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/common/slurm_protocol_pack.c)
+and [service handlers](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/slurmctld/proc_req.c)
+define these bounded interpretations. Old captures are replayed under their own
+schema; they do not acquire a new live qualification retrospectively.
 
 ### Portable test command (run by the user)
 
@@ -48,6 +54,7 @@ python -m pytest -q \
   tests/ambit/test_controller_scheduler_rpc.py \
   tests/ambit/test_controller_scheduler_rpc_qualification.py \
   tests/ambit/test_scheduler_boundary_semantics.py \
+  tests/ambit/test_scheduler_lifecycle_semantics.py \
   tests/ambit/test_scheduler_boundary_pair_diagnostic.py \
   tests/ambit/test_scheduler_boundary_connections.py \
   tests/ambit/test_scheduler_service_boundary_diagnostic.py \
@@ -71,8 +78,14 @@ the newly built runtime/collector hashes. This starts both RPC endpoints before
 the trusted workflow launcher and waits for clean native terminal records.
 
 The direct route runs the same bounded one-node, one-task, 128 MiB, four-minute
-job used by reconciliation, with an explicit `scancel --signal=KILL --full`
-request. Its command results are intent/orchestration inputs only. The trusted
+job used by reconciliation, with ordinary `scancel JOB_ID`. In the pinned
+[client](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/scancel/scancel.c)
+and [option routing](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/scancel/opt.c),
+default cancellation selects the single-job RPC and defaults to KILL; explicitly
+setting `--signal` first requests a broad job inventory. The qualifier checks the
+actual decoded KILL request, rather than inferring it from these command options.
+This freezes the engineering workload only, not the observer's allowed actions.
+Its command results are intent/orchestration inputs only. The trusted
 received phase journal binds each handoff; raw Slurm snapshots supply independent
 state evidence; process and RPC captures supply caller/request attribution.
 The gateway inventory must remain empty. There is no task-specific LAMMPS code.
@@ -82,7 +95,7 @@ On failure, preserve the prefix and diagnostics; never republish it as success.
 The intermediate status `native-lifecycle-captured-rpc-acceptance-pending` does
 **not** close TODO 4. Closure needs the final RPC qualification, independent
 replay and the checklist above. No changed evidence, unknown result, extra
-workflow action or missing action may be waived to obtain a pass.
+unsupported workflow action or missing action may be waived to obtain a pass.
 
 The observer's global `operation_inventory_complete` and full-workflow flags
 remain false: this finite test establishes only its declared routes and workload.
@@ -338,7 +351,7 @@ Primary source references: [message numbers](https://github.com/SchedMD/slurm/bl
 [response serialization](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/common/slurm_protocol_pack.c),
 and [service submission handling](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/slurmctld/proc_req.c).
 
-### Next verification
+### Historical v0.5 verification boundary
 
 Completed: build `20261112-operation-semantics-001`, diagnostic 007 and paired
 replay demonstrate native ping and single-job query fields. The independent
@@ -348,18 +361,11 @@ by that qualification and independently corroborate its scheduler state. The
 existing query helper does not implement those cells. Keep this separate from
 production admission and from experimental workflows.
 
-For subsequent code changes, run the five scheduler-boundary test modules, then build the native collector on
-White Lion with a fresh build label. The build self-test exercises decoded metadata
-and serialized submission fields. Re-run the existing bounded query qualification
-with new pins and a fresh run ID first. It checks request types 1008/2021 and the
-single-job selector against retained evidence; it does not exercise submission or
-signals. Those require separate owned-job positive/negative qualification before
-the operation/route matrix can close. Never point a signal test at an unrelated job.
-
-The existing diagnostic frame limit (3072 bytes overall; 1024 per outgoing segment)
-is unchanged. Larger batch descriptions or query replies can fail capture; this
-increment does not establish general message-size coverage. That limitation and
-the pinned userspace layouts must be addressed explicitly in route qualification.
+The earlier v0.5 query campaign exercised request types 1008/2021, not submission
+or signals. Its frame limit was 3072 bytes overall / 1024 per outgoing segment.
+The current v0.7 bounds and next live procedure are specified in the acceptance
+checklist above; follow that procedure rather than repeating the historical
+diagnostic campaign. Never point a signal test at an unrelated job.
 
 ## Outcome rules
 

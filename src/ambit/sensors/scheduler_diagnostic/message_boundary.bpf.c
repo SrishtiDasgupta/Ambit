@@ -64,7 +64,12 @@ static __always_inline struct ambit_boundary_event *new_event(struct ambit_bound
     struct ambit_boundary_event *e = bpf_ringbuf_reserve(&ambit_mb_events, sizeof(*e), 0);
     if (!e) { __sync_fetch_and_add(&n->lost, 1); return NULL; }
     /* Never emit unused bytes from the ring reservation. */
-    ambit_boundary_event_clear(e);
+    if (ambit_boundary_event_clear(e)) {
+        __sync_fetch_and_add(&n->read_failures, 1);
+        __sync_fetch_and_add(&n->lost, 1);
+        bpf_ringbuf_discard(e, 0);
+        return NULL;
+    }
     e->sequence = seq; e->pid = id >> 32; e->tid = (__u32)id;
     e->monotonic_ns = bpf_ktime_get_ns();
     e->boot_ns = bpf_ktime_get_boot_ns();
@@ -165,7 +170,7 @@ static __always_inline void decoded_request(struct ambit_boundary_event *e, __u6
     e->request.message_type = type; e->request.protocol_version = protocol;
     /* Record unsupported versions/types without interpreting their payload. */
     if (protocol != (43U << 8)) return;
-    if (type == 1008 || type == 4003) { e->request.target_kind = 1; return; }
+    if (type == 1008 || type == 4003 || type == 2049) { e->request.target_kind = 1; return; }
     if (type != 2021 && type != 5032 && type != 5005) return;
     if (bpf_probe_read_user(&data, sizeof(data), &msg->data_pointer) || !data) {
         e->error = 27; return;

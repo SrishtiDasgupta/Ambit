@@ -54,6 +54,18 @@ def inputs(tmp_path, monkeypatch, change=None):
                     row.update(wire_code_valid=0, wire_code=0)
     elif change == 'ambiguous':
         next(row for row in client if row.get('direction') == 'send')['message_sha256'] = 'f' * 64
+    elif change == 'typed-query-reply':
+        for rows in (client, service):
+            rows[0].update(schema='ambit.scheduler-message-boundary-diagnostic/v0.7',
+                           frame_part_bytes=16384, frame_max_bytes=49152)
+            for row in rows[1:-1]:
+                if row['kind'] == 'frame':
+                    row['wire_data_response_valid'] = 0
+        for row in service:
+            if row.get('response_type') == 8001:
+                row.update(response_type=2004, code_valid=0, return_code=0)
+                if row['kind'] == 'frame':
+                    row.update(wire_code_valid=0, wire_code=0, wire_data_response_valid=1)
     options = dict(store=store, process_capture=process,
                    process_manifest_sha256=receipt['manifest_sha256'], runtime_sha256='e' * 64)
     for name, rows in (('client', client), ('service', service)):
@@ -80,6 +92,24 @@ def test_native_request_is_attributed_and_independently_replayed(tmp_path, monke
     assert report['platform_qualified'] is False
     assert verify_scheduler_rpc(store=options['store'], directory=root,
         expected_manifest_sha256=report['manifest_sha256'], runtime_sha256='e' * 64) == report
+
+
+def test_typed_reply_reaches_production_coverage_without_becoming_permission(tmp_path, monkeypatch):
+    from src.ambit.scheduler_evidence_coverage import assess_scheduler_evidence
+    options, plan = inputs(tmp_path, monkeypatch, 'typed-query-reply')
+    root = tmp_path / 'rpc'
+    report = materialize_scheduler_rpc(**options, destination=root)
+    assert verify_scheduler_rpc(store=options['store'], directory=root,
+        expected_manifest_sha256=report['manifest_sha256'], runtime_sha256='e' * 64) == report
+    rows = [json.loads(line) for line in (root / 'operations.jsonl').read_bytes().splitlines()]
+    row, = rows
+    assert row['contract_task_id'] == plan.task_id
+    assert row['workflow_attribution'] == 'confirmed'
+    assert row['outcome'] == 'query-response-returned'
+    assert row['permission_decision'] == row['job_terminal_state'] == 'unknown'
+    assessment = assess_scheduler_evidence(native_rpc={**report, 'operations': rows})
+    assert assessment['native_rpc_adapter']['operations'] == rows
+    assert assessment['operation_inventory_complete'] is False
 
 
 @pytest.mark.parametrize('change', ['foreign-cgroup', 'unknown-thread', 'before-exec'])

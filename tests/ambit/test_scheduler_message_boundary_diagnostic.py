@@ -64,7 +64,8 @@ def test_optimized_initializer_does_not_reintroduce_a_memset_call(tmp_path):
                     str(root / "tests/ambit/native/scheduler_boundary_clear_ir.c"),
                     "-o", str(ir)], check=True, capture_output=True, text=True)
     lowered = ir.read_text()
-    assert "store volatile i8 0" in lowered
+    assert "bpf_probe_read_kernel" in lowered
+    assert "zeroinitializer" in lowered
     assert "llvm.memset" not in lowered
     assert not re.search(r"\bcall\b.*@memset", lowered)
 

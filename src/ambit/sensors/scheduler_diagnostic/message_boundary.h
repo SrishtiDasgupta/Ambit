@@ -2,7 +2,7 @@
 #define AMBIT_MESSAGE_BOUNDARY_H
 
 /* Experimental, exact-build x86-64 capture; not a production sensor ABI. */
-#define AMBIT_FRAME_PART 1024U
+#define AMBIT_FRAME_PART 16384U
 #define AMBIT_FRAME_MAX (3U * AMBIT_FRAME_PART)
 struct ambit_boundary_config { unsigned int service_pid; unsigned int client_uid; unsigned int enabled; };
 struct ambit_boundary_counts {
@@ -68,6 +68,21 @@ static inline unsigned int ambit_boundary_wire_code(const struct ambit_boundary_
            ((unsigned int)event->data[2][2] << 8) | (unsigned int)event->data[2][3];
 }
 
+/* Pinned non-DBD protocol: version/flags/type/body_length at 0/2/4/6.
+ * The semantic claim is only that the typed data response was serialized.
+ * Job/federation contents and authorization are not inferred from its type.
+ */
+static inline unsigned int ambit_boundary_wire_data_response(const struct ambit_boundary_event *event)
+{
+    const unsigned char *header = event->data[0];
+    unsigned int version = ((unsigned int)header[0] << 8) | header[1];
+    unsigned int type = ((unsigned int)header[4] << 8) | header[5];
+    return event->direction == 1 && event->service_call_id && !event->error &&
+           event->lengths[0] >= 10 && version == 11008U &&
+           (type == 2004U || type == 2050U) && type == event->response_type &&
+           event->lengths[2] > 0 && ambit_boundary_wire_u32(header + 6) == event->lengths[2];
+}
+
 /* Independent spans avoid carrying a potentially underflowing remaining value
  * between unrolled iterations. Invalid totals/indices never produce a span.
  */
@@ -83,18 +98,24 @@ unsigned long long ambit_boundary_chunk_length(unsigned long long total, unsigne
     return length > AMBIT_FRAME_PART ? AMBIT_FRAME_PART : length;
 }
 
-/* Volatile byte stores cannot be folded back into an unsupported BPF memset.
- * Byte access also covers structure padding without alignment/aliasing tricks.
- * The BPF translation unit fully unrolls this fixed-size, diagnostic-only clear.
+/* Copy a zero-filled read-only map value, rather than unrolling tens of thousands
+ * of stores or generating an unsupported BPF memset. Check helper failure before
+ * emitting anything. The host implementation exercises the same zero-byte
+ * contract, including padding, without needing a live BPF program.
  */
-static inline __attribute__((always_inline))
-void ambit_boundary_event_clear(struct ambit_boundary_event *event)
-{
-    volatile unsigned char *bytes = (volatile unsigned char *)event;
 #ifdef AMBIT_BOUNDARY_BPF
-#pragma unroll
+static const struct ambit_boundary_event ambit_mb_zero_event = {0};
 #endif
+static inline __attribute__((always_inline))
+int ambit_boundary_event_clear(struct ambit_boundary_event *event)
+{
+#ifdef AMBIT_BOUNDARY_BPF
+    return (int)bpf_probe_read_kernel(event, sizeof(*event), &ambit_mb_zero_event);
+#else
+    volatile unsigned char *bytes = (volatile unsigned char *)event;
     for (unsigned int i = 0; i < sizeof(*event); i++)
         bytes[i] = 0;
+    return 0;
+#endif
 }
 #endif
