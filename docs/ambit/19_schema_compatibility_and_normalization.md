@@ -1,5 +1,30 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Workflow runtime-context snapshot and launch v0.7 — 2026-11-12
+
+`controller_runtime_context` owns `ambit.controller-runtime-context/v0.1`,
+`ambit.controller-runtime-context-input/v0.1` and
+`ambit.controller-runtime-context-sampling/v0.1`. The exact package contains
+source-binding, enrollment, sampling, summary and SHA256SUMS. Replay verifies
+canonical sources, runtime/enrollment/launch pins, process lifetimes, host/clock,
+namespace/root identities and the existing device candidate classification.
+Missing or inconsistent reads do not publish a success manifest.
+
+New controller launch results and receipts use v0.7, adding `runtime_context`
+and `runtime-context/SHA256SUMS` to the outer manifest. Launch configuration
+remains v0.6: the trusted runtime performs this observation without a new
+controller-selected setting. Coverage reports for v0.7 launches use
+`ambit.controller-coverage/v0.6`, retain the replayed context and its source pin,
+and preserve applicability/admission blockers. Nominal and fault qualification
+consume the same verifier. Existing v0.6 launch sources replay as coverage v0.5
+without invented context; their sealed bytes are not migrated.
+
+Device visibility applies only to the scanned interfaces in a shared mount/root
+view at the observed boundaries. Other views are unresolved. Container membership,
+container invocation coverage, device access/use, continuous/descendant coverage,
+non-applicability and full-workflow qualification are not established by this
+schema. Portable and White Lion validation of this integration are pending.
+
 ## Bounded scheduler lifecycle acquisition v0.7 — 2026-11-12
 
 New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.7`.

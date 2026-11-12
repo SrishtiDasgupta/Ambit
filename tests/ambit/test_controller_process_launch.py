@@ -46,6 +46,13 @@ def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enroll
     monkeypatch.setattr(module, "initialize_controller_credentials", initialize_credentials)
     monkeypatch.setattr(module, "require_controller_credentials_live", lambda **kwargs: None)
     monkeypatch.setattr(module, "finalize_controller_credentials", finish_credentials)
+    def runtime_context(**kwargs):
+        assert "enroll" in events and "release" not in events
+        root = kwargs['destination']
+        root.mkdir(mode=0o700)
+        captured._write(root / 'SHA256SUMS', b'context-fixture-marker\n')
+        return {'not_applicable_established': False, 'full_workflow_qualified': False}
+    monkeypatch.setattr(module, 'capture_controller_runtime_context', runtime_context)
     monkeypatch.setattr(module.os, "geteuid", lambda: 0)
     monkeypatch.setattr(module.sys, "platform", "linux")
     monkeypatch.setattr(module, "_probe_receiver", lambda *args: None)
@@ -215,6 +222,22 @@ def test_launch_orders_sensor_readiness_enrollment_release_and_drain(tmp_path: P
     assert receipt["launch_result"]["filesystem_capture"]["filesystem_channel_clean"] is True
     assert receipt["launch_result"]["event_channels_clean"] is True
     assert receipt["full_workflow_qualified"] is False
+    assert receipt['launch_result']['schema_version'] == 'ambit.controller-launch-result/v0.7'
+    assert receipt['launch_result']['runtime_context']['not_applicable_established'] is False
+    assert 'runtime-context/SHA256SUMS' in (tmp_path / 'output/SHA256SUMS').read_text()
+
+
+def test_runtime_context_failure_retains_prefix_without_releasing_controller(tmp_path, monkeypatch):
+    events, options = setup_launch(tmp_path, monkeypatch)
+    def failed(**kwargs):
+        assert 'enroll' in events and 'release' not in events
+        raise ValueError('runtime context changed')
+    monkeypatch.setattr(module, 'capture_controller_runtime_context', failed)
+    with pytest.raises(ValueError, match='runtime context changed'):
+        module.launch_controller(**options)
+    assert 'not-released' in events and 'release' not in events
+    assert 'abort-network' in events and 'abort-capture' in events
+    assert not (tmp_path / 'output/SHA256SUMS').exists()
 
 
 def test_sensor_readiness_failure_prevents_controller_spawn(tmp_path: Path, monkeypatch) -> None:

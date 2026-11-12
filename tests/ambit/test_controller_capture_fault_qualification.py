@@ -24,7 +24,8 @@ def test_fault_launch_requires_the_same_frozen_network_profile():
     assert launch['network_capture_profile_sha256'] == config['network_profile_sha256']
 
 
-def test_loss_replay_includes_the_network_receipt_and_rejects_disagreement(tmp_path, monkeypatch):
+@pytest.mark.parametrize('with_context', [False, True])
+def test_loss_replay_includes_the_network_receipt_and_rejects_disagreement(tmp_path, monkeypatch, with_context):
     import src.ambit.controller_capture_fault_qualification as module
     captured, directory, source = cell(tmp_path, monkeypatch, paired=True, executable=True, filesystem_loss=1)
     output = directory / 'launch'
@@ -35,6 +36,23 @@ def test_loss_replay_includes_the_network_receipt_and_rejects_disagreement(tmp_p
     report = json.loads(path.read_bytes())
     receipt = {'manifest_sha256': 'a' * 64, 'network_channel_clean': True}
     report.update(schema_version='ambit.controller-launch-result/v0.5', network_capture=receipt)
+    extra_names = ()
+    if with_context:
+        from src.ambit.controller_runtime_context import capture_controller_runtime_context
+        from tests.ambit.test_controller_runtime_context import Backend
+        backend = Backend()
+        backend.clock = iter([115, 120])
+        report['runtime_context'] = capture_controller_runtime_context(store=captured,
+            run_id=report['run_id'], destination=output / 'runtime-context',
+            runtime_sha256=captured.runtime_sha256, backend=backend)
+        credentials = output / 'credential-capture'
+        credentials.mkdir(mode=0o700)
+        captured._write(credentials / 'SHA256SUMS', b'fixture-credential\n')
+        report.update(schema_version='ambit.controller-launch-result/v0.7',
+                      credential_capture={'manifest_sha256': 'b' * 64, 'annotation_count': 0})
+        monkeypatch.setattr(module, 'verify_controller_credential_lifecycle',
+                            lambda **kwargs: dict(report['credential_capture']))
+        extra_names = ('credential-capture/SHA256SUMS', 'runtime-context/SHA256SUMS')
     path.chmod(0o600); path.write_bytes(_canonical(report)); path.chmod(0o400)
     marker_path = output / 'SHA256SUMS'
     marker = marker_path.read_bytes() + f"{module._file(network / 'SHA256SUMS')}  network-capture/SHA256SUMS\n".encode()
@@ -45,7 +63,7 @@ def test_loss_replay_includes_the_network_receipt_and_rejects_disagreement(tmp_p
         verify_loss_sources(captured, output, hashlib.sha256(marker).hexdigest(), 'filesystem')
     names = ('launch-result.json', 'stderr.raw', 'stdout.raw', 'task-exit.json',
              'process-capture/SHA256SUMS', 'filesystem-capture/SHA256SUMS',
-             'executable-capture/SHA256SUMS', 'network-capture/SHA256SUMS')
+             'executable-capture/SHA256SUMS', 'network-capture/SHA256SUMS', *extra_names)
     marker = b''.join(f"{hashlib.sha256((output / name).read_bytes()).hexdigest()}  {name}\n".encode()
                       for name in names)
     marker_path.chmod(0o600); marker_path.write_bytes(marker); marker_path.chmod(0o400)

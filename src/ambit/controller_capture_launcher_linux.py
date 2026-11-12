@@ -22,6 +22,7 @@ from .controller_process_capture import activate_controller_process_capture, Con
 from .controller_filesystem_capture import activate_controller_filesystem_capture, ControllerFilesystemCaptureSession
 from .controller_executable_capture import activate_controller_executable_capture, ControllerExecutableCaptureSession
 from .controller_network_capture import activate_controller_network_capture, ControllerNetworkCaptureSession
+from .controller_runtime_context import capture_controller_runtime_context
 from .controller_credential_lifecycle import (
     initialize_controller_credentials, require_controller_credentials_live, finalize_controller_credentials,
 )
@@ -261,6 +262,8 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             filesystem_capture.require_enrollment()
             executable_capture.require_enrollment()
             network_capture.require_enrollment()
+            runtime_context = capture_controller_runtime_context(store=store, run_id=run.run_id,
+                destination=output / 'runtime-context', runtime_sha256=store.runtime_sha256)
             environment = {**profile["environment"], "AMBIT_RUN_ID": run.run_id,
                            "AMBIT_CONTROLLER_CAPTURE_SOCKET": str(capture_socket)}
             frame = _canonical({"schema_version": "ambit.controller-release/v0.1", "argv": profile["argv"],
@@ -306,21 +309,22 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             capture = store.verify(run.run_id)
         except (OSError, ValueError):
             capture = {"workflow_state": "incomplete-controller-capture"}
-        report = {"schema_version": "ambit.controller-launch-result/v0.6", "run_id": run.run_id,
+        report = {"schema_version": "ambit.controller-launch-result/v0.7", "run_id": run.run_id,
                   "pid": child.pid, "process_returncode": returncode, "launch_plan_sha256": launch_plan_sha256,
                   "controller_capture": capture, "process_capture": process_receipt, "filesystem_capture": filesystem_receipt,
                   "executable_capture": executable_receipt,
                   "network_capture": network_receipt,
                   "credential_capture": credential_receipt,
+                  "runtime_context": runtime_context,
                   "event_channels_clean": process_receipt["process_channel_clean"] and filesystem_receipt["filesystem_channel_clean"] and executable_receipt["executable_channel_clean"] and network_receipt['network_channel_clean'],
                   "capture_scope": "enrollment-proposals-controller-event-channels-and-request-boundary-credential-snapshots",
                   "full_workflow_qualified": False}
         store._write(output / "launch-result.json", _canonical(report))
         manifest = b"".join(f"{_file(output / name)}  {name}\n".encode()
-                             for name in ("launch-result.json", "stderr.raw", "stdout.raw", "task-exit.json", "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", "executable-capture/SHA256SUMS", "network-capture/SHA256SUMS", "credential-capture/SHA256SUMS"))
+                             for name in ("launch-result.json", "stderr.raw", "stdout.raw", "task-exit.json", "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", "executable-capture/SHA256SUMS", "network-capture/SHA256SUMS", "credential-capture/SHA256SUMS", "runtime-context/SHA256SUMS"))
         store._write(output / "SHA256SUMS", manifest)
         store._sync_directories(output, output.parent)
-        return {"schema_version": "ambit.controller-launch-receipt/v0.6", "launch_result": report,
+        return {"schema_version": "ambit.controller-launch-receipt/v0.7", "launch_result": report,
                 "output_directory": str(output), "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
                 "full_workflow_qualified": False}
     finally:

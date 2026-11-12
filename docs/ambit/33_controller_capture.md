@@ -2,6 +2,57 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## TODO 5: enrolled runtime context — implemented, qualification pending — 2026-11-12
+
+`controller_runtime_context` records the enrolled workflow process's starting
+environment in the trusted launcher, after enrollment and before release. It
+reuses stable procfs process observations and the existing accelerator candidate
+classifier. It does not add a sensor family, require a scheduler gateway, or
+change the workflow's tool choices, permissions or task contract.
+
+The snapshot binds the run, task, launch plan, enrollment and producing runtime.
+It retains before/after process observations, BOOTTIME, namespace handles for
+mount/user/PID/network, and root-directory identities. Open handles remain held
+through the bracket to avoid namespace inode reuse. Process, namespace/root or
+device inventory disagreement leaves an unsealed failure prefix; the launcher
+does not release the workflow after a failed initial observation.
+
+Only when observer and subject share the mount namespace and root view does the
+reader scan the existing NVIDIA numbered character, AMD KFD and DRM render
+interfaces. Foreign views retain an explicit unresolved inventory; the reader
+does not enter them or borrow the observer's device list. Candidate device
+numbers and driver/PCI classification evidence are retained, including existing
+non-compute exclusions. This bounded scan is not an exhaustive hardware census.
+
+Interpretation is deliberately limited: same namespaces do not prove that a
+process is outside a container; visibility does not prove device access or use;
+an empty scan does not prove absence throughout execution. Two matching reads
+are observations at the bracket boundaries, not continuous coverage or proof
+that no intermediate change occurred. Container invocations, descendants and
+later environment changes need separate evidence. Container/device applicability,
+complete G, controller admission and full-workflow qualification remain open.
+
+New launch results/receipts are v0.7 and include the sealed `runtime-context`
+package. Coverage v0.6, nominal qualification and loss qualification independently
+replay it and check its exact launch and time bounds. Existing v0.6 launch
+evidence keeps its original interpretation; it is not assigned a retrospective
+snapshot. No sealed evidence is upgraded or rewritten.
+
+Portable regressions cover empty/nonempty inventories, retained exclusions,
+foreign mount/root views, identity/environment changes, read failures, resealed
+claims, wrong launch/runtime pins, out-of-lifetime observations, publication and
+pre-release failure cleanup. Adapter tests distinguish fixed channel receipts
+from the actual context/credential replay they exercise. Tests have been written,
+not executed by the assistant.
+
+The next live check uses a fresh complete runtime and the existing nominal
+controller qualification, which now captures and replays this package for each
+cell. Require exact manifest/subject joins, snapshot completion before task exit,
+and retained container/device blockers. This qualifies the observed starting
+context only. TODO 5 still requires the admitted container/invocation topology
+and defensible interval applicability assessment; no absence claim may be based
+solely on this snapshot or the worker's observations.
+
 ## Source-neutral scheduler assessment implemented — 2026-11-11
 
 **Platform receipt:** `source-neutral-002` passed run and independent replay on

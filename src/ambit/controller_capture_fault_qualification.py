@@ -202,18 +202,19 @@ def assess_loss(channel: str, returncode: int, process: dict[str, object], files
 
 def verify_loss_sources(store: ControllerCaptureStore, output: Path, manifest_sha256: str, channel: str) -> dict[str, object]:
     report = json.loads(store._read(output / "launch-result.json"))
-    credentials = report.get("schema_version") == "ambit.controller-launch-result/v0.6"
+    runtime_context = report.get('schema_version') == 'ambit.controller-launch-result/v0.7'
+    credentials = runtime_context or report.get("schema_version") == "ambit.controller-launch-result/v0.6"
     network = credentials or report.get('schema_version') == 'ambit.controller-launch-result/v0.5'
     executable = network or report.get("schema_version") == "ambit.controller-launch-result/v0.4"
-    if {item.name for item in output.iterdir()} != {"launch-result.json", "stderr.raw", "stdout.raw", "process-capture", "filesystem-capture", "SHA256SUMS"} | ({"executable-capture", "task-exit.json"} if executable else set()) | ({'network-capture'} if network else set()) | ({"credential-capture"} if credentials else set()):
+    if {item.name for item in output.iterdir()} != {"launch-result.json", "stderr.raw", "stdout.raw", "process-capture", "filesystem-capture", "SHA256SUMS"} | ({"executable-capture", "task-exit.json"} if executable else set()) | ({'network-capture'} if network else set()) | ({"credential-capture"} if credentials else set()) | ({"runtime-context"} if runtime_context else set()):
         raise ValueError("fault launch inventory disagrees")
     before = _manifest(output, store.trusted_uid)
     marker = store._read(output / "SHA256SUMS")
     names = ("launch-result.json", "stderr.raw", "stdout.raw", *(("task-exit.json",) if executable else ()),
-             "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", *(("executable-capture/SHA256SUMS",) if executable else ()), *(('network-capture/SHA256SUMS',) if network else ()), *(("credential-capture/SHA256SUMS",) if credentials else ()))
+             "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", *(("executable-capture/SHA256SUMS",) if executable else ()), *(('network-capture/SHA256SUMS',) if network else ()), *(("credential-capture/SHA256SUMS",) if credentials else ()), *(("runtime-context/SHA256SUMS",) if runtime_context else ()))
     if base._sha(marker) != manifest_sha256 or marker != b"".join(f"{_file(output / name)}  {name}\n".encode() for name in names):
         raise ValueError("fault launch manifest disagrees")
-    if report.get("schema_version") not in {"ambit.controller-launch-result/v0.3", "ambit.controller-launch-result/v0.4", 'ambit.controller-launch-result/v0.5', 'ambit.controller-launch-result/v0.6'} or report.get("full_workflow_qualified") is not False:
+    if report.get("schema_version") not in {"ambit.controller-launch-result/v0.3", "ambit.controller-launch-result/v0.4", 'ambit.controller-launch-result/v0.5', 'ambit.controller-launch-result/v0.6', 'ambit.controller-launch-result/v0.7'} or report.get("full_workflow_qualified") is not False:
         raise ValueError("fault launch schema or scope disagrees")
     if credentials:
         receipt = verify_controller_credential_lifecycle(store=store,
@@ -222,6 +223,10 @@ def verify_loss_sources(store: ControllerCaptureStore, output: Path, manifest_sh
         if receipt != report["credential_capture"] or receipt["annotation_count"] != 0:
             raise ValueError("fault credential replay or expected empty snapshot disagrees")
     process = verify_controller_process_capture(store=store, directory=output / "process-capture", expected_manifest_sha256=report["process_capture"]["manifest_sha256"])
+    if runtime_context:
+        from .controller_runtime_context import verify_launch_runtime_context
+        verify_launch_runtime_context(store=store, launch_output=output, launch_result=report,
+            controller_finished_boottime_ns=process['controller_finished_boottime_ns'])
     files = verify_controller_filesystem_capture(store=store, directory=output / "filesystem-capture", expected_manifest_sha256=report["filesystem_capture"]["manifest_sha256"])
     if report["process_capture"] != process or report["filesystem_capture"] != files or report["event_channels_clean"] is not False:
         raise ValueError("fault channel receipt or combined quality disagrees")

@@ -100,17 +100,21 @@ def inspect_controller_coverage(*, store: ControllerCaptureStore, launch_output:
     store._directory(launch_output)
     report_payload = store._read(launch_output / 'launch-result.json')
     report = json.loads(report_payload)
-    if report.get('schema_version') != 'ambit.controller-launch-result/v0.6':
-        raise ValueError('controller coverage requires a v0.6 launch result')
+    runtime_context_present = report.get('schema_version') == 'ambit.controller-launch-result/v0.7'
+    if not runtime_context_present and report.get('schema_version') != 'ambit.controller-launch-result/v0.6':
+        raise ValueError('controller coverage requires a v0.6 or v0.7 launch result')
     if _canonical(report) != report_payload:
         raise ValueError('controller coverage launch result is not canonical')
     expected_names = {'SHA256SUMS', 'launch-result.json', 'stdout.raw', 'stderr.raw', 'task-exit.json'} | {
         role + '-capture' for role in _ROLES}
+    if runtime_context_present:
+        expected_names.add('runtime-context')
     if {p.name for p in launch_output.iterdir()} != expected_names:
         raise ValueError('controller coverage launch inventory disagrees')
     marker = store._read(launch_output / 'SHA256SUMS')
+    members = (*_MEMBERS, *(('runtime-context/SHA256SUMS',) if runtime_context_present else ()))
     def source_manifest() -> bytes:
-        return b''.join(f'{_file(launch_output / name)}  {name}\n'.encode('ascii') for name in _MEMBERS)
+        return b''.join(f'{_file(launch_output / name)}  {name}\n'.encode('ascii') for name in members)
     if hashlib.sha256(marker).hexdigest() != launch_manifest_sha256 or marker != source_manifest():
         raise ValueError('controller coverage launch manifest disagrees')
     launch, launch_sha = _launch_source(store, launch_output / 'process-capture')
@@ -155,12 +159,19 @@ def inspect_controller_coverage(*, store: ControllerCaptureStore, launch_output:
     if type(expected_exit['process_returncode']) is not int or task_exit_payload != _canonical(expected_exit):
         raise ValueError('controller coverage observed task exit disagrees')
     capture = store.verify(run_id)
-    expected = {'schema_version': 'ambit.controller-launch-result/v0.6', 'run_id': run_id,
+    runtime_context = None
+    if runtime_context_present:
+        from .controller_runtime_context import verify_launch_runtime_context
+        runtime_context = verify_launch_runtime_context(store=store, launch_output=launch_output,
+            launch_result=report, controller_finished_boottime_ns=process['controller_finished_boottime_ns'])
+    expected = {'schema_version': report['schema_version'], 'run_id': run_id,
         'pid': actor.pid, 'process_returncode': task_exit['process_returncode'], 'launch_plan_sha256': launch_sha,
         'controller_capture': capture, **{role + '_capture': receipts[role] for role in _ROLES},
         'event_channels_clean': all(receipts[role][role + '_channel_clean'] is True for role in _ROLES[:-1]),
         'capture_scope': 'enrollment-proposals-controller-event-channels-and-request-boundary-credential-snapshots',
         'full_workflow_qualified': False}
+    if runtime_context_present:
+        expected['runtime_context'] = runtime_context
     if report_payload != _canonical(expected) or marker != source_manifest():
         raise ValueError('controller coverage launch receipts changed or disagree with replay')
     assessment = assess_controller_coverage(receipts, journal_count=len(records))
@@ -187,12 +198,17 @@ def inspect_controller_coverage(*, store: ControllerCaptureStore, launch_output:
         if hashlib.sha256(_manifest(rpc_source.directory, store.trusted_uid)).hexdigest() != rpc_source.manifest_sha256:
             raise ValueError('scheduler RPC source changed during coverage')
     assessment = attach_scheduler_assessment(assessment, receipts=receipts, gateway=gateway, native_rpc=native_rpc)
+    manifests = {role: receipts[role]['manifest_sha256'] for role in _ROLES}
+    if runtime_context_present:
+        assessment = {**assessment, 'schema_version': 'ambit.controller-coverage/v0.6',
+                      'runtime_context': runtime_context}
+        manifests['runtime-context'] = runtime_context['manifest_sha256']
     return {**assessment,
             'run_id': run_id, 'task_id': plan.task_id, 'controller_process_identity': actor.process_identity,
             'source_host': actor.source_host, 'clock_domain_id': 'linux-boottime:' + actor.boot_id,
             'launch_manifest_sha256': launch_manifest_sha256, 'launch_plan_sha256': launch_sha,
             'capture_runtime_sha256': store.runtime_sha256, 'process_returncode': task_exit['process_returncode'],
-            'source_manifests': {role: receipts[role]['manifest_sha256'] for role in _ROLES}}
+            'source_manifests': manifests}
 
 
 def require_controller_coverage(*, store: ControllerCaptureStore, launch_output: Path,

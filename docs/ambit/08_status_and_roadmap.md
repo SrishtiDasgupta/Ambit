@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Start TODO 5 with generic runtime-context evidence
+
+Added enrollment-bound namespace/root and accelerator-candidate observations to
+the trusted launcher before workflow release. Reused existing procfs and device
+classification code. New launch v0.7 and coverage v0.6 retain and independently
+replay the package; nominal/loss qualification checks the same evidence. Tests
+cover substitution, changes, foreign views, publication failures, exact launch
+joins and preservation of unresolved applicability. No task policy or workflow
+tool restrictions were introduced.
+
+This establishes an implementation for starting-context evidence, not interval
+absence, container/device access, complete G or TODO 5 closure. Container/invocation
+topology, interval applicability and live qualification remain. No Python,
+pytest, Git or White Lion commands were run by the assistant; validation pending.
+
 ## 2026-11-12 — Pass scoped non-gateway scheduler lifecycle and finish TODO 4 integration
 
 User-run qualification returned zero; the saved report shows independent native

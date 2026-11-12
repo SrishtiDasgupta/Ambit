@@ -123,12 +123,17 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
     profile = store._read(Path(source["launch_profile"]))
     credentials = json.loads(profile).get("schema_version") == "ambit.controller-launch-plan/v0.6"
     store._directory(output)
-    if {path.name for path in output.iterdir()} != ({"launch-result.json", "stdout.raw", "stderr.raw", "process-capture", "SHA256SUMS"} | ({"filesystem-capture"} if filesystem else set()) | ({"executable-capture", "task-exit.json"} if executable else set()) | ({'network-capture'} if network else set()) | ({"credential-capture"} if credentials else set())):
+    report_payload = store._read(output / "launch-result.json")
+    report = json.loads(report_payload)
+    runtime_context = report.get('schema_version') == 'ambit.controller-launch-result/v0.7'
+    if runtime_context and not credentials:
+        raise ValueError('runtime context requires the current credential launch plan')
+    if {path.name for path in output.iterdir()} != ({"launch-result.json", "stdout.raw", "stderr.raw", "process-capture", "SHA256SUMS"} | ({"filesystem-capture"} if filesystem else set()) | ({"executable-capture", "task-exit.json"} if executable else set()) | ({'network-capture'} if network else set()) | ({"credential-capture"} if credentials else set()) | ({"runtime-context"} if runtime_context else set())):
         raise ValueError("qualification launch inventory disagrees")
     tree = _manifest(output, store.trusted_uid)
     marker = store._read(output / "SHA256SUMS")
     expected_marker = b"".join(f"{_file(output / name)}  {name}\n".encode()
-        for name in ("launch-result.json", "stderr.raw", "stdout.raw", *(("task-exit.json",) if executable else ()), "process-capture/SHA256SUMS", *(("filesystem-capture/SHA256SUMS",) if filesystem else ()), *(("executable-capture/SHA256SUMS",) if executable else ()), *(('network-capture/SHA256SUMS',) if network else ()), *(("credential-capture/SHA256SUMS",) if credentials else ())))
+        for name in ("launch-result.json", "stderr.raw", "stdout.raw", *(("task-exit.json",) if executable else ()), "process-capture/SHA256SUMS", *(("filesystem-capture/SHA256SUMS",) if filesystem else ()), *(("executable-capture/SHA256SUMS",) if executable else ()), *(('network-capture/SHA256SUMS',) if network else ()), *(("credential-capture/SHA256SUMS",) if credentials else ()), *(("runtime-context/SHA256SUMS",) if runtime_context else ())))
     if marker != expected_marker or _sha(marker) != source["launch_manifest_sha256"]:
         raise ValueError("qualification launch manifest disagrees")
     profile = store._read(Path(source["launch_profile"]))
@@ -136,7 +141,7 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
         raise ValueError("qualification launch configuration disagrees")
     report_payload = store._read(output / "launch-result.json")
     report = json.loads(report_payload)
-    if (report.get("schema_version") != ('ambit.controller-launch-result/v0.6' if credentials else 'ambit.controller-launch-result/v0.5' if network else "ambit.controller-launch-result/v0.4" if executable else "ambit.controller-launch-result/v0.3" if filesystem else "ambit.controller-launch-result/v0.2") or report.get("run_id") != plan.run_id
+    if (report.get("schema_version") != ('ambit.controller-launch-result/v0.7' if runtime_context else 'ambit.controller-launch-result/v0.6' if credentials else 'ambit.controller-launch-result/v0.5' if network else "ambit.controller-launch-result/v0.4" if executable else "ambit.controller-launch-result/v0.3" if filesystem else "ambit.controller-launch-result/v0.2") or report.get("run_id") != plan.run_id
             or report.get("launch_plan_sha256") != source["launch_profile_sha256"]
             or report.get("process_returncode") != qualification_contract(case, count)["expected_returncode"]
             or report.get("full_workflow_qualified") is not False or _canonical(report) != report_payload
@@ -162,6 +167,10 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
             raise ValueError("qualification proposal request disagrees")
     process = verify_controller_process_capture(store=store, directory=output / "process-capture",
         expected_manifest_sha256=report["process_capture"]["manifest_sha256"])
+    if runtime_context:
+        from .controller_runtime_context import verify_launch_runtime_context
+        verify_launch_runtime_context(store=store, launch_output=output, launch_result=report,
+            controller_finished_boottime_ns=process['controller_finished_boottime_ns'])
     if process != report["process_capture"] or not process["process_channel_clean"]:
         raise ValueError("qualification process channel is not clean")
     binding = json.loads(store._read(output / "process-capture/binding.json"))
