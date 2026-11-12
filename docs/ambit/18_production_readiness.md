@@ -1,5 +1,34 @@
 # AMBIT Production Readiness and Release Gates
 
+## Local service-response proof replayed — 2026-11-12
+
+Build `20261112-feasibility-006`, diagnostic
+`scheduler-message-boundary-20261112-005`, and the user's three-case analyzer
+replay completed. The saved replay agrees with the separate native-record
+inspection for all nine response/request identities and client receipt sequences.
+Capture SHA256 is `2d8f308145c898217513fb9836ea26f143e4d750bc21779fb341fa325f0d86c9`,
+command receipts SHA256 is `2839f89afd5292462bc61c9b45b512f6e811103d8dbc645c004eba263dab09ee`,
+and analysis SHA256 is `fba4ee1ca137a7763326bca01ede35c54c7865d36ff5417f9244670a913825c1`.
+
+The 222 records contain 100 client call records, 50 service records and 72 frames.
+All reported loss/read/write/tracking and pending-call/active-object counts are
+zero. Eight pings link to code zero and one invalid-job query to code 2017,
+including matching serialized codes and captured client receives. One pair of
+client exchange intervals overlaps. Two isolated clients have captured null
+connection-open results and normal nonzero exits; their stderr identifies address
+setup failure, not a service denial or a dropped established connection. The
+additional response type 2050 remains unsupported: one unresolved service request,
+one ambiguous raw reply-digest group, 32 unmatched sends and 52 unscoped frames
+remain visible. All global admission flags stay false.
+
+This is evidence for the bounded same-host, pinned-library query mechanism, not
+arbitrary-client coverage, full request semantics, complete G or TODO 4 closure.
+The next feasibility check is separate client/service hosts with independently
+pinned endpoint captures, without cross-host timestamp or PID-only matching.
+Client mapping attestation, source mutation, connection reuse, loss challenges,
+unsupported routes and operation coverage remain qualification dependencies.
+The one-day decision deadline remains Nov 12 at 23:45 CET.
+
 ## Service-response diagnostic implemented locally — 2026-11-12
 
 The next v0.3 acquisition links daemon decode, response and request retirement

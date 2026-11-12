@@ -1,5 +1,18 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Verify live service decisions and three-case replay
+
+User completed build 006, diagnostic 005 and analyzer replay. Independently
+compared all nine request/response identities and receipt sequences with the
+unchanged capture: eight zero codes, one code 2017, and two null connection-open
+results in the isolated network namespace. The latter failed address setup; they
+are not evidence of permission denial or failure after transmission. All 222
+records are accounted for with zero reported loss/tracking errors or pending
+objects. The unsupported type-2050 response and unmatched/ambiguous frames remain
+explicit. Recorded source and replay hashes in readiness. No Python, pytest or
+Git was run by the assistant. Separate-host feasibility is next; no production
+admission, complete-G claim or extension of the agreed timebox is implied.
+
 ## 2026-11-12 — Prepare exact service-response decision diagnostic
 
 Inspected the pinned Slurm response/decode/free paths and verified the new

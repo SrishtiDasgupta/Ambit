@@ -407,6 +407,15 @@ unmatched requests, source mutation during capture, unattested client mappings,
 asynchronous queued response delivery and cross-host correlation remain explicit
 limits. This increment neither closes TODO 4 nor extends the one-day deadline.
 
+Build 006 / diagnostic 005 subsequently demonstrated this bounded local mechanism:
+the user's replay and independent inspection agree on eight received zero codes,
+one received invalid-job code 2017 and two failed connection openings. The isolated
+clients failed address setup, so this does not demonstrate permission denial or a
+lost established connection. One type-2050 response remains unresolved. Exact
+receipts, hashes and residual counts are recorded in readiness. Separate client
+and service hosts remain the next feasibility check; production admission and
+arbitrary-route coverage are still unclaimed.
+
 #### Captured client lifetimes — prepared 2026-11-12, not platform-qualified
 
 The next diagnostic increment adds entry/return observations of `conn_g_create`,
