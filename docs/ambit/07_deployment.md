@@ -10,7 +10,7 @@ publication; `AMBIT_VMLINUX_H` must name the retained regular kernel header:
 ```bash
 AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
   ./scripts/prepare_scheduler_message_boundary_diagnostic_v01.sh \
-  20261112-feasibility-001
+  20261112-feasibility-005
 ```
 
 The build uses libbpf and OpenSSL and runs an unprivileged native digest self-test.
@@ -20,7 +20,8 @@ extra-vars JSON containing `ambit_boundary_id` (for example,
 absolute build directory), `ambit_boundary_collector_sha256`,
 `ambit_boundary_bpf_sha256` and `ambit_boundary_scontrol_sha256`. The last pin must
 identify the actual management-host `/usr/bin/scontrol`; mismatch prevents the
-query workload. No helper is executed directly with an interactive sudo prompt.
+query workload. Optional `ambit_boundary_query_count` is bounded to 2–16 (default
+8). No helper is executed directly with an interactive sudo prompt.
 
 ```bash
 AMBIT_ANSIBLE_LIMIT=white-lion-mgmt \
@@ -31,7 +32,7 @@ AMBIT_ANSIBLE_LIMIT=white-lion-mgmt \
 ```
 
 The playbook fetches artifacts through the build owner's login access, stages
-root-owned pinned copies, starts temporary capture, runs two same-UID ping clients
+root-owned pinned copies, starts temporary capture, runs bounded same-UID ping clients
 from a pipe barrier, and saves `commands.json` and `capture.jsonl` privately on the
 Mac under `temp/<ambit_boundary_id>/`. It retains failures before its final assert.
 Capture detaches on exit and does not modify Slurm configuration or restart it.
@@ -40,8 +41,9 @@ Do not reuse a run ID or overwrite failed captures.
 Query command and async-status modules run as root; `/usr/sbin/runuser` drops
 privilege only for the pinned query helper. This avoids Ansible's cross-user
 temporary-file ACL dependency while keeping the actual Slurm queries unprivileged.
-Launch errors are retained in `commands.json` before the final gate. Build 004
-can be reused for this playbook-only correction with a fresh diagnostic ID.
+Launch errors are retained in `commands.json` before the final gate. The new v0.2
+client-lifetime capture requires a fresh collector/BPF build; build 004 cannot be
+used with the new query-client invocation. Always use a fresh diagnostic ID.
 
 For local inspection, the user runs:
 
@@ -52,9 +54,10 @@ python -m src.ambit.scheduler_message_boundary_diagnostic \
 ```
 
 All correspondences remain diagnostic. A zero command return code or successful
-frame match does not close the feasibility checkpoint. Build 004 reached attachment
-readiness; query capture and correspondence analysis remain pending. Portable checks:
-`python -m pytest -q tests/ambit/test_scheduler_message_boundary_diagnostic.py`.
+frame match does not close the feasibility checkpoint. Build 004's v0.1 capture
+and analyzer replay passed, with reply ambiguity retained. The new lifetime
+capture is not yet platform demonstrated. Portable checks:
+`python -m pytest -q tests/ambit/test_scheduler_message_boundary_diagnostic.py tests/ambit/test_scheduler_boundary_connections.py`.
 
 ## Scheduler service implementation diagnostic
 

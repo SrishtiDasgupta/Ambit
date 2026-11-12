@@ -28,7 +28,7 @@ def test_query_child_is_unprivileged_while_async_modules_keep_root_ownership():
     assert launch["ansible.builtin.command"]["argv"] == [
         "/usr/sbin/runuser", "-u", "{{ boundary_user }}", "--",
         "{{ boundary_input_root }}/ambit-scheduler-message-boundary",
-        "--query-pair", "{{ ambit_boundary_scontrol_sha256 }}",
+        "--query-clients", "{{ ambit_boundary_scontrol_sha256 }}", "{{ boundary_query_count | string }}",
     ]
     assert launch["ignore_errors"] is True
     assert poll["when"] == "boundary_queries.ansible_job_id is defined"
@@ -76,10 +76,10 @@ def test_bpf_map_namespace_and_collector_lookups_agree():
     collector = (root / "message_boundary.c").read_text()
     definitions = re.findall(r'\}\s+([A-Za-z_]\w*)\s+SEC\("\.maps"\);', bpf)
     lookups = re.findall(r'bpf_object__find_map_fd_by_name\(obj,\s*"([^"]+)"\)', collector)
-    assert len(definitions) == len(set(definitions)) == 3
+    assert len(definitions) == len(set(definitions)) == 5
     assert all(name.startswith("ambit_") and len(name) <= 15 for name in definitions)
-    assert len(lookups) == len(definitions)
-    assert set(lookups) == set(definitions)
+    assert set(lookups) == {"ambit_mb_cfg", "ambit_mb_stats", "ambit_mb_events"}
+    assert set(lookups) <= set(definitions)
 
 
 def capture():

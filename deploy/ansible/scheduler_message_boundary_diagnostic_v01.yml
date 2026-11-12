@@ -7,6 +7,7 @@
   any_errors_fatal: true
   vars:
     boundary_user: user_srishti
+    boundary_query_count: "{{ ambit_boundary_query_count | default(8) }}"
     boundary_library: /usr/lib/x86_64-linux-gnu/slurm/libslurmfull.so
     boundary_root: "/var/lib/ambit/diagnostics/{{ ambit_boundary_id }}"
     boundary_input_root: "/opt/ambit/diagnostics/{{ ambit_boundary_id }}"
@@ -28,6 +29,7 @@
           - ambit_boundary_collector_sha256 is match('^[0-9a-f]{64}$')
           - ambit_boundary_bpf_sha256 is match('^[0-9a-f]{64}$')
           - ambit_boundary_scontrol_sha256 is match('^[0-9a-f]{64}$')
+          - boundary_query_count | string is match('^(?:[2-9]|1[0-6])$')
     - name: Inspect fresh remote output boundary
       ansible.builtin.stat:
         path: "{{ boundary_root }}"
@@ -156,13 +158,13 @@
       async: 60
       poll: 0
       register: boundary_capture_job
-    - name: Wait for both attachments before queries
+    - name: Wait for all frame and lifetime attachments before queries
       ansible.builtin.wait_for:
         path: "{{ boundary_root }}/capture.jsonl.ready"
         timeout: 10
       register: boundary_ready
       ignore_errors: true
-    - name: Release two ordinary same-UID scheduler queries from one pipe barrier
+    - name: Release bounded ordinary same-UID scheduler queries from one pipe barrier
       ansible.builtin.command:
         argv:
           - /usr/sbin/runuser
@@ -170,8 +172,9 @@
           - "{{ boundary_user }}"
           - --
           - "{{ boundary_input_root }}/ambit-scheduler-message-boundary"
-          - --query-pair
+          - --query-clients
           - "{{ ambit_boundary_scontrol_sha256 }}"
+          - "{{ boundary_query_count | string }}"
         chdir: /
       async: 15
       poll: 0
@@ -179,7 +182,7 @@
       when: not (boundary_ready.failed | default(false))
       register: boundary_queries
       ignore_errors: true
-    - name: Retain both query outcomes without reinterpreting them
+    - name: Retain all query outcomes without reinterpreting them
       ansible.builtin.async_status:
         jid: "{{ boundary_queries.ansible_job_id }}"
       when: boundary_queries.ansible_job_id is defined

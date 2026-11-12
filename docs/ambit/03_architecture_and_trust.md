@@ -367,6 +367,49 @@ correspondences and always leaves causal attribution, scheduler outcomes and
 platform qualification false. Do not promote its output into the represented
 `scheduler_rpc_evidence` contract or claim the one-day feasibility criteria passed.
 
+#### Captured client lifetimes — prepared 2026-11-12, not platform-qualified
+
+The next diagnostic increment adds entry/return observations of `conn_g_create`,
+`conn_g_destroy`, `slurm_send_node_msg` and `slurm_receive_msg` in clients. A new
+connection ID is its captured creation-call sequence; pointer values are internal
+map keys only and never emitted or accepted as standalone identities. Keys also
+include process or thread start times. Reused addresses require a completed
+destruction and a new creation; duplicate active creation, nested same-operation
+calls, missing returns and map failures prevent clean replay. Bounded hash maps
+do not silently evict state. Calls/frames acquired before a known creation remain
+unresolved. Capture activation occurs only after all ten attachments are ready.
+
+The replay supports exactly one complete send/receive exchange per closed client
+connection. It requires the send return to equal the captured frame length plus
+the four-byte length prefix, and the receive return to be zero. A negative or
+short send and a receive failure remain transport/decode failures, never scheduler
+denials. It keeps repeated reply digests ambiguous in the raw correspondence
+summary, while separately reporting which reply was observed inside each client's
+captured receive call. Unique request-frame equality supplies the candidate link
+to the service receive boundary. The report retains all call/record identities.
+
+This choice is grounded in the exact Slurm `slurm-25-05-3-1` sources:
+[connection wrappers](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/interfaces/conn.c),
+[ordinary send/receive calls](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/common/slurm_protocol_api.c),
+[framed write count](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/common/slurm_protocol_socket.c),
+and [ping implementation](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/api/reconfigure.c).
+The four new attachment symbols are defined in the retained pinned library.
+In particular, ping does not call the combined `slurm_send_recv_msg` wrapper.
+The [server path](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/slurmctld/controller.c)
+can receive through conmgr before creating the response connection. The client
+lifetime model is therefore explicitly not imposed on the daemon. Service frames
+remain in the capture, but server reply decisions and their causal pairing remain
+unresolved. No message-pointer, FD or timestamp shortcut is introduced.
+
+Eight unprivileged ping clients now share a release barrier by default, with an
+explicit 2–16 bound. Actual overlap is calculated from captured client call
+intervals only after replay; the launch count is not evidence of concurrent
+service execution. Unknown or multi-exchange connections remain unlinked.
+This is still a diagnostic increment within the existing timebox, not a completed
+caller/request/result proof or production admission. New Linux build, verifier
+acceptance, live capture and replay are required; old captures cannot acquire
+these missing lifetime observations retrospectively.
+
 ## System context
 
 ```mermaid

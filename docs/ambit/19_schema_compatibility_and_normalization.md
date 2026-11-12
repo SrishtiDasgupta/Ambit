@@ -2,6 +2,26 @@
 
 ## Experimental scheduler boundary diagnostic — 2026-11-12
 
+New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.2`.
+It adds connection/call IDs on frames, explicit call begin/end records with
+operation and signed return value, plus tracking failures, pending-call and
+active-connection terminal counts. Sequence/counter accounting covers all records.
+Call and connection ownership are independently replayed, including process/thread
+lifetimes and open/close inventory. Unknown, reused-without-destruction,
+multi-exchange or incomplete lifetimes cannot supply a resolved client link.
+
+The report's `client_request_reply_links` bind a client send/receive exchange and
+a unique matching request at the service boundary; they do not resolve the
+service's response decision. `service_response_attribution_established` remains
+false, as do all existing authority admission flags. Raw digest ambiguity remains
+visible. `unresolved_connections` counts lifetimes without one complete exchange;
+`unlinked_connections` also includes exchanges without a unique service request
+match. `unscoped_frames` counts frames outside the selected call observations.
+`unknown_connection_calls` retains calls whose connection creation was not captured.
+The diagnostic reader retains v0.1 inspection for sealed earlier captures, without
+inventing v0.2 fields or upgrading their claims. Unsupported schemas are rejected.
+No production authority schema or normalization path changes.
+
 `scheduler_message_boundary_diagnostic` owns diagnostic schema
 `ambit.scheduler-message-boundary-diagnostic/v0.1` (context, frame and terminal
 JSONL records). Native acquisition is limited to the pinned x86-64 Slurm library

@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Implement bounded client connection and call replay
+
+Inspected exact-version Slurm wrappers, ping and asynchronous daemon paths before
+selecting observation points. Added regressions before extending the diagnostic
+with captured client connection creation/destruction and send/receive call
+entry/return. Lifetime IDs come from capture sequences, never names, FD numbers,
+pointer equality alone or timestamp proximity. Identical replies can be linked to
+their client's captured exchange while raw ambiguity and unresolved server reply
+semantics remain explicit. Multi-exchange and unknown connections stay unlinked.
+The bounded query burst defaults to eight clients; overlap must be observed.
+Native initialization and optimized host-IR checks passed; Python/pytest, Git and
+White Lion build/qualification were not run by the assistant. The feasibility
+checkpoint and complete scheduler authority remain open.
+
 ## 2026-11-12 — Inspect first clean scheduler boundary acquisition
 
 User-run diagnostic 003 completed. Read-only inspection confirmed the reported

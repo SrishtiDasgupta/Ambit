@@ -20,7 +20,7 @@
 #include "message_boundary.h"
 
 #define LIBRARY_PIN "764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54"
-#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.1"
+#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.2"
 static FILE *output;
 static unsigned long long write_failures;
 static volatile sig_atomic_t interrupted;
@@ -138,7 +138,23 @@ static int frame(void *ctx_unused, void *data, size_t size)
 {
     (void)ctx_unused;
     const struct ambit_boundary_event *e = data; char hex[65]; unsigned int length = 0;
-    if (size != sizeof(*e) || (e->direction != 1 && e->direction != 2)) {
+    if (size != sizeof(*e)) {
+        write_failures++; return 0;
+    }
+    if (e->kind == 2) {
+        const char *operations[] = {"invalid", "create", "destroy", "send", "receive"};
+        if (e->operation < AMBIT_MB_CREATE || e->operation > AMBIT_MB_RECEIVE ||
+            (e->phase != 1 && e->phase != 2)) { write_failures++; return 0; }
+        if (fprintf(output, "{\"kind\":\"call\",\"sequence\":%llu,\"phase\":\"%s\",\"operation\":\"%s\","
+                    "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
+                    "\"call_id\":%llu,\"connection_id\":%llu,\"result\":%lld,\"error\":%u}\n",
+                    e->sequence, e->phase == 1 ? "begin" : "end", operations[e->operation],
+                    e->pid, e->tid, e->monotonic_ns, e->process_start_ns, e->thread_start_ns,
+                    e->call_id, e->connection_id, e->result, e->error) < 0 || fflush(output))
+            write_failures++;
+        return 0;
+    }
+    if (e->kind != 1 || (e->direction != 1 && e->direction != 2)) {
         write_failures++; return 0;
     }
     EVP_MD_CTX *ctx = EVP_MD_CTX_new();
@@ -152,18 +168,20 @@ static int frame(void *ctx_unused, void *data, size_t size)
     /* No frame bytes, authentication tokens or process memory are persisted. */
     if (fprintf(output, "{\"kind\":\"frame\",\"sequence\":%llu,\"direction\":\"%s\","
                 "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
-                "\"message_sha256\":\"%s\",\"length\":%u,\"error\":%u}\n",
+                "\"message_sha256\":\"%s\",\"length\":%u,\"error\":%u,\"call_id\":%llu,\"connection_id\":%llu}\n",
                 e->sequence, e->direction == 1 ? "send" : "receive", e->pid, e->tid,
-                e->monotonic_ns, e->process_start_ns, e->thread_start_ns, hex, length, e->error) < 0 || fflush(output))
+                e->monotonic_ns, e->process_start_ns, e->thread_start_ns, hex, length, e->error,
+                e->call_id, e->connection_id) < 0 || fflush(output))
         write_failures++;
     return 0;
 }
-static int query_pair(const char *pin)
+static int query_clients(const char *pin, unsigned int count)
 {
     if (!geteuid()) fail("query clients must be unprivileged");
-    int executable = trusted_file("/usr/bin/scontrol", pin), gate[2]; pid_t children[2];
+    if (count < 2 || count > 16) fail("query count must be between 2 and 16");
+    int executable = trusted_file("/usr/bin/scontrol", pin), gate[2]; pid_t children[16];
     if (pipe(gate)) fail("query barrier unavailable");
-    for (unsigned int i = 0; i < 2; i++) {
+    for (unsigned int i = 0; i < count; i++) {
         children[i] = fork();
         if (children[i] < 0) {
             (void)close(gate[1]);
@@ -180,19 +198,24 @@ static int query_pair(const char *pin)
         }
     }
     (void)close(gate[0]);
-    if (write(gate[1], "go", 2) != 2) fail("query release failed");
+    const char tokens[16] = "release-clients";
+    if (write(gate[1], tokens, count) != (ssize_t)count) fail("query release failed");
     (void)close(gate[1]); (void)close(executable);
-    int statuses[2] = {0};
-    for (unsigned int i = 0; i < 2; i++) {
+    int statuses[16] = {0}; bool failed = false;
+    for (unsigned int i = 0; i < count; i++) {
         if (waitpid(children[i], &statuses[i], 0) != children[i]) fail("query wait failed");
+        if (statuses[i]) failed = true;
     }
-    (void)printf("{\"query_pids\":[%ld,%ld],\"wait_statuses\":[%d,%d],\"uid\":%lu}\n",
-                 (long)children[0], (long)children[1], statuses[0], statuses[1], (unsigned long)getuid());
-    return (statuses[0] || statuses[1]) ? 1 : 0;
+    (void)printf("{\"query_pids\":[");
+    for (unsigned int i = 0; i < count; i++) (void)printf("%s%ld", i ? "," : "", (long)children[i]);
+    (void)printf("],\"wait_statuses\":[");
+    for (unsigned int i = 0; i < count; i++) (void)printf("%s%d", i ? "," : "", statuses[i]);
+    (void)printf("],\"uid\":%lu}\n", (unsigned long)getuid());
+    return failed ? 1 : 0;
 }
 int main(int argc, char **argv)
 {
-    if (argc == 3 && !strcmp(argv[1], "--query-pair")) return query_pair(argv[2]);
+    if (argc == 4 && !strcmp(argv[1], "--query-clients")) return query_clients(argv[2], (unsigned int)number(argv[3]));
     if (argc == 2 && !strcmp(argv[1], "--self-test")) {
         for (unsigned long long total = 1; total <= AMBIT_FRAME_MAX; total++) {
             unsigned long long sum = 0;
@@ -210,7 +233,7 @@ int main(int argc, char **argv)
         const unsigned char *sample_bytes = (const unsigned char *)&sample;
         for (size_t i = 0; i < sizeof(sample); i++)
             if (sample_bytes[i]) fail("record initialization self-test failed");
-        sample.sequence = 1; sample.pid = sample.tid = 1;
+        sample.sequence = 1; sample.pid = sample.tid = 1; sample.kind = 1;
         sample.monotonic_ns = sample.process_start_ns = sample.thread_start_ns = 1; sample.direction = 1;
         for (unsigned int i = 0; i < 3; i++) {
             sample.lengths[i] = 1; sample.data[i][0] = (unsigned char)('a' + i);
@@ -220,6 +243,16 @@ int main(int argc, char **argv)
         if (write_failures || !fgets(line, sizeof(line), output) ||
             !strstr(line, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") ||
             !strstr(line, "\"length\":3")) fail("segmented-frame digest self-test failed");
+        (void)fclose(output);
+        ambit_boundary_event_clear(&sample);
+        sample.kind = 2; sample.operation = AMBIT_MB_SEND; sample.phase = 2;
+        sample.call_id = 7; sample.connection_id = 3; sample.result = -1;
+        output = tmpfile(); if (!output) fail("self-test output unavailable");
+        (void)frame(NULL, &sample, sizeof(sample)); rewind(output);
+        if (write_failures || !fgets(line, sizeof(line), output) ||
+            !strstr(line, "\"call_id\":7") || !strstr(line, "\"connection_id\":3") ||
+            !strstr(line, "\"result\":-1") || strstr(line, "message_sha256"))
+            fail("call record self-test failed");
         (void)fclose(output); return 0;
     }
     if (argc != 8) fail("usage: collector LIBRARY BPF BPF_SHA256 OUTPUT SERVICE_PID CLIENT_UID SECONDS");
@@ -230,8 +263,21 @@ int main(int argc, char **argv)
     unsigned long long lifetime = start_ticks(pid);
     int lib = trusted_file(argv[1], LIBRARY_PIN), objfd = trusted_file(argv[2], argv[3]);
     require_mapping(pid, lib);
-    size_t send_offset = function_offset(lib, "slurm_bufs_sendto");
-    size_t receive_offset = function_offset(lib, "slurm_unpack_received_msg");
+    const struct { const char *program, *symbol; bool returning; } probes[] = {
+        {"boundary_send", "slurm_bufs_sendto", false},
+        {"boundary_receive", "slurm_unpack_received_msg", false},
+        {"boundary_create_begin", "conn_g_create", false},
+        {"boundary_create_end", "conn_g_create", true},
+        {"boundary_destroy_begin", "conn_g_destroy", false},
+        {"boundary_destroy_end", "conn_g_destroy", true},
+        {"boundary_send_begin", "slurm_send_node_msg", false},
+        {"boundary_send_end", "slurm_send_node_msg", true},
+        {"boundary_receive_begin", "slurm_receive_msg", false},
+        {"boundary_receive_end", "slurm_receive_msg", true},
+    };
+    size_t offsets[sizeof(probes) / sizeof(probes[0])];
+    for (size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); i++)
+        offsets[i] = function_offset(lib, probes[i].symbol);
     char object_path[64], library_path[64], host[256], boot[64], ready[4096];
     (void)snprintf(object_path, sizeof(object_path), "/proc/self/fd/%d", objfd);
     (void)snprintf(library_path, sizeof(library_path), "/proc/self/fd/%d", lib);
@@ -258,19 +304,19 @@ int main(int argc, char **argv)
     int countfd = bpf_object__find_map_fd_by_name(obj, "ambit_mb_stats");
     int eventfd = bpf_object__find_map_fd_by_name(obj, "ambit_mb_events");
     unsigned int zero = 0; struct ambit_boundary_config cfg = {pid, uid};
-    if (cfgfd < 0 || countfd < 0 || eventfd < 0 || bpf_map_update_elem(cfgfd, &zero, &cfg, BPF_ANY))
+    if (cfgfd < 0 || countfd < 0 || eventfd < 0)
         fail("capture configuration failed");
-    struct bpf_program *send = bpf_object__find_program_by_name(obj, "boundary_send");
-    struct bpf_program *receive = bpf_object__find_program_by_name(obj, "boundary_receive");
-    if (!send || !receive) fail("capture programs missing");
-    struct bpf_link *links[2];
-    links[0] = bpf_program__attach_uprobe(send, false, -1, library_path, send_offset);
-    if (!links[0] || libbpf_get_error(links[0])) fail("send attachment failed");
-    links[1] = bpf_program__attach_uprobe(receive, false, -1, library_path, receive_offset);
-    if (!links[1] || libbpf_get_error(links[1])) fail("receive attachment failed");
+    struct bpf_link *links[sizeof(probes) / sizeof(probes[0])];
+    for (size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); i++) {
+        struct bpf_program *program = bpf_object__find_program_by_name(obj, probes[i].program);
+        if (!program) fail("capture program missing");
+        links[i] = bpf_program__attach_uprobe(program, probes[i].returning, -1, library_path, offsets[i]);
+        if (!links[i] || libbpf_get_error(links[i])) fail(probes[i].program);
+    }
     struct ring_buffer *ring = ring_buffer__new(eventfd, frame, NULL, NULL);
     if (!ring || libbpf_get_error(ring) || start_ticks(pid) != lifetime)
         fail("capture setup or service identity changed");
+    if (bpf_map_update_elem(cfgfd, &zero, &cfg, BPF_ANY)) fail("capture activation failed");
     if (snprintf(ready, sizeof(ready), "%s.ready", argv[4]) >= (int)sizeof(ready)) fail("output path too long");
     int readyfd = open(ready, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
     if (readyfd < 0 || write(readyfd, "ready\n", 6) != 6 || fsync(readyfd) || close(readyfd))
@@ -283,16 +329,20 @@ int main(int argc, char **argv)
         if (rc < 0 && rc != -EINTR) { write_failures++; break; }
         if (clock_gettime(CLOCK_MONOTONIC, &now)) fail("clock unavailable");
     } while (!interrupted && now.tv_sec - begin.tv_sec < (time_t)seconds);
-    bpf_link__destroy(links[0]); bpf_link__destroy(links[1]);
+    struct ambit_boundary_config disabled = {0};
+    if (bpf_map_update_elem(cfgfd, &zero, &disabled, BPF_ANY)) fail("capture deactivation failed");
+    for (size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); i++) bpf_link__destroy(links[i]);
     if (ring_buffer__consume(ring) < 0) write_failures++;
     struct ambit_boundary_counts counts;
     if (bpf_map_lookup_elem(countfd, &zero, &counts)) fail("terminal counters unavailable");
     if (interrupted || start_ticks(pid) != lifetime) write_failures++;
     require_mapping(pid, lib);
     if (fprintf(output, "{\"kind\":\"terminal\",\"observed\":%llu,\"emitted\":%llu,"
-                "\"lost\":%llu,\"read_failures\":%llu,\"write_failures\":%llu}\n",
-                counts.observed, counts.emitted, counts.lost, counts.read_failures, write_failures) < 0 ||
+                "\"lost\":%llu,\"read_failures\":%llu,\"write_failures\":%llu,"
+                "\"tracking_failures\":%llu,\"pending_calls\":%llu,\"active_connections\":%llu}\n",
+                counts.observed, counts.emitted, counts.lost, counts.read_failures, write_failures,
+                counts.tracking_failures, counts.pending_calls, counts.active_connections) < 0 ||
         fflush(output) || fsync(outfd) || fclose(output)) fail("terminal write failed");
     ring_buffer__free(ring); bpf_object__close(obj); (void)close(lib); (void)close(objfd);
-    return (counts.lost || counts.read_failures || write_failures) ? 65 : 0;
+    return (counts.lost || counts.read_failures || write_failures || counts.tracking_failures || counts.pending_calls) ? 65 : 0;
 }

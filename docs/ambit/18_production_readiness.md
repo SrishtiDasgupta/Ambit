@@ -2,6 +2,16 @@
 
 ## Checkpoint prototype prepared, not platform demonstrated — 2026-11-12
 
+Client call/lifetime tracing and v0.2 diagnostic replay are now implemented locally.
+The source audit confirms ping uses separate send/receive calls and the daemon
+can decode via conmgr before creating its response connection. Consequently only
+the client lifetime is traced; service response attribution remains false.
+Added regressions for identical replies, interleaved callers, return/identity
+substitution, incomplete tracking, short/failed sends, receive failure and
+repeated request ambiguity. The query helper defaults to eight barrier-released
+clients (bounded 2–16); replay measures actual overlap. These changes require a
+fresh build and capture. Build 004 and diagnostic 003 do not qualify them.
+
 Diagnostic `scheduler-message-boundary-20261112-003` completed with build 004.
 Inspected capture SHA256
 `611c4aa3d1e2a1726d41beb819e9c626551af669abbbd19adc23d4ac32783442`:
