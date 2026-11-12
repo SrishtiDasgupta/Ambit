@@ -1,7 +1,7 @@
 """One ordinary-user scheduler lifecycle reconciled with independent host snapshots.
 
-This engineering campaign submits one bounded job. It qualifies the registered
-gateway scope only, not arbitrary scheduler access or complete workflow authority.
+This engineering campaign submits one bounded job through a frozen gateway or
+direct route. Direct capture requires separate RPC acceptance before qualification.
 """
 from __future__ import annotations
 
@@ -50,6 +50,7 @@ from .storage.json_slurm_snapshot import read_slurm_snapshot_result
 
 MODULE = 'src.ambit.controller_scheduler_reconciliation_qualification'
 CONFIG_SCHEMA = 'ambit.controller-scheduler-reconciliation-qualification-configuration/v0.1'
+DIRECT_CONFIG_SCHEMA = 'ambit.controller-scheduler-native-lifecycle-configuration/v0.1'
 SCHEMA = 'ambit.controller-scheduler-reconciliation-qualification/v0.1'
 CASE = 'submit-query-cancel'
 OPERATIONS = ('submit', 'query', 'cancel')
@@ -64,7 +65,7 @@ def base_configuration(config: dict) -> dict:
 
 def validate_configuration(config: dict) -> dict:
     if (not isinstance(config, dict) or set(config) != base._INPUT_FIELDS | _EXTRA
-            or config['schema_version'] != CONFIG_SCHEMA):
+            or config['schema_version'] not in (CONFIG_SCHEMA, DIRECT_CONFIG_SCHEMA)):
         raise ValueError('scheduler reconciliation configuration fields disagree')
     base._validate_configuration(base_configuration(config))
     if (type(config['wait_seconds']) is not int or not 1 <= config['wait_seconds'] <= 90
@@ -87,6 +88,10 @@ def validate_configuration(config: dict) -> dict:
     return config
 
 
+def direct_route(config: dict) -> bool:
+    return config.get('schema_version') == DIRECT_CONFIG_SCHEMA or config.get('execution_route') == 'direct'
+
+
 def command_argv(config: dict, operation: str, job_id: int | None) -> tuple[str, ...]:
     """Closed engineering workload; no arbitrary shell or job selectors."""
     if operation not in OPERATIONS or (operation == 'submit' and job_id is not None) or (
@@ -99,7 +104,9 @@ def command_argv(config: dict, operation: str, job_id: int | None) -> tuple[str,
             '--partition=' + config['partition'], '--nodes=1', '--ntasks=1', '--cpus-per-task=1',
             '--mem=128M', '--time=00:04:00', '--export=NIL', '--chdir=/tmp', '--output=/dev/null',
             '--error=/dev/null', '--wrap=/usr/bin/srun --nodes=1 --ntasks=1 /usr/bin/sleep 240')
-    return (command, 'show', 'job', str(job_id)) if operation == 'query' else (command, str(job_id))
+    if operation == 'query':
+        return (command, 'show', 'job', str(job_id))
+    return (command, '--signal=KILL', '--full', str(job_id)) if direct_route(config) else (command, str(job_id))
 
 
 def accept_snapshot(kind: str, observation: SlurmNormalizedSnapshot | None) -> bool:
@@ -178,6 +185,7 @@ def _public(config: dict) -> Path:
 
 def _worker_document(config: dict) -> dict:
     return {'schema_version': 'ambit.controller-scheduler-reconciliation-worker/v0.1',
+        'execution_route': 'direct' if direct_route(config) else 'gateway',
         'run_id': config['qualification_id'] + '-' + CASE, 'socket': str(base._socket(config)),
         'runtime': config['runtime'], 'runtime_sha256': config['runtime_sha256'],
         'execution_uid': config['execution_uid'], 'execution_gid': config['execution_gid'],
@@ -212,6 +220,13 @@ def _worker(config: dict, operation: str | None) -> int:
             or os.environ.get('AMBIT_CONTROLLER_CAPTURE_SOCKET') != config['socket']):
         raise ValueError('scheduler reconciliation worker identity disagrees')
     public = Path(config['public'])
+    if config.get('execution_route') == 'direct':
+        if operation is not None:
+            raise ValueError('direct lifecycle cannot invoke the gateway')
+        from .controller_scheduler_native_lifecycle_qualification import worker
+        return worker(config)
+    if config.get('execution_route') != 'gateway':
+        raise ValueError('scheduler qualification route is not frozen')
     if operation is not None:
         job_id = None
         if operation != 'submit':
@@ -373,6 +388,9 @@ def _replay(config: dict, store: ControllerCaptureStore, root: Path) -> dict:
         raise ValueError('scheduler reconciliation frozen configuration disagrees')
     _check_commands(config)
     base._check_sources(base_configuration(config), root / 'input-binaries')
+    if direct_route(config):
+        from .controller_scheduler_native_lifecycle_qualification import replay
+        return replay(config, store, root)
     directory, public = root / 'cells' / CASE, _public(config)
     run_id = config['qualification_id'] + '-' + CASE
     inventory = root / 'inventories' / run_id
@@ -466,6 +484,8 @@ def _replay(config: dict, store: ControllerCaptureStore, root: Path) -> dict:
 
 def run_qualification(config: dict) -> dict:
     config = validate_configuration(config)
+    from . import controller_scheduler_native_lifecycle_qualification as native
+    direct = direct_route(config)
     _check_commands(config)
     store, root, work, cgroups = base._prepare_boundary(base_configuration(config), (CASE,))
     store._write(root / 'scheduler-configuration.json', _canonical(config))
@@ -509,17 +529,26 @@ def run_qualification(config: dict) -> dict:
         base._wait(config, plan.run_id,
             lambda _: _enrollment_ready(store, inventory, plan.run_id), timeout=60)
         base._public_write(store, public / 'submit.release', b'release\n')
-        _wait_completed(config, store, inventory, 1)
-        submit = verify_controller_scheduler_operation_package(inventory / 'attempt-000001/gateway', normalizer_path=public / 'normalizer.py')
-        job_id = submit.observation.claimed_submitted_job_id
-        if submit.observation.exit_code != 0 or type(job_id) is not int or job_id < 1:
-            raise ValueError('scheduler qualification submission did not return one job')
+        if direct:
+            job_id = native.submitted_selector(native.wait_command(config, 'submit', store))
+        else:
+            _wait_completed(config, store, inventory, 1)
+            submit = verify_controller_scheduler_operation_package(inventory / 'attempt-000001/gateway', normalizer_path=public / 'normalizer.py')
+            job_id = submit.observation.claimed_submitted_job_id
+            if submit.observation.exit_code != 0 or type(job_id) is not int or job_id < 1:
+                raise ValueError('scheduler qualification submission did not return one job')
         base._public_write(store, public / 'job.json', _canonical({'job_id': job_id}))
         pairs = {kind: _collect(config, directory / 'slurm', kind, job_id, version.stdout.decode().strip()) for kind in ('live-job', 'live-step')}
         base._public_write(store, public / 'query.release', b'release\n')
-        _wait_completed(config, store, inventory, 2)
+        if direct:
+            native.wait_command(config, 'query', store)
+        else:
+            _wait_completed(config, store, inventory, 2)
         base._public_write(store, public / 'cancel.release', b'release\n')
-        _wait_completed(config, store, inventory, 3)
+        if direct:
+            native.wait_command(config, 'cancel', store)
+        else:
+            _wait_completed(config, store, inventory, 3)
         for kind in ('final-accounting', 'final-job'):
             pairs[kind] = _collect(config, directory / 'slurm', kind, job_id, version.stdout.decode().strip())
         artifacts = load_slurm_reconciliation_artifacts(run_id=plan.run_id,
@@ -538,7 +567,7 @@ def run_qualification(config: dict) -> dict:
         projection = materialize_controller_process_projection(store=store, process_capture=directory / 'launch/process-capture',
             process_capture_manifest_sha256=process_pin, destination=directory / 'projection', runtime_sha256=config['runtime_sha256'])
         bindings = {}
-        for sequence, kind in enumerate(OPERATIONS, 1):
+        for sequence, kind in enumerate(() if direct else OPERATIONS, 1):
             gateway = inventory / f'attempt-{sequence:06d}' / 'gateway'
             result = materialize_controller_scheduler_reconciliation(store=store, controller_projection=directory / 'projection',
                 controller_projection_manifest_sha256=projection['manifest_sha256'], projection_runtime_sha256=config['runtime_sha256'],

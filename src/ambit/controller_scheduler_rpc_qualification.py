@@ -10,6 +10,8 @@ import sys
 
 from . import controller_capture_qualification as base
 from . import controller_scheduler_execution_qualification as execution
+from . import controller_scheduler_reconciliation_qualification as lifecycle
+from . import controller_scheduler_native_lifecycle_qualification as native
 from .controller_capture import ControllerCaptureStore, _canonical
 from .controller_process_capture import _manifest
 from .controller_scheduler_rpc import materialize_scheduler_rpc, verify_scheduler_rpc
@@ -46,11 +48,14 @@ def require_cell(case: str, report: dict) -> None:
 
 def qualify(*, config: dict, source_manifest_sha256: str, client_capture: Path, client_sha256: str,
         service_capture: Path, service_sha256: str, destination: Path, expected_manifest_sha256: str | None = None) -> dict:
-    """Create or independently replay three bounded cells with real launch replay."""
-    config = execution.validate_configuration(config)
-    if config['query_job_id'] != 2147483646:
+    """Replay the declared query controls or one native lifecycle, with raw sources."""
+    direct = config.get('schema_version') == native.CONFIG_SCHEMA
+    harness = lifecycle if direct else execution
+    cases = (lifecycle.CASE,) if direct else execution.CASES
+    config = harness.validate_configuration(config)
+    if not direct and config['query_job_id'] != 2147483646:
         raise ValueError('RPC qualification requires the declared nonexistent-job selector')
-    original = execution.verify_qualification(config, source_manifest_sha256)
+    original = harness.verify_qualification(config, source_manifest_sha256)
     root = Path(original['package'])
     store = ControllerCaptureStore(root=base._capture_root(config),
         registry=ProductionNativeRunRegistry(root=base._REGISTRY, read_only=True),
@@ -61,8 +66,8 @@ def qualify(*, config: dict, source_manifest_sha256: str, client_capture: Path, 
     replay = expected_manifest_sha256 is not None
     if replay:
         store._directory(destination)
-        expected_names = {'source-binding.json', 'qualification.json', 'SHA256SUMS', *execution.CASES,
-                          *(case + '-coverage' for case in execution.CASES)}
+        expected_names = {'source-binding.json', 'qualification.json', 'SHA256SUMS', *cases,
+                          *(case + '-coverage' for case in cases)}
         if {path.name for path in destination.iterdir()} != expected_names:
             raise ValueError('RPC qualification package inventory disagrees')
         marker = store._read(destination / 'SHA256SUMS')
@@ -77,7 +82,7 @@ def qualify(*, config: dict, source_manifest_sha256: str, client_capture: Path, 
         destination.mkdir(mode=0o700)
         store._write(destination / 'source-binding.json', _canonical(source))
     cells = []
-    for case in execution.CASES:
+    for case in cases:
         captured = root / 'cells' / case / 'launch'
         receipt = json.loads(store._read(captured / 'launch-result.json'))
         launch_pin = json.loads(store._read(root / 'cells' / case / 'source.json'))['launch']
@@ -104,7 +109,13 @@ def qualify(*, config: dict, source_manifest_sha256: str, client_capture: Path, 
                 or integrated['launch_manifest_sha256'] != launch_pin):
             raise ValueError('RPC qualification cell source substitution')
         rows = [json.loads(line) for line in (output / 'operations.jsonl').read_bytes().splitlines()]
-        require_cell(case, {**result, 'operations': rows})
+        acceptance = {}
+        if direct:
+            if any(row.get('workflow_attribution') == 'confirmed' for row in result['client_transport_failures']):
+                raise ValueError('native lifecycle has attributed transport failures')
+            acceptance = native.require_rpc_actions(rows, task_id=result['task_id'], job_id=original['cells'][0]['job_id'])
+        else:
+            require_cell(case, {**result, 'operations': rows})
         adapter = integrated['scheduler_coverage']['native_rpc_adapter']
         coverage_source = json.loads(store._read(coverage / 'source-binding.json'))
         if (adapter['manifest_sha256'] != result['manifest_sha256'] or adapter['operations'] != rows
@@ -112,14 +123,15 @@ def qualify(*, config: dict, source_manifest_sha256: str, client_capture: Path, 
                     output, result['manifest_sha256'], config['runtime_sha256']).document()
                 or integrated['controller_coverage_admitted'] is not False):
             raise ValueError('RPC qualification production coverage disagrees')
-        cells.append(dict(case=case, rpc_manifest_sha256=result['manifest_sha256'],
+        cells.append(dict(acceptance, case=case, rpc_manifest_sha256=result['manifest_sha256'],
             coverage_manifest_sha256=integrated['manifest_sha256'],
             confirmed_observation_count=result['confirmed_observation_count'],
             unknown_outcome_count=result['unknown_outcome_count']))
-    report = dict(schema_version=SCHEMA, scope='non-gateway-job-query-workflow-attribution', cells=cells,
+    report = dict(schema_version=SCHEMA,
+        scope='non-gateway-owned-job-lifecycle' if direct else 'non-gateway-job-query-workflow-attribution', cells=cells,
         verification='pass', gateway_required=False, full_workflow_qualified=False,
         all_scheduler_access_covered=False, scientific_measurement=False,
-        submit_signal_rpc_qualified=False, not_applicable_established=False)
+        submit_signal_rpc_qualified=direct, not_applicable_established=False)
     if replay:
         if (store._read(destination / 'qualification.json') != _canonical(report)
                 or marker != _manifest(destination, store.trusted_uid)):

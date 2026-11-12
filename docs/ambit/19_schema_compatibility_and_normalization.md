@@ -1,5 +1,25 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Native scheduler lifecycle qualification contract — 2026-11-12
+
+`controller_scheduler_reconciliation_qualification` accepts the separate
+`ambit.controller-scheduler-native-lifecycle-configuration/v0.1` configuration
+for direct commands. Its pinned worker document explicitly selects `direct` or
+`gateway`; the direct path cannot invoke the gateway action. The existing
+registered route is preserved. Both reuse the same bounded workload, capture
+controls and independent Slurm snapshot replay.
+
+`controller_scheduler_native_lifecycle_qualification` owns
+`ambit.controller-scheduler-native-lifecycle-qualification/v0.1`. Its successful
+capture status is `native-lifecycle-captured-rpc-acceptance-pending`, with false
+scheduler cross-source/full-workflow claims. Command stdout supplies a candidate
+selector only; it cannot supply a platform outcome. The RPC qualifier additionally
+checks independent native attribution and declared action multiplicity before
+publishing scope `non-gateway-owned-job-lifecycle`. Unknown outcomes, missing
+actions and additional unresolved workflow activity cannot satisfy acceptance.
+No raw sensor ABI, production RPC observation schema or permission meaning is
+changed by this test harness. The missing reply/coverage behavior remains open.
+
 ## Scheduler RPC production attribution — 2026-11-12
 
 New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.6`.

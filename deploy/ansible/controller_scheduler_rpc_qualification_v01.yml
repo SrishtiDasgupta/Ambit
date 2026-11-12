@@ -40,8 +40,9 @@
           - ambit_boundary_bpf_sha256 is match('^[0-9a-f]{64}$')
           - ambit_boundary_scontrol_sha256 is match('^[0-9a-f]{64}$')
           - boundary_query_count | string is match('^(?:[2-9]|1[0-6])$')
-          - ambit_controller_qualifier_suite == 'scheduler-execs'
-          - ambit_controller_qualifier_query_job_id | int == 2147483646
+          - ambit_rpc_lifecycle | default(false) is boolean
+          - ambit_controller_qualifier_suite == ('scheduler' if ambit_rpc_lifecycle | default(false) else 'scheduler-execs')
+          - ambit_rpc_lifecycle | default(false) or ambit_controller_qualifier_query_job_id | int == 2147483646
           - ambit_controller_qualifier_runtime_sha256 is match('^[0-9a-f]{64}$')
           - ambit_controller_qualifier_provenance_sha256 is match('^[0-9a-f]{64}$')
     - name: Inspect fresh remote output boundary
@@ -159,7 +160,7 @@
         that:
           - boundary_is_client_only or (boundary_pid.stdout | default('') is match('^[1-9][0-9]*$'))
           - (getent_passwd[boundary_user][1] | int) > 0
-    - name: Start five-minute bounded capture with automatic detachment
+    - name: Start bounded capture with automatic detachment
       ansible.builtin.command:
         argv:
           - "{{ boundary_input_root }}/ambit-scheduler-message-boundary"
@@ -169,8 +170,8 @@
           - "{{ boundary_root }}/capture.jsonl"
           - "{{ '--client-only' if boundary_is_client_only else (boundary_pid.stdout | trim) }}"
           - "{{ getent_passwd[boundary_user][1] }}"
-          - '300'
-      async: 360
+          - "{{ '600' if ambit_rpc_lifecycle | default(false) else '300' }}"
+      async: 660
       poll: 0
       register: boundary_capture_job
     - name: Wait for all frame and lifetime attachments before queries
@@ -181,7 +182,8 @@
 
 - ansible.builtin.import_playbook: controller_capture_qualification_v01.yml
   vars:
-    ambit_controller_qualifier_suite: scheduler-execs
+    ambit_controller_qualifier_suite: "{{ 'scheduler' if ambit_rpc_lifecycle | default(false) else 'scheduler-execs' }}"
+    ambit_controller_qualifier_scheduler_route: "{{ 'direct' if ambit_rpc_lifecycle | default(false) else 'gateway' }}"
     ambit_controller_qualifier_query_job_id: 2147483646
 
 - name: Preserve both native endpoints after the bounded capture ends
@@ -196,7 +198,7 @@
         jid: "{{ boundary_capture_job.ansible_job_id }}"
       register: rpc_native_result
       until: rpc_native_result.finished | default(false)
-      retries: 72
+      retries: 132
       delay: 5
       failed_when: false
     - name: Require a clean collector exit
@@ -291,7 +293,8 @@
       ansible.builtin.assert:
         that:
           - (rpc_replayed.stdout | from_json).verification == 'pass'
-          - (rpc_replayed.stdout | from_json).cells | length == 3
+          - (rpc_replayed.stdout | from_json).cells | length == (1 if ambit_rpc_lifecycle | default(false) else 3)
+          - (rpc_replayed.stdout | from_json).submit_signal_rpc_qualified == (ambit_rpc_lifecycle | default(false))
           - (rpc_replayed.stdout | from_json).all_scheduler_access_covered == false
           - (rpc_replayed.stdout | from_json).full_workflow_qualified == false
     - name: Report scoped production integration qualification

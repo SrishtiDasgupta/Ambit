@@ -1,5 +1,26 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 4 finite acceptance suite prepared; closure remains blocked — 2026-11-12
+
+The [scheduler acceptance checklist](39_scheduler_observation_qualification_plan.md)
+now separates reusable qualified receipts, portable negative tests, and the
+missing non-gateway lifecycle. The existing trusted lifecycle harness has a frozen
+direct-command route; it retains independent Slurm snapshots and an empty gateway
+inventory. The RPC qualification independently replays this input and requires
+each intended native action exactly once, with no hidden attributed activity.
+Cancellation request acceptance is separate from observed terminal state.
+
+No new platform pass is claimed. Code review found normal job-query reply
+semantics and additional federation-information traffic remain unsupported;
+the small native frame bound may also prevent a real lifecycle capture. The new
+tests preserve these as rejection/unknown behavior rather than asserting support.
+Resolve these specific prerequisites before another live closure attempt. A
+successful intermediate capture or portable test run cannot close TODO 4.
+
+Python/pytest/Git/White Lion execution remains with the user. YAML parsing was
+checked locally; the new Python tests and native lifecycle have not been run by
+the assistant.
+
 ## Scoped production RPC integration qualified on White Lion — 2026-11-12
 
 The user-run `controller-scheduler-rpc-integration-20261112-001` playbook completed

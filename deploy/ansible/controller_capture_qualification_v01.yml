@@ -8,6 +8,7 @@
 
   vars:
     ambit_controller_qualifier_suite: nominal
+    ambit_controller_qualifier_scheduler_route: gateway
     ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 10, inventory: 4, scheduler: 1, scheduler-execs: 3}
     ambit_controller_qualifier_modules:
       nominal: src.ambit.controller_capture_qualification
@@ -19,7 +20,7 @@
       nominal: controller-process-filesystem-executable-network-and-peer-cells-passed
       fault: paired-controller-loss-and-interruption-cells-passed
       inventory: registered-scheduler-gateway-boundaries-passed
-      scheduler: registered-scheduler-cross-source-lifecycle-passed
+      scheduler: "{{ 'native-lifecycle-captured-rpc-acceptance-pending' if ambit_controller_qualifier_scheduler_route == 'direct' else 'registered-scheduler-cross-source-lifecycle-passed' }}"
       scheduler-execs: outside-gateway-client-executions-detected
     ambit_controller_qualifier_module: "{{ ambit_controller_qualifier_modules[ambit_controller_qualifier_suite] }}"
     ambit_controller_qualifier_expected_status: "{{ ambit_controller_qualifier_statuses[ambit_controller_qualifier_suite] }}"
@@ -107,7 +108,7 @@
       scheduler_command_sha256: "{{ ambit_controller_qualifier_scontrol_sha256 }}"
       query_job_id: "{{ ambit_controller_qualifier_query_job_id | default(2147483647) | int }}"
     ambit_controller_qualifier_scheduler_configuration:
-      schema_version: ambit.controller-scheduler-reconciliation-qualification-configuration/v0.1
+      schema_version: "{{ 'ambit.controller-scheduler-native-lifecycle-configuration/v0.1' if ambit_controller_qualifier_scheduler_route == 'direct' else 'ambit.controller-scheduler-reconciliation-qualification-configuration/v0.1' }}"
       partition: "{{ ambit_controller_qualifier_partition }}"
       wait_seconds: 90
       scheduler_commands:
@@ -122,6 +123,7 @@
     - name: Require explicit scheduler lifecycle scope and command pins
       ansible.builtin.assert:
         that:
+          - ambit_controller_qualifier_scheduler_route in ['gateway', 'direct']
           - ambit_controller_qualifier_partition is defined
           - ambit_controller_qualifier_partition is match('^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$')
           - ambit_controller_qualifier_scheduler_commands is defined
@@ -680,7 +682,20 @@
           - ambit_controller_qualifier_verified.slurm_submissions == 1
           - ambit_controller_qualifier_verified.scheduler_cross_source_qualified == true
           - ambit_controller_qualifier_verified.all_scheduler_access_covered == false
-      when: ambit_controller_qualifier_suite == 'scheduler'
+      when: ambit_controller_qualifier_suite == 'scheduler' and ambit_controller_qualifier_scheduler_route == 'gateway'
+
+    - name: Require captured native lifecycle without prematurely admitting RPC coverage
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-scheduler-native-lifecycle-qualification/v0.1'
+          - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['submit-query-cancel']
+          - ambit_controller_qualifier_verified.cells[0].registered_attempt_count == 0
+          - ambit_controller_qualifier_verified.cells[0].native_capture_clean == true
+          - ambit_controller_qualifier_verified.cells[0].slurm_raw_source_replay == 'pass'
+          - ambit_controller_qualifier_verified.slurm_submissions == 1
+          - ambit_controller_qualifier_verified.scheduler_cross_source_qualified == false
+          - ambit_controller_qualifier_verified.all_scheduler_access_covered == false
+      when: ambit_controller_qualifier_suite == 'scheduler' and ambit_controller_qualifier_scheduler_route == 'direct'
 
     - name: Require demonstrated outside-gateway client execution detection
       ansible.builtin.assert:

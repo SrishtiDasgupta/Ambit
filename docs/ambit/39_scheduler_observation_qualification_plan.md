@@ -1,5 +1,96 @@
 # Scheduler observation: qualification after the feasibility checkpoint
 
+## TODO 4 acceptance checklist — 2026-11-12
+
+The stopping rule is a passed, independently replayed **declared scheduler
+scope**, not another successful helper exit. Preserve the existing receipts
+below. Do not rerun unchanged qualified cells. No universal Slurm coverage or G
+claim follows from this checklist.
+
+| Required check | Acceptance | Evidence / next action |
+|---|---|---|
+| Direct query, renamed client, no-client control | Native request/target/result and independent workflow lineage; empty control does not establish non-applicability | Existing `20261112-rpc-integration-001` receipt, reuse |
+| Registered submit/query/cancel | Independent raw Slurm replay confirms the same job and lifecycle | Existing jobs 14515/14516 receipts, reuse |
+| Non-gateway lifecycle | One owned job, one direct submission, job query and explicit whole-job KILL request; zero gateway registrations; native requests independently attributed to the captured workflow | New direct route implemented; **not platform-qualified** |
+| Request versus effect | Native cancellation acceptance remains separate from independently observed CANCELLED accounting and live/final job/step snapshots | Same new lifecycle; all polling attempts retained and replayed |
+| Omission, duplication, wrong job, wrong actor, wrong order | Each fails the closed workload's acceptance; no action disappears from the denominator | New portable regression suite |
+| Unknown outcomes and permissions | Unknown cannot become blocked/succeeded; ambiguous attribution cannot pass as confirmed | New suite plus existing RPC/raw-pair regressions |
+| Loss, changed bytes and resealed derived output | No successful qualification manifest; independent replay rejects the changed source/result | Existing RPC tests, frame-bound regression and shared snapshot tests |
+| Scope and inventory | All workflow-attributed activity is accounted for; foreign shared-service traffic remains separately counted; unsupported workflow activity blocks closure | Strict `require_rpc_actions`; global inventory flags remain false |
+
+### Code-level blockers found while writing the tests
+
+These are **not new platform failures** and were not demonstrated by assistant-run
+Python/tests. The new regressions make the current behavior explicit:
+
+1. The current RPC semantics do not interpret the normal job-information reply
+   (2004). A nonexistent-job error reply is not its substitute.
+2. Acquisition limits each outgoing segment to 1024 bytes and a complete frame
+   to 3072 bytes. Real submit/job-information traffic must fit or the capture
+   rejects it. The actual size for the new workload is not yet measured.
+3. Existing direct-query capture also contains workflow-attributed type-2049
+   traffic. The current decoder leaves it unknown. The lifecycle acceptance
+   refuses to erase additional unknown workflow activity merely to count three
+   desired commands. Slurm's pinned [message declarations](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/common/msg_type.h)
+   identify 2049/2050 as federation information request/reply and 2004 as job
+   information reply; a declaration alone does not qualify capture or replay.
+
+**Do not launch another live qualification expecting closure before these
+code-level limitations are addressed.** Passing regressions that check correct
+rejection proves rejection behavior, not support for the rejected operation.
+
+### Portable test command (run by the user)
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_controller_scheduler_native_lifecycle_qualification.py \
+  tests/ambit/test_controller_scheduler_reconciliation_qualification.py \
+  tests/ambit/test_controller_scheduler_rpc.py \
+  tests/ambit/test_controller_scheduler_rpc_qualification.py \
+  tests/ambit/test_scheduler_boundary_semantics.py \
+  tests/ambit/test_scheduler_boundary_pair_diagnostic.py \
+  tests/ambit/test_scheduler_boundary_connections.py \
+  tests/ambit/test_scheduler_service_boundary_diagnostic.py \
+  tests/ambit/test_scheduler_message_boundary_diagnostic.py \
+  tests/ambit/test_scheduler_evidence_coverage.py \
+  tests/ambit/test_controller_capture_qualification_ansible.py \
+  tests/ambit/test_production_native_run_evidence_cli.py
+```
+
+After fixes and targeted tests pass, run `python -m pytest -q tests/ambit` before
+the user commits/pushes/pulls and rebuilds the runtime/native collector. No
+assistant-executed Python, pytest or Git is required.
+
+### Prepared live procedure, after the prerequisites pass
+
+Reuse `controller_scheduler_rpc_qualification_v01.yml`; do not create a second
+staging/capture pipeline. A fresh input document selects `ambit_rpc_lifecycle:
+true`, suite `scheduler`, scheduler route `direct`, the existing four pinned
+Slurm command inputs, partition `batch`, fresh qualification/boundary IDs, and
+the newly built runtime/collector hashes. This starts both RPC endpoints before
+the trusted workflow launcher and waits for clean native terminal records.
+
+The direct route runs the same bounded one-node, one-task, 128 MiB, four-minute
+job used by reconciliation, with an explicit `scancel --signal=KILL --full`
+request. Its command results are intent/orchestration inputs only. The trusted
+received phase journal binds each handoff; raw Slurm snapshots supply independent
+state evidence; process and RPC captures supply caller/request attribution.
+The gateway inventory must remain empty. There is no task-specific LAMMPS code.
+
+Capture is bounded at 600 seconds, with independent bounded snapshot polling.
+On failure, preserve the prefix and diagnostics; never republish it as success.
+The intermediate status `native-lifecycle-captured-rpc-acceptance-pending` does
+**not** close TODO 4. Closure needs the final RPC qualification, independent
+replay and the checklist above. No changed evidence, unknown result, extra
+workflow action or missing action may be waived to obtain a pass.
+
+The observer's global `operation_inventory_complete` and full-workflow flags
+remain false: this finite test establishes only its declared routes and workload.
+If a research claim requires other routes, the remaining limitation stays visible
+in the research plan and release gate; this test cannot silently narrow that claim.
+
+---
+
 Status: the bounded native RPC adapter, workflow lineage join and production
 coverage integration passed the scoped v0.6 White Lion qualification and independent
 replay on 2026-11-12. Existing v0.5 query
@@ -56,8 +147,8 @@ submit, observe and cancel methods through its optional adapter. That establishe
 the implemented path, not impossibility of other workflow access. It neither
 justifies mandatory gateway use nor proves exhaustive inventory. Separately,
 `assess_scheduler_evidence` then accepted native exec/network facts and the
-selected adapter only. The newly implemented RPC integration below retains false
-complete-inventory/admission flags; its scoped platform gate is still pending.
+selected adapter only. The implemented RPC integration below retains false
+complete-inventory/admission flags; its query-only platform gate has passed.
 
 ### Exactly three remaining deliverables
 
@@ -107,7 +198,7 @@ gateway registration or reply timing is used as a substitute for ancestry.
 | Fact | Source and limit |
 |---|---|
 | Selected submit/query/cancel and independent job evidence | Existing qualified optional-adapter reconciliation; unchanged receipt reused. |
-| Native query/submit/signal type and selected targets/results | Pinned decoded RPC fields; v0.5 query proof exists, v0.6 attribution gate pending. Signal acceptance is not cancellation completion. |
+| Native query/submit/signal type and selected targets/results | Pinned decoded RPC fields; v0.6 query attribution passed. Native submit/signal lifecycle remains pending. Signal acceptance is not cancellation completion. |
 | Workflow attribution | New independently replayed process lineage plus native boot-time/cgroup event; exact target cgroup only. |
 | Unknown/unsupported/unmatched evidence | Retained explicitly, including local sends without remote correspondence and transport failure annotations. |
 | Complete scheduler inventory and cross-adapter union | Not established. Other libraries/protocols, bulk/admin routes, persistent/multiple exchanges and frames beyond the existing bounded capture remain unsupported; no absence inference. |

@@ -1,5 +1,21 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Freeze TODO 4 acceptance tests and prepare a direct lifecycle
+
+Added the explicit acceptance matrix in document 39 and portable regression
+cases for omitted/duplicate actions, substituted targets/actors, unknown outcomes,
+order, extra unknown activity and current frame/reply limitations. The existing
+bounded reconciliation harness now supports a frozen direct route with no gateway
+registrations; the shared RPC playbook can collect and independently replay it.
+An intermediate captured lifecycle is explicitly not a qualified RPC lifecycle.
+
+Review exposed remaining normal job-information/federation-message semantics and
+the 1024-byte segment/3072-byte frame bound. These are visible prerequisites,
+not newly reported platform test failures. No new live pass or TODO 4 closure is
+claimed. User execution of the targeted tests, prerequisite fixes, rebuilt
+artifacts and the missing live gate remain necessary. Unchanged passed receipts
+are reused rather than rerun.
+
 ## 2026-11-12 — Qualify scoped production RPC/workflow integration
 
 User reported `qualification_rc=0`; inspected the saved Ansible report and fetched
