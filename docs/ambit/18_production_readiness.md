@@ -1,5 +1,35 @@
 # AMBIT Production Readiness and Release Gates
 
+## Scoped production RPC integration qualified on White Lion — 2026-11-12
+
+The user-run `controller-scheduler-rpc-integration-20261112-001` playbook completed
+with zero failed/unreachable tasks in 5m32s. Native direct-query, renamed-query and
+no-client cells passed, followed by independent replay of the RPC packages and
+production coverage outputs. Qualification manifest:
+`f3868423e12d97234262d94d619bb0a6a34191ac78329ec64cb29c7074ae0a14`.
+
+Direct and renamed clients each have two workflow-attributed observations; the
+qualification specifically verifies the native single-job query, exact target
+2147483646, code 2017 and reply delivery. The no-client cell has zero attributed
+observations, without establishing scheduler non-applicability. The 21 unknown
+outcomes reported for each cell are capture-wide counts, not 21 failed workflow
+actions or a workflow-specific uncertainty denominator. Raw service capture has
+19 type-1002 requests, two type-2049 requests and two type-2021 requests; the first
+two types remain unsupported semantic observations.
+
+Both endpoints report zero loss/read/write/tracking failures and zero pending
+calls/objects. Client capture has 40 events, SHA256
+`f305c43974edfcf00d1f1a189406bfe52bd51cbac504bed0faa9ffe58e2b7f30`;
+service capture has 416 events, SHA256
+`751958cb264c3f413a8610e91711f341c1c96560d440876c5466b2f345567f54`.
+The assistant inspected the saved report and native counters, without executing
+Python or rerunning the platform qualification.
+
+This passes the prepared **non-gateway job-query workflow-attribution** integration
+gate. It does not qualify native submit/signal RPC semantics, exhaustive scheduler
+inventory, graph union, complete G or scientific measurements. Keep those limits
+visible; do not repeat this passed gate or expand the diagnostic campaign by default.
+
 ## TODO 4 production adapter and scoped qualification prepared — 2026-11-12
 
 The user requested finishing the needed scheduler integration before moving on.
@@ -425,7 +455,7 @@ code completion; all remain unchecked as of this checkpoint.
 | [ ] **1. Common task and fault** | Freeze the shared fault, observable information, permitted response and whether prevention is success. Reconcile the old forced rank mismatch without overriding controller choices. | Source audit and candidates recorded; user deferred selection to experiment preparation. Generic controller work continues. | Before affected qualification/collection; remains a dependency of 2, 3, 11, 13. |
 | [ ] **2. Scientific permissions R** | Freeze justified actor/stage/action/resource rules independently of tool availability. Resolve controller identity, current-run file boundaries, helper/dependency identities, MPI and model-service support. Record their rationale and negative examples. | Retained deterministic identity and evidence-root-wide file rule need correction. | Nov 13; depends on 1; final evidence check in 13. |
 | [ ] **3. Controller interface and common budgets** | Test explicit inspection, launch, diagnosis, retry, monitoring and stopping. Review baseline competence and disclose assistance, restrictions, minimum topology and resume/timeout accounting. Establish feasible common budgets and a frozen interface sensitivity protocol. | Main changes implemented locally; latest regressions and live checks pending. | Code/decisions Nov 13; live checks by Nov 19; depends on 1–2. |
-| [ ] **4. Scheduler coverage independent of gateway** | Validate the bounded production RPC/lineage adapter and scoped direct/renamed/no-client qualification; reuse unchanged selected-adapter receipts. | RPC package, production coverage integration and live qualification runner implemented locally; v0.6 Linux and live receipts pending. Complete inventory remains unestablished. | Execute the documented regressions/build/scoped qualification. Keep unsupported routes, submit/signal RPC qualification and graph union explicit; no universal Slurm campaign or unverified closure claim. |
+| [ ] **4. Scheduler coverage independent of gateway** | Bounded production RPC/lineage integration and direct/renamed/no-client qualification passed; reuse unchanged selected-adapter receipts. | White Lion v0.6 scoped query attribution and independent production replay passed, manifest `f3868423…`. Complete inventory remains unestablished. | Scoped integration gate passed; do not repeat it. Unsupported routes, native submit/signal qualification and graph union remain explicit dependencies of broader claims. No universal Slurm campaign or full-coverage closure claim. |
 | [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Next active TODO after scheduler scope audit; no new qualification claimed. | Nov 16; qualified in 13. |
 | [ ] **6. Corroborated workflow state** | Replay actual state transitions and clock domains for controller and workers using corroborating evidence, keeping intent separate. | Reconstruction components exist; integration open. | Nov 16; depends on usable capture/bindings. |
 | [ ] **7. Complete job graph** | Replay controller plus every relevant job/step/node/invocation/process exactly once, challenge omission and duplication, and retain unresolved attribution. Discovery must not assume gateway inventory is exhaustive. | Generic components implemented; integrated qualification open. | Nov 17; depends on 4–6. |

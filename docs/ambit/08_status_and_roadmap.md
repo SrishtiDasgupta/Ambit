@@ -1,5 +1,21 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Qualify scoped production RPC/workflow integration
+
+User reported `qualification_rc=0`; inspected the saved Ansible report and fetched
+native captures. Direct-query, renamed-query and no-client cells passed independent
+RPC and production-coverage replay. Manifest `f3868423…`; total elapsed 5m32s.
+Native terminals contain 40 client and 416 service events with zero losses,
+read/write/tracking failures or pending objects. The query workflows each have two
+attributed observations; the no-client control has zero. The capture-wide 21
+unknown outcomes remain explicit and are not a per-workflow failure statistic.
+
+Recorded the receipt and exact package/source identities in readiness and the
+focused qualification plan. This completes the prepared query-attribution
+integration gate, not all scheduler inventory, submit/signal RPC qualification,
+graph union or G. Documentation only; no Python, pytest, Git or platform commands
+were executed by the assistant.
+
 ## 2026-11-12 — Implement bounded TODO 4 production integration
 
 At the user's request, resumed the finite scheduler integration before TODO 5.

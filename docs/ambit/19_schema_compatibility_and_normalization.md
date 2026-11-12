@@ -24,7 +24,10 @@ and explicit unestablished cross-adapter union. `controller-coverage/v0.5` and
 promotes request acceptance into permission approval or job termination, nor
 asserts complete inventory. `controller-scheduler-rpc-qualification/v0.1` owns
 the three-cell integration receipt, with a deliberately narrower query attribution
-claim. These mappings are locally implemented, awaiting the new platform gate.
+claim. The scoped White Lion query-attribution gate and independent production
+coverage replay passed on 2026-11-12, qualification manifest
+`f3868423e12d97234262d94d619bb0a6a34191ac78329ec64cb29c7074ae0a14`.
+This does not qualify every represented operation or establish complete inventory.
 
 ## Experimental scheduler boundary diagnostic — 2026-11-12
 

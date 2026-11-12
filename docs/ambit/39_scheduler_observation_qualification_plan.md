@@ -1,12 +1,35 @@
 # Scheduler observation: qualification after the feasibility checkpoint
 
-Status: the bounded native RPC adapter, workflow lineage join, production coverage
-integration and scoped qualification runner are implemented locally. New v0.6
-Linux build and live integration qualification are pending. Existing v0.5 query
+Status: the bounded native RPC adapter, workflow lineage join and production
+coverage integration passed the scoped v0.6 White Lion qualification and independent
+replay on 2026-11-12. Existing v0.5 query
 proof and selected submit/query/cancel reconciliation receipts remain valid only
 for their demonstrated scope. TODO 4 is not declared fully closed.
 This is the execution breakdown of existing TODO 4 in
 [production readiness](18_production_readiness.md), not another research workstream.
+
+### Scoped integration receipt — 2026-11-12
+
+Run `controller-capture-qualification-20261112-rpc-integration-001`, package
+`/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261112-rpc-integration-001-rpc`,
+passed direct-query, renamed-query and no-client cells, including independent
+RPC and production-coverage replay. Qualification manifest SHA256:
+`f3868423e12d97234262d94d619bb0a6a34191ac78329ec64cb29c7074ae0a14`.
+
+| Cell | RPC manifest SHA256 | Production coverage manifest SHA256 |
+|---|---|---|
+| direct-query | `e579160b940ca13d7f8d93c085ba7ee25ca72063ad8b6c261655a294a12fd3c2` | `509a2cb4b7ce0cdbdaef2809c36cac6da96310e2919d7580d71c9cab29e79895` |
+| renamed-query | `ead702abcdb13ad960093a36a6073cef0c613946f65e1d032b6a820bc5dca572` | `4fed1b4bf661cdd936d6ff315f7564591ea65996a17a5c360ea7b669209b212e` |
+| no-client | `f35e0f8b79acb0fa2b90faae23b6d5e3eee0f274e806cfe2cb7fac668b193278` | `db420eee47efe1e80b5e9875f0349b1f2f72e679ff30d4586c38c8f66d0e074c` |
+
+Runtime SHA256 `1de73bb855ad31b2bd94a55a107fec5c7d1527e2f7c92b47901ea45eb3861f78`,
+collector SHA256 `abd40b62588166dcdc036bce8b95e94de42df0cf100de4ed5cd37dca69a69c7f`,
+BPF SHA256 `204eea1b1455bedf4aa8b1aa06ec3d547d5d714beb243790fe10785b74085db6`.
+Both native terminals are clean. Two observations are attributed to each query
+workflow and zero to no-client. The shared capture retains 21 unknown outcomes;
+this is not a per-workflow action count. Do not erase those observations or treat
+the receipt as complete inventory, submit/signal RPC qualification or G evidence.
+The instructions below document the completed procedure, not a request to rerun it.
 
 ## Scope audit and stopping point — 2026-11-12
 
