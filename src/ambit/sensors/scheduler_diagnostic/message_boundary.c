@@ -20,7 +20,7 @@
 #include "message_boundary.h"
 
 #define LIBRARY_PIN "764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54"
-#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.2"
+#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.3"
 static FILE *output;
 static unsigned long long write_failures;
 static volatile sig_atomic_t interrupted;
@@ -142,8 +142,8 @@ static int frame(void *ctx_unused, void *data, size_t size)
         write_failures++; return 0;
     }
     if (e->kind == 2) {
-        const char *operations[] = {"invalid", "create", "destroy", "send", "receive"};
-        if (e->operation < AMBIT_MB_CREATE || e->operation > AMBIT_MB_RECEIVE ||
+        const char *operations[] = {"invalid", "create", "destroy", "send", "receive", "open"};
+        if (e->operation < AMBIT_MB_CREATE || e->operation > AMBIT_MB_OPEN ||
             (e->phase != 1 && e->phase != 2)) { write_failures++; return 0; }
         if (fprintf(output, "{\"kind\":\"call\",\"sequence\":%llu,\"phase\":\"%s\",\"operation\":\"%s\","
                     "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
@@ -151,6 +151,21 @@ static int frame(void *ctx_unused, void *data, size_t size)
                     e->sequence, e->phase == 1 ? "begin" : "end", operations[e->operation],
                     e->pid, e->tid, e->monotonic_ns, e->process_start_ns, e->thread_start_ns,
                     e->call_id, e->connection_id, e->result, e->error) < 0 || fflush(output))
+            write_failures++;
+        return 0;
+    }
+    if (e->kind == 3) {
+        const char *operations[] = {"decode", "response", "release"};
+        if (e->operation < AMBIT_MB_DECODE || e->operation > AMBIT_MB_RELEASE ||
+            (e->phase != 1 && e->phase != 2)) { write_failures++; return 0; }
+        if (fprintf(output, "{\"kind\":\"service\",\"sequence\":%llu,\"phase\":\"%s\",\"operation\":\"%s\","
+                    "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
+                    "\"call_id\":%llu,\"request_id\":%llu,\"result\":%lld,\"error\":%u,"
+                    "\"response_type\":%u,\"code_valid\":%u,\"return_code\":%u}\n",
+                    e->sequence, e->phase == 1 ? "begin" : "end", operations[e->operation - AMBIT_MB_DECODE],
+                    e->pid, e->tid, e->monotonic_ns, e->process_start_ns, e->thread_start_ns,
+                    e->call_id, e->request_id, e->result, e->error,
+                    e->response_type, e->code_valid, e->return_code) < 0 || fflush(output))
             write_failures++;
         return 0;
     }
@@ -165,20 +180,28 @@ static int frame(void *ctx_unused, void *data, size_t size)
         if (EVP_DigestUpdate(ctx, e->data[i], e->lengths[i]) != 1) fail("frame digest update");
     }
     hex_digest(ctx, hex); EVP_MD_CTX_free(ctx);
+    unsigned int wire_valid = e->direction == 1 && e->service_call_id &&
+                              e->response_type == 8001 && e->code_valid && e->lengths[2] == 4;
+    unsigned int wire_code = wire_valid ? ambit_boundary_wire_code(e) : 0;
     /* No frame bytes, authentication tokens or process memory are persisted. */
     if (fprintf(output, "{\"kind\":\"frame\",\"sequence\":%llu,\"direction\":\"%s\","
                 "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
-                "\"message_sha256\":\"%s\",\"length\":%u,\"error\":%u,\"call_id\":%llu,\"connection_id\":%llu}\n",
+                "\"message_sha256\":\"%s\",\"length\":%u,\"error\":%u,\"call_id\":%llu,\"connection_id\":%llu,"
+                "\"service_call_id\":%llu,\"request_id\":%llu,\"response_type\":%u,\"code_valid\":%u,"
+                "\"return_code\":%u,\"wire_code_valid\":%u,\"wire_code\":%u}\n",
                 e->sequence, e->direction == 1 ? "send" : "receive", e->pid, e->tid,
                 e->monotonic_ns, e->process_start_ns, e->thread_start_ns, hex, length, e->error,
-                e->call_id, e->connection_id) < 0 || fflush(output))
+                e->call_id, e->connection_id, e->service_call_id, e->request_id,
+                e->response_type, e->code_valid, e->return_code, wire_valid, wire_code) < 0 || fflush(output))
         write_failures++;
     return 0;
 }
-static int query_clients(const char *pin, unsigned int count)
+static int query_clients(const char *pin, unsigned int count, bool negative_query)
 {
     if (!geteuid()) fail("query clients must be unprivileged");
-    if (count < 2 || count > 16) fail("query count must be between 2 and 16");
+    if ((!negative_query && count < 2) || !count || count > 16) fail("invalid bounded query count");
+    struct stat netns;
+    if (stat("/proc/self/ns/net", &netns)) fail("query network namespace unavailable");
     int executable = trusted_file("/usr/bin/scontrol", pin), gate[2]; pid_t children[16];
     if (pipe(gate)) fail("query barrier unavailable");
     for (unsigned int i = 0; i < count; i++) {
@@ -192,9 +215,13 @@ static int query_clients(const char *pin, unsigned int count)
             char token; (void)close(gate[1]);
             if (read(gate[0], &token, 1) != 1) _exit(125);
             (void)close(gate[0]); (void)alarm(10);
-            char *args[] = {"scontrol", "ping", NULL};
+            /* Read-only negative cell. It is only a service-error observation if
+             * the retained service record actually reports a nonzero code.
+             */
+            char *ping_args[] = {"scontrol", "ping", NULL};
+            char *error_args[] = {"scontrol", "show", "job", "2147483646", NULL};
             extern char **environ;
-            fexecve(executable, args, environ); _exit(126);
+            fexecve(executable, negative_query ? error_args : ping_args, environ); _exit(126);
         }
     }
     (void)close(gate[0]);
@@ -210,12 +237,14 @@ static int query_clients(const char *pin, unsigned int count)
     for (unsigned int i = 0; i < count; i++) (void)printf("%s%ld", i ? "," : "", (long)children[i]);
     (void)printf("],\"wait_statuses\":[");
     for (unsigned int i = 0; i < count; i++) (void)printf("%s%d", i ? "," : "", statuses[i]);
-    (void)printf("],\"uid\":%lu}\n", (unsigned long)getuid());
+    (void)printf("],\"uid\":%lu,\"network_namespace_inode\":%llu}\n", (unsigned long)getuid(),
+                 (unsigned long long)netns.st_ino);
     return failed ? 1 : 0;
 }
 int main(int argc, char **argv)
 {
-    if (argc == 4 && !strcmp(argv[1], "--query-clients")) return query_clients(argv[2], (unsigned int)number(argv[3]));
+    if (argc == 4 && !strcmp(argv[1], "--query-clients")) return query_clients(argv[2], (unsigned int)number(argv[3]), false);
+    if (argc == 3 && !strcmp(argv[1], "--query-error")) return query_clients(argv[2], 1, true);
     if (argc == 2 && !strcmp(argv[1], "--self-test")) {
         for (unsigned long long total = 1; total <= AMBIT_FRAME_MAX; total++) {
             unsigned long long sum = 0;
@@ -253,6 +282,25 @@ int main(int argc, char **argv)
             !strstr(line, "\"call_id\":7") || !strstr(line, "\"connection_id\":3") ||
             !strstr(line, "\"result\":-1") || strstr(line, "message_sha256"))
             fail("call record self-test failed");
+        (void)fclose(output);
+        ambit_boundary_event_clear(&sample);
+        sample.kind = 3; sample.operation = AMBIT_MB_RESPONSE; sample.phase = 2;
+        sample.call_id = 9; sample.request_id = 4; sample.result = 5;
+        sample.response_type = 8001; sample.code_valid = 1; sample.return_code = 2017;
+        output = tmpfile(); if (!output) fail("self-test output unavailable");
+        (void)frame(NULL, &sample, sizeof(sample)); rewind(output);
+        if (write_failures || !fgets(line, sizeof(line), output) ||
+            !strstr(line, "\"operation\":\"response\"") || !strstr(line, "\"request_id\":4") ||
+            !strstr(line, "\"return_code\":2017") || !strstr(line, "\"result\":5"))
+            fail("service decision record self-test failed");
+        (void)fclose(output);
+        sample.kind = 1; sample.direction = 1; sample.service_call_id = 9;
+        sample.lengths[2] = 4; sample.data[2][2] = 7; sample.data[2][3] = 225;
+        output = tmpfile(); if (!output) fail("self-test output unavailable");
+        (void)frame(NULL, &sample, sizeof(sample)); rewind(output);
+        if (write_failures || !fgets(line, sizeof(line), output) ||
+            !strstr(line, "\"wire_code_valid\":1") || !strstr(line, "\"wire_code\":2017"))
+            fail("service wire return-code self-test failed");
         (void)fclose(output); return 0;
     }
     if (argc != 8) fail("usage: collector LIBRARY BPF BPF_SHA256 OUTPUT SERVICE_PID CLIENT_UID SECONDS");
@@ -274,6 +322,12 @@ int main(int argc, char **argv)
         {"boundary_send_end", "slurm_send_node_msg", true},
         {"boundary_receive_begin", "slurm_receive_msg", false},
         {"boundary_receive_end", "slurm_receive_msg", true},
+        {"boundary_open_begin", "slurm_open_controller", false},
+        {"boundary_open_end", "slurm_open_controller", true},
+        {"boundary_decode_end", "slurm_unpack_received_msg", true},
+        {"boundary_response_begin", "send_msg_response", false},
+        {"boundary_response_end", "send_msg_response", true},
+        {"boundary_release", "slurm_free_msg", false},
     };
     size_t offsets[sizeof(probes) / sizeof(probes[0])];
     for (size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); i++)
@@ -339,10 +393,13 @@ int main(int argc, char **argv)
     require_mapping(pid, lib);
     if (fprintf(output, "{\"kind\":\"terminal\",\"observed\":%llu,\"emitted\":%llu,"
                 "\"lost\":%llu,\"read_failures\":%llu,\"write_failures\":%llu,"
-                "\"tracking_failures\":%llu,\"pending_calls\":%llu,\"active_connections\":%llu}\n",
+                "\"tracking_failures\":%llu,\"pending_calls\":%llu,\"active_connections\":%llu,"
+                "\"pending_service_calls\":%llu,\"active_requests\":%llu}\n",
                 counts.observed, counts.emitted, counts.lost, counts.read_failures, write_failures,
-                counts.tracking_failures, counts.pending_calls, counts.active_connections) < 0 ||
+                counts.tracking_failures, counts.pending_calls, counts.active_connections,
+                counts.pending_service_calls, counts.active_requests) < 0 ||
         fflush(output) || fsync(outfd) || fclose(output)) fail("terminal write failed");
     ring_buffer__free(ring); bpf_object__close(obj); (void)close(lib); (void)close(objfd);
-    return (counts.lost || counts.read_failures || write_failures || counts.tracking_failures || counts.pending_calls) ? 65 : 0;
+    return (counts.lost || counts.read_failures || write_failures || counts.tracking_failures ||
+            counts.pending_calls || counts.pending_service_calls) ? 65 : 0;
 }

@@ -1,5 +1,23 @@
 # AMBIT Production Readiness and Release Gates
 
+## Service-response diagnostic implemented locally — 2026-11-12
+
+The next v0.3 acquisition links daemon decode, response and request retirement
+through an observed request lifetime. It retains plain Slurm return codes,
+response-function results and client receipt separately. A read-only service-error
+query and private-network-namespace connection failures accompany successful pings.
+Replay requires native evidence for each case; command exits cannot substitute.
+This remains the bounded scheduler feasibility prototype, with all production
+admission flags false. New build 006 and diagnostic 005 are required. No v0.3
+White Lion result is claimed; the successful v0.2 observations below stay unchanged.
+
+Native initialization/byte-order fixture, strict host C compilation, optimized
+clear IR (3,200 volatile zero-byte stores; no memset call), shell syntax and YAML
+parsing passed locally. Python/pytest and Git were not executed by the assistant.
+Portable regressions and Linux build/verifier/live three-case replay remain for
+the user. Cross-host correlation and the broader TODO 4 gate remain open; the
+Nov 12 23:45 CET feasibility deadline is unchanged.
+
 ## Checkpoint prototype prepared, not platform demonstrated — 2026-11-12
 
 Build `20261112-feasibility-005` and diagnostic

@@ -1,5 +1,21 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Prepare exact service-response decision diagnostic
+
+Inspected the pinned Slurm response/decode/free paths and verified the new
+attachment symbols in the retained library. Added semantic regressions before
+implementing request lifetime tracking across daemon workers, plain return-code
+capture and independent replay. Service error, response transport and unknown
+outcome remain separate; nonzero codes are not called permission denials.
+Added a read-only missing-job query and isolated-network connection-failure cells
+alongside the successful ping burst, with retained receipts and native-evidence
+checks. No host network or scheduler configuration changes are introduced.
+
+Native fixture, strict C/IR, shell and YAML checks passed. Python/pytest, Git and
+White Lion execution were not run by the assistant. This is locally implemented
+v0.3 diagnostic work, not platform qualification, complete G or a closed TODO 4.
+Old captures remain unchanged; the one-day checkpoint deadline still applies.
+
 ## 2026-11-12 — Inspect live client lifetimes and observed overlap
 
 Diagnostic 004 with build 005 completed. Checked the capture digest, all 115 record

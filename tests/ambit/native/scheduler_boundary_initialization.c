@@ -42,5 +42,11 @@ int main(void)
     ambit_boundary_event_clear(&storage.event);
     for (size_t i = 0; i < sizeof(storage.event); i++)
         if (bytes[i] != 0) return 4;
+    /* The supported return-code body is network byte order, not host order. */
+    storage.event.data[2][0] = 0x12;
+    storage.event.data[2][1] = 0x34;
+    storage.event.data[2][2] = 0x56;
+    storage.event.data[2][3] = 0x78;
+    if (ambit_boundary_wire_code(&storage.event) != 0x12345678U) return 9;
     return 0;
 }

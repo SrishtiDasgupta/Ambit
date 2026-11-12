@@ -23,7 +23,11 @@ struct {
  */
 struct ambit_mb_connection_key { __u64 process_start, pointer; __u32 pid, pad; };
 struct ambit_mb_call_key { __u64 pid_tid, thread_start; __u32 operation, pad; };
-struct ambit_mb_call_state { struct ambit_mb_connection_key connection; __u64 call_id, connection_id; };
+struct ambit_mb_call_state {
+    struct ambit_mb_connection_key connection;
+    __u64 call_id, connection_id, request_id;
+    __u32 response_type, code_valid, return_code, pad;
+};
 struct {
     __uint(type, BPF_MAP_TYPE_HASH); __uint(max_entries, 4096);
     __type(key, struct ambit_mb_connection_key); __type(value, __u64);
@@ -32,6 +36,10 @@ struct {
     __uint(type, BPF_MAP_TYPE_HASH); __uint(max_entries, 4096);
     __type(key, struct ambit_mb_call_key); __type(value, struct ambit_mb_call_state);
 } ambit_mb_calls SEC(".maps");
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH); __uint(max_entries, 4096);
+    __type(key, struct ambit_mb_connection_key); __type(value, __u64);
+} ambit_mb_reqs SEC(".maps");
 
 /* These user-space layouts are restricted to the pinned Slurm build, not CO-RE. */
 struct slurm_buffer { __u32 magic, padding; __u64 head; __u32 size, processed; };
@@ -102,7 +110,7 @@ static __always_inline int track_call(__u64 pointer, __u32 operation, __u32 phas
         state.connection.pid = e->pid;
         state.connection.process_start = e->process_start_ns;
         state.connection.pointer = pointer;
-        if (operation != AMBIT_MB_CREATE) {
+        if (operation != AMBIT_MB_CREATE && operation != AMBIT_MB_OPEN) {
             __u64 *cid = bpf_map_lookup_elem(&ambit_mb_conns, &state.connection);
             if (cid) state.connection_id = *cid;
         }
@@ -116,7 +124,9 @@ static __always_inline int track_call(__u64 pointer, __u32 operation, __u32 phas
             struct ambit_mb_call_state state = *stored;
             e->call_id = state.call_id; e->connection_id = state.connection_id;
             e->result = result;
-            if (operation == AMBIT_MB_CREATE) {
+            if (operation == AMBIT_MB_OPEN) {
+                e->result = pointer ? 0 : -1;
+            } else if (operation == AMBIT_MB_CREATE) {
                 e->result = pointer ? 0 : -1;
                 if (pointer) {
                     state.connection.pointer = pointer;
@@ -139,6 +149,72 @@ static __always_inline int track_call(__u64 pointer, __u32 operation, __u32 phas
     return publish(e, n);
 }
 
+static __always_inline int track_service(__u64 pointer, __u32 operation, __u32 phase,
+                                         __s64 result, __u32 response_type, __u64 data)
+{
+    struct ambit_boundary_counts *n = scope_counts();
+    if (!n) return 0;
+    __u32 zero = 0;
+    struct ambit_boundary_config *cfg = bpf_map_lookup_elem(&ambit_mb_cfg, &zero);
+    if (!cfg || (__u32)(bpf_get_current_pid_tgid() >> 32) != cfg->service_pid) return 0;
+    struct ambit_boundary_event *e = new_event(n);
+    if (!e) return 0;
+    e->kind = 3; e->operation = operation; e->phase = phase;
+    struct ambit_mb_call_key key = {};
+    event_call_key(&key, e, operation);
+    if (phase == 1) {
+        struct ambit_mb_call_state state = {};
+        state.call_id = e->sequence;
+        state.connection.pid = e->pid;
+        state.connection.process_start = e->process_start_ns;
+        state.connection.pointer = pointer;
+        e->call_id = state.call_id;
+        if (operation == AMBIT_MB_DECODE) {
+            state.request_id = state.call_id;
+            if (!pointer || bpf_map_update_elem(&ambit_mb_reqs, &state.connection, &state.request_id, BPF_NOEXIST))
+                e->error = 20;
+            else __sync_fetch_and_add(&n->active_requests, 1);
+        } else {
+            __u64 *rid = bpf_map_lookup_elem(&ambit_mb_reqs, &state.connection);
+            if (rid) state.request_id = *rid;
+        }
+        e->request_id = state.request_id;
+        if (operation == AMBIT_MB_RESPONSE) {
+            state.response_type = response_type;
+            if (response_type == 8001) {
+                if (bpf_probe_read_user(&state.return_code, sizeof(state.return_code), (void *)data)) e->error = 21;
+                else state.code_valid = 1;
+            }
+            e->response_type = state.response_type; e->code_valid = state.code_valid; e->return_code = state.return_code;
+        }
+        if (operation == AMBIT_MB_RELEASE) {
+            /* Retire before free can recycle the address in another thread.
+             * This means release-entry observed, not proof that free returned.
+             */
+            if (state.request_id) {
+                if (bpf_map_delete_elem(&ambit_mb_reqs, &state.connection)) e->error = 22;
+                else __sync_fetch_and_sub(&n->active_requests, 1);
+            }
+        } else {
+            if (bpf_map_update_elem(&ambit_mb_calls, &key, &state, BPF_NOEXIST)) e->error = 23;
+            else __sync_fetch_and_add(&n->pending_service_calls, 1);
+        }
+    } else {
+        struct ambit_mb_call_state *stored = bpf_map_lookup_elem(&ambit_mb_calls, &key);
+        if (!stored) e->error = 24;
+        else {
+            struct ambit_mb_call_state state = *stored;
+            e->call_id = state.call_id; e->request_id = state.request_id;
+            e->response_type = state.response_type; e->code_valid = state.code_valid; e->return_code = state.return_code;
+            e->result = result;
+            if (bpf_map_delete_elem(&ambit_mb_calls, &key)) e->error = 25;
+            else __sync_fetch_and_sub(&n->pending_service_calls, 1);
+        }
+    }
+    if (e->error) __sync_fetch_and_add(&n->tracking_failures, 1);
+    return publish(e, n);
+}
+
 static __always_inline int capture(__u64 pointer, __u32 direction)
 {
     struct ambit_boundary_counts *n = scope_counts();
@@ -150,6 +226,12 @@ static __always_inline int capture(__u64 pointer, __u32 direction)
     event_call_key(&key, e, direction == 1 ? AMBIT_MB_SEND : AMBIT_MB_RECEIVE);
     struct ambit_mb_call_state *call = bpf_map_lookup_elem(&ambit_mb_calls, &key);
     if (call) { e->call_id = call->call_id; e->connection_id = call->connection_id; }
+    key.operation = direction == 1 ? AMBIT_MB_RESPONSE : AMBIT_MB_DECODE;
+    struct ambit_mb_call_state *service = bpf_map_lookup_elem(&ambit_mb_calls, &key);
+    if (service) {
+        e->service_call_id = service->call_id; e->request_id = service->request_id;
+        e->response_type = service->response_type; e->code_valid = service->code_valid; e->return_code = service->return_code;
+    }
     if (direction == 1) {
         __u64 parts[3] = {};
         if (bpf_probe_read_user(parts, sizeof(parts), (void *)pointer)) e->error = 2;
@@ -203,7 +285,29 @@ int boundary_send(struct pt_regs *ctx)
 
 SEC("uprobe/receive")
 int boundary_receive(struct pt_regs *ctx)
-{ return capture(PT_REGS_PARM3(ctx), 2); }
+{
+    track_service(PT_REGS_PARM1(ctx), AMBIT_MB_DECODE, 1, 0, 0, 0);
+    return capture(PT_REGS_PARM3(ctx), 2);
+}
+
+SEC("uretprobe/decode")
+int boundary_decode_end(struct pt_regs *ctx)
+{ return track_service(0, AMBIT_MB_DECODE, 2, (__s32)PT_REGS_RC(ctx), 0, 0); }
+SEC("uprobe/response")
+int boundary_response_begin(struct pt_regs *ctx)
+{ return track_service(PT_REGS_PARM1(ctx), AMBIT_MB_RESPONSE, 1, 0, PT_REGS_PARM2(ctx), PT_REGS_PARM3(ctx)); }
+SEC("uretprobe/response")
+int boundary_response_end(struct pt_regs *ctx)
+{ return track_service(0, AMBIT_MB_RESPONSE, 2, (__s32)PT_REGS_RC(ctx), 0, 0); }
+SEC("uprobe/release")
+int boundary_release(struct pt_regs *ctx)
+{ return track_service(PT_REGS_PARM1(ctx), AMBIT_MB_RELEASE, 1, 0, 0, 0); }
+SEC("uprobe/open")
+int boundary_open_begin(struct pt_regs *ctx)
+{ (void)ctx; return track_call(0, AMBIT_MB_OPEN, 1, 0); }
+SEC("uretprobe/open")
+int boundary_open_end(struct pt_regs *ctx)
+{ return track_call(PT_REGS_RC(ctx), AMBIT_MB_OPEN, 2, 0); }
 
 SEC("uprobe/create")
 int boundary_create_begin(struct pt_regs *ctx)

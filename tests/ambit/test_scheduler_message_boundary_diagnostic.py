@@ -76,10 +76,29 @@ def test_bpf_map_namespace_and_collector_lookups_agree():
     collector = (root / "message_boundary.c").read_text()
     definitions = re.findall(r'\}\s+([A-Za-z_]\w*)\s+SEC\("\.maps"\);', bpf)
     lookups = re.findall(r'bpf_object__find_map_fd_by_name\(obj,\s*"([^"]+)"\)', collector)
-    assert len(definitions) == len(set(definitions)) == 5
+    assert len(definitions) == len(set(definitions)) == 6
     assert all(name.startswith("ambit_") and len(name) <= 15 for name in definitions)
     assert set(lookups) == {"ambit_mb_cfg", "ambit_mb_stats", "ambit_mb_events"}
     assert set(lookups) <= set(definitions)
+
+
+def test_service_fault_case_is_confined_to_a_private_namespace_and_retained():
+    root = Path(__file__).resolve().parents[2]
+    play = yaml.safe_load((root / "deploy/ansible/scheduler_message_boundary_diagnostic_v01.yml").read_text())[0]
+    tasks = play["tasks"]
+    fault = next(t for t in tasks if t.get("register") == "boundary_fault_job")
+    negative = next(t for t in tasks if t.get("register") == "boundary_negative_job")
+    assert fault["ansible.builtin.command"]["argv"][:7] == [
+        "/usr/bin/unshare", "--net", "--", "/usr/sbin/runuser", "-u", "{{ boundary_user }}", "--"]
+    assert "--query-error" in negative["ansible.builtin.command"]["argv"]
+    retained = next(t for t in tasks if t["name"] == "Save command results privately on the Mac")
+    content = retained["ansible.builtin.copy"]["content"]
+    assert "'negative_queries': boundary_negative_results" in content
+    assert "'fault_queries': boundary_fault_results" in content
+    for t in (fault, negative):
+        assert t["ignore_errors"] is True
+        assert t["async"] == 15
+        assert t.get("become_user", play["become_user"]) == "root"
 
 
 def capture():

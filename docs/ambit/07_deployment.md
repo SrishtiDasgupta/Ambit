@@ -10,13 +10,13 @@ publication; `AMBIT_VMLINUX_H` must name the retained regular kernel header:
 ```bash
 AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
   ./scripts/prepare_scheduler_message_boundary_diagnostic_v01.sh \
-  20261112-feasibility-005
+  20261112-feasibility-006
 ```
 
 The build uses libbpf and OpenSSL and runs an unprivileged native digest self-test.
 Retain the reported collector/BPF hashes. On the Mac, prepare a fresh private
 extra-vars JSON containing `ambit_boundary_id` (for example,
-`scheduler-message-boundary-20261112-001`), `ambit_boundary_build` (the reported
+`scheduler-message-boundary-20261112-005`), `ambit_boundary_build` (the reported
 absolute build directory), `ambit_boundary_collector_sha256`,
 `ambit_boundary_bpf_sha256` and `ambit_boundary_scontrol_sha256`. The last pin must
 identify the actual management-host `/usr/bin/scontrol`; mismatch prevents the
@@ -27,13 +27,14 @@ query workload. Optional `ambit_boundary_query_count` is bounded to 2–16 (defa
 AMBIT_ANSIBLE_LIMIT=white-lion-mgmt \
   ./deploy/ansible/run_white_lion_ansible.sh \
   deploy/ansible/scheduler_message_boundary_diagnostic_v01.yml \
-  -e @temp/scheduler-message-boundary-20261112-001-inputs.json \
-  > temp/scheduler-message-boundary-20261112-001.log 2>&1
+  -e @temp/scheduler-message-boundary-20261112-005-inputs.json \
+  > temp/scheduler-message-boundary-20261112-005.log 2>&1
 ```
 
 The playbook fetches artifacts through the build owner's login access, stages
 root-owned pinned copies, starts temporary capture, runs bounded same-UID ping clients
-from a pipe barrier, and saves `commands.json` and `capture.jsonl` privately on the
+from a pipe barrier, a read-only missing-job query, and two pings in a private
+network namespace. It saves `commands.json` and `capture.jsonl` privately on the
 Mac under `temp/<ambit_boundary_id>/`. It retains failures before its final assert.
 Capture detaches on exit and does not modify Slurm configuration or restart it.
 Do not reuse a run ID or overwrite failed captures.
@@ -41,23 +42,35 @@ Do not reuse a run ID or overwrite failed captures.
 Query command and async-status modules run as root; `/usr/sbin/runuser` drops
 privilege only for the pinned query helper. This avoids Ansible's cross-user
 temporary-file ACL dependency while keeping the actual Slurm queries unprivileged.
-Launch errors are retained in `commands.json` before the final gate. The new v0.2
-client-lifetime capture requires a fresh collector/BPF build; build 004 cannot be
-used with the new query-client invocation. Always use a fresh diagnostic ID.
+Launch errors are retained in `commands.json` before the final gate. The v0.3
+service-lifetime capture requires a fresh collector/BPF build; build 005 lacks
+the new service probes and negative-query helper. Always use a fresh diagnostic ID.
+The management host must provide `/usr/bin/unshare` and allow root to create a
+private network namespace. Only the isolated cell enters it; the host network is
+unchanged. Slurm commands still run as the unprivileged user. A timeout, namespace
+setup failure, or unsupported response is retained and cannot pass as the desired
+communication-failure or service-error observation.
 
 For local inspection, the user runs:
 
 ```bash
 python -m src.ambit.scheduler_message_boundary_diagnostic \
-  temp/scheduler-message-boundary-20261112-001/capture.jsonl \
-  --sha256 CAPTURE_SHA256_FROM_THE_PLAYBOOK
+  temp/scheduler-message-boundary-20261112-005/capture.jsonl \
+  --sha256 CAPTURE_SHA256_FROM_THE_PLAYBOOK \
+  --commands temp/scheduler-message-boundary-20261112-005/commands.json \
+  --commands-sha256 COMMANDS_SHA256
 ```
 
+Obtain `COMMANDS_SHA256` on the Mac with `shasum -a 256` on that exact retained
+file. Save the analyzer output to a fresh file. Supplying only one of the commands
+arguments is rejected. Omitting both inspects capture alone and does not check
+the three cells. Successful helper exits alone do not establish native results.
+
 All correspondences remain diagnostic. A zero command return code or successful
-frame match does not close the feasibility checkpoint. Build 004's v0.1 capture
-and analyzer replay passed, with reply ambiguity retained. The new lifetime
-capture is not yet platform demonstrated. Portable checks:
-`python -m pytest -q tests/ambit/test_scheduler_message_boundary_diagnostic.py tests/ambit/test_scheduler_boundary_connections.py`.
+frame match does not close the feasibility checkpoint. Build 005's v0.2 capture
+and replay demonstrated eight client exchanges and three overlapping pairs;
+the new v0.3 service tracking is not yet platform demonstrated. Portable checks:
+`python -m pytest -q tests/ambit/test_scheduler_message_boundary_diagnostic.py tests/ambit/test_scheduler_boundary_connections.py tests/ambit/test_scheduler_service_boundary_diagnostic.py`.
 
 ## Scheduler service implementation diagnostic
 

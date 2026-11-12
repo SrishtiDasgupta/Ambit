@@ -182,12 +182,68 @@
       when: not (boundary_ready.failed | default(false))
       register: boundary_queries
       ignore_errors: true
+    - name: Start one read-only service-error query
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - "{{ boundary_user }}"
+          - --
+          - "{{ boundary_input_root }}/ambit-scheduler-message-boundary"
+          - --query-error
+          - "{{ ambit_boundary_scontrol_sha256 }}"
+        chdir: /
+      async: 15
+      poll: 0
+      when: not (boundary_ready.failed | default(false))
+      register: boundary_negative_job
+      ignore_errors: true
+    - name: Start communication-failure clients in a private network namespace
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/unshare
+          - --net
+          - --
+          - /usr/sbin/runuser
+          - -u
+          - "{{ boundary_user }}"
+          - --
+          - "{{ boundary_input_root }}/ambit-scheduler-message-boundary"
+          - --query-clients
+          - "{{ ambit_boundary_scontrol_sha256 }}"
+          - '2'
+        chdir: /
+      async: 15
+      poll: 0
+      when: not (boundary_ready.failed | default(false))
+      register: boundary_fault_job
+      ignore_errors: true
     - name: Retain all query outcomes without reinterpreting them
       ansible.builtin.async_status:
         jid: "{{ boundary_queries.ansible_job_id }}"
       when: boundary_queries.ansible_job_id is defined
       register: boundary_query_results
       until: boundary_query_results.finished | default(false)
+      retries: 20
+      delay: 1
+      failed_when: false
+      changed_when: false
+    - name: Retain the service-error query outcome
+      ansible.builtin.async_status:
+        jid: "{{ boundary_negative_job.ansible_job_id }}"
+      when: boundary_negative_job.ansible_job_id is defined
+      register: boundary_negative_results
+      until: boundary_negative_results.finished | default(false)
+      retries: 20
+      delay: 1
+      failed_when: false
+      changed_when: false
+    - name: Retain the isolated communication-failure outcomes
+      ansible.builtin.async_status:
+        jid: "{{ boundary_fault_job.ansible_job_id }}"
+      when: boundary_fault_job.ansible_job_id is defined
+      register: boundary_fault_results
+      until: boundary_fault_results.finished | default(false)
       retries: 20
       delay: 1
       failed_when: false
@@ -204,7 +260,7 @@
       ansible.builtin.copy:
         dest: "{{ boundary_local }}/commands.json"
         mode: '0600'
-        content: "{{ {'capture': boundary_capture_result, 'query_launch': boundary_queries, 'queries': boundary_query_results, 'readiness': boundary_ready, 'platform_qualified': false} | to_nice_json }}\n"
+        content: "{{ {'capture': boundary_capture_result, 'query_launch': boundary_queries, 'queries': boundary_query_results, 'negative_launch': boundary_negative_job, 'negative_queries': boundary_negative_results, 'fault_launch': boundary_fault_job, 'fault_queries': boundary_fault_results, 'readiness': boundary_ready, 'platform_qualified': false} | to_nice_json }}\n"
       delegate_to: localhost
       become: false
       no_log: true
@@ -235,3 +291,7 @@
           - (boundary_capture_result.rc | default(65)) == 0
           - boundary_query_results.finished | default(false)
           - (boundary_query_results.rc | default(65)) == 0
+          - boundary_negative_results.finished | default(false)
+          - (boundary_negative_results.rc | default(65)) == 1
+          - boundary_fault_results.finished | default(false)
+          - (boundary_fault_results.rc | default(65)) == 1

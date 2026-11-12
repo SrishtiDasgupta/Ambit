@@ -367,6 +367,46 @@ correspondences and always leaves causal attribution, scheduler outcomes and
 platform qualification false. Do not promote its output into the represented
 `scheduler_rpc_evidence` contract or claim the one-day feasibility criteria passed.
 
+#### Service request decisions — prepared 2026-11-12, not platform-qualified
+
+Diagnostic v0.3 extends the captured client lifetimes below with daemon-side
+`slurm_unpack_received_msg` entry/return, `send_msg_response` entry/return and
+`slurm_free_msg` entry. Decode entry assigns a fresh request ID; the internal map
+binds its address to the daemon process lifetime. Response workers must look up
+that same live request. Release entry retires the address before reuse; it is not
+proof that deallocation returned. Duplicate live requests, missing returns, map
+failure and capture loss reject clean replay. All sixteen probes must attach
+before collection is enabled.
+
+The exact-version [response implementation](https://github.com/SchedMD/slurm/blob/slurm-25-05-3-1/src/common/slurm_protocol_api.c)
+passes the original request to `send_msg_response`. Only `RESPONSE_SLURM_RC`
+(8001) is interpreted: its data is one uint32 return code, checked against the
+four-byte serialized response body when captured. Other response types remain
+unresolved. A zero response-function return may mean queued output, so it alone
+does not establish delivery. The bounded synchronous case also requires a unique
+request frame, successful decode, a complete client exchange, matching response
+bytes, one response call and observed request retirement. Cross-thread daemon
+handling is supported through that request lifetime, never time proximity.
+
+The report keeps service code, response-function result and client-receive evidence
+separate. Nonzero codes are not generically permission denials. A failed
+`slurm_open_controller` call remains a communication failure with unknown scheduler
+outcome. These symbols are defined in the pinned retained library; live argument
+and lifetime behavior still require a new White Lion capture.
+
+The diagnostic runs ordinary unprivileged pings, a read-only query for job
+2147483646, and pings from a fresh private network namespace. It does not change
+the host network, create jobs or require the AMBIT gateway. The negative query
+passes its cell only if an actual nonzero service response is captured and
+received. The isolated clients require captured failed connection openings and
+normal nonzero exits, not timeouts or absence of a reply alone. The namespace and
+child receipts identify diagnostic cells, not general workflow attribution.
+
+All global authority/admission flags stay false. Unsupported response types,
+unmatched requests, source mutation during capture, unattested client mappings,
+asynchronous queued response delivery and cross-host correlation remain explicit
+limits. This increment neither closes TODO 4 nor extends the one-day deadline.
+
 #### Captured client lifetimes — prepared 2026-11-12, not platform-qualified
 
 The next diagnostic increment adds entry/return observations of `conn_g_create`,

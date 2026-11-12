@@ -2,8 +2,29 @@
 
 ## Experimental scheduler boundary diagnostic — 2026-11-12
 
-New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.2`.
-It adds connection/call IDs on frames, explicit call begin/end records with
+New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.3`.
+It adds service decode/response/release records, request and service-call IDs,
+typed return-code availability, exact uint32 service and wire codes, and terminal
+pending-service-call/active-request counts. Client `open` returns record success
+as zero and a null connection result as -1. Request IDs are generated at decode
+entry and retired at free entry, with process lifetime ownership across threads.
+No pointer is published as an identity. Missing returns and inventory disagreement
+reject replay; unfinished requests and unsupported response types remain unresolved.
+
+`service_responses` separates the numeric response from response-function return
+and observed client receipt. `client_transport_failures` retains unknown scheduler
+outcomes. `permission_decision` remains `not-classified`; the diagnostic does not
+map arbitrary nonzero codes to denials. The optional independently digest-pinned
+`commands.json` replay checks success, nonzero service response and isolated
+connection failure against native records. Test child receipts cannot supply
+missing service observations. All global authority flags remain false.
+
+The reader still inspects sealed v0.1/v0.2 captures without inventing v0.3 fields.
+This preservation reader is not an old production acquisition path. New capture
+requires the new native collector and BPF together.
+
+The earlier `ambit.scheduler-message-boundary-diagnostic/v0.2`
+adds connection/call IDs on frames, explicit call begin/end records with
 operation and signed return value, plus tracking failures, pending-call and
 active-connection terminal counts. Sequence/counter accounting covers all records.
 Call and connection ownership are independently replayed, including process/thread
