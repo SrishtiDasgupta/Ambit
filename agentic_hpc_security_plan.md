@@ -67,6 +67,16 @@ The dependency audit and next acceptance boundary are in
 `docs/ambit/03_architecture_and_trust.md`. Reconcile the current controller interface
 with this decision before collecting an affected scientific comparison.
 
+Scoped implementation milestone (2026-11-12): the non-gateway owned-job lifecycle
+and independent RPC/production coverage replay passed for job 14517, manifest
+`e599fe38501f3e17cf1b38b5653d5adafe7a7771475f41ebfea20220ffd09e51`.
+Together with the retained direct/renamed/no-client and registered-adapter
+receipts, this completes TODO 4's declared integration/qualification deliverable.
+Proceed to TODO 5, workflow-orchestrator container/device applicability. This
+milestone does not establish global scheduler inventory, cross-adapter graph
+union, reachable authority G or scientific admission, and does not narrow the
+research claim. Those completeness dependencies remain explicit release gates.
+
 Presentation clarification (2026-11-12): describe the treatments as agentic and
 deterministic HPC workflows, and their decision-making component as the workflow
 orchestrator. Existing code/schema terminology `controller` denotes that component,

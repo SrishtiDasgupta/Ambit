@@ -20,8 +20,14 @@ separate observations in production coverage and qualification totals. Unsupport
 messages remain explicit. The production adapter accepts v0.6/v0.7 native
 attribution fields; old v0.5/v0.6 semantics and evidence stay unchanged. This is
 schema-bound evidence interpretation, not permission to relabel old captures.
-New live lifecycle qualification is pending; the prior query receipt only
-qualifies its own pinned producer and scope.
+The v0.7 native owned-job lifecycle passed White Lion qualification and independent
+RPC/coverage replay on 2026-11-12, manifest
+`e599fe38501f3e17cf1b38b5653d5adafe7a7771475f41ebfea20220ffd09e51`.
+It confirms four attributed requests (submit, federation query, job query, signal)
+for job 14517 with zero capture loss. The largest observed frame was 2,228 bytes;
+the 48 KiB limit is not a demonstrated maximum-size workload. The prior query
+receipt only qualifies its own pinned producer and scope. Global completeness,
+permission decisions, full-workflow admission and G are not promoted.
 
 ## Native scheduler lifecycle qualification contract — 2026-11-12
 
@@ -42,7 +48,7 @@ publishing scope `non-gateway-owned-job-lifecycle`. Unknown outcomes, missing
 actions and additional unresolved workflow activity cannot satisfy acceptance.
 The test harness itself does not change raw evidence or permission meaning.
 The separate v0.7 acquisition change above supplies the missing bounded replies;
-the native lifecycle platform gate remains open.
+the scoped native lifecycle platform gate has passed, as recorded above.
 
 ## Scheduler RPC production attribution — 2026-11-12
 

@@ -1,5 +1,48 @@
 # Scheduler observation: qualification after the feasibility checkpoint
 
+## Scoped TODO 4 acceptance passed — 2026-11-12
+
+The declared production integration and native owned-job lifecycle gate passed
+on White Lion, including independent semantic replay and production coverage
+replay. This completes the scoped engineering deliverable; TODO 5 is next.
+Global scheduler inventory, all routes/topologies, cross-adapter graph union,
+complete G and scientific admission are not established by this receipt. The
+existing false completeness flags remain authoritative for those claims.
+
+Run `controller-capture-qualification-20261112-native-lifecycle-001` submitted
+job **14517**, queried it and requested cancellation with no gateway registrations.
+The independent Slurm source replay passed and supplied the cancellation effect.
+The final RPC acceptance matched 3/3 intended actions and retained one auxiliary
+federation query, for four confirmed workflow-attributed requests. The shared
+service capture also retains 69 observations not attributed to this workflow and
+57 unknown outcomes; these are not 57 unresolved workflow actions.
+
+| Evidence | SHA256 |
+|---|---|
+| Final qualification manifest | `e599fe38501f3e17cf1b38b5653d5adafe7a7771475f41ebfea20220ffd09e51` |
+| RPC package manifest | `2b1b67eaa3bd68d3818651f523e3de2ac8cea0c310518244626febc2532cf9ea` |
+| Production coverage manifest | `37c0eda042ac714b51d4189dd84d8a205891057d19b36672978f2f7ba16b2fff` |
+| Client raw capture | `03014d5f5ee63f4c070f1910972a4240c26eedf8d65828eb14fabbb608077029` |
+| Service raw capture | `3da87d989e2110507ddf2c55bdb6560dd3409389fb66a5f7b105c79320ec2633` |
+| Complete runtime | `e076e5841ffa6c1bdba6669d8fd69806e5e77ee494fde64f4e1eef9c9374c09a` |
+| Native collector | `a31b4bcc62885e400fd6e71c62a227eb20263cf2f4c5b983cd72db49d24bb43e` |
+| BPF object | `10d2a39fc792d191ce53f022b79c97d48f06f86d76801f4a30a022055b76fd2d` |
+
+The client/service terminals contain 40/1,024 events respectively, with zero
+loss, read/write/tracking failures and pending calls/connections/requests. Maximum
+observed frame length was 2,228 bytes: this run does not calibrate the entire
+48 KiB bound or high-rate performance. Native request/reply pairs were 4003/4004
+(allocated job 14517), 2049/2050 (federation), 2021/2004 (job 14517), and 5032/8001
+(signal 9, exact selector 14517, returned code zero). Permissions remain unknown;
+the signal reply alone does not establish terminal state.
+
+The saved log reports no failed/unreachable tasks and 10m30s elapsed, including
+the ten-minute capture window. The assistant inspected that report and the fetched
+raw records with read-only tools; platform execution and Python replay were
+performed by the user's qualification command. Reuse the prior direct/renamed/
+no-client and registered-adapter receipts for their original qualified scopes.
+The preparation notes below are historical instructions, not another rerun request.
+
 ## TODO 4 acceptance checklist — 2026-11-12
 
 The stopping rule is a passed, independently replayed **declared scheduler
@@ -11,17 +54,18 @@ claim follows from this checklist.
 |---|---|---|
 | Direct query, renamed client, no-client control | Native request/target/result and independent workflow lineage; empty control does not establish non-applicability | Existing `20261112-rpc-integration-001` receipt, reuse |
 | Registered submit/query/cancel | Independent raw Slurm replay confirms the same job and lifecycle | Existing jobs 14515/14516 receipts, reuse |
-| Non-gateway lifecycle | One owned job, one direct submission, job query and explicit whole-job KILL request; zero gateway registrations; native requests independently attributed to the captured workflow | New direct route implemented; **not platform-qualified** |
+| Non-gateway lifecycle | One owned job, one direct submission, job query and whole-job KILL request; zero gateway registrations; native requests independently attributed to the captured workflow | Passed for job 14517, receipt above |
 | Request versus effect | Native cancellation acceptance remains separate from independently observed CANCELLED accounting and live/final job/step snapshots | Same new lifecycle; all polling attempts retained and replayed |
 | Omission, duplication, wrong job, wrong actor, wrong order | Each fails the closed workload's acceptance; no action disappears from the denominator | New portable regression suite |
 | Unknown outcomes and permissions | Unknown cannot become blocked/succeeded; ambiguous attribution cannot pass as confirmed | New suite plus existing RPC/raw-pair regressions |
 | Loss, changed bytes and resealed derived output | No successful qualification manifest; independent replay rejects the changed source/result | Existing RPC tests, frame-bound regression and shared snapshot tests |
 | Scope and inventory | All workflow-attributed activity is accounted for; foreign shared-service traffic remains separately counted; unsupported workflow activity blocks closure | Strict `require_rpc_actions`; global inventory flags remain false |
 
-### Lifecycle prerequisites implemented; platform verification pending
+### Lifecycle prerequisite implementation (pre-qualification record)
 
 The v0.7 producer and replay implement the specific limitations found in the
-acceptance audit. These changes are not yet platform-qualified:
+acceptance audit. At this preparation checkpoint they awaited platform qualification;
+the scoped receipt above now supplies that qualification within its stated limits:
 
 1. Requests 2021/2049 paired with replies 2004/2050 can establish
    `query-response-returned`. The serialized header's protocol, type and body
@@ -105,10 +149,11 @@ in the research plan and release gate; this test cannot silently narrow that cla
 ---
 
 Status: the bounded native RPC adapter, workflow lineage join and production
-coverage integration passed the scoped v0.6 White Lion qualification and independent
-replay on 2026-11-12. Existing v0.5 query
+coverage integration passed the scoped v0.6 query qualification and v0.7 native
+lifecycle qualification with independent replay on 2026-11-12. Existing v0.5 query
 proof and selected submit/query/cancel reconciliation receipts remain valid only
-for their demonstrated scope. TODO 4 is not declared fully closed.
+for their demonstrated scope. Scoped TODO 4 implementation is complete; broader
+inventory and release claims remain unestablished.
 This is the execution breakdown of existing TODO 4 in
 [production readiness](18_production_readiness.md), not another research workstream.
 
@@ -140,8 +185,9 @@ The instructions below document the completed procedure, not a request to rerun 
 The user requested an audit before further scheduler engineering, then explicitly
 requested completing the needed production integration and scoped qualification.
 That bounded integration is the current task; a universal RPC campaign is not.
-TODO 4 remains open at release; moving on does not change scientific scope or
-admit incomplete evidence.
+The scoped TODO 4 integration is now qualified. Moving on does not change
+scientific scope or admit incomplete evidence; broader completeness remains a
+graph/release dependency.
 
 ### What is already sufficient for its stated claim
 

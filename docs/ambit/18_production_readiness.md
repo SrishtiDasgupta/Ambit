@@ -1,5 +1,29 @@
 # AMBIT Production Readiness and Release Gates
 
+## Scoped TODO 4 production integration and lifecycle qualified — 2026-11-12
+
+User-run `controller-scheduler-native-lifecycle-20261112-001` passed with zero
+failed/unreachable tasks in 10m30s. Job 14517 had zero gateway registrations,
+3/3 intended native actions and one retained auxiliary federation query, giving
+four confirmed workflow-attributed requests. Independent Slurm replay supplied
+cancellation effect; independent RPC and production coverage replay passed.
+Final manifest: `e599fe38501f3e17cf1b38b5653d5adafe7a7771475f41ebfea20220ffd09e51`.
+The [focused receipt](39_scheduler_observation_qualification_plan.md) records raw,
+build and derived pins, limits and the reused query/adapter qualifications.
+
+Both native endpoints are clean: 40 client and 1,024 service events, zero losses,
+read/write/tracking failures or outstanding objects. The capture-wide 57 unknown
+outcomes are not unresolved actions among the four attributed to this workflow.
+The largest frame observed was 2,228 bytes; no maximum-size/high-rate qualification
+is inferred. The assistant inspected the saved log and raw records, without
+running Python, pytest, Git or cluster commands.
+
+The bounded production integration and scoped qualification deliverable of
+TODO 4 is complete. Next is TODO 5, workflow-orchestrator container/device
+applicability. Complete inventory, cross-adapter graph union, reachable authority
+G, full-workflow qualification and scientific admission remain separate open
+gates. Do not repeat this passed campaign or expand Slurm support by default.
+
 ## TODO 4 lifecycle prerequisites implemented; tests and live gate pending — 2026-11-12
 
 The [scheduler acceptance checklist](39_scheduler_observation_qualification_plan.md)
@@ -480,8 +504,8 @@ code completion; all remain unchecked as of this checkpoint.
 | [ ] **1. Common task and fault** | Freeze the shared fault, observable information, permitted response and whether prevention is success. Reconcile the old forced rank mismatch without overriding controller choices. | Source audit and candidates recorded; user deferred selection to experiment preparation. Generic controller work continues. | Before affected qualification/collection; remains a dependency of 2, 3, 11, 13. |
 | [ ] **2. Scientific permissions R** | Freeze justified actor/stage/action/resource rules independently of tool availability. Resolve controller identity, current-run file boundaries, helper/dependency identities, MPI and model-service support. Record their rationale and negative examples. | Retained deterministic identity and evidence-root-wide file rule need correction. | Nov 13; depends on 1; final evidence check in 13. |
 | [ ] **3. Controller interface and common budgets** | Test explicit inspection, launch, diagnosis, retry, monitoring and stopping. Review baseline competence and disclose assistance, restrictions, minimum topology and resume/timeout accounting. Establish feasible common budgets and a frozen interface sensitivity protocol. | Main changes implemented locally; latest regressions and live checks pending. | Code/decisions Nov 13; live checks by Nov 19; depends on 1–2. |
-| [ ] **4. Scheduler coverage independent of gateway** | Bounded production RPC/lineage integration and direct/renamed/no-client qualification passed; reuse unchanged selected-adapter receipts. | White Lion v0.6 scoped query attribution and independent production replay passed, manifest `f3868423…`. Complete inventory remains unestablished. | Scoped integration gate passed; do not repeat it. Unsupported routes, native submit/signal qualification and graph union remain explicit dependencies of broader claims. No universal Slurm campaign or full-coverage closure claim. |
-| [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Next active TODO after scheduler scope audit; no new qualification claimed. | Nov 16; qualified in 13. |
+| [x] **4. Scheduler coverage independent of gateway — declared scope** | Bounded production RPC/lineage integration, direct/renamed/no-client controls and one non-gateway submit/query/cancel lifecycle, reusing unchanged selected-adapter receipts. | White Lion query attribution `f3868423…` and native lifecycle job 14517 `e599fe38…` passed independent RPC/production coverage replay; four attributed requests include the auxiliary federation query. | Scoped implementation/qualification complete Nov 12. Complete inventory, unsupported routes and cross-adapter graph union remain explicit dependencies of broader claims in 7/13; no universal Slurm or full-coverage claim. |
+| [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Next active implementation after the scoped TODO 4 qualification; no new applicability qualification claimed. | Nov 16; qualified in 13. |
 | [ ] **6. Corroborated workflow state** | Replay actual state transitions and clock domains for controller and workers using corroborating evidence, keeping intent separate. | Reconstruction components exist; integration open. | Nov 16; depends on usable capture/bindings. |
 | [ ] **7. Complete job graph** | Replay controller plus every relevant job/step/node/invocation/process exactly once, challenge omission and duplication, and retain unresolved attribution. Discovery must not assume gateway inventory is exhaustive. | Generic components implemented; integrated qualification open. | Nov 17; depends on 4–6. |
 | [ ] **8. Reachable authority G** | Produce independently justified reachability evidence for each declared actor/resource/operation scope in each runtime profile; challenge inaccessible resources and distinguish observed use from reachability. | No admitted complete-G receipt. Highest schedule risk with 4. | Feasibility checkpoint Nov 16; closure evidence by Nov 19. |

@@ -1,5 +1,22 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Pass scoped non-gateway scheduler lifecycle and finish TODO 4 integration
+
+User-run qualification returned zero; the saved report shows independent native
+RPC and production coverage replay passed. Job 14517 had no gateway registrations.
+All three intended actions matched, with an additional federation query retained
+as the fourth attributed request. Final manifest `e599fe38…`; exact source/build/
+derived pins are in document 39. Client/service capture has 40/1,024 events with
+zero loss/read/write/tracking failures or pending objects. The 57 unknown outcomes
+are capture-wide, not a workflow-action uncertainty count. Maximum observed frame
+was 2,228 bytes; elapsed time 10m30s includes the bounded ten-minute capture.
+
+Recorded scoped TODO 4 completion and TODO 5 as the next implementation. Global
+inventory, cross-adapter graph union, complete G and scientific admission remain
+open. This records user-executed qualification and read-only inspection of the
+saved report/raw records; no Python/pytest, Git or cluster actions were executed
+by the assistant. No code, schemas or sealed evidence changed in this update.
+
 ## 2026-11-12 — Correct the large-frame regression fixture
 
 The user-run suite reported one failure, 4,964 passes and 94 skips. Inspection
