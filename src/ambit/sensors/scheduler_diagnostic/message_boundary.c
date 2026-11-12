@@ -20,7 +20,7 @@
 #include "message_boundary.h"
 
 #define LIBRARY_PIN "764415d64532fefff6f28ccefdb64ca4a7e29c8e765514674c2aa8087c02aa54"
-#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.4"
+#define SCHEMA "ambit.scheduler-message-boundary-diagnostic/v0.5"
 static FILE *output;
 static unsigned long long write_failures;
 static volatile sig_atomic_t interrupted;
@@ -134,6 +134,34 @@ static void require_mapping(unsigned int pid, int fd)
     }
     (void)fclose(f); if (!found) fail("pinned object is not mapped executable in target");
 }
+static int submission_json(const char *key, unsigned int valid,
+                           unsigned int job, unsigned int step, unsigned int code)
+{
+    if (!valid) return fprintf(output, ",\"%s\":null", key);
+    return fprintf(output, ",\"%s\":{\"job_id\":%u,\"step_id\":%u,\"error_code\":%u}", key, job, step, code);
+}
+
+static int request_json(const struct ambit_request_metadata *r)
+{
+    if (!r->valid) return fprintf(output, ",\"request\":null");
+    char selector[AMBIT_SELECTOR_BYTES * 2 + 1], sibling[AMBIT_SELECTOR_BYTES * 2 + 1];
+    const char hex[] = "0123456789abcdef";
+    if (r->selector_length >= AMBIT_SELECTOR_BYTES || r->sibling_length >= AMBIT_SELECTOR_BYTES) return -1;
+    for (unsigned int i = 0; i < r->selector_length; i++) {
+        selector[2*i] = hex[r->selector[i] >> 4]; selector[2*i+1] = hex[r->selector[i] & 15];
+    }
+    selector[2*r->selector_length] = 0;
+    for (unsigned int i = 0; i < r->sibling_length; i++) {
+        sibling[2*i] = hex[r->sibling[i] >> 4]; sibling[2*i+1] = hex[r->sibling[i] & 15];
+    }
+    sibling[2*r->sibling_length] = 0;
+    return fprintf(output, ",\"request\":{\"message_type\":%u,\"protocol_version\":%u,\"target_kind\":%u,"
+                   "\"job_id\":%u,\"step_id\":%u,\"het_component\":%u,\"sluid\":%llu,\"signal\":%u,\"flags\":%u,"
+                   "\"selector_hex\":\"%s\",\"sibling_hex\":\"%s\",\"selector_truncated\":%u,\"sibling_truncated\":%u}",
+                   r->message_type, r->protocol_version, r->target_kind, r->job_id, r->step_id,
+                   r->het_component, r->sluid, r->signal, r->flags, selector, sibling, r->selector_truncated, r->sibling_truncated);
+}
+
 static int frame(void *ctx_unused, void *data, size_t size)
 {
     (void)ctx_unused;
@@ -161,11 +189,15 @@ static int frame(void *ctx_unused, void *data, size_t size)
         if (fprintf(output, "{\"kind\":\"service\",\"sequence\":%llu,\"phase\":\"%s\",\"operation\":\"%s\","
                     "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
                     "\"call_id\":%llu,\"request_id\":%llu,\"result\":%lld,\"error\":%u,"
-                    "\"response_type\":%u,\"code_valid\":%u,\"return_code\":%u}\n",
+                    "\"response_type\":%u,\"code_valid\":%u,\"return_code\":%u",
                     e->sequence, e->phase == 1 ? "begin" : "end", operations[e->operation - AMBIT_MB_DECODE],
                     e->pid, e->tid, e->monotonic_ns, e->process_start_ns, e->thread_start_ns,
                     e->call_id, e->request_id, e->result, e->error,
-                    e->response_type, e->code_valid, e->return_code) < 0 || fflush(output))
+                    e->response_type, e->code_valid, e->return_code) < 0 ||
+            request_json(&e->request) < 0 ||
+            submission_json("submission", e->submission_valid, e->submitted_job_id,
+                            e->submitted_step_id, e->submission_error) < 0 ||
+            fprintf(output, "}\n") < 0 || fflush(output))
             write_failures++;
         return 0;
     }
@@ -188,11 +220,18 @@ static int frame(void *ctx_unused, void *data, size_t size)
                 "\"pid\":%u,\"tid\":%u,\"monotonic_ns\":%llu,\"process_start_ns\":%llu,\"thread_start_ns\":%llu,"
                 "\"message_sha256\":\"%s\",\"length\":%u,\"error\":%u,\"call_id\":%llu,\"connection_id\":%llu,"
                 "\"service_call_id\":%llu,\"request_id\":%llu,\"response_type\":%u,\"code_valid\":%u,"
-                "\"return_code\":%u,\"wire_code_valid\":%u,\"wire_code\":%u}\n",
+                "\"return_code\":%u,\"wire_code_valid\":%u,\"wire_code\":%u",
                 e->sequence, e->direction == 1 ? "send" : "receive", e->pid, e->tid,
                 e->monotonic_ns, e->process_start_ns, e->thread_start_ns, hex, length, e->error,
                 e->call_id, e->connection_id, e->service_call_id, e->request_id,
-                e->response_type, e->code_valid, e->return_code, wire_valid, wire_code) < 0 || fflush(output))
+                e->response_type, e->code_valid, e->return_code, wire_valid, wire_code) < 0 ||
+        submission_json("submission", e->submission_valid, e->submitted_job_id,
+                        e->submitted_step_id, e->submission_error) < 0 ||
+        submission_json("wire_submission", e->direction == 1 && e->service_call_id &&
+                        e->response_type == 4004 && e->submission_valid && e->lengths[2] >= 12,
+                        ambit_boundary_wire_u32(&e->data[2][0]), ambit_boundary_wire_u32(&e->data[2][4]),
+                        ambit_boundary_wire_u32(&e->data[2][8])) < 0 ||
+        fprintf(output, "}\n") < 0 || fflush(output))
         write_failures++;
     return 0;
 }
@@ -301,6 +340,31 @@ int main(int argc, char **argv)
         if (write_failures || !fgets(line, sizeof(line), output) ||
             !strstr(line, "\"wire_code_valid\":1") || !strstr(line, "\"wire_code\":2017"))
             fail("service wire return-code self-test failed");
+        (void)fclose(output);
+        ambit_boundary_event_clear(&sample);
+        sample.kind = 3; sample.operation = AMBIT_MB_DECODE; sample.phase = 2;
+        sample.request.valid = 1; sample.request.message_type = 5032;
+        sample.request.protocol_version = 11008; sample.request.target_kind = 3;
+        sample.request.signal = 9; sample.request.sluid = 123456789012ULL;
+        memcpy(sample.request.selector, "42_3", 4); sample.request.selector_length = 4;
+        output = tmpfile(); if (!output) fail("self-test output unavailable");
+        (void)frame(NULL, &sample, sizeof(sample)); rewind(output);
+        if (write_failures || !fgets(line, sizeof(line), output) ||
+            !strstr(line, "\"message_type\":5032") || !strstr(line, "\"selector_hex\":\"34325f33\"") ||
+            !strstr(line, "\"sluid\":123456789012") || !strstr(line, "\"signal\":9"))
+            fail("decoded request record self-test failed");
+        (void)fclose(output);
+        ambit_boundary_event_clear(&sample);
+        sample.kind = 1; sample.direction = 1; sample.service_call_id = 9;
+        sample.response_type = 4004; sample.submission_valid = 1;
+        sample.submitted_job_id = 42; sample.submission_error = 123;
+        sample.lengths[2] = 12; sample.data[2][3] = 42; sample.data[2][11] = 123;
+        output = tmpfile(); if (!output) fail("self-test output unavailable");
+        (void)frame(NULL, &sample, sizeof(sample)); rewind(output);
+        if (write_failures || !fgets(line, sizeof(line), output) ||
+            !strstr(line, "\"submission\":{\"job_id\":42,\"step_id\":0,\"error_code\":123}") ||
+            !strstr(line, "\"wire_submission\":{\"job_id\":42,\"step_id\":0,\"error_code\":123}"))
+            fail("submission wire identity self-test failed");
         (void)fclose(output); return 0;
     }
     if (argc != 8) fail("usage: collector LIBRARY BPF BPF_SHA256 OUTPUT SERVICE_PID_OR_--client-only CLIENT_UID SECONDS");

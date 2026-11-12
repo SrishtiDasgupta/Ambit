@@ -1,5 +1,23 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Implement bounded native scheduler operation semantics
+
+Added regression cases before behavior changes, then extended the existing
+request-decode and response probes with selected typed metadata for the pinned
+Slurm 25.05 library. Explicit protocol checks, selector truncation and unsupported
+routes preserve uncertainty. Submission results retain the returned job ID and
+warning separately. Signal requests retain actual signal/flags and do not claim
+job termination. Cross-host replay retains every service request, including ones
+without a supported reply or unique caller join; workflow attribution stays open.
+
+Checked source definitions against retained DWARF, including the SLUID preceding
+the numeric step identity. Strict native layout/initializer checks passed and
+optimized clearing contains no memset call. The actual native JSON serializer and
+self-tests also passed a strict portable compilation/execution check, without
+loading BPF or invoking Slurm. Python, pytest, Git and remote runs
+were not executed by the assistant. New Linux build and platform cases are pending;
+raw evidence is unchanged and no production coverage or complete-G claim is made.
+
 ## 2026-11-12 — Fix terminology and the post-feasibility acceptance sequence
 
 Recorded agentic/deterministic workflow and workflow-orchestrator terminology for

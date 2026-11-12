@@ -12,12 +12,17 @@ import json
 from pathlib import Path
 import re
 
+from .scheduler_boundary_semantics import (
+    SEMANTIC_SCHEMA, LIBRARY_PIN, validate_semantic_record, operation_observation,
+)
+
 SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.1"
 CONNECTION_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.2"
 SERVICE_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.3"
 ENDPOINT_SCHEMA = "ambit.scheduler-message-boundary-diagnostic/v0.4"
-CALL_SCHEMAS = (CONNECTION_SCHEMA, SERVICE_SCHEMA, ENDPOINT_SCHEMA)
-SERVICE_SCHEMAS = (SERVICE_SCHEMA, ENDPOINT_SCHEMA)
+ENDPOINT_SCHEMAS = (ENDPOINT_SCHEMA, SEMANTIC_SCHEMA)
+CALL_SCHEMAS = (CONNECTION_SCHEMA, SERVICE_SCHEMA, *ENDPOINT_SCHEMAS)
+SERVICE_SCHEMAS = (SERVICE_SCHEMA, *ENDPOINT_SCHEMAS)
 
 
 def _integer(value: object, minimum: int = 0) -> bool:
@@ -35,7 +40,9 @@ def analyze_boundary_records(records: list[dict]) -> dict:
                    for k in ("host", "boot_id", "object_sha256"))
             or not re.fullmatch("[0-9a-f]{64}", context["object_sha256"])):
         raise ValueError("invalid boundary context")
-    if context["schema"] == ENDPOINT_SCHEMA:
+    if context["schema"] == SEMANTIC_SCHEMA and context["object_sha256"] != LIBRARY_PIN:
+        raise ValueError("decoded semantics require the pinned Slurm object")
+    if context["schema"] in ENDPOINT_SCHEMAS:
         role = context.get("capture_role")
         if (role not in ("client-only", "combined") or not _integer(context.get("service_pid"))
                 or (role == "client-only") != (context["service_pid"] == 0)):
@@ -54,6 +61,8 @@ def analyze_boundary_records(records: list[dict]) -> dict:
         if (not _integer(row.get("sequence"), 1) or row["sequence"] in sequences):
             raise ValueError("duplicate or invalid record sequence")
         sequences.add(row["sequence"])
+        if context["schema"] == SEMANTIC_SCHEMA:
+            validate_semantic_record(row)
         if context["schema"] in CALL_SCHEMAS and row.get("kind") == "call":
             continue
         if context["schema"] in SERVICE_SCHEMAS and row.get("kind") == "service":
@@ -105,7 +114,7 @@ def _connection_analysis(records: list[dict], frames: list[dict], pairs: list[di
     Function results describe transport/decode completion, not scheduler decisions.
     """
     terminal = records[-1]
-    client_only = records[0].get("capture_role") == "client-only" and records[0]["schema"] == ENDPOINT_SCHEMA
+    client_only = records[0].get("capture_role") == "client-only" and records[0]["schema"] in ENDPOINT_SCHEMAS
     if not _integer(records[0].get("service_pid"), 0 if client_only else 1):
         raise ValueError("invalid connection service context")
     if (any(not _integer(terminal.get(k)) for k in
@@ -278,6 +287,7 @@ def _service_analysis(records: list[dict], frames: list[dict], pairs: list[dict]
     Nonzero return codes remain numeric service results, never generic denials.
     """
     terminal, service_pid = records[-1], records[0]["service_pid"]
+    semantic = records[0]["schema"] == SEMANTIC_SCHEMA
     if (any(not _integer(terminal.get(k)) for k in ("pending_service_calls", "active_requests"))
             or terminal["pending_service_calls"]):
         raise ValueError("incomplete service tracking")
@@ -311,6 +321,8 @@ def _service_analysis(records: list[dict], frames: list[dict], pairs: list[dict]
                     or rid != call["begin"]["request_id"] or row["monotonic_ns"] < call["begin"]["monotonic_ns"]
                     or any(row[k] != call["begin"][k] for k in ("response_type", "code_valid", "return_code"))):
                 raise ValueError("service frame/call binding disagrees")
+            if semantic and row["submission"] != call["begin"]["submission"]:
+                raise ValueError("submission frame/call binding disagrees")
             if row["wire_code_valid"]:
                 if row["response_type"] != 8001 or not row["code_valid"] or row["wire_code"] != row["return_code"]:
                     raise ValueError("service return code disagrees with captured wire body")
@@ -363,6 +375,8 @@ def _service_analysis(records: list[dict], frames: list[dict], pairs: list[dict]
                     or any(f["monotonic_ns"] > row["monotonic_ns"] for f in call["frames"])):
                 raise ValueError("service return binding disagrees")
             call["end"] = row
+            if semantic and row["submission"] != call["begin"]["submission"]:
+                raise ValueError("submission return binding disagrees")
             del active[key]
     if active or sum(not r.get("release") for r in requests.values()) != terminal["active_requests"]:
         raise ValueError("incomplete service lifetime inventory")
@@ -408,10 +422,22 @@ def _service_analysis(records: list[dict], frames: list[dict], pairs: list[dict]
                               status="service-reported-success" if code == 0 else "service-reported-nonzero",
                               response_function_result=response["end"]["result"], delivery=delivery,
                               permission_decision="not-classified"))
-    return dict(service_responses=decisions, service_request_results=local_results,
+    result = dict(service_responses=decisions, service_request_results=local_results,
                 service_request_count=len(requests), unresolved_service_requests=len(requests) - len(decisions),
                 unknown_request_responses=unknown_responses, service_response_attribution_established=False,
                 service_link_status="diagnostic-explicit-request-lifetime-only")
+    if semantic:
+        result["operation_observations"] = [operation_observation(
+            rid, calls[r["decode"]], calls[r["responses"][0]] if len(r["responses"]) == 1 else None,
+            bool(r.get("release"))) for rid, r in sorted(requests.items())]
+        for item in result["operation_observations"]:
+            anchor = anchors.get(item["request_receive_sequence"])
+            link = client_by_request.get(item["request_receive_sequence"])
+            item["client_identity"] = None
+            if anchor and link:
+                item["client_identity"] = dict(host=records[0]["host"], boot_id=records[0]["boot_id"],
+                    pid=anchor["sender"]["pid"], process_start_ns=anchor["sender"]["process_start_ns"])
+    return result
 
 
 def _unique_json(pairs: list[tuple]) -> dict:
@@ -471,12 +497,25 @@ def verify_three_cases(analysis: dict, commands: dict) -> dict:
                 raise ValueError("native service result does not establish diagnostic case")
             if not successful:
                 codes.append(matched[0]["return_code"])
+            if analysis["schema"] == SEMANTIC_SCHEMA:
+                expected_type = 1008 if successful else 2021
+                expected_target = dict(kind="scheduler-service") if successful else dict(kind="job", job_id=2147483646)
+                observations = [o for o in analysis.get("operation_observations", [])
+                                if (o.get("client_identity") or {}).get("pid") == pid
+                                and o.get("request_id") == matched[0].get("request_id")
+                                and o.get("request_receive_sequence") == matched[0].get("request_receive_sequence")]
+                if (len(observations) != 1 or observations[0]["operation"] != "scheduler.query"
+                        or (observations[0].get("decoded_request") or {}).get("message_type") != expected_type
+                        or (observations[0].get("decoded_request") or {}).get("protocol_version") != 11008
+                        or observations[0].get("target") != expected_target):
+                    raise ValueError("decoded query type or target does not establish diagnostic case")
     for pid in fault["query_pids"]:
         failures = [f for f in analysis["client_transport_failures"]
                     if f["pid"] == pid and f["operation"] == "open" and f["result"] == -1]
         if not failures or any(d["client_pid"] == pid for d in decisions):
             raise ValueError("native connection failure does not establish diagnostic case")
     return dict(successful_clients=len(normal["query_pids"]), nonzero_service_codes=codes,
+                decoded_query_semantics_verified=analysis["schema"] == SEMANTIC_SCHEMA,
                 communication_failure_clients=len(fault["query_pids"]),
                 permission_denial_established=False, verification="diagnostic-three-cases-observed")
 

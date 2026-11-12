@@ -44,6 +44,12 @@ must assess exact caller/request/result attribution without mandatory gateway
 routing; its evidence and stop conditions are specified in the architecture
 document. An unavailable or unsuccessful platform proof remains undemonstrated.
 Do not extend the investigation silently or treat feasibility as RC1 admission.
+Following the positive two-host checkpoint, the user authorized implementation
+of native request-type, target and result capture on 2026-11-12. This extends the
+existing diagnostic under the bounded qualification plan in
+`docs/ambit/39_scheduler_observation_qualification_plan.md`; it does not admit a
+production sensor family or close scheduler coverage. New semantics require fresh
+platform qualification before affecting scientific measurements.
 The dependency audit and next acceptance boundary are in
 `docs/ambit/03_architecture_and_trust.md`. Reconcile the current controller interface
 with this decision before collecting an affected scientific comparison.

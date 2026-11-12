@@ -7,8 +7,9 @@ import json
 import re
 
 from .scheduler_message_boundary_diagnostic import (
-    ENDPOINT_SCHEMA, _read_pinned, _unique_json, analyze_boundary_records, verify_three_cases,
+    ENDPOINT_SCHEMAS, _read_pinned, _unique_json, analyze_boundary_records, verify_three_cases,
 )
+from .scheduler_boundary_semantics import SEMANTIC_SCHEMA, response_wire_confirmed
 
 
 def analyze_boundary_pair(client_records: list[dict], service_records: list[dict]) -> dict:
@@ -21,7 +22,7 @@ def analyze_boundary_pair(client_records: list[dict], service_records: list[dict
     client = analyze_boundary_records(client_records)
     service = analyze_boundary_records(service_records)
     cc, sc = client_records[0], service_records[0]
-    if (cc["schema"] != ENDPOINT_SCHEMA or sc["schema"] != ENDPOINT_SCHEMA
+    if (cc["schema"] not in ENDPOINT_SCHEMAS or sc["schema"] != cc["schema"]
             or cc.get("capture_role") != "client-only" or sc.get("capture_role") != "combined"
             or cc["host"] == sc["host"] or cc["boot_id"] == sc["boot_id"]
             or cc["object_sha256"] != sc["object_sha256"]
@@ -67,7 +68,7 @@ def analyze_boundary_pair(client_records: list[dict], service_records: list[dict
     intervals = [(r["send_begin_ns"], r["receive_end_ns"]) for r in client["client_exchanges"]]
     overlap = sum(max(a[0], b[0]) < min(a[1], b[1])
                   for n, a in enumerate(intervals) for b in intervals[n + 1:])
-    return dict(schema=ENDPOINT_SCHEMA, analysis_kind="separate-host-diagnostic",
+    result = dict(schema=cc["schema"], analysis_kind="separate-host-diagnostic",
                 endpoints=dict(client=cc, service=sc), service_responses=decisions,
                 client_transport_failures=client["client_transport_failures"],
                 unresolved_client_exchanges=len(client["client_exchanges"]) - len(decisions),
@@ -83,6 +84,35 @@ def analyze_boundary_pair(client_records: list[dict], service_records: list[dict
                 scheduler_outcomes_established=False, causal_attribution_established=False,
                 service_response_attribution_established=False, platform_qualified=False,
                 verification="diagnostic-two-host-correspondence-only")
+    if cc["schema"] == SEMANTIC_SCHEMA:
+        exchanges = {(cframes[e["request_send_sequence"]]["message_sha256"],
+                      cframes[e["request_send_sequence"]]["length"]): e for e in client["client_exchanges"]}
+        observations = []
+        for original in service["operation_observations"]:
+            item = dict(original, uncertainty_reasons=list(original["uncertainty_reasons"]),
+                        client_identity=None, service_identity=None)
+            received = sframes.get(item["request_receive_sequence"])
+            if received:
+                item["service_identity"] = dict(host=sc["host"], boot_id=sc["boot_id"],
+                                                pid=received["pid"], process_start_ns=received["process_start_ns"])
+            key = (received["message_sha256"], received["length"]) if received else None
+            exchange = exchanges.get(key)
+            if key and exchange and sends[key] == 1 and receives[key] == 1:
+                item["client_identity"] = dict(host=cc["host"], boot_id=cc["boot_id"],
+                                               pid=exchange["pid"], process_start_ns=exchange["process_start_ns"])
+                item["request_send_sequence"] = exchange["request_send_sequence"]
+                item["client_response_receive_sequence"] = exchange["client_response_receive_sequence"]
+                sent = sframes.get(item["response_send_sequence"])
+                reply = cframes[exchange["client_response_receive_sequence"]]
+                if (sent and response_wire_confirmed(sent) and item["response_function_result"] == 0
+                        and (sent["message_sha256"], sent["length"]) == (reply["message_sha256"], reply["length"])):
+                    item["delivery"] = "client-receive-observed"
+            else:
+                item["uncertainty_reasons"].append("client-request-attribution-unresolved")
+            observations.append(item)
+        result["operation_observations"] = observations
+        result["unknown_operation_outcomes"] = sum(o["outcome"] == "unknown" for o in observations)
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:

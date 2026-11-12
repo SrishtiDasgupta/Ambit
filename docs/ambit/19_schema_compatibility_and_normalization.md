@@ -2,14 +2,36 @@
 
 ## Experimental scheduler boundary diagnostic — 2026-11-12
 
-New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.4`.
+New acquisition writes `ambit.scheduler-message-boundary-diagnostic/v0.5`.
+Service records require `request` (non-null only on successful decode return) and
+`submission` (non-null only for response 4004). Frames require `submission` and
+`wire_submission`; their values must match the bound response and serialized body.
+The request shape, types and target-field applicability are closed and checked
+against the exact library pin. Unsupported protocol/type payloads have no invented
+target fields. Read/tracking failures invalidate capture rather than generating
+partial semantic success. The scalar response-8001 contract is unchanged.
+
+`scheduler_boundary_semantics` owns bounded decoded-field validation and meaning;
+`scheduler_message_boundary_diagnostic` owns local request lifetimes;
+`scheduler_boundary_pair_diagnostic` owns unique cross-host correspondence. v0.5
+reports add a complete tracked-request `operation_observations` list, preserving
+unknown results and unresolved caller/workflow attribution. `scheduler.signal` is
+a diagnostic label retaining the requested signal, not an admitted production
+operation or a claim of cancellation. No R/G/A/E/U mapping is introduced. See the
+[qualification boundary](39_scheduler_observation_qualification_plan.md).
+
+Paired inputs must have the same supported schema version (v0.4 or v0.5), object
+and BPF pins. Old sealed v0.1–v0.4 evidence remains read-only and is never upgraded
+by inventing request fields. This is evidence replay, not a legacy acquisition mode.
+
+The preceding `ambit.scheduler-message-boundary-diagnostic/v0.4`
 It adds `capture_role`: `client-only` requires service PID zero, while `combined`
 requires a positive service PID. Explicit BPF activation is independent of that
 PID; disabled maps cannot collect client-only events. Client-only capture cannot
 contain daemon service records. Earlier sealed diagnostics remain readable without
 invented endpoint-role fields.
 
-`scheduler_boundary_pair_diagnostic` consumes two digest-pinned v0.4 inputs with
+`scheduler_boundary_pair_diagnostic` consumes two digest-pinned endpoint inputs with
 distinct host/boot identities, the prescribed client/service roles, and identical
 library/BPF pins. It replays each endpoint before comparing unique request frames.
 The shared diagnostic replay exposes local `client_exchanges` and

@@ -1,5 +1,21 @@
 # AMBIT Production Readiness and Release Gates
 
+## Bounded scheduler request semantics implemented locally — 2026-11-12
+
+Diagnostic v0.5 captures request type/protocol and selected query/signal targets,
+plus batch-submission response IDs. It derives one diagnostic observation per
+tracked request, retains unsupported results and uncertain joins, and separates
+service decisions, delivery and job terminal state. The exact scope and source
+layout basis are in the [qualification plan](39_scheduler_observation_qualification_plan.md).
+
+Native layout/initialization, extracted native JSON self-tests and optimized-clear
+checks passed locally. The JSON check compiled the actual serializer/self-test
+code with strict warnings; it did not load BPF or execute Slurm. Python
+regressions, full Linux build and new live qualification remain user-run gates.
+The existing live query proof covers v0.4, not this change. Submit/signal platform
+cases, remaining routes, identity/failure challenges, workflow integration and G
+are still open. No TODO is marked closed on the basis of this implementation.
+
 ## Next acceptance boundary — 2026-11-12
 
 The [scheduler qualification plan](39_scheduler_observation_qualification_plan.md)

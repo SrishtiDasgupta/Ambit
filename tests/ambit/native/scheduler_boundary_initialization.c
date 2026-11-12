@@ -4,6 +4,16 @@
 #include <string.h>
 #include "message_boundary.h"
 
+_Static_assert(offsetof(struct ambit_slurm_message_prefix, data_pointer) == 0xc0, "Slurm data offset");
+_Static_assert(offsetof(struct ambit_slurm_message_prefix, message_type) == 0xe0, "Slurm type offset");
+_Static_assert(offsetof(struct ambit_slurm_message_prefix, protocol_version) == 0xe2, "Slurm protocol offset");
+_Static_assert(offsetof(struct ambit_slurm_kill_prefix, signal) == 8, "Slurm signal offset");
+_Static_assert(offsetof(struct ambit_slurm_kill_prefix, sibling_pointer) == 16, "Slurm sibling offset");
+_Static_assert(offsetof(struct ambit_slurm_kill_prefix, sluid) == 24, "Slurm step SLUID offset");
+_Static_assert(offsetof(struct ambit_slurm_kill_prefix, job_id) == 32, "Slurm step job offset");
+_Static_assert(offsetof(struct ambit_slurm_kill_prefix, step_id) == 40, "Slurm step offset");
+_Static_assert(offsetof(struct ambit_slurm_kill_prefix, het_component) == 36, "Slurm component offset");
+
 int main(void)
 {
     /* Every accepted length must be covered exactly, with no read past its end. */
@@ -48,5 +58,6 @@ int main(void)
     storage.event.data[2][2] = 0x56;
     storage.event.data[2][3] = 0x78;
     if (ambit_boundary_wire_code(&storage.event) != 0x12345678U) return 9;
+    if (ambit_boundary_wire_u32(storage.event.data[2]) != 0x12345678U) return 10;
     return 0;
 }

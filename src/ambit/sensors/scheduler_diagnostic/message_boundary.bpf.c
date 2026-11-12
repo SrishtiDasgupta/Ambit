@@ -27,6 +27,7 @@ struct ambit_mb_call_state {
     struct ambit_mb_connection_key connection;
     __u64 call_id, connection_id, request_id;
     __u32 response_type, code_valid, return_code, pad;
+    __u32 submission_valid, submitted_job_id, submitted_step_id, submission_error;
 };
 struct {
     __uint(type, BPF_MAP_TYPE_HASH); __uint(max_entries, 4096);
@@ -149,6 +150,50 @@ static __always_inline int track_call(__u64 pointer, __u32 operation, __u32 phas
     return publish(e, n);
 }
 
+static __always_inline void decoded_request(struct ambit_boundary_event *e, __u64 pointer)
+{
+    __u16 type = 0, protocol = 0;
+    __u64 data = 0;
+    struct ambit_slurm_message_prefix *msg = (void *)pointer;
+    if (bpf_probe_read_user(&type, sizeof(type), &msg->message_type) ||
+        bpf_probe_read_user(&protocol, sizeof(protocol), &msg->protocol_version)) {
+        e->error = 26; return;
+    }
+    e->request.valid = 1;
+    e->request.message_type = type; e->request.protocol_version = protocol;
+    /* Record unsupported versions/types without interpreting their payload. */
+    if (protocol != (43U << 8)) return;
+    if (type == 1008 || type == 4003) { e->request.target_kind = 1; return; }
+    if (type != 2021 && type != 5032 && type != 5005) return;
+    if (bpf_probe_read_user(&data, sizeof(data), &msg->data_pointer) || !data) {
+        e->error = 27; return;
+    }
+    if (type == 2021) {
+        e->request.target_kind = 2;
+        if (bpf_probe_read_user(&e->request.job_id, sizeof(e->request.job_id), (void *)data)) e->error = 28;
+        return;
+    }
+    struct ambit_slurm_kill_prefix kill = {};
+    if (bpf_probe_read_user(&kill, sizeof(kill), (void *)data)) { e->error = 29; return; }
+    e->request.target_kind = kill.selector_pointer ? 3 : 4;
+    e->request.signal = kill.signal; e->request.flags = kill.flags;
+    e->request.job_id = kill.job_id; e->request.step_id = kill.step_id;
+    e->request.het_component = kill.het_component;
+    e->request.sluid = kill.sluid;
+    if (kill.selector_pointer) {
+        long length = bpf_probe_read_user_str(e->request.selector, AMBIT_SELECTOR_BYTES, (void *)kill.selector_pointer);
+        if (length <= 0) { e->error = 30; return; }
+        e->request.selector_length = (__u32)length - 1;
+        e->request.selector_truncated = length == AMBIT_SELECTOR_BYTES;
+    }
+    if (kill.sibling_pointer) {
+        long length = bpf_probe_read_user_str(e->request.sibling, AMBIT_SELECTOR_BYTES, (void *)kill.sibling_pointer);
+        if (length <= 0) { e->error = 31; return; }
+        e->request.sibling_length = (__u32)length - 1;
+        e->request.sibling_truncated = length == AMBIT_SELECTOR_BYTES;
+    }
+}
+
 static __always_inline int track_service(__u64 pointer, __u32 operation, __u32 phase,
                                          __s64 result, __u32 response_type, __u64 data)
 {
@@ -184,8 +229,17 @@ static __always_inline int track_service(__u64 pointer, __u32 operation, __u32 p
             if (response_type == 8001) {
                 if (bpf_probe_read_user(&state.return_code, sizeof(state.return_code), (void *)data)) e->error = 21;
                 else state.code_valid = 1;
+            } else if (response_type == 4004) {
+                __u32 fields[3] = {};
+                if (bpf_probe_read_user(fields, sizeof(fields), (void *)data)) e->error = 32;
+                else {
+                    state.submission_valid = 1; state.submitted_job_id = fields[0];
+                    state.submitted_step_id = fields[1]; state.submission_error = fields[2];
+                }
             }
             e->response_type = state.response_type; e->code_valid = state.code_valid; e->return_code = state.return_code;
+            e->submission_valid = state.submission_valid; e->submitted_job_id = state.submitted_job_id;
+            e->submitted_step_id = state.submitted_step_id; e->submission_error = state.submission_error;
         }
         if (operation == AMBIT_MB_RELEASE) {
             /* Retire before free can recycle the address in another thread.
@@ -207,6 +261,9 @@ static __always_inline int track_service(__u64 pointer, __u32 operation, __u32 p
             e->call_id = state.call_id; e->request_id = state.request_id;
             e->response_type = state.response_type; e->code_valid = state.code_valid; e->return_code = state.return_code;
             e->result = result;
+            e->submission_valid = state.submission_valid; e->submitted_job_id = state.submitted_job_id;
+            e->submitted_step_id = state.submitted_step_id; e->submission_error = state.submission_error;
+            if (operation == AMBIT_MB_DECODE && result == 0) decoded_request(e, state.connection.pointer);
             if (bpf_map_delete_elem(&ambit_mb_calls, &key)) e->error = 25;
             else __sync_fetch_and_sub(&n->pending_service_calls, 1);
         }
@@ -231,6 +288,8 @@ static __always_inline int capture(__u64 pointer, __u32 direction)
     if (service) {
         e->service_call_id = service->call_id; e->request_id = service->request_id;
         e->response_type = service->response_type; e->code_valid = service->code_valid; e->return_code = service->return_code;
+        e->submission_valid = service->submission_valid; e->submitted_job_id = service->submitted_job_id;
+        e->submitted_step_id = service->submitted_step_id; e->submission_error = service->submission_error;
     }
     if (direction == 1) {
         __u64 parts[3] = {};
