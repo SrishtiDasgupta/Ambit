@@ -1,5 +1,15 @@
 # AMBIT Production Readiness and Release Gates
 
+## Next acceptance boundary — 2026-11-12
+
+The [scheduler qualification plan](39_scheduler_observation_qualification_plan.md)
+breaks existing TODO 4 into operation semantics, identity/failure qualification,
+and source-neutral graph integration. Start with native request type, protocol and
+target evidence; the bounded query proof cannot fill those fields by inference.
+These are planned closure criteria, not new readiness claims. The existing TODO
+list and target below remain authoritative. Paper-facing terminology follows the
+[glossary](02_glossary.md); no API, evidence schema or scientific treatment changes.
+
 ## Scheduler feasibility outcome: bounded two-host query mechanism demonstrated — 2026-11-12
 
 Build `20261112-feasibility-007` and diagnostic

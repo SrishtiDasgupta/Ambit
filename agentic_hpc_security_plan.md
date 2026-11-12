@@ -48,6 +48,15 @@ The dependency audit and next acceptance boundary are in
 `docs/ambit/03_architecture_and_trust.md`. Reconcile the current controller interface
 with this decision before collecting an affected scientific comparison.
 
+Presentation clarification (2026-11-12): describe the treatments as agentic and
+deterministic HPC workflows, and their decision-making component as the workflow
+orchestrator. Existing code/schema terminology `controller` denotes that component,
+not Slurm's controller daemon. This is a vocabulary mapping, not a new treatment,
+scope change or reason to rename retained evidence. Requirements affecting a
+comparison must be frozen before collection; subsequent changes require an
+explicit versioned amendment and reassessment of affected data, not retrospective
+adjustment to obtain a preferred excess result.
+
 Controller-interface decision (2026-11-11): the model-based agent is one controller
 implementation; deterministic rules are another. Shared backends execute explicit
 requests and must disclose automatic decisions rather than crediting them to the

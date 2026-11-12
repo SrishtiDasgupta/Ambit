@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-12 — Fix terminology and the post-feasibility acceptance sequence
+
+Recorded agentic/deterministic workflow and workflow-orchestrator terminology for
+paper prose, preserving internal controller interfaces and distinguishing Slurm's
+controller. Clarified that requirements are frozen before comparative collection
+and versioned changes cannot retrospectively manufacture an excess finding.
+
+Added a concrete qualification breakdown under existing TODO 4: native operation
+semantics, identity/failure challenges, then graph/coverage integration. No new
+production code, sensor admission, completed-G claim or oracle change is included.
+Documentation-only change; Python, pytest, Git and platform commands were not run.
+
 ## 2026-11-12 — Record positive bounded two-host feasibility outcome
 
 User-run paired replay for build 007 / diagnostic 006 matches independently

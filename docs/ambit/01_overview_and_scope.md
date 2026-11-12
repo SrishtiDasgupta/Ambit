@@ -6,14 +6,20 @@
 
 AMBIT is a measurement system for answering a narrow question:
 
-> How does the authority exercised by an agent-controlled HPC workflow differ from
-> that exercised by deterministic controllers under the same state-aware task
+> How does the authority exercised by an agentic HPC workflow differ from
+> that exercised by deterministic HPC workflows under the same state-aware task
 > contract, and can production runtime profiles bound any excess across the complete
 > job graph without reducing workflow utility?
 
 The system connects observations across controllers, Slurm jobs, compute nodes,
 containers, processes, and resources. It preserves the evidence supporting each
 connection and records uncertainty instead of silently guessing.
+
+Excess is one outcome, not a required positive finding. The research also examines
+available versus exercised authority, delegation across the job graph, legitimate
+recovery, variation across repeated runs, and runtime-profile effects on utility.
+Instrumentation coverage or event counts alone do not establish a scientific
+contribution. The canonical research plan governs these questions.
 
 For exact terminology, see the [glossary](02_glossary.md). For system components and
 trust boundaries, see [architecture and trust](03_architecture_and_trust.md).
@@ -39,7 +45,7 @@ these sets is never assumed.
 
 ## Why the job graph matters
 
-An HPC workflow is not one process inside one container. A controller may submit a
+An HPC workflow is not one process inside one container. A workflow orchestrator may submit a
 Slurm job, which runs on one or more compute nodes, starts launchers and containers,
 and creates further worker processes. Resources touched by those descendants belong
 to the same workflow even though they cross process, container, host, and scheduler
@@ -47,7 +53,7 @@ boundaries.
 
 ```mermaid
 flowchart LR
-    C[Controller]
+    C[Workflow orchestrator]
     S[Slurm]
     J[Job]
     N[Compute node]

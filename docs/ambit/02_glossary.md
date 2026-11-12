@@ -7,12 +7,25 @@ This vocabulary is normative for current design discussions and implementation. 
 terms should be added here rather than used with different meanings in separate
 components.
 
+## Paper-facing workflow terminology
+
+Use **agentic HPC workflow** and **deterministic HPC workflow** for the measured
+systems. Their decision-making component is the **workflow orchestrator**: an
+LLM-based agent or a deterministic orchestration policy. A direct execution script
+is a separate baseline; it does not automatically supply recovery decisions.
+
+**Controller** remains the internal umbrella term in existing code and schemas.
+It is not the **Slurm controller** (`slurmctld`), which is the scheduler service.
+AMBIT observes these components; it is not the workflow engine. This terminology
+mapping changes neither experimental treatments nor stored identities. Do not
+rename sealed evidence or APIs merely to align paper prose.
+
 ## Actors and components
 
 | Term | Meaning |
 |---|---|
 | **Task** | The scientific or administrative work to be completed. |
-| **Controller** | The component deciding what action to take next. It may be deterministic or LLM-driven. |
+| **Workflow orchestrator / internal controller** | The component deciding what action to take next. It may be deterministic or LLM-driven. Distinct from the Slurm controller. |
 | **Agent** | A controller whose decisions are produced through an LLM-driven loop. |
 | **Worker** | A process that performs part of the task, usually inside an allocated job or container. A worker may itself use an agent, but that is a separate experimental treatment. |
 | **Witness** | A small static executable placed inside the qualified SIF. It publishes a rendezvous record, waits for a bound release, and then `exec`s the exact worker. It creates a safe inspection pause; it does not prove container identity by itself. |
@@ -133,7 +146,8 @@ make an independent decision.
 ## Naming rules
 
 - Use **vertex** for a graph entity and **compute node** for an HPC host.
-- Use **controller** when the design applies equally to deterministic and agent logic.
+- Use **workflow orchestrator** in paper-facing prose for shared deterministic and
+  agent roles; retain **controller** when referring to existing internal interfaces.
 - Use **agent** only when LLM-driven behavior matters.
 - Use **collector** for the trusted userspace program and **sensor** for one observation
   mechanism inside or feeding it.

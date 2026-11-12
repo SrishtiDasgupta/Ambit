@@ -105,6 +105,10 @@ in document 14 and use document 15 for new implementation and deployment work.
 
 ## How the documents fit together
 
+The next scheduler acceptance sequence is in
+[scheduler observation qualification](39_scheduler_observation_qualification_plan.md).
+It refines existing readiness TODO 4 after the bounded feasibility checkpoint.
+
 ```mermaid
 flowchart TB
     O[01 Overview and scope]
