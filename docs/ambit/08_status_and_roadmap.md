@@ -1,5 +1,29 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Add independent successful-exec witness to the isolated diagnostic
+
+Added semantic regression cases before implementing exact native-event/exec-stop
+matching, then added manifest-bound read-only replay and launcher staging of the
+existing pinned BPF collector/object/probe. The collector runs outside the tracer
+worker's child tree. Four fixed cells retain native streams, output bytes and
+bounded lifecycle outcomes; no production rollout or authority mapping changes.
+Replay rejects changed identities, omissions, ambiguity, loss and resealed
+derived disagreement. No Python, pytest, Git or remote commands were executed
+by the assistant. User-run portable tests and the new White Lion diagnostic are
+pending. TODO 5 and its bounded feasibility decision remain open.
+
+## 2026-11-13 — Record positive exec-stop control and its observed cost
+
+Inspected the saved report, checked its manifest digest and runtime pin, and
+cross-checked reported case counts, credentials and cleanup. The Apptainer path
+produced seven handles for seven stops, including a target on a different
+filesystem from the host control. Both traced/untraced pairs had equal successful
+exits and empty outputs. The single Apptainer pair showed a 170.872 ms elapsed
+difference; no stable overhead claim is made. Recorded the need for a simultaneous
+native success witness, adverse controls and observer-effect assessment before
+the checkpoint can conclude. Production behavior and qualification gates remain
+unchanged; no Python, pytest, Git or remote command was run by the assistant.
+
 ## 2026-11-13 — Inspect platform prerequisites and implement isolated exec-stop probe
 
 Read the saved preflight and verified its local digest against the Ansible log.

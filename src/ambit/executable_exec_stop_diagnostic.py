@@ -25,7 +25,7 @@ from dataclasses import asdict
 
 from .trusted_executable_identity_linux import measure_trusted_executable_handle
 
-SCHEMA = 'ambit.executable-exec-stop-diagnostic/v0.1'
+SCHEMA = 'ambit.executable-exec-stop-diagnostic/v0.2'
 _TRACEME, _CONT, _SETOPTIONS, _GETEVENTMSG = 0, 7, 0x4200, 0x4201
 _FORK, _VFORK, _CLONE, _EXEC = 1, 2, 3, 4
 _OPTIONS = 2 | 4 | 8 | 16 | 0x100000  # fork/vfork/clone/exec plus EXITKILL
@@ -132,7 +132,8 @@ def _handle(pid: int, uid: int) -> dict:
         after = dict(value, device_major=os.major(current.st_dev), device_minor=os.minor(current.st_dev),
                      inode=current.st_ino, file_size=current.st_size, ctime_ns=current.st_ctime_ns)
         validate_exec_identity(value, after, before, _task(pid), tracer_pid=os.getpid(), expected_uid=uid)
-        return dict(identity=value, task=before, acquisition_ns=time.monotonic_ns() - started,
+        return dict(identity=value, task=before, file_mode=current.st_mode,
+                    acquisition_ns=time.monotonic_ns() - started,
                     filename_display=os.readlink(f'/proc/{pid}/exe'))
     finally:
         os.close(descriptor)
@@ -177,12 +178,22 @@ def _alarm(signum: int, frame: object) -> None:
     raise TimeoutError('diagnostic wall-clock bound exceeded')
 
 
-def run_cell(command: tuple[str, ...], account: pwd.struct_passwd, output: Path, *, traced: bool) -> dict:
+def run_cell(command: tuple[str, ...], account: pwd.struct_passwd, output: Path, *, traced: bool,
+             prepared_cgroup: Path | None = None) -> dict:
     """Trace only children of this dedicated process; kill only its fresh cgroup."""
     output.mkdir(mode=0o700)
-    cgroup = Path('/sys/fs/cgroup') / ('ambit-exec-stop-' + uuid.uuid4().hex)
-    cgroup.mkdir()
-    row = dict(command=list(command), traced=traced, tracer_uid=os.getuid(), target_uid=account.pw_uid,
+    cgroup = prepared_cgroup or Path('/sys/fs/cgroup') / ('ambit-exec-stop-' + uuid.uuid4().hex)
+    if prepared_cgroup is None:
+        cgroup.mkdir()
+    else:
+        import re
+        metadata = cgroup.lstat()
+        if (cgroup.parent != Path('/sys/fs/cgroup') or not re.fullmatch('ambit-exec-witness-[0-9a-f]{32}', cgroup.name)
+                or not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != 0
+                or (cgroup / 'cgroup.procs').read_text().strip()):
+            raise ValueError('prepared witness cgroup is unsafe or occupied')
+    row = dict(command=list(command), traced=traced, tracer_uid=os.getuid(), tracer_pid=os.getpid(),
+               target_uid=account.pw_uid, capture_start_boot_ns=time.clock_gettime_ns(time.CLOCK_BOOTTIME),
                cgroup=str(cgroup), errors=[], timed_out=False, root_exit_code=None,
                cleanup_complete=False, outstanding_tasks=[], exec_stops=0, handle_count=0,
                observations=[], task_events=[], unexpected_stops=[])
@@ -232,7 +243,11 @@ def run_cell(command: tuple[str, ...], account: pwd.struct_passwd, output: Path,
                     row['exec_stops'] += 1
                     if row['exec_stops'] > 4096:
                         raise ValueError('exec stop bound exceeded')
-                    row['observations'].append(dict(pid=pid, old_tid=old_tid, **_handle(pid, account.pw_uid)))
+                    stopped = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+                    handle = dict(pid=pid, old_tid=old_tid, stop_observed_boot_ns=stopped,
+                                  **_handle(pid, account.pw_uid))
+                    handle['resume_boot_ns'] = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+                    row['observations'].append(handle)
                     row['handle_count'] += 1
                     _ptrace(_CONT, pid)
                     continue
@@ -287,6 +302,7 @@ def run_cell(command: tuple[str, ...], account: pwd.struct_passwd, output: Path,
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, old_handler)
         row['elapsed_ns'] = time.monotonic_ns() - started
+        row['capture_finished_boot_ns'] = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
         row['outstanding_tasks'] = sorted(ledger.live) if ledger else []
         try:
             if root is not None and not released:
@@ -312,7 +328,7 @@ def run_cell(command: tuple[str, ...], account: pwd.struct_passwd, output: Path,
                     row['cleanup_complete'] = True
                     break
                 time.sleep(0.01)
-            if row['cleanup_complete']:
+            if row['cleanup_complete'] and prepared_cgroup is None:
                 cgroup.rmdir()
         except OSError as exc:
             row['errors'].append('cleanup: ' + str(exc))
@@ -341,11 +357,31 @@ def _pinned(path: Path, digest: str, *, executable: bool = False) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from .executable_exec_stop_witness import (
+        WitnessConfiguration, run_witnessed_cell, replay_witness_report, summarize_witnessed_pair,
+    )
+
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] == ['verify']:
+        verify = argparse.ArgumentParser(description='Read-only independent native witness replay')
+        verify.add_argument('directory', type=Path)
+        verify.add_argument('--manifest-sha256', required=True)
+        requested = verify.parse_args(arguments[1:])
+        try:
+            result = replay_witness_report(requested.directory, requested.manifest_sha256)
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            print(json.dumps(dict(verification='diagnostic-replay-failed', error=str(exc), full_workflow_qualified=False)))
+            return 2
+        print(json.dumps(result))
+        return 0 if all(row['assessment'] == 'exec-stop-handles-acquired' for row in result['cases'].values()) else 2
+
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('runtime', 'runtime-sha256', 'apptainer-sha256', 'starter-sha256',
-                 'true-sha256', 'image', 'image-sha256', 'output'):
+                 'true-sha256', 'image', 'image-sha256', 'output', 'successful-exec',
+                 'successful-exec-sha256', 'successful-exec-bpf', 'successful-exec-bpf-sha256',
+                 'cgroup-probe', 'cgroup-probe-sha256'):
         parser.add_argument('--' + name, required=True)
-    args = parser.parse_args(argv)
+    args = parser.parse_args(arguments)
     if sys.platform != 'linux' or os.geteuid() != 0:
         parser.error('diagnostic requires a dedicated trusted Linux root process')
     os.umask(0o077)
@@ -359,6 +395,11 @@ def main(argv: list[str] | None = None) -> int:
     _pinned(Path('/usr/bin/apptainer'), args.apptainer_sha256, executable=True)
     _pinned(Path('/usr/libexec/apptainer/bin/starter'), args.starter_sha256, executable=True)
     _pinned(Path('/usr/bin/true'), args.true_sha256, executable=True)
+    _pinned(Path(args.successful_exec), args.successful_exec_sha256, executable=True)
+    _pinned(Path(args.successful_exec_bpf), args.successful_exec_bpf_sha256)
+    _pinned(Path(args.cgroup_probe), args.cgroup_probe_sha256, executable=True)
+    witness_configuration = WitnessConfiguration(Path(args.successful_exec), Path(args.successful_exec_bpf),
+                                                 Path(args.cgroup_probe))
     # Do not execute a privileged alternative starter if installed later.
     if Path('/usr/libexec/apptainer/bin/starter-suid').exists():
         raise ValueError('setuid starter installation is outside the admitted diagnostic setup')
@@ -372,15 +413,20 @@ def main(argv: list[str] | None = None) -> int:
     image_pin()
     output.mkdir(mode=0o700)
     report = dict(schema_version=SCHEMA, scope='owned-unprivileged-exec-stop-feasibility',
-                  configuration=vars(args), kernel=os.uname().release,
+                  configuration=vars(args), kernel=os.uname().release, source_host=os.uname().nodename,
                   boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
                   full_workflow_qualified=False, cases={}, errors=[])
     try:
         for label, command in [('host', ('/usr/bin/true',)),
                                ('apptainer', ('/usr/bin/apptainer', 'exec', args.image, '/bin/true'))]:
-            baseline = run_cell(command, account, output / (label + '-baseline'), traced=False)
-            traced = run_cell(command, account, output / (label + '-traced'), traced=True)
-            report['cases'][label] = dict(baseline=baseline, traced=traced, **assess_pair(baseline, traced))
+            baseline = run_witnessed_cell(command, account, output / (label + '-baseline'),
+                                         traced=False, configuration=witness_configuration)
+            if not baseline['cleanup_complete']:
+                report['cases'][label] = dict(baseline=baseline, assessment='inconclusive')
+                raise ValueError('baseline cleanup failed; traced subject not started')
+            traced = run_witnessed_cell(command, account, output / (label + '-traced'),
+                                       traced=True, configuration=witness_configuration)
+            report['cases'][label] = dict(baseline=baseline, traced=traced, **summarize_witnessed_pair(baseline, traced))
             if not baseline['cleanup_complete'] or not traced['cleanup_complete']:
                 raise ValueError('owned subject cleanup failed; remaining cases not started')
         image_pin()

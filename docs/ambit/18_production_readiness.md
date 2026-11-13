@@ -1,5 +1,33 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 independent exec-stop witness implemented, platform result pending — 2026-11-13
+
+The bounded diagnostic now starts the existing successful-exec BPF collector
+before each owned subject and reconciles every traced exec with a unique native
+file/task identity. A separate read-only replay recomputes matches and output
+comparisons from the pinned evidence inventory. Missing, extra or ambiguous
+matches, collector loss, failed lifecycle and changed derived summaries reject
+the diagnostic. Portable regressions are added but have not been executed by
+the assistant; no White Lion result exists for this revision yet. Production
+capture is unchanged. Image binding, adverse live controls, observer effects and
+the remainder of TODO 5 remain open; the Nov 15 16:15 Berlin checkpoint stands.
+
+## TODO 5 exec-stop mechanism control passed; independent witness still needed — 2026-11-13
+
+Diagnostic `executable-exec-stop-20261113-001` acquired one host handle and seven
+handles across seven Apptainer-path exec stops, including a separate-filesystem
+target. Traced/untraced command roots all exited zero with equal empty outputs;
+no reported acquisition or cleanup failures. Report hash verified locally:
+`61c585e62f4ba534a457f57fc5fb4b1a4985b60be32d181c0d389742fcfb7047`.
+
+This is a positive mechanism observation, not a complete feasibility or
+production qualification. One Apptainer pair took 244.507 ms versus 415.379 ms;
+observer effects require assessment. Next is a simultaneous independent
+successful-exec witness, followed by the bounded adverse/repetition matrix.
+No missing identity in old evidence is repaired by this new capture. Actual
+image/invocation binding, TODO 5 and full G remain open. Full pins, evidence limits
+and the launch-count distinction are in [controller capture](33_controller_capture.md).
+
 ## TODO 5 prerequisite inspection selects an isolated exec-stop test — 2026-11-13
 
 Preflight report `20261113-001` matches its printed digest

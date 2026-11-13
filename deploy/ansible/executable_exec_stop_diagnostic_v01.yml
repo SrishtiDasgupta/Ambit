@@ -14,6 +14,19 @@
     ambit_exec_stop_apptainer_sha256: 97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2
     ambit_exec_stop_starter_sha256: ccc09d9e08206f155645dd926824e278b35c64aa4617b7c2f2397d6b9485209e
     ambit_exec_stop_true_sha256: 94f5d1c6ad51bbd532bf2e702b3d28cb57ba8887435b4514a06e4ba0cd7fedba
+    ambit_exec_stop_native_inputs:
+      - name: successful-exec
+        source: /nfshome/user_srishti/Ambit/Ambit/build/trusted-successful-exec-20261113-exec-arguments-001/ambit-trusted-successful-exec-v01
+        sha256: dfe08bc2b0de0ce8f5f0e6f65d42acbd936b6569a1988ffbefcf3fed52c1772d
+        mode: '0555'
+      - name: successful-exec-bpf
+        source: /nfshome/user_srishti/Ambit/Ambit/build/trusted-successful-exec-20261113-exec-arguments-001/trusted_successful_exec_v01.bpf.o
+        sha256: d8610d027feb61578f365ecda3e3b321e527652a633785f010894ea8bd863204
+        mode: '0400'
+      - name: cgroup-probe
+        source: /nfshome/user_srishti/Ambit/Ambit/build/filesystem-sensor-20261110-controller-paired-001/ambit-filesystem-cgroup-id-v01
+        sha256: a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908
+        mode: '0555'
   tasks:
     - name: Require exact login topology and pinned fresh inputs
       ansible.builtin.assert:
@@ -47,6 +60,25 @@
       loop: ['{{ ambit_exec_stop_parent }}', '{{ ambit_exec_stop_output }}']
       register: boundaries
 
+    - name: Inspect existing native inputs through their owning account
+      ansible.builtin.stat:
+        path: '{{ item.source }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      become_user: user_srishti
+      loop: '{{ ambit_exec_stop_native_inputs }}'
+      register: native_sources
+
+    - name: Require exact regular native input bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum | default('') == item.item.sha256
+      loop: '{{ native_sources.results }}'
+
     - name: Refuse unsafe parent and any destination reuse
       ansible.builtin.assert:
         that:
@@ -69,6 +101,24 @@
         path: /var/tmp
         prefix: ambit-exec-stop-
       register: runtime_directory
+
+    - name: Fetch pinned native inputs without changing NFS ownership
+      ansible.builtin.fetch:
+        src: '{{ item.source }}'
+        dest: '{{ ambit_exec_stop_local }}.{{ item.name }}'
+        flat: true
+      become_user: user_srishti
+      loop: '{{ ambit_exec_stop_native_inputs }}'
+
+    - name: Stage immutable independent native inputs
+      ansible.builtin.copy:
+        src: '{{ ambit_exec_stop_local }}.{{ item.name }}'
+        dest: '{{ runtime_directory.path }}/{{ item.name }}'
+        owner: root
+        group: root
+        mode: '{{ item.mode }}'
+        force: false
+      loop: '{{ ambit_exec_stop_native_inputs }}'
 
     - name: Stage immutable diagnostic code
       ansible.builtin.copy:
@@ -113,7 +163,19 @@
           - '{{ ambit_exec_stop_image_sha256 }}'
           - --output
           - '{{ ambit_exec_stop_output }}'
-      async: 720
+          - --successful-exec
+          - '{{ runtime_directory.path }}/successful-exec'
+          - --successful-exec-sha256
+          - '{{ ambit_exec_stop_native_inputs[0].sha256 }}'
+          - --successful-exec-bpf
+          - '{{ runtime_directory.path }}/successful-exec-bpf'
+          - --successful-exec-bpf-sha256
+          - '{{ ambit_exec_stop_native_inputs[1].sha256 }}'
+          - --cgroup-probe
+          - '{{ runtime_directory.path }}/cgroup-probe'
+          - --cgroup-probe-sha256
+          - '{{ ambit_exec_stop_native_inputs[2].sha256 }}'
+      async: 900
       poll: 2
       register: diagnostic
       failed_when: diagnostic.rc not in [0, 2]
@@ -123,6 +185,43 @@
         argv: [/usr/bin/sha256sum, -c, SHA256SUMS]
         chdir: '{{ ambit_exec_stop_output }}'
       changed_when: false
+
+    - name: Pin the completed diagnostic manifest for separate replay
+      ansible.builtin.stat:
+        path: '{{ ambit_exec_stop_output }}/SHA256SUMS'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      register: witness_manifest
+
+    - name: Independently replay native identities and diagnostic summaries
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,runpy,sys
+            from pathlib import Path
+            archive=sys.argv.pop(1)
+            pin=sys.argv.pop(1)
+            if hashlib.sha256(Path(archive).read_bytes()).hexdigest()!=pin:
+                raise ValueError('staged diagnostic runtime digest disagrees')
+            sys.path.insert(0,archive)
+            runpy.run_module('src.ambit.executable_exec_stop_diagnostic',run_name='__main__')
+          - '{{ runtime_directory.path }}/runtime.pyz'
+          - '{{ ambit_exec_stop_runtime_sha256 }}'
+          - verify
+          - '{{ ambit_exec_stop_output }}'
+          - --manifest-sha256
+          - '{{ witness_manifest.stat.checksum }}'
+      async: 120
+      poll: 2
+      register: witness_replay
+      changed_when: false
+      failed_when: witness_replay.rc not in [0, 2]
 
     - name: Fetch the bounded report and manifest even for inconclusive cells
       ansible.builtin.fetch:
@@ -137,6 +236,8 @@
       ansible.builtin.debug:
         msg:
           diagnostic_rc: '{{ diagnostic.rc }}'
+          replay_rc: '{{ witness_replay.rc }}'
+          replay: '{{ witness_replay.stdout | from_json }}'
           report: '{{ ambit_exec_stop_local }}.json'
           result: '{{ diagnostic.stdout | from_json }}'
           mechanism_feasible: null

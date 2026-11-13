@@ -1,5 +1,84 @@
 # Generic controller enrollment, launch and phase capture
 
+## Independent native witness for the bounded exec-stop candidate — 2026-11-13
+
+Implemented, pending user-run tests and White Lion validation: the existing
+successful-exec collector now observes all four diagnostic cells (host/Apptainer,
+untraced/traced) from before subject release through completion. The collector
+is a sibling of the isolated tracer worker, preventing the tracer's wait loop
+from consuming its exit status. Every cell has a fresh cgroup and producer;
+readiness, exit status, terminal loss accounting and bounded cleanup are retained.
+
+The diagnostic requires one unique native success for each stopped handle, with
+exact host/boot/cgroup, PID/old-TID and device/inode/size/ctime/mode agreement.
+Synchronous stop/resume intervals disambiguate repeated identical executions;
+they do not substitute for identity. Every native success must be accounted for.
+Independent replay verifies the whole manifest inventory, actual subject output
+hashes, original native streams and recomputed comparisons. Resealing a changed
+derived flag alone cannot make replay accept it.
+
+Portable regression cases cover wrong identities, foreign producers/scopes,
+missing/extra/ambiguous events, loss, failed collectors or tracers, changed output,
+and resealed summary substitution. These are rejection tests, not platform
+calibration. No production sensor or handoff matching behavior changes. The native
+witness samples file identity; it does not independently hash executable bytes.
+Successful replay would advance this feasibility check, not establish image
+binding, tracing neutrality or full workflow qualification. The Nov 15 16:15
+Berlin decision deadline and the remaining finite feasibility checks are unchanged.
+
+## Exec-stop control acquires the separate-filesystem handle — 2026-11-13
+
+User-run `executable-exec-stop-20261113-001` completed with module rc 0 and both
+comparisons reporting `exec-stop-handles-acquired`. The locally fetched report
+SHA256 `61c585e62f4ba534a457f57fc5fb4b1a4985b60be32d181c0d389742fcfb7047`
+matches its manifest entry. Manifest SHA256 is
+`a7b24dbd41d10f7b43b223e09c45204c99038fc47e59be2b4b46c505aec2c9fd`.
+Runtime pin is `309113902b98fca2036a4492b2262c7ca4b4586bbac5b857f5e0d1169e499cce`.
+The remote playbook checksum step passed; locally only the fetched main report
+was checked against the manifest, not every retained remote file. A separate
+local inspection checked the input runtime pin, exact case set, reported counts,
+reported credentials and cleanup outcomes. This is not native BPF semantic replay.
+
+The host traced control has one exec stop and one handle. The Apptainer traced
+control has seven exec stops and seven handles: Apptainer, starter, four
+squashfuse helper executions, and the target displayed as `/usr/bin/true`.
+The latter handle has device 0:60, inode 9223372039628262219, size 26936,
+ctime_ns 1787670771000000000 and SHA256
+`94f5d1c6ad51bbd532bf2e702b3d28cb57ba8887435b4514a06e4ba0cd7fedba`.
+The host positive control has the same content digest but a different device
+252:1 and inode 15290. Content equality does not make these the same file.
+The acquired handle is on a separate filesystem in the Apptainer execution;
+the filename or digest alone does not independently prove image membership.
+The original missing handle cannot be retrospectively filled from this new run.
+
+All four command roots exited zero, with identical empty stdout/stderr within
+each pair. There were no reported acquisition errors, timeouts, unexpected stops
+or outstanding tasks. All owned cgroups were already unpopulated before cleanup.
+The recorded starter exec includes nonleader handover (old TID 1681122 to PID
+1681119). Every measured exec reports the intended unprivileged host UID. These
+are scoped observations, not proof of absence of all tracing-induced effects.
+This diagnostic directly starts Apptainer; unlike the earlier receiver capture,
+it does not include a newly executed Python wrapper. Seven versus eight total
+execs across those different launchers is not evidence of a dropped event.
+
+One Apptainer pair took 244.507 ms untraced and 415.379 ms traced, a 170.872 ms
+difference (approximately 70 percent in this tiny control). Handle acquisition
+intervals totalled 134.341 ms, of which approximately 131.766 ms came from
+Apptainer and starter. The separate-filesystem target acquisition was 0.528 ms.
+Do not quote the latter as the whole observer cost. Fixed order, caches and a
+single sample prevent treating these figures as a stable overhead estimate or
+causal decomposition. Matched output does not establish matched scheduling,
+decision timing or exercised authority in a real workflow.
+
+Decision: continue the bounded feasibility checkpoint with this candidate;
+do not promote it. The next proof is simultaneous capture by the existing pinned
+successful-exec BPF producer and reconciliation of every exec/file identity,
+including the separate-filesystem target and nonleader handover. Then exercise
+repeated/concurrent and failed/missing-acquisition controls, and repeat control
+pairs with order varied. Container/image binding, observer-effect assessment,
+production integration, TODO 5 and full G remain open. No existing raw evidence
+or production identity matcher was modified.
+
 ## Prerequisite receipt and isolated exec-stop candidate — 2026-11-13
 
 Saved preflight `20261113-001` SHA256 is

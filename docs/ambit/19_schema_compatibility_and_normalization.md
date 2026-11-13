@@ -2,6 +2,21 @@
 
 ## Isolated executable exec-stop diagnostic — 2026-11-13
 
+New runs use `ambit.executable-exec-stop-diagnostic/v0.2`. The diagnostic and
+`executable_exec_stop_witness.py` own its paired native context, lifecycle outcomes,
+per-stop boottime bounds and independent file-identity comparison. The witness
+consumes canonical `ambit.trusted-successful-exec/v0.2` streams with exact cgroup
+scope and clean accounting. A stopped handle must have a unique native match on
+task/old-TID, file identity and synchronous stop/resume interval. Pathnames are
+display only. Host, boot and per-cell producer identities must agree at replay.
+`independent_success_identity_match` can be true only for a complete traced-cell
+match; untraced cells provide an independent inventory without handle matches.
+`same_native_exec_count` compares inventories, not semantic equivalence of all
+actions. The BPF witness does not independently remeasure the content digest.
+Image binding, observer-effect exclusion and full-workflow qualification remain
+unestablished. This diagnostic has no production authority-normalization mapping.
+Old v0.1 evidence is retained without conversion and cannot satisfy v0.2 replay.
+
 `ambit.executable-exec-stop-diagnostic/v0.1` is owned by
 `executable_exec_stop_diagnostic.py`. It retains input pins, boot/kernel identity,
 untraced and traced cell reports, exact open-handle measurements, task handovers,

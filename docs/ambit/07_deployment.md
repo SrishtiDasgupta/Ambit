@@ -1,6 +1,6 @@
 # AMBIT Deployment Design
 
-## Owned-subtree exec-stop feasibility experiment — 2026-11-13
+## Owned-subtree exec-stop native-witness experiment — 2026-11-13
 
 After preflight `20261113-001`, the isolated prototype compares untraced and traced
 host/Apptainer `/bin/true` controls. It uses the existing pinned SIF as a fixture;
@@ -13,31 +13,53 @@ setuid-starter installation.
 User-run portable regressions:
 
 ```bash
-python -m pytest -q tests/ambit/test_executable_exec_stop_diagnostic.py
+python -m pytest -q tests/ambit/test_executable_exec_stop_diagnostic.py tests/ambit/test_executable_exec_stop_witness.py tests/ambit/test_executable_exec_stop_witness_ansible.py
 ```
 
 After the source is synchronized, build on White Lion with a fresh label:
 
 ```bash
-./scripts/prepare_production_seven_channel_v01.sh 20261113-exec-stop-feasibility-001
+./scripts/prepare_production_seven_channel_v01.sh 20261113-exec-stop-witness-001
 ```
 
 Record its runtime archive SHA256. The Mac launcher requires these explicit
 extra variables: `ambit_exec_stop_id`, `ambit_exec_stop_runtime` (the absolute
 prepared archive path) and `ambit_exec_stop_runtime_sha256`. Run through the
 documented wrapper with `AMBIT_ANSIBLE_LIMIT=white-lion-login`. The launcher
-fetches/stages the exact archive as root, launches a dedicated root tracer whose
-subjects drop to the workflow user, and retains reports under
+fetches/stages the exact archive and existing pinned successful-exec collector,
+BPF object and cgroup probe as root. No native rebuild is needed. It starts the
+independent collector before releasing each subject, then launches a separate
+tracer worker whose subjects drop to the workflow user, and retains reports under
 `/var/lib/ambit/qualification-evidence/executable-exec-stop-ID`.
 
+Create `temp/executable-exec-stop-20261113-002.inputs.json` on the Mac with the
+three variables above (new ID `20261113-002`, new archive path, actual new archive
+SHA256), then run:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/executable_exec_stop_diagnostic_v01.yml \
+  -e @temp/executable-exec-stop-20261113-002.inputs.json \
+  > temp/executable-exec-stop-20261113-002.log 2>&1
+printf 'playbook_rc=%s\n' "$?"
+```
+
 The main report and manifest are fetched to `temp/executable-exec-stop-ID.json`
-and `.SHA256SUMS`. Cell reports and stdout/stderr remain in the remote boundary.
+and `.SHA256SUMS`. Cell reports, native JSONL and stdout/stderr remain in the
+remote boundary. A separate invocation replays the externally pinned manifest,
+native identities, output hashes and derived comparisons without writing.
+Inspect both `diagnostic_rc` and `replay_rc` in the launcher output.
 The module's return code 2 means inconclusive and is retained by the playbook;
 Ansible success therefore does not mean the mechanism passed. Per-cell limit is
-120 seconds plus bounded cleanup; the whole playbook action has a 720-second
-limit. The report records cleanup failure and stops further cells in that case.
+120 seconds plus bounded cleanup; the outer worker has a 145-second bound,
+collector readiness/shutdown have 15-second bounds, and the whole capture action
+has a 900-second limit. Read-only replay has a separate 120-second limit.
+The report records cleanup failure and stops further cells in that case.
 Production capture, exact-handle joins and all existing services are unchanged.
-This experiment is not independent BPF replay or complete container qualification.
+This adds independent BPF file-identity replay to the diagnostic; it is not
+production authority binding, image binding or complete container qualification.
+The prior v0.1 report remains unchanged and cannot establish the new witness gate.
 
 ## Executable-identity feasibility prerequisite inventory — 2026-11-13
 
