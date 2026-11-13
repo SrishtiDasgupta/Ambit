@@ -25,7 +25,7 @@ from .trusted_executable_fanotify_linux import FAN_OPEN_EXEC_PERM, LinuxFanotify
 from .trusted_executable_identity_linux import measure_trusted_executable_handle
 
 CASES = ('host-mount', 'cloned-mount', 'new-filesystem-unmarked', 'new-filesystem-explicit-mark')
-SCHEMA = 'ambit.executable-mount-coverage-diagnostic/v0.1'
+SCHEMA = 'ambit.executable-mount-coverage-diagnostic/v0.2'
 _CLONE_NEWNS = 0x00020000
 _MS_PRIVATE = 1 << 18
 _MS_REC = 16384
@@ -36,6 +36,9 @@ def assess_case(value: dict) -> str:
     case = value['case']
     if case not in CASES:
         raise ValueError('unknown mount diagnostic case')
+    scope = value.get('mark_scope', 'mount')
+    if scope not in ('mount', 'filesystem'):
+        raise ValueError('unknown diagnostic watch scope')
     if (value.get('errors') or type(value.get('queue_overflows')) is not int
             or value['queue_overflows'] != 0 or type(value.get('target_exit_code')) is not int
             or value['target_exit_code'] != 0):
@@ -54,23 +57,28 @@ def assess_case(value: dict) -> str:
             return 'inconclusive'
     elif target != host:
         return 'inconclusive'
-    expected_mark = 'explicit-new-mount' if case.endswith('explicit-mark') else 'host-mount'
+    expected_mark = ('explicit-new-' if case.endswith('explicit-mark') else 'host-') + scope
     matched = any(event['caller_pid'] == value['child_pid'] and event['identity'] == target
                   and event['mark'] == expected_mark for event in value['events'])
     return 'observed' if matched else 'not-observed'
 
 
-def assess_matrix(cells: list[dict]) -> dict:
+def assess_matrix(cells: list[dict], *, mark_scope: str = 'mount') -> dict:
     """Require the closed case set and both positive controls before interpretation."""
     if tuple(cell['case'] for cell in cells) != CASES:
         raise ValueError('mount diagnostic case inventory disagrees')
+    if mark_scope not in ('mount', 'filesystem') or any(cell.get('mark_scope', 'mount') != mark_scope for cell in cells):
+        raise ValueError('diagnostic watch scope disagrees across cases')
     outcomes = {cell['case']: assess_case(cell) for cell in cells}
     assessment = 'inconclusive'
     if (outcomes['host-mount'] == outcomes['new-filesystem-explicit-mark'] == 'observed'
             and 'inconclusive' not in outcomes.values()):
         assessment = ('mount-coverage-gap-reproduced' if 'not-observed' in outcomes.values()
                       else 'gap-not-reproduced')
-    return dict(schema_version=SCHEMA, assessment=assessment, case_outcomes=outcomes,
+    return dict(schema_version=SCHEMA, assessment=assessment, case_outcomes=outcomes, mark_scope=mark_scope,
+                cloned_mount_observation=outcomes['cloned-mount'],
+                new_filesystem_unwatched_observation=outcomes['new-filesystem-unmarked'],
+                new_filesystem_automatic_coverage_established=False,
                 full_workflow_qualified=False, retained_apptainer_cause_proven=False,
                 scope='root-owned-controlled-mounts-and-exact-permission-handles')
 
@@ -145,12 +153,12 @@ def _child(case: str, executable: Path, executable_bytes: bytes, mountpoint: Pat
         os._exit(125)
 
 
-def run_case(case: str, executable: Path, executable_bytes: bytes, directory: Path) -> dict:
+def run_case(case: str, executable: Path, executable_bytes: bytes, directory: Path, *, mark_scope: str) -> dict:
     """Run one directly owned child; release all handles and reap it on every path."""
     directory.mkdir(mode=0o700)
     mountpoint = directory / 'mount'
     mountpoint.mkdir(mode=0o700)
-    report = dict(case=case, parent_mount_namespace=_mount_namespace(), host_identity=_identity(executable),
+    report = dict(case=case, mark_scope=mark_scope, parent_mount_namespace=_mount_namespace(), host_identity=_identity(executable),
                   errors=[], queue_overflows=0, events=[], unrelated_events=0, target_exit_code=None)
     if hashlib.sha256(executable_bytes).hexdigest() != report['host_identity']['executable_sha256']:
         raise ValueError('pinned target changed before case setup')
@@ -174,7 +182,7 @@ def run_case(case: str, executable: Path, executable_bytes: bytes, directory: Pa
     reaped = False
     try:
         # The initial watch exists before the child clones the namespace.
-        backends.append(('host-mount', LinuxFanotifyBackend(('/',))))
+        backends.append(('host-' + mark_scope, LinuxFanotifyBackend(('/',), mark_scope=mark_scope)))
         os.write(commands_write, b'setup\n')
         ready = json.loads(_readline(reports_read, time.monotonic() + 15))
         if 'error' in ready:
@@ -190,7 +198,7 @@ def run_case(case: str, executable: Path, executable_bytes: bytes, directory: Pa
             raise ValueError('child target handle handshake disagrees')
         if case == 'new-filesystem-explicit-mark':
             remote_mount = str(Path(f'/proc/{child}/root') / mountpoint.relative_to('/'))
-            backends.append(('explicit-new-mount', LinuxFanotifyBackend((remote_mount,))))
+            backends.append(('explicit-new-' + mark_scope, LinuxFanotifyBackend((remote_mount,), mark_scope=mark_scope)))
         os.write(commands_write, b'execute\n')
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
@@ -253,10 +261,12 @@ def run_case(case: str, executable: Path, executable_bytes: bytes, directory: Pa
 
 
 def run(*, executable: Path, executable_sha256: str, runtime: Path,
-        runtime_sha256: str, output: Path) -> dict:
+        runtime_sha256: str, output: Path, mark_scope: str) -> dict:
     """Run the finite diagnostic from pinned root-owned Linux inputs."""
     if sys.platform != 'linux' or os.geteuid() != 0:
         raise ValueError('mount diagnostic requires trusted Linux root execution')
+    if mark_scope not in ('mount', 'filesystem'):
+        raise ValueError('unknown diagnostic watch scope')
     from .production_native_run_evidence_cli import require_pinned_runtime
     require_pinned_runtime(runtime, runtime_sha256)
     for path, pin in ((executable, executable_sha256), (runtime, runtime_sha256)):
@@ -279,14 +289,14 @@ def run(*, executable: Path, executable_sha256: str, runtime: Path,
     output.mkdir(mode=0o700)
     cells = []
     for case in CASES:
-        value = run_case(case, executable, executable_bytes, output / case)
+        value = run_case(case, executable, executable_bytes, output / case, mark_scope=mark_scope)
         cells.append(value)
         path = output / (case + '.json')
         with path.open('x') as stream:
             json.dump(value, stream, sort_keys=True)
             stream.write('\n')
         path.chmod(0o400)
-    report = dict(assess_matrix(cells), cells=cells, runtime_sha256=runtime_sha256,
+    report = dict(assess_matrix(cells, mark_scope=mark_scope), cells=cells, runtime_sha256=runtime_sha256,
                   executable_sha256=executable_sha256, kernel=os.uname().release,
                   verification='diagnostic-completed')
     if _identity(runtime)['executable_sha256'] != runtime_sha256:
@@ -311,6 +321,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--runtime', type=Path, required=True)
     parser.add_argument('--runtime-sha256', required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--mark-scope', choices=('mount', 'filesystem'), required=True)
     args = parser.parse_args(argv)
     try:
         report = run(**vars(args))

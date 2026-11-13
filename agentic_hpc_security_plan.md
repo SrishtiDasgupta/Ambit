@@ -1028,6 +1028,19 @@ userspace major/minor values. Applying the userspace packed-device decoder to th
 kernel value is inadmissible. A watched-mount cell must execute only a digest-pinned
 fixture beneath a root-owned, non-user-writable mount-local trust root; merely
 installing a fanotify mark does not establish mount coverage.
+The 2026-11-13 login control demonstrated that mount-specific marks can miss
+both cloned mounts and newly created filesystems despite clean queue counters.
+Coverage admission must therefore distinguish a mount instance from its
+underlying filesystem. A filesystem-wide mark is a candidate for covering clones
+of an already registered filesystem; it makes no automatic coverage claim for
+filesystems created later. The candidate must pass a same-kernel cloned-mount
+control before production promotion, and its scope must be represented explicitly
+in producer provenance rather than relabelled as the old mount-only context.
+New-filesystem coverage requires a trusted watch established before the relevant
+exec, or the independent successful-exec comparison must retain an unresolved
+occurrence. Periodic discovery cannot establish absence of an intervening exec.
+This does not authorize workload restrictions, a kernel upgrade, process stopping,
+or a new sensor family as an implicit way to manufacture complete coverage.
 Scientific deployment must not admit executable-authority artifacts from their
 digests alone. The immutable native sensor profile must bind a published platform
 qualification receipt whose complete package manifest replays, whose calibration

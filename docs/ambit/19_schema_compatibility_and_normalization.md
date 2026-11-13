@@ -1,5 +1,22 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Executable mount diagnostic v0.2 and explicit watch scope — 2026-11-13
+
+New diagnostic outputs use `ambit.executable-mount-coverage-diagnostic/v0.2`.
+Each cell/report carries `mark_scope` (`mount` or `filesystem`); event labels
+identify the host or explicit new-object watch with that same scope. Mixed
+scopes cannot support a matrix result. The report adds
+`cloned_mount_observation`, `new_filesystem_unwatched_observation` and
+`new_filesystem_automatic_coverage_established=false`. v0.1 retained diagnostic
+receipts are unchanged; their absent scope denotes their original mount-only
+implementation, never a filesystem watch.
+
+Production handoff v0.1 still represents mount-only coverage. Its writer refuses
+the new filesystem backend scope before publishing any source. A production
+schema/provenance update and corresponding live gate remain required before
+promoting this candidate. No production raw stream or executable join semantics
+were relaxed. See [scope and next check](33_controller_capture.md#explicit-filesystem-watch-candidate-implemented-live-validation-pending--2026-11-13).
+
 ## Mount-coverage diagnostic receipt interpretation — 2026-11-13
 
 The first White Lion v0.1 diagnostic reports `mount-coverage-gap-reproduced`

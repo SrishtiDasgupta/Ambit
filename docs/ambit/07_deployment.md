@@ -2177,7 +2177,11 @@ the Mac through `deploy/ansible/run_white_lion_ansible.sh` with
 `AMBIT_ANSIBLE_LIMIT=white-lion-login` explicitly. It requires root through the
 existing trusted-launcher account setup and the variables `ambit_mount_probe_id`,
 `ambit_mount_probe_runtime`, `ambit_mount_probe_runtime_sha256`, and
-`ambit_mount_probe_executable_sha256` (pinning `/usr/bin/true` on the login host).
+`ambit_mount_probe_executable_sha256` (pinning `/usr/bin/true` on the login host),
+and `ambit_mount_probe_mark_scope` (`mount` or `filesystem`). The filesystem
+candidate additionally requires an observed cloned-mount control before the
+playbook succeeds; the saved diagnostic still makes no automatic-new-filesystem
+coverage or full-workflow qualification claim.
 The runtime source is fetched as `user_srishti` and staged under root ownership;
 NFS permissions and existing evidence are not changed. The source must be a
 freshly built complete production Python archive containing

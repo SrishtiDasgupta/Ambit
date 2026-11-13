@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import os
 import struct
+import ctypes
+import errno
 from pathlib import Path
 
 import pytest
@@ -29,6 +31,64 @@ from src.ambit.trusted_executable_fanotify_linux import (
 
 BOOT_ID = "22222222-2222-4222-8222-222222222222"
 _METADATA = struct.Struct("=IBBHQii")
+
+
+@pytest.mark.parametrize('scope,flag', [('mount', 0x10), ('filesystem', 0x100)])
+@pytest.mark.parametrize('mark_fails', [False, True])
+def test_backend_selects_exact_mark_scope_and_never_falls_back(tmp_path, monkeypatch, scope, flag, mark_fails):
+    from src.ambit import trusted_executable_fanotify_linux as module
+
+    class Function:
+        def __init__(self, function):
+            self.function = function
+
+        def __call__(self, *args):
+            return self.function(*args)
+
+    reader, writer = os.pipe()
+    descriptors, marks = [], []
+
+    def initialize(*_args):
+        descriptor = os.dup(reader)
+        descriptors.append(descriptor)
+        return descriptor
+
+    def mark(*args):
+        marks.append(args)
+        if mark_fails:
+            ctypes.set_errno(errno.EOPNOTSUPP)
+            return -1
+        return 0
+
+    class Library:
+        fanotify_init = Function(initialize)
+        fanotify_mark = Function(mark)
+
+    # Only the kernel/libc mount interface is substituted. Actual descriptors,
+    # directory metadata, argument validation and cleanup execute unchanged.
+    monkeypatch.setattr(module.ctypes, 'CDLL', lambda *args, **kwargs: Library())
+    monkeypatch.setattr(module.os.path, 'ismount', lambda path: path == str(tmp_path))
+    try:
+        if mark_fails:
+            with pytest.raises(TrustedExecutableFanotifyLinuxError, match='mark failed'):
+                module.LinuxFanotifyBackend((str(tmp_path),), mark_scope=scope)
+        else:
+            backend = module.LinuxFanotifyBackend((str(tmp_path),), mark_scope=scope)
+            assert backend.mark_scope == scope
+            backend.close()
+        assert len(marks) == 1
+        assert marks[0][1:3] == (module.FAN_MARK_ADD | flag, FAN_OPEN_EXEC_PERM)
+        with pytest.raises(OSError):
+            os.fstat(descriptors[0])
+    finally:
+        os.close(reader)
+        os.close(writer)
+
+
+def test_unknown_watch_scope_is_rejected_before_kernel_initialization():
+    from src.ambit.trusted_executable_fanotify_linux import LinuxFanotifyBackend
+    with pytest.raises(TrustedExecutableFanotifyLinuxError, match='configuration'):
+        LinuxFanotifyBackend(('/',), mark_scope='automatic')
 
 
 class _Backend:
@@ -124,6 +184,17 @@ def test_cgroup_membership_is_normalized_to_the_cgroup_filesystem() -> None:
             match="process cgroup is invalid",
         ):
             _cgroup_filesystem_path(invalid)
+
+
+def test_filesystem_candidate_cannot_publish_as_a_mount_only_handoff_context(tmp_path):
+    backend = _Backend(())
+    backend.mark_scope = 'filesystem'
+    with pytest.raises(TrustedExecutableFanotifyLinuxError, match='handoff context.*watch scope'):
+        collect_trusted_executable_handoff(context=_context(), partial_output=tmp_path / 'partial',
+            final_output=tmp_path / 'final', backend=backend, stop_requested=lambda: True)
+    assert backend.closed
+    assert not (tmp_path / 'partial').exists()
+    assert not (tmp_path / 'final').exists()
 
 
 def test_durably_observes_target_descriptor_before_allowing(

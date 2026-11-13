@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Implement explicit filesystem-watch candidate and scope gate
+
+Added filesystem-wide marks to the existing backend as an explicit candidate,
+without fallback or a production default switch. The mount-only handoff writer
+rejects the new scope before publication. Diagnostic v0.2 records scope and
+separates cloned-mount coverage from unregistered new-filesystem coverage; the
+candidate launcher requires the cloned-mount control to observe the exact
+target. Added FFI-boundary cleanup/flag regressions and semantic scope tests.
+Updated the research plan to state the demonstrated mount/filesystem distinction
+and forbid silently promoting polling or missing records to complete coverage.
+Portable and White Lion validation are pending; no new sensor, stop/resume
+mechanism or workload policy was introduced. New-filesystem coverage and
+production promotion remain open TODO 5 work.
+
 ## 2026-11-13 — Reproduce mount coverage gap with both positive controls passing
 
 Read the user's saved four-case mount diagnostic and verified its report hash

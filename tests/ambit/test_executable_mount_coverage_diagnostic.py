@@ -71,3 +71,37 @@ def test_explicit_mount_positive_control_requires_an_event_from_that_watch():
     value = cell('new-filesystem-explicit-mark')
     value['events'][0]['mark'] = 'host-mount'
     assert assess_case(value) == 'not-observed'
+
+
+def filesystem_cell(case: str, *, observed: bool = True) -> dict:
+    value = cell(case, observed=observed)
+    value['mark_scope'] = 'filesystem'
+    for event in value['events']:
+        event['mark'] = 'explicit-new-filesystem' if case.endswith('explicit-mark') else 'host-filesystem'
+    return value
+
+
+def test_filesystem_watch_can_demonstrate_clone_coverage_without_claiming_new_filesystems():
+    cells = [filesystem_cell(case, observed=case != 'new-filesystem-unmarked') for case in CASES]
+    result = assess_matrix(cells, mark_scope='filesystem')
+    assert result['cloned_mount_observation'] == 'observed'
+    assert result['new_filesystem_unwatched_observation'] == 'not-observed'
+    assert result['assessment'] == 'mount-coverage-gap-reproduced'
+    assert result['new_filesystem_automatic_coverage_established'] is False
+    assert result['full_workflow_qualified'] is False
+
+
+def test_mixed_watch_modes_cannot_support_one_matrix_claim():
+    cells = [filesystem_cell(case) for case in CASES]
+    cells[1]['mark_scope'] = 'mount'
+    with pytest.raises(ValueError, match='watch scope'):
+        assess_matrix(cells, mark_scope='filesystem')
+    cells[1]['mark_scope'] = 'automatic'
+    with pytest.raises(ValueError, match='watch scope'):
+        assess_case(cells[1])
+
+
+def test_legacy_mount_event_cannot_be_relabelled_as_filesystem_watch_evidence():
+    value = cell('cloned-mount')
+    value['mark_scope'] = 'filesystem'
+    assert assess_case(value) == 'not-observed'

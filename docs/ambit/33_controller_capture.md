@@ -1,5 +1,45 @@
 # Generic controller enrollment, launch and phase capture
 
+## Explicit filesystem-watch candidate implemented; live validation pending — 2026-11-13
+
+`LinuxFanotifyBackend` now accepts explicit `mark_scope='mount'|'filesystem'`.
+The filesystem candidate uses `FAN_MARK_FILESYSTEM` to watch a registered
+filesystem through its mount instances. It does not fall back to mount-only
+watching if the kernel rejects the request. The production CLI continues to use
+mount scope. The current handoff context cannot describe filesystem scope, so
+the handoff writer rejects that candidate before creating output and closes its
+backend. This prevents an unqualified mode from being silently published as an
+old mount-only source. Production integration must bind the new scope in
+versioned provenance and pass the existing executable-authority gate first.
+
+The finite mount diagnostic is now v0.2 with a required runtime `--mark-scope`
+and explicit scope in each cell and matrix report. Permission records distinguish
+the host filesystem watch and the explicit new-filesystem watch. Mixed-scope
+reports are rejected. The matrix retains separate cloned-mount and unwatched
+new-filesystem outcomes, and always keeps
+`new_filesystem_automatic_coverage_established=false`. It is valid for the clone
+case to become observed while the unmarked new-filesystem case remains missed.
+This is a candidate for one demonstrated mechanism gap, not full TODO 5 closure.
+
+The White Lion playbook additionally requires `ambit_mount_probe_mark_scope`.
+For the candidate use `filesystem`; after saving the report, it requires the
+cloned-mount case to be observed. Both positive controls remain mandatory. A
+fresh diagnostic ID/output is required. Use the complete Python archive builder;
+no C/eBPF rebuild or production service restart is needed for this check.
+
+Added regressions exercise exact kernel mark flags, failed-mark cleanup and
+absence of fallback, unknown scopes, rejection of mislabelled handoff output,
+mixed diagnostic scope, and distinct clone/new-filesystem outcomes. The FFI test
+substitutes only the kernel calls and mount test; real descriptor cleanup and
+directory checks execute. Python/pytest and platform commands have not been run
+by the assistant. The canonical research plan now records the coverage boundary;
+no polling, new sensor family, process stopping or workload restriction was added.
+
+The [Linux mark API](https://man7.org/linux/man-pages/man2/fanotify_mark.2.html)
+defines filesystem-wide coverage across mount points. That API scope is the
+basis for the candidate; actual White Lion coverage still requires this live
+test. Newly created filesystems remain a separate pre-exec registration problem.
+
 ## Mount-specific permission coverage gap reproduced on White Lion login — 2026-11-13
 
 The saved `temp/executable-mount-coverage-20261113-001.json` reports a reproduced

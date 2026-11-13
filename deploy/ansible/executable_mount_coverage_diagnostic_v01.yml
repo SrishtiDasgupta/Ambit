@@ -18,6 +18,7 @@
           - ambit_mount_probe_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
           - ambit_mount_probe_runtime_sha256 is match('^[0-9a-f]{64}$')
           - ambit_mount_probe_executable_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_mount_probe_mark_scope in ['mount', 'filesystem']
 
     - name: Inspect the runtime through its owning account
       ansible.builtin.stat:
@@ -104,6 +105,8 @@
           - "{{ ambit_mount_probe_executable_sha256 }}"
           - --output
           - "{{ ambit_mount_probe_output }}"
+          - --mark-scope
+          - "{{ ambit_mount_probe_mark_scope }}"
       async: 180
       poll: 2
       register: probe
@@ -129,6 +132,7 @@
         msg:
           assessment: "{{ (probe.stdout | from_json).assessment }}"
           cases: "{{ (probe.stdout | from_json).case_outcomes }}"
+          mark_scope: "{{ (probe.stdout | from_json).mark_scope }}"
           full_workflow_qualified: false
           retained_apptainer_cause_proven: false
 
@@ -136,3 +140,9 @@
       ansible.builtin.assert:
         that: (probe.stdout | from_json).assessment != 'inconclusive'
         fail_msg: "Controls were inconclusive; inspect the saved report before changing capture coverage"
+
+    - name: Require the filesystem candidate to demonstrate cloned mount observation
+      ansible.builtin.assert:
+        that: (probe.stdout | from_json).cloned_mount_observation == 'observed'
+        fail_msg: "The filesystem candidate did not cover the cloned mount; do not promote it"
+      when: ambit_mount_probe_mark_scope == 'filesystem'

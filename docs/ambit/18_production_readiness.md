@@ -1,5 +1,17 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 filesystem-watch candidate implemented; qualification/promotion pending — 2026-11-13
+
+The existing fanotify backend now supports an explicit filesystem-wide mark,
+with no silent downgrade on unsupported kernels. A v0.2 diagnostic records watch
+scope and independently reports cloned mounts versus newly created filesystems.
+The trusted launcher requires the candidate's cloned-mount case to be observed.
+The mode is diagnostic-only until provenance and production qualification admit
+it; the old handoff writer rejects an unrepresentable scope before publication.
+Portable and live validation are pending. Production mark defaults are unchanged,
+automatic coverage of new filesystems is not established, and TODO 5/G remain open.
+See [candidate scope](33_controller_capture.md#explicit-filesystem-watch-candidate-implemented-live-validation-pending--2026-11-13).
+
 ## TODO 5 mount-coverage gap reproduced; production correction remains open — 2026-11-13
 
 The four-case diagnostic completed on White Lion login kernel 5.15.0-179-generic.

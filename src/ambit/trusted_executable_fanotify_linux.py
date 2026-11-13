@@ -10,7 +10,7 @@ import struct
 import time
 from dataclasses import dataclass, fields
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import Callable, Literal, Protocol
 
 from .schemas.trusted_executable_handoff import (
     TrustedExecutableHandleObservation,
@@ -33,6 +33,7 @@ FAN_NONBLOCK = 0x00000002
 FAN_CLASS_PRE_CONTENT = 0x00000008
 FAN_MARK_ADD = 0x00000001
 FAN_MARK_MOUNT = 0x00000010
+FAN_MARK_FILESYSTEM = 0x00000100
 FAN_OPEN_EXEC_PERM = 0x00040000
 FAN_Q_OVERFLOW = 0x00004000
 FAN_ALLOW = 0x01
@@ -111,17 +112,24 @@ def decode_fanotify_events(payload: bytes) -> tuple[FanotifyEvent, ...]:
 class LinuxFanotifyBackend:
     """Minimal strict wrapper around the Linux fanotify permission API."""
 
-    def __init__(self, watched_mounts: tuple[str, ...]) -> None:
+    def __init__(self, watched_mounts: tuple[str, ...], *,
+                 mark_scope: Literal['mount', 'filesystem'] = 'mount') -> None:
         if (
             os.name != "posix"
             or not isinstance(watched_mounts, tuple)
             or not watched_mounts
             or any(not isinstance(item, str) for item in watched_mounts)
             or tuple(sorted(set(watched_mounts))) != watched_mounts
+            or mark_scope not in ('mount', 'filesystem')
         ):
             raise TrustedExecutableFanotifyLinuxError(
                 "fanotify configuration is invalid"
             )
+        # Filesystem marks follow the same filesystem through cloned/bind
+        # mounts. Neither scope automatically registers a newly created
+        # filesystem. Unsupported marks must fail; never downgrade silently.
+        self.mark_scope = mark_scope
+        mark_flag = FAN_MARK_MOUNT if mark_scope == 'mount' else FAN_MARK_FILESYSTEM
         library = ctypes.CDLL(None, use_errno=True)
         try:
             initialize = library.fanotify_init
@@ -173,7 +181,7 @@ class LinuxFanotifyBackend:
                     or not os.path.ismount(path)
                     or mark(
                         descriptor,
-                        FAN_MARK_ADD | FAN_MARK_MOUNT,
+                        FAN_MARK_ADD | mark_flag,
                         FAN_OPEN_EXEC_PERM,
                         AT_FDCWD,
                         encoded,
@@ -182,7 +190,7 @@ class LinuxFanotifyBackend:
                 ):
                     error = ctypes.get_errno()
                     raise TrustedExecutableFanotifyLinuxError(
-                        f"fanotify mount mark failed: errno={error}"
+                        f"fanotify {mark_scope} mark failed: errno={error}"
                     )
         except Exception:
             os.close(descriptor)
@@ -560,6 +568,11 @@ def collect_trusted_executable_handoff(
 ) -> TrustedExecutableHandoffTerminal:
     """Collect until stopped, denying target exec when observation fails."""
 
+    if getattr(backend, 'mark_scope', 'mount') != 'mount':
+        backend.close()
+        raise TrustedExecutableFanotifyLinuxError(
+            'handoff context cannot represent this watch scope; candidate is diagnostic-only'
+        )
     if (
         not isinstance(context, TrustedExecutableHandoffContext)
         or not isinstance(partial_output, Path)

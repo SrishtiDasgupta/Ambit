@@ -104,7 +104,7 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
     ("controller_scheduler_reconciliation_qualification", (), (b"run", b"verify", b"worker", b"gateway", b"--configuration-sha256")),
     ("controller_scheduler_execution_qualification", (), (b"run", b"verify", b"worker", b"--configuration-sha256", b"--manifest-sha256")),
     ("controller_apptainer_command_qualification", (), (b"run", b"verify", b"worker", b"--configuration-sha256", b"--manifest-sha256")),
-    ("executable_mount_coverage_diagnostic", (), (b"--executable-sha256", b"--runtime-sha256", b"--output")),
+    ("executable_mount_coverage_diagnostic", (), (b"--executable-sha256", b"--runtime-sha256", b"--output", b"--mark-scope")),
     ("controller_scheduler_rpc_qualification", (), (b"run", b"verify", b"--source-manifest-sha256", b"--client-sha256", b"--service-sha256")),
     ("network_dns_dynamic_qualification", (), (b"run", b"verify", b"--configuration-sha256", b"--manifest-sha256")),
     ("network_socket_subtree_qualification", (), (b"run", b"verify", b"--configuration-sha256", b"--manifest-sha256")),
