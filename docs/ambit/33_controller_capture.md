@@ -2,6 +2,31 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Exact argument calibration platform receipt — 2026-11-13
+
+User-run campaign `controller-capture-qualification-20261113-argv-calibration-001`
+passed creation and independent semantic replay on White Lion login in 1m48.918s.
+The saved log reports 38 successful tasks, zero failures/unreachable hosts, and
+all three v0.7 nominal cells passing exact argument calibration. Each cell has
+nine observations: seven complete, two deliberately truncated, zero unavailable.
+The 27 observations therefore include 21 complete and six truncated blocks.
+Replay checks the frozen short/empty/spaced/repeated vectors, exact root argv,
+and lengths/prefixes at 1023, 1024, 1025 and 4096 bytes after native identity and
+lineage verification. Process/filesystem loss counts are zero and executable
+channels are clean. The assistant inspected the user-run log, not a new local
+Python replay.
+
+Evidence root:
+`/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261113-argv-calibration-001`.
+Campaign manifest: `e7d3d2b04ee7743a599ec31c637a213aae574b90515442e8c4da7c5d6d819f91`.
+Consumer: `e65c20992ebbf51f2e0598c4014697fc43ec74bc5d3b57a55a18899e43804b45`;
+consumer build provenance: `106411698b0f1adc0e0391d1f4014a4490d2e393c3a21c0c5bca43f260a76726`.
+Native collector/BPF remain the exact builds pinned in the integration receipt
+below. This supersedes the live-pending status for these specific argument cases.
+Nonleader execs, native read-failure injection, interpreter transformations,
+container invocation/image binding and device applicability remain outside this
+receipt. TODO 5 and complete G remain open.
+
 ## Exact argument calibration implemented; live run pending — 2026-11-13
 
 Read-only inspection of the fetched integration campaign verified its pinned

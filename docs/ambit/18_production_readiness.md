@@ -1,5 +1,17 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 scoped exact argument calibration passed — 2026-11-13
+
+`controller-capture-qualification-20261113-argv-calibration-001` passed all three
+cells and independent replay: 21 complete, six deliberately truncated, zero
+unavailable argument blocks. Exact byte/length/multiplicity checks include empty
+and spaced arguments and the 1024-byte boundary. Campaign manifest:
+`e7d3d2b04ee7743a599ec31c637a213aae574b90515442e8c4da7c5d6d819f91`.
+[Pinned receipt and limits](33_controller_capture.md#exact-argument-calibration-platform-receipt--2026-11-13).
+This closes the live argument cases declared below, not nonleader/read-failure
+coverage, container invocation/image binding or device applicability. TODO 5 and
+G remain open.
+
 ## TODO 5 exact argument calibration implemented; pending execution — 2026-11-13
 
 Fetched integration evidence contains 27 complete argument records, zero argument

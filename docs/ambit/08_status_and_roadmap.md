@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Pass scoped exact argument platform calibration
+
+User-run `controller-capture-qualification-20261113-argv-calibration-001` passed
+all three nominal cells and independent replay in 1m48.918s; 38 tasks succeeded,
+none failed or were unreachable. The assistant inspected the saved log: each
+cell has seven complete/two deliberately truncated/zero unavailable records,
+with exact bytes and declared lengths checked against frozen probes. Manifest:
+`e7d3d2b04ee7743a599ec31c637a213aae574b90515442e8c4da7c5d6d819f91`.
+This closes the declared short/empty/spaced/repeated/boundary argument cases.
+Container invocation/image binding and device applicability remain TODO 5 work;
+nonleader/read-failure argument cases are not included in this receipt.
+
 ## 2026-11-13 — Inspect argument bytes and implement boundary calibration
 
 Fetched the three successful-exec integration streams through the user-run

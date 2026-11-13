@@ -2,6 +2,13 @@
 
 ## Argument calibration qualification epochs — 2026-11-13
 
+Platform receipt `controller-capture-qualification-20261113-argv-calibration-001`
+passed v0.7 creation and independent replay with stream v0.2 / ABI 2. Manifest:
+`e7d3d2b04ee7743a599ec31c637a213aae574b90515442e8c4da7c5d6d819f91`.
+Each of three cells has seven complete, two truncated and zero unavailable
+records. This qualifies the declared exact-vector boundary cases only; the
+report's nonleader, read-failure and container-invocation flags remain false.
+
 Nominal controller qualification advances to `ambit.controller-capture-qualification/v0.7`.
 Engineering contract v0.5 and probe-worker configuration v0.4 freeze explicit
 `argument_probe_vectors`. Per-cell `exec_argument_calibration` uses
