@@ -90,3 +90,73 @@ def script_container_command(profile: CommandEnvironment, payload: bytes, *, wor
     for name in ('PMI_RANK', 'PMI_SIZE', 'PMI_FD', 'PMI_JOBID'):
         assignments.append(f'"APPTAINERENV_{name}=${{{name}-}}"')
     return ' '.join(('/usr/bin/env', '-i', *assignments, *(shlex.quote(item) for item in argv)))
+
+
+def step_shared_mpi_command(
+    profile: CommandEnvironment, payload: bytes, *, work: Path, scratch: Path,
+    ranks_per_node: int, shm_root: Path = Path('/dev/shm'),
+) -> str:
+    """Launch one contained MPI rank with step-local shared memory on its node.
+
+    The host shell owns creation and cleanup. Each rank enters an independent
+    contained Apptainer invocation, but all local ranks use the same scratch mount.
+    A failed or interrupted step leaves its private directory for diagnosis.
+    """
+    if type(ranks_per_node) is not int or not 1 <= ranks_per_node <= 128:
+        raise ValueError('node-local MPI rank count is invalid')
+    if (not isinstance(shm_root, Path) or not shm_root.is_absolute()
+            or '..' in shm_root.parts or any(ch in str(shm_root) for ch in (':', ',', '\n', '\0'))):
+        raise ValueError('step shared-memory root is invalid')
+    text = validate_script(payload)
+    attempt_profile = replace(profile, workspace=work, scratch=scratch)
+    request = WorkflowCommandRequest(argv=('/bin/sh', '-c', text, 'workflow-script'),
+                                     cwd='/work', stdin=b'', timeout_seconds=profile.maximum_seconds)
+    argv, environment = build_command_invocation(attempt_profile, request)
+    image_index = argv.index(str(profile.image))
+    arguments = [*(shlex.quote(item) for item in argv[:image_index]),
+                 '--scratch', '/dev/shm', '--workdir', '"$shared"',
+                 *(shlex.quote(item) for item in argv[image_index:])]
+    assignments = [shlex.quote(f'{key}={value}') for key, value in sorted(environment.items())]
+    for name in ('PMI_RANK', 'PMI_SIZE', 'PMI_FD', 'PMI_JOBID'):
+        assignments.append(f'"APPTAINERENV_{name}=${{{name}-}}"')
+    invocation = ' '.join(('/usr/bin/env', '-i', *assignments, *arguments))
+    root = shlex.quote(str(shm_root))
+    # Slurm's numeric identities are checked before they enter the host path.
+    # Rank zero alone creates it. A local completion barrier prevents cleanup
+    # while another rank's contained MPI process may still use the directory.
+    return '\n'.join((
+        'set -u',
+        'for value in "${SLURM_JOB_ID-}" "${SLURM_STEP_ID-}" "${SLURM_LOCALID-}"; do',
+        '  case "$value" in ""|*[!0-9]*) exit 64;; esac',
+        'done',
+        f'[ "$SLURM_LOCALID" -lt {ranks_per_node} ] || exit 64',
+        f'shared={root}/ambit-step-${{SLURM_JOB_ID}}-${{SLURM_STEP_ID}}',
+        'if [ "$SLURM_LOCALID" -eq 0 ]; then',
+        '  (umask 077; mkdir -m 700 -- "$shared") || exit 65',
+        'else',
+        '  wait_count=0',
+        '  while [ ! -d "$shared" ]; do',
+        '    [ "$wait_count" -lt 60 ] || exit 66',
+        '    wait_count=$((wait_count + 1))',
+        '    sleep 0.5',
+        '  done',
+        'fi',
+        '[ ! -L "$shared" ] || exit 67',
+        '[ "$(stat -c %u -- "$shared")" -eq "$(id -u)" ] || exit 67',
+        '[ "$(stat -c %a -- "$shared")" = 700 ] || exit 67',
+        invocation,
+        'rank_rc=$?',
+        '(umask 077; : > "$shared/done-$SLURM_LOCALID") || exit 68',
+        'if [ "$SLURM_LOCALID" -eq 0 ]; then',
+        '  wait_count=0',
+        '  while :; do',
+        f'    done_count=$(find "$shared" -maxdepth 1 -type f -name "done-*" | wc -l)',
+        f'    [ "$done_count" -eq {ranks_per_node} ] && break',
+        '    [ "$wait_count" -lt 60 ] || exit 69',
+        '    wait_count=$((wait_count + 1))',
+        '    sleep 0.5',
+        '  done',
+        '  rm -rf -- "$shared" || exit 70',
+        'fi',
+        'exit "$rank_rc"',
+    ))

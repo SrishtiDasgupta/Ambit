@@ -1,5 +1,14 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Authored MPI step scratch mapping — 2026-11-13
+
+The authored attempt-plan v0.2 field set is unchanged. Its exact `batch_script`
+and digest now bind the host step-local `/dev/shm` lifecycle and Apptainer
+`--scratch /dev/shm --workdir` arguments for constrained MPI execution. Older
+attempt plans retain their old script bytes and replay independently; no sealed
+input is rewritten or silently upgraded. This is an execution-adapter change,
+not a new sensor record or a claim of platform-wide profile qualification.
+
 ## Native authored-submission qualification records — 2026-11-13
 
 `workflow_script_submission_qualification` owns the bounded administrative driver.

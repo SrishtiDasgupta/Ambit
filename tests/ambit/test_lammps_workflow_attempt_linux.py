@@ -43,6 +43,8 @@ def test_builds_exact_source_bound_two_rank_attempt() -> None:
     assert b"--mpi=pmi2" in plan.batch_script
     assert b"--ntasks=2" in plan.batch_script
     assert b"/opt/ambit/lammps/bin/lmp" in plan.batch_script
+    assert b"--containall" not in plan.batch_script
+    assert b"--scratch /dev/shm" not in plan.batch_script
     assert b"execution.returncode" in plan.batch_script
     assert b"restart-validation.returncode" in plan.batch_script
     assert b"exit 0\n" in plan.batch_script

@@ -1,5 +1,41 @@
 # AMBIT Deployment Design
 
+## MPI profile cluster handoff — 2026-11-13
+
+The source checkout now builds reproducible archive
+`build/production-seven-channel-mpi-profile-20261113-001/ambit-production-seven-channel-v01.pyz`
+with SHA-256 `6a17bc66e5b17392c625409837b1fe241c6cbfef9d4883d6c3b6f8a3b76f66ee`.
+It contains the authored P1 MPI step-scratch lifecycle. Direct jobs 14537–14539
+on nodes 4–7 passed nominal, deliberate exit 7 and explicit repair; these are
+predeployment diagnostics. The cluster-wide gate is still open.
+
+Before using the existing authored qualification playbook, repair node3's
+`SlurmdSpoolDir is full` drain and validate it can run ordinary jobs. Preserve
+the existing explicit node1/node2/node-small exclusions unless their older
+Apptainer installations are separately upgraded and requalified. Stage the
+exact archive and pinned image on every eligible compute host and login, and
+run the playbook only through `run_white_lion_ansible.sh` from the local Mac,
+using a fresh qualification ID and the complete eligible inventory limit shown
+below. The staged driver must be this same source revision; old archive and
+profile digests cannot be reused. Inspect all three retained job receipts,
+failure diagnostics, rank markers, checker results, and per-node scratch cleanup.
+
+P0 and P1 need distinct full §4.3 qualification packages. P0 retains site-default
+integration and normal scheduler environment. P1 retains containment, clean
+environment and explicit binds, adds only its step-local `/dev/shm` scratch, and
+must permit the scheduler-allocated inter-node MPI peers while denying unrelated
+application network traffic. A P0 direct MPI smoke and P1 direct MPI smoke passed;
+neither proves mount/environment/network/device/prior-run isolation or complete
+trusted observation. The current authored controller interface has no matched P0
+qualification; it must be added and qualified before profile-comparison runs.
+
+The failed diagnostics created private `/dev/shm/ambit-step-diag-JOB-0` paths on
+nodes 4–11 for jobs 14529, 14530, 14531, 14533 and 14534. The cluster
+operator should inspect and remove
+only those exact stale paths after preserving any needed diagnostics; the changed
+launcher verified cleanup for jobs 14537–14539. Do not clear arbitrary `/dev/shm`
+contents or resume node3 merely by changing Slurm state.
+
 ## Authored Slurm interface qualification — 2026-11-13
 
 `workflow_script_submission_qualification_v01.yml` is an admitted bounded native

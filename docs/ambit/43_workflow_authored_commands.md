@@ -1,5 +1,40 @@
 # Workflow-authored commands and operational scripts
 
+## Contained MPI step scratch — 2026-11-13
+
+The authored Slurm rank launcher now uses Apptainer `--scratch /dev/shm
+--workdir <private-node-local-step-directory>` while retaining its existing
+`--containall`, clean environment, explicit binds, and `--no-mount` settings.
+The host rank shell validates numeric Slurm job/step/local-rank identities. Local
+rank zero creates one mode-0700 `/dev/shm/ambit-step-JOB-STEP` directory; other
+local ranks wait for it and verify owner and mode. After each rank's container
+returns, a bounded local completion barrier permits rank zero to remove that exact
+directory. Missing identities, stale directories, unsafe modes, missing peers, and
+cleanup failures fail closed. An interrupted step can leave its private directory
+for diagnosis. The primary and restart steps get different directories.
+
+This changes only the authored MPI launch path. The interactive command adapter
+keeps its existing mount policy. The site-default P0 MPI path keeps normal site
+integration; the constrained P1 path keeps full containment and gains this
+step-scoped scratch mechanism. No profile is silently widened to the other's
+mount or environment settings.
+
+Native diagnostics before the code change retained distinct outcomes. On nodes
+4–7, direct private-directory binds into contained `/dev/shm` failed in jobs
+14526/14527/14529. A host `/dev/shm` directory bound at container `/tmp` was
+shared by eight ranks in job 14530, but the real MPI job 14531 timed out without
+output. With `--scratch /dev/shm --workdir`, eight ranks shared the private
+directory in job 14533 and the fixed 2000-step LAMMPS run completed in job 14534,
+producing nonempty log, data, and restart. A separate site-default integrated MPI
+run completed the same input in job 14536. The failed malformed P0 diagnostic
+14535 is retained and has no profile meaning. These are MPI feasibility checks on
+the stated nodes and image, not complete P0/P1 isolation qualification under
+preregistration §4.3, nor scientific measurement. The changed authored adapter
+still requires a fresh immutable archive and native nominal/failure/repair gate.
+The direct P0 MPI smoke does not qualify the authored controller interface under
+P0; matched authored P0 support remains a separate MPI execution gate before
+profile-comparison data can be collected.
+
 ## Authored Slurm submission extension — 2026-11-13
 
 Locally implemented; portable and native tests below **have not been executed by

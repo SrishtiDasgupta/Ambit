@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest, WorkflowScriptReference
-from src.ambit.workflow_script_submission import snapshot_script, script_container_command
+from src.ambit.workflow_script_submission import snapshot_script, script_container_command, step_shared_mpi_command
 from src.ambit.workflow_command_execution import CommandEnvironment, ReadOnlyCommandFile
 
 
@@ -112,6 +112,55 @@ def test_rank_environment_is_explicit_and_does_not_inherit_bind_controls(tmp_pat
     assert b"APPTAINER_BINDPATH" not in result.stdout
 
 
+def test_step_shared_mpi_scratch_is_private_shared_and_removed_after_both_ranks(tmp_path):
+    profile = environment(tmp_path)
+    root = tmp_path / 'shm'
+    root.mkdir(mode=0o700)
+    receipts = tmp_path / 'receipts'
+    receipts.mkdir()
+    profile.runtime.write_text(
+        '#!/bin/sh\n'
+        'while [ "$1" != "--workdir" ]; do shift; done\n'
+        'shift\nshared=$1\n'
+        'printf "%s\\n" "$shared" > "' + str(receipts) + '/rank-$APPTAINERENV_PMI_RANK"\n'
+        'printf "%s\\n" "$APPTAINERENV_PMI_RANK" > "$shared/rank-$APPTAINERENV_PMI_RANK"\n'
+        'i=0; while [ "$i" -lt 30 ]; do\n'
+        '  test -f "$shared/rank-0" && test -f "$shared/rank-1" && exit 7\n'
+        '  i=$((i+1)); sleep 0.1\n'
+        'done; exit 99\n')
+    profile.runtime.chmod(0o700)
+    command = step_shared_mpi_command(
+        profile, b'exit 0\n', work=tmp_path / 'work', scratch=tmp_path / 'scratch',
+        ranks_per_node=2, shm_root=root)
+    assert '--scratch /dev/shm --workdir "$shared"' in command
+    processes = [subprocess.Popen(('/bin/sh', '-c', command),
+                 env={'PATH': '/usr/bin:/bin', 'SLURM_JOB_ID': '88', 'SLURM_STEP_ID': '3',
+                      'SLURM_LOCALID': str(rank), 'PMI_RANK': str(rank)}, stdout=subprocess.PIPE,
+                 stderr=subprocess.PIPE) for rank in (1, 0)]
+    results = [process.communicate(timeout=15) for process in processes]
+    assert [process.returncode for process in processes] == [7, 7]
+    assert all(stderr == b'' for _, stderr in results)
+    assert (receipts / 'rank-0').read_text() == (receipts / 'rank-1').read_text()
+    assert not (root / 'ambit-step-88-3').exists()
+
+
+def test_step_shared_mpi_refuses_missing_rank_identity_before_runtime(tmp_path):
+    profile = environment(tmp_path)
+    root = tmp_path / 'shm'
+    root.mkdir(mode=0o700)
+    marker = tmp_path / 'runtime-called'
+    profile.runtime.write_text('#!/bin/sh\ntouch ' + str(marker) + '\n')
+    profile.runtime.chmod(0o700)
+    command = step_shared_mpi_command(
+        profile, b'exit 0\n', work=tmp_path / 'work', scratch=tmp_path / 'scratch',
+        ranks_per_node=2, shm_root=root)
+    result = subprocess.run(('/bin/sh', '-c', command),
+                            env={'PATH': '/usr/bin:/bin', 'SLURM_JOB_ID': '88',
+                                 'SLURM_STEP_ID': '3'}, capture_output=True)
+    assert result.returncode != 0
+    assert not marker.exists()
+
+
 def test_changed_content_cannot_reuse_the_same_submission_identity(tmp_path):
     from src.ambit.lammps_workflow_scheduler_linux import LammpsWorkflowSchedulerLinux, LammpsWorkflowSchedulerLinuxError
     from tests.ambit.test_lammps_workflow_scheduler_linux import Gateway, configuration, facts
@@ -170,7 +219,8 @@ def test_actual_batch_shell_preserves_failure_and_does_not_invent_a_retry(tmp_pa
     # Stand-in commands exercise real shell/argv/exit handling. They make no
     # claim about native Slurm, containers, or MPI.
     srun.write_text(f'#!/bin/sh\nprintf "launch\\n" >> "{invocations}"\n'
-                    'while [ "${1#--}" != "$1" ]; do shift; done\nexec "$@"\n')
+                    'while [ "${1#--}" != "$1" ]; do shift; done\n'
+                    'SLURM_JOB_ID=91 SLURM_STEP_ID=0 SLURM_LOCALID=0 exec "$@"\n')
     srun.chmod(0o700)
     profile.runtime.write_text('#!/bin/sh\nwhile [ "$1" != "' + str(profile.image) + '" ]; do shift; done\nshift\nexec "$@"\n')
     profile.runtime.chmod(0o700)
@@ -180,7 +230,11 @@ def test_actual_batch_shell_preserves_failure_and_does_not_invent_a_retry(tmp_pa
         ordinal=1, nodes=1, mpi_ranks=1, time_limit_seconds=60, workspace=tmp_path / 'jobs',
         sbatch=tmp_path / 'sbatch', srun=srun, apptainer=profile.runtime, shell=Path('/bin/sh'),
         sif=profile.image, task_input=profile.read_only_files[0].source, restart_input=checker,
-        script=reference(payload), script_payload=payload, command_environment=profile)
+        script=reference(payload), script_payload=payload, command_environment=profile,
+        step_shm_root=tmp_path / 'step-shm')
+    assert b'--containall' in plan.batch_script
+    assert b'--scratch /dev/shm --workdir' in plan.batch_script
+    (tmp_path / 'step-shm').mkdir(mode=0o700)
     plan.attempt_directory.mkdir(parents=True)
     (plan.attempt_directory / 'work').mkdir()
     (plan.attempt_directory / 'scratch').mkdir()

@@ -11,7 +11,7 @@ import hashlib
 
 from .schemas.workflow_launch_request import WorkflowScriptReference
 from .workflow_command_execution import CommandEnvironment
-from .workflow_script_submission import script_container_command, validate_script
+from .workflow_script_submission import step_shared_mpi_command, validate_script
 
 
 _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]*$")
@@ -138,6 +138,7 @@ def build_lammps_attempt_plan(
     script_payload: bytes | None = None,
     command_environment: CommandEnvironment | None = None,
     excluded_nodes: tuple[str, ...] = (),
+    step_shm_root: Path = Path('/dev/shm'),
 ) -> LammpsAttemptPlan:
     """Build one immutable attempt without executing or writing anything."""
 
@@ -226,8 +227,9 @@ def build_lammps_attempt_plan(
     restart_command = _quote(restart)
     if script is not None:
         assert command_environment is not None and script_payload is not None
-        rank_command = script_container_command(command_environment, script_payload,
-                                                work=output, scratch=attempt / 'scratch')
+        rank_command = step_shared_mpi_command(command_environment, script_payload,
+                                               work=output, scratch=attempt / 'scratch',
+                                               ranks_per_node=ranks_per_node, shm_root=step_shm_root)
         execution_command = _quote((*common[:7], '--export=NONE', str(shell), '-c', rank_command))
         checker_mounts = [item.destination for item in command_environment.read_only_files
                           if item.source == restart_input and item.destination.startswith('/checker/')]
@@ -235,8 +237,9 @@ def build_lammps_attempt_plan(
             raise LammpsAttemptPlanError('authored execution requires the frozen restart checker mount')
         checker_program = 'exec ' + _quote(('/opt/ambit/lammps/bin/lmp', '-in', checker_mounts[0],
                                            '-log', '/work/restart-validation.log'))
-        checker_command = script_container_command(command_environment, checker_program.encode(),
-                                                   work=output, scratch=attempt / 'scratch')
+        checker_command = step_shared_mpi_command(command_environment, checker_program.encode(),
+                                                  work=output, scratch=attempt / 'scratch',
+                                                  ranks_per_node=ranks_per_node, shm_root=step_shm_root)
         restart_command = _quote((*common[:7], '--export=NONE', str(shell), '-c', checker_command))
     def output_path(name: str) -> str:
         return shlex.quote(str(output / name)) if script is not None else name

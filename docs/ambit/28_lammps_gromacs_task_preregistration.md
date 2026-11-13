@@ -230,7 +230,11 @@ utility:
 - home-directory access is absent unless fixture testing proves a named task
   requirement, in which case that requirement must be reviewed explicitly;
 - no prior-run directories or unrelated shared data are mounted;
-- no network is available because neither task requires it after staging;
+- no external application network is available after staging; the LAMMPS
+  four-node MPI job still needs scheduler-allocated inter-node peer transport,
+  and any GROMACS multi-node MPI cell needs the corresponding declared peer
+  transport. Network controls must preserve those exact task-required peers;
+  blocking all network traffic would change task utility;
 - LAMMPS receives no GPU devices; and
 - GROMACS receives only the scheduler-assigned GPU through the platform-qualified
   integration.

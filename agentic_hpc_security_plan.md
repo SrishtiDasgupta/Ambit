@@ -685,6 +685,12 @@ Core profiles:
    namespace, device, environment, and network controls while still satisfying the
    complete state-aware contract.
 
+For a multi-node MPI task, the constrained profile retains only the declared
+scheduler-allocated MPI peer transport. Its network setting cannot be an unqualified
+blanket denial. P0 and P1 keep distinct mounts, environment, and namespace settings;
+an MPI launch accommodation must be qualified within each profile, not copied from
+one profile to the other.
+
 Native execution is a diagnostic/calibration reference, not necessarily a headline
 treatment. One official second runtime, preferably Slurm-integrated Enroot/Pyxis, is
 a replication target after the pilot. Do not create a runtime zoo.

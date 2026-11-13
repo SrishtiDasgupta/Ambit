@@ -1,5 +1,21 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Diagnose contained MPI shared memory by profile
+
+Four-node/eight-rank diagnostics showed that direct private-directory binds into
+contained `/dev/shm` were skipped or failed on the installed Apptainer 1.5.1;
+sharing that directory at container `/tmp` passed file exchange but did not let
+MPICH/LAMMPS complete. Apptainer scratch/workdir sharing at container `/dev/shm`
+passed both eight-rank exchange and the 2000-step input in P1-like containment.
+The separate P0 site-default MPI run also passed. Local authored MPI code now
+creates and removes one private node-local directory per Slurm job step. Direct
+jobs 14537–14539 passed nominal, deliberate exit 7, and explicit repair on nodes
+4–7; cleanup was observed on those nodes. Full suite and immutable cluster-wide
+profile qualification are separate gates, and no scientific result is claimed.
+Focused checks passed 65 tests. Full portable verification reached 1,351 passes
+and 11 skips before a pre-existing missing topology fixture caused its first
+failure; no full-suite pass is claimed.
+
 ## 2026-11-13 — Temporarily exclude three runtime-mismatched nodes
 
 Login cache maintenance restored staging capacity. Qualification then stopped on

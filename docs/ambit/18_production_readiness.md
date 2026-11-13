@@ -1,5 +1,28 @@
 # AMBIT Production Readiness and Release Gates
 
+## MPI profile launch boundary — 2026-11-13
+
+P0 and P1 MPI startup were checked separately on the pinned LAMMPS image and
+four-node/eight-rank layout. Site-default P0 job 14536 completed the 2000-step
+input. Constrained P1 job 14534 completed the same input only after Apptainer's
+step-private `--scratch /dev/shm --workdir` arrangement; direct contained binds
+failed in jobs 14526/14527/14529, and a `/tmp` bind let rank file exchange pass
+but job 14531 timed out in MPI. The changed authored P1 batch launcher then ran
+nominal job 14537, deliberate failure 14538 (all ranks exited 7), and explicit
+repair 14539, with the primary/checker returning 0 for the successful jobs and
+step directories absent on all four nodes afterward. These are direct native
+adapter checks from this checkout, not the immutable all-eligible-node Ansible
+qualification or complete §4.3 isolation cells. P0 and P1 complete-profile
+qualification, network policy, node3 recovery, and older-runtime node disposition
+remain open. No scientific comparison is admitted by these checks.
+The P0 smoke used a direct site-default launch; it does not qualify the authored
+controller interface under P0. Matched P0 authored MPI execution remains an
+implementation and qualification gate before a P0/P1 comparison.
+Focused portable verification passed 65 tests. The full suite stopped at its
+first unrelated missing topology fixture,
+`tests/ambit/fixtures/nonleader_exec_handover_topology.json`, after 1,351 passes
+and 11 skips; it is not reported as a full-suite pass.
+
 ## Temporary authored-submission node exclusions — 2026-11-13
 
 User chose to exclude node1, node2 and node-small rather than upgrade their
