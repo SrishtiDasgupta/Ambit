@@ -1,5 +1,19 @@
 # AMBIT Deployment Design
 
+## Authored Slurm interface qualification — 2026-11-13
+
+`workflow_script_submission_qualification_v01.yml` is an admitted bounded native
+qualification launcher. Run through the Mac wrapper with explicit
+`AMBIT_ANSIBLE_LIMIT='login:compute'`, covering all eligible compute hosts and login.
+It stages pinned runtime/image/driver/fixtures, requires identical host receipts
+and matching Slurm inventory, then submits three ordinary jobs as the unprivileged
+workflow identity. No sensors are enabled. See the
+[procedure and capacity requirements](43_workflow_authored_commands.md#acceptance-checks-for-this-extension).
+The separate driver permits use of the supplied authored-Slurm archive without a
+rebuild. New profiles/configuration are administrator-owned and read-only; output
+and attempt evidence are private workflow-owned shared directories. Native failure
+retains reports and diagnostics locally on the Mac. No existing evidence is deleted.
+
 ## Workflow command environment qualification — 2026-11-13
 
 Use `workflow_command_qualification_v01.yml` via the Mac wrapper with the explicit

@@ -67,11 +67,54 @@ receipts substitute for native sensors.
 
 ### Acceptance checks for this extension
 
+The user reported the authored-submission portable tests passing and built archive
+`2bcf537f54b991e939412cc24528da43dde7602d9ae2bd35ba4538bfe2523c2f`.
+The new staging driver has additional portable checks and still needs native execution.
+
+The admitted launcher is `workflow_script_submission_qualification_v01.yml`. It
+stages one protected copy of the pinned image and archive on login and **every**
+compute host, including the small node. It verifies identical fixtures/runtime
+identities and refuses a Slurm node inventory different from that staged set.
+The separately pinned driver uses the already-built archive; no rebuild is needed.
+Administrator-generated profiles are root-owned and read-only but readable by the
+workflow user. Script authoring and scheduler actions run as `user_srishti`.
+
+From the Mac, after the new portable tests pass:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='login:compute' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/workflow_script_submission_qualification_v01.yml \
+  -e ambit_script_id=q20261113-authored-slurm-001 \
+  > temp/workflow-script-q20261113-authored-slurm-001.log 2>&1
+rc=$?
+printf 'qualification_rc=%s\n' "$rc"
+```
+
+Use a fresh ID after any staging attempt; do not overwrite old evidence. Staging
+requires image/archive size plus one GiB free locally and one GiB shared headroom.
+This is a scripted adapter qualification: nominal success, deliberate exit 7,
+then explicit diagnosis/edit/recovery, for three four-node/eight-rank jobs.
+Each job has a 300-second Slurm limit and at most 600 seconds of polling allowance;
+the native launcher has a 2400-second outer bound. Queue delays can fail the gate.
+The driver never equates a failed query or cancellation request with a stopped job.
+The failure script and repaired script remain separately pinned. Success requires
+all eight rank markers, primary/checker exit codes and nonempty scientific outputs;
+this is not independent scientific oracle validation.
+
+Inspect `temp/workflow-script-q20261113-authored-slurm-001/`: the full launcher
+result, configuration/deployment, per-case reports, polling progress and bounded
+diagnostic tails are fetched even after execution failure. Full attempt files
+remain in the shared evidence root recorded in the deployment. Native reports
+deny full-workflow qualification and scientific measurement. Passing this gate
+closes only the authored submission/explicit repair adapter gap; return to C1.
+
 Run the focused portable tests first:
 
 ```bash
 python -m pytest -q \
   tests/ambit/test_workflow_script_submission.py \
+  tests/ambit/test_workflow_script_submission_qualification.py \
   tests/ambit/test_workflow_launch_request.py \
   tests/ambit/test_workflow_command_execution.py \
   tests/ambit/test_workflow_command_interface.py \
@@ -342,12 +385,13 @@ making this execution tool available.
 
 ## Remaining boundary; do not claim the whole interface is finished
 
-The existing deterministic policy can access the common tool but has not acquired
-new diagnosis/recovery logic. The existing `submit_attempt` still builds the fixed
-LAMMPS procedure, including its restart-read check. This command adapter does not
+The deterministic policy now accepts explicit initial/recovery script selections
+and reads the failed attempt's diagnostic before its configured retry. The shared
+`submit_attempt` supports authored scripts as described above; the topology-only
+form retains the disclosed fixed LAMMPS procedure and restart-read check. This adapter does not
 silently change the eight-rank scientific fixture, rewrite R, or turn arbitrary
-commands into admitted distributed jobs. Authored distributed launch/repair
-integration, a competent shared-task baseline, the common fault, scientific
+commands into scientifically qualified workflows. Native authored launch/repair
+qualification, a competent shared-task baseline, the common fault, scientific
 contract/checker decisions and feasible budgets remain explicit work before the
 interface can be frozen for experiments. The adapter provides a concrete shared
 command capability; it is not evidence that those remaining acceptance criteria

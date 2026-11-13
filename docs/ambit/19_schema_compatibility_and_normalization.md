@@ -1,5 +1,19 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Native authored-submission qualification records — 2026-11-13
+
+`workflow_script_submission_qualification` owns the bounded administrative driver.
+`ambit.workflow-script-deployment/v0.1` pins archive, separate driver, image,
+playbook, helper identities and per-host staging receipts. The canonical
+`ambit.workflow-script-native-test/v0.1` configuration contains exactly two fresh
+cases, nominal/repair, each with pinned command profile/runtime facts and scheduler
+configuration. The report `ambit.workflow-script-submission-qualification/v0.1`
+binds those inputs and the three distinct jobs' script/plan/binding witnesses.
+Its scope is adapter qualification; `scientific_measurement`,
+`full_workflow_qualified` and `model_api_called` remain false. Diagnostic tails have
+explicit byte offsets and do not substitute for complete raw files or sensor
+evidence. No authority measurement schema or sealed evidence is changed.
+
 ## Authored launch references and retained attempt plans — 2026-11-13
 
 `schemas.workflow_launch_request` owns the optional `script` object with the exact

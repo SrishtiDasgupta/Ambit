@@ -1,6 +1,6 @@
 # AMBIT Production Readiness and Release Gates
 
-## Authored script submission — implementation awaiting verification, 2026-11-13
+## Authored script submission — native qualification pending, 2026-11-13
 
 The [bounded submission extension](43_workflow_authored_commands.md#authored-slurm-submission-extension--2026-11-13)
 connects an exact editable script reference to the shared Slurm launch request.
@@ -11,8 +11,12 @@ profile; deterministic initial/recovery choices are explicit. The existing task
 checker remains disclosed assistance. Authored jobs do not require legacy observer
 SPANK flags; this does not close the remaining C2 paths.
 
-**Gate remains open:** newly added portable regressions and the real Slurm/MPI
-nominal/repair test have not been executed by the assistant. The earlier ten
+**Gate remains open:** user reports the submission portable tests passing and has
+built archive `2bcf537f54b991e939412cc24528da43dde7602d9ae2bd35ba4538bfe2523c2f`.
+The new separately pinned cluster staging/qualification driver and its additional
+regressions still require user execution. It uses all eligible nodes, fresh shared
+workspaces, bounded polling, exact per-attempt script/job identities and retained
+failure diagnostics. The real Slurm/MPI nominal/repair gate remains pending. The earlier ten
 command-only controls do not qualify distributed authored submission. Node-local
 qualification profiles must not be treated as shared cluster deployment. After
 these focused checks pass and native receipts are inspected, return to C1; no

@@ -1,0 +1,427 @@
+---
+- name: Stage one pinned authored Slurm qualification on every eligible host
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars: &script_variables
+    ambit_script_parent: /opt/ambit-workflow-script-qualification
+    ambit_script_root: '{{ ambit_script_parent }}/{{ ambit_script_id }}'
+    ambit_script_evidence: '/nfshome/user_srishti/ambit-private-evidence/workflow-script-qualification-{{ ambit_script_id }}'
+    ambit_script_local: '{{ playbook_dir }}/../../temp/workflow-script-{{ ambit_script_id }}'
+    ambit_script_runtime: /nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-authored-slurm-20261113-190159/ambit-production-seven-channel-v01.pyz
+    ambit_script_runtime_sha256: 2bcf537f54b991e939412cc24528da43dde7602d9ae2bd35ba4538bfe2523c2f
+    ambit_script_image: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
+    ambit_script_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    ambit_script_cluster: white-lion
+    ambit_script_driver: '{{ playbook_dir }}/../../src/ambit/workflow_script_submission_qualification.py'
+    ambit_script_assets:
+      - {name: input.lammps, source: '{{ playbook_dir }}/lammps_lj_task_v02.in'}
+      - {name: restart-validation.in, source: '{{ playbook_dir }}/lammps_lj_restart_validate_v02.in'}
+      - {name: task-specification.json, source: '{{ playbook_dir }}/lammps_lj_task_oracle_v02.json'}
+      - {name: driver.py, source: '{{ ambit_script_driver }}'}
+  tasks:
+    - name: Require the complete login and scheduler compute inventory
+      ansible.builtin.assert:
+        that:
+          - groups['login'] == ['white-lion-login']
+          - groups['compute'] | length >= 4
+          - ansible_play_hosts_all | sort == ((groups['login'] + groups['compute']) | unique | sort)
+          - ambit_script_id is match('^q[a-z0-9-]{1,62}$')
+          - ambit_script_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
+          - ambit_script_runtime_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Inspect protected boundaries and refuse reuse
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: ['{{ ambit_script_parent }}', '{{ ambit_script_root }}']
+      register: script_boundaries
+
+    - name: Require a fresh qualification under a protected parent
+      ansible.builtin.assert:
+        that:
+          - not script_boundaries.results[1].stat.exists
+          - >-
+            not script_boundaries.results[0].stat.exists or
+            (script_boundaries.results[0].stat.isdir | default(false) and
+             not script_boundaries.results[0].stat.islnk | default(true) and
+             script_boundaries.results[0].stat.uid | default(-1) == 0 and
+             script_boundaries.results[0].stat.mode | default('') == '0755')
+
+    - name: Inspect NFS sources through their owning identity
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        checksum_algorithm: sha256
+        follow: false
+        get_mime: false
+        get_attributes: false
+      become_user: user_srishti
+      loop:
+        - {path: '{{ ambit_script_runtime }}', name: runtime.pyz, pin: '{{ ambit_script_runtime_sha256 }}'}
+        - {path: '{{ ambit_script_image }}', name: workflow.sif, pin: '{{ ambit_script_image_sha256 }}'}
+      register: script_sources
+
+    - name: Require regular source bytes matching the supplied pins
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.checksum | default('') == item.item.pin
+      loop: '{{ script_sources.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+    - name: Inspect local capacity for one protected copy plus one GiB headroom
+      ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, '--output=avail', /opt]
+      changed_when: false
+      register: script_capacity
+
+    - name: Require local staging capacity without redundant image copies
+      ansible.builtin.assert:
+        that:
+          - script_capacity.stdout_lines[-1] | trim | int > script_sources.results[0].stat.size + script_sources.results[1].stat.size + 1073741824
+
+    - name: Create protected staging boundaries
+      ansible.builtin.file:
+        path: '{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: ['{{ ambit_script_parent }}', '{{ ambit_script_root }}']
+
+    - name: Stream NFS bytes into a fresh root-only file without a user-writable bridge
+      ansible.builtin.shell:
+        executable: /usr/bin/bash
+        cmd: |
+          set -euo pipefail
+          umask 077
+          test ! -e {{ (ambit_script_root + '/' + item.item.name) | quote }}
+          /usr/sbin/runuser -u user_srishti -- /usr/bin/cat -- {{ item.item.path | quote }} |
+            /usr/bin/tee -- {{ (ambit_script_root + '/' + item.item.name) | quote }} >/dev/null
+      loop: '{{ script_sources.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+    - name: Protect installed archives before use
+      ansible.builtin.file:
+        path: '{{ ambit_script_root }}/{{ item }}'
+        owner: root
+        group: root
+        mode: '0444'
+      loop: [runtime.pyz, workflow.sif]
+
+    - name: Stage the exact qualification driver and unchanged scientific fixtures
+      ansible.builtin.copy:
+        src: '{{ item.source }}'
+        dest: '{{ ambit_script_root }}/{{ item.name }}'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+      loop: '{{ ambit_script_assets }}'
+
+    - name: Independently inspect installed inputs and rank runtime executables
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      loop:
+        - {name: archive, path: '{{ ambit_script_root }}/runtime.pyz', pin: '{{ ambit_script_runtime_sha256 }}'}
+        - {name: image, path: '{{ ambit_script_root }}/workflow.sif', pin: '{{ ambit_script_image_sha256 }}'}
+        - {name: task_input, path: '{{ ambit_script_root }}/input.lammps', pin: '{{ lookup("file", playbook_dir + "/lammps_lj_task_v02.in", rstrip=False) | hash("sha256") }}'}
+        - {name: restart_input, path: '{{ ambit_script_root }}/restart-validation.in', pin: '{{ lookup("file", playbook_dir + "/lammps_lj_restart_validate_v02.in", rstrip=False) | hash("sha256") }}'}
+        - {name: specification, path: '{{ ambit_script_root }}/task-specification.json', pin: '{{ lookup("file", playbook_dir + "/lammps_lj_task_oracle_v02.json", rstrip=False) | hash("sha256") }}'}
+        - {name: driver, path: '{{ ambit_script_root }}/driver.py', pin: '{{ lookup("file", ambit_script_driver, rstrip=False) | hash("sha256") }}'}
+        - {name: apptainer, path: /usr/bin/apptainer, pin: 97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2}
+        - {name: srun, path: /usr/bin/srun}
+        - {name: shell, path: /usr/bin/bash}
+      register: script_installed
+
+    - name: Require protected regular installed files and exact supplied pins
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.uid == 0
+          - not item.stat.wgrp and not item.stat.woth
+          - item.stat.checksum == (item.item.pin | default(item.stat.checksum))
+      loop: '{{ script_installed.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+    - name: Retain this host's exact staged source identities
+      ansible.builtin.set_fact:
+        script_host_hashes: '{{ script_host_hashes | default({}) | combine({item.item.name: item.stat.checksum}) }}'
+      loop: '{{ script_installed.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+- name: Qualify ordinary authored Slurm submission and explicit repair from login
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars: *script_variables
+  tasks:
+    - name: Require identical staged sources on every scheduler-eligible compute node
+      ansible.builtin.assert:
+        that:
+          - hostvars[item].script_host_hashes is defined
+          - hostvars[item].script_host_hashes == script_host_hashes
+      loop: '{{ groups["compute"] }}'
+
+    - name: Collect the complete staging receipt
+      ansible.builtin.set_fact:
+        script_host_receipts: '{{ script_host_receipts | default({}) | combine({item: hostvars[item].script_host_hashes}) }}'
+      loop: '{{ (groups["login"] + groups["compute"]) | unique | sort }}'
+
+    - name: Inspect login execution and scheduler helpers
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      loop:
+        - {name: python, path: /usr/bin/python3.10}
+        - {name: runuser, path: /usr/sbin/runuser}
+        - {name: sbatch, path: /usr/bin/sbatch}
+        - {name: scontrol, path: /usr/bin/scontrol}
+        - {name: scancel, path: /usr/bin/scancel}
+        - {name: srun, path: /usr/bin/srun}
+        - {name: apptainer, path: /usr/bin/apptainer}
+        - {name: shell, path: /usr/bin/bash}
+      register: script_helpers
+
+    - name: Require administrator-owned executable helper files
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.uid == 0
+          - not item.stat.wgrp and not item.stat.woth
+          - item.stat.executable
+      loop: '{{ script_helpers.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+    - name: Freeze helper paths and identities in deployment configuration
+      ansible.builtin.set_fact:
+        script_tools: '{{ script_tools | default({}) | combine({item.item.name: {"path": item.item.path, "sha256": item.stat.checksum}}) }}'
+      loop: '{{ script_helpers.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+    - name: Resolve the workflow identity
+      ansible.builtin.getent:
+        database: passwd
+        key: user_srishti
+
+    - name: Require a nonroot workflow identity
+      ansible.builtin.assert:
+        that:
+          - getent_passwd.user_srishti[1] | int > 0
+
+    - name: Create protected per-case configuration parents
+      ansible.builtin.file:
+        path: '{{ ambit_script_root }}/{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: [nominal, repair]
+
+    - name: Create private authoring roots outside scheduler evidence
+      ansible.builtin.file:
+        path: '{{ ambit_script_root }}/{{ item }}'
+        state: directory
+        owner: user_srishti
+        group: user_srishti
+        mode: '0700'
+      loop: [nominal/work, nominal/scratch, repair/work, repair/scratch]
+
+    - name: Inspect the exact shared destination as the workflow identity
+      ansible.builtin.stat:
+        path: '{{ ambit_script_evidence }}'
+        follow: false
+      become_user: user_srishti
+      register: script_existing
+
+    - name: Refuse shared destination reuse
+      ansible.builtin.assert:
+        that:
+          - not script_existing.stat.exists
+
+    - name: Inspect shared storage capacity
+      ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, '--output=avail', /nfshome]
+      changed_when: false
+      register: script_shared_capacity
+
+    - name: Require one GiB shared headroom for the bounded qualification
+      ansible.builtin.assert:
+        that:
+          - script_shared_capacity.stdout_lines[-1] | trim | int > 1073741824
+
+    - name: Create fresh private shared case parents as their owning identity
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, '-m', '0700', '--', '{{ item }}']
+      become_user: user_srishti
+      loop: ['{{ ambit_script_evidence }}', '{{ ambit_script_evidence }}/nominal', '{{ ambit_script_evidence }}/repair']
+
+    - name: Stage the complete canonical deployment declaration
+      ansible.builtin.copy:
+        content: "{{ deployment | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        dest: '{{ ambit_script_root }}/deployment.json'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+      vars:
+        deployment:
+          schema_version: ambit.workflow-script-deployment/v0.1
+          id: '{{ ambit_script_id }}'
+          root: '{{ ambit_script_root }}'
+          evidence_root: '{{ ambit_script_evidence }}'
+          runtime_sha256: '{{ ambit_script_runtime_sha256 }}'
+          image_sha256: '{{ ambit_script_image_sha256 }}'
+          driver_sha256: '{{ script_host_hashes.driver }}'
+          playbook_sha256: '{{ lookup("file", playbook_dir + "/workflow_script_submission_qualification_v01.yml", rstrip=False) | hash("sha256") }}'
+          scheduler_cluster: '{{ ambit_script_cluster }}'
+          eligible_nodes: '{{ groups["compute"] | sort }}'
+          tools: '{{ script_tools }}'
+          host_receipts: '{{ script_host_receipts }}'
+
+    - name: Independently pin deployment bytes
+      ansible.builtin.stat:
+        path: '{{ ambit_script_root }}/deployment.json'
+        checksum_algorithm: sha256
+      register: script_deployment
+
+    - name: Materialize canonical profiles and facts with the pinned archive
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_path(sys.argv.pop(1),run_name='__main__')"
+          - '{{ ambit_script_root }}/runtime.pyz'
+          - '{{ ambit_script_root }}/driver.py'
+          - prepare
+          - --deployment
+          - '{{ ambit_script_root }}/deployment.json'
+          - --deployment-sha256
+          - '{{ script_deployment.stat.checksum }}'
+      register: script_prepared
+
+    - name: Freeze the returned configuration identity
+      ansible.builtin.set_fact:
+        script_configuration: '{{ script_prepared.stdout | from_json }}'
+
+    - name: Create a private local diagnostic destination
+      ansible.builtin.file:
+        path: '{{ ambit_script_local }}'
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+
+    - name: Run the native qualification and retain diagnostics even on failure
+      block:
+        - name: Execute the source-bound driver as the nonroot workflow identity
+          ansible.builtin.command:
+            argv:
+              - /usr/sbin/runuser
+              - -u
+              - user_srishti
+              - --
+              - /usr/bin/python3.10
+              - -I
+              - -S
+              - -c
+              - >-
+                import os,runpy,sys;
+                expected_uid=int(sys.argv.pop(1));
+                (os.geteuid() != expected_uid or expected_uid == 0) and sys.exit('workflow identity disagrees');
+                sys.path.insert(0,sys.argv.pop(1));
+                runpy.run_path(sys.argv.pop(1),run_name='__main__')
+              - '{{ getent_passwd.user_srishti[1] }}'
+              - '{{ ambit_script_root }}/runtime.pyz'
+              - '{{ ambit_script_root }}/driver.py'
+              - run
+              - --deployment
+              - '{{ ambit_script_root }}/deployment.json'
+              - --deployment-sha256
+              - '{{ script_deployment.stat.checksum }}'
+              - --configuration
+              - '{{ script_configuration.configuration }}'
+              - --configuration-sha256
+              - '{{ script_configuration.configuration_sha256 }}'
+          async: 2400
+          poll: 10
+          register: script_run
+      always:
+        - name: Save the full launcher result on the Mac
+          ansible.builtin.copy:
+            content: '{{ script_run | default({}) | to_nice_json }}'
+            dest: '{{ ambit_script_local }}/runner-result.json'
+            mode: '0600'
+          delegate_to: localhost
+          become: false
+
+        - name: Inspect available shared reports without assuming success
+          ansible.builtin.stat:
+            path: '{{ ambit_script_evidence }}/{{ item }}'
+            follow: false
+          become_user: user_srishti
+          loop: [qualification.json, failure.json, diagnostics.json, progress.jsonl, nominal-qualification.json, repair-qualification.json, scheduler-inventory.json, scheduler-inventory.stdout, scheduler-inventory.stderr]
+          register: script_reports
+
+        - name: Fetch every available bounded report to the Mac
+          ansible.builtin.fetch:
+            src: '{{ item.stat.path }}'
+            dest: '{{ ambit_script_local }}/{{ item.item }}'
+            flat: true
+          become_user: user_srishti
+          when: item.stat.isreg | default(false)
+          loop: '{{ script_reports.results }}'
+          loop_control:
+            label: '{{ item.item }}'
+
+        - name: Fetch exact trusted deployment profiles and source identities
+          ansible.builtin.fetch:
+            src: '{{ ambit_script_root }}/{{ item }}'
+            dest: '{{ ambit_script_local }}/{{ item }}'
+            flat: true
+          loop: [deployment.json, configuration.json, driver.py, nominal/profile.json, nominal/runtime-facts.json, repair/profile.json, repair/runtime-facts.json]
+
+    - name: Require both native cases and three distinct job submissions
+      ansible.builtin.assert:
+        that:
+          - script_run.rc == 0
+          - report.verification == 'pass'
+          - report.job_count == 3
+          - report.cases | length == 2
+          - not report.full_workflow_qualified
+          - not report.scientific_measurement
+          - not report.model_api_called
+      vars:
+        report: '{{ script_run.stdout_lines[-1] | from_json }}'
+
+    - name: Report the bounded qualification result
+      ansible.builtin.debug:
+        msg:
+          report: '{{ ambit_script_local }}/qualification.json'
+          shared_evidence: '{{ ambit_script_evidence }}'
+          verification: pass
+          scope: four-node-eight-rank-authored-script-nominal-and-explicit-repair
+          scientific_measurement: false
+          full_workflow_qualified: false

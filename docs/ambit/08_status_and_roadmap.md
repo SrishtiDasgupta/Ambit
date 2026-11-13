@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Add bounded native authored-Slurm staging and qualification
+
+User reports portable submission tests passing and supplies archive SHA256
+`2bcf537f54b991e939412cc24528da43dde7602d9ae2bd35ba4538bfe2523c2f`.
+Added the separately source-bound driver and admitted cluster-wide staging
+playbook, using that archive without rebuilding. It verifies complete staged node
+inventory, executes as the nonroot workflow user and retains nominal, failure and
+explicit recovery attempts with rank/checker witnesses and bounded diagnostics.
+Additional regressions cover incomplete/linked witnesses, unknown query outcomes,
+bounded polling, no overwrite, readable protected configuration and diagnostic
+tail preservation. The opt-in native test reuses the same driver. Assistant review
+and YAML parsing are not test execution: new portable checks and native gate remain
+pending. No sensor, oracle or full G claim is introduced. Return to C1 after the
+bounded native receipts pass review.
+
 ## 2026-11-13 — Connect authored script versions to explicit Slurm attempts
 
 Implemented the shared launch script reference, bounded descriptor-based snapshot,
