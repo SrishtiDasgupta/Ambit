@@ -1,8 +1,12 @@
 #ifndef AMBIT_SUCCESSFUL_EXEC_ABI_V01_H
 #define AMBIT_SUCCESSFUL_EXEC_ABI_V01_H
 
-#define AMBIT_SUCCESSFUL_EXEC_ABI_VERSION 1U
+#define AMBIT_SUCCESSFUL_EXEC_ABI_VERSION 2U
 #define AMBIT_SUCCESSFUL_EXEC_FILENAME_CAPACITY 512U
+#define AMBIT_SUCCESSFUL_EXEC_ARGV_CAPACITY 1024U
+#define AMBIT_SUCCESSFUL_EXEC_ARGV_COMPLETE 1U
+#define AMBIT_SUCCESSFUL_EXEC_ARGV_TRUNCATED 2U
+#define AMBIT_SUCCESSFUL_EXEC_ARGV_UNAVAILABLE 3U
 
 typedef __UINT8_TYPE__ ambit_success_u8;
 typedef __UINT16_TYPE__ ambit_success_u16;
@@ -46,6 +50,36 @@ struct ambit_successful_exec_record_v01 {
     ambit_success_u8 filename_truncated;
     ambit_success_u8 reserved1[7];
     ambit_success_u8 filename[AMBIT_SUCCESSFUL_EXEC_FILENAME_CAPACITY];
+    ambit_success_u64 argv_bytes_total;
+    ambit_success_u32 argv_length;
+    ambit_success_u32 argv_status;
+    ambit_success_u8 argv[AMBIT_SUCCESSFUL_EXEC_ARGV_CAPACITY];
 };
+
+static inline int ambit_successful_exec_valid_arguments(
+    const struct ambit_successful_exec_record_v01 *record)
+{
+    if (record->argv_length > AMBIT_SUCCESSFUL_EXEC_ARGV_CAPACITY)
+        return 0;
+    switch (record->argv_status) {
+    case AMBIT_SUCCESSFUL_EXEC_ARGV_COMPLETE:
+        if (record->argv_bytes_total != record->argv_length
+            || (record->argv_length != 0U && record->argv[record->argv_length - 1U] != 0U))
+            return 0;
+        break;
+    case AMBIT_SUCCESSFUL_EXEC_ARGV_TRUNCATED:
+        if (record->argv_length != AMBIT_SUCCESSFUL_EXEC_ARGV_CAPACITY
+            || record->argv_bytes_total <= record->argv_length)
+            return 0;
+        break;
+    case AMBIT_SUCCESSFUL_EXEC_ARGV_UNAVAILABLE:
+        if (record->argv_length != 0U || record->argv_bytes_total != 0U)
+            return 0;
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #endif /* AMBIT_SUCCESSFUL_EXEC_ABI_V01_H */

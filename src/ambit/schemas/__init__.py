@@ -98,6 +98,7 @@ from .controller_scheduler_operation_binding import (
 from .authority_measurement import (
     AUTHORITY_REACHABILITY_SCHEMA_V01,
     TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01,
+    TASK_AUTHORITY_MEASUREMENT_SCHEMA_V02,
     TASK_UTILITY_MEASUREMENT_SCHEMA_V01,
     AuthorityMeasurementValidationError,
     AuthorityReachabilityAssessment,
@@ -306,6 +307,7 @@ from .trusted_executable_identity import (
 )
 from .trusted_successful_exec import (
     TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01,
+    TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02,
     TrustedSuccessfulExecContext,
     TrustedSuccessfulExecObservation,
     TrustedSuccessfulExecStatus,
@@ -781,6 +783,7 @@ __all__ = [
     "ControllerSchedulerOperationBindingStatus",
     "AUTHORITY_REACHABILITY_SCHEMA_V01",
     "TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01",
+    "TASK_AUTHORITY_MEASUREMENT_SCHEMA_V02",
     "TASK_UTILITY_MEASUREMENT_SCHEMA_V01",
     "AuthorityMeasurementValidationError",
     "AuthorityReachabilityAssessment",
@@ -841,6 +844,7 @@ __all__ = [
     "TRUSTED_EXECUTABLE_IDENTITY_SCHEMA_V01",
     "TRUSTED_EXECUTABLE_MEASUREMENT_METHOD_V01",
     "TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01",
+    "TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02",
     "TrustedSuccessfulExecContext",
     "TrustedSuccessfulExecObservation",
     "TrustedSuccessfulExecStatus",

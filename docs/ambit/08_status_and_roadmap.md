@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Add bounded post-exec argument acquisition
+
+Extended the existing successful-exec BPF/collector pair, schema and codec with
+stream v0.2 / native ABI 2 argument evidence. Each exec retains up to 1024 bytes
+of its post-exec argument region with explicit complete/truncated/unavailable
+status; terminal accounting prevents hidden argument gaps. No environment bytes
+are intentionally captured. Old evidence has no retrospective argv, and new
+argument evidence is not image identity or container-launch success.
+
+Added regressions before changes, including a C harness for the native argument
+validator and Python byte/epoch/accounting/join cases. The assistant did not run
+Python, pytest, Git or native builds. User-run portable verification and fresh
+White Lion acquisition are required. This advances TODO 5's acquisition layer;
+invocation/image binding and device applicability remain pending.
+
 ## 2026-11-13 — Validate runtime executable attribution on retained controls
 
 User-run audit `controller-runtime-execution-20261113-001` completed in 1m1.734s

@@ -32,6 +32,34 @@ struct {
     __uint(max_entries, AMBIT_SUCCESSFUL_EXEC_BOOTSTRAP_RING_BYTES);
 } ambit_events SEC(".maps");
 
+static const struct ambit_successful_exec_record_v01 empty_record = {0};
+
+static __always_inline void observe_arguments(
+    struct task_struct *task, struct ambit_successful_exec_record_v01 *record)
+{
+    struct mm_struct *mm = NULL;
+    unsigned long start = 0U;
+    unsigned long end = 0U;
+    ambit_success_u64 total;
+    ambit_success_u32 length;
+
+    record->argv_status = AMBIT_SUCCESSFUL_EXEC_ARGV_UNAVAILABLE;
+    if (BPF_CORE_READ_INTO(&mm, task, mm) != 0 || mm == NULL
+        || BPF_CORE_READ_INTO(&start, mm, arg_start) != 0
+        || BPF_CORE_READ_INTO(&end, mm, arg_end) != 0
+        || start == 0U || end < start)
+        return;
+    total = end - start;
+    length = total > AMBIT_SUCCESSFUL_EXEC_ARGV_CAPACITY
+        ? AMBIT_SUCCESSFUL_EXEC_ARGV_CAPACITY : (ambit_success_u32)total;
+    if (length > 0U && bpf_probe_read_user(record->argv, length, (const void *)start) != 0)
+        return;
+    record->argv_bytes_total = total;
+    record->argv_length = length;
+    record->argv_status = total > AMBIT_SUCCESSFUL_EXEC_ARGV_CAPACITY
+        ? AMBIT_SUCCESSFUL_EXEC_ARGV_TRUNCATED : AMBIT_SUCCESSFUL_EXEC_ARGV_COMPLETE;
+}
+
 
 static __always_inline int matched_scope(ambit_success_u64 cgroup_id)
 {
@@ -128,7 +156,12 @@ int on_successful_process_exec(struct bpf_raw_tracepoint_args *context)
         counter->ring_reservation_failures++;
         return 0;
     }
-    __builtin_memset(record, 0, sizeof(*record));
+    /* Large memset may compile to an unsupported BPF library call. */
+    if (bpf_probe_read_kernel(record, sizeof(*record), &empty_record) != 0) {
+        bpf_ringbuf_discard(record, 0U);
+        counter->identity_read_failures++;
+        return 0;
+    }
     record->abi_version = AMBIT_SUCCESSFUL_EXEC_ABI_VERSION;
     record->record_size = sizeof(*record);
     record->boot_ns = bpf_ktime_get_boot_ns();
@@ -160,6 +193,7 @@ int on_successful_process_exec(struct bpf_raw_tracepoint_args *context)
     } else {
         record->filename_length = (ambit_success_u16)filename_result - 1U;
     }
+    observe_arguments(task, record);
     counter->ring_events_submitted++;
     bpf_ringbuf_submit(record, 0U);
     return 0;

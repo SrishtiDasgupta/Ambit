@@ -1,5 +1,30 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Successful-exec v0.2 argument evidence and ABI 2 — 2026-11-13
+
+`schemas.trusted_successful_exec` and `storage.json_trusted_successful_exec` own
+`ambit.trusted-successful-exec/v0.2`. Context/observation/terminal must share one
+epoch. Observation adds `argv` (canonical base64 bytes), `argv_bytes_total` and
+`argv_status`; terminal adds `argv_read_failures` and `argv_truncations`. These
+counters equal the respective written observations and cannot exceed the written
+count. Existing file-identity loss accounting remains unchanged. A stopped
+identity stream may contain explicitly incomplete argument evidence; readers
+must inspect argument status rather than promoting stopped to complete argv.
+
+Complete argument bytes match total length and end in NUL when nonempty;
+truncated evidence has a 1024-byte prefix and a strictly larger total length;
+unavailable evidence has empty bytes and zero total length. The native collector
+uses the same bounded status contract, writes sorted canonical JSON fields and
+rejects inconsistent records. Unknown epochs and mixed streams fail closed.
+
+The existing successful-exec native header now declares ABI 2 and includes the
+argument fields. Filenames/build entry points remain stable, but collector and
+BPF artifacts must be rebuilt and digest-pinned together. The consuming archive
+must also be rebuilt. The old stream codec remains solely for original sealed
+v0.1 evidence and produces byte-identical v0.1 replay without invented arguments.
+Container invocation/image and existing derived report schemas are unchanged.
+The new source epoch is implemented, not yet platform-qualified.
+
 ## Runtime executable attribution package v0.1 — 2026-11-13
 
 **Retained-source receipt:** audit `controller-runtime-execution-20261113-001`

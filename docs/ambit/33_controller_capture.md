@@ -2,6 +2,57 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Successful-exec argument capture implemented — 2026-11-13
+
+The existing successful-exec collector now emits stream v0.2 and native ABI 2.
+At its existing `sched_process_exec` observation it reads the new process's
+`mm.arg_start` to `mm.arg_end` region, retaining at most 1024 bytes. Argument
+bytes are attached to the same native record as successful-exec file identity,
+PID/old PID, cgroup, BOOTTIME and producer sequence. No new sensor family,
+workflow tool restriction, runtime wrapper or gateway is introduced.
+
+This is the **post-exec argument block**, not a record of the original execve
+request. Interpreter/script loading can transform arguments. The implementation
+basis is Linux 5.15's [exec transition](https://github.com/torvalds/linux/blob/v5.15/fs/exec.c#L1645-L1685)
+and [ELF argument-region construction](https://github.com/torvalds/linux/blob/v5.15/fs/binfmt_elf.c#L304-L322).
+These source semantics motivate the observation point; they do not establish
+White Lion verifier acceptance or calibration. Other binary handlers and live
+read failures must remain within the declared observation limits.
+
+The stream carries exact base64 bytes (including empty arguments and non-UTF-8
+bytes), total region length, and `complete`, `truncated` or `unavailable` status.
+A complete nonempty block must end in NUL and match its declared length. A
+truncated block retains exactly the bounded prefix and the larger total length;
+it cannot be parsed as complete argv. Read failures retain no claimed argument
+bytes. The decoder's `observed_argv` property returns a tuple of byte arguments
+only for complete evidence, otherwise `None`. Terminal counters must agree with
+every retained unavailable/truncated observation. Identity-channel success does
+not imply argument completeness; partial argument evidence cannot support a
+complete invocation claim.
+
+Native validation rejects inconsistent lengths/statuses and old ABI records.
+Collector and BPF object must be rebuilt together and paired with a v0.2-aware
+complete Python runtime. Old sealed v0.1 streams replay as originally captured:
+they contain no arguments and cannot acquire them retrospectively. Mixed stream
+epochs are rejected. This retention is evidence reproducibility, not an alternate
+new-capture mode. Existing derived identity-only reports retain their semantics.
+
+Regressions were written before behavior changes for exact bytes, empty arguments,
+non-UTF-8 bytes, truncation, read failures, inconsistent records, mixed epochs,
+hidden terminal counts and preservation of the existing executable digest join.
+A portable C harness exercises the same argument validator used by the collector.
+Tests and native builds have not been executed by the assistant. Live acceptance
+must demonstrate known short argv, empty/spaced arguments, an oversized vector,
+repeated/nonleader execs, and zero unexplained record loss; a native read-failure
+claim requires a real fault case. Initial builds are not platform qualification.
+
+This supplies the missing argument acquisition primitive. It does **not** yet
+classify Apptainer commands or bind an image's content to an actual container
+invocation. An image pathname in argv is a selector, not file identity, successful
+launch or use. Container invocation/image derivation, device applicability and
+TODO 5 closure remain open. The retained executable-attribution receipt below
+continues to qualify only its pinned original sources.
+
 ## Runtime executable attribution retained-source receipt — 2026-11-13
 
 User-run `controller-runtime-execution-20261113-001` passed creation and independent

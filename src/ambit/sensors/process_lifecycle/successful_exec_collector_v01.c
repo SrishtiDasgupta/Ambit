@@ -24,7 +24,7 @@
 #define AMBIT_SUCCESS_CGROUP_HANDLE_BYTES 8U
 #define AMBIT_SUCCESS_HOST_CAPACITY 256U
 #define AMBIT_SUCCESS_LINE_CAPACITY 4096U
-#define AMBIT_SUCCESS_SCHEMA "ambit.trusted-successful-exec/v0.1"
+#define AMBIT_SUCCESS_SCHEMA "ambit.trusted-successful-exec/v0.2"
 
 enum collector_exit {
     COLLECTOR_EXIT_CLEAN = 0,
@@ -64,6 +64,8 @@ struct collector {
     ambit_success_u64 next_sequence;
     ambit_success_u64 userspace_events_received;
     ambit_success_u64 observations_written;
+    ambit_success_u64 argv_read_failures;
+    ambit_success_u64 argv_truncations;
     ambit_success_u64 abi_records_rejected;
     ambit_success_u64 userspace_write_failures;
     ambit_success_u64 runtime_failures;
@@ -533,7 +535,7 @@ static int valid_record(
         if (record->reserved1[index] != 0U)
             return 0;
     }
-    return 1;
+    return ambit_successful_exec_valid_arguments(record);
 }
 
 
@@ -553,7 +555,15 @@ static int append_observation(
         return -1;
     ctime_ns = (ambit_success_u64)record->ctime_seconds * 1000000000U
         + record->ctime_nanoseconds;
-    append_literal(&builder, "{\"payload\":{\"boot_ns\":");
+    append_literal(&builder, "{\"payload\":{\"argv\":");
+    append_base64_byte_object(&builder, record->argv, record->argv_length);
+    append_literal(&builder, ",\"argv_bytes_total\":");
+    append_u64(&builder, record->argv_bytes_total);
+    append_literal(&builder, ",\"argv_status\":");
+    append_json_string(&builder, record->argv_status == AMBIT_SUCCESSFUL_EXEC_ARGV_COMPLETE
+        ? "complete" : record->argv_status == AMBIT_SUCCESSFUL_EXEC_ARGV_TRUNCATED
+        ? "truncated" : "unavailable");
+    append_literal(&builder, ",\"boot_ns\":");
     append_u64(&builder, record->boot_ns);
     append_literal(&builder, ",\"cgroup_id\":");
     append_u64(&builder, record->cgroup_id);
@@ -595,6 +605,8 @@ static int append_observation(
     if (write_all(collector->stream_fd, line, builder.length) != 0)
         return -1;
     collector->observations_written++;
+    collector->argv_read_failures += record->argv_status == AMBIT_SUCCESSFUL_EXEC_ARGV_UNAVAILABLE;
+    collector->argv_truncations += record->argv_status == AMBIT_SUCCESSFUL_EXEC_ARGV_TRUNCATED;
     collector->next_sequence++;
     return 0;
 }
@@ -739,6 +751,10 @@ static int append_terminal(
 
     append_literal(&builder, "{\"payload\":{\"abi_records_rejected\":");
     append_u64(&builder, collector->abi_records_rejected);
+    append_literal(&builder, ",\"argv_read_failures\":");
+    append_u64(&builder, collector->argv_read_failures);
+    append_literal(&builder, ",\"argv_truncations\":");
+    append_u64(&builder, collector->argv_truncations);
     append_literal(&builder, ",\"error_code\":");
     if (clean)
         append_literal(&builder, "null");

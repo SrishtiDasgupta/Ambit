@@ -9,6 +9,9 @@ from dataclasses import dataclass
 
 
 TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01 = "ambit.trusted-successful-exec/v0.1"
+TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02 = "ambit.trusted-successful-exec/v0.2"
+SUCCESSFUL_EXEC_ARGV_CAPACITY = 1024
+_SCHEMAS = {TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01, TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02}
 _MAX_U64 = (1 << 64) - 1
 _MAX_U32 = (1 << 32) - 1
 _TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
@@ -57,7 +60,7 @@ class TrustedSuccessfulExecContext:
     schema_version: str = TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01
 
     def __post_init__(self) -> None:
-        if self.schema_version != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01:
+        if self.schema_version not in _SCHEMAS:
             raise TrustedSuccessfulExecValidationError(
                 "unsupported successful-exec schema"
             )
@@ -109,8 +112,39 @@ class TrustedSuccessfulExecObservation:
     file_mode: int
     filename: bytes
     filename_truncated: bool
+    schema_version: str = TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01
+    argv: bytes | None = None
+    argv_status: str | None = None
+    argv_bytes_total: int | None = None
+
+    @property
+    def observed_argv(self) -> tuple[bytes, ...] | None:
+        """Post-exec argument bytes only; never reconstruct a missing suffix."""
+        if self.argv_status != 'complete':
+            return None
+        assert self.argv is not None
+        return tuple(self.argv[:-1].split(b'\0')) if self.argv else ()
 
     def __post_init__(self) -> None:
+        if self.schema_version not in _SCHEMAS:
+            raise TrustedSuccessfulExecValidationError('unsupported successful-exec schema')
+        if self.schema_version == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01:
+            if any(value is not None for value in (self.argv, self.argv_status, self.argv_bytes_total)):
+                raise TrustedSuccessfulExecValidationError('v0.1 does not contain argument evidence')
+        else:
+            _integer(self.argv_bytes_total, 'argv_bytes_total', zero=True)
+            if not isinstance(self.argv, bytes) or len(self.argv) > SUCCESSFUL_EXEC_ARGV_CAPACITY:
+                raise TrustedSuccessfulExecValidationError('argument bytes are invalid')
+            if self.argv_status == 'complete':
+                valid = len(self.argv) == self.argv_bytes_total and (not self.argv or self.argv.endswith(b'\0'))
+            elif self.argv_status == 'truncated':
+                valid = len(self.argv) == SUCCESSFUL_EXEC_ARGV_CAPACITY and self.argv_bytes_total > len(self.argv)
+            elif self.argv_status == 'unavailable':
+                valid = self.argv == b'' and self.argv_bytes_total == 0
+            else:
+                valid = False
+            if not valid:
+                raise TrustedSuccessfulExecValidationError('argument capture status disagrees')
         _text(self.producer_instance_id, "producer_instance_id")
         for value, field, zero in (
             (self.sequence, "sequence", False),
@@ -169,8 +203,18 @@ class TrustedSuccessfulExecTerminal:
     userspace_write_failures: int
     runtime_failures: int
     error_code: str | None
+    schema_version: str = TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01
+    argv_read_failures: int = 0
+    argv_truncations: int = 0
 
     def __post_init__(self) -> None:
+        if self.schema_version not in _SCHEMAS:
+            raise TrustedSuccessfulExecValidationError('unsupported successful-exec schema')
+        _integer(self.argv_read_failures, 'argv_read_failures', zero=True)
+        _integer(self.argv_truncations, 'argv_truncations', zero=True)
+        if (self.schema_version == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01
+                and (self.argv_read_failures or self.argv_truncations)):
+            raise TrustedSuccessfulExecValidationError('v0.1 does not contain argument accounting')
         _text(self.producer_instance_id, "producer_instance_id")
         if not isinstance(self.status, TrustedSuccessfulExecStatus):
             raise TrustedSuccessfulExecValidationError(
@@ -188,6 +232,8 @@ class TrustedSuccessfulExecTerminal:
             "runtime_failures",
         ):
             _integer(getattr(self, field), field, zero=True)
+        if self.argv_read_failures + self.argv_truncations > self.observations_written:
+            raise TrustedSuccessfulExecValidationError('argument counters exceed written observations')
         if (
             self.kernel_events_observed
             != self.ring_events_submitted

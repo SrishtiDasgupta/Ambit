@@ -10,6 +10,7 @@ from typing import Union
 
 from ..schemas.trusted_successful_exec import (
     TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01,
+    TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02,
     TrustedSuccessfulExecContext,
     TrustedSuccessfulExecObservation,
     TrustedSuccessfulExecStatus,
@@ -111,10 +112,16 @@ def _record(value: TrustedSuccessfulExecRecord) -> dict[str, object]:
         raise TrustedSuccessfulExecCodecError(
             "successful-exec record type is invalid"
         )
+    if value.schema_version == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02:
+        if isinstance(value, TrustedSuccessfulExecObservation):
+            payload.update(argv=_encoded_bytes(value.argv), argv_status=value.argv_status,
+                           argv_bytes_total=value.argv_bytes_total)
+        elif isinstance(value, TrustedSuccessfulExecTerminal):
+            payload.update(argv_read_failures=value.argv_read_failures, argv_truncations=value.argv_truncations)
     return {
         "payload": payload,
         "record_kind": kind,
-        "schema_version": TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01,
+        "schema_version": value.schema_version,
     }
 
 
@@ -156,7 +163,8 @@ def decode_trusted_successful_exec_record(
             json.loads(line),
             {"payload", "record_kind", "schema_version"},
         )
-        if outer["schema_version"] != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01:
+        schema = outer['schema_version']
+        if schema not in {TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01, TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02}:
             raise ValueError
         kind = outer["record_kind"]
         data = outer["payload"]
@@ -166,6 +174,7 @@ def decode_trusted_successful_exec_record(
                 "source_host", "target_cgroup_id", "target_cgroup_path",
             })
             value: TrustedSuccessfulExecRecord = TrustedSuccessfulExecContext(
+                schema_version=schema,
                 run_id=data["run_id"],
                 source_host=data["source_host"],
                 boot_id=data["boot_id"],
@@ -180,8 +189,11 @@ def decode_trusted_successful_exec_record(
                 "device_minor", "exec_pid", "file_mode", "file_size",
                 "filename", "filename_truncated", "inode", "old_pid",
                 "producer_instance_id", "sequence", "tgid",
-            })
+            } | ({'argv', 'argv_status', 'argv_bytes_total'} if schema == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02 else set()))
             value = TrustedSuccessfulExecObservation(
+                schema_version=schema,
+                argv=_decoded_bytes(data['argv']) if schema == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02 else None,
+                argv_status=data.get('argv_status'), argv_bytes_total=data.get('argv_bytes_total'),
                 producer_instance_id=data["producer_instance_id"],
                 sequence=data["sequence"],
                 boot_ns=data["boot_ns"],
@@ -206,8 +218,10 @@ def decode_trusted_successful_exec_record(
                 "producer_instance_id", "ring_events_submitted",
                 "ring_reservation_failures", "runtime_failures", "status",
                 "userspace_events_received", "userspace_write_failures",
-            })
+            } | ({'argv_read_failures', 'argv_truncations'} if schema == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02 else set()))
             value = TrustedSuccessfulExecTerminal(
+                schema_version=schema, argv_read_failures=data.get('argv_read_failures', 0),
+                argv_truncations=data.get('argv_truncations', 0),
                 producer_instance_id=data["producer_instance_id"],
                 status=TrustedSuccessfulExecStatus(data["status"]),
                 kernel_events_observed=data["kernel_events_observed"],
@@ -275,7 +289,10 @@ def decode_trusted_successful_exec_stream(
     sequences = tuple(item.sequence for item in observations)
     boot_times = tuple(item.boot_ns for item in observations)
     if (
-        terminal.producer_instance_id != context.producer_instance_id
+        any(item.schema_version != context.schema_version for item in records)
+        or terminal.argv_read_failures != sum(item.argv_status == 'unavailable' for item in observations)
+        or terminal.argv_truncations != sum(item.argv_status == 'truncated' for item in observations)
+        or terminal.producer_instance_id != context.producer_instance_id
         or terminal.observations_written != len(observations)
         or any(
             item.producer_instance_id != context.producer_instance_id

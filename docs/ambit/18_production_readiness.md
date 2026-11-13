@@ -1,5 +1,21 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 post-exec argument acquisition implemented; validation pending — 2026-11-13
+
+Extended the existing successful-exec sensor to retain a bounded argument block
+alongside native executable identity. Stream v0.2 / ABI 2 distinguish complete,
+truncated and unavailable arguments, with terminal counts independently checked
+by the decoder. Original v0.1 evidence stays argument-unavailable; incomplete
+bytes cannot be consumed as complete argv. No new sensor family or workflow
+restriction is introduced. [Semantics and acceptance scope](33_controller_capture.md#successful-exec-argument-capture-implemented--2026-11-13).
+
+Portable regressions, C boundary tests and White Lion native builds/live cases
+are pending user execution. Rebuild both collector/BPF and the consuming complete
+runtime before a fresh qualification; do not deploy new records to an old parser.
+Existing identity-only qualifications are not upgraded by this change. Runtime
+command interpretation, image/invocation binding and interval/device applicability
+remain open; neither TODO 5 nor G is complete.
+
 ## TODO 5 executable attribution retained-source replay passed — 2026-11-13
 
 User-run audit `controller-runtime-execution-20261113-001` passed creation,
