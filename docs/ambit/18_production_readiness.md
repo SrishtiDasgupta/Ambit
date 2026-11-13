@@ -1,5 +1,17 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 native argument attribution replay passed — 2026-11-13
+
+`controller-runtime-execution-20261113-002` passed creation, independent replay
+and unchanged-source checks on the retained calibration campaign. All 27
+executions retain resolved identities and workflow attribution: 21 complete and
+six explicitly truncated argument blocks, none missing. Fetched row inspection
+confirmed truncation remains uncertain and unknown container outcomes remain
+unknown. [Pinned receipt](33_controller_capture.md#runtime-argument-attribution-retained-source-receipt--2026-11-13).
+This supersedes the pending native argument-attribution replay below only.
+The Apptainer command adapter was not selected; its positive platform cases,
+image/invocation binding and device applicability remain open. TODO 5/G are open.
+
 ## TODO 5 runtime argument attribution and command decoder implemented — 2026-11-13
 
 Runtime audit v0.2 carries native argument evidence through the existing exact

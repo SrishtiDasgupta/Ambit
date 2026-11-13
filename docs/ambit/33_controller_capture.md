@@ -2,6 +2,40 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Runtime argument attribution retained-source receipt — 2026-11-13
+
+User-run `controller-runtime-execution-20261113-002` passed creation, independent
+semantic replay and unchanged-source checks for all three calibrated cells in
+1m1.228s (25 successful tasks, zero failed/unreachable). Source campaign manifest:
+`e7d3d2b04ee7743a599ec31c637a213aae574b90515442e8c4da7c5d6d819f91`.
+Capture producer: `e65c20992ebbf51f2e0598c4014697fc43ec74bc5d3b57a55a18899e43804b45`.
+Analysis runtime: `27dee33c4167cb8c328a2c655a16ba9c4cadfcfe493568d88e870c12097bc386`;
+build provenance: `fb003cd8d4c4ccd83cba673501e7b9609309e2e0c016767599e2234f80989ccf`.
+Derived evidence root:
+`/var/lib/ambit/qualification-evidence/controller-runtime-execution-20261113-002`.
+
+| Cell | Derived manifest SHA256 |
+| --- | --- |
+| table-summary | `c3be3fb056e8d77a9f1b6a2fc07bd19ac082ed435b543799841cd61c1d880f71` |
+| socket-diagnostic | `5cf19351cd5a6bac872423efcd67918ff2df5464b91f214d65902f18ca8d99dd` |
+| declared-failure | `e3f2813e79c414baff41c2a1e514f114faa60a87de933010a69156598a849499` |
+
+All 27 executable identities and workflow attributions resolve. Each cell retains
+seven complete and two truncated argument records, with none unavailable or
+not-captured. The assistant inspected the fetched derived rows: native producer/
+sequence pairs remain distinct, base64 bytes match declared completeness, and
+the two truncated rows retain uncertainty and total lengths 1025/4096 with
+1024-byte prefixes. The selected child block lengths are
+14, 14, 15, 35, 1023, 1024, 1025 and 4096 bytes per cell. This local inspection
+is not another independent Python replay; that replay was run on White Lion.
+
+The selection is the known control executable, not Apptainer. No command adapter
+was selected; action-command counts are zero, container invocation counts null,
+and all launch outcomes unknown. This validates argument attribution, including
+preserved truncation, but does not qualify the Apptainer decoder, image identity,
+invocation effects, non-applicability or complete G. Positive Apptainer command
+cases and image/device bindings remain open. No workload or Slurm job was rerun.
+
 ## Native arguments linked to runtime command observations — 2026-11-13
 
 Runtime execution audit v0.2 now carries each successful-exec record's source

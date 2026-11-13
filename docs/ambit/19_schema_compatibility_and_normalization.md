@@ -2,6 +2,13 @@
 
 ## Runtime execution audit v0.2 and declared command adapter — 2026-11-13
 
+Retained-source platform audit `controller-runtime-execution-20261113-002` passed
+v0.2 creation and independent replay in all three calibrated control cells.
+Each cell preserves seven complete/two truncated/no missing native argument
+records with their exact execution associations. No command adapter was selected;
+this receipt does not qualify Apptainer command semantics. Runtime pins and
+derived manifest identities are recorded in the focused capture document.
+
 `ambit.controller-runtime-execution-input/v0.2` adds canonical `apptainer_digests`,
 a unique subset of selected executable digests. The analysis runtime pin binds
 the command parser implementation. `ambit.controller-runtime-execution/v0.2`

@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Pass retained native argument attribution replay
+
+User-run `controller-runtime-execution-20261113-002` passed all three create/replay
+pairs and unchanged-source checks in 1m1.228s, with zero failed/unreachable tasks.
+All 27 executions have resolved identity/lineage and retain 21 complete plus six
+truncated argument blocks. The assistant inspected fetched rows, including exact
+native sequence membership, byte lengths and uncertainty for truncated prefixes.
+No Apptainer adapter was selected, no workload rerun, and no container success or
+absence inferred. Positive Apptainer command cases and image/invocation/device
+binding remain open TODO 5 work. Receipt and pins are in the focused capture page.
+
 ## 2026-11-13 — Attribute native arguments and decode declared runtime commands
 
 Exposed successful-exec records alongside executable identities from the existing
