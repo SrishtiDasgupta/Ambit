@@ -1,5 +1,64 @@
 # AMBIT Deployment Design
 
+## C1 two-source native controls — 2026-11-14
+
+`native_execution_qualification_v01.yml` is a temporary qualification runner on
+the login host, not a workflow launcher. It runs `/usr/bin/true`, ordinary
+unprivileged Apptainer `/bin/true`, and a two-second host program while stopping
+its successful-exec collector. It uses existing process and successful-exec
+binaries; no permission collector, exec-stop tracer, MPI, service update or
+cluster rollout is involved. All three controls must pass independent replay.
+Only the separately declared 30-second workload deadline or explicit harness
+cancellation can terminate a released subject. Collector exits do not do so.
+
+First run the portable tests in [the C1 page](42_c1_evidence_feasibility_20261113.md#bounded-native-runner-implemented--2026-11-14).
+Commit/push the reviewed change and pull it on White Lion before building. On WL:
+
+```bash
+build_id="native-controls-$(date -u +%Y%m%d-%H%M%S)"
+./scripts/prepare_production_seven_channel_v01.sh "$build_id"
+```
+
+Use the printed archive path and SHA256 in a new local file
+`temp/native-controls.inputs.json` on the Mac:
+
+```json
+{
+  "ambit_native_id": "20261114-native-controls-001",
+  "ambit_native_runtime": "<printed absolute archive path>",
+  "ambit_native_runtime_sha256": "<printed archive SHA256>"
+}
+```
+
+Then run only through the wrapper:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/native_execution_qualification_v01.yml \
+  -e @temp/native-controls.inputs.json \
+  > temp/native-controls-20261114-001.log 2>&1
+echo "qualification_rc=$?"
+```
+
+Every rerun requires a fresh qualification ID and log. The playbook reuses the
+explicit pinned installed process profile and successful-exec build; a missing
+or changed source stops setup. NFS binaries are fetched as their owning account
+before immutable root-owned staging. The existing SIF is read and checked as the
+subject account; it is not copied. Inputs and evidence remain under separate
+`/var/lib/ambit/qualification-inputs/native-execution-ID` and
+`/var/lib/ambit/qualification-evidence/native-execution-ID` directories.
+
+The Mac receives command/replay results and all bounded raw evidence in
+`temp/native-execution-ID/`. Inspect `command.json`, `replay.json`, and
+`evidence/report.json`; a nonzero return still exports available diagnostics.
+No repeated user copy/paste of collector logs should be needed. Input binaries
+and evidence are retained for replay; this playbook deletes nothing.
+Allow several minutes for setup, two image checks and export; each subject is
+bounded to 30 seconds. A pass establishes only these controls, not passive
+production integration, exact content/image identity, complete G, MPI or agentic
+workflow coverage. Scientific collection remains gated.
+
 ## MPI profile cluster handoff — 2026-11-13
 
 The source checkout now builds reproducible archive
@@ -18,10 +77,12 @@ in the focused MPI design/status pages.
 The corrected direct rerun used jobs 14542–14544 on nodes 4–7 and passed
 nominal, deliberate failure, repair and per-node directory cleanup checks.
 
-Before using the existing authored qualification playbook, repair node3's
-`SlurmdSpoolDir is full` drain and validate it can run ordinary jobs. Preserve
-the existing explicit node1/node2/node-small exclusions unless their older
-Apptainer installations are separately upgraded and requalified. Stage the
+The user has temporarily excluded node3 because of its reported
+`SlurmdSpoolDir is full` drain. Its repair is not a prerequisite for qualification
+on the remaining 13 compute nodes. Keep node1/node2/node-small excluded for their
+runtime mismatch as well. Node3 requires storage diagnosis and an ordinary-job
+check before readmission; the other excluded nodes require runtime qualification.
+Stage the
 exact archive and pinned image on every eligible compute host and login, and
 run the playbook only through `run_white_lion_ansible.sh` from the local Mac,
 using a fresh qualification ID and the complete eligible inventory limit shown
@@ -49,16 +110,17 @@ contents or resume node3 merely by changing Slurm state.
 
 `workflow_script_submission_qualification_v01.yml` is an admitted bounded native
 qualification launcher. Run through the Mac wrapper with explicit
-`AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node1:!white-lion-node2:!white-lion-node-small'`,
-covering the explicitly eligible compute set and login. Those three runtime-mismatched
-hosts are excluded from both staging and real Slurm submissions; no upgrade or drain
+`AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node1:!white-lion-node2:!white-lion-node3:!white-lion-node-small'`,
+covering the explicitly eligible compute set and login. The three runtime-mismatched
+hosts and node3 are excluded from both staging and real Slurm submissions; no upgrade or drain
 is performed. Complete inventory must equal eligible plus excluded nodes.
 It stages pinned runtime/image/driver/fixtures, requires identical host receipts
 and matching Slurm inventory, then submits three ordinary jobs as the unprivileged
 workflow identity. No sensors are enabled. See the
 [procedure and capacity requirements](43_workflow_authored_commands.md#acceptance-checks-for-this-extension).
-The exclusion option requires a rebuilt authored-Slurm archive, supplied with an
-explicit path and digest. New profiles/configuration are administrator-owned and read-only; output
+Use the corrected MPI `-002` archive pinned above, which already supports explicit
+exclusions; this inventory change alone does not require another archive build.
+Supply an explicit archive path and digest. New profiles/configuration are administrator-owned and read-only; output
 and attempt evidence are private workflow-owned shared directories. Native failure
 retains reports and diagnostics locally on the Mac. No existing evidence is deleted.
 

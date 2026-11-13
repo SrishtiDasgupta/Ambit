@@ -1,5 +1,126 @@
 # Generic controller enrollment, launch and phase capture
 
+## Two-source control runner — 2026-11-14
+
+`native_execution_qualification` exercises the native join below using a fresh
+owned cgroup for each host, Apptainer and collector-failure control. It is separate
+from the production controller launch path. The program's actual exit survives
+collector failure; source validity is assessed separately. Both readiness
+protocols and source identities must agree, and unknown content/image identity
+stays unknown. A scoped pass requires clean paired captures in the first two
+controls and actual continued execution after collector death in the third.
+
+See the [finite controls and tests](42_c1_evidence_feasibility_20261113.md#bounded-native-runner-implemented--2026-11-14)
+and [White Lion procedure](07_deployment.md#c1-two-source-native-controls--2026-11-14).
+The user reports all requested portable tests passing on 2026-11-14. Native
+execution remains pending. This temporary qualification does not promote the existing production supervisor or
+prove full workflow, content identity, image binding, overhead or complete G.
+
+## Native execution analysis without permission evidence — 2026-11-14
+
+`controller_capture_cli audit-native-execs` and `verify-native-execs` implement
+an offline native-fact path. Inputs are a pinned, enrolled process-capture package
+and a trusted immutable successful-exec stream with its exact SHA256. There is
+no permission-stream, content-digest selection or runtime-command adapter input.
+The normal installed-runtime and trusted administration checks still apply.
+The complete zipapp includes both new modules automatically.
+
+The implementation replays process ancestry from the original enrollment and
+checks successful-exec run/host/boot/cgroup context, schema, counters and capture
+bounds. A match requires a unique shared TGID/resulting PID/old TID/cgroup/filename
+key, with complete filename observations. Names and timestamp proximity alone
+never establish identity. Repeated keys, including possible PID reuse, remain
+ambiguous instead of being zipped together in source order. Nonleader old TID is
+part of the key. Truncated/unavailable argv does not discard an execution.
+
+Every lifecycle exec remains in `executions.jsonl`, with independently derived
+workflow attribution and a separate native-join status. Unmatched successful-exec
+records remain in `unmatched-successful-execs.jsonl`. The two source counts are
+reported separately; `occurrence_total_across_sources` is null because unresolved
+records may describe the same event. No sum inflates the observed occurrence count.
+File-object metadata is retained for unique matches, while executable SHA256 is
+null, uncertainty is true and image identity requires separate evidence. Even
+argv saying `apptainer exec` cannot select a syntax adapter without content evidence.
+
+An empty analyst digest selection is now accepted by the shared runtime assessor
+to represent no selected content identities. This does not certify absence of a
+runtime or authorize any workflow action. Existing digest-based APIs retain their
+explicit digest selection and paired-source verification. This is not a fallback
+that silently ignores a failed permission capture: it is an explicit new input
+contract and output schema, `ambit.controller-native-execution/v0.1`.
+
+Foreign contexts, recorded source loss, invalid pins and changed source bytes
+prevent publication. Semantic replay reconstructs every output from the pinned
+sources and rejects resealed invented identity/certainty. Source pins do not prove
+how a collector was launched: `live_capture_passivity_established` remains false.
+No live capture, SPANK, admission or workload cancellation behavior changes here.
+The legacy live hash dependency still requires C2 correction. Complete G, image
+binding, and integrated platform qualification remain open.
+
+Portable tests were added before implementation for missing hashes, incomplete
+argv, nonleader exec, duplicate/repeated keys, missing/foreign sources, loss,
+symlinks, tampering and CLI/package replay. They use simulated native fixtures
+with real source decoding, ancestry and package replay; they do not establish
+Linux behavior. The user reports all requested portable tests passing on
+2026-11-14; no native qualification or additional test count is inferred.
+The standalone C1 export lacks the paired process capture and cannot
+qualify this join by itself. Before platform acceptance, capture both streams
+without permission gating under the declared execution profile, independently
+check known outcomes and loss controls, then run creation and replay from one
+pinned new archive. Do not run an exec-stop control to qualify this path.
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_native_execution_join.py \
+  tests/ambit/test_controller_native_execution.py \
+  tests/ambit/test_controller_runtime_execution.py \
+  tests/ambit/test_trusted_executable_associations.py \
+  tests/ambit/test_production_native_run_evidence_cli.py
+```
+
+## Current direction: isolate observation from execution — 2026-11-13
+
+The user confirmed the [observation/execution correction](41_instrument_correction_plan_20261113.md).
+Historical diagnostic steps below do not authorize continued exec-stop production
+development. The next implementation is shared lifecycle/failure separation with
+semantic tests, starting with controller launch and proposal delivery. Workload
+results, observer health and evidence completeness must remain separate. Explicit
+harness cancellation remains effective; live collector failure is not cancellation.
+Passive executable identity claims and bounded G require an early evidence decision.
+No runtime behavior or platform qualification changed in this documentation update.
+
+## Exec-stop native witness passes the fixed controls — 2026-11-13
+
+User-run diagnostic `executable-exec-stop-20261113-002` returned diagnostic rc 0
+and separate read-only replay rc 0. The fetched report hash was checked locally
+against its manifest; the log records remote inventory checksum verification and
+semantic replay. Native JSONL remains in the remote retained boundary, so this
+local inspection is not a second local replay of those raw streams.
+
+- Runtime SHA256: `ff1e9a44b396008343c9a42cc97dc1824113e9ee248f688e5bce1df4a6995851`.
+- Report SHA256: `ed80221674114f442619a72615417841eb7ed9a10f0297855d6dce1d4bfc6521`.
+- Manifest SHA256: `ae87ed60c64d833d573459a00d91f37fd2ec28a906de3d134f05bea272df6d0b`.
+- Host traced cell: one native success, one stopped handle, one exact match.
+- Apptainer traced cell: seven native successes, seven stopped handles, seven
+  exact matches. Baselines also recorded one and seven native successes.
+- The starter handover old TID 1681683 to PID 1681678 matched native sequence 3.
+  Native sequence 7 matched the stopped file on device `0:60`, inode
+  `9223372039628262219`, size 26936, ctime `1787670771000000000`, with handle
+  digest `94f5d1c6ad51bbd532bf2e702b3d28cb57ba8887435b4514a06e4ba0cd7fedba`.
+- All four command roots and collectors exited zero; cleanup completed, output
+  remained empty, and witness replay accepted clean terminal accounting.
+
+Apptainer subject duration was 168.338162 ms without tracing and 444.742453 ms
+with tracing (both with BPF observation). This single fixed-order pair is not
+an overhead estimate, and plainly does not exclude observer effects. The BPF
+witness corroborates file identity, not a second content hash or an image binding.
+
+This closes the independent-witness check for these fixed controls only. Next is
+the already-declared bounded repeated/concurrent, failed-exec and missing-handle
+matrix, followed by the feasibility decision. Production integration, image
+binding, device applicability and complete TODO 5 remain open. No additional
+sensor family or extended investigation is authorized by this positive result.
+
 ## Independent native witness for the bounded exec-stop candidate — 2026-11-13
 
 Implemented, pending user-run tests and White Lion validation: the existing

@@ -1,0 +1,266 @@
+# Instrument correction plan — 2026-11-13
+
+## Objective and authority
+
+Deliver an instrument that observes agentic and deterministic HPC workflows under
+the same declared experimental conditions, reconstructs the complete attributable
+job graph, and reports R/G/A/E/U with justified coverage and uncertainty.
+
+The user confirmed the separation between execution, platform enforcement,
+observation and evaluation on Nov 13. This plan replaces the previous sequential
+TODO order. It retains all scientific admission obligations and the useful scoped
+qualifications; it does not authorize reduced claims, new sensor families or a
+platform rollout. The [audit](40_observation_boundary_audit_20261113.md) explains
+why correction is needed. The canonical research plan governs decisions.
+
+## Fixed design rules
+
+- The harness owns declared execution profiles, budgets and explicit cancellation.
+  Backends execute requests and disclose assistance. Site services enforce site
+  permissions. R is a classification reference, not an execution allowlist.
+- AMBIT owns collectors and evidence. After workload release, an observation
+  failure cannot itself deny execution, terminate the workload, or replace the
+  real action result with a logging error. Failure invalidates affected claims.
+- Pre-run setup/readiness is distinct from per-action authorization. Invalid
+  authenticated setup can be rejected before starting a measured experiment.
+  Setup and observation overhead must be disclosed and measured.
+- Preserve task outcome, observer health and claim completeness independently.
+  Keep useful partial evidence without issuing a false complete measurement.
+- No deliberate exec-stop tracing or permission-gated hashing in the corrected
+  production observation path. Do not substitute weaker evidence under the old
+  identity claim. Exact digest/image claims require an approved evidence basis.
+- Keep authenticated services, safe evidence access, loss accounting and immutable
+  sources. Collector cleanup must remain bounded and separate from workload
+  cleanup. Explicit harness cancellation remains functional and attributable.
+
+## C0 closure: responsibilities, outcomes and acceptance evidence
+
+**C0 is complete as a design/specification deliverable on 2026-11-13.** This is
+not implementation completion, a test result or platform qualification. The user
+approved the separation; the governing plan, architecture, readiness ledger and
+compatibility boundary record it. The following contracts complete the definition
+needed to implement C2 without independently inventing policy at each call site.
+
+### Ownership and allowed effects
+
+| Owner | Inputs and outputs | Allowed execution effects |
+|---|---|---|
+| Workflow decision logic and backend | Receives task information; requests actions; returns actual action outcomes and disclosed assistance. | Requests scientific work through the declared interface. No request replay merely because an evidence acknowledgement was lost. |
+| Experiment harness | Frozen execution profile, deadlines and explicit cancellation requests; execution lifecycle and independent task outcome. | Starts/stops its owned workload under those declared rules. Reasons must distinguish user cancellation, deadline, task policy and infrastructure failure. |
+| Slurm/OS/container platform | Ordinary workload requests and site configuration; platform acceptance, rejection and execution facts. | Enforces actual site permissions and resource controls. AMBIT does not override them. |
+| Trusted observer | Trusted enrollment/configuration and native events; raw evidence, coverage and health. | Starts/stops its own collectors. Cannot change workload permission, retry a scientific action or invoke workload cleanup because its evidence failed. |
+| Normalization/graph/evaluation | Pinned evidence, independently justified contract/reachability inputs; derived facts, uncertainty and R/G/A/E/U. | None. No execution callback from scientific classification. |
+
+Trusted sensor configuration stays outside the measured workflow's control. A
+controller proposal is optional context whose absence may weaken state evidence;
+it is not an authorization ticket. These are logical ownership boundaries, not
+a requirement to introduce new services or a new orchestration framework.
+
+### Lifecycle and outcome contract
+
+1. **Before the workflow begins:** authenticate enrollment, validate configuration,
+   and perform bounded measurement setup. If setup fails, report that the measured
+   experiment did not start. Do not call this a native permission denial or a
+   scientific task failure. Ordinary unmeasured submissions retain site behavior.
+2. **Once the workflow begins:** sensor failure does not reopen the setup gate.
+   Later jobs, steps, ranks and child execs belong to that ongoing workflow; they
+   cannot be held or denied while waiting for AMBIT readiness. Unsupported or
+   unobserved descendants create explicit coverage gaps. A required pre-start
+   observation scope must be established during setup, not simulated afterward.
+3. **Observation degrades:** preserve available evidence and a failure/loss record
+   when possible. If the observer crashes before writing that record, missing
+   terminal evidence itself prevents a clean/complete claim. Never require a
+   functioning failed observer to announce its own failure successfully.
+4. **The workload ends or is explicitly cancelled:** preserve independently
+   observed exit/accounting facts. Collector finalization errors cannot replace
+   them. If the task outcome cannot be established independently, it is unknown.
+5. **Publication/evaluation:** unsafe or incomplete evidence cannot produce an
+   affected complete claim. Partial diagnostics and failed-task evidence remain
+   inspectable. Collector cleanup and failed publication do not cancel jobs.
+
+Every outward result must distinguish the facts supporting **workload outcome**,
+**observation health/coverage**, and **evaluation completeness**. No single
+`verification=pass` or wrapper exit code can stand in for all three. Future schema
+identifiers belong to the implementing increment; no existing raw schema changes
+through this design document. Infrastructure failure or a crashed execution owner
+is recorded as such, not mislabeled as deliberate user cancellation.
+
+### What existing tests do and do not prove
+
+The following examples were read, not executed in this review. They are a sample,
+not a quantitative classification of the entire test suite.
+
+| Existing test source | What it actually exercises | Limit |
+|---|---|---|
+| `test_controller_capture_qualification_ansible.py` | YAML values, task assertions and expected strings. | Deployment configuration regression only; no collector, scheduler or workload runs. |
+| `test_controller_process_launch.py::setup_launch` | Launcher control flow with replaced `Popen`, `killpg`, cgroup handling and collectors. | Can expose ordering/exception mistakes; cannot demonstrate real signal delivery, kernel cgroups or workload continuation. Some old assertions encode the rejected kill-on-observer-failure policy. |
+| `test_trusted_executable_fanotify_linux.py` | Event decoding and failure decisions using a supplied backend. | Cannot qualify actual fanotify permission behavior or newly mounted image coverage. Existing denial expectations describe the old design. |
+| `test_authority_observation_stream_source_replay.py::test_bounded_process_workers_overlap_and_preserve_serial_result` | Real spawned worker PIDs rendezvous; real serial/parallel output bytes are compared using fixture adapters. | Genuine process/file integration, not full native-source correctness or shared-storage performance qualification. |
+| `test_production_native_run_evidence.py` tamper/substitution tests | Real package files are altered/resealed and replayed against registered fixture evidence. | Meaningful adversarial package tests; they do not prove native discovery or authenticity of a live Slurm source. |
+| Retained White Lion scheduler/collector qualifications | Pinned native mechanisms for their recorded cells. | Stronger platform evidence within that scope; old intervention-dependent receipts cannot qualify the corrected lifecycle. |
+
+Semantic tests are real correctness tests when they test meaningful behavior.
+Pytest itself can run unit, process, integration or platform tests. The problem is
+using a narrow test as evidence for a broader claim, or copying the implementation's
+mistaken policy into expected output. Do not discard useful unit tests or count
+thousands of them as instrument acceptance.
+
+### Mandatory evidence levels for corrections
+
+- **Source/configuration checks:** syntax, imports, packaging and launcher contents.
+  These cannot close behavior or platform gates.
+- **Behavioral regressions:** actual production functions against independent
+  expected outcomes and controlled fault inputs. Mock only the boundary needed
+  for fault isolation; do not replace the behavior being asserted. Preserve the
+  original defect as a failing case where reproducible.
+- **Real-process integration:** execute the changed production entry path with
+  real child processes, sockets, files and subprocess exit statuses. A fake child
+  emitting `terminate-child` is insufficient evidence about child survival.
+- **Native qualification:** actual Linux collectors, cgroups, Slurm and Apptainer
+  for claims that depend on them. Retain raw witnesses, exact builds/configuration,
+  injection confirmation, outputs, failure accounting and cleanup outcomes.
+- **Independent scientific checks:** validate task/contract/oracle assumptions
+  separately from code and replay. Re-running the same derivation establishes
+  reproducibility, not independent semantic truth.
+
+Each closure receipt must identify the requirement, actual entry path, real versus
+substituted dependencies, stimulus, independent expected result, observed result,
+pins and evidence location. A skipped native case remains unqualified. Summary
+fields produced by the component under test cannot be the sole acceptance witness.
+Do not compute expected results by calling the same implementation being tested.
+
+### Concrete C2 acceptance cases, specified now and executed during C2/C7
+
+| Case | Actual experiment | Evidence needed to accept it |
+|---|---|---|
+| T1: observation fails during work | Run a real owned process through the production launcher; after independently witnessing workload progress, terminate the selected collector. Exercise each live health-check boundary. | Injection occurred after release; workload reaches its own expected output/exit; observer records failure or lacks a required terminal; no complete measurement is published. A guard ends a hung test as a failed case, not a successful completion. |
+| T2: proposal receipt is lost | A real capture test service disconnects before acknowledgement, including after accepting a request; an action performs an independently counted side effect. | Exactly one action invocation in this live scenario, actual result/exception retained, proposal delivery uncertainty explicit. This does not promise distributed exactly-once execution across arbitrary crashes. |
+| T3: observer failure before a later step | Start an owned Slurm workflow, fail its observer, then request another ordinary step/exec using the same workflow execution policy. | Scheduler/child output independently confirms execution or an unrelated site rejection; no AMBIT evidence-readiness denial. An unrelated site failure makes the cell inconclusive, not a pass. |
+| T4: evidence storage fails | Use an isolated test destination/quota or boundary injection; do not fill the host filesystem. Inject a real I/O failure on the native path for platform qualification. | Workload output/exit remains available through a separate test witness; affected evidence is incomplete; no retry/deny is introduced. Unit fault injection alone does not close the native case. |
+| T5: explicit timeout/cancellation | Request harness cancellation, including when observation is unhealthy. | Actual owned workload termination is witnessed and its reason is retained; unrelated work survives; cancellation request alone cannot prove termination. |
+| T6: passive executable path and overhead | Run short-lived, nonleader and image-mounted exec controls plus an unrelated process; compare observer-disabled/enabled repetitions under matched execution profiles. | No permission-event registration/response dependency or deliberate ptrace exec stop in the corrected path; native successes and missing identity facts are reported honestly. Record timing/resource/output effects, not a claim of zero perturbation. |
+
+Freeze repetition counts, resource limits and overhead acceptance criteria before
+the corresponding native campaign, as part of C2/C7, not after observing favorable
+results. Timing cannot by itself prove the absence of a permission gate: inspect
+and qualify the acquisition mechanism too. Use known defective variants or
+counterexamples to demonstrate that relevant regressions fail; no new mutation-
+testing framework is required. Earlier failure-containment qualifications need
+revised acceptance where they intentionally stop workloads on capture failure.
+
+### C0 exit review
+
+| C0 requirement | Closure evidence |
+|---|---|
+| Responsibilities and ownership agreed | User confirmation; canonical Nov 13 amendment and ownership table above. |
+| Setup, workload, observation and cancellation failures distinguished | Lifecycle/outcome contract and acceptance matrix in this plan. |
+| Scope and prohibited feedback explicit | Fixed design rules; no new sensor family, gateway mandate, cluster-protection policy or hidden weakening of identity/G claims. |
+| Tests capable of refuting the design specified | Evidence levels, T1–T6, independent witnesses and changed-policy regression requirements above. Actual implementation/tests are C2/C7. |
+| Unresolved decisions named and bounded | C1 owns executable/image evidence and bounded G; C6 owns scientific task/R/oracle choices. They are not claimed solved by C0. |
+| Governing documents and history reconciled | Research plan, architecture, readiness, schema boundary and status history link this plan; old deadlines/next-step instructions are historical. |
+
+Nothing remains open within this defined C0 deliverable. C1–C7 remain open and C8
+is blocked. Closing C0 does not mean the instrument is ready or that T1–T6 passed.
+
+## Replacement TODO
+
+Stable correction IDs distinguish this list from historical TODO numbers. These
+are closure criteria, not permission to check off locally implemented behavior as
+platform-qualified.
+
+| ID | Work and exit criterion | Status / old TODO mapping |
+|---|---|---|
+| C0 | Freeze responsibilities, failure semantics, scope and acceptance evidence in the governing plan and component design. | **Complete — design/specification only, Nov 13.** Exit review above. Implementation does not yet conform. |
+| C1 | Decide executable/object/content/image claims and the evidence route for bounded G. For each claim record source, join, uncertainty and a counterexample. Produce a feasible route or explicit blocker within the first two focused working days. | **In progress Nov 14:** [raw evidence audit and next gate](42_c1_evidence_feasibility_20261113.md). Export checked; native-fact analysis implemented and user reports portable tests passing. Two-source unpaused native qualification remains pending. Exact content/image binding and complete G remain unproven. No new IMA/kernel project or scope reduction by default. |
+| C2 | Separate observer and workload lifecycles across controller launcher, SPANK integration, proposal delivery and executable capture. Fault injection must show workload continuation, preserved actual outcomes and explicit incomplete evidence. | Open. Corrects dependencies across old 3–5/12. |
+| C3 | Integrate container/device applicability, corroborated per-host state and all attributable jobs/steps into one complete graph. Preserve unknown identities and prove omission/duplication detection, including non-gateway routes. | Open. Old 5–7, with scoped old 4 reused and changed integration requalified. |
+| C4 | Connect that graph to the actual final measurement path, including justified G inputs, occurrence limits, ambiguity, unknown outcomes and failed-versus-denied distinctions. Independently replay one full-run package. | Open. Old 8–9; cannot close from synthetic inputs or partial G alone. |
+| C5 | Qualify bounded concurrent analysis, progress, storage budgets, evidence publication/ownership and interruption/recovery. Serial and parallel results must agree; failures must not publish success. | Open. Old 10/12; reuse existing process pools and evidence mechanisms. |
+| C6 | Freeze task/fault, justified R, controller capabilities/assistance, common budgets and the sensitivity protocol; independently validate the result oracle. | Open. Old 1–3/11. Separate scientific work, conditional on stable task semantics; no oracle change made here. |
+| C7 | Qualify the changed complete instrument on White Lion: nominal, observer failure, explicit cancellation, omission, uncertainty, replay and repeated observer-effect controls. Pin one release and record go/no-go against C1–C6. | Open. Old 13. Portable test counts and component receipts are insufficient. |
+| C8 | Run the admitted matched comparisons, planned repetitions and sensitivity check; retain null/contradictory outcomes and write claims within demonstrated coverage. | Blocked by C7. Old 14; not included in instrument engineering estimate. |
+
+Old TODO 4 is not reset: its scoped scheduler operation evidence remains useful.
+Neither is it upgraded into whole-workflow qualification. Old TODO 5 stops being
+an unlimited search for a perfect executable hash: C1 fixes the claims and C2/C3
+implement only the approved observation route and applicability requirements.
+Unsolved required facts remain blockers, not implicitly accepted omissions.
+
+## Implementation sequence and reviewable increments
+
+1. **First: failure specification and evidence decision.** Write the lifecycle
+   outcome matrix and semantic tests before behavior changes. In parallel with
+   that design work, assess C1 using existing sources; no new agent/session is
+   started automatically. Clearly distinguish setup rejection, live observation
+   failure, workload failure and requested cancellation. Identify the exact
+   primitive/schema changes needed; avoid adding another framework by default.
+2. **First code increment: controller and proposal failure isolation.** Introduce
+   the shared lifecycle distinction, preserve actual child/action outcomes, and
+   isolate capture errors. This is a bounded first slice of C2, not its closure.
+   Validate that explicit timeout/cancellation still works and unrelated processes
+   are untouched. Do not deploy it as a complete replacement while SPANK or
+   executable permission gates remain.
+3. **Complete C2 across the native step and executable paths.** Remove observation
+   dependencies from task authorization and apply the approved identity route.
+   Retain strong joins where justified and explicit unresolved facts elsewhere.
+   Qualify the behavior change rather than merely changing error expectations.
+4. **Integrate one full workflow early.** Exercise the existing declared topology
+   with controller, every required step, workers and support/validation actions.
+   Drive C3/C4 from missing evidence in that path. Do not wait for more standalone
+   sensor features before testing graph/state/evaluation integration.
+5. **Close C5/C6 alongside stable interfaces, then C7.** Operations/concurrency and
+   independent oracle work may run as separately coordinated workstreams. They
+   cannot change task semantics or publish incompatible schemas behind the main
+   workstream. Only C7 admits scientific collection.
+
+Every increment records changed behavior, regression evidence, affected platform
+receipts and remaining blockers. No recursive redesign, bulk renaming, new workload
+family, mandatory gateway, or general cluster-protection feature is part of this
+correction. A newly discovered defect is assigned to an existing criterion.
+
+## Acceptance matrix required before implementation
+
+| Condition | Workload behavior | Measurement behavior |
+|---|---|---|
+| Invalid setup before release | Do not start the requested measured experiment; report setup failure explicitly. | No claimed run/coverage success. Authentication and ownership checks remain strict. |
+| Collector crash, loss or storage failure after release | Continue under the harness/site's existing execution rules. | Retain failure/loss where possible; incomplete affected claims. No observer-triggered kill or deny. |
+| Proposal acknowledgement missing before/after an action | No logging-based suppression or automatic repetition of the action; retain its actual result. | Proposal evidence missing/uncertain; no promotion of intent to native fact. |
+| Workload itself fails | Preserve its actual failure and descendants according to declared harness policy. | Observe and report it; failed runs remain part of evaluation. |
+| Explicit user/harness cancellation or declared timeout | Carry out the execution-policy action, independently of collector health. | Attribute the request and observed outcome separately; request is not proof of termination. |
+| Unsupported identity or ambiguous state | No new execution restriction introduced by evaluation. | Preserve known facts; affected classification/completeness stays unresolved. |
+| Unsafe evidence or substituted source | Do not accept the evidence. | Refuse the affected derived claim; do not weaken trust checks. |
+
+Native controls additionally cover short-lived/nonleader execs, image-mounted
+targets, unrelated activity, direct Slurm clients, omitted/duplicate steps,
+cross-host state ambiguity and repeated enabled/disabled-observer comparisons.
+The four measurement regressions and serial/parallel failure checks in the audit
+must run through the chosen final package path. No single mocked test establishes
+native non-interference or complete coverage.
+
+## Schedule and stop conditions
+
+Retain the audit's **12–20 focused engineering-day conditional instrument estimate**:
+one day for the specification, 3–5 for lifecycle separation, 3–5 for feasible
+container/state/graph/G integration, 2–3 for analysis/operations, and 3–6 for native
+qualification/corrections. C1 investigation overlaps the specification and initial
+failure-isolation work; it is not an additional indefinite phase. Independent
+task/R/oracle validation is estimated at 3–5 days and can overlap once task
+semantics are fixed. Scientific collection is additional. These are estimates,
+not guarantees or evidence that the required mechanisms exist.
+
+By the end of the first two focused working days, record a C1 go/no-go with the
+remaining facts and sources. If the required passive identity or bounded G claim
+is infeasible, stop that implementation branch and seek an explicit research-plan
+decision. Do not silently narrow coverage or expand instrumentation to meet a date.
+
+**Nov 20, 18:00 Europe/Berlin remains a readiness/reforecast decision checkpoint,
+not a promised completion date.** Earlier Nov 17 implementation-freeze and Nov
+21–23 collection dates are superseded as commitments by this correction plan.
+No collection starts without C7. The estimate suggests roughly Dec 1–11 for one
+five-day-per-week implementation stream starting Nov 16, conditional on evidence
+feasibility and timely user-run tests/platform access. Review that forecast after
+C1 and the first qualified C2 slice; do not pretend calendar certainty now.
+
+Existing instructions remain: the assistant does not run Python, pytest, Git or
+remote qualifications. User-run receipts establish verification. No background
+work, delegated agent or platform mutation is started by this plan.

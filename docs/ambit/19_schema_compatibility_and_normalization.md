@@ -1,5 +1,45 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Native execution control report — 2026-11-14
+
+`ambit.native-execution-qualification/v0.1` owns a closed three-cell report:
+host, Apptainer, collector failure. Each row separates task exit, measurement
+completeness, source-match counts and the control verdict. Its pinned manifest
+covers configuration, raw records, receipts and output. Verification recomputes
+the report from those sources; report flags alone are not accepted. A fault
+control may pass with incomplete measurement only when its injected collector
+death, continuing successful subject and other clean source are recorded.
+Content identity, image identity, complete G, scientific measurement and
+production failure-isolation qualification stay false. Existing raw schema
+versions and production profiles do not change. The user reports the requested
+portable tests passing on 2026-11-14; native execution remains pending.
+`measurement_complete` refers only to the declared paired exec inventory and
+recorded arguments; incomplete arguments cannot pass the clean controls. It is
+not completeness of authority measurement. OS read errors use stable errno
+descriptions so the same pinned report can replay from its exported local path.
+
+## Native execution facts independent of content identity — 2026-11-14
+
+New `ambit.controller-native-execution-input/v0.1` binds the process-capture
+path/manifest, successful-exec stream path/SHA256, original capture runtime and
+analysis runtime. New `ambit.controller-native-execution/v0.1` reports separate
+lifecycle/native inventories, unique matches, unresolved joins and unmatched
+native records. The package contains source-binding, summary, execution JSONL,
+unmatched-successful-exec JSONL and SHA256SUMS. Both CLI creation and verification
+reconstruct the same outputs. Unmatched records keep their original native schema.
+
+No raw sensor schema changes. Arguments retain complete/truncated/unavailable or
+not-captured distinctions. Missing content evidence always remains null; file
+metadata does not become a content digest or container-image binding. No command
+adapter is inferred from executable names or argv. Repeated join keys remain
+ambiguous, and unmatched source inventories must not be added as distinct actions.
+The common runtime assessor accepts an empty selection for this no-content path.
+No old paired package is relabeled passive, and no failed legacy verification
+falls back to this path. See the [component boundary](33_controller_capture.md#native-execution-analysis-without-permission-evidence--2026-11-14).
+The user reports the requested portable tests passing. New native qualification
+remains pending; this is implemented analysis, not corrected live collection or
+admitted scientific measurement.
+
 ## Authored MPI step scratch mapping — 2026-11-13
 
 The authored attempt-plan v0.2 field set is unchanged. Its exact `batch_script`

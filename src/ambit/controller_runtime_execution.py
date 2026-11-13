@@ -58,7 +58,7 @@ def assess_runtime_executions(executions: tuple[RuntimeExecution, ...],
                               apptainer_digests: tuple[str, ...] = ()) -> tuple[dict, list[dict]]:
     """Retain native argv and declared command semantics without inventing effects."""
     if (not isinstance(executions, tuple) or any(not isinstance(row, RuntimeExecution) for row in executions)
-            or not isinstance(selected_digests, tuple) or not selected_digests):
+            or not isinstance(selected_digests, tuple)):
         raise ValueError('runtime execution inputs are invalid')
     for digest in selected_digests:
         _digest(digest)

@@ -1,0 +1,317 @@
+---
+- name: Check two passive native sources and independent workload completion
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    ambit_native_local: '{{ playbook_dir }}/../../temp/native-execution-{{ ambit_native_id }}'
+    ambit_native_parent: /var/lib/ambit/qualification-evidence
+    ambit_native_output: '{{ ambit_native_parent }}/native-execution-{{ ambit_native_id }}'
+    ambit_native_inputs: /var/lib/ambit/qualification-inputs/native-execution-{{ ambit_native_id }}
+    ambit_native_process_profile: /var/lib/ambit/deployment/controller-capture/0a59c299a529e0b5c6e2d83a6a6269eec58549a1b9964e993930be3d9b1bc4a1/process-profile.json
+    ambit_native_process_profile_sha256: 8b0644b47d24063a69ff6ca04bfb05e8df2292f7a929af4ed6e8d36158a5b9f2
+    ambit_native_image: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
+    ambit_native_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    ambit_native_sources:
+      - name: runtime.pyz
+        source: '{{ ambit_native_runtime }}'
+        sha256: '{{ ambit_native_runtime_sha256 }}'
+        mode: '0400'
+      - name: successful-exec
+        source: /nfshome/user_srishti/Ambit/Ambit/build/trusted-successful-exec-20261113-exec-arguments-001/ambit-trusted-successful-exec-v01
+        sha256: dfe08bc2b0de0ce8f5f0e6f65d42acbd936b6569a1988ffbefcf3fed52c1772d
+        mode: '0555'
+      - name: successful-exec-bpf
+        source: /nfshome/user_srishti/Ambit/Ambit/build/trusted-successful-exec-20261113-exec-arguments-001/trusted_successful_exec_v01.bpf.o
+        sha256: d8610d027feb61578f365ecda3e3b321e527652a633785f010894ea8bd863204
+        mode: '0400'
+    ambit_native_bootstrap: |
+      import hashlib,runpy,sys
+      from pathlib import Path
+      archive=sys.argv.pop(1)
+      pin=sys.argv.pop(1)
+      if hashlib.sha256(Path(archive).read_bytes()).hexdigest()!=pin:
+          raise ValueError('staged native qualification runtime digest disagrees')
+      sys.path.insert(0,archive)
+      runpy.run_module('src.ambit.native_execution_qualification',run_name='__main__')
+  tasks:
+    - name: Require exact login topology and fresh bounded identifier
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_native_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
+          - ambit_native_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
+          - ambit_native_runtime_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Inspect local export destination
+      ansible.builtin.stat:
+        path: '{{ ambit_native_local }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: local_boundary
+
+    - name: Refuse local export reuse
+      ansible.builtin.assert:
+        that: [not local_boundary.stat.exists, not (local_boundary.stat.islnk | default(false))]
+
+    - name: Inspect remote evidence and input destinations
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: ['{{ ambit_native_parent }}', '{{ ambit_native_output }}', '{{ ambit_native_inputs }}']
+      register: boundaries
+
+    - name: Require private owned parent and fresh remote destinations
+      ansible.builtin.assert:
+        that:
+          - boundaries.results[0].stat.isdir | default(false)
+          - not (boundaries.results[0].stat.islnk | default(true))
+          - boundaries.results[0].stat.uid | default(-1) == 0
+          - boundaries.results[0].stat.mode | default('') == '0700'
+          - not boundaries.results[1].stat.exists
+          - not (boundaries.results[1].stat.islnk | default(false))
+          - not boundaries.results[2].stat.exists
+          - not (boundaries.results[2].stat.islnk | default(false))
+
+    - name: Inspect installed source profile
+      ansible.builtin.stat:
+        path: '{{ ambit_native_process_profile }}'
+        follow: false
+        checksum_algorithm: sha256
+      register: profile_stat
+
+    - name: Require pinned private source profile
+      ansible.builtin.assert:
+        that:
+          - profile_stat.stat.isreg | default(false)
+          - not (profile_stat.stat.islnk | default(true))
+          - profile_stat.stat.uid | default(-1) == 0
+          - profile_stat.stat.mode | default('') in ['0400', '0444', '0600', '0644']
+          - profile_stat.stat.checksum | default('') == ambit_native_process_profile_sha256
+
+    - name: Read installed process collector identities
+      ansible.builtin.slurp:
+        src: '{{ ambit_native_process_profile }}'
+      register: profile_bytes
+
+    - name: Decode source profile
+      ansible.builtin.set_fact:
+        native_profile: '{{ profile_bytes.content | b64decode | from_json }}'
+
+    - name: Require the supported process collector profile
+      ansible.builtin.assert:
+        that: [native_profile.schema_version == 'ambit.controller-process-capture-profile/v0.1']
+
+    - name: Inspect archive and native sources through their owning account
+      ansible.builtin.stat:
+        path: '{{ item.source }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      become_user: user_srishti
+      loop: '{{ ambit_native_sources }}'
+      register: sources
+
+    - name: Require exact regular source bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum | default('') == item.item.sha256
+      loop: '{{ sources.results }}'
+
+    - name: Allocate private local export directory
+      ansible.builtin.file:
+        path: '{{ ambit_native_local }}'
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+
+    - name: Fetch archive and native binaries through their owning account
+      ansible.builtin.fetch:
+        src: '{{ item.source }}'
+        dest: '{{ ambit_native_local }}/inputs/{{ item.name }}'
+        flat: true
+      become_user: user_srishti
+      loop: '{{ ambit_native_sources }}'
+
+    - name: Allocate owned immutable input directory
+      ansible.builtin.file:
+        path: '{{ ambit_native_inputs }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Stage exact native inputs
+      ansible.builtin.copy:
+        src: '{{ ambit_native_local }}/inputs/{{ item.name }}'
+        dest: '{{ ambit_native_inputs }}/{{ item.name }}'
+        owner: root
+        group: root
+        mode: '{{ item.mode }}'
+        force: false
+      loop: '{{ ambit_native_sources }}'
+
+    - name: Assemble closed qualification configuration
+      ansible.builtin.set_fact:
+        native_configuration:
+          account: user_srishti
+          runtime: '{{ ambit_native_inputs }}/runtime.pyz'
+          runtime_sha256: '{{ ambit_native_runtime_sha256 }}'
+          python: /usr/bin/python3.10
+          python_sha256: a2f33a6e006989270f4340528eb61f8f97366e00a5d1b602ac8672ea44fc56ae
+          process_collector: '{{ native_profile.collector }}'
+          process_collector_sha256: '{{ native_profile.collector_sha256 }}'
+          process_bpf: '{{ native_profile.bpf_object }}'
+          process_bpf_sha256: '{{ native_profile.bpf_object_sha256 }}'
+          cgroup_probe: '{{ native_profile.cgroup_probe }}'
+          cgroup_probe_sha256: '{{ native_profile.cgroup_probe_sha256 }}'
+          successful_exec: '{{ ambit_native_inputs }}/successful-exec'
+          successful_exec_sha256: '{{ ambit_native_sources[1].sha256 }}'
+          successful_exec_bpf: '{{ ambit_native_inputs }}/successful-exec-bpf'
+          successful_exec_bpf_sha256: '{{ ambit_native_sources[2].sha256 }}'
+          'true': /usr/bin/true
+          true_sha256: 94f5d1c6ad51bbd532bf2e702b3d28cb57ba8887435b4514a06e4ba0cd7fedba
+          apptainer: /usr/bin/apptainer
+          apptainer_sha256: 97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2
+          starter: /usr/libexec/apptainer/bin/starter
+          starter_sha256: ccc09d9e08206f155645dd926824e278b35c64aa4617b7c2f2397d6b9485209e
+          image: '{{ ambit_native_image }}'
+          image_sha256: '{{ ambit_native_image_sha256 }}'
+
+    - name: Retain exact source profile used for staging
+      ansible.builtin.copy:
+        content: '{{ profile_bytes.content | b64decode }}'
+        dest: '{{ ambit_native_inputs }}/process-profile.json'
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+
+    - name: Write immutable qualification configuration
+      ansible.builtin.copy:
+        content: '{{ native_configuration | to_json }}'
+        dest: '{{ ambit_native_inputs }}/configuration.json'
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+
+    - name: Pin exact configuration bytes
+      ansible.builtin.stat:
+        path: '{{ ambit_native_inputs }}/configuration.json'
+        checksum_algorithm: sha256
+      register: configuration_stat
+
+    - name: Run the three bounded native controls
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - '{{ ambit_native_bootstrap }}'
+          - '{{ ambit_native_inputs }}/runtime.pyz'
+          - '{{ ambit_native_runtime_sha256 }}'
+          - run
+          - --configuration
+          - '{{ ambit_native_inputs }}/configuration.json'
+          - --configuration-sha256
+          - '{{ configuration_stat.stat.checksum }}'
+          - --output
+          - '{{ ambit_native_output }}'
+      async: 900
+      poll: 2
+      register: qualification
+      failed_when: false
+
+    - name: Save command result even if qualification fails
+      ansible.builtin.copy:
+        content: '{{ qualification | to_nice_json }}'
+        dest: '{{ ambit_native_local }}/command.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+
+    - name: Inventory bounded raw evidence
+      ansible.builtin.find:
+        paths: '{{ ambit_native_output }}'
+        recurse: true
+        file_type: file
+        follow: false
+        hidden: true
+      register: evidence
+
+    - name: Require bounded export size
+      ansible.builtin.assert:
+        that:
+          - evidence.matched | int <= 40
+          - evidence.files | map(attribute='size') | sum <= 67108864
+
+    - name: Fetch bounded raw evidence and receipts
+      ansible.builtin.fetch:
+        src: '{{ item.path }}'
+        dest: '{{ ambit_native_local }}/evidence/{{ item.path | replace(ambit_native_output + "/", "") }}'
+        flat: true
+      loop: '{{ evidence.files }}'
+      loop_control:
+        label: '{{ item.path }}'
+
+    - name: Inspect completed manifest
+      ansible.builtin.stat:
+        path: '{{ ambit_native_output }}/SHA256SUMS'
+        follow: false
+        checksum_algorithm: sha256
+      register: manifest
+
+    - name: Independently replay the sealed controls
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - '{{ ambit_native_bootstrap }}'
+          - '{{ ambit_native_inputs }}/runtime.pyz'
+          - '{{ ambit_native_runtime_sha256 }}'
+          - verify
+          - --directory
+          - '{{ ambit_native_output }}'
+          - --manifest-sha256
+          - '{{ manifest.stat.checksum }}'
+      when: manifest.stat.isreg | default(false)
+      register: replay
+      changed_when: false
+      failed_when: false
+
+    - name: Save independent replay result
+      ansible.builtin.copy:
+        content: '{{ replay | to_nice_json }}'
+        dest: '{{ ambit_native_local }}/replay.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+
+    - name: Require all three controls and independent replay to pass
+      ansible.builtin.assert:
+        that:
+          - qualification.rc | default(-1) == 0
+          - replay.rc | default(-1) == 0
+        fail_msg: 'Inspect {{ ambit_native_local }}/command.json and evidence; retained files were not replaced.'
+
+    - name: Report scoped outcome
+      ansible.builtin.debug:
+        msg:
+          report: '{{ ambit_native_local }}/evidence/report.json'
+          manifest_sha256: '{{ manifest.stat.checksum }}'
+          verification: pass
+          full_workflow_qualified: false
+          production_failure_isolation_qualified: false
+          content_identity_established: false
+          image_identity_established: false

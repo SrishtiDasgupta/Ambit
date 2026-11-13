@@ -1,5 +1,76 @@
 # AMBIT Production Readiness and Release Gates
 
+## Three native execution controls: portable pass reported; native run pending — 2026-11-14
+
+Added a bounded standalone runner for host exec, Apptainer exec and actual
+collector-death continuation using the two existing native sources. Workload
+exit and measurement validity are reported separately. The White Lion playbook
+exports raw records and failure diagnostics before asserting the outcome and
+independently replays the sealed result. The user reports all five requested test
+files passing, including the runner's real-subprocess and semantic tests,
+deployment checks, native join/analysis and archive CLI loading. No count or
+full-suite result was supplied; the assistant did not rerun Python. White Lion
+execution remains pending. See the [test/deployment gate](42_c1_evidence_feasibility_20261113.md#bounded-native-runner-implemented--2026-11-14).
+Passing these three controls will not close C1 or C2: content/image/G decisions,
+production lifecycle correction and integrated workflow qualification remain.
+
+## Native-fact analysis portable checks passed; native gate open — 2026-11-14
+
+Added an explicit permission-independent execution analysis/replay path using
+existing process and successful-exec schemas. It keeps lifecycle execs with
+unknown content hashes, retains unmatched native records separately, refuses
+ambiguous pairing and rejects lossy/foreign sources. No live sensor or workload
+behavior changed. The user reports all requested tests passing, including native
+join, analysis/package replay, existing runtime analysis, associations and archive
+CLI loading. No test count or platform result was supplied; none is inferred.
+Pytest was not rerun by the assistant. Static whitespace checks pass.
+See [scope and test command](33_controller_capture.md#native-execution-analysis-without-permission-evidence--2026-11-14).
+C1 content/image/G decisions, C2 live failure isolation and integrated native
+qualification remain open. The retained unpaired C1 controls cannot qualify this
+new two-source join. Do not build/deploy it as a qualified instrument yet.
+
+## C1 raw untraced evidence inspected — 2026-11-14
+
+The exported exec witness manifest and all 25 members match their original pins.
+Host and Apptainer baseline streams contain respectively 1 and 7 successful-exec
+records, with complete recorded argv and zero recorded loss/failure counters.
+The Apptainer stream includes the final `/bin/true` object and a nonleader exec
+handover, without reported exec stops or permission handles. See the
+[raw audit and its limits](42_c1_evidence_feasibility_20261113.md#raw-export-audit--2026-11-14).
+This supports passive native event/object collection in those retained controls;
+it does not qualify current production integration, exact executable content,
+image binding, parent/child lineage, complete G or agentic workflows. Production
+runtime analysis still depends on permission/success associations. No new platform
+test or production Python replay was run. The diagnostic's eight negative controls
+are not counted as production regression tests. C1 remains open.
+
+## Authored MPI adapter gate passed — reviewed 2026-11-14
+
+User-run qualification `qmpi-20261113-225448` passed with the corrected MPI
+`-002` archive and the four-node exclusion list. Fetched reports retain nominal
+job 14552 (execution/checker 0/0), deliberate failure 14553 (7/125), and explicit
+repair 14554 (0/0). Successful final data/restart digests agree. Login and all
+13 eligible compute hosts passed staging; this is not execution qualification
+on all 13 hosts. See [the scoped receipt](43_workflow_authored_commands.md#authored-mpi-qualification-passed--reviewed-2026-11-14).
+
+This supersedes the pending authored MPI qualification statements below.
+No agent model was invoked; full-workflow qualification and scientific measurement
+remain false. C1 passive executable/object/content/image evidence remains open,
+as do complete P0/P1 qualification and excluded-node readmission. The review did
+not independently replay raw remote sources or run additional pytest tests.
+
+## Node3 excluded from the next authored qualification — 2026-11-13
+
+User authorized temporary exclusion of node3 in addition to node1/node2/node-small.
+The next fresh qualification stages login and 13 eligible compute nodes and binds
+the identical four-node exclusion list into Slurm submissions. This does not
+repair or qualify node3. The reviewed `9d8f44ea` launcher addresses stale-peer
+admission and premature completion timeout; Linux execution tests are explicitly
+platform-gated. Its documented direct native receipts remain distinct from the
+pending immutable qualification. The corrected MPI `-002` archive already accepts
+the changed inventory, so no runtime rebuild is required for this placement change.
+The assistant has not run pytest or the new White Lion qualification.
+
 ## MPI profile launch boundary — 2026-11-13
 
 P0 and P1 MPI startup were checked separately on the pinned LAMMPS image and

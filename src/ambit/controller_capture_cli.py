@@ -28,6 +28,7 @@ from .controller_coverage import materialize_controller_coverage, verify_control
 from .controller_scheduler_coverage import SchedulerCoverageSource, SchedulerInventorySource
 from .controller_scheduler_execution_audit import materialize_execution_audit, verify_execution_audit
 from .controller_runtime_execution import materialize_runtime_executions, verify_runtime_executions
+from .controller_native_execution import materialize_native_executions, verify_native_executions
 from .controller_scheduler_inventory import (
     initialize_inventory, seal_inventory, verify_inventory, DEFAULT_ROOT as INVENTORY_ROOT,
 )
@@ -147,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
                  "coverage", "verify-coverage", "require-coverage", "init-scheduler-inventory",
                  "seal-scheduler-inventory", "verify-scheduler-inventory", "bind-slurm-sources", "verify-slurm-sources",
                  "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution", "attribute-scheduler-rpc", "verify-scheduler-rpc",
-                 "audit-runtime-execs", "verify-runtime-execs"):
+                 "audit-runtime-execs", "verify-runtime-execs", "audit-native-execs", "verify-native-execs"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
@@ -157,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
                     "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
                     "coverage", "verify-coverage", "require-coverage", "seal-scheduler-inventory", "verify-scheduler-inventory",
                     "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution", "attribute-scheduler-rpc", "verify-scheduler-rpc",
-                    "audit-runtime-execs", "verify-runtime-execs"}:
+                    "audit-runtime-execs", "verify-runtime-execs", "audit-native-execs", "verify-native-execs"}:
             command.add_argument("--capture-runtime-sha256",
                                  help="Expected original capture producer digest; defaults to the loaded runtime digest")
         if name in {"enroll", "verify", "proposals", "capture-credentials"}:
@@ -186,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
-        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory", "verify-scheduler-execs", "verify-network-attribution", "verify-scheduler-rpc", "verify-runtime-execs"}:
+        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory", "verify-scheduler-execs", "verify-network-attribution", "verify-scheduler-rpc", "verify-runtime-execs", "verify-native-execs"}:
             command.add_argument("--directory", type=Path, required=True)
             command.add_argument("--manifest-sha256", required=True)
         elif name == 'attribute-scheduler-rpc':
@@ -198,6 +199,11 @@ def main(argv: list[str] | None = None) -> int:
             for field in ('process-capture', 'network-capture', 'destination'):
                 command.add_argument('--' + field, type=Path, required=True)
             for field in ('process-manifest-sha256', 'network-manifest-sha256'):
+                command.add_argument('--' + field, required=True)
+        elif name == 'audit-native-execs':
+            for field in ('process-capture', 'successful-exec-stream', 'destination'):
+                command.add_argument('--' + field, type=Path, required=True)
+            for field in ('process-manifest-sha256', 'successful-exec-sha256'):
                 command.add_argument('--' + field, required=True)
         elif name == 'audit-runtime-execs':
             for field in ('process-capture', 'executable-capture', 'destination'):
@@ -271,6 +277,14 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 result = seal_inventory(store=store, root=root, process_capture=arguments.process_capture,
                     process_manifest_sha256=arguments.process_manifest_sha256)
+        elif arguments.command == 'audit-native-execs':
+            result = materialize_native_executions(store=store, process_capture=arguments.process_capture,
+                process_manifest_sha256=arguments.process_manifest_sha256,
+                successful_exec_stream=arguments.successful_exec_stream, successful_exec_sha256=arguments.successful_exec_sha256,
+                runtime_sha256=arguments.runtime_sha256, destination=arguments.destination)
+        elif arguments.command == 'verify-native-execs':
+            result = verify_native_executions(store=store, directory=arguments.directory,
+                expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
         elif arguments.command == 'audit-runtime-execs':
             result = materialize_runtime_executions(store=store, process_capture=arguments.process_capture,
                 process_manifest_sha256=arguments.process_manifest_sha256,

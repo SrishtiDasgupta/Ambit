@@ -1,5 +1,84 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-14 — Native control runner portable pass reported
+
+The user reports all five requested test files passing: native qualification
+runner, its deployment checks, native execution join, controller native analysis
+and complete-archive CLI loading. No count or full-suite result is inferred.
+Recorded the pass without rerunning Python. Next is commit/push/pull, a fresh
+White Lion archive build and the documented three-control qualification. Native
+source pairing, collector-failure continuation and C1/C2 closure remain unclaimed.
+
+## 2026-11-14 — Implement the finite two-source native check
+
+Added a standalone three-control runner and login-host playbook using existing
+collectors. A subject continues despite observer death or status errors; only
+its declared deadline or explicit cancellation requests workload termination.
+The fault control requires actual SIGKILL, continued subject output/exit and a
+clean independent lifecycle source. Raw evidence, incomplete streams and stderr
+are exported even for failed runs; sealed reports have independent semantic
+replay. Tests include real subprocesses and raw codec/package checks. They were
+written before behavior changes but are pending user execution. Ruby YAML parse
+and Git whitespace checks passed; no Python, SSH, Ansible or native test ran here.
+No production behavior or C1/C2 gate is marked complete.
+
+## 2026-11-14 — User reports native-fact analysis tests passing
+
+The user reports all requested portable tests passing. Recorded this separately
+from native qualification; no count or full-suite/platform result is inferred.
+Reviewed the existing witness runner and found its collector-exit error cleanup
+can terminate the subject, so it cannot be reused unchanged for the corrected
+passive path. Fixed the next gate to two existing collectors, host/Apptainer
+controls and an observer-failure continuation control. No new sensor family,
+image-provenance assertion or full C2 closure is implied. No remote work ran.
+
+## 2026-11-14 — Implement permission-independent native execution analysis
+
+Added a conservative native event join and source-pinned controller analysis with
+CLI creation and semantic replay. Missing hashes no longer prevent this explicit
+path from retaining executions/argv; ambiguous and unmatched records remain
+visible without double counting. Content and image claims remain unknown. Added
+regressions before implementation, including foreign/lossy inputs, repeated keys,
+nonleader identity, incomplete arguments and resealed certainty tampering. The
+test fixture removes the permission capture before analysis. Pytest/native runs
+are pending user execution; no platform qualification, live observer correction
+or C1 closure is claimed. Existing unrelated worktree edits were preserved.
+
+## 2026-11-14 — Audit exported passive exec control records
+
+After the user completed the pinned evidence export, independently checked the
+manifest, all 25 members, nested reports, baseline contexts, sequence inventories,
+argument lengths, capture bounds and terminal accounting. The untraced host and
+Apptainer controls retain 1 and 7 native successes, including the final target
+and nonleader handover in the latter. Eight in-memory negative controls exercise
+the local audit checks; no raw evidence or production behavior changed. Recorded
+the native-fact integration boundary and explicit remaining image/content,
+lineage, complete-G and observer-effect gaps in the C1 feasibility page. No full
+workflow, new platform qualification or C1 closure is claimed.
+
+## 2026-11-14 — Review passing authored MPI qualification
+
+Inspected the fetched reports and successful playbook log for
+`qmpi-20261113-225448`. Jobs 14552/14553/14554 respectively passed nominal
+execution/checking, retained deliberate failure (7/125), and passed explicit
+repair. Nominal and repair final data/restart digests match. The corrected archive
+was staged across login and the 13 eligible compute hosts, retaining the four
+excluded nodes. The playbook took approximately 2m21s; the qualification driver
+took approximately 66s. This closes the scoped authored MPI adapter gate and
+returns priority to C1. No model call, scientific result, complete-profile pass,
+or independent raw-source replay is claimed.
+
+## 2026-11-13 — Exclude node3 for the next authored MPI qualification
+
+User chose to proceed on healthy eligible nodes while node3's reported spool drain
+remains unresolved. Added node3 to the playbook exclusion default alongside the
+three runtime-mismatched hosts, updated the matching wrapper limit and deployment
+instructions, and extended the inventory regression to the resulting 13-node set.
+The same exclusion list feeds staged deployment receipts and Slurm configuration.
+Prepared fresh local qualification inputs using the corrected MPI `-002` archive;
+no runtime rebuild, cluster maintenance, node resume or evidence deletion was done.
+Portable pytest and the fresh native qualification remain user-run gates.
+
 ## 2026-11-13 — Diagnose contained MPI shared memory by profile
 
 Four-node/eight-rank diagnostics showed that direct private-directory binds into

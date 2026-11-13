@@ -65,6 +65,9 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
 
 
 @pytest.mark.parametrize("name,command,actions", [
+    ("native_execution_qualification", (), (b"run", b"verify")),
+    ("native_execution_qualification", ("run",), (b"--configuration-sha256", b"--output")),
+    ("native_execution_qualification", ("verify",), (b"--directory", b"--manifest-sha256")),
     ("production_native_run_derivation_cli", (), (b"create", b"verify")),
     ("native_run_observation_federation_cli", (), (b"create", b"verify")),
     ("native_run_task_authority_cli", (), (b"create", b"verify")),
@@ -85,6 +88,10 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
      (b"--projection-manifest-sha256", b"--executable-manifest-sha256", b"--inventory-manifest-sha256",
       b"--scheduler-reconciliation", b"--selected-executable-sha256", b"--capture-runtime-sha256", b"--destination")),
     ("controller_capture_cli", ("verify-scheduler-execs",), (b"--directory", b"--manifest-sha256", b"--capture-runtime-sha256")),
+    ("controller_capture_cli", ("audit-native-execs",),
+     (b"--process-capture", b"--process-manifest-sha256", b"--successful-exec-stream",
+      b"--successful-exec-sha256", b"--destination", b"--capture-runtime-sha256")),
+    ("controller_capture_cli", ("verify-native-execs",), (b"--directory", b"--manifest-sha256")),
     ("controller_capture_cli", ("audit-runtime-execs",),
      (b"--process-capture", b"--process-manifest-sha256", b"--executable-capture",
       b"--executable-manifest-sha256", b"--selected-executable-sha256", b"--apptainer-executable-sha256", b"--destination", b"--capture-runtime-sha256")),
