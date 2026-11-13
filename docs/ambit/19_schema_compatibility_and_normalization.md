@@ -1,5 +1,20 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Executable mount-coverage diagnostic v0.1 — 2026-11-13
+
+Added `ambit.executable-mount-coverage-diagnostic/v0.1` for a finite mechanism
+test. Its four named cases retain namespace identities, expected and observed
+exact executable handles, owned child exit status, queue overflow and errors.
+Case outcomes are `observed`, `not-observed`, or `inconclusive`; failed setup or
+loss cannot become a negative coverage observation. Matrix interpretation
+requires the host and explicitly marked new-filesystem positive controls.
+Runtime and target bytes are pinned; the manifest covers the JSON reports.
+This report is diagnostic evidence only, not an authority observation or R/G/A/E/U
+measurement input. Existing native and production schemas are unchanged.
+`full_workflow_qualified` and `retained_apptainer_cause_proven` remain false.
+Implementation is pending portable tests and live execution. See
+[scope](33_controller_capture.md#finite-executable-mount-coverage-diagnostic-implemented-execution-pending--2026-11-13).
+
 ## Retained-source validation of nonleader attribution — 2026-11-13
 
 The handover correction below has now replayed the retained native Apptainer

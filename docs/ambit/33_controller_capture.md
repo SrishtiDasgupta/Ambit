@@ -1,5 +1,62 @@
 # Generic controller enrollment, launch and phase capture
 
+## Finite executable mount-coverage diagnostic implemented; execution pending — 2026-11-13
+
+`executable_mount_coverage_diagnostic` investigates the remaining permission
+coverage hypothesis with the existing `LinuxFanotifyBackend` and exact-handle
+hasher. It does not change production marks, identity joins or workload policy.
+The closed four-case set executes one pinned `/usr/bin/true` per case:
+
+1. Original host mount with the existing host watch (positive control).
+2. A private cloned mount namespace, with the watch installed before cloning.
+3. A new 4 MiB tmpfs in a private child namespace, without a watch on that mount.
+4. The same new-filesystem setup, explicitly watched before releasing the child
+   (positive control for event support and watch placement).
+
+The parent directly forks and retains ownership of each child through `waitpid`.
+Setup/release pipes keep the target from executing before namespace/file identity
+checks and watch installation. A private recursive propagation setting precedes
+all child mounts; the parent never enters the new namespace. The child target's
+device/inode/size/ctime/hash is independently measured through its proc root
+while it waits. Matching permission events must belong to that owned child and
+match the complete handle identity, not a filename. All permission requests are
+allowed, including unrelated host activity; errors remain visible. Deadlines,
+backend closure and child termination/reaping bound failed cases.
+
+Ground truth here is the pinned no-op child and its kernel wait status, not the
+full independent successful-exec sensor pair. The diagnostic is root-owned,
+uses tmpfs rather than the retained SIF/FUSE filesystem, and does not exercise
+Apptainer. It can reproduce a mount coverage mechanism; it cannot establish the
+cause of each missing historical record or qualify production container capture.
+The report therefore always keeps `retained_apptainer_cause_proven=false` and
+`full_workflow_qualified=false`. Only completed, topology-checked, loss-free
+cases can report `not-observed`. Both positive controls must be observed before
+the matrix can report a reproduced gap. Unsupported setup is inconclusive.
+
+Fresh case JSON, a combined report and SHA256SUMS are retained under a new
+private diagnostic directory. Existing qualification evidence is untouched.
+The complete Python archive builder includes the module automatically; no
+native collector rebuild is required. Portable tests cover identity mismatch,
+topology mismatch, failed controls, loss, closed case inventory and archive
+importability. Tests and White Lion execution are pending; only YAML parsing
+has been performed by the assistant.
+
+Run the documented `deploy/ansible/executable_mount_coverage_diagnostic_v01.yml`
+from the Mac through `run_white_lion_ansible.sh`, explicitly setting
+`AMBIT_ANSIBLE_LIMIT=white-lion-login`. Required extra variables are
+`ambit_mount_probe_id`, `ambit_mount_probe_runtime` (the built archive path),
+`ambit_mount_probe_runtime_sha256`, and `ambit_mount_probe_executable_sha256`
+(the login host's `/usr/bin/true`). The playbook stages the pinned archive
+privately, runs the four cases, verifies file checksums and saves
+`temp/executable-mount-coverage-<id>.json` on the Mac. A completed diagnostic is
+not a passed full-workflow qualification. An inconclusive report is fetched
+before the playbook fails its final control check.
+
+The mechanism under test follows the documented distinction between
+[mount and filesystem fanotify marks](https://man7.org/linux/man-pages/man2/fanotify_mark.2.html)
+and [private mount namespaces](https://man7.org/linux/man-pages/man2/unshare.2.html).
+No proposed replacement coverage mechanism is claimed qualified by these docs.
+
 ## Retained Apptainer handover replay passed; executable coverage remains blocked — 2026-11-13
 
 The saved `temp/controller-apptainer-handover-replay-20261113-002.json`

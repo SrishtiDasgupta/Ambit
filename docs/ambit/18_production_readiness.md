@@ -1,5 +1,17 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 mount-coverage mechanism diagnostic implemented; tests/live run pending — 2026-11-13
+
+A finite four-case diagnostic now compares the existing fanotify watch on the
+host mount, a cloned namespace, a newly mounted private tmpfs, and that tmpfs
+with an explicit watch. Both positive controls and clean accounting are
+required before interpreting absent events. It uses exact file-handle identity
+and directly owned child lifetimes. It changes no production collector or join.
+Portable regressions and White Lion execution are pending; this is neither an
+Apptainer/FUSE qualification nor proof of the historical missing-record cause.
+TODO 5 and complete G remain open. See
+[procedure and limits](33_controller_capture.md#finite-executable-mount-coverage-diagnostic-implemented-execution-pending--2026-11-13).
+
 ## TODO 5 retained handover replay passed; permission coverage still blocked — 2026-11-13
 
 The new archive `a91b68a54569fd4b197549f03650420ef5cbf364633c777be5ab19d1601b3a64`

@@ -1,5 +1,18 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Implement bounded mount-coverage mechanism controls
+
+Added four fixed diagnostic cases using the existing fanotify backend: original
+host mount, cloned namespace, private new tmpfs, and explicitly marked new tmpfs.
+The diagnostic pins the no-op executable, checks namespace and exact file
+identities, records child completion and loss/errors, and requires both positive
+controls before interpreting missing events. No production identity checks or
+watch settings changed. Added portable semantic regressions, archive CLI coverage
+and a login-only trusted-launcher playbook. YAML parsing passed; Python, pytest,
+Git and live commands were not run by the assistant. Tests/live checks remain
+pending. This probes a coverage mechanism rather than attributing a definitive
+cause to the old Apptainer capture; TODO 5 remains open.
+
 ## 2026-11-13 — Confirm retained handover replay and isolate permission coverage
 
 Read the user's saved `controller-apptainer-handover-replay-20261113-002.json`.

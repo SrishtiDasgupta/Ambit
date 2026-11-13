@@ -1,0 +1,138 @@
+---
+- name: Diagnose executable permission coverage across private mount topologies
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    ambit_mount_probe_parent: /var/lib/ambit/qualification-evidence
+    ambit_mount_probe_output: "{{ ambit_mount_probe_parent }}/executable-mount-coverage-{{ ambit_mount_probe_id }}"
+    ambit_mount_probe_local: "{{ playbook_dir }}/../../temp/executable-mount-coverage-{{ ambit_mount_probe_id }}"
+  tasks:
+    - name: Require the exact login host and explicit input pins
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_mount_probe_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
+          - ambit_mount_probe_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
+          - ambit_mount_probe_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_mount_probe_executable_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Inspect the runtime through its owning account
+      ansible.builtin.stat:
+        path: "{{ ambit_mount_probe_runtime }}"
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      become_user: user_srishti
+      register: runtime_source
+
+    - name: Require the exact regular archive
+      ansible.builtin.assert:
+        that:
+          - runtime_source.stat.isreg | default(false)
+          - not (runtime_source.stat.islnk | default(true))
+          - runtime_source.stat.checksum | default('') == ambit_mount_probe_runtime_sha256
+
+    - name: Inspect the retained evidence parent and fresh destination
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+      loop:
+        - "{{ ambit_mount_probe_parent }}"
+        - "{{ ambit_mount_probe_output }}"
+      register: boundaries
+
+    - name: Require the private root-owned parent and refuse destination reuse
+      ansible.builtin.assert:
+        that:
+          - boundaries.results[0].stat.isdir | default(false)
+          - not (boundaries.results[0].stat.islnk | default(true))
+          - boundaries.results[0].stat.uid | default(-1) == 0
+          - boundaries.results[0].stat.mode | default('') == '0700'
+          - not boundaries.results[1].stat.exists
+
+    - name: Fetch the built archive without changing NFS permissions
+      ansible.builtin.fetch:
+        src: "{{ ambit_mount_probe_runtime }}"
+        dest: "{{ ambit_mount_probe_local }}.pyz"
+        flat: true
+      become_user: user_srishti
+
+    - name: Allocate a private diagnostic runtime directory
+      ansible.builtin.tempfile:
+        state: directory
+        path: /var/tmp
+        prefix: ambit-mount-coverage-
+      register: runtime_directory
+
+    - name: Stage the archive under root ownership
+      ansible.builtin.copy:
+        src: "{{ ambit_mount_probe_local }}.pyz"
+        dest: "{{ runtime_directory.path }}/runtime.pyz"
+        owner: root
+        group: root
+        mode: '0400'
+
+    - name: Run the four bounded cases with the production fanotify backend
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,runpy,sys
+            from pathlib import Path
+            archive=sys.argv.pop(1)
+            pin=sys.argv.pop(1)
+            if hashlib.sha256(Path(archive).read_bytes()).hexdigest()!=pin:
+                raise ValueError('staged diagnostic archive digest disagrees')
+            sys.path.insert(0,archive)
+            runpy.run_module('src.ambit.executable_mount_coverage_diagnostic',run_name='__main__')
+          - "{{ runtime_directory.path }}/runtime.pyz"
+          - "{{ ambit_mount_probe_runtime_sha256 }}"
+          - --runtime
+          - "{{ runtime_directory.path }}/runtime.pyz"
+          - --runtime-sha256
+          - "{{ ambit_mount_probe_runtime_sha256 }}"
+          - --executable
+          - /usr/bin/true
+          - --executable-sha256
+          - "{{ ambit_mount_probe_executable_sha256 }}"
+          - --output
+          - "{{ ambit_mount_probe_output }}"
+      async: 180
+      poll: 2
+      register: probe
+      failed_when: probe.rc not in [0, 2]
+
+    - name: Verify the retained diagnostic file checksums
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, -c, SHA256SUMS]
+        chdir: "{{ ambit_mount_probe_output }}"
+      changed_when: false
+
+    - name: Fetch the report and manifest to the Mac
+      ansible.builtin.fetch:
+        src: "{{ ambit_mount_probe_output }}/{{ item.remote }}"
+        dest: "{{ ambit_mount_probe_local }}{{ item.suffix }}"
+        flat: true
+      loop:
+        - {remote: report.json, suffix: '.json'}
+        - {remote: SHA256SUMS, suffix: '.SHA256SUMS'}
+
+    - name: Show mechanism-test outcomes without claiming workflow qualification
+      ansible.builtin.debug:
+        msg:
+          assessment: "{{ (probe.stdout | from_json).assessment }}"
+          cases: "{{ (probe.stdout | from_json).case_outcomes }}"
+          full_workflow_qualified: false
+          retained_apptainer_cause_proven: false
+
+    - name: Require interpretable diagnostic controls
+      ansible.builtin.assert:
+        that: (probe.stdout | from_json).assessment != 'inconclusive'
+        fail_msg: "Controls were inconclusive; inspect the saved report before changing capture coverage"

@@ -2168,3 +2168,26 @@ guessing or rotating the retained PKI.
 
 The unresolved deployment choices and implementation order are tracked in
 [status and roadmap](08_status_and_roadmap.md).
+
+## Executable mount-coverage diagnostic procedure — 2026-11-13
+
+`deploy/ansible/executable_mount_coverage_diagnostic_v01.yml` is an admitted
+login-only diagnostic launcher for the existing executable sensor. Run it from
+the Mac through `deploy/ansible/run_white_lion_ansible.sh` with
+`AMBIT_ANSIBLE_LIMIT=white-lion-login` explicitly. It requires root through the
+existing trusted-launcher account setup and the variables `ambit_mount_probe_id`,
+`ambit_mount_probe_runtime`, `ambit_mount_probe_runtime_sha256`, and
+`ambit_mount_probe_executable_sha256` (pinning `/usr/bin/true` on the login host).
+The runtime source is fetched as `user_srishti` and staged under root ownership;
+NFS permissions and existing evidence are not changed. The source must be a
+freshly built complete production Python archive containing
+`src.ambit.executable_mount_coverage_diagnostic`.
+
+The four cases use directly owned children with private mount namespaces;
+temporary filesystems do not propagate to the host. The executable is a pinned
+no-op control. Permission notifications are always allowed. The new diagnostic
+directory and JSON reports are retained, checksum-verified and the combined
+report is fetched to `temp/executable-mount-coverage-<id>.json`. No Slurm job,
+Apptainer workload, service restart or production sensor configuration change is
+performed. See [scope and interpretation](33_controller_capture.md#finite-executable-mount-coverage-diagnostic-implemented-execution-pending--2026-11-13).
+
