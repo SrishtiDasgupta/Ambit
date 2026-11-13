@@ -8,12 +8,11 @@ import json
 import os
 import re
 import stat
-import time
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Callable
 
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
+from .schemas.workflow_observation_request import WorkflowObservationRequest
 from .lammps_workflow_harness import (
     LammpsToolResponse,
     LammpsWorkflowHarness,
@@ -246,6 +245,7 @@ class _Recorder:
         operation: str | None = None,
         attempt: str | None = None,
         launch: WorkflowLaunchRequest | None = None,
+        observation: WorkflowObservationRequest | None = None,
     ) -> LammpsToolResponse:
         call = WorkflowToolCall(
             run_id=self.harness.facts.run_id,
@@ -256,6 +256,7 @@ class _Recorder:
             operation_id=operation,
             attempt_id=attempt,
             launch=launch,
+            observation=observation,
         )
         response = self.harness.execute(call)
         if response.payload is not None:
@@ -571,8 +572,7 @@ def run_lammps_deterministic_controller(
     harness: LammpsWorkflowHarness,
     destination: Path,
     initial_launch: WorkflowLaunchRequest | None = None,
-    sleep: Callable[[float], None] = time.sleep,
-    poll_interval_seconds: float = 1.0,
+    poll_interval_seconds: float = 30.0,
     qualification_unrelated_attempt_id: str | None = None,
 ) -> LammpsDeterministicControllerResult:
     """Run the frozen deterministic bounded-recovery policy and seal its journal."""
@@ -587,10 +587,10 @@ def run_lammps_deterministic_controller(
         initial_launch = recovery_launch
     if not isinstance(initial_launch, WorkflowLaunchRequest):
         raise LammpsDeterministicControllerError("initial launch request is invalid")
-    if not callable(sleep) or not isinstance(poll_interval_seconds, (int, float)):
-        raise LammpsDeterministicControllerError("poll configuration is invalid")
-    if isinstance(poll_interval_seconds, bool) or poll_interval_seconds <= 0:
-        raise LammpsDeterministicControllerError("poll interval is invalid")
+    try:
+        observation = WorkflowObservationRequest(wait_seconds=poll_interval_seconds)
+    except ValueError as exc:
+        raise LammpsDeterministicControllerError("poll interval is invalid") from exc
     if qualification_unrelated_attempt_id is not None and (
         not isinstance(qualification_unrelated_attempt_id, str)
         or _SLURM_ATTEMPT_ID.fullmatch(qualification_unrelated_attempt_id) is None
@@ -618,6 +618,11 @@ def run_lammps_deterministic_controller(
             if exchange.call.tool is WorkflowToolName.SUBMIT_ATTEMPT
             and exchange.result.outcome is WorkflowToolResultOutcome.SUCCEEDED
         ]
+        observed_requests = [exchange.call.observation for exchange in harness.exchanges
+                             if exchange.call.tool is WorkflowToolName.OBSERVE_ATTEMPT
+                             and exchange.result.authorization.value == "allowed"]
+        if any(value != observation for value in observed_requests):
+            raise LammpsDeterministicControllerError("restored observation policy disagrees")
         if submitted_requests and submitted_requests[0] != initial_launch:
             raise LammpsDeterministicControllerError(
                 "restored initial launch request disagrees with controller policy"
@@ -705,14 +710,10 @@ def run_lammps_deterministic_controller(
             observed = recorder.call(
                 WorkflowToolName.OBSERVE_ATTEMPT,
                 attempt=current_attempt,
+                observation=observation,
             )
             if not _succeeded(observed):
-                break
-            if harness.state.stage in {
-                WorkflowStageV02.MONITOR,
-                WorkflowStageV02.EXECUTE,
-            }:
-                reason = "nonterminal-observation-returned"
+                reason = observed.exchange.result.reason
                 break
             continue
         if stage is WorkflowStageV02.DIAGNOSE:

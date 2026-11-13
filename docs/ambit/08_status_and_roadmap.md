@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Correct incomplete controller staging instructions
+
+User reported eight deterministic-controller failures after the White Lion pull.
+The supplied command-interface staging list omitted
+`src/ambit/lammps_deterministic_controller.py`. Read-only index comparison confirms
+that this source still differs locally; the local controller handles both MONITOR
+and EXECUTE after submission. The reported incomplete outcomes are consistent
+with a controller missing that MONITOR dispatch. Added the omitted source to the
+explicit staging list. This is a publication/dependency correction, not relaxation
+of replay or outcome checks. The remote source has not been inspected and the
+post-pull regression rerun remains required. No Python, pytest or Git commands ran.
+
 ## 2026-11-13 — Correct command-interface regression fixtures
 
 User reported 3 failures, 5238 passes and 98 skips. Two closed capability-set
