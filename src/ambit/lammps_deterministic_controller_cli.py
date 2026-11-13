@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .controller_capture_transport import ControllerCaptureClient
+from .workflow_command_execution import load_command_environment
 
 from .lammps_deterministic_controller import (
     LammpsDeterministicControllerResult,
@@ -58,6 +59,8 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("destination", type=Path)
     run.add_argument("workspace", type=Path)
     run.add_argument("scratch", type=Path)
+    run.add_argument("--command-environment", type=Path)
+    run.add_argument("--command-environment-sha256")
     run.add_argument("--scheduler-cluster", required=True)
     run.add_argument("--nodes", required=True, type=int)
     run.add_argument("--min-nodes", default=1, type=int)
@@ -204,8 +207,16 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             command_timeout_seconds=arguments.command_timeout_seconds,
         ),
     )
+    command_environment = None
+    if arguments.command_environment is not None or arguments.command_environment_sha256 is not None:
+        if arguments.command_environment is None or arguments.command_environment_sha256 is None:
+            raise ValueError("both command environment and digest are required")
+        command_environment = load_command_environment(arguments.command_environment, arguments.command_environment_sha256)
+        if command_environment.run_id != facts.run_id:
+            raise ValueError("command environment run disagrees")
     backend = LammpsWorkflowBackendLinux(
         scheduler=scheduler,
+        command_environment=command_environment,
         configuration=LammpsWorkflowBackendLinuxConfiguration(
             task_input_path=arguments.task_input,
             task_input_sha256=arguments.task_input_sha256,

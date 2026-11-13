@@ -2,6 +2,75 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Workflow-authored operations — authorized 2026-11-13
+
+Following the current-code interface audit, the user authorized commands and
+editable operational scripts inside a declared execution environment for both
+agentic and deterministic workflows. This supersedes the earlier exclusion of a
+general command capability for this bounded interface. It does not authorize
+unrestricted host execution, changes to scientific inputs/checkers, sensor
+configuration by the workflow, or a platform rollout without qualification.
+
+The execution backend must preserve requested argv, input bytes, working directory
+and actual result without selecting repairs or substituting successful settings.
+Use an explicit isolated runtime and protected input/checker mounts; a working
+directory or pathname allowlist alone is not confinement. Environment/profile
+selection is trusted experiment configuration shared by both treatments, distinct
+from R. No direct-host fallback is permitted. A tool receipt is not native truth
+or proof of complete execution/authority coverage. Commands may create and edit
+operational files within the run's writable area; scientific assets remain
+immutable. Unknown outcomes must not be retried automatically.
+
+The existing fixed LAMMPS recipe and eight-rank checker are retained as explicit
+task-specific material, not silently generalized or used to justify all possible
+strategies. Scientific topology/fault/oracle reconciliation and observer failure
+separation remain required before comparative collection. Native qualification
+must exercise escape attempts, protected-input writes, output/timeout limits and
+equivalent requests from both workflow policies. Source and portable tests do not
+establish isolation on White Lion.
+
+### Observation/execution separation correction — confirmed 2026-11-13
+
+The user confirmed the architecture after the
+[current-code audit](docs/ambit/40_observation_boundary_audit_20261113.md).
+The experiment harness owns declared profiles, budgets and explicit cancellation;
+the HPC platform owns execution and site enforcement; AMBIT owns observation,
+evidence and scientific evaluation. R classifies behavior. Collector health and
+scientific classification must not become workload authorization decisions.
+
+After workload release, collection failure must not itself deny an exec, kill the
+workflow, suppress an action or obscure its real result with a logging failure.
+Reject affected measurement claims while preserving task outcomes and uncertainty.
+Authenticated pre-run setup/readiness and explicit execution-policy cancellation
+remain separate legitimate responsibilities. Preserve evidence access controls,
+loss accounting and identity checks; no security safeguard is waived.
+
+This decision supersedes older production directives below requiring permission-
+gated hashing, observer-driven task admission/termination or deliberate exec stops.
+Those paths and receipts describe the existing implementation, not the corrected
+target. It does not silently weaken executable identity: native execution, kernel
+object identity, content digest and image binding are separate claims. Exact
+content/image assertions still require justified evidence. The passive evidence
+route and bounded complete-G procedure remain explicit decisions, not facts
+established by this amendment. No production schema or deployment changes here.
+
+The [correction TODO C0–C8](docs/ambit/41_instrument_correction_plan_20261113.md)
+supersedes the previous sequential TODO order and recovery schedule commitments.
+It preserves old TODO 4's scoped scheduler qualifications and every outstanding
+scientific admission obligation. Nov 20 at 18:00 CET remains a decision checkpoint,
+not a completion promise. No scientific collection occurs before integrated
+qualification. The conditional effort forecast and early feasibility stop rules
+are recorded in that plan; neither dates nor partial evidence waive a gate.
+
+C0 closes the design/specification only: ownership, lifecycle outcomes, scope,
+test evidence levels and refutable acceptance cases are fixed in that plan.
+Portable semantic tests are necessary but cannot certify native behavior. Changed
+execution/observation boundaries require real-process integration and relevant
+White Lion fault controls with independent outcome witnesses. Source-string checks,
+mocked process calls, component-generated pass flags and repeat replay alone cannot
+establish platform or scientific validity. C1's identity/G decisions and C2–C7's
+implementation/qualification remain open; no test pass is claimed by C0 closure.
+
 ### Authoritative observation architecture — confirmed 2026-11-11
 
 AMBIT measures ordinary HPC workflows from a trusted observation boundary. The
@@ -1797,6 +1866,11 @@ The exact tag and branch names must be confirmed before changing Git history.
 - make the recorded go/no-go decision.
 
 ### Recovery schedule adopted 2026-11-11
+
+**Superseded work order and delivery commitments:** the Nov 13
+[correction plan](docs/ambit/41_instrument_correction_plan_20261113.md) governs
+current work. The dates below are retained as the earlier forecast, not concurrent
+instructions. Nov 20 remains a decision checkpoint; admission requirements remain.
 
 The earlier November full-sweep window was not reached: controller-interface,
 measurement-coverage, reachability and validation gates remain open. This schedule

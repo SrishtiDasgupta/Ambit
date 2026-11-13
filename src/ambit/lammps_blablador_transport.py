@@ -18,8 +18,8 @@ from .lammps_agent_controller import (
     LammpsAgentProviderAttempt,
 )
 from .lammps_agent_model_adapter import (
-    LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V03,
-    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V04,
+    LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V05,
+    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V06,
 )
 
 
@@ -47,7 +47,7 @@ _MODEL_CONFIGURATION_FIELDS = {
     "sampling_parameters_sha256",
 }
 _SAMPLING_FIELDS = {"max_tokens", "temperature", "top_p"}
-_ACTION_FIELDS = {"artifact_ids", "attempt_id", "inspection", "launch", "operation_id", "tool"}
+_ACTION_FIELDS = {"artifact_ids", "attempt_id", "command", "inspection", "launch", "observation", "operation_id", "tool"}
 _TRANSIENT_HTTP_STATUSES = {502, 503, 504}
 
 
@@ -224,8 +224,22 @@ def _provider_request(
         system
         + "\n\nSelect exactly one next action. Respond with only one JSON object "
         + "having exactly these fields: tool, artifact_ids, operation_id, "
-        + "attempt_id, launch, inspection. inspection must be null except for "
-        + "inspect_path, where it has exactly scope, path, operation, offset, limit. "
+        + "attempt_id, command, launch, inspection, observation. command must be null except "
+        + "for execute_command, where it has exactly argv (array, absolute executable), "
+        + "cwd (/work or /scratch, or a subdirectory), stdin_base64 (canonical base64), "
+        + "and timeout_seconds (positive integer within the disclosed environment and remaining run limits). "
+        + "Read get_run_context for the trusted command_environment; null means unavailable. "
+        + "Commands run inside that environment, never directly on the host. You may author/edit "
+        + "operational scripts in /work and /scratch, including explicit shell commands. "
+        + "Scientific /inputs and /checker mounts remain read-only. Commands do not implicitly "
+        + "submit the fixed LAMMPS attempt or advance its state. A failed/unknown command is not automatically retried. "
+        + "observation must be null except "
+        + "for observe_attempt, where it has exactly wait_seconds (finite, 0..60). "
+        + "It waits that long then issues one status query, returning even if the "
+        + "job is still active. A further check requires another action. Delays "
+        + "consume the common wall-time budget; there is no hidden retry loop. "
+        + "inspection must be null except for inspect_path, where it has exactly "
+        + "scope, path, operation, offset, limit. "
         + "scope is workspace or scratch for this run; path is relative, with no "
         + "parent traversal or symlink following. Use path '.' to list a root. "
         + "operation is read (byte offset >= 0, limit 1..65536 bytes) or list "
@@ -372,7 +386,7 @@ class LammpsBlabladorTransport:
             raise LammpsBlabladorTransportError(
                 "canonical model request field set or encoding is invalid"
             )
-        if request["schema_version"] != LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V03:
+        if request["schema_version"] != LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V05:
             raise LammpsBlabladorTransportError(
                 "canonical model request schema disagrees"
             )
@@ -571,7 +585,7 @@ class LammpsBlabladorTransport:
                     response.body
                 ).hexdigest(),
                 "run_id": request["run_id"],
-                "schema_version": LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V04,
+                "schema_version": LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V06,
                 "turn": request["turn"],
             }
         )

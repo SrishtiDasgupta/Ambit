@@ -1,5 +1,108 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Correct command-interface regression fixtures
+
+User reported 3 failures, 5238 passes and 98 skips. Two closed capability-set
+expectations omitted the approved `execute_command` tool. The partial deterministic
+restart fixture journaled the new context envelope but stored old runtime-facts
+bytes as its payload. Corrected the fixture to retain the actual response and
+added the old-byte substitution as a rejection case: no backend actions and no
+published package. Successful restart must retain the exact payload, avoid repeat
+submission and independently verify its package. Kept explicit tool sets, command
+stages and limits. No production replay checks were relaxed; no Python, pytest or
+Git commands ran. These test corrections await user verification and do not
+establish native qualification.
+
+## 2026-11-13 — Implement shared workflow-authored command capability
+
+Recorded user approval and amended the canonical plan. Added a generic command
+request and pinned Apptainer executor, explicit protected/writable mounts, bounded
+real process handling and standalone execution CLI. Connected the capability to
+the common harness, both controller CLI profiles, model wire protocol, transcripts,
+checkpoints and journals. Prevented automatic replay of commands whose result was
+not retained. Added portable real-process and opt-in native escape/write tests
+before/alongside the respective behavior changes. Updated active versioned tool
+configuration and test fixtures. No Python, pytest, Git or remote commands ran;
+no native isolation, deployment or scientific claim. See
+[implementation and remaining gates](43_workflow_authored_commands.md).
+
+## 2026-11-13 — Re-audit agent and deterministic workflow affordances
+
+Traced the active model wire protocol, common authorization/harness, scheduler and
+artifact backends, generated attempt script, deterministic policy, prompts and
+fixture/checker. Recorded the current-code audit at the top of
+[the controller interface review](38_controller_interface_research_handoff_20261111.md).
+Confirmed explicit topology/inspection/monitoring choices are implemented, while
+only nodes/tasks are editable launch settings, the fixture fixes an eight-rank
+grid, and the backend supplies the executable procedure and restart-read check.
+The deterministic policy exists but its retry does not branch on diagnostic
+contents. Retained R and the common fault remain unreconciled. No behavior,
+schema, scientific contract or deployment changes; no Python, pytest, Git or remote
+execution. This audit does not close C1/C2/C6 or qualify a paired experiment.
+
+## 2026-11-13 — Start C1 with retained evidence and explicit claim boundaries
+
+Verified local diagnostic report/manifest pins, extracted the untraced baseline
+summaries and reviewed the existing successful-exec producer and G schema/package
+path. Recorded [C1 evidence feasibility](42_c1_evidence_feasibility_20261113.md),
+including exact limitations and a minimal retained-byte export for user execution.
+Consulted Linux 5.15 primary sources for exec/IMA/fs-verity semantics without
+assuming installed-platform support. Distinguished the current unsuccessful-excess
+definition from a permission-denial claim. No production behavior/schema changes;
+no Python, pytest, Git, SSH, Ansible or new workload was run. Local Ruby inspection
+is report/digest checking, not native semantic replay. C1 remains open.
+## 2026-11-13 — Close C0 specification and distinguish test evidence levels
+
+Reviewed representative launcher, fanotify, Ansible configuration, process-parallel
+replay and adversarial package tests by inspection. Recorded what each proves and
+what it does not; no full-suite coverage percentage or fresh execution is claimed.
+Completed C0's ownership, lifecycle/outcome and scope contracts, plus concrete
+real-process/native T1–T6 acceptance cases with independent witnesses. Marked C0
+complete only as a design/specification deliverable and reconciled the governing
+plan, architecture and readiness ledger. C1–C7 remain open; scientific collection
+remains blocked. No runtime, test code, schema or platform changes; no Python,
+pytest, Git or remote commands executed.
+
+## 2026-11-13 — Adopt corrected responsibilities and replacement TODO
+
+User confirmed separation of execution, platform enforcement, observation and
+evaluation. Amended the governing plan and architecture; created
+[correction TODO C0–C8](41_instrument_correction_plan_20261113.md) with mappings to
+all previous obligations, finite evidence decisions, semantic acceptance tests and
+the first controller/proposal failure-isolation increment. Marked the old schedule
+historical while retaining Nov 20 as a decision checkpoint. Preserved scoped
+scheduler qualifications and exact historical evidence semantics. No product
+code, schema, deployment or qualification changed; no Python, pytest, Git or
+remote commands were run. Current implementation still requires correction.
+
+## 2026-11-13 — Audit the observation/execution boundary before further work
+
+Recorded a repository-wide static architecture audit in
+[the boundary audit](40_observation_boundary_audit_20261113.md). Traced production
+permission hashing, controller health/termination, SPANK authorization and proposal
+acknowledgements; distinguished direct LAMMPS qualification from the separate
+controller capture launcher. Reviewed generic replay, measurement semantics,
+partial G, runtime applicability, packaging and remaining integration gates.
+Documented reusable components, confirmed design conflicts, regression criteria
+and a conditional effort estimate. User rejection of deliberate exec-stop tracing
+supersedes treating that diagnostic as the next production candidate. No product
+code, schema, deployment or sealed evidence changed; no Python, pytest, Git or
+remote commands were run. This is an audit and proposed refactor, not a passing
+platform qualification or an amendment of the scientific contract.
+
+## 2026-11-13 — Record independent exec-stop witness platform result
+
+Inspected the user-run `executable-exec-stop-20261113-002` report and launcher
+log. Verified its local report hash against the fetched manifest and checked
+the expected runtime pin. Capture and remote semantic replay both returned zero;
+host matched 1/1 and the Apptainer path 7/7, including separate-filesystem and
+nonleader executions. All four cells reported clean completion and cleanup.
+Retained the observed 168 ms versus 445 ms Apptainer durations as a single-pair
+observer-effect finding, not a stable overhead measurement. Recorded exact
+artifact identities and remaining adverse/concurrency checks in the focused
+design and readiness ledger. No Python, pytest, Git or remote commands were run
+by the assistant; full TODO 5 and production qualification remain open.
+
 ## 2026-11-13 — Add independent successful-exec witness to the isolated diagnostic
 
 Added semantic regression cases before implementing exact native-event/exec-stop

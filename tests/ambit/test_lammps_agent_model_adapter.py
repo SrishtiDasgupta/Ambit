@@ -64,6 +64,7 @@ def response(
                 "launch": None,
                 "inspection": None,
                 "observation": None,
+                "command": None,
                 "operation_id": None,
                 "tool": "get_run_context",
             },
@@ -81,7 +82,7 @@ def response(
             "provider_response_base64": base64.b64encode(raw).decode("ascii"),
             "provider_response_sha256": hashlib.sha256(raw).hexdigest(),
             "run_id": run_id,
-            "schema_version": "ambit.lammps-agent-model-response/v0.5",
+            "schema_version": "ambit.lammps-agent-model-response/v0.6",
             "turn": turn,
         }
     )

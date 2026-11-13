@@ -16,6 +16,7 @@ from pathlib import Path
 from .schemas.workflow_launch_request import decode_launch, launch_document
 from .schemas.workflow_inspection_request import decode_inspection, inspection_document
 from .schemas.workflow_observation_request import decode_observation, observation_document
+from .schemas.workflow_command_request import decode_command, command_document
 from .lammps_agent_controller import (
     LammpsAgentAction,
     LammpsAgentControllerDisposition,
@@ -69,8 +70,8 @@ LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04 = (
 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05 = (
     "ambit.lammps-agent-controller-result/v0.5"
 )
-LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V04 = (
-    "ambit.lammps-agent-decision-checkpoint/v0.4"
+LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V05 = (
+    "ambit.lammps-agent-decision-checkpoint/v0.5"
 )
 LAMMPS_AGENT_TURN_CHECKPOINT_SCHEMA_V01 = (
     "ambit.lammps-agent-turn-checkpoint/v0.1"
@@ -193,6 +194,7 @@ def _decision_checkpoint_payload(
                 "launch": launch_document(action.launch),
                 "inspection": inspection_document(action.inspection),
                 "observation": observation_document(action.observation),
+                "command": command_document(action.command),
                 "operation_id": action.operation_id,
                 "tool": action.tool.value,
             },
@@ -202,7 +204,7 @@ def _decision_checkpoint_payload(
             "response_sha256": hashlib.sha256(
                 decision.response_payload
             ).hexdigest(),
-            "schema_version": LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V04,
+            "schema_version": LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V05,
             "sequence": sequence,
         }
     )
@@ -230,6 +232,7 @@ def _decode_decision_checkpoint(
                 launch=decode_launch(action_value["launch"]),
                 inspection=decode_inspection(action_value["inspection"]),
                 observation=decode_observation(action_value["observation"]),
+                command=decode_command(action_value["command"]),
             ),
             response_payload=response,
             input_tokens=document["input_tokens"],
@@ -241,7 +244,7 @@ def _decode_decision_checkpoint(
         ) from exc
     if (
         document.get("schema_version")
-        != LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V04
+        != LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V05
         or document.get("sequence") != sequence
         or _decision_checkpoint_payload(sequence, decision) != payload
     ):
@@ -1170,6 +1173,11 @@ def run_lammps_agent_controller_package(
             initial_turns, pending_decision = _read_checkpoints(
                 partial, allow_pending=True, trusted_uid=os.geteuid()
             )
+            if (pending_decision is not None
+                    and pending_decision.action.tool is WorkflowToolName.EXECUTE_COMMAND):
+                raise LammpsAgentControllerPackageError(
+                    "pending command outcome is unknown; retained partial package requires reconciliation, not reexecution"
+                )
             harness.restore(tuple(item.exchange for item in initial_turns))
 
     checkpoint_root = partial / "checkpoints"

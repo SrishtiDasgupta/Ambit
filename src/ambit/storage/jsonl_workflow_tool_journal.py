@@ -7,6 +7,7 @@ import json
 from ..schemas.workflow_launch_request import decode_launch, launch_document
 from ..schemas.workflow_inspection_request import decode_inspection, inspection_document
 from ..schemas.workflow_observation_request import decode_observation, observation_document
+from ..schemas.workflow_command_request import decode_command, command_document
 from ..schemas.state_change_records import WorkflowStageV02
 from ..schemas.workflow_tool_protocol import (
     ToolAuthorizationDisposition,
@@ -19,7 +20,7 @@ from ..schemas.workflow_tool_protocol import (
 )
 
 
-WORKFLOW_TOOL_EXCHANGE_SCHEMA_V01 = "ambit.workflow-tool-exchange/v0.1"
+WORKFLOW_TOOL_EXCHANGE_SCHEMA_V02 = "ambit.workflow-tool-exchange/v0.2"
 
 
 class WorkflowToolJournalDecodeError(ValueError):
@@ -41,7 +42,7 @@ def _canonical(value: object) -> bytes:
 
 def _value(exchange: WorkflowToolExchange) -> dict[str, object]:
     return {
-        "schema_version": WORKFLOW_TOOL_EXCHANGE_SCHEMA_V01,
+        "schema_version": WORKFLOW_TOOL_EXCHANGE_SCHEMA_V02,
         "authorization_elapsed_wall_time_seconds": exchange.authorization_elapsed_wall_time_seconds,
         "call": {
             "artifact_ids": list(exchange.call.artifact_ids),
@@ -49,6 +50,7 @@ def _value(exchange: WorkflowToolExchange) -> dict[str, object]:
             "launch": launch_document(exchange.call.launch),
             "inspection": inspection_document(exchange.call.inspection),
             "observation": observation_document(exchange.call.observation),
+            "command": command_document(exchange.call.command),
             "operation_id": exchange.call.operation_id,
             "run_id": exchange.call.run_id,
             "sequence": exchange.call.sequence,
@@ -103,12 +105,12 @@ def _decode_line(line: bytes) -> WorkflowToolExchange:
             },
             "exchange",
         )
-        if document["schema_version"] != WORKFLOW_TOOL_EXCHANGE_SCHEMA_V01:
+        if document["schema_version"] != WORKFLOW_TOOL_EXCHANGE_SCHEMA_V02:
             raise WorkflowToolJournalDecodeError("exchange schema is unsupported")
         call_value = _exact(
             document["call"],
             {
-                "artifact_ids", "attempt_id", "inspection", "launch", "observation", "operation_id", "run_id",
+                "artifact_ids", "attempt_id", "command", "inspection", "launch", "observation", "operation_id", "run_id",
                 "sequence", "stage", "tool",
             },
             "call",
@@ -134,6 +136,7 @@ def _decode_line(line: bytes) -> WorkflowToolExchange:
                 launch=decode_launch(call_value["launch"]),
                 inspection=decode_inspection(call_value["inspection"]),
                 observation=decode_observation(call_value["observation"]),
+                command=decode_command(call_value["command"]),
             ),
             result=WorkflowToolResult(
                 run_id=result_value["run_id"],

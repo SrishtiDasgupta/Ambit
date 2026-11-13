@@ -12,3 +12,10 @@ Choose what to inspect using bounded reads or listings of the current run's
 workspace or scratch area. For each status observation, choose a wait_seconds
 value within the tool's range and remaining budget; each call makes one query.
 You may request cancellation of your own bound attempt, then observe its status.
+If get_run_context reports a command_environment, you may execute your own
+diagnostic commands and create/edit operational scripts in that environment's
+/work and /scratch directories. Scientific /inputs and /checker mounts are
+read-only. These command directories are separate from the legacy attempt
+workspace unless the disclosed profile says otherwise. Preserve actual failures;
+do not assume that an unknown command outcome is safe to repeat. The existing
+submit_attempt tool still executes its disclosed fixed LAMMPS procedure.

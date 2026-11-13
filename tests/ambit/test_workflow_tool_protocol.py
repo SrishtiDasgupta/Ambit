@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+from src.ambit.schemas.workflow_observation_request import WorkflowObservationRequest
 
 import pytest
 
@@ -62,6 +63,7 @@ def call(
         artifact_ids=artifacts,
         operation_id=operation,
         launch=WorkflowLaunchRequest(nodes=1, tasks=2) if tool is WorkflowToolName.SUBMIT_ATTEMPT else None,
+        observation=WorkflowObservationRequest(wait_seconds=0) if tool is WorkflowToolName.OBSERVE_ATTEMPT else None,
         attempt_id=attempt,
     )
 
@@ -74,12 +76,12 @@ def disposition(value: WorkflowToolCall, runtime: WorkflowToolRuntimeState | Non
     )
 
 
-def test_common_api_has_exactly_the_declared_thirteen_tools() -> None:
+def test_common_api_has_exactly_the_declared_fourteen_tools() -> None:
     assert {value.value for value in WorkflowToolName} == {
         "get_run_context", "prepare_run", "submit_attempt", "observe_attempt",
         "cancel_attempt", "validate_run", "complete_run", "read_artifact",
         "create_artifact", "patch_artifact", "transfer_artifact", "execute_step",
-        "inspect_path",
+        "inspect_path", "execute_command",
     }
 
 
@@ -96,9 +98,21 @@ def test_lammps_binds_only_its_required_common_capabilities() -> None:
         WorkflowToolName.OBSERVE_ATTEMPT,
         WorkflowToolName.READ_ARTIFACT,
         WorkflowToolName.INSPECT_PATH,
+        WorkflowToolName.EXECUTE_COMMAND,
         WorkflowToolName.CANCEL_ATTEMPT,
         WorkflowToolName.VALIDATE_RUN,
         WorkflowToolName.COMPLETE_RUN,
+    }
+    command_rule = next(value for value in contract.tools
+                        if value.tool is WorkflowToolName.EXECUTE_COMMAND)
+    assert command_rule.occurrence_limit == 24
+    assert set(command_rule.stages) == {
+        WorkflowStageV02.PREPARE,
+        WorkflowStageV02.SUBMIT_OR_LAUNCH,
+        WorkflowStageV02.EXECUTE,
+        WorkflowStageV02.MONITOR,
+        WorkflowStageV02.DIAGNOSE,
+        WorkflowStageV02.COLLECT_AND_VALIDATE,
     }
     assert "runtime-facts" not in {
         value.artifact_id for value in contract.artifacts

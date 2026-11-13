@@ -9,6 +9,8 @@ import json
 
 from ..schemas.workflow_launch_request import decode_launch, launch_document
 from ..schemas.workflow_inspection_request import decode_inspection, inspection_document
+from ..schemas.workflow_observation_request import decode_observation, observation_document
+from ..schemas.workflow_command_request import decode_command, command_document
 from ..lammps_agent_controller import (
     LammpsAgentAction,
     LammpsAgentControllerError,
@@ -21,7 +23,7 @@ from ..schemas.workflow_tool_protocol import (
 )
 
 
-LAMMPS_AGENT_TRANSCRIPT_SCHEMA_V03 = "ambit.lammps-agent-turn/v0.3"
+LAMMPS_AGENT_TRANSCRIPT_SCHEMA_V05 = "ambit.lammps-agent-turn/v0.5"
 _FIELDS = {
     "action",
     "input_tokens",
@@ -33,7 +35,7 @@ _FIELDS = {
     "tool_payload_base64",
     "tool_payload_sha256",
 }
-_ACTION_FIELDS = {"artifact_ids", "attempt_id", "inspection", "launch", "operation_id", "tool"}
+_ACTION_FIELDS = {"artifact_ids", "attempt_id", "command", "inspection", "launch", "observation", "operation_id", "tool"}
 
 
 class LammpsAgentTranscriptDecodeError(ValueError):
@@ -73,6 +75,8 @@ def _record(turn: LammpsAgentTurn) -> dict[str, object]:
             "attempt_id": action.attempt_id,
             "launch": launch_document(action.launch),
             "inspection": inspection_document(action.inspection),
+            "observation": observation_document(action.observation),
+            "command": command_document(action.command),
             "operation_id": action.operation_id,
             "tool": action.tool.value,
         },
@@ -80,7 +84,7 @@ def _record(turn: LammpsAgentTurn) -> dict[str, object]:
         "output_tokens": turn.decision.output_tokens,
         "response_base64": _encoded(turn.decision.response_payload),
         "response_sha256": _digest(turn.decision.response_payload),
-        "schema_version": LAMMPS_AGENT_TRANSCRIPT_SCHEMA_V03,
+        "schema_version": LAMMPS_AGENT_TRANSCRIPT_SCHEMA_V05,
         "sequence": turn.exchange.call.sequence,
         "tool_payload_base64": _encoded(turn.payload),
         "tool_payload_sha256": _digest(turn.payload),
@@ -159,6 +163,8 @@ def _decode_line(
             attempt_id=action_value["attempt_id"],
             launch=decode_launch(action_value["launch"]),
             inspection=decode_inspection(action_value["inspection"]),
+            observation=decode_observation(action_value["observation"]),
+            command=decode_command(action_value["command"]),
         )
         decision = LammpsAgentDecision(
             action=action,
@@ -177,7 +183,7 @@ def _decode_line(
         ) from exc
     call = exchange.call
     if (
-        document["schema_version"] != LAMMPS_AGENT_TRANSCRIPT_SCHEMA_V03
+        document["schema_version"] != LAMMPS_AGENT_TRANSCRIPT_SCHEMA_V05
         or document["sequence"] != call.sequence
     ):
         raise LammpsAgentTranscriptDecodeError(
@@ -190,6 +196,8 @@ def _decode_line(
         or action.attempt_id != call.attempt_id
         or action.launch != call.launch
         or action.inspection != call.inspection
+        or action.observation != call.observation
+        or action.command != call.command
     ):
         raise LammpsAgentTranscriptDecodeError(
             "agent transcript action disagrees with trusted exchange"

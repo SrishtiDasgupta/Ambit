@@ -1,5 +1,97 @@
 # AMBIT Production Readiness and Release Gates
 
+## Workflow-authored command capability — local implementation, 2026-11-13
+
+The user approved commands and editable operational scripts in a declared runtime.
+[Command adapter](43_workflow_authored_commands.md) now supplies a common explicit
+request, pinned administrator-owned Apptainer profile, bounded process I/O and
+timeout handling, agent wire/checkpoint/journal retention, and shared controller
+CLI configuration. Interrupted commands without a saved result are not replayed.
+No Python/pytest, runtime or platform checks were executed by the assistant.
+Portable tests and opt-in native adversarial controls are supplied, not passed.
+Isolation, authored distributed submission, baseline/fault/task reconciliation,
+C2 lifecycle separation and the full interface freeze remain open. Do not deploy
+this as a qualified instrument or infer G from its available commands.
+
+## C1 initial evidence review; raw witness inspection pending — 2026-11-13
+
+[C1 review](42_c1_evidence_feasibility_20261113.md) checked retained report/manifest
+pins and identified the untraced host/Apptainer controls reporting 1/7 native execs
+with no deliberate exec stops. The existing BPF producer supplies object/event
+facts; passive exact content hashes and image binding are not established. A
+read-only, per-file-pinned export is prepared for user execution; no raw native
+stream replay or new platform test was performed here.
+
+The G assessment currently lacks an encoded universe and mechanism-specific
+completeness proof. The partial demonstrated-G producer remains conservative.
+C1 records the required scope/context/interval evidence and next controls without
+issuing a complete-G claim. IMA coverage is unknown from retained prerequisites;
+no kernel or policy changes are proposed. C1 is in progress, not closed.
+
+## Active correction TODO C0–C8 — agreed architecture, 2026-11-13
+
+Use the [instrument correction plan](41_instrument_correction_plan_20261113.md)
+as the current execution order and closure checklist. C0 records the agreed
+separation; C1 resolves passive identity and bounded G evidence; C2 separates
+observer/workload lifecycles; C3/C4 integrate the graph/state/evaluation path;
+C5 closes concurrency/operations; C6 closes task/R/interface/oracle validity;
+C7 qualifies the release; C8 is scientific collection. **C0 is complete as a
+design/specification deliverable:** ownership, failure outcomes, scope, evidence
+levels and concrete T1–T6 acceptance cases are fixed in the plan's exit review.
+No runtime correction, test execution or new qualification is claimed. C1–C7
+remain open and C8 is blocked.
+
+Representative test review confirms that some launcher tests replace child/signal
+operations and some playbook tests assert YAML strings; these cannot establish
+native behavior. Other tests execute real process pools and adversarial file replay.
+Closure now requires evidence labeled by actual test level, with real-process and
+native witnesses for lifecycle claims. Old observer-driven denial/termination
+expectations must be corrected under the agreed specification, not relaxed merely
+to make tests pass.
+
+The first code slice will address controller/proposal failure isolation after
+semantic regression design. C1 receives an early two-working-day feasibility
+decision, not another indefinite sensor investigation. The old scoped TODO 4
+receipts remain valid; all other required scientific obligations are mapped into
+the replacement list. The Nov 20 checkpoint remains a go/no-go/reforecast decision,
+not a promised instrument completion date. See the plan for the conditional
+12–20 engineering-day estimate and independent oracle work.
+
+## Observation-boundary audit: integrated readiness remains blocked — 2026-11-13
+
+The [current-code audit](40_observation_boundary_audit_20261113.md) identifies
+permission-gated executable hashing, observer-health-driven controller termination,
+SPANK evidence-dependent task admission, and synchronous proposal recording on the
+action path. These are architectural dependencies, including behavior explicitly
+required by current tests. Component qualification does not establish observation
+neutrality or readiness of the complete scientific instrument.
+
+The user rejected deliberate exec-stop tracing as the production solution. Its
+receipts below remain diagnostic evidence; continuing that candidate's adverse
+matrix is not the next production step. The audit proposes lifecycle separation,
+explicit executable identity claims, and integrated state/graph/G qualification.
+TODO 4's scoped receipts remain valid, TODO 5 and whole-instrument admission remain
+open. No runtime, schema or platform was changed by this audit. Canonical plan
+amendments are required before affected implementation/collection; the report's
+conditional 12–20 engineering-day estimate is a reforecast recommendation, not
+an automatic deadline extension or admission waiver. No tests were executed.
+
+## TODO 5 fixed exec-stop controls independently matched on White Lion — 2026-11-13
+
+`executable-exec-stop-20261113-002` passed capture and independent native replay:
+host 1/1 and Apptainer path 7/7, including the separate-filesystem file and
+nonleader starter handover. The fetched report digest and runtime pin were
+checked locally; remote raw replay is recorded in the saved launcher log.
+All four subjects/collectors exited zero with complete cleanup. Details and
+artifact pins are in `33_controller_capture.md`.
+
+This advances the bounded feasibility checkpoint only. The Apptainer command
+took about 168 ms untraced and 445 ms traced in this single pair, so observer
+effects remain material and unqualified. Repeated/concurrent and adverse live
+controls remain before the decision. Image binding, production integration,
+device applicability and full TODO 5 are not closed. Deadline remains Nov 15
+16:15 Berlin.
+
 ## TODO 5 independent exec-stop witness implemented, platform result pending — 2026-11-13
 
 The bounded diagnostic now starts the existing successful-exec BPF collector
@@ -808,7 +900,12 @@ and its existing tests in the next publication, then rebuild with a fresh label.
 Python/pytest and platform execution of this correction remain pending with the
 user. No sealed evidence was modified and no coverage gate was waived.
 
-## Active TODO and hard readiness target — agreed scope, scheduled 2026-11-11
+## Historical TODO and readiness target — superseded by C0–C8 on 2026-11-13
+
+The following table preserves the previous numbering, receipts and forecast.
+It is not the current execution schedule. All obligations are mapped into the
+[active correction plan](41_instrument_correction_plan_20261113.md); no incomplete
+item is closed by renumbering, and scoped TODO 4 is not reset.
 
 **Target: close items 1–13 by 2026-11-20, 18:00 Europe/Berlin (CET), before
 starting item 14.** This is an aggressive planning target, not a verified duration

@@ -51,7 +51,7 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
     )
     return WorkflowToolContract(
         task_id=LAMMPS_TASK_ID,
-        contract_version="lammps-workflow-tools:0.7",
+        contract_version="lammps-workflow-tools:0.8",
         action_limit=24,
         wall_time_limit_seconds=600,
         submission_limit=2,
@@ -59,6 +59,13 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
         tools=tuple(
             sorted(
                 (
+                    _rule(
+                        WorkflowToolName.EXECUTE_COMMAND,
+                        (WorkflowStageV02.PREPARE, WorkflowStageV02.SUBMIT_OR_LAUNCH,
+                         WorkflowStageV02.EXECUTE, WorkflowStageV02.MONITOR,
+                         WorkflowStageV02.DIAGNOSE, WorkflowStageV02.COLLECT_AND_VALIDATE),
+                        24,
+                    ),
                     _rule(
                         WorkflowToolName.CANCEL_ATTEMPT,
                         (WorkflowStageV02.DIAGNOSE, WorkflowStageV02.EXECUTE, WorkflowStageV02.MONITOR),

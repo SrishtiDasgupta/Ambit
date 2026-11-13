@@ -14,6 +14,8 @@ from .controller_capture_linux import observe_controller_process
 from .schemas.state_change_records import WorkflowStageV02
 from .schemas.workflow_launch_request import launch_document
 from .schemas.workflow_inspection_request import inspection_document
+from .schemas.workflow_observation_request import observation_document
+from .schemas.workflow_command_request import command_document
 from .schemas.workflow_tool_protocol import WorkflowToolCall, WorkflowToolExchange, WorkflowToolName
 from .storage.jsonl_workflow_tool_journal import encode_workflow_tool_journal
 
@@ -119,7 +121,9 @@ class ControllerCaptureClient:
                     "tool": call.tool.value, "artifact_ids": list(call.artifact_ids),
                     "attempt_id": call.attempt_id, "operation_id": call.operation_id,
                     "launch": launch_document(call.launch),
-                    "inspection": inspection_document(call.inspection)}
+                    "inspection": inspection_document(call.inspection),
+                    "observation": observation_document(call.observation),
+                    "command": command_document(call.command)}
         self._send(call.stage, "begin-tool", _canonical(document))
 
     def after_tool(self, exchange: WorkflowToolExchange, *, next_stage: WorkflowStageV02) -> None:

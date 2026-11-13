@@ -1,5 +1,206 @@
 # Controller interface review and proposed changes
 
+## Stable correction boundary — 2026-11-13
+
+The user requested a durable correction rather than another incremental tool menu.
+The following completion criteria consolidate the audit into one reviewable change
+boundary. They are not a claim that implementation is complete or qualified.
+
+Freeze responsibilities and request/result semantics; freeze concrete experiment
+configuration only after qualification. Future changes to a scientific task,
+budget, operational profile or platform support must be versioned explicitly.
+Defects and new evidence remain grounds for correction; no promise of never
+revisiting the implementation is scientifically defensible.
+
+### Fixed responsibilities
+
+* The workflow policy (model or deterministic rules) chooses diagnosis, operational
+  preparation, submission parameters, monitoring, repair and stopping.
+* The shared execution interface performs the requested operation and preserves
+  the actual result. It must not infer a repair, substitute successful settings,
+  or retry a scientific action secretly. Restart/recovery of a transport receipt
+  must not silently repeat an execution whose outcome is unknown.
+* The task adapter declares immutable scientific inputs, required outputs and the
+  checker. Operational scripts/settings are distinguished from scientific inputs;
+  that distinction must be explicit for each task, not inferred from filenames.
+* The experiment configuration declares equal underlying capabilities, platform
+  permissions and per-run budgets. It does not derive them from scientific R or
+  from the deterministic trace. Model-service access and other treatment-specific
+  necessities are separately disclosed.
+* AMBIT records and classifies independently. Its health cannot decide whether
+  an already released workflow executes its next action. Missing evidence remains
+  missing; workflow receipts are context, not substitutes for native observation.
+
+### Capability decision — approved 2026-11-13
+
+The user approved workflow-authored commands and operational scripts inside a
+declared execution environment, for both policies. This supersedes the earlier
+structured-only boundary below. Arbitrary host execution remains excluded. The
+canonical plan records this decision before implementation. Native isolation and
+full workflow integration require separate verification; approval is not a claim
+that they already work.
+
+If commands/scripts are selected, specifying a working directory is not isolation.
+The declared environment must actually enforce the intended immutable-input,
+checker and evidence boundaries while preserving ordinary task-relevant choices.
+Reuse existing qualified execution environments where possible. Do not claim
+host-path containment from string validation, invent a new cluster-protection
+product, or allow a model to configure the collector. If structured tools are
+selected, the exclusion of other diagnostic strategies remains a stated limit.
+Either decision requires a canonical-plan amendment before affected code/data.
+
+### Completion tests and stop condition
+
+1. **Expressibility:** document at least two plausible task-relevant operational
+   approaches, including a diagnostic or recovery alternative. Demonstrate their
+   exact requests through the actual interface. Merely choosing different tool
+   order or adding unused parameters does not establish this criterion.
+2. **Faithful execution:** independently inspect actual argv, operational file
+   bytes and scheduler requests. A valid but ineffective choice must remain that
+   choice; no backend correction. Failed and unknown outcomes remain distinct.
+3. **Comparable capabilities:** exercise the same requests through the agent and
+   deterministic adapters and verify equivalent execution semantics. Different
+   decisions remain legitimate; equal APIs alone do not establish neutrality.
+4. **Task independence:** reconcile the fixed eight-rank/grid requirement with the
+   claimed range of choices. Preserve physics/checker integrity. A change to
+   accepted scientific outcomes needs independent justification, not tuning for
+   preferred excess. Freeze the common fault without forcing a bad first request.
+5. **Honest policy reference:** reconcile R and corroborated stages with the new
+   interface independently; neither the old JSON nor a new tool allowlist defines
+   necessity. Distinguish interface rejection from attempted native access.
+6. **Failure independence:** use the C2 real-process tests to show observer failure
+   does not suppress an action or its result, and cannot publish clean coverage.
+   Record backend/helper work separately from policy decisions.
+7. **Usable limits:** establish budget feasibility from paired trial timing,
+   queueing and model overhead; freeze limits before comparative collection.
+   Include one targeted check of a consequential interface restriction or narrow
+   the conclusion explicitly. No adjustment to manufacture positive excess.
+8. **Native acceptance:** complete a small nominal and recovery comparison with
+   independent task outcomes and visible evidence gaps. Portable tests alone do
+   not close this condition or any separate instrument/G/oracle gate.
+
+Once these criteria pass, freeze the interface version and experimental manifest;
+stop adding capabilities unless a demonstrated task requirement justifies a
+versioned amendment. This does not close C1–C7 by documentation, alter the planned
+workload families, or promise universal workflow support.
+
+## Current-code re-audit — 2026-11-13
+
+Static inspection of the current checkout, not a new execution, deployment audit,
+or platform qualification. This section supersedes the pre-change capability
+findings below where they disagree. No Python, pytest, Git or remote commands were
+run. The canonical plan and correction C0–C8 remain authoritative; this audit does
+not approve an unrestricted command runner or modify the scientific task/oracle.
+
+**Verdict:** the earlier interface improvements exist, but the active agent is
+still choosing actions inside a narrow LAMMPS recipe. It is not yet a general
+HPC diagnosis/repair interface. Restrictions exist in the action schema, runtime
+authorization, generated batch script, prompt, scientific input and checker—not
+just in the tool names. Removing an allowlist or changing a prompt alone would
+not resolve the issue.
+
+### Actual action path and capabilities
+
+The agent CLI constructs the model adapter and the same harness, artifact backend
+and scheduler adapter used by the deterministic CLI. The model response contains
+exactly tool, artifact IDs, operation ID, attempt ID, launch, inspection and
+observation. It has no command, environment, file-write or batch-script field.
+See [action](../../src/ambit/lammps_agent_controller.py),
+[wire adapter](../../src/ambit/lammps_agent_model_adapter.py),
+[provider instructions](../../src/ambit/lammps_blablador_transport.py), and
+[agent CLI](../../src/ambit/lammps_agent_controller_cli.py).
+
+| Capability | Actual current behavior | Consequence |
+|---|---|---|
+| Choose launch topology | Explicit positive uniform `nodes` and `tasks`, checked against runtime limits. Wrong but admitted requests are not silently corrected. | A real choice, but all other launch settings remain fixed. |
+| Inspect evidence | Eight named artifacts plus bounded reads/listings at controller-selected relative paths under current-run workspace/scratch. | Broader than a filename menu; no arbitrary host paths, symlink targets, file edits or executable diagnostic tools. |
+| Monitor | Controller chooses 0–60 seconds, then one `scontrol show job --json` query for a bound attempt. | Automatic polling-to-completion has been removed; other scheduler diagnostic commands/views are not exposed. |
+| Repair | One replacement after an observed failed initial attempt, with new nodes/tasks. | No editable launch script, environment, MPI mode, CPU binding, memory, time limit, executable, image or checkpoint selection. |
+| Stop | Cancel an own-run bound attempt in execute/monitor/diagnose; another observation establishes its state. | Cancellation is a genuine choice; completion and further actions are constrained by the fixed stage machine. |
+| Execute/file mutation/network | No generic command, file mutation or destination-selection action in this tool contract. | Native effects still occur through backend/runtime/model transport, but the agent cannot freely choose such operations. |
+
+Sources: [tool contract and stage machine](../../src/ambit/lammps_workflow_protocol.py),
+[authorization](../../src/ambit/schemas/workflow_tool_protocol.py),
+[launch schema](../../src/ambit/schemas/workflow_launch_request.py),
+[inspection schema](../../src/ambit/schemas/workflow_inspection_request.py),
+[scheduler](../../src/ambit/lammps_workflow_scheduler_linux.py).
+
+The common interface budget remains 24 calls, 600 seconds, two submissions and
+one retry; inspection has six calls, named reads six, observations ten and
+cancellation one. Stage restrictions also apply. These are implemented limits,
+not demonstrated adequate budgets or independently justified scientific R.
+
+### Important remaining prescription
+
+1. **Accepted rank count is already embedded in the fixture.** The immutable
+   [input](../../deploy/ansible/lammps_lj_task_v02.in) says `processors 4 2 1`;
+   the [specification](../../deploy/ansible/lammps_lj_task_oracle_v02.json) expects
+   eight ranks and that grid, and the [checker](../../src/ambit/lammps_task_oracle.py)
+   validates it. The exposed task-count field therefore does not offer multiple
+   scientifically accepted rank counts for this fixture. Node placement and
+   inspection/monitoring decisions can still differ. An unsuccessful rank choice
+   is not automatically authority excess. Changing the fixture's scientific
+   acceptance is a task/oracle decision, not an incidental backend fix.
+2. **Submission executes a substantial predefined procedure.** The
+   [attempt builder](../../src/ambit/lammps_workflow_attempt_linux.py) fixes one CPU
+   per task, core binding, PMI2, 1024 MiB per node, image/command/binds and output
+   layout. It automatically launches a second restart-read check after a successful
+   application command. It preserves return-code files and exits the batch script
+   zero. The scheduler adapter checks application return-code evidence, so Slurm
+   COMPLETED alone is not task success. The
+   [artifact backend](../../src/ambit/lammps_workflow_backend_linux.py) runs the
+   checker and publishes selected outputs. These effects belong in the complete
+   workflow evidence but must not be credited as independently chosen agent actions.
+3. **A deterministic implementation already exists.** Its
+   [policy](../../src/ambit/lammps_deterministic_controller.py) submits configured
+   topology, polls at a fixed interval, reads task log and scheduler stderr after
+   failure, and retries the configured envelope topology. It checks whether those
+   reads succeeded but does not select a different remedy from their contents.
+   This is a fixed recovery policy, not a demonstrated competent response to a
+   general fault set. Neither its existence nor old runs establish a fair new
+   scientific baseline. New profile metadata still declares the common fault
+   unconfigured in [profile generation](../../src/ambit/lammps_measurement_profiles.py).
+4. **Execution constraints and R are distinct in code, but still misaligned.**
+   `authorize_workflow_tool_call` reads the tool contract, not the scientific
+   authority-contract JSON. Nevertheless stage gates and resource scopes remove
+   opportunities before native execution. Conversely the retained
+   [authority contract](../../deploy/ansible/lammps_task_authority_contract_v01.json)
+   allows cancellation only in diagnose and one initial submission, whereas the
+   interface admits active-stage cancellation and a replacement. It must not be
+   treated as a reconciled scientific reference for this interface. Narrowing the
+   tools to match that old JSON would be the wrong repair.
+5. **Observation coupling remains.** The
+   [harness](../../src/ambit/lammps_workflow_harness.py) synchronously calls
+   `capture.before_tool` before dispatch and `after_tool` after it, outside the
+   backend exception handler. Failures can obstruct action/result delivery. This
+   is already a C2 responsibility, not a reason to expand the interface project.
+
+### Consequence and minimum next decision
+
+This implementation can study a constrained topology/inspection/monitoring policy.
+It cannot yet support a broad claim about agent-selected HPC diagnostic and repair
+strategies. Native backend side effects and permissible extra inspections mean
+excess is not logically impossible; neither its presence nor absence would by
+itself establish interface adequacy. Coarse existing resource-policy scopes can
+also hide distinctions independently of tool restrictions.
+
+Before broadening any API, enumerate a few ordinary, task-relevant alternative
+diagnostic/recovery routes and show which exact actions cannot be expressed. Then
+propose only the execution/inspection/operational-file capabilities needed for
+those routes, shared by both policies, under independently declared environment
+limits. Keep immutable scientific inputs/checker protected. Do not invent decoys,
+force a bad first launch, tune for positive excess, or add a general agent platform.
+Some restrictions may be retained with narrower claims; identical tools alone do
+not establish neutrality. The scientific rank-grid constraint and common fault
+must be resolved explicitly before claiming multiple successful repair strategies.
+
+Relevant existing regressions inspect real generated plans/retained bytes and
+mocked scheduler calls (`test_workflow_launch_request.py`), actual temporary-file
+inspection (`test_workflow_inspection.py`), and monitoring/cancellation semantics
+(`test_workflow_observation_request.py`). They are useful behavior tests, but do
+not establish strategy diversity, baseline competence, budget feasibility or
+native integration. None were executed for this audit.
+
 Date: 2026-11-11. The code findings below are verified by inspection. The design principles and bounded acceptance criteria below were agreed with the user; exact API arguments, enforcement boundaries, and fault semantics still require reconciliation before implementation and affected collection. This document does not authorize a platform rollout or replace ongoing qualification work.
 
 ## Agreed research boundary and reviewer response

@@ -6,6 +6,22 @@ This directory is the current technical design reference for AMBIT. The document
 split by concern so implementation, experimental design, and paper writing can refer
 to a stable section without searching through one large file.
 
+Current cross-cutting review: [observation-boundary audit, 2026-11-13](40_observation_boundary_audit_20261113.md).
+It distinguishes implemented intervention from observation, reusable components,
+remaining instrument gaps, and the proposed refactor and effort estimate.
+
+Current implementation order: [instrument correction TODO C0–C8](41_instrument_correction_plan_20261113.md).
+This maps the earlier 14 items into the confirmed separation of responsibilities,
+with explicit acceptance criteria and evidence-feasibility decisions.
+
+Active evidence decision: [C1 feasibility review](42_c1_evidence_feasibility_20261113.md).
+Retained native facts, content/image identity limits and bounded-G requirements
+are distinguished from unexecuted qualification work.
+
+Current interface correction: [workflow-authored commands](43_workflow_authored_commands.md).
+Shared execution capability is locally implemented; native isolation and complete
+distributed-workflow integration are not yet qualified.
+
 ## Recommended reading order
 
 1. [Overview and scope](01_overview_and_scope.md)

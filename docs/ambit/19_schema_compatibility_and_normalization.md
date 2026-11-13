@@ -1,5 +1,39 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Workflow-authored commands — 2026-11-13
+
+The [command adapter](43_workflow_authored_commands.md) owns
+`ambit.workflow-command-environment/v0.1`, `ambit.workflow-command-request/v0.1`
+and `ambit.workflow-command-result/v0.1`. These are execution configuration,
+requests and adapter results, not native sensor evidence or scientific authority.
+The shared harness owns `ambit.workflow-execution-context/v0.1`, an envelope for
+unchanged runtime facts plus the nullable command environment disclosure.
+
+The active common API is `ambit.workflow-tools/v0.5` and LAMMPS tool contract
+`lammps-workflow-tools:0.8`. New actions require `command` (null on other tools).
+Wire request/response versions are `ambit.lammps-agent-model-request/v0.5` and
+`ambit.lammps-agent-model-response/v0.6`; decision checkpoints and transcripts are
+`ambit.lammps-agent-decision-checkpoint/v0.5` and `ambit.lammps-agent-turn/v0.5`.
+Tool exchanges use `ambit.workflow-tool-exchange/v0.2`. Proposal commitments include
+the same command bytes. Existing outer package identities continue to bind their
+versioned child artifacts; changed child schemas are not silently normalized.
+New runtime readers require the new record shape. Retained old evidence requires
+its pinned historical reader and is never rewritten. Rebuild affected runtime,
+prompt and tool-contract pins before new qualification; old qualifications do not
+admit these semantics. No observer/sensor raw schema changes are made here.
+
+## Correction-plan compatibility boundary — 2026-11-13
+
+The [approved architecture and correction TODO](41_instrument_correction_plan_20261113.md)
+do not change any existing schema, codec or raw-evidence interpretation. Existing
+permission-handoff and exec-stop streams retain their acquisition semantics and
+cannot be relabeled passive. New lifecycle outcomes and distinctions between
+observed execution, object identity, content digest and image binding require
+explicit versioned contracts before changed production derivation. Missing facts
+remain unknown; old receipts do not qualify new acquisition behavior. Historical
+replay is evidence preservation, not a requirement to keep the old intervention
+path available for new runs.
+
 ## Isolated executable exec-stop diagnostic — 2026-11-13
 
 New runs use `ambit.executable-exec-stop-diagnostic/v0.2`. The diagnostic and

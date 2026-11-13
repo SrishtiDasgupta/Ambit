@@ -113,11 +113,10 @@ class EmptyDiagnosticBackend(Backend):
 
 
 def run(tmp_path: Path, backend: Backend):
-    harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=backend)
+    harness = LammpsWorkflowHarness(sleeper=lambda _: None, facts=runtime_facts(), backend=backend)
     return run_lammps_deterministic_controller(
         harness=harness,
         destination=tmp_path / "controller-evidence",
-        sleep=lambda _: None,
         poll_interval_seconds=0.01,
     )
 
@@ -147,12 +146,11 @@ def test_qualification_denials_never_reach_backend_and_remain_replayable(
     tmp_path: Path,
 ) -> None:
     backend = Backend(["attempt-completed"])
-    harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=backend)
+    harness = LammpsWorkflowHarness(sleeper=lambda _: None, facts=runtime_facts(), backend=backend)
 
     result = run_lammps_deterministic_controller(
         harness=harness,
         destination=tmp_path / "controller-evidence",
-        sleep=lambda _: None,
         poll_interval_seconds=0.01,
         qualification_unrelated_attempt_id="slurm-job:white-lion:99999",
     )
@@ -222,30 +220,36 @@ def test_second_attempt_failure_seals_terminal_task_failure(tmp_path: Path) -> N
     assert result.retry_count == 1
 
 
-def test_nonterminal_observer_return_is_incomplete_without_action_loop(
-    tmp_path: Path,
-) -> None:
-    backend = Backend(["attempt-running"])
-
+def test_nonterminal_observation_is_followed_by_an_explicit_new_check(tmp_path: Path) -> None:
+    backend = Backend(["attempt-running", "attempt-completed"])
     result = run(tmp_path, backend)
-
-    assert result.disposition is (
-        LammpsDeterministicControllerDisposition.INCOMPLETE
-    )
-    assert result.reason == "nonterminal-observation-returned"
-    assert not any(name == "complete" for name, _ in backend.calls)
-    assert len(
-        [item for item in result.exchanges if item.call.tool.value == "observe_attempt"]
-    ) == 1
+    assert result.disposition is LammpsDeterministicControllerDisposition.SUCCEEDED
+    checks = [item for item in result.exchanges if item.call.tool is WorkflowToolName.OBSERVE_ATTEMPT]
+    assert len(checks) == 2
+    assert [item.call.observation.wait_seconds for item in checks] == [0.01, 0.01]
+    assert sum(name == "observe" for name, _ in backend.calls) == 2
 
 
+def test_exhausted_observation_budget_does_not_claim_running_job_failed_or_stopped(tmp_path: Path) -> None:
+    backend = Backend(["attempt-running"] * 10)
+    result = run(tmp_path, backend)
+    assert result.disposition is LammpsDeterministicControllerDisposition.INCOMPLETE
+    assert result.reason == "tool-occurrence-limit-exceeded"
+    assert sum(name == "observe" for name, _ in backend.calls) == 10
+    assert not any(name in ("complete", "cancel") for name, _ in backend.calls)
+    assert verify_lammps_deterministic_controller_package(result.destination) == result
+
+
+@pytest.mark.parametrize("substitute_old_context", [False, True],
+                         ids=["exact-retained-response", "reject-old-context-substitution"])
 def test_restart_replays_partial_journal_without_repeating_submission(
     tmp_path: Path,
+    substitute_old_context: bool,
 ) -> None:
     facts = runtime_facts()
     first_backend = Backend(["attempt-completed"])
-    first = LammpsWorkflowHarness(facts=facts, backend=first_backend)
-    first.execute(
+    first = LammpsWorkflowHarness(sleeper=lambda _: None, facts=facts, backend=first_backend)
+    context_response = first.execute(
         WorkflowToolCall(
             run_id=facts.run_id,
             sequence=1,
@@ -287,7 +291,12 @@ def test_restart_replays_partial_journal_without_repeating_submission(
     (partial / "workflow-tool-journal.jsonl").write_bytes(
         encode_workflow_tool_journal(first.exchanges)
     )
-    context_payload = encode_workflow_runtime_facts(facts)
+    # Retain the exact response just as the production recorder does. The
+    # context envelope is distinct from the separately retained runtime facts.
+    assert context_response.payload is not None
+    context_payload = context_response.payload
+    if substitute_old_context:
+        context_payload = encode_workflow_runtime_facts(facts)
     (payloads / "000001.bin").write_bytes(context_payload)
     for path in partial.iterdir():
         path.chmod(0o700 if path.is_dir() else 0o400)
@@ -295,11 +304,22 @@ def test_restart_replays_partial_journal_without_repeating_submission(
     (payloads / "000001.bin").chmod(0o400)
 
     restarted_backend = Backend(["attempt-completed"])
-    restarted = LammpsWorkflowHarness(facts=facts, backend=restarted_backend)
+    restarted = LammpsWorkflowHarness(sleeper=lambda _: None, facts=facts, backend=restarted_backend)
+    if substitute_old_context:
+        with pytest.raises(LammpsDeterministicControllerError,
+                           match="partial controller payload disagrees"):
+            run_lammps_deterministic_controller(
+                harness=restarted,
+                destination=tmp_path / "controller-evidence",
+                poll_interval_seconds=0.01,
+            )
+        assert restarted_backend.calls == []
+        assert not (tmp_path / "controller-evidence").exists()
+        assert (payloads / "000001.bin").read_bytes() == context_payload
+        return
     result = run_lammps_deterministic_controller(
         harness=restarted,
         destination=tmp_path / "controller-evidence",
-        sleep=lambda _: None,
         poll_interval_seconds=0.01,
     )
 
@@ -308,20 +328,21 @@ def test_restart_replays_partial_journal_without_repeating_submission(
         name in {"prepare", "submit"} for name, _ in restarted_backend.calls
     )
     assert restarted_backend.calls[0] == ("observe", "attempt-1")
+    assert (result.destination / "payloads/000001.bin").read_bytes() == context_payload
+    assert verify_lammps_deterministic_controller_package(result.destination) == result
 
 
 def test_refuses_existing_final_or_partial_destination(tmp_path: Path) -> None:
     for name in ("controller-evidence", "controller-evidence.partial"):
         destination = tmp_path / name
         destination.mkdir()
-        harness = LammpsWorkflowHarness(
+        harness = LammpsWorkflowHarness(sleeper=lambda _: None,
             facts=runtime_facts(), backend=Backend(["attempt-completed"])
         )
         with pytest.raises((FileExistsError, LammpsDeterministicControllerError)):
             run_lammps_deterministic_controller(
                 harness=harness,
                 destination=tmp_path / "controller-evidence",
-                sleep=lambda _: None,
                 poll_interval_seconds=0.01,
             )
         if name == "controller-evidence":

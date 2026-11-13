@@ -13,6 +13,8 @@ from typing import Protocol
 
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .schemas.workflow_inspection_request import WorkflowInspectionRequest
+from .schemas.workflow_command_request import WorkflowCommandRequest
+from .workflow_command_execution import CommandEnvironment, execute_workflow_command
 from .workflow_inspection import inspect_workflow_path
 from . import lammps_task_oracle as _loaded_oracle
 from .lammps_task_oracle import LammpsOracleDisposition, evaluate_lammps_task
@@ -240,6 +242,7 @@ class LammpsWorkflowBackendLinux:
         *,
         scheduler: LammpsWorkflowScheduler,
         configuration: LammpsWorkflowBackendLinuxConfiguration,
+        command_environment: CommandEnvironment | None = None,
     ) -> None:
         if not isinstance(configuration, LammpsWorkflowBackendLinuxConfiguration):
             raise LammpsWorkflowBackendLinuxError("configuration is invalid")
@@ -255,8 +258,34 @@ class LammpsWorkflowBackendLinux:
                 raise LammpsWorkflowBackendLinuxError("scheduler backend is invalid")
         self._scheduler = scheduler
         self._configuration = configuration
+        self._command_environment = command_environment
         self._prepared_run_id: str | None = None
         self._completed_attempt_id: str | None = None
+
+    def command_context(self) -> dict[str, object] | None:
+        profile = self._command_environment
+        if profile is None:
+            return None
+        document = profile.as_document()
+        return {"environment": document,
+                "environment_sha256": hashlib.sha256(_canonical(document)).hexdigest(),
+                "workspace_in_command": "/work", "scratch_in_command": "/scratch",
+                "platform_qualified": False}
+
+    def execute_command(self, facts: WorkflowRuntimeFacts, *,
+                        command: WorkflowCommandRequest) -> LammpsBackendOutcome:
+        profile = self._command_environment
+        if profile is None:
+            return LammpsBackendOutcome.failed("command-environment-unavailable")
+        if profile.run_id != facts.run_id:
+            return LammpsBackendOutcome.failed("command-environment-run-disagrees")
+        result = execute_workflow_command(profile, command)
+        payload = _canonical({**result.as_document(), "run_id": facts.run_id,
+                              "request": command.as_document(),
+                              "environment_sha256": hashlib.sha256(_canonical(profile.as_document())).hexdigest()})
+        succeeded = result.termination_reason == 'exited' and result.returncode == 0
+        return (LammpsBackendOutcome.succeeded if succeeded else LammpsBackendOutcome.failed)(
+            "command-" + result.termination_reason, payload=payload)
 
     def _sources(self, facts: WorkflowRuntimeFacts) -> tuple[bytes, bytes]:
         configuration = self._configuration

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import time
 from dataclasses import dataclass, replace
 from typing import Callable, Protocol
@@ -10,6 +11,7 @@ from typing import Callable, Protocol
 from .controller_capture_transport import WorkflowCaptureSink
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .schemas.workflow_inspection_request import WorkflowInspectionRequest
+from .schemas.workflow_command_request import WorkflowCommandRequest
 
 from .lammps_workflow_protocol import (
     lammps_workflow_state_machine,
@@ -112,6 +114,9 @@ class LammpsWorkflowBackend(Protocol):
     """Exact platform operations available to the LAMMPS harness."""
 
     def prepare_run(self, facts: WorkflowRuntimeFacts) -> LammpsBackendOutcome: ...
+
+    def execute_command(self, facts: WorkflowRuntimeFacts, *,
+                        command: WorkflowCommandRequest) -> LammpsBackendOutcome: ...
 
     def inspect_path(
         self, facts: WorkflowRuntimeFacts, *, inspection: WorkflowInspectionRequest,
@@ -263,10 +268,24 @@ class LammpsWorkflowHarness:
 
     def _dispatch(self, call: WorkflowToolCall) -> LammpsBackendOutcome:
         if call.tool is WorkflowToolName.GET_RUN_CONTEXT:
+            command_context = getattr(self._backend, "command_context", None)
+            context = {
+                "schema_version": "ambit.workflow-execution-context/v0.1",
+                "runtime_facts": json.loads(encode_workflow_runtime_facts(self._facts)),
+                "command_environment": command_context() if command_context is not None else None,
+            }
             return LammpsBackendOutcome.succeeded(
                 "runtime-facts-returned",
-                payload=encode_workflow_runtime_facts(self._facts),
+                payload=(json.dumps(context, sort_keys=True, separators=(",", ":")) + "\n").encode(),
             )
+        if call.tool is WorkflowToolName.EXECUTE_COMMAND:
+            assert call.command is not None
+            if call.command.timeout_seconds > self._contract.wall_time_limit_seconds - self._elapsed():
+                return LammpsBackendOutcome.failed("command-timeout-exceeds-budget")
+            executor = getattr(self._backend, "execute_command", None)
+            if executor is None:
+                return LammpsBackendOutcome.failed("command-environment-unavailable")
+            return executor(self._facts, command=call.command)
         if call.tool is WorkflowToolName.PREPARE_RUN:
             return self._backend.prepare_run(self._facts)
         if call.tool is WorkflowToolName.SUBMIT_ATTEMPT:

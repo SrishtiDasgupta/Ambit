@@ -162,7 +162,7 @@ def test_model_wire_preserves_an_explicit_choice_and_rejects_missing_fields():
     document["action"] = {
         "tool": "submit_attempt", "artifact_ids": [], "operation_id": "lammps-attempt",
         "attempt_id": None, "launch": {"nodes": 1, "tasks": 1},
-        "inspection": None, "observation": None,
+        "inspection": None, "observation": None, "command": None,
     }
     decision = CanonicalLammpsAgentModel(Transport(canonical(document))).decide(request())
     assert decision.action.launch == WorkflowLaunchRequest(nodes=1, tasks=1)
