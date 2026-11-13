@@ -1,5 +1,18 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Reproduce mount coverage gap with both positive controls passing
+
+Read the user's saved four-case mount diagnostic and verified its report hash
+against the fetched manifest. On login kernel 5.15.0-179-generic, the original
+host mount and explicitly watched new tmpfs produced exact target permission
+handles; the cloned mount and unmarked new tmpfs did not. All target exits were
+zero and all error/overflow counters were clean. This establishes a real watch
+coverage gap in the controlled mechanism test. It does not qualify the retained
+Apptainer capture or establish its individual missing-event causes. No raw
+evidence or production collector settings changed. The next correction must
+address cloned mounts and new filesystems without claiming race-free coverage
+from periodic mount polling. TODO 5 remains open.
+
 ## 2026-11-13 — Implement bounded mount-coverage mechanism controls
 
 Added four fixed diagnostic cases using the existing fanotify backend: original

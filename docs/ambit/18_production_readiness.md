@@ -1,5 +1,17 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 mount-coverage gap reproduced; production correction remains open — 2026-11-13
+
+The four-case diagnostic completed on White Lion login kernel 5.15.0-179-generic.
+Host-mount and explicitly watched new-tmpfs controls observed the exact target
+handles. A cloned mount and an unmarked new tmpfs did not, although all four
+targets exited zero and error/overflow counters were clean. The saved report's
+checksum was verified. This establishes a coverage mechanism gap in the
+current mount-specific watch design, not full Apptainer/FUSE qualification or
+proof of every missing historical event. Production coverage changes and live
+Apptainer requalification remain open; no collector settings were changed.
+See [receipt and limits](33_controller_capture.md#mount-specific-permission-coverage-gap-reproduced-on-white-lion-login--2026-11-13).
+
 ## TODO 5 mount-coverage mechanism diagnostic implemented; tests/live run pending — 2026-11-13
 
 A finite four-case diagnostic now compares the existing fanotify watch on the

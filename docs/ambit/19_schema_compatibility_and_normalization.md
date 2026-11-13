@@ -1,5 +1,16 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Mount-coverage diagnostic receipt interpretation — 2026-11-13
+
+The first White Lion v0.1 diagnostic reports `mount-coverage-gap-reproduced`
+with both positive controls observed, cloned/unmarked new mounts unobserved,
+and no errors or queue overflow. This receipt confirms the distinction between
+absence within watched-event accounting and absence of coverage for a topology.
+It remains diagnostic evidence; no production native record schema, join or
+authority measurement semantics changed. `full_workflow_qualified=false` and
+`retained_apptainer_cause_proven=false` remain correct. Pins and scoped results
+are in the [capture receipt](33_controller_capture.md#mount-specific-permission-coverage-gap-reproduced-on-white-lion-login--2026-11-13).
+
 ## Executable mount-coverage diagnostic v0.1 — 2026-11-13
 
 Added `ambit.executable-mount-coverage-diagnostic/v0.1` for a finite mechanism

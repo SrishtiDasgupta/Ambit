@@ -1,5 +1,47 @@
 # Generic controller enrollment, launch and phase capture
 
+## Mount-specific permission coverage gap reproduced on White Lion login — 2026-11-13
+
+The saved `temp/executable-mount-coverage-20261113-001.json` reports a reproduced
+coverage gap on login kernel `5.15.0-179-generic`. Its report SHA256 is
+`774587266b0d6ec50e9c15af5c8d85f6006ce98f251ce4f4fa3534c5e1acf500` and the
+fetched manifest SHA256 is
+`d413a1da6046703903edd59b7b7c04751ea3cd13dd599933e3eafaa262cc7440`.
+The report bytes were checked locally against the manifest's `report.json`
+entry. Runtime archive:
+`bb852630e6258ce5fbeab6ff12b8d99d7707c6676cf95ec254c266ebb8a73513`;
+target `/usr/bin/true`:
+`94f5d1c6ad51bbd532bf2e702b3d28cb57ba8887435b4514a06e4ba0cd7fedba`.
+
+| Controlled case | Exact target permission handle |
+| --- | --- |
+| Original host mount | Observed |
+| Cloned mount namespace, original host watch | Not observed |
+| New private tmpfs, original host watch | Not observed |
+| New private tmpfs, explicit watch on that mount | Observed |
+
+All four pinned no-op targets exited zero. Every case has zero queue overflows
+and no recorded errors. The cloned-mount target retains exactly the host file's
+device, inode, size, ctime and digest, so the missing event cannot be attributed
+to changed target content in this control. Both positive controls passed. This
+demonstrates that clean fanotify counters do not establish coverage of unwatched
+mount topologies, and that adding the explicit watch restores observation in
+the new-tmpfs control.
+
+This is a mechanism-level result for directly owned root children and tmpfs,
+not a qualification of Apptainer's FUSE/SIF execution path or every compute-node
+kernel. It does not retroactively prove why each of the three historical
+permission handles was absent. The old capture remains unqualified and its
+raw evidence is unchanged.
+
+The next production coverage design must distinguish access through cloned
+mounts of an already covered filesystem from access through a newly created
+filesystem. Merely polling mount tables cannot guarantee a watch precedes a
+short-lived exec. Coverage must be established before an execution is claimed
+covered, or the independent successful-exec comparison must retain the gap.
+Do not substitute path matching, relaxed joins or clean queue counts for this
+requirement. No production mark policy changes are included in this receipt.
+
 ## Finite executable mount-coverage diagnostic implemented; execution pending — 2026-11-13
 
 `executable_mount_coverage_diagnostic` investigates the remaining permission
