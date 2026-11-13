@@ -1,5 +1,19 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 runtime argument attribution and command decoder implemented — 2026-11-13
+
+Runtime audit v0.2 carries native argument evidence through the existing exact
+executable identity join into workflow-attributed rows. An explicitly digest-
+selected Apptainer adapter decodes a bounded action-command subset; incomplete
+or unsupported commands remain unresolved. It retains selectors as bytes and
+does not establish image hashes, container launch outcomes, membership or absence.
+Portable regressions and platform replay of the new derived path are pending;
+the earlier argument-capture calibration does not qualify this decoder.
+[Implementation and acceptance limits](33_controller_capture.md#native-arguments-linked-to-runtime-command-observations--2026-11-13).
+Next live checks must use original native evidence and a real pinned Apptainer
+binary for positive command cases. Image identity, invocation effects and device
+applicability remain open. TODO 5 and G are not complete.
+
 ## TODO 5 scoped exact argument calibration passed — 2026-11-13
 
 `controller-capture-qualification-20261113-argv-calibration-001` passed all three

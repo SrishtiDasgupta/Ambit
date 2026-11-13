@@ -1,5 +1,25 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Runtime execution audit v0.2 and declared command adapter — 2026-11-13
+
+`ambit.controller-runtime-execution-input/v0.2` adds canonical `apptainer_digests`,
+a unique subset of selected executable digests. The analysis runtime pin binds
+the command parser implementation. `ambit.controller-runtime-execution/v0.2`
+retains native successful-exec sequence/producer, argument block/length/status,
+per-row command interpretation, argument-status counts and command counts.
+The shared validated executable association supplies both the digest identity
+and argument source; old digest-only callers retain their result semantics.
+No native sensor or capture schema changes. Old native stream v0.1 produces
+`not-captured` argument status; old derived packages require their original runtime.
+
+The optional command adapter uses `ambit.apptainer-action-command/v0.1`. It records
+`action-command-observed`, `unresolved` or `not-selected-for-interpretation`;
+decoded selectors/options/workload arguments use base64 byte documents. Observed
+syntax is not image identity, successful launch, container membership, or evidence
+of absence. The digest-to-adapter mapping is explicitly analyst-declared and
+`command_adapter_platform_qualified` remains false. Unknown outcomes and unsupported
+syntax cannot become blocked or successful container operations.
+
 ## Argument calibration qualification epochs — 2026-11-13
 
 Platform receipt `controller-capture-qualification-20261113-argv-calibration-001`

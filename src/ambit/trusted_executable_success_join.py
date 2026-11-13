@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import stat
+from dataclasses import dataclass
 from collections import defaultdict
 from collections.abc import Iterable
 
@@ -49,6 +50,13 @@ from .storage.json_trusted_successful_exec import (
 
 class TrustedExecutableSuccessJoinError(ValueError):
     """Raised when permission and successful-exec evidence cannot agree."""
+
+
+@dataclass(frozen=True)
+class TrustedExecutableAssociation:
+    """Native argument record and digest identity from one validated exec join."""
+    identity: TrustedExecutableIdentityObservation
+    successful_exec: TrustedSuccessfulExecObservation
 
 
 def derive_trusted_executable_bindings(
@@ -107,6 +115,20 @@ def _success_key(
 
 
 def derive_trusted_executable_identities(
+    *, run_id: str, process_records: Iterable[ProcessSensorRecord],
+    process_projection: PilotTaskProcessProjection,
+    handoff_records: tuple[TrustedExecutableHandoffRecord, ...],
+    successful_exec_records: tuple[TrustedSuccessfulExecRecord, ...],
+    process_stream_payload: bytes | None = None,
+) -> tuple[TrustedExecutableIdentityObservation, ...]:
+    """Project identities from the same validated join used for native arguments."""
+    return tuple(row.identity for row in derive_trusted_executable_associations(
+        run_id=run_id, process_records=process_records, process_projection=process_projection,
+        handoff_records=handoff_records, successful_exec_records=successful_exec_records,
+        process_stream_payload=process_stream_payload))
+
+
+def derive_trusted_executable_associations(
     *,
     run_id: str,
     process_records: Iterable[ProcessSensorRecord],
@@ -114,7 +136,7 @@ def derive_trusted_executable_identities(
     handoff_records: tuple[TrustedExecutableHandoffRecord, ...],
     successful_exec_records: tuple[TrustedSuccessfulExecRecord, ...],
     process_stream_payload: bytes | None = None,
-) -> tuple[TrustedExecutableIdentityObservation, ...]:
+) -> tuple[TrustedExecutableAssociation, ...]:
     """Promote digests only through complete successful-exec file identity."""
 
     if (
@@ -246,7 +268,7 @@ def derive_trusted_executable_identities(
         raise TrustedExecutableSuccessJoinError(
             "projected exec sequences are duplicated"
         )
-    result: list[TrustedExecutableIdentityObservation] = []
+    result: list[TrustedExecutableAssociation] = []
     consumed_handles: set[int] = set()
     previous_success_by_subject: dict[tuple[int, int], int] = {}
     for lifecycle_event, successful in sorted(
@@ -300,7 +322,7 @@ def derive_trusted_executable_identities(
             raise TrustedExecutableSuccessJoinError(
                 "permission handle process birth disagrees"
             )
-        result.append(TrustedExecutableIdentityObservation(
+        identity = TrustedExecutableIdentityObservation(
             run_id=run_id,
             source_host=process_context.node_name,
             boot_id=process_context.boot_id,
@@ -320,7 +342,8 @@ def derive_trusted_executable_identities(
             ctime_ns=successful.ctime_ns,
             executable_sha256=selected.executable_sha256,
             trust_domain=handoff_context.trust_domain,
-        ))
+        )
+        result.append(TrustedExecutableAssociation(identity, successful))
     if len(result) != len(lifecycle):
         raise TrustedExecutableSuccessJoinError(
             "successful executable result coverage disagrees"

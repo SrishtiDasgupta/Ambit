@@ -43,7 +43,8 @@ class System(fixtures.ControllerSystem):
         return handle
 
 
-def cell(tmp_path, monkeypatch, *, case="table-summary", loss=0, missing_exit=False, paired=False, filesystem_loss=0, executable=False):
+def cell(tmp_path, monkeypatch, *, case="table-summary", loss=0, missing_exit=False, paired=False, filesystem_loss=0, executable=False,
+         argument_blocks=None):
     probes = None
     if paired:
         from tests.ambit.test_controller_qualification_filesystem_probes import fixture as probe_fixture
@@ -127,7 +128,17 @@ def cell(tmp_path, monkeypatch, *, case="table-summary", loss=0, missing_exit=Fa
                     observations_written=count, allow_responses=count)
                 request.handoff_final.write_bytes(encode_trusted_executable_handoff_stream((left[0], *handles, end)))
                 end = replace(right[-1], kernel_events_observed=count, ring_events_submitted=count, userspace_events_received=count, observations_written=count)
-                right_path.write_bytes(encode_trusted_successful_exec_stream((right[0], *successes, end)))
+                context = right[0]
+                if argument_blocks is not None:
+                    from src.ambit.schemas.trusted_successful_exec import TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02
+                    assert len(argument_blocks) == count
+                    successes = [replace(event, schema_version=TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02,
+                        argv=raw[:1024], argv_bytes_total=len(raw), argv_status='truncated' if len(raw) > 1024 else 'complete')
+                        for event, raw in zip(successes, argument_blocks)]
+                    context = replace(context, schema_version=TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02)
+                    end = replace(end, schema_version=TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02,
+                        argv_truncations=sum(len(raw) > 1024 for raw in argument_blocks))
+                right_path.write_bytes(encode_trusted_successful_exec_stream((context, *successes, end)))
                 return handle
         executable_session = activate_controller_executable_capture(**{**options, "profile_path": executable_profile_path,
             "profile_sha256": launch_profile["executable_capture_profile_sha256"], "output_directory": launch / "executable-capture"}, system=ManyExecutions())

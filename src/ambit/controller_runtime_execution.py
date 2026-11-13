@@ -20,9 +20,14 @@ from .process_channel_capture_run import _read as read_stream
 from .schemas.process_sensor_records import ProcessLifecycleEvent, ProcessEventKind
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 from .storage.json_pilot_task_process_projection import decode_pilot_task_process_projection
+from .schemas.trusted_successful_exec import TrustedSuccessfulExecObservation
+from .storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
+from .storage.json_trusted_executable_handoff import decode_trusted_executable_handoff_stream
+from .trusted_executable_success_join import derive_trusted_executable_associations
+from .apptainer_command_observation import observe_apptainer_command, byte_document, SCHEMA as COMMAND_SCHEMA
 
-SCHEMA = 'ambit.controller-runtime-execution/v0.1'
-INPUT = 'ambit.controller-runtime-execution-input/v0.1'
+SCHEMA = 'ambit.controller-runtime-execution/v0.2'
+INPUT = 'ambit.controller-runtime-execution-input/v0.2'
 _FILES = {'source-binding.json', 'summary.json', 'executions.jsonl', 'SHA256SUMS'}
 
 
@@ -34,6 +39,7 @@ class RuntimeExecution:
     boot_ns: int
     executable_sha256: str | None
     lineage_confirmed: bool
+    successful_exec: TrustedSuccessfulExecObservation | None = None
 
     def __post_init__(self) -> None:
         if (any(type(value) is not int or value < 1 for value in (self.source_sequence, self.boot_ns))
@@ -42,11 +48,14 @@ class RuntimeExecution:
             raise ValueError('runtime execution identity is invalid')
         if self.executable_sha256 is not None:
             _digest(self.executable_sha256)
+        if self.successful_exec is not None and not isinstance(self.successful_exec, TrustedSuccessfulExecObservation):
+            raise ValueError('runtime execution native argument source is invalid')
 
 
 def assess_runtime_executions(executions: tuple[RuntimeExecution, ...],
-                              selected_digests: tuple[str, ...]) -> tuple[dict, list[dict]]:
-    """Interpret replayed execs without inventing argv, images or container effects."""
+                              selected_digests: tuple[str, ...], *,
+                              apptainer_digests: tuple[str, ...] = ()) -> tuple[dict, list[dict]]:
+    """Retain native argv and declared command semantics without inventing effects."""
     if (not isinstance(executions, tuple) or any(not isinstance(row, RuntimeExecution) for row in executions)
             or not isinstance(selected_digests, tuple) or not selected_digests):
         raise ValueError('runtime execution inputs are invalid')
@@ -56,20 +65,49 @@ def assess_runtime_executions(executions: tuple[RuntimeExecution, ...],
             or len({row.source_sequence for row in executions}) != len(executions)):
         raise ValueError('duplicate runtime execution or selected digest')
     selected = set(selected_digests)
+    if (not isinstance(apptainer_digests, tuple)
+            or any(not isinstance(value, str) for value in apptainer_digests)
+            or len(set(apptainer_digests)) != len(apptainer_digests)
+            or not set(apptainer_digests) <= selected):
+        raise ValueError('Apptainer adapter digests must be unique selected digests')
     rows = []
     for event in sorted(executions, key=lambda row: row.source_sequence):
         classification = ('unresolved-executable' if event.executable_sha256 is None else
                           'selected-runtime-executable' if event.executable_sha256 in selected else 'not-in-selected-set')
+        native = event.successful_exec
+        status = native.argv_status if native is not None and native.argv_status is not None else 'not-captured'
+        command = {'schema_version': COMMAND_SCHEMA, 'disposition': 'not-selected-for-interpretation',
+                   'reason': 'no-digest-selected-command-adapter'}
+        if apptainer_digests and (event.executable_sha256 is None or not event.lineage_confirmed):
+            command = {**command, 'disposition': 'unresolved', 'reason': 'executable-or-lineage-unresolved'}
+        elif event.executable_sha256 in apptainer_digests:
+            if status != 'complete':
+                command = {**command, 'disposition': 'unresolved', 'reason': 'arguments-' + status}
+            else:
+                command = observe_apptainer_command(native.observed_argv)
         rows.append(dict(source_sequence=event.source_sequence, process_vertex_id=event.process_vertex_id,
             task_vertex_id=event.task_vertex_id, observed_boottime_ns=event.boot_ns,
             executable_sha256=event.executable_sha256, classification=classification,
             workflow_attribution='confirmed' if event.lineage_confirmed else 'unresolved',
-            uncertain=event.executable_sha256 is None or not event.lineage_confirmed,
+            successful_exec_sequence=None if native is None else native.sequence,
+            successful_exec_producer_instance_id=None if native is None else native.producer_instance_id,
+            argument_status=status,
+            argument_bytes_total=None if native is None else native.argv_bytes_total,
+            argument_block=None if native is None or native.argv is None else byte_document(native.argv),
+            runtime_command=command,
+            uncertain=event.executable_sha256 is None or not event.lineage_confirmed or status != 'complete'
+                or command['disposition'] == 'unresolved',
             successful_exec_observed=True, container_launch_outcome='unknown'))
     confirmed = sum(row['classification'] == 'selected-runtime-executable'
                     and row['workflow_attribution'] == 'confirmed' for row in rows)
     return dict(schema_version=SCHEMA, scope='selected-runtime-executable-observations',
         selection_basis='analyst-declared-executable-digests', selected_digests=sorted(selected),
+        apptainer_digests=sorted(apptainer_digests), command_adapter_selection='analyst-declared-executable-digest-to-syntax',
+        command_adapter_platform_qualified=False,
+        observed_action_command_count=sum(row['runtime_command']['disposition'] == 'action-command-observed' for row in rows),
+        unresolved_command_count=sum(row['runtime_command']['disposition'] == 'unresolved' for row in rows),
+        argument_status_counts={status: sum(row['argument_status'] == status for row in rows)
+            for status in ('complete', 'truncated', 'unavailable', 'not-captured')},
         native_execution_count=len(rows),
         selected_execution_count=sum(row['classification'] == 'selected-runtime-executable' for row in rows),
         attributed_selected_execution_count=confirmed,
@@ -77,7 +115,7 @@ def assess_runtime_executions(executions: tuple[RuntimeExecution, ...],
         unresolved_lineage_count=sum(row['workflow_attribution'] == 'unresolved' for row in rows),
         applicability='selected-runtime-execution-observed' if confirmed else 'unresolved',
         container_invocation_count=None, container_membership='not-established',
-        image_identity='separate-evidence-required', invocation_argv='separate-evidence-required',
+        image_identity='separate-evidence-required', invocation_argv='per-exec-native-completeness',
         container_launch_outcomes='unknown', exhaustive_runtime_inventory=False,
         not_applicable_established=False, full_workflow_qualified=False,
         scientific_measurement=False, verification='pass'), rows
@@ -92,16 +130,17 @@ def _path(value: object) -> Path:
 
 def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) -> tuple[dict[str, bytes], dict]:
     fields = {'schema_version', 'producer_runtime_sha256', 'runtime_sha256', 'process_capture',
-              'process_manifest_sha256', 'executable_capture', 'executable_manifest_sha256', 'selected_digests'}
+              'process_manifest_sha256', 'executable_capture', 'executable_manifest_sha256', 'selected_digests', 'apptainer_digests'}
     if (not isinstance(source, dict) or set(source) != fields or source['schema_version'] != INPUT
             or source['producer_runtime_sha256'] != store.runtime_sha256 or source['runtime_sha256'] != runtime_sha256
-            or not isinstance(source['selected_digests'], list)):
+            or not isinstance(source['selected_digests'], list) or not isinstance(source['apptainer_digests'], list)):
         raise ValueError('runtime execution source binding disagrees')
     for key in ('producer_runtime_sha256', 'runtime_sha256', 'process_manifest_sha256', 'executable_manifest_sha256'):
         _digest(source[key])
     selection = tuple(source['selected_digests'])
-    assess_runtime_executions((), selection)
-    if list(selection) != sorted(selection):
+    adapters = tuple(source['apptainer_digests'])
+    assess_runtime_executions((), selection, apptainer_digests=adapters)
+    if list(selection) != sorted(selection) or list(adapters) != sorted(adapters):
         raise ValueError('runtime execution digest selection is not canonical')
     process, executable = _path(source['process_capture']), _path(source['executable_capture'])
     if executable != process.parent / 'executable-capture':
@@ -122,7 +161,17 @@ def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) ->
     attributions = json.loads(projected['task-attributions.json'])['attributions']
     identities = json.loads(store._read(executable / 'identities.json'))['by_source_sequence']
     digests = {row['source_sequence']: row['executable_sha256'] for row in identities}
-    records = decode_process_sensor_stream(read_stream(process / 'channel/process.jsonl', 'runtime execution process stream'))
+    process_payload = read_stream(process / 'channel/process.jsonl', 'runtime execution process stream')
+    records = decode_process_sensor_stream(process_payload)
+    associations = derive_trusted_executable_associations(run_id=summary['run_id'],
+        process_records=records, process_projection=projection, process_stream_payload=process_payload,
+        handoff_records=decode_trusted_executable_handoff_stream(
+            read_stream(executable / 'native/handoff.jsonl', 'runtime execution permission stream')),
+        successful_exec_records=decode_trusted_successful_exec_stream(
+            read_stream(executable / 'native/successful-exec.jsonl', 'runtime execution success stream')))
+    if {row.identity.source_sequence: row.identity.executable_sha256 for row in associations} != digests:
+        raise ValueError('runtime execution native argument and digest joins disagree')
+    native_by_sequence = {row.identity.source_sequence: row.successful_exec for row in associations}
     events = {row.common.sequence: row for row in records
               if isinstance(row, ProcessLifecycleEvent) and row.event_kind is ProcessEventKind.EXEC}
     sequences = {row.source_sequence for row in projection.exec_observations}
@@ -142,8 +191,9 @@ def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) ->
             and row['active_from_boottime_ns'] <= stamp < row['active_until_boottime_ns']]
         executions.append(RuntimeExecution(event.source_sequence, event.process_vertex_id, event.task_vertex_id,
             stamp, digests.get(event.source_sequence), len(matches) == 1
-            and scopes[event.process_vertex_id] is Scope.VERIFIED and event.endpoint_binding_status is Binding.CONFIRMED))
-    assessment, rows = assess_runtime_executions(tuple(executions), selection)
+            and scopes[event.process_vertex_id] is Scope.VERIFIED and event.endpoint_binding_status is Binding.CONFIRMED,
+            native_by_sequence.get(event.source_sequence)))
+    assessment, rows = assess_runtime_executions(tuple(executions), selection, apptainer_digests=adapters)
     report = {**assessment, **{key: summary[key] for key in ('run_id', 'task_id', 'source_host', 'clock_domain_id',
               'controller_process_identity', 'controller_started_boottime_ns', 'controller_finished_boottime_ns')},
               'process_manifest_sha256': source['process_manifest_sha256'],
@@ -157,16 +207,17 @@ def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) ->
 
 def materialize_runtime_executions(*, store: ControllerCaptureStore, process_capture: Path,
         process_manifest_sha256: str, executable_capture: Path, executable_manifest_sha256: str,
-        selected_digests: tuple[str, ...], runtime_sha256: str, destination: Path) -> dict:
+        selected_digests: tuple[str, ...], runtime_sha256: str, destination: Path,
+        apptainer_digests: tuple[str, ...] = ()) -> dict:
     """Publish a fresh derived package only after replaying the pinned native sources."""
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
     store._directory(destination.parent)
-    assess_runtime_executions((), selected_digests)
+    assess_runtime_executions((), selected_digests, apptainer_digests=apptainer_digests)
     source = dict(schema_version=INPUT, producer_runtime_sha256=store.runtime_sha256, runtime_sha256=runtime_sha256,
         process_capture=str(process_capture), process_manifest_sha256=process_manifest_sha256,
         executable_capture=str(executable_capture), executable_manifest_sha256=executable_manifest_sha256,
-        selected_digests=sorted(selected_digests))
+        selected_digests=sorted(selected_digests), apptainer_digests=sorted(apptainer_digests))
     payloads, report = _derive(store, source, runtime_sha256)
     destination.mkdir(mode=0o700)
     for name, payload in sorted(payloads.items()):

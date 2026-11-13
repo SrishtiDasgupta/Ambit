@@ -2,6 +2,59 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Native arguments linked to runtime command observations — 2026-11-13
+
+Runtime execution audit v0.2 now carries each successful-exec record's source
+sequence, producer, exact base64 argument block, total byte length and completeness
+into the process/task-attributed derived row. `derive_trusted_executable_associations`
+exposes both the native record and its digest identity from the existing validated
+permission/success/lifecycle join. Digest-only callers project the same identities;
+there is no second matching rule based on names or timestamp proximity. The audit
+replays native sources and checks those associations against the sealed identity
+table before publishing a fresh derived package. Replay recomputes argument bytes
+and command conclusions, including after a derived package has been resealed.
+
+The optional `audit-runtime-execs --apptainer-executable-sha256 DIGEST` selects an
+explicit command syntax adapter for an observed digest already in the selected
+executable set. The mapping is an analyst declaration, not proof that arbitrary
+selected bytes implement Apptainer; a platform-qualified mapping remains required
+before a scientific claim. No basename, path or argv[0] selects an adapter.
+Without the option, native argument evidence is still retained without Apptainer
+interpretation. Complete arguments and confirmed workflow lineage are required
+for command interpretation. Missing/truncated/unavailable arguments or unadmitted
+syntax stay unresolved; original v0.1 native streams stay `not-captured`.
+
+The bounded action grammar follows the official Apptainer
+[exec](https://apptainer.org/docs/user/latest/cli/apptainer_exec.html),
+[run](https://apptainer.org/docs/user/latest/cli/apptainer_run.html) and
+[shell](https://apptainer.org/docs/user/latest/cli/apptainer_shell.html) command
+shapes. Its option arities are explicit in `apptainer_command_observation.py`.
+Unknown/global options, combined short options, unsupported commands and help
+forms are unresolved; this limits interpretation, never workflow execution.
+Options are parsed only before the container selector, with explicit `--`
+support. All selector and workload bytes, including empty/spaced/non-UTF-8 values,
+remain byte-preserving. Relative paths and registry/instance selectors are not
+normalized, opened or retrospectively hashed.
+
+`action-command-observed` means a known-shaped post-exec command was captured.
+Its count is not an invocation-success or authority-exercise count. Image content
+identity stays null, container outcome stays unknown, membership/non-applicability
+remain unestablished, and full-workflow/scientific qualification remain false.
+The adapter does not interpret runtime environment defaults or prove image use.
+Image-handle/content binding, actual invocation effects and device applicability
+remain TODO 5 work. Nonleader argument and native read-failure calibration also
+remain outside the retained argument receipt. No new sensor or gateway is added.
+
+Regression coverage includes the shared native association, changed context or
+file identity, argument incompleteness, explicit adapter selection, byte-preserving
+syntax, native package create/replay and resealed argument/command substitutions.
+Tests were written before the behavior changes; the assistant has not run Python,
+pytest or Git. The new derived path and Apptainer adapter are not yet platform
+qualified. Retained qualified controls can validate the argument join without
+relabeling `/usr/bin/true` as an Apptainer runtime; real Apptainer capture is needed
+for positive action-command calibration. Previous derived packages require their
+original pinned analysis runtime.
+
 ## Exact argument calibration platform receipt — 2026-11-13
 
 User-run campaign `controller-capture-qualification-20261113-argv-calibration-001`

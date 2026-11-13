@@ -205,6 +205,8 @@ def main(argv: list[str] | None = None) -> int:
             for field in ('process-manifest-sha256', 'executable-manifest-sha256'):
                 command.add_argument('--' + field, required=True)
             command.add_argument('--selected-executable-sha256', action='append', required=True)
+            command.add_argument('--apptainer-executable-sha256', action='append', default=[],
+                                 help='Explicitly select the Apptainer command syntax adapter for these observed digests')
         elif name == 'audit-scheduler-execs':
             for field in ('projection', 'executable-capture', 'inventory', 'destination'):
                 command.add_argument('--' + field, type=Path, required=True)
@@ -274,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
                 process_manifest_sha256=arguments.process_manifest_sha256,
                 executable_capture=arguments.executable_capture, executable_manifest_sha256=arguments.executable_manifest_sha256,
                 selected_digests=tuple(arguments.selected_executable_sha256), runtime_sha256=arguments.runtime_sha256,
-                destination=arguments.destination)
+                destination=arguments.destination, apptainer_digests=tuple(arguments.apptainer_executable_sha256))
         elif arguments.command == 'verify-runtime-execs':
             result = verify_runtime_executions(store=store, directory=arguments.directory,
                 expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)

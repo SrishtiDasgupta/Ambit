@@ -15,6 +15,43 @@ def event(sequence=1, digest='a' * 64, confirmed=True):
     return runtime.RuntimeExecution(sequence, 'process-1', 'task-1', 140, digest, confirmed)
 
 
+def test_native_argv_requires_explicit_digest_selected_interpretation():
+    from dataclasses import replace
+    from tests.ambit.test_successful_exec_arguments import stream
+    observed = replace(event(), successful_exec=stream(b'anything\0exec\0image.sif\0true\0')[1])
+    report, rows = runtime.assess_runtime_executions((observed,), ('a' * 64,))
+    assert rows[0]['argument_status'] == 'complete'
+    assert rows[0]['runtime_command']['disposition'] == 'not-selected-for-interpretation'
+    report, rows = runtime.assess_runtime_executions((observed,), ('a' * 64,), apptainer_digests=('a' * 64,))
+    assert rows[0]['runtime_command']['disposition'] == 'action-command-observed'
+    assert report['observed_action_command_count'] == 1
+    assert report['container_invocation_count'] is None
+    assert report['command_adapter_platform_qualified'] is False
+    assert rows[0]['container_launch_outcome'] == 'unknown'
+    assert rows[0]['runtime_command']['image_sha256'] is None
+
+
+@pytest.mark.parametrize('kind', ['truncated', 'unavailable', 'legacy', 'lineage', 'digest'])
+def test_incomplete_or_unattributed_arguments_cannot_establish_an_action(kind):
+    from dataclasses import replace
+    from tests.ambit.test_successful_exec_arguments import stream
+    native = (stream(b'x' * 1024, 'truncated', 2048)[1] if kind == 'truncated' else
+              stream(b'', 'unavailable', 0)[1] if kind == 'unavailable' else
+              stream(b'apptainer\0exec\0image.sif\0true\0')[1])
+    observed = replace(event(), successful_exec=None if kind == 'legacy' else native,
+        lineage_confirmed=kind != 'lineage', executable_sha256=None if kind == 'digest' else 'a' * 64)
+    report, rows = runtime.assess_runtime_executions((observed,), ('a' * 64,), apptainer_digests=('a' * 64,))
+    assert rows[0]['runtime_command']['disposition'] == 'unresolved'
+    assert report['observed_action_command_count'] == 0
+    assert rows[0]['uncertain'] is True
+
+
+def test_adapter_digest_must_be_selected_and_cannot_be_duplicated():
+    for digests in [('b' * 64,), ('a' * 64, 'a' * 64)]:
+        with pytest.raises(ValueError):
+            runtime.assess_runtime_executions((event(),), ('a' * 64,), apptainer_digests=digests)
+
+
 def test_selected_runtime_exec_is_not_a_container_invocation_or_success():
     report, rows = runtime.assess_runtime_executions((event(),), ('a' * 64,))
     assert report['attributed_selected_execution_count'] == 1
@@ -79,6 +116,45 @@ def test_package_replays_native_lineage_and_handle_digests_without_gateway_or_na
     replay(args, result['manifest_sha256'])
     assert before == {path: path.stat().st_mtime_ns for path in args['destination'].iterdir()}
     with pytest.raises(FileExistsError): runtime.materialize_runtime_executions(**args)
+
+
+def test_package_replays_native_argument_sources_and_explicit_adapter_selection(tmp_path, monkeypatch):
+    import base64
+    vectors = (b'renamed\0exec\0image with spaces.sif\0/bin/true\0',) * 8 + (b'x' * 2048,)
+    args = inputs(tmp_path, monkeypatch, argument_blocks=vectors)
+    args['apptainer_digests'] = args['selected_digests']
+    report = runtime.materialize_runtime_executions(**args)
+    assert report['argument_status_counts'] == {'complete': 8, 'truncated': 1, 'unavailable': 0, 'not-captured': 0}
+    assert report['observed_action_command_count'] == 8
+    assert report['unresolved_command_count'] == 1
+    assert replay(args, report['manifest_sha256']) == report
+    rows = [json.loads(line) for line in (args['destination'] / 'executions.jsonl').read_bytes().splitlines()]
+    assert [row['successful_exec_sequence'] for row in rows] == list(range(1, 10))
+    assert base64.b64decode(rows[0]['argument_block']['data']) == vectors[0]
+    assert rows[-1]['argument_bytes_total'] == 2048
+    assert rows[-1]['runtime_command']['disposition'] == 'unresolved'
+
+
+@pytest.mark.parametrize('field', ['argument_block', 'successful_exec_sequence', 'runtime_command'])
+def test_resealed_argument_or_command_substitution_fails_independent_replay(tmp_path, monkeypatch, field):
+    args = inputs(tmp_path, monkeypatch, argument_blocks=(b'apptainer\0run\0image.sif\0',) * 9)
+    args['apptainer_digests'] = args['selected_digests']
+    runtime.materialize_runtime_executions(**args)
+    root = args['destination']
+    path = root / 'executions.jsonl'
+    rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+    if field == 'argument_block': rows[0][field]['data'] = 'Zm9yZWlnbgA='
+    elif field == 'successful_exec_sequence': rows[0][field] = 2
+    else: rows[0][field]['image_sha256'] = 'a' * 64
+    path.chmod(0o600)
+    path.write_bytes(b''.join(_canonical(row) for row in rows))
+    path.chmod(0o400)
+    marker = root / 'SHA256SUMS'
+    marker.chmod(0o600)
+    marker.write_bytes(_manifest(root, args['store'].trusted_uid))
+    marker.chmod(0o400)
+    with pytest.raises(ValueError, match='replay disagrees'):
+        replay(args, hashlib.sha256(marker.read_bytes()).hexdigest())
 
 
 @pytest.mark.parametrize('name', ['summary.json', 'executions.jsonl', 'source-binding.json'])
@@ -160,8 +236,11 @@ def test_cli_creates_and_replays_real_sources(tmp_path, monkeypatch, capsys):
         '--executable-capture', str(args['executable_capture']),
         '--executable-manifest-sha256', args['executable_manifest_sha256'],
         '--selected-executable-sha256', args['selected_digests'][0],
+        '--apptainer-executable-sha256', args['selected_digests'][0],
         '--destination', str(args['destination'])]) == 0
     created = json.loads(capsys.readouterr().out)
+    assert created['apptainer_digests'] == list(args['selected_digests'])
+    assert created['observed_action_command_count'] == 0  # legacy native fixture has no argv
     assert cli.main(['verify-runtime-execs', *common, '--directory', str(args['destination']),
                      '--manifest-sha256', created['manifest_sha256']]) == 0
     assert json.loads(capsys.readouterr().out) == created

@@ -87,7 +87,7 @@ def test_cli_loads_only_the_pinned_archive_before_readonly_registry_access(tmp_p
     ("controller_capture_cli", ("verify-scheduler-execs",), (b"--directory", b"--manifest-sha256", b"--capture-runtime-sha256")),
     ("controller_capture_cli", ("audit-runtime-execs",),
      (b"--process-capture", b"--process-manifest-sha256", b"--executable-capture",
-      b"--executable-manifest-sha256", b"--selected-executable-sha256", b"--destination", b"--capture-runtime-sha256")),
+      b"--executable-manifest-sha256", b"--selected-executable-sha256", b"--apptainer-executable-sha256", b"--destination", b"--capture-runtime-sha256")),
     ("controller_capture_cli", ("verify-runtime-execs",),
      (b"--directory", b"--manifest-sha256", b"--capture-runtime-sha256")),
     ("controller_capture_cli", ("attribute-network",),

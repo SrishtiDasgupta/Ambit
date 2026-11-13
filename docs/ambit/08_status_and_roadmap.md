@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Attribute native arguments and decode declared runtime commands
+
+Exposed successful-exec records alongside executable identities from the existing
+validated join, and used it to enrich the generic runtime execution audit with
+source-bound arguments. Added an explicit digest-selected Apptainer action syntax
+adapter and CLI option. It retains unknown outcomes, missing argument evidence,
+unresolved syntax and unbound image selectors. No workflow restrictions or new
+capture sensor. Added regressions before behavior changes for native association,
+command bytes, incompleteness, selection and resealed derived tampering. User-run
+tests and live qualification remain pending. Image identity, invocation effects
+and device applicability are still open TODO 5 deliverables.
+
 ## 2026-11-13 — Pass scoped exact argument platform calibration
 
 User-run `controller-capture-qualification-20261113-argv-calibration-001` passed
