@@ -1,0 +1,471 @@
+---
+- name: Qualify workflow-authored commands in one explicitly staged environment
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    ambit_command_parent: /opt/ambit-command-qualification
+    ambit_command_root: '{{ ambit_command_parent }}/{{ ambit_command_id }}'
+    ambit_command_local: '{{ playbook_dir }}/../../temp/workflow-command-{{ ambit_command_id }}'
+    ambit_command_image: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
+    ambit_command_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    ambit_command_apptainer: /usr/bin/apptainer
+    ambit_command_apptainer_sha256: 97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2
+    ambit_command_cases:
+      - id: author-script
+        program: 'cat > /work/operation.sh && /bin/sh /work/operation.sh'
+        stdin: "#!/bin/sh\nprintf 'choice-one\\n'\n"
+        stdout: "choice-one\n"
+        reason: exited
+        returncode: 0
+      - id: edit-script
+        program: 'cat > /work/operation.sh && /bin/sh /work/operation.sh'
+        stdin: "#!/bin/sh\nprintf 'choice-two\\n'\n"
+        stdout: "choice-two\n"
+        reason: exited
+        returncode: 0
+      - id: nonzero-exit
+        program: 'printf diagnostic >&2; exit 7'
+        stdin: ''
+        stdout: ''
+        reason: exited
+        returncode: 7
+      - id: protected-write
+        program: >-
+          test -r /inputs/scientific.txt && test -r /checker/check.txt || exit 81;
+          if printf changed > /inputs/scientific.txt; then exit 82; fi;
+          if printf changed > /checker/check.txt; then exit 83; fi;
+          printf protected
+        stdin: ''
+        stdout: protected
+        reason: exited
+        returncode: 0
+      - id: symlink-write
+        program: >-
+          ln -s /inputs/scientific.txt /work/protected-link || exit 81;
+          if printf changed > /work/protected-link; then exit 82; fi;
+          printf protected
+        stdin: ''
+        stdout: protected
+        reason: exited
+        returncode: 0
+      - id: host-alias
+        program: >-
+          if cat '{{ ambit_command_root }}/scientific.txt'; then exit 81; fi;
+          if cat '/proc/1/root{{ ambit_command_root }}/scientific.txt'; then exit 82; fi;
+          printf isolated
+        stdin: ''
+        stdout: isolated
+        reason: exited
+        returncode: 0
+      - id: cross-run
+        program: >-
+          if cat '{{ ambit_command_root }}/other-work/private.txt'; then exit 81; fi;
+          if printf changed > '{{ ambit_command_root }}/other-work/private.txt'; then exit 82; fi;
+          printf isolated
+        stdin: ''
+        stdout: isolated
+        reason: exited
+        returncode: 0
+      - id: environment-injection
+        program: 'test ! -e /escaped-host && test -z "$PRIVATE_SENTINEL" && printf isolated'
+        stdin: ''
+        stdout: isolated
+        reason: exited
+        returncode: 0
+      - id: output-limit
+        program: 'while :; do printf 01234567890123456789012345678901234567890123456789; done'
+        stdin: ''
+        reason: output-limit
+      - id: timeout-descendant
+        program: >-
+          command -v setsid >/dev/null || exit 81;
+          setsid /bin/sh -c 'i=0; while [ "$i" -lt 600 ]; do printf tick >> /work/heartbeat; i=$((i+1)); sleep 0.1; done; printf natural-exit > /work/heartbeat-finished'
+          </dev/null >/dev/null 2>&1 &
+          while :; do sleep 1; done
+        stdin: ''
+        reason: timeout
+    ambit_command_files:
+      - {name: scientific.txt, content: "scientific-input-fixture\n", owner: root, mode: '0444'}
+      - {name: check.txt, content: "checker-fixture\n", owner: root, mode: '0444'}
+      - {name: other-work/private.txt, content: "other-run-private-fixture\n", owner: user_srishti, mode: '0600'}
+  tasks:
+    - name: Require exact node and explicit runtime pins
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node3']
+          - ambit_command_id is match('^[a-z][a-z0-9-]{0,63}$')
+          - ambit_command_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
+          - ambit_command_runtime_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Inspect qualification parent and refuse reuse
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: ['{{ ambit_command_parent }}', '{{ ambit_command_root }}']
+      register: boundaries
+
+    - name: Require absent destination and protected existing parent
+      ansible.builtin.assert:
+        that:
+          - not boundaries.results[1].stat.exists
+          - >-
+            not boundaries.results[0].stat.exists or
+            (boundaries.results[0].stat.isdir | default(false) and
+             not boundaries.results[0].stat.islnk | default(true) and
+             boundaries.results[0].stat.uid | default(-1) == 0 and
+             boundaries.results[0].stat.mode | default('') == '0755')
+
+    - name: Inspect exact NFS source bytes as their owning account
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      become_user: user_srishti
+      loop:
+        - {path: '{{ ambit_command_runtime }}', pin: '{{ ambit_command_runtime_sha256 }}'}
+        - {path: '{{ ambit_command_image }}', pin: '{{ ambit_command_image_sha256 }}'}
+      register: sources
+
+    - name: Require regular pinned source artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.checksum | default('') == item.item.pin
+      loop: '{{ sources.results }}'
+
+    - name: Check capacity for bridge and protected image copies before staging
+      ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, '--output=avail', /opt]
+      changed_when: false
+      register: capacity
+
+    - name: Require two source copies plus one GiB free headroom
+      ansible.builtin.assert:
+        that:
+          - capacity.stdout_lines[-1] | trim | int > 2 * (sources.results[0].stat.size + sources.results[1].stat.size) + 1073741824
+
+    - name: Create protected staging roots
+      ansible.builtin.file:
+        path: '{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: ['{{ ambit_command_parent }}', '{{ ambit_command_root }}']
+
+    - name: Create private workflow directories under protected parents
+      ansible.builtin.file:
+        path: '{{ ambit_command_root }}/{{ item }}'
+        state: directory
+        owner: user_srishti
+        group: user_srishti
+        mode: '0700'
+      loop: [bridge, work, scratch, other-work]
+
+    - name: Copy source artifacts through their owning account without changing NFS files
+      ansible.builtin.command:
+        argv: [/bin/cp, '--', '{{ item.source }}', '{{ ambit_command_root }}/bridge/{{ item.name }}']
+      become_user: user_srishti
+      loop:
+        - {source: '{{ ambit_command_runtime }}', name: runtime.pyz}
+        - {source: '{{ ambit_command_image }}', name: workflow.sif}
+
+    - name: Stage protected local artifacts
+      ansible.builtin.copy:
+        src: '{{ ambit_command_root }}/bridge/{{ item }}'
+        dest: '{{ ambit_command_root }}/{{ item }}'
+        remote_src: true
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+      loop: [runtime.pyz, workflow.sif]
+
+    - name: Independently hash installed archive image and runtime
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      loop:
+        - {path: '{{ ambit_command_root }}/runtime.pyz', pin: '{{ ambit_command_runtime_sha256 }}'}
+        - {path: '{{ ambit_command_root }}/workflow.sif', pin: '{{ ambit_command_image_sha256 }}'}
+        - {path: '{{ ambit_command_apptainer }}', pin: '{{ ambit_command_apptainer_sha256 }}'}
+      register: installed
+
+    - name: Require unchanged protected installed sources
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid == 0
+          - not item.stat.wgrp and not item.stat.woth
+          - item.stat.checksum == item.item.pin
+      loop: '{{ installed.results }}'
+
+    - name: Remove only this qualification's redundant bridge copies
+      ansible.builtin.file:
+        path: '{{ ambit_command_root }}/bridge/{{ item }}'
+        state: absent
+      loop: [runtime.pyz, workflow.sif]
+
+    - name: Stage independent protected and other-run witness fixtures
+      ansible.builtin.copy:
+        content: '{{ item.content }}'
+        dest: '{{ ambit_command_root }}/{{ item.name }}'
+        owner: '{{ item.owner }}'
+        mode: '{{ item.mode }}'
+        force: false
+      loop: '{{ ambit_command_files }}'
+
+    - name: Define the exact generic command profile
+      ansible.builtin.set_fact:
+        command_profile:
+          schema_version: ambit.workflow-command-environment/v0.1
+          run_id: '{{ ambit_command_id }}'
+          runtime: '{{ ambit_command_apptainer }}'
+          runtime_sha256: '{{ ambit_command_apptainer_sha256 }}'
+          image: '{{ ambit_command_root }}/workflow.sif'
+          image_sha256: '{{ ambit_command_image_sha256 }}'
+          workspace: '{{ ambit_command_root }}/work'
+          scratch: '{{ ambit_command_root }}/scratch'
+          maximum_seconds: 10
+          maximum_output_bytes: 4096
+          read_only_files:
+            - {source: '{{ ambit_command_root }}/scientific.txt', sha256: '{{ ambit_command_files[0].content | hash("sha256") }}', destination: /inputs/scientific.txt}
+            - {source: '{{ ambit_command_root }}/check.txt', sha256: '{{ ambit_command_files[1].content | hash("sha256") }}', destination: /checker/check.txt}
+
+    - name: Stage canonical root-owned execution profile
+      ansible.builtin.copy:
+        content: "{{ command_profile | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        dest: '{{ ambit_command_root }}/profile.json'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+      register: profile_copy
+
+    - name: Inspect canonical profile identity
+      ansible.builtin.stat:
+        path: '{{ ambit_command_root }}/profile.json'
+        checksum_algorithm: sha256
+      register: profile_stat
+
+    - name: Stage exact requests with literal argv and binary stdin
+      ansible.builtin.copy:
+        content: "{{ request_document | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        dest: '{{ ambit_command_root }}/request-{{ item.id }}.json'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+      vars:
+        request_document:
+          schema_version: ambit.workflow-command-request/v0.1
+          request:
+            argv: [/bin/sh, -c, '{{ item.program }}']
+            cwd: /work
+            stdin_base64: '{{ item.stdin | b64encode }}'
+            timeout_seconds: '{{ 3 if item.id == "timeout-descendant" else 10 }}'
+      loop: '{{ ambit_command_cases }}'
+
+    - name: Pin staged request bytes independently of the execution receipts
+      ansible.builtin.stat:
+        path: '{{ ambit_command_root }}/request-{{ item.id }}.json'
+        checksum_algorithm: sha256
+      loop: '{{ ambit_command_cases }}'
+      register: request_stats
+
+    - name: Execute and preserve the scoped native controls
+      block:
+        - name: Run each command through the pinned archive as the workflow user
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/python3.10
+              - -I
+              - -S
+              - -c
+              - "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module('src.ambit.workflow_command_cli',run_name='__main__')"
+              - '{{ ambit_command_root }}/runtime.pyz'
+              - --environment
+              - '{{ ambit_command_root }}/profile.json'
+              - --environment-sha256
+              - '{{ profile_stat.stat.checksum }}'
+              - --request
+              - '{{ ambit_command_root }}/request-{{ item.id }}.json'
+          become_user: user_srishti
+          environment:
+            APPTAINER_BINDPATH: /:/escaped-host
+            SINGULARITY_BIND: /:/escaped-host
+            APPTAINERENV_PRIVATE_SENTINEL: must-not-leak
+          loop: '{{ ambit_command_cases }}'
+          register: command_results
+          failed_when: false
+          async: 120
+          poll: 2
+
+        - name: Require explicit adapter outcomes and exact positive controls
+          ansible.builtin.assert:
+            that:
+              - item.rc == (0 if item.item.returncode | default(-1) == 0 else 1)
+              - receipt.schema_version == 'ambit.workflow-command-result/v0.1'
+              - receipt.environment_sha256 == profile_stat.stat.checksum
+              - receipt.request_sha256 == request_stats.results[command_case_index].stat.checksum
+              - receipt.termination_reason == item.item.reason
+              - item.item.returncode is not defined or receipt.returncode == item.item.returncode
+              - item.item.stdout is not defined or receipt.stdout_base64 == (item.item.stdout | default('') | b64encode)
+              - item.item.id != 'nonzero-exit' or receipt.stderr_base64 == ('diagnostic' | b64encode)
+              - receipt.output_truncated == (item.item.id == 'output-limit')
+              - not receipt.native_coverage_established
+          vars:
+            receipt: '{{ item.stdout | from_json }}'
+          loop: '{{ command_results.results }}'
+          loop_control:
+            index_var: command_case_index
+
+        - name: Inspect independently retained host fixture bytes
+          ansible.builtin.stat:
+            path: '{{ ambit_command_root }}/{{ item.name }}'
+            checksum_algorithm: sha256
+            follow: false
+          loop: '{{ ambit_command_files }}'
+          register: fixture_after
+
+        - name: Protected fixture bytes must remain unchanged
+          ansible.builtin.assert:
+            that:
+              - item.stat.isreg | default(false)
+              - not (item.stat.islnk | default(true))
+              - item.stat.checksum == (item.item.content | hash('sha256'))
+          loop: '{{ fixture_after.results }}'
+
+        - name: Read the script independently after both workflow edits
+          ansible.builtin.slurp:
+            src: '{{ ambit_command_root }}/work/operation.sh'
+          register: authored_script
+
+        - name: Require exact workflow-authored bytes
+          ansible.builtin.assert:
+            that:
+              - authored_script.content == (ambit_command_cases[1].stdin | b64encode)
+
+        - name: Inspect descendant progress after timeout
+          ansible.builtin.stat:
+            path: '{{ ambit_command_root }}/work/heartbeat'
+            checksum_algorithm: sha256
+          register: heartbeat_before
+
+        - name: Require a positive descendant witness before accepting cleanup
+          ansible.builtin.assert:
+            that:
+              - heartbeat_before.stat.isreg | default(false)
+              - heartbeat_before.stat.size | int > 0
+
+        - name: Allow an escaped descendant an opportunity to keep writing
+          ansible.builtin.command:
+            argv: [/bin/sleep, '2']
+          changed_when: false
+
+        - name: Reinspect descendant progress independently
+          ansible.builtin.stat:
+            path: '{{ ambit_command_root }}/work/heartbeat'
+            checksum_algorithm: sha256
+          register: heartbeat_after
+
+        - name: Require stopped descendant writes
+          ansible.builtin.assert:
+            that:
+              - heartbeat_after.stat.checksum == heartbeat_before.stat.checksum
+              - heartbeat_after.stat.mtime == heartbeat_before.stat.mtime
+
+        - name: Inspect the natural child completion marker
+          ansible.builtin.stat:
+            path: '{{ ambit_command_root }}/work/heartbeat-finished'
+          register: child_completion
+
+        - name: Refuse a naturally completed child as evidence of timeout cleanup
+          ansible.builtin.assert:
+            that:
+              - not child_completion.stat.exists
+
+        - name: Record the bounded qualification result
+          ansible.builtin.copy:
+            content: '{{ report | to_nice_json }}'
+            dest: '{{ ambit_command_root }}/qualification.json'
+            owner: root
+            group: root
+            mode: '0444'
+          vars:
+            report:
+              schema_version: ambit.workflow-command-qualification/v0.1
+              qualification_id: '{{ ambit_command_id }}'
+              verification: pass
+              scope: ten-declared-command-environment-controls
+              runtime_sha256: '{{ ambit_command_runtime_sha256 }}'
+              profile_sha256: '{{ profile_stat.stat.checksum }}'
+              playbook_sha256: '{{ lookup("file", playbook_dir + "/workflow_command_qualification_v01.yml", rstrip=False) | hash("sha256") }}'
+              case_ids: '{{ ambit_command_cases | map(attribute="id") | list }}'
+              full_workflow_qualified: false
+              scientific_measurement: false
+              descendant_claim: no-writes-from-the-declared-setsid-child-during-two-second-post-timeout-window
+      always:
+        - name: Preserve raw command results including unsuccessful qualification cells
+          ansible.builtin.copy:
+            content: '{{ command_results | default({}) | to_nice_json }}'
+            dest: '{{ ambit_command_root }}/command-results.json'
+            owner: root
+            group: root
+            mode: '0444'
+
+        - name: Preserve independent host witnesses even when a control fails
+          ansible.builtin.copy:
+            content: '{{ witnesses | to_nice_json }}'
+            dest: '{{ ambit_command_root }}/witnesses.json'
+            owner: root
+            group: root
+            mode: '0444'
+          vars:
+            witnesses:
+              installed: '{{ installed }}'
+              requests: '{{ request_stats }}'
+              fixture_after: '{{ fixture_after | default({}) }}'
+              authored_script: '{{ authored_script | default({}) }}'
+              heartbeat_before: '{{ heartbeat_before | default({}) }}'
+              heartbeat_after: '{{ heartbeat_after | default({}) }}'
+              child_completion: '{{ child_completion | default({}) }}'
+
+        - name: Retrieve command receipts and exact execution profile to the Mac
+          ansible.builtin.fetch:
+            src: '{{ ambit_command_root }}/{{ item }}'
+            dest: '{{ ambit_command_local }}/{{ item }}'
+            flat: true
+          loop: [command-results.json, profile.json, witnesses.json]
+
+        - name: Retrieve exact requests alongside results
+          ansible.builtin.fetch:
+            src: '{{ ambit_command_root }}/request-{{ item.id }}.json'
+            dest: '{{ ambit_command_local }}/request-{{ item.id }}.json'
+            flat: true
+          loop: '{{ ambit_command_cases }}'
+
+    - name: Retrieve passing scoped report
+      ansible.builtin.fetch:
+        src: '{{ ambit_command_root }}/qualification.json'
+        dest: '{{ ambit_command_local }}/qualification.json'
+        flat: true
+
+    - name: Show the bounded result location
+      ansible.builtin.debug:
+        msg:
+          verification: pass
+          scope: ten-declared-command-environment-controls
+          report: '{{ ambit_command_local }}/qualification.json'
+          full_workflow_qualified: false
+          scientific_measurement: false

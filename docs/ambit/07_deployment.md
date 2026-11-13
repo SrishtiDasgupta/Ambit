@@ -1,5 +1,16 @@
 # AMBIT Deployment Design
 
+## Workflow command environment qualification — 2026-11-13
+
+Use `workflow_command_qualification_v01.yml` via the Mac wrapper with the explicit
+limit `white-lion-node3`. It stages a fresh command execution environment and runs
+ten fixed positive/negative controls as `user_srishti`; root only stages protected
+inputs and obtains independent file witnesses. It does not deploy sensors or
+submit a scheduler job. See [the command environment procedure](43_workflow_authored_commands.md#white-lion-qualification-launcher)
+for input variables, retained receipts, capacity requirements and limits of claims.
+The playbook requires the existing configured Ansible privilege escalation;
+permission failures are blockers, not instructions to run workload commands as root.
+
 ## Owned-subtree exec-stop native-witness experiment — 2026-11-13
 
 After preflight `20261113-001`, the isolated prototype compares untraced and traced

@@ -1,5 +1,18 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Stage and exercise the command environment on one node
+
+User supplied successful build `production-seven-channel-workflow-command-20261113-175454`,
+archive SHA256 `130cc8ad12fa06c6da1525bb4f933ffaa03a71227455003b5e20d9cca1094344`.
+Implemented a node3-only qualification playbook consuming that existing CLI;
+no new runtime build is needed. Added capacity and immutable-source checks,
+protected staging, unprivileged command execution, ten explicit controls and
+independent host-byte/child-progress witnesses. Execution receipts and witnesses
+are fetched on failure as well as success. Added portable deployment-contract
+checks before the playbook; no Python/pytest/Ansible/Git commands were executed.
+Only local YAML parsing/static review has been performed. Native qualification,
+authored distributed submission, observer independence and complete G remain open.
+
 ## 2026-11-13 — Correct incomplete controller staging instructions
 
 User reported eight deterministic-controller failures after the White Lion pull.

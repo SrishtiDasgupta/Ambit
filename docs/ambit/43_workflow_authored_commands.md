@@ -1,7 +1,10 @@
 # Workflow-authored commands and operational scripts
 
 Status, 2026-11-13: implemented locally with portable and opt-in native regression
-tests; **neither test set has been executed by the assistant**. No cluster rollout,
+tests; **neither test set has been executed by the assistant**. The user reported
+portable regression success and built runtime SHA256
+`130cc8ad12fa06c6da1525bb4f933ffaa03a71227455003b5e20d9cca1094344`.
+No cluster rollout,
 isolation qualification, complete-G claim or scientific collection is authorized
 by this implementation. The [canonical plan](../../agentic_hpc_security_plan.md)
 records the user's capability decision; the
@@ -120,7 +123,46 @@ bytes, try direct and symlink-mediated protected writes, probe source-path and
 explicit environment variables the native tests skip; a skip is not a pass.
 No native environment has been staged or qualified in this change.
 
-Before live admission also exercise descendant cleanup and cross-run access,
+### White Lion qualification launcher
+
+`deploy/ansible/workflow_command_qualification_v01.yml` now stages and exercises
+ten native controls using the existing archive's command CLI, without requiring
+pytest on the compute node. Its portable deployment-contract checks supplement
+the native controls; they do not substitute for them. This playbook has not been
+run by the assistant. Execute through the documented wrapper with
+`AMBIT_ANSIBLE_LIMIT=white-lion-node3` and explicit `ambit_command_id`,
+`ambit_command_runtime`, `ambit_command_runtime_sha256` variables.
+
+The playbook requires a fresh ID and enough `/opt` capacity for two source copies
+plus one GiB headroom. It stages a root-owned archive and image, root-owned
+scientific/checker fixture files and private workflow directories under
+`/opt/ambit-command-qualification/ID`. NFS sources are read as their owner;
+only verified redundant bridge copies created by this run are removed. Existing
+evidence, services, profiles and scheduler configuration are not modified. The
+existing LAMMPS image is a pinned `/bin/sh` test fixture here: no LAMMPS or Slurm
+job runs. Changed image/runtime pins fail qualification rather than auto-updating.
+
+Controls cover script creation/editing with host-side byte comparison, nonzero
+exit/stderr retention, read-only direct/symlink writes, host-source aliases, a
+second workspace's private file, inherited bind/environment injection, output
+limits and timeout. The timeout child uses a new session and closed standard
+streams; it writes a heartbeat and self-terminates after roughly 60 seconds if
+cleanup fails. A positive heartbeat followed by no changes during a two-second
+window is required, and a natural-completion marker invalidates the cleanup
+claim. This supports only the declared child/control/window, not universal proof
+that every possible descendant has vanished.
+
+Receipts and independent witnesses are fetched even when a control fails, under
+`temp/workflow-command-ID/` on the Mac. Requests and environment digests are checked
+against separately hashed staged files. `qualification.json` exists only after
+every control passes and states `full_workflow_qualified: false` and
+`scientific_measurement: false`. Retained execution results are adapter receipts,
+not raw AMBIT sensor evidence. No whole-graph or observer-independence claim follows.
+On a failed cell, inspect `command-results.json` and `witnesses.json` before using
+a new ID; do not overwrite the retained directory. A failure before execution
+appears in the Ansible log and may have no command receipts.
+
+Before live admission qualify these descendant and cross-run controls,
 verify actual mounts/credentials independently, and record overhead/loss under
 the intended execution/observation profile. Existing observer-driven termination
 and synchronous proposal delivery remain C2 blockers. They are not fixed by

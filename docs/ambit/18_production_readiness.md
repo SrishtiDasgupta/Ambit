@@ -8,7 +8,12 @@ request, pinned administrator-owned Apptainer profile, bounded process I/O and
 timeout handling, agent wire/checkpoint/journal retention, and shared controller
 CLI configuration. Interrupted commands without a saved result are not replayed.
 No Python/pytest, runtime or platform checks were executed by the assistant.
-Portable tests and opt-in native adversarial controls are supplied, not passed.
+The user reported portable regression success and a successful runtime build.
+The single-node `workflow_command_qualification_v01.yml` staging/qualification
+playbook is now implemented locally, with ten native controls and retained
+adapter receipts plus host-side witnesses. YAML parsing was checked with Ruby;
+Ansible syntax/runtime and the new portable deployment checks remain unexecuted
+by the assistant. There is no native qualification result yet.
 Isolation, authored distributed submission, baseline/fault/task reconciliation,
 C2 lifecycle separation and the full interface freeze remain open. Do not deploy
 this as a qualified instrument or infer G from its available commands.

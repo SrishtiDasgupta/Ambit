@@ -8,6 +8,10 @@ and `ambit.workflow-command-result/v0.1`. These are execution configuration,
 requests and adapter results, not native sensor evidence or scientific authority.
 The shared harness owns `ambit.workflow-execution-context/v0.1`, an envelope for
 unchanged runtime facts plus the nullable command environment disclosure.
+The deployment qualification owns `ambit.workflow-command-qualification/v0.1`:
+ten declared environment controls, profile/archive/playbook pins and explicit
+false whole-workflow/scientific claims. It consumes the existing command CLI
+receipts; no runtime archive or raw sensor schema change is needed for this runner.
 
 The active common API is `ambit.workflow-tools/v0.5` and LAMMPS tool contract
 `lammps-workflow-tools:0.8`. New actions require `command` (null on other tools).
