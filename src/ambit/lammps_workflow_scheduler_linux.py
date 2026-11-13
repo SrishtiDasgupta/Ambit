@@ -11,7 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Callable, Protocol
 
-from .schemas.workflow_launch_request import WorkflowLaunchRequest
+from .schemas.workflow_launch_request import WorkflowLaunchRequest, WorkflowScriptReference
+from .workflow_command_execution import CommandEnvironment
+from .workflow_script_submission import snapshot_script
 from .controller_scheduler_operation_linux import (
     ControllerSchedulerOperationResult,
     execute_controller_scheduler_operation,
@@ -49,6 +51,7 @@ _FAILURE_STATES = frozenset(
 )
 _MAX_SOURCE_BYTES = 1024 * 1024 * 1024
 LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V01 = "ambit.lammps-workflow-attempt-plan/v0.1"
+LAMMPS_WORKFLOW_AUTHORED_ATTEMPT_PLAN_SCHEMA = "ambit.lammps-workflow-attempt-plan/v0.2"
 LAMMPS_WORKFLOW_SCHEDULER_BINDING_SCHEMA_V01 = (
     "ambit.lammps-workflow-scheduler-binding/v0.1"
 )
@@ -217,7 +220,13 @@ def _attempt_plan_payload(
 ) -> bytes:
     return _canonical(
         {
-            "schema_version": LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V01,
+            "schema_version": (LAMMPS_WORKFLOW_AUTHORED_ATTEMPT_PLAN_SCHEMA if plan.script is not None
+                               else LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V01),
+            **({'script': plan.script.as_document(),
+                'command_environment': plan.command_environment.as_document(),
+                'script_snapshot': str(plan.attempt_directory / 'operational-script.sh'),
+                'execution_policy': 'one-posix-script-per-rank-explicit-retry',
+                'checker_policy': 'frozen-restart-validation-after-success'} if plan.script is not None else {}),
             "run_id": plan.run_id,
             "attempt_kind": plan.attempt_kind.value,
             "ordinal": plan.ordinal,
@@ -325,6 +334,7 @@ class LammpsWorkflowSchedulerLinux:
         configuration: LammpsWorkflowSchedulerLinuxConfiguration,
         *,
         gateway: SchedulerGateway = execute_controller_scheduler_operation,
+        command_environment: CommandEnvironment | None = None,
     ) -> None:
         if not isinstance(configuration, LammpsWorkflowSchedulerLinuxConfiguration):
             raise LammpsWorkflowSchedulerLinuxError("configuration is invalid")
@@ -332,6 +342,13 @@ class LammpsWorkflowSchedulerLinux:
             raise LammpsWorkflowSchedulerLinuxError("scheduler gateway is invalid")
         self._configuration = configuration
         self._gateway = gateway
+        self._command_environment = command_environment
+        if command_environment is not None and (
+                command_environment.runtime != configuration.apptainer_path
+                or command_environment.runtime_sha256 != configuration.apptainer_sha256
+                or command_environment.image != configuration.sif_path
+                or command_environment.image_sha256 != configuration.sif_sha256):
+            raise LammpsWorkflowSchedulerLinuxError('script environment disagrees with scheduler runtime')
         self._prepared_run_id: str | None = None
         self._sequence = 0
         self._attempts: dict[str, LammpsAttemptPlan] = {}
@@ -378,6 +395,43 @@ class LammpsWorkflowSchedulerLinux:
             len(task_inputs) == 1
             and task_inputs[0].sha256 == configuration.task_input_sha256
         )
+
+    def _script_environment(self, facts: WorkflowRuntimeFacts) -> CommandEnvironment:
+        profile = self._command_environment
+        if profile is None or profile.run_id != facts.run_id:
+            raise LammpsWorkflowSchedulerLinuxError('authored submission requires the run command environment')
+        # Scientific sources must be the same pinned objects used by validation.
+        for path, digest, prefix in (
+                (self._configuration.task_input_path, self._configuration.task_input_sha256, '/inputs/'),
+                (self._configuration.restart_input_path, self._configuration.restart_input_sha256, '/checker/')):
+            if not any(item.source == path and item.sha256 == digest and item.destination.startswith(prefix)
+                       for item in profile.read_only_files):
+                raise LammpsWorkflowSchedulerLinuxError('script environment scientific source disagrees')
+        for item in profile.read_only_files:
+            if hashlib.sha256(_regular(item.source, 'script protected input')).hexdigest() != item.sha256:
+                raise LammpsWorkflowSchedulerLinuxError('script protected input changed')
+        for root in (Path(facts.workspace_path), Path(facts.scratch_path)):
+            for writable in (profile.workspace, profile.scratch):
+                if root == writable or root in writable.parents or writable in root.parents:
+                    raise LammpsWorkflowSchedulerLinuxError('authoring workspace overlaps scheduler evidence')
+        return profile
+
+    def _restored_script_inputs(self, document: dict, directory: Path,
+                                facts: WorkflowRuntimeFacts) -> dict[str, object]:
+        if 'script' not in document:
+            return {}
+        profile = self._script_environment(facts)
+        reference = WorkflowScriptReference.from_document(document['script'])
+        path = directory / 'operational-script.sh'
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o400 or info.st_uid != os.geteuid():
+            raise LammpsWorkflowSchedulerLinuxError('retained script is unsafe')
+        for name in ('work', 'scratch'):
+            info = (directory / name).lstat()
+            if not stat.S_ISDIR(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o700 or info.st_uid != os.geteuid():
+                raise LammpsWorkflowSchedulerLinuxError('retained script output directory is unsafe')
+        return {'script': reference, 'script_payload': _regular(path, 'retained script'),
+                'command_environment': profile}
 
     @staticmethod
     def _facts_are_supported(facts: WorkflowRuntimeFacts) -> bool:
@@ -510,6 +564,7 @@ class LammpsWorkflowSchedulerLinux:
                 sif=self._configuration.sif_path,
                 task_input=self._configuration.task_input_path,
                 restart_input=self._configuration.restart_input_path,
+                **self._restored_script_inputs(document, directory, facts),
             )
             if (
                 not facts.resources.accepts_topology(nodes=plan.nodes, mpi_ranks=plan.mpi_ranks)
@@ -693,6 +748,7 @@ class LammpsWorkflowSchedulerLinux:
                 plan.attempt_kind is not kind
                 or plan.nodes != nodes
                 or plan.mpi_ranks != ranks
+                or plan.script != launch.script
                 or (recovery and not self._failed_attempts)
             ):
                 raise LammpsWorkflowSchedulerLinuxError(
@@ -720,6 +776,12 @@ class LammpsWorkflowSchedulerLinux:
             raise LammpsWorkflowSchedulerLinuxError(
                 "attempt topology exceeds the frozen resource envelope"
             )
+        script_inputs: dict[str, object] = {}
+        if launch.script is not None:
+            profile = self._script_environment(facts)
+            script_inputs = {'script': launch.script,
+                             'script_payload': snapshot_script(profile.workspace, launch.script),
+                             'command_environment': profile}
         plan = build_lammps_attempt_plan(
             run_id=facts.run_id,
             attempt_kind=kind,
@@ -735,8 +797,13 @@ class LammpsWorkflowSchedulerLinux:
             sif=self._configuration.sif_path,
             task_input=self._configuration.task_input_path,
             restart_input=self._configuration.restart_input_path,
+            **script_inputs,
         )
         plan.attempt_directory.mkdir(mode=0o700)
+        if plan.script is not None:
+            (plan.attempt_directory / 'work').mkdir(mode=0o700)
+            (plan.attempt_directory / 'scratch').mkdir(mode=0o700)
+            _write_once(plan.attempt_directory / 'operational-script.sh', plan.script_payload, 0o400)
         _write_once(plan.batch_script_path, plan.batch_script, 0o500)
         plan_payload = _attempt_plan_payload(plan, self._configuration)
         _write_once(plan.attempt_directory / "attempt-plan.json", plan_payload, 0o400)
@@ -760,7 +827,9 @@ class LammpsWorkflowSchedulerLinux:
             is not ControllerSchedulerOperationOutcome.SUCCEEDED
         ):
             return LammpsBackendOutcome.failed(
-                "attempt-submission-failed", payload=receipt.command_stderr
+                ("attempt-submission-unknown" if getattr(observation, 'outcome', None)
+                 is ControllerSchedulerOperationOutcome.UNKNOWN else "attempt-submission-failed"),
+                payload=receipt.command_stderr
             )
         job_id = getattr(observation, "claimed_submitted_job_id", None)
         if isinstance(job_id, bool) or not isinstance(job_id, int) or job_id < 1:
@@ -806,6 +875,12 @@ class LammpsWorkflowSchedulerLinux:
         self._require_prepared(facts)
         _, plan = self._bound(attempt_id)
         return plan.attempt_directory
+
+    def attempt_data_directory(self, facts: WorkflowRuntimeFacts, *, attempt_id: str) -> Path:
+        """Keep writable script outputs outside the retained submission controls."""
+        self._require_prepared(facts)
+        _, plan = self._bound(attempt_id)
+        return plan.attempt_directory / 'work' if plan.script is not None else plan.attempt_directory
 
     def observe_attempt(
         self, facts: WorkflowRuntimeFacts, *, attempt_id: str

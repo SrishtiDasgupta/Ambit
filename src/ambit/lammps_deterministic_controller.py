@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .schemas.workflow_observation_request import WorkflowObservationRequest
+from .schemas.workflow_inspection_request import WorkflowInspectionRequest
 from .lammps_workflow_harness import (
     LammpsToolResponse,
     LammpsWorkflowHarness,
@@ -246,6 +247,7 @@ class _Recorder:
         attempt: str | None = None,
         launch: WorkflowLaunchRequest | None = None,
         observation: WorkflowObservationRequest | None = None,
+        inspection: WorkflowInspectionRequest | None = None,
     ) -> LammpsToolResponse:
         call = WorkflowToolCall(
             run_id=self.harness.facts.run_id,
@@ -257,6 +259,7 @@ class _Recorder:
             attempt_id=attempt,
             launch=launch,
             observation=observation,
+            inspection=inspection,
         )
         response = self.harness.execute(call)
         if response.payload is not None:
@@ -572,6 +575,7 @@ def run_lammps_deterministic_controller(
     harness: LammpsWorkflowHarness,
     destination: Path,
     initial_launch: WorkflowLaunchRequest | None = None,
+    recovery_launch: WorkflowLaunchRequest | None = None,
     poll_interval_seconds: float = 30.0,
     qualification_unrelated_attempt_id: str | None = None,
 ) -> LammpsDeterministicControllerResult:
@@ -579,10 +583,17 @@ def run_lammps_deterministic_controller(
 
     if not isinstance(harness, LammpsWorkflowHarness):
         raise LammpsDeterministicControllerError("harness is invalid")
+    if initial_launch is not None and not isinstance(initial_launch, WorkflowLaunchRequest):
+        raise LammpsDeterministicControllerError('initial launch request is invalid')
     # This is the deterministic controller's declared rule, not a backend repair.
-    recovery_launch = WorkflowLaunchRequest(
-        nodes=harness.facts.resources.nodes, tasks=harness.facts.resources.mpi_ranks
-    )
+    if recovery_launch is None:
+        if initial_launch is not None and initial_launch.script is not None:
+            raise LammpsDeterministicControllerError('authored policy requires an explicit recovery launch')
+        recovery_launch = WorkflowLaunchRequest(
+            nodes=harness.facts.resources.nodes, tasks=harness.facts.resources.mpi_ranks
+        )
+    if not isinstance(recovery_launch, WorkflowLaunchRequest):
+        raise LammpsDeterministicControllerError('recovery launch request is invalid')
     if initial_launch is None:
         initial_launch = recovery_launch
     if not isinstance(initial_launch, WorkflowLaunchRequest):
@@ -627,6 +638,8 @@ def run_lammps_deterministic_controller(
             raise LammpsDeterministicControllerError(
                 "restored initial launch request disagrees with controller policy"
             )
+        if len(submitted_requests) > 1 and submitted_requests[1] != recovery_launch:
+            raise LammpsDeterministicControllerError('restored recovery launch request disagrees with controller policy')
     else:
         partial.mkdir(mode=0o700)
         (partial / "payloads").mkdir(mode=0o700)
@@ -727,12 +740,17 @@ def run_lammps_deterministic_controller(
                 raise LammpsDeterministicControllerError(
                     "restored diagnostic attempt is unavailable"
                 )
-            diagnostics = (
-                recorder.call(
+            first_diagnostic = (recorder.call(
+                WorkflowToolName.INSPECT_PATH,
+                inspection=WorkflowInspectionRequest(scope='workspace',
+                    path='attempts/attempt-1/work/task.stderr', operation='read', offset=0, limit=4096),
+            ) if initial_launch.script is not None else recorder.call(
                     WorkflowToolName.READ_ARTIFACT,
                     artifacts=("task-log",),
                     attempt=current_attempt,
-                ),
+                ))
+            diagnostics = (
+                first_diagnostic,
                 recorder.call(
                     WorkflowToolName.READ_ARTIFACT,
                     artifacts=("scheduler-stderr",),

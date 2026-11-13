@@ -29,6 +29,24 @@ must exercise escape attempts, protected-input writes, output/timeout limits and
 equivalent requests from both workflow policies. Source and portable tests do not
 establish isolation on White Lion.
 
+The bounded submission extension selects an exact `/work` POSIX script reference
+(path and SHA256) in the shared launch request. The execution adapter snapshots
+that version before submission and embeds its literal bytes in the container
+invocation submitted to Slurm. Each attempt has separate writable data; submission
+controls are not mounted into the script. Script editing, diagnosis and retry are
+workflow actions. The backend neither edits the program nor substitutes a working
+recipe after failure. The existing frozen restart checker remains disclosed task
+assistance, separately recorded after successful primary execution. Both policies
+receive the same interface; a deterministic policy must explicitly select its
+initial and recovery script versions. This does not settle the scientific oracle,
+assistance sensitivity study or passive evidence design.
+
+Authored submissions use ordinary Slurm jobs without the legacy observer-required
+SPANK flags. Their execution receipts do not establish observed G. Before treating
+this slice as closed, qualify nominal and explicit-repair jobs on the declared
+topology, with the same protected sources installed on every eligible node and
+shared attempt storage. The earlier node3 command-only qualification is insufficient.
+
 ### Observation/execution separation correction — confirmed 2026-11-13
 
 The user confirmed the architecture after the

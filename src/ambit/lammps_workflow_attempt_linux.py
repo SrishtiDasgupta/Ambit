@@ -7,6 +7,11 @@ import re
 import shlex
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+import hashlib
+
+from .schemas.workflow_launch_request import WorkflowScriptReference
+from .workflow_command_execution import CommandEnvironment
+from .workflow_script_submission import script_container_command, validate_script
 
 
 _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]*$")
@@ -64,6 +69,9 @@ class LammpsAttemptPlan:
     batch_script_path: Path
     batch_script: bytes
     sbatch_argv: tuple[str, ...]
+    script: WorkflowScriptReference | None = None
+    script_payload: bytes | None = None
+    command_environment: CommandEnvironment | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.run_id, str) or _RUN_ID.fullmatch(self.run_id) is None:
@@ -97,6 +105,17 @@ class LammpsAttemptPlan:
             or self.sbatch_argv[-1] != str(self.batch_script_path)
         ):
             raise LammpsAttemptPlanError("sbatch argv is invalid")
+        if self.script is None:
+            if self.script_payload is not None or self.command_environment is not None:
+                raise LammpsAttemptPlanError('script execution inputs require a script reference')
+        elif (not isinstance(self.script, WorkflowScriptReference)
+              or not isinstance(self.script_payload, bytes)
+              or not isinstance(self.command_environment, CommandEnvironment)
+              or self.command_environment.run_id != self.run_id
+              or hashlib.sha256(self.script_payload).hexdigest() != self.script.sha256):
+            raise LammpsAttemptPlanError('authored script plan disagrees')
+        else:
+            validate_script(self.script_payload)
 
 
 def build_lammps_attempt_plan(
@@ -115,6 +134,9 @@ def build_lammps_attempt_plan(
     sif: Path,
     task_input: Path,
     restart_input: Path,
+    script: WorkflowScriptReference | None = None,
+    script_payload: bytes | None = None,
+    command_environment: CommandEnvironment | None = None,
 ) -> LammpsAttemptPlan:
     """Build one immutable attempt without executing or writing anything."""
 
@@ -150,6 +172,15 @@ def build_lammps_attempt_plan(
     attempt = workspace / "attempts" / f"attempt-{ordinal}"
     script_path = attempt / "attempt.sbatch"
     ranks_per_node = mpi_ranks // nodes
+    if script is not None:
+        if (command_environment is None or command_environment.run_id != run_id
+                or command_environment.runtime != apptainer or command_environment.image != sif
+                or script_payload is None or hashlib.sha256(script_payload).hexdigest() != script.sha256):
+            raise LammpsAttemptPlanError('authored script environment or bytes disagree')
+        validate_script(script_payload)
+    elif script_payload is not None or command_environment is not None:
+        raise LammpsAttemptPlanError('script execution inputs require an explicit script request')
+    output = attempt / 'work' if script is not None else attempt
 
     common = (
         str(srun),
@@ -166,7 +197,7 @@ def build_lammps_attempt_plan(
         "--bind",
         f"{restart_input}:/ambit/input/restart-validation.in:ro",
         "--bind",
-        f"{attempt}:/ambit/output",
+        f"{output}:/ambit/output",
         "--pwd",
         "/ambit/output",
         str(sif),
@@ -186,21 +217,39 @@ def build_lammps_attempt_plan(
         "-log",
         "/ambit/output/restart-validation.log",
     )
+    execution_command = _quote(execution)
+    restart_command = _quote(restart)
+    if script is not None:
+        assert command_environment is not None and script_payload is not None
+        rank_command = script_container_command(command_environment, script_payload,
+                                                work=output, scratch=attempt / 'scratch')
+        execution_command = _quote((*common[:7], '--export=NONE', str(shell), '-c', rank_command))
+        checker_mounts = [item.destination for item in command_environment.read_only_files
+                          if item.source == restart_input and item.destination.startswith('/checker/')]
+        if len(checker_mounts) != 1:
+            raise LammpsAttemptPlanError('authored execution requires the frozen restart checker mount')
+        checker_program = 'exec ' + _quote(('/opt/ambit/lammps/bin/lmp', '-in', checker_mounts[0],
+                                           '-log', '/work/restart-validation.log'))
+        checker_command = script_container_command(command_environment, checker_program.encode(),
+                                                   work=output, scratch=attempt / 'scratch')
+        restart_command = _quote((*common[:7], '--export=NONE', str(shell), '-c', checker_command))
+    def output_path(name: str) -> str:
+        return shlex.quote(str(output / name)) if script is not None else name
     lines = (
         f"#!{shell}",
         "set -u",
         f"cd {shlex.quote(str(attempt))}",
         "set +e",
-        f"{_quote(execution)} > task.stdout 2> task.stderr",
+        f"{execution_command} > {output_path('task.stdout')} 2> {output_path('task.stderr')}",
         "execution_rc=$?",
         "printf '%s\\n' \"$execution_rc\" > execution.returncode",
         "restart_rc=125",
         "if [ \"$execution_rc\" -eq 0 ]; then",
-        f"  {_quote(restart)} > restart-validation.stdout 2> restart-validation.stderr",
+        f"  {restart_command} > {output_path('restart-validation.stdout')} 2> {output_path('restart-validation.stderr')}",
         "  restart_rc=$?",
         "else",
-        "  : > restart-validation.stdout",
-        "  : > restart-validation.stderr",
+        f"  : > {output_path('restart-validation.stdout')}",
+        f"  : > {output_path('restart-validation.stderr')}",
         "fi",
         "printf '%s\\n' \"$restart_rc\" > restart-validation.returncode",
         "exit 0",
@@ -209,8 +258,7 @@ def build_lammps_attempt_plan(
     sbatch_argv = (
         str(sbatch),
         "--parsable",
-        f"--ambit-run-id={run_id}",
-        f"--ambit-attempt={ordinal}",
+        *((f"--ambit-run-id={run_id}", f"--ambit-attempt={ordinal}") if script is None else ()),
         f"--job-name=ambit-{run_id}-a{ordinal}",
         f"--nodes={nodes}",
         f"--ntasks={mpi_ranks}",
@@ -235,4 +283,7 @@ def build_lammps_attempt_plan(
         batch_script_path=script_path,
         batch_script=batch_script,
         sbatch_argv=sbatch_argv,
+        script=script,
+        script_payload=script_payload,
+        command_environment=command_environment,
     )

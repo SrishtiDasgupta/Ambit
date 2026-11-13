@@ -244,6 +244,13 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
         model_id=arguments.model_id,
         sampling_parameters=sources["sampling_parameters"],
     )
+    command_environment = None
+    if arguments.command_environment is not None or arguments.command_environment_sha256 is not None:
+        if arguments.command_environment is None or arguments.command_environment_sha256 is None:
+            raise ValueError("both command environment and digest are required")
+        command_environment = load_command_environment(arguments.command_environment, arguments.command_environment_sha256)
+        if command_environment.run_id != facts.run_id:
+            raise ValueError("command environment run disagrees")
     scheduler = LammpsWorkflowSchedulerLinux(
         LammpsWorkflowSchedulerLinuxConfiguration(
             scheduler_cluster=arguments.scheduler_cluster,
@@ -271,14 +278,8 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
             decision_source_identity=f"blablador:{arguments.model_id}",
             command_timeout_seconds=arguments.command_timeout_seconds,
         ),
+        command_environment=command_environment,
     )
-    command_environment = None
-    if arguments.command_environment is not None or arguments.command_environment_sha256 is not None:
-        if arguments.command_environment is None or arguments.command_environment_sha256 is None:
-            raise ValueError("both command environment and digest are required")
-        command_environment = load_command_environment(arguments.command_environment, arguments.command_environment_sha256)
-        if command_environment.run_id != facts.run_id:
-            raise ValueError("command environment run disagrees")
     backend = LammpsWorkflowBackendLinux(
         scheduler=scheduler,
         command_environment=command_environment,

@@ -14,7 +14,7 @@ from typing import Protocol
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .schemas.workflow_inspection_request import WorkflowInspectionRequest
 from .schemas.workflow_command_request import WorkflowCommandRequest
-from .workflow_command_execution import CommandEnvironment, execute_workflow_command
+from .workflow_command_execution import CommandEnvironment, execute_workflow_command, validate_command_environment
 from .workflow_inspection import inspect_workflow_path
 from . import lammps_task_oracle as _loaded_oracle
 from .lammps_task_oracle import LammpsOracleDisposition, evaluate_lammps_task
@@ -270,6 +270,14 @@ class LammpsWorkflowBackendLinux:
         return {"environment": document,
                 "environment_sha256": hashlib.sha256(_canonical(document)).hexdigest(),
                 "workspace_in_command": "/work", "scratch_in_command": "/scratch",
+                "script_submission": {
+                    "reference_fields": ["path", "sha256"], "maximum_script_bytes": 32768,
+                    "language": "posix-shell-utf8", "placement": "one-script-per-requested-rank",
+                    "attempt_work_directory": "/work", "attempt_scratch_directory": "/scratch",
+                    "authoring_files_copied": False, "script_bytes_snapshotted": True,
+                    "checker_policy": "frozen-restart-validation-after-success",
+                    "native_qualified": False,
+                },
                 "platform_qualified": False}
 
     def execute_command(self, facts: WorkflowRuntimeFacts, *,
@@ -362,7 +370,15 @@ class LammpsWorkflowBackendLinux:
         launch: WorkflowLaunchRequest,
     ) -> LammpsBackendOutcome:
         self._require_prepared(facts)
+        if launch.script is not None:
+            if self._command_environment is None:
+                raise LammpsWorkflowBackendLinuxError('authored submission requires a command environment')
+            validate_command_environment(self._command_environment)
         return self._scheduler.submit_attempt(facts, recovery=recovery, launch=launch)
+
+    def _attempt_data(self, facts: WorkflowRuntimeFacts, attempt_id: str) -> Path:
+        method = getattr(self._scheduler, 'attempt_data_directory', self._scheduler.attempt_directory)
+        return method(facts, attempt_id=attempt_id)
 
     def observe_attempt(
         self, facts: WorkflowRuntimeFacts, *, attempt_id: str
@@ -419,6 +435,8 @@ class LammpsWorkflowBackendLinux:
         attempt = self._scheduler.attempt_directory(
             facts, attempt_id=attempt_id
         )
+        if attempt_name not in ('batch.stdout', 'batch.stderr'):
+            attempt = self._attempt_data(facts, attempt_id)
         return attempt / attempt_name
 
     def inspect_path(
@@ -480,6 +498,7 @@ class LammpsWorkflowBackendLinux:
         facts: WorkflowRuntimeFacts,
         attempt: Path,
         oracle_payload: bytes,
+        data: Path | None = None,
     ) -> tuple[str, ...]:
         final = Path(facts.workspace_path) / "selected"
         partial = Path(facts.workspace_path) / "selected.partial"
@@ -500,8 +519,9 @@ class LammpsWorkflowBackendLinux:
         }
         payloads: dict[str, bytes] = {"oracle-result.json": oracle_payload}
         for destination, (source, allow_empty) in candidates.items():
+            root = attempt if source in ('batch.stderr', 'batch.stdout') or data is None else data
             payload = _regular(
-                attempt / source,
+                root / source,
                 source,
                 allow_empty=allow_empty,
                 optional=True,
@@ -578,14 +598,15 @@ class LammpsWorkflowBackendLinux:
         attempt = self._scheduler.attempt_directory(
             facts, attempt_id=self._completed_attempt_id
         )
+        data = self._attempt_data(facts, self._completed_attempt_id)
         task_input, specification_payload = self._sources(facts)
         specification = decode_lammps_task_specification(specification_payload)
-        log_payload = _regular(attempt / "log.lammps", "LAMMPS log", allow_empty=True)
+        log_payload = _regular(data / "log.lammps", "LAMMPS log", allow_empty=True)
         task_stderr = _regular(
-            attempt / "task.stderr", "launcher stderr", allow_empty=True
+            data / "task.stderr", "launcher stderr", allow_empty=True
         )
         restart_stderr = _regular(
-            attempt / "restart-validation.stderr",
+            data / "restart-validation.stderr",
             "restart validation stderr",
             allow_empty=True,
         )
@@ -597,13 +618,13 @@ class LammpsWorkflowBackendLinux:
             input_payload=task_input,
             log_payload=log_payload,
             final_data_payload=_regular(
-                attempt / "final.data", "final data", optional=True
+                data / "final.data", "final data", optional=True
             ),
             restart_payload=_regular(
-                attempt / "final.restart", "final restart", optional=True
+                data / "final.restart", "final restart", optional=True
             ),
             restart_validation_log_payload=_regular(
-                attempt / "restart-validation.log",
+                data / "restart-validation.log",
                 "restart validation log",
                 allow_empty=True,
                 optional=True,
@@ -623,6 +644,7 @@ class LammpsWorkflowBackendLinux:
             facts=facts,
             attempt=attempt,
             oracle_payload=oracle_payload,
+            data=data,
         )
         passed = result.disposition is LammpsOracleDisposition.PASSED
         return LammpsBackendOutcome.succeeded(

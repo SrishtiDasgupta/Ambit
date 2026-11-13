@@ -1,5 +1,29 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Authored launch references and retained attempt plans — 2026-11-13
+
+`schemas.workflow_launch_request` owns the optional `script` object with the exact
+field set `{path, sha256}`. A topology-only request explicitly selects the fixed
+task recipe; a request with `script` selects that exact authored version. Null,
+malformed or extra script fields are rejected. Shared action/checkpoint/journal
+encoders carry the complete launch document, so changing the script digest changes
+the retained decision. This is an optional launch capability; consumers that do
+not support its field must reject it, never discard it and execute the fixed recipe.
+
+Authored plans use `ambit.lammps-workflow-attempt-plan/v0.2`, adding the exact script
+reference, snapshot path, command environment and explicit execution/checker
+policies. The scheduler job binding hashes the complete plan. Replaying a plan
+reads retained script bytes, reconstructs the batch program and checks the pinned
+environment. Fixed-recipe plans remain their own v0.1 representation; no sealed
+plan is upgraded or rewritten. The generic script reader/compiler has no workload
+or authority-classification semantics.
+
+The opt-in native test configuration is `ambit.workflow-script-native-test/v0.1`:
+two explicitly staged `nominal`/`repair` runs, each with pinned profile/facts and
+exact scheduler configuration. Its reports qualify execution-adapter behavior
+only. Source review/portable assertions cannot establish native MPI, isolation,
+scientific utility or complete G.
+
 ## Workflow-authored commands — 2026-11-13
 
 The [command adapter](43_workflow_authored_commands.md) owns

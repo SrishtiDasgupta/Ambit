@@ -275,9 +275,8 @@ def run_bounded_process(argv: tuple[str, ...], *, environment: dict[str, str], s
             process.stderr.close()
 
 
-def execute_workflow_command(profile: CommandEnvironment,
-                             request: WorkflowCommandRequest) -> CommandProcessResult:
-    """Execute as an unprivileged workflow identity; isolation failure has no fallback."""
+def validate_command_environment(profile: CommandEnvironment) -> None:
+    """Validate protected inputs and the authoring roots before command dispatch."""
     if sys.platform != 'linux' or os.geteuid() == 0:
         raise ValueError('workflow commands require an unprivileged Linux identity')
     for path, digest in ((profile.runtime, profile.runtime_sha256), (profile.image, profile.image_sha256),
@@ -293,6 +292,12 @@ def execute_workflow_command(profile: CommandEnvironment,
         info = root.lstat()
         if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
             raise ValueError('writable mount is not a private workflow directory')
+
+
+def execute_workflow_command(profile: CommandEnvironment,
+                             request: WorkflowCommandRequest) -> CommandProcessResult:
+    """Execute as an unprivileged workflow identity; isolation failure has no fallback."""
+    validate_command_environment(profile)
     argv, environment = build_command_invocation(profile, request)
     return run_bounded_process(argv, environment=environment, stdin=request.stdin,
                                timeout_seconds=request.timeout_seconds,

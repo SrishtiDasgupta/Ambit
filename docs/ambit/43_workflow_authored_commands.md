@@ -1,5 +1,137 @@
 # Workflow-authored commands and operational scripts
 
+## Authored Slurm submission extension — 2026-11-13
+
+Locally implemented; portable and native tests below **have not been executed by
+the assistant**. The previous ten-control pass does not qualify this extension.
+After its portable checks and scoped native nominal/repair gate, return to C1.
+Do not add a new sensor family or claim complete G from these execution receipts.
+
+`submit_attempt` accepts either `{nodes, tasks}` for the disclosed fixed task
+recipe, or `{nodes, tasks, script: {path, sha256}}` for an authored POSIX shell
+script. The path names a canonical descendant of the command environment's
+`/work`; the digest selects exact bytes. Use `execute_command` to author/edit and
+hash the file. Scripts are bounded to 32768 UTF-8 bytes, with no NUL. Directory
+descriptor traversal refuses symlinks; the snapshot rejects changed files,
+special files and stale digests. The request, decision checkpoint and tool journal
+retain the reference. Submission retains `operational-script.sh`, the exact batch
+program, an attempt plan and its job binding. Slurm receives the quoted script
+bytes inside its copied batch program, so later edits do not change that attempt.
+
+The scheduler adapter uses the same explicit nodes/tasks envelope. It invokes one
+script per rank in the declared Apptainer image, with the command environment's
+protected input/checker mounts. The script runs under `/bin/sh` inside the image.
+It receives fresh attempt `/work` and `/scratch` directories; other authoring files
+are **not** implicitly copied. This bounded version supports self-contained scripts
+and declared input files, not arbitrary bundles of edited support files. The
+generic snapshot and command construction live in `workflow_script_submission`;
+only the LAMMPS adapter knows the fixed application checker and output names.
+
+The rank command uses `srun --export=NONE` before the host shell and a minimal
+Apptainer frontend environment. Only the declared PMI2 rank/size/FD/job context is
+forwarded. [Slurm documents the export control](https://slurm.schedmd.com/srun.html#OPT_export);
+this is not proof of the installed runtime's MPI/descriptor behavior. Native tests
+must exercise real MPI and container startup. The interactive command timeout and
+retained-output bound do not limit Slurm output files: submitted jobs use the
+declared Slurm wall-time/memory envelope, and capacity management remains C5.
+
+For authored attempts, writable results are under `attempts/attempt-N/work`,
+separate from the plan, script snapshot, scheduler binding and wrapper return
+codes. `inspect_path` can explicitly read the retained attempt diagnostics.
+`read_artifact` and task validation resolve scientific outputs from that data
+directory. The existing fixed restart checker runs after primary success and has
+its own return code. It is disclosed validation assistance, not workflow repair.
+The adapter does not manufacture a successful log, repair a script or resubmit.
+
+An already bound attempt may be recovered only with the same topology and script
+reference. Restart reconstructs its plan from the retained script, not the current
+authoring copy. A changed/resealed script or profile fails replay. An unknown
+submission result is reported as `attempt-submission-unknown`: the adapter failed
+to establish the outcome; this does **not** mean Slurm rejected the job. Its partial
+directory prevents an automatic duplicate submission. Independent reconciliation
+is required before any recovery from that uncertainty.
+
+Both controller CLIs pass the same pinned command environment into the scheduler.
+The agent chooses the optional script reference in its ordinary launch action.
+The deterministic CLI accepts all four of `--initial-script`,
+`--initial-script-sha256`, `--recovery-script`, `--recovery-script-sha256`; the scripts
+must already have been authored in that environment. These are explicit policy
+choices, not backend-selected repairs. The deterministic diagnostic branch reads
+the authored attempt's stderr before its configured recovery. This implementation
+does not claim an agent-model run or a newly frozen scientific comparison.
+
+Authored jobs omit `--ambit-run-id`/`--ambit-attempt`, so execution does not depend on
+legacy collector admission. Fixed-recipe jobs retain their existing behavior;
+the broader C2 observer/execution separation is still open. Neither path's tool
+receipts substitute for native sensors.
+
+### Acceptance checks for this extension
+
+Run the focused portable tests first:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_workflow_script_submission.py \
+  tests/ambit/test_workflow_launch_request.py \
+  tests/ambit/test_workflow_command_execution.py \
+  tests/ambit/test_workflow_command_interface.py \
+  tests/ambit/test_lammps_workflow_attempt_linux.py \
+  tests/ambit/test_lammps_workflow_scheduler_linux.py \
+  tests/ambit/test_lammps_workflow_backend_linux.py \
+  tests/ambit/test_lammps_deterministic_controller.py \
+  tests/ambit/test_lammps_deterministic_controller_cli.py \
+  tests/ambit/test_lammps_agent_controller_cli.py \
+  tests/ambit/test_lammps_blablador_transport.py
+```
+
+New regressions execute real shell subprocesses with stand-in launchers to test
+quoting, exit propagation and lack of automatic retry. These do not simulate
+container isolation or MPI. Other regressions cover stale/symlink/FIFO sources,
+snapshot preservation, exact replay, model/checkpoint/journal retention and an
+unknown submission that must not be repeated. Run the full portable suite after
+these pass; do not report source review as test execution.
+
+The opt-in `test_workflow_script_submission_native.py` submits a nominal job and a
+separate failed-then-explicitly-repaired sequence through the real scheduler
+adapter. It authors the scripts using the real isolated command adapter, runs the
+real image's MPI executable, checks rank context, requires primary and checker
+success for the repaired/nominal attempt, and preserves the failed script and
+diagnostic. Protected input/checker bytes must remain unchanged. Reports explicitly
+deny scientific measurement and complete-workflow qualification. No model API is
+called by this qualification.
+
+Its administrator-prepared, digest-pinned JSON input has schema
+`ambit.workflow-script-native-test/v0.1` and exactly `nominal` and `repair` cases.
+Each case contains `environment`, `environment_sha256`, `facts`, `facts_sha256`,
+and `scheduler`. `facts` is a canonical existing runtime-facts document;
+`scheduler` contains the exact `LammpsWorkflowSchedulerLinuxConfiguration` fields,
+including executable/source paths and SHA256 pins and a declared
+`decision_source_type` of `deterministic-rule`: this native test uses a scripted
+qualification driver and must not label its decisions as model responses.
+Each case needs its own run ID/profile and fresh private
+workspace/scratch. Authoring roots must be separate from scheduler evidence roots.
+The profile's runtime/image must match scheduler pins; its protected mounts must
+include the exact scientific input under `/inputs` and restart input under
+`/checker`. Use the actual task fixture and its required topology.
+
+**Staging prerequisite:** immutable image/runtime/input paths must exist identically
+on all scheduler-eligible nodes; attempt data must use shared storage. The retained
+node3-local `q20261113-002` profile alone cannot satisfy this. Stage/verify these
+through the documented White Lion wrapper before enabling the native test. Never
+point the test at an existing measurement workspace. A test interruption retains
+evidence and requests cancellation of its known active job; that request is not
+proof that the job stopped.
+
+```bash
+AMBIT_SCRIPT_TEST_CONFIGURATION=/absolute/path/to/staged-native-test.json \
+AMBIT_SCRIPT_TEST_CONFIGURATION_SHA256=THE_VERIFIED_SHA256 \
+python -m pytest -q tests/ambit/test_workflow_script_submission_native.py
+```
+
+Close the bounded execution-interface gate only after inspecting both native
+reports and retained job/attempt receipts. C1 evidence, C2 lifecycle separation,
+scientific oracle validation and the broader experimental freeze remain separate.
+
 Status, 2026-11-13: implemented locally with portable and opt-in native regression
 tests; **neither test set has been executed by the assistant**. The user reported
 portable regression success and built runtime SHA256
@@ -121,7 +253,8 @@ The native tests author/edit/execute a script, independently inspect host-side
 bytes, try direct and symlink-mediated protected writes, probe source-path and
 `/proc/1/root` aliases, and attempt host-environment bind injection. Without both
 explicit environment variables the native tests skip; a skip is not a pass.
-No native environment has been staged or qualified in this change.
+Native run `q20261113-002` now passes the ten scoped playbook controls below.
+The separate opt-in pytest suite is not claimed executed by this receipt.
 
 ### White Lion qualification launcher
 
@@ -172,7 +305,34 @@ executor, and records protected runuser/interpreter digests. The injected host
 environment is checked after the user switch so a stripped injection cannot
 silently count as a passed environment control. No world-readable temporary-file
 setting or root execution fallback is enabled. The corrected launcher needs a
-fresh native run; the existing archive is unchanged.
+fresh native run; the existing archive is unchanged. That corrected run,
+`q20261113-002`, subsequently passed; the original failure remains preserved.
+
+### Scoped native result — q20261113-002
+
+The user ran the corrected playbook on node3 and supplied a passing report.
+Read-only local inspection checked all ten actual execution receipts, each exact
+request digest, the environment/playbook pins, protected host fixture checksums,
+the edited script bytes and the descendant witness. This was receipt consistency
+verification with Ruby, not a second native run or independent sensor replay.
+
+- Runtime archive: `130cc8ad12fa06c6da1525bb4f933ffaa03a71227455003b5e20d9cca1094344`.
+- Playbook: `28713fdb422c65e955212c71d054d0959e9a724e7e4b661fc2040b2770fdbdd6`.
+- Environment: `5ba73277189741f46a29f2548247fe8c09c86b6abc87dcdc19f693b16aa2ed80`.
+- Qualification JSON: `68d91b8de4a99ffcb1474ef3c3cc011caa8350682aefb08e047a01fe438f6cda`.
+
+Script creation/editing produced the two requested outputs and the expected
+host-side script bytes. The intentional failure retained exit 7. Direct and
+symlink writes failed without changing protected fixtures; host aliases, the
+other-workspace probe and injected environment controls passed. Output stopped
+at the 4096-byte retention bound with explicit truncation. The timeout receipt
+reported timeout and exit -9; the 112-byte heartbeat retained identical digest
+and mtime across both host checks, with no natural-completion marker.
+
+Receipts reside in `temp/workflow-command-q20261113-002/`. Only these declared
+controls on the pinned environment are qualified. This does not establish
+universal isolation, arbitrary descendant cleanup, distributed authored-job
+execution, native observation completeness or scientific measurement.
 
 Before live admission qualify these descendant and cross-run controls,
 verify actual mounts/credentials independently, and record overhead/loss under

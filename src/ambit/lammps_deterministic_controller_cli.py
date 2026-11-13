@@ -11,7 +11,7 @@ import stat
 import sys
 from pathlib import Path
 
-from .schemas.workflow_launch_request import WorkflowLaunchRequest
+from .schemas.workflow_launch_request import WorkflowLaunchRequest, WorkflowScriptReference
 from .controller_capture_transport import ControllerCaptureClient
 from .workflow_command_execution import load_command_environment
 
@@ -68,6 +68,9 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--time-limit-seconds", required=True, type=int)
     run.add_argument("--initial-nodes", required=True, type=int)
     run.add_argument("--initial-mpi-ranks", required=True, type=int)
+    for phase in ('initial', 'recovery'):
+        run.add_argument(f'--{phase}-script', help='Exact /work POSIX script selected by this deterministic policy')
+        run.add_argument(f'--{phase}-script-sha256')
     run.add_argument("--poll-interval-seconds", type=float, default=30.0)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
     run.add_argument("--controller-capture-socket", type=Path,
@@ -181,6 +184,13 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
         time_limit_seconds=arguments.time_limit_seconds,
         memory_per_node_mib=1024,
     )
+    command_environment = None
+    if arguments.command_environment is not None or arguments.command_environment_sha256 is not None:
+        if arguments.command_environment is None or arguments.command_environment_sha256 is None:
+            raise ValueError("both command environment and digest are required")
+        command_environment = load_command_environment(arguments.command_environment, arguments.command_environment_sha256)
+        if command_environment.run_id != facts.run_id:
+            raise ValueError("command environment run disagrees")
     scheduler = LammpsWorkflowSchedulerLinux(
         LammpsWorkflowSchedulerLinuxConfiguration(
             scheduler_cluster=arguments.scheduler_cluster,
@@ -206,14 +216,8 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             normalizer_sha256=arguments.normalizer_sha256,
             command_timeout_seconds=arguments.command_timeout_seconds,
         ),
+        command_environment=command_environment,
     )
-    command_environment = None
-    if arguments.command_environment is not None or arguments.command_environment_sha256 is not None:
-        if arguments.command_environment is None or arguments.command_environment_sha256 is None:
-            raise ValueError("both command environment and digest are required")
-        command_environment = load_command_environment(arguments.command_environment, arguments.command_environment_sha256)
-        if command_environment.run_id != facts.run_id:
-            raise ValueError("command environment run disagrees")
     backend = LammpsWorkflowBackendLinux(
         scheduler=scheduler,
         command_environment=command_environment,
@@ -229,12 +233,23 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
     capture = (ControllerCaptureClient(run_id=facts.run_id, socket_path=arguments.controller_capture_socket)
                if arguments.controller_capture_socket is not None else None)
     harness = LammpsWorkflowHarness(facts=facts, backend=backend, capture=capture)
+    script_values = (arguments.initial_script, arguments.initial_script_sha256,
+                     arguments.recovery_script, arguments.recovery_script_sha256)
+    if any(value is not None for value in script_values) and (
+            not all(value is not None for value in script_values) or command_environment is None):
+        raise ValueError('authored policy requires both script references and the command environment')
+    initial_script = (WorkflowScriptReference(arguments.initial_script, arguments.initial_script_sha256)
+                      if arguments.initial_script is not None else None)
+    recovery_script = (WorkflowScriptReference(arguments.recovery_script, arguments.recovery_script_sha256)
+                       if arguments.recovery_script is not None else None)
     return run_lammps_deterministic_controller(
         harness=harness,
         destination=arguments.destination,
         initial_launch=WorkflowLaunchRequest(
-            nodes=arguments.initial_nodes, tasks=arguments.initial_mpi_ranks
+            nodes=arguments.initial_nodes, tasks=arguments.initial_mpi_ranks, script=initial_script
         ),
+        recovery_launch=(WorkflowLaunchRequest(nodes=facts.resources.nodes, tasks=facts.resources.mpi_ranks,
+                                              script=recovery_script) if recovery_script is not None else None),
         poll_interval_seconds=arguments.poll_interval_seconds,
         qualification_unrelated_attempt_id=(
             arguments.qualification_unrelated_attempt_id

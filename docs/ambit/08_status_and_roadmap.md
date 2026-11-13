@@ -1,5 +1,38 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Connect authored script versions to explicit Slurm attempts
+
+Implemented the shared launch script reference, bounded descriptor-based snapshot,
+isolated rank command construction and exact per-attempt plan/job binding. A
+different script cannot reuse a bound attempt; unknown submission keeps partial
+evidence and cannot automatically submit again. The fixed restart checker remains
+explicit task assistance. Authored output is separate from submission controls.
+Agent requests and deterministic initial/recovery selections use the same path.
+Authored ordinary Slurm submission omits legacy observer-admission flags; broader
+observer/execution separation remains C2 work.
+
+Added portable regressions, including real shell exit/quoting controls, and an
+opt-in real Slurm/Apptainer/MPI nominal plus explicit-repair test. Tests/builds have
+not been run by the assistant; no native pass or gap closure is claimed. The
+[focused acceptance procedure](43_workflow_authored_commands.md#acceptance-checks-for-this-extension)
+requires cluster-visible staged sources and fresh shared attempt storage; the
+node3-local command profile is insufficient. After this bounded gate, return to
+C1. No Python, pytest, Git, SSH or Ansible command was run by the assistant.
+
+## 2026-11-13 — Qualify ten native command-environment controls
+
+User completed node3 run `q20261113-002` after managed CVMFS cleanup reclaimed
+about 2.68 GB. Report verification is pass for ten declared controls; full-workflow
+qualification and scientific measurement remain false. Read-only Ruby checks of
+the fetched files verified all request/profile/playbook pins and receipt outcomes,
+protected fixture checksums, authored script bytes and the unchanged positive
+112-byte descendant heartbeat with no natural-completion marker. Report SHA256:
+`68d91b8de4a99ffcb1474ef3c3cc011caa8350682aefb08e047a01fe438f6cda`.
+Recorded [scope and runtime identities](43_workflow_authored_commands.md#scoped-native-result--q20261113-002).
+No assistant-run Python/pytest, Git or remote commands. The scoped environment
+gate is passed; authored distributed submission, observer independence and full G
+remain open. CVMFS quota remains 10000 MB; cleanup was not a persistent quota change.
+
 ## 2026-11-13 — Diagnose native command qualification launcher failure
 
 Inspected saved log and receipts for `q20261113-001`: all ten controls failed

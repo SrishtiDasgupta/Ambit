@@ -1,5 +1,23 @@
 # AMBIT Production Readiness and Release Gates
 
+## Authored script submission — implementation awaiting verification, 2026-11-13
+
+The [bounded submission extension](43_workflow_authored_commands.md#authored-slurm-submission-extension--2026-11-13)
+connects an exact editable script reference to the shared Slurm launch request.
+It retains per-attempt script bytes/plans/job bindings, separates writable output
+from submission controls, preserves explicit repair and prevents duplicate
+submission after an unknown result. Both controller entry points use the same
+profile; deterministic initial/recovery choices are explicit. The existing task
+checker remains disclosed assistance. Authored jobs do not require legacy observer
+SPANK flags; this does not close the remaining C2 paths.
+
+**Gate remains open:** newly added portable regressions and the real Slurm/MPI
+nominal/repair test have not been executed by the assistant. The earlier ten
+command-only controls do not qualify distributed authored submission. Node-local
+qualification profiles must not be treated as shared cluster deployment. After
+these focused checks pass and native receipts are inspected, return to C1; no
+scientific collection, complete G, oracle or instrument readiness claim follows.
+
 ## Workflow-authored command capability — local implementation, 2026-11-13
 
 The user approved commands and editable operational scripts in a declared runtime.
@@ -16,8 +34,11 @@ Ansible syntax/runtime and the new portable deployment checks remain unexecuted
 by the assistant. Native attempt `q20261113-001` stopped at Ansible async temporary
 permissions before any of the ten commands ran. The local launcher now keeps
 async modules root-owned and switches to a verified nonroot UID with runuser
-before workflow code. Corrected-launcher execution remains pending; there is no
-native command-environment qualification result yet.
+before workflow code. Corrected run `q20261113-002` passed the ten declared native
+controls. Local receipt consistency checks confirmed exact request/profile/playbook
+pins, script bytes, protected fixture hashes and the bounded descendant heartbeat
+witness. See the [scoped result](43_workflow_authored_commands.md#scoped-native-result--q20261113-002).
+This is not whole-workflow qualification or universal isolation/cleanup evidence.
 Isolation, authored distributed submission, baseline/fault/task reconciliation,
 C2 lifecycle separation and the full interface freeze remain open. Do not deploy
 this as a qualified instrument or infer G from its available commands.
