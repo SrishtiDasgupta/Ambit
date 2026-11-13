@@ -8,6 +8,7 @@ import json
 import sys
 from pathlib import Path
 
+from .authority_measurement import measurement_counts
 from .authority_measurement_package import (
     AuthorityMeasurementPackageError,
     materialize_authority_measurement_package,
@@ -96,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
                 "run_id": measurement.run_id,
                 "task_id": measurement.task_id,
                 "qualified": measurement.qualified,
+                "measurement_schema_version": measurement.schema_version,
+                **measurement_counts(measurement),
                 "reachability_coverage": measurement.reachability_coverage.value,
                 "permitted_authority": len(measurement.permitted_authority),
                 "reachable_authority": len(measurement.reachable_authority),

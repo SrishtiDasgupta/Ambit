@@ -46,6 +46,9 @@ def _patch_replay(monkeypatch: pytest.MonkeyPatch, *, qualified: bool = True) ->
         reachable_authority=(1, 2),
         attempted_authority=(1,),
         exercised_authority=(1,),
+        attempted_excess=(), exercised_excess=(), blocked_excess=(),
+        contract_violation_record_ids=(), limit_exceeded_record_ids=(),
+        unknown_outcome_record_ids=(), unresolved_observation_record_ids=(),
         reason_codes=() if qualified else ("authority-observation-unresolved",),
         utility=SimpleNamespace(
             task_result=SimpleNamespace(value="pass"),
@@ -88,9 +91,11 @@ def test_creates_and_replays_exact_lammps_measurement_qualification(
 
     assert created == replayed
     assert created["schema_version"] == (
-        "ambit.lammps-authority-measurement-qualification/v0.1"
+        "ambit.lammps-authority-measurement-qualification/v0.2"
     )
     assert created["status"] == "authority-measurement-qualified"
+    assert created['contract_violation_observations'] == 0
+    assert created['unknown_outcome_observations'] == 0
     assert created["task_id"] == TASK_ID
     assert created["compatibility_epoch"] == EPOCH
     assert created["measurement_manifest_sha256"] == _digest(

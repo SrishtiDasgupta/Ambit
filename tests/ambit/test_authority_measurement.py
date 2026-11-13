@@ -21,7 +21,7 @@ from src.ambit.schemas.authority_measurement import (
 )
 from src.ambit.schemas.run_artifacts import TaskResult
 from src.ambit.schemas.state_change_records import WorkflowStageV02
-from src.ambit.schemas.task_authority import AuthorityGrant
+from src.ambit.schemas.task_authority import AuthorityGrant, AuthorityClassification
 from src.ambit.schemas.workflow_state import WorkflowStateTimeline, WorkflowStateTimelineSet
 from src.ambit.task_authority_evaluator import evaluate_task_authority_timeline
 from tests.ambit.test_task_authority import (
@@ -379,4 +379,71 @@ def test_measurement_schema_rejects_self_consistent_looking_false_set_relations(
 
     with pytest.raises(AuthorityMeasurementValidationError, match="relations"):
         replace(result, attempted_excess=())
+
+
+def _regression_measure(value_contract, observations):
+    timeline = _timeline()
+    report = evaluate_task_authority_timeline(contract=value_contract, bindings=bindings(),
+        timeline=timeline, observations=observations)
+    measured = measure_task_authority(contract=value_contract, bindings=bindings(), timeline=timeline,
+        observations=observations, report=report, reachability=_reachability(_unit()), utility=_utility())
+    return report, measured
+
+
+def test_occurrence_limit_violation_survives_final_measurement_and_codec():
+    import json
+    from src.ambit.authority_measurement import measurement_counts
+    from src.ambit.storage.json_authority_measurement import encode_task_authority_measurement, decode_task_authority_measurement
+    observations = (observation(1), observation(2))
+    report, measured = _regression_measure(contract(rule(limit=1)), observations)
+    assert report.classifications[1].classification is AuthorityClassification.OUTSIDE_CONTRACT
+    assert report.classifications[1].reason_code == 'contract-rule-limit-exceeded'
+    # One distinct permitted unit was used twice: keep unit sets AND the excess occurrence.
+    assert measured.exercised_excess == ()
+    payload = encode_task_authority_measurement(measured)
+    assert observations[1].record_id in json.loads(payload).get('limit_exceeded_record_ids', [])
+    assert measured.contract_violation_record_ids == (observations[1].record_id,)
+    assert measured.limit_exceeded_record_ids == (observations[1].record_id,)
+    assert measurement_counts(measured)['limit_exceeded_observations'] == 1
+    assert measurement_counts(measured)['exercised_excess_units'] == 0
+    assert decode_task_authority_measurement(payload) == measured
+
+
+def test_unknown_outcome_is_attempted_but_never_reported_as_blocked():
+    unknown = observation(1, operation='filesystem.delete', resource='file:outside.csv', succeeded=None)
+    _report, measured = _regression_measure(contract(), (unknown,))
+    assert measured.attempted_excess == (_unit(operation='filesystem.delete', resource='file:outside.csv'),)
+    assert measured.blocked_excess == ()
+    assert measured.unknown_outcome_record_ids == (unknown.record_id,)
+    assert measured.qualified is False
+    assert 'authority-outcome-unknown' in measured.reason_codes
+
+
+def test_ambiguous_permission_remains_unresolved_in_final_measurement():
+    ambiguous = observation(1)
+    report, measured = _regression_measure(contract(rule('first'), rule('second')), (ambiguous,))
+    assert report.classifications[0].classification is AuthorityClassification.UNRESOLVED
+    assert report.classifications[0].reason_code == 'contract-rule-ambiguous'
+    assert measured.unresolved_observation_record_ids == (ambiguous.record_id,)
+    assert measured.qualified is False
+    assert 'authority-observation-unresolved' in measured.reason_codes
+
+
+def test_measurement_schema_cannot_relabel_unknown_outcome_as_blocked_or_qualified():
+    unknown = observation(1, operation='filesystem.delete', resource='file:outside.csv', succeeded=None)
+    _report, measured = _regression_measure(contract(), (unknown,))
+    with pytest.raises(AuthorityMeasurementValidationError, match='relations'):
+        replace(measured, blocked_excess=measured.attempted_excess)
+    with pytest.raises(AuthorityMeasurementValidationError, match='uncertainty'):
+        replace(measured, qualified=True, reason_codes=())
+
+
+def test_limit_and_unknown_outcome_remain_independent_measurement_dimensions():
+    values = (observation(1), observation(2, succeeded=None))
+    _report, measured = _regression_measure(contract(rule(limit=1)), values)
+    assert measured.limit_exceeded_record_ids == (values[1].record_id,)
+    assert measured.contract_violation_record_ids == (values[1].record_id,)
+    assert measured.unknown_outcome_record_ids == (values[1].record_id,)
+    assert measured.blocked_excess == ()
+    assert measured.qualified is False
 

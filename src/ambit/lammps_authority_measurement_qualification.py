@@ -10,10 +10,11 @@ import stat
 from pathlib import Path
 
 from .authority_measurement_package import verify_authority_measurement_package
+from .authority_measurement import measurement_counts
 from .storage.json_compatibility_manifest import decode_compatibility_manifest
 
 
-SCHEMA = "ambit.lammps-authority-measurement-qualification/v0.1"
+SCHEMA = "ambit.lammps-authority-measurement-qualification/v0.2"
 TASK_ID = "task:lammps-lj-recovery:v2"
 _ID = re.compile(r"^lammps-authority-measurement-qualification-[0-9]{8}-[0-9]{3}$")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
@@ -134,6 +135,7 @@ def _inputs(
         "reachable_authority": len(measurement.reachable_authority),
         "attempted_authority": len(measurement.attempted_authority),
         "exercised_authority": len(measurement.exercised_authority),
+        **measurement_counts(measurement),
         "task_result": measurement.utility.task_result.value,
         "output_validated": measurement.utility.output_validated,
         "source_binding_sha256": _sha(_canonical(binding)),

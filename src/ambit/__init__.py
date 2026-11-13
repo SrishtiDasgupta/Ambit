@@ -1457,6 +1457,7 @@ from .task_authority_evaluator import (
 from .schemas.authority_measurement import (
     AUTHORITY_REACHABILITY_SCHEMA_V01,
     TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01,
+    TASK_AUTHORITY_MEASUREMENT_SCHEMA_V02,
     TASK_UTILITY_MEASUREMENT_SCHEMA_V01,
     AuthorityMeasurementValidationError,
     AuthorityReachabilityAssessment,
@@ -2888,6 +2889,7 @@ __all__ = [
     "verify_authority_observation_projection",
     "AUTHORITY_REACHABILITY_SCHEMA_V01",
     "TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01",
+    "TASK_AUTHORITY_MEASUREMENT_SCHEMA_V02",
     "TASK_UTILITY_MEASUREMENT_SCHEMA_V01",
     "AuthorityMeasurementError",
     "AUTHORITY_MEASUREMENT_PACKAGE_PROVENANCE_SCHEMA_V01",

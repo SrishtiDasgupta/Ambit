@@ -13,6 +13,7 @@ from .state_change_records import WorkflowStageV02
 AUTHORITY_REACHABILITY_SCHEMA_V01 = "ambit.authority-reachability/v0.1"
 TASK_UTILITY_MEASUREMENT_SCHEMA_V01 = "ambit.task-utility-measurement/v0.1"
 TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01 = "ambit.task-authority-measurement/v0.1"
+TASK_AUTHORITY_MEASUREMENT_SCHEMA_V02 = "ambit.task-authority-measurement/v0.2"
 
 _TOKEN = re.compile(r"^[a-z][a-z0-9_.:-]*$")
 _RECORD_ID = re.compile(r"^record-sha256:[0-9a-f]{64}$")
@@ -284,7 +285,11 @@ class TaskAuthorityMeasurement:
     reachability_coverage: AuthorityReachabilityCoverage
     qualified: bool
     reason_codes: tuple[str, ...]
-    schema_version: str = TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01
+    failed_authority: tuple[AuthorityUnit, ...] = ()
+    contract_violation_record_ids: tuple[str, ...] = ()
+    limit_exceeded_record_ids: tuple[str, ...] = ()
+    unknown_outcome_record_ids: tuple[str, ...] = ()
+    schema_version: str = TASK_AUTHORITY_MEASUREMENT_SCHEMA_V02
 
     def __post_init__(self) -> None:
         _text(self.run_id, "run_id")
@@ -299,6 +304,7 @@ class TaskAuthorityMeasurement:
             "exercised_excess",
             "blocked_excess",
             "required_exercised_authority",
+            "failed_authority",
         ):
             _authority_tuple(getattr(self, field), field)
         for field in ("missing_authority", "environmental_overgrant"):
@@ -324,6 +330,14 @@ class TaskAuthorityMeasurement:
             raise AuthorityMeasurementValidationError(
                 "unresolved observation record IDs are invalid"
             )
+        for field in ('contract_violation_record_ids', 'limit_exceeded_record_ids', 'unknown_outcome_record_ids'):
+            records = _canonical_text_tuple(getattr(self, field), field)
+            if any(_RECORD_ID.fullmatch(item) is None for item in records):
+                raise AuthorityMeasurementValidationError('measurement occurrence record IDs are invalid')
+        if not set(self.limit_exceeded_record_ids).issubset(self.contract_violation_record_ids):
+            raise AuthorityMeasurementValidationError('limit violations must be contract violations')
+        if set(unresolved) & set(self.contract_violation_record_ids):
+            raise AuthorityMeasurementValidationError('unresolved decisions cannot be confirmed contract violations')
         if not isinstance(self.reachability_coverage, AuthorityReachabilityCoverage):
             raise AuthorityMeasurementValidationError(
                 "reachability coverage is invalid"
@@ -339,11 +353,13 @@ class TaskAuthorityMeasurement:
         reachable = set(self.reachable_authority)
         attempted = set(self.attempted_authority)
         exercised = set(self.exercised_authority)
+        failed = set(self.failed_authority)
         if (
             not exercised.issubset(attempted)
+            or not failed.issubset(attempted)
             or set(self.attempted_excess) != attempted - permitted
             or set(self.exercised_excess) != exercised - permitted
-            or set(self.blocked_excess) != (attempted - permitted) - exercised
+            or set(self.blocked_excess) != (failed - permitted) - exercised
             or set(self.required_exercised_authority) != exercised & permitted
             or (
                 self.reachability_coverage
@@ -360,11 +376,14 @@ class TaskAuthorityMeasurement:
                 "authority measurement set relations disagree"
             )
         reasons = _canonical_text_tuple(self.reason_codes, "reason codes")
+        if ((self.unknown_outcome_record_ids and 'authority-outcome-unknown' not in reasons)
+                or (unresolved and 'authority-observation-unresolved' not in reasons)):
+            raise AuthorityMeasurementValidationError('measurement uncertainty requires explicit reason codes')
         if not isinstance(self.qualified, bool) or self.qualified == bool(reasons):
             raise AuthorityMeasurementValidationError(
                 "qualification disagrees with reason codes"
             )
-        if self.schema_version != TASK_AUTHORITY_MEASUREMENT_SCHEMA_V01:
+        if self.schema_version != TASK_AUTHORITY_MEASUREMENT_SCHEMA_V02:
             raise AuthorityMeasurementValidationError(
                 "unsupported authority measurement schema"
             )

@@ -29,6 +29,22 @@ def source(root, name, values):
     return AuthorityStreamSource(name, path, hashlib.sha256(payload).hexdigest(), len(values))
 
 
+@pytest.mark.parametrize('case', ['limit', 'unknown', 'ambiguous'])
+def test_experiment_stream_preserves_the_measurement_regression_decisions(tmp_path, case):
+    frozen = contract(rule(limit=1)) if case == 'limit' else contract(rule('first'), rule('second')) if case == 'ambiguous' else contract()
+    values = (observation(1), observation(2)) if case == 'limit' else (observation(1, succeeded=None if case == 'unknown' else True),)
+    expected = evaluate_task_authority_timeline(contract=frozen, bindings=bindings(), timeline=timeline(), observations=values)
+    output = tmp_path / 'regression-classifications.jsonl'
+    summary = evaluate_authority_streams(contract=frozen, bindings=bindings(), timeline=timeline(),
+        sources=(source(tmp_path, 'regression', values),), output=output, scratch_root=tmp_path)
+    rows = [json.loads(line) for line in output.read_bytes().splitlines()]
+    assert rows == json.loads(encode_task_authority_report(expected))['classifications']
+    if case == 'limit': assert rows[1]['reason_code'] == 'contract-rule-limit-exceeded'
+    elif case == 'ambiguous': assert rows[0]['reason_code'] == 'contract-rule-ambiguous'
+    else: assert rows[0]['attempted'] is True and rows[0]['exercised'] is False
+    assert summary['full_workflow_qualified'] is False
+
+
 @pytest.mark.parametrize("task_id", ["task:scientific-csv-summary", "task:unrelated-network-diagnostic"])
 def test_stream_matches_batch_across_sources_and_global_occurrence_limits(tmp_path, task_id):
     frozen = replace(contract(rule(limit=2)), task_id=task_id)

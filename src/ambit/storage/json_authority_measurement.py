@@ -267,6 +267,10 @@ _MEASUREMENT_FIELDS = {
     "reachability_coverage",
     "qualified",
     "reason_codes",
+    "failed_authority",
+    "contract_violation_record_ids",
+    "limit_exceeded_record_ids",
+    "unknown_outcome_record_ids",
 }
 
 
@@ -311,6 +315,10 @@ def encode_task_authority_measurement(value: TaskAuthorityMeasurement) -> bytes:
             "blocked_excess": [
                 _unit_value(item) for item in value.blocked_excess
             ],
+            "failed_authority": [_unit_value(item) for item in value.failed_authority],
+            "contract_violation_record_ids": list(value.contract_violation_record_ids),
+            "limit_exceeded_record_ids": list(value.limit_exceeded_record_ids),
+            "unknown_outcome_record_ids": list(value.unknown_outcome_record_ids),
             "missing_authority": (
                 None
                 if value.missing_authority is None
@@ -361,6 +369,10 @@ def decode_task_authority_measurement(payload: bytes) -> TaskAuthorityMeasuremen
             attempted_excess=_units(data["attempted_excess"], "attempted excess"),
             exercised_excess=_units(data["exercised_excess"], "exercised excess"),
             blocked_excess=_units(data["blocked_excess"], "blocked excess"),
+            failed_authority=_units(data['failed_authority'], 'failed authority'),
+            contract_violation_record_ids=tuple(_list(data['contract_violation_record_ids'], 'contract violation record IDs')),
+            limit_exceeded_record_ids=tuple(_list(data['limit_exceeded_record_ids'], 'limit exceeded record IDs')),
+            unknown_outcome_record_ids=tuple(_list(data['unknown_outcome_record_ids'], 'unknown outcome record IDs')),
             missing_authority=_optional_units(
                 data["missing_authority"], "missing authority"
             ),

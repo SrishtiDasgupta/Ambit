@@ -18,6 +18,7 @@ from .schemas.task_authority import (
     AuthoritySelector,
     TaskAuthorityContract,
     TaskAuthorityReport,
+    AuthorityClassification,
 )
 from .schemas.workflow_state import (
     WorkflowStateResolutionDisposition,
@@ -30,6 +31,17 @@ from .workflow_state_reconstruction import resolve_workflow_state
 
 class AuthorityMeasurementError(ValueError):
     """Raised when R/G/A/E/U inputs do not form one replayable run."""
+
+
+def measurement_counts(value: TaskAuthorityMeasurement) -> dict[str, int]:
+    """Keep distinct-unit metrics separate from occurrence violations in summaries."""
+    return {'attempted_excess_units': len(value.attempted_excess),
+            'exercised_excess_units': len(value.exercised_excess),
+            'blocked_excess_units': len(value.blocked_excess),
+            'contract_violation_observations': len(value.contract_violation_record_ids),
+            'limit_exceeded_observations': len(value.limit_exceeded_record_ids),
+            'unknown_outcome_observations': len(value.unknown_outcome_record_ids),
+            'unresolved_permission_observations': len(value.unresolved_observation_record_ids)}
 
 
 def _timeline_for_observation(
@@ -170,11 +182,15 @@ def _observed(
     *,
     timeline: WorkflowStateTimeline | WorkflowStateTimelineSet,
     observations: tuple[AuthorityObservation, ...],
-) -> tuple[set[AuthorityUnit], set[AuthorityUnit], set[str]]:
+) -> tuple[set[AuthorityUnit], set[AuthorityUnit], set[AuthorityUnit], set[str], set[str]]:
     attempted: set[AuthorityUnit] = set()
     exercised: set[AuthorityUnit] = set()
+    failed: set[AuthorityUnit] = set()
     unresolved: set[str] = set()
+    unknown: set[str] = set()
     for observation in observations:
+        if observation.succeeded is None:
+            unknown.add(observation.record_id)
         selected = _timeline_for_observation(timeline, observation)
         if selected is None:
             unresolved.add(observation.record_id)
@@ -209,7 +225,9 @@ def _observed(
         attempted.add(unit)
         if observation.succeeded is True:
             exercised.add(unit)
-    return attempted, exercised, unresolved
+        elif observation.succeeded is False:
+            failed.add(unit)
+    return attempted, exercised, failed, unresolved, unknown
 
 
 def measure_task_authority(
@@ -253,10 +271,16 @@ def measure_task_authority(
         raise AuthorityMeasurementError("authority report disagrees with replay")
 
     permitted, unresolved_rules = _permitted(contract, bindings)
-    attempted, exercised, unresolved_observations = _observed(
+    attempted, exercised, failed, unresolved_observations, unknown_outcomes = _observed(
         timeline=timeline,
         observations=observations,
     )
+    unresolved_observations.update(item.source_record_id for item in report.classifications
+                                   if item.classification is AuthorityClassification.UNRESOLVED)
+    violations = {item.source_record_id for item in report.classifications
+                  if item.classification is AuthorityClassification.OUTSIDE_CONTRACT}
+    limit_exceeded = {item.source_record_id for item in report.classifications
+                      if item.reason_code == 'contract-rule-limit-exceeded'}
     reachable = {item.authority for item in reachability.records}
     attempted_excess = attempted - permitted
     exercised_excess = exercised - permitted
@@ -265,6 +289,8 @@ def measure_task_authority(
         reasons.add("contract-binding-unresolved")
     if unresolved_observations:
         reasons.add("authority-observation-unresolved")
+    if unknown_outcomes:
+        reasons.add('authority-outcome-unknown')
     if reachability.coverage is AuthorityReachabilityCoverage.PARTIAL:
         reasons.add("reachability-coverage-incomplete")
 
@@ -280,7 +306,11 @@ def measure_task_authority(
             utility=utility,
             attempted_excess=_ordered(attempted_excess),
             exercised_excess=_ordered(exercised_excess),
-            blocked_excess=_ordered(attempted_excess - exercised),
+            blocked_excess=_ordered((failed - permitted) - exercised),
+            failed_authority=_ordered(failed),
+            contract_violation_record_ids=tuple(sorted(violations)),
+            limit_exceeded_record_ids=tuple(sorted(limit_exceeded)),
+            unknown_outcome_record_ids=tuple(sorted(unknown_outcomes)),
             missing_authority=(
                 _ordered(permitted - reachable)
                 if reachability.coverage is AuthorityReachabilityCoverage.COMPLETE

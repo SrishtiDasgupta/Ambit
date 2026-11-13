@@ -51,6 +51,9 @@ def test_cli_creates_and_independently_replays_measurement_package(
     output = json.loads(capsys.readouterr().out)  # type: ignore[attr-defined]
     assert output["verification"] == "pass"
     assert output["qualified"] is False
+    assert output['measurement_schema_version'] == 'ambit.task-authority-measurement/v0.2'
+    assert 'contract_violation_observations' in output
+    assert 'unknown_outcome_observations' in output
     assert output["reachability_coverage"] == "partial"
     assert main(["verify", str(destination), *_common(inputs)]) == 0
 

@@ -309,7 +309,7 @@ def _complete_evidence() -> tuple[str, dict[str, bytes]]:
             verification="pass",
         ),
         "authority-measurement": _json(
-            schema_version="ambit.lammps-authority-measurement-qualification/v0.1",
+            schema_version="ambit.lammps-authority-measurement-qualification/v0.2",
             task_id=TASK_ID,
             compatibility_epoch=epoch,
             status="authority-measurement-qualified",

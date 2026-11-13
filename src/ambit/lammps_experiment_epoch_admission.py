@@ -774,7 +774,7 @@ def _validate_role(
         _require(
             value,
             role=role,
-            schema="ambit.lammps-authority-measurement-qualification/v0.1",
+            schema="ambit.lammps-authority-measurement-qualification/v0.2",
             status="authority-measurement-qualified",
             compatibility_epoch=compatibility_epoch,
         )
