@@ -24,6 +24,7 @@ from .storage.json_pilot_task_process_projection import decode_pilot_task_proces
 from .storage.json_controller_scheduler_operation import decode_controller_scheduler_operation
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 from .schemas.process_sensor_records import ProcessLifecycleEvent, ProcessEventKind
+from .host_process_projection import exec_within_task_interval
 
 SCHEMA = 'ambit.controller-scheduler-execution-audit/v0.1'
 _INPUT = 'ambit.controller-scheduler-execution-audit-input/v0.1'
@@ -202,7 +203,7 @@ def _derive(store: ControllerCaptureStore, source: dict) -> dict:
         rows = [row for row in attributions if row['task_vertex_id'] == item.task_vertex_id
             and row['process_vertex_id'] == item.process_vertex_id and row['contract_task_id'] == summary['task_id']
             and row['active_from_boottime_ns'] is not None
-            and row['active_from_boottime_ns'] <= event.common.boot_ns < row['active_until_boottime_ns']]
+            and exec_within_task_interval(event, row['active_from_boottime_ns'], row['active_until_boottime_ns'])]
         lineage = parents.get(item.process_vertex_id, [])
         rooted = item.process_vertex_id == summary['controller_process_identity'] or len(lineage) == 1
         executions.append(ClientExec(item.source_sequence, item.process_vertex_id,

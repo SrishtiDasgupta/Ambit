@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Diagnose Apptainer handover and retain the separate coverage blocker
+
+Saved read-only diagnostics localize the exec-image failure to host projection:
+an exited leader PID is taken by an explicitly observed nonleader exec. Added
+generic handover validation, disjoint attribution intervals, exec endpoint
+handling in runtime/scheduler audits, distinct task counts, and regressions
+including the anonymized 89-event native topology. No tests were run by the
+assistant; user test execution and platform replay are pending.
+
+The same retained source has eight successful executions but three without
+exact permission handles. Their cause remains unresolved. No joins, loss
+requirements or qualification expectations were relaxed. Raw evidence is
+unchanged; TODO 5 remains open. The next coverage investigation must explain
+the missing handles before another full live qualification is useful.
+
 ## 2026-11-13 — Implement real-runtime command controls; resolve access diagnostic
 
 Saved login diagnostics show Apptainer 1.5.1 and a digest-matching existing SIF.

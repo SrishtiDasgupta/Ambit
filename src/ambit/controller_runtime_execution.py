@@ -25,6 +25,7 @@ from .storage.json_trusted_successful_exec import decode_trusted_successful_exec
 from .storage.json_trusted_executable_handoff import decode_trusted_executable_handoff_stream
 from .trusted_executable_success_join import derive_trusted_executable_associations
 from .apptainer_command_observation import observe_apptainer_command, byte_document, SCHEMA as COMMAND_SCHEMA
+from .host_process_projection import exec_within_task_interval
 
 SCHEMA = 'ambit.controller-runtime-execution/v0.2'
 INPUT = 'ambit.controller-runtime-execution-input/v0.2'
@@ -188,7 +189,8 @@ def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) ->
         matches = [row for row in attributed.get((event.task_vertex_id, event.process_vertex_id), ())
             if row['contract_task_id'] == summary['task_id']
             and row['active_from_boottime_ns'] is not None and row['active_until_boottime_ns'] is not None
-            and row['active_from_boottime_ns'] <= stamp < row['active_until_boottime_ns']]
+            and exec_within_task_interval(events[event.source_sequence],
+                row['active_from_boottime_ns'], row['active_until_boottime_ns'])]
         executions.append(RuntimeExecution(event.source_sequence, event.process_vertex_id, event.task_vertex_id,
             stamp, digests.get(event.source_sequence), len(matches) == 1
             and scopes[event.process_vertex_id] is Scope.VERIFIED and event.endpoint_binding_status is Binding.CONFIRMED,

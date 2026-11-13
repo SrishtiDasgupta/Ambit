@@ -1,5 +1,44 @@
 # Generic controller enrollment, launch and phase capture
 
+## Apptainer execution exposed a nonleader handover; qualification remains blocked — 2026-11-13
+
+The saved `controller-apptainer-exec-derivation-20261113-001.json` diagnostic
+identifies the first failure as `PID reuse after a retired task is unsupported`
+in host process projection. In the retained exec-image cell, leader 1677970
+exits at sequence 18; sequence 19 explicitly reports successful exec by old
+thread 1677973 taking PID/TGID 1677970. This is the Linux nonleader exec handover
+implemented by [`de_thread`](https://github.com/torvalds/linux/blob/master/fs/exec.c).
+It does not establish unrelated PID reuse. The image worker returned zero;
+that task result does not qualify the capture.
+
+Host projection now requires an observed birth in the same group, no retirement
+of the executing thread, consistent observed TGID, and an explicit nonleader
+exec record before accepting this handover. A retired destination must have an
+observed group-leader exit. The leader's attribution has disjoint active
+intervals, leaving the exit-to-exec gap unattributed. The retiring caller's exec
+can fall at its interval endpoint only for that explicit nonleader operation;
+ordinary operation intervals remain half-open. Runtime and scheduler executable
+audits use this rule. Summary task counts count distinct task vertices, not
+interval rows. Network attribution retains every interval rather than overwriting
+earlier rows for the same task. Its independent network/process binder still
+conservatively leaves a leader's post-exit thread identity unresolved; this
+change does not qualify network attribution after a handover. Unexplained reuse
+and foreign/retired callers remain errors.
+
+Portable regressions cover single/repeated handovers, inactive gaps, rejected
+foreign/retired callers, endpoint semantics, package replay/counts, and an
+anonymized 89-event topology from the retained failure. Tests have been added but
+not run by the assistant. No new platform qualification is claimed.
+
+A second blocker remains: the saved eight successful executions have only five
+exact matching permission observations. Two later squashfuse executions and
+the container `/bin/true` lack matching handles. Clean collector counters alone
+do not prove coverage of these executions. The reason for the missing handles
+is not established; the exact-identity join remains strict. No filename match,
+worker return code, or supplied image digest substitutes for those handles.
+Original evidence is unchanged. The live suite, invocation/image binding,
+device applicability and TODO 5 remain open.
+
 ## Real Apptainer command qualification implemented; live run pending — 2026-11-13
 
 `controller_apptainer_command_qualification` extends the existing isolated trusted

@@ -1,5 +1,21 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Host process nonleader exec attribution correction — 2026-11-13
+
+Existing host task/ancestry and attribution v0.1 fields are unchanged. An
+explicit nonleader exec may resume a retired leader PID only with an observed
+same-group caller birth and consistent nonretired caller identity. Attribution
+can contain multiple disjoint rows for a task/process vertex pair; consumers
+must select by active interval. Distinct task counts do not count interval rows.
+Only the explicit exec that retires its calling thread may use that caller's
+interval endpoint; ordinary operations keep half-open semantics.
+The derivation runtime pin binds this corrected interpretation. Existing sealed
+outputs are not edited or silently accepted under a different derivation;
+reprocessing publishes new derived outputs. Native schemas and strict
+permission-to-success identity matching are unchanged. Portable regression and
+platform replay remain pending; missing permission handles remain a separate
+qualification blocker. See [capture diagnosis](33_controller_capture.md#apptainer-execution-exposed-a-nonleader-handover-qualification-remains-blocked--2026-11-13).
+
 ## Scoped Apptainer command qualification v0.1 — 2026-11-13
 
 Added `ambit.controller-apptainer-command-qualification/v0.1` plus its configuration,

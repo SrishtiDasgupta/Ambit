@@ -54,7 +54,7 @@ def test_simulated_cgroup_still_uses_real_filesystem_safety_checks(tmp_path, kin
 
 
 def inputs(tmp_path, monkeypatch, *, loss=False, empty=False, tid=1234, event_time=160,
-           outcome=NetworkOperationOutcome.SUCCEEDED, native_errno=None):
+           outcome=NetworkOperationOutcome.SUCCEEDED, native_errno=None, process_system=None):
     store, plan, _, process = fixture(tmp_path, monkeypatch)
     # Kernel and installation seams only; real enrollment, native encoders,
     # capture verifiers and derived-source replay run below.
@@ -97,7 +97,7 @@ def inputs(tmp_path, monkeypatch, *, loss=False, empty=False, tid=1234, event_ti
             terminal = json.loads(source.terminal_payload)
             terminal = {key: 0 if type(value) is int else value for key, value in terminal.items()}
             backend.producers[role] = replace(source, raw_payload=b'', terminal_payload=_canonical(terminal))
-    process_session = activate_controller_process_capture(**process, system=ControllerSystem())
+    process_session = activate_controller_process_capture(**process, system=process_system or ControllerSystem())
     network_session = activate_controller_network_capture(store=store, run_id=plan.run_id,
         profile_path=profile_path, profile_sha256=launch['network_capture_profile_sha256'],
         launch_plan_path=launch_path, launch_plan_sha256=process['launch_plan_sha256'],
@@ -109,6 +109,37 @@ def inputs(tmp_path, monkeypatch, *, loss=False, empty=False, tid=1234, event_ti
     return dict(store=store, process_capture=process['output_directory'],
         process_manifest_sha256=process_report['manifest_sha256'], network_capture=network_session.root,
         network_manifest_sha256=network_report['manifest_sha256'], runtime_sha256='e' * 64)
+
+
+@pytest.mark.parametrize('stamp,confirmed', [(146, True), (150, False), (152, False)])
+def test_network_attribution_retains_pre_handover_interval_and_excludes_gap(tmp_path, monkeypatch, stamp, confirmed):
+    from src.ambit.schemas.process_sensor_records import ProcessLifecycleEvent, ProcessEventKind, ForkEvent, ExitEvent, ExecEvent
+    from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor_stream, encode_process_sensor_record
+
+    class HandoverSystem(ControllerSystem):
+        def start_collector(self, request):
+            handle = super().start_collector(request)
+            records = decode_process_sensor_stream(request.final_output.read_bytes())
+            first = records[2]
+            events = [first]
+            for sequence, stamp, kind, payload in (
+                (2, 145, ProcessEventKind.FORK, ForkEvent(1234, 1235, b'leader', b'thread')),
+                (3, 150, ProcessEventKind.EXIT, ExitEvent(1234, b'leader', 120)),
+                (4, 155, ProcessEventKind.EXEC, ExecEvent(1234, 1235, b'/usr/bin/runtime', False)),
+            ):
+                events.append(ProcessLifecycleEvent(replace(first.common, sequence=sequence, boot_ns=stamp), kind, payload))
+            terminal = replace(records[-1], kernel_events_observed=4, ring_events_submitted=4,
+                               userspace_events_received=4, events_written=4)
+            request.final_output.write_bytes(b''.join(encode_process_sensor_record(row)
+                for row in (*records[:2], *events, terminal)))
+            return handle
+
+    options = inputs(tmp_path, monkeypatch, event_time=stamp, process_system=HandoverSystem())
+    output = tmp_path / 'derived'
+    module.materialize_network_attribution(**options, destination=output)
+    rows = [json.loads(line) for line in (output / 'contacts.jsonl').read_bytes().splitlines()]
+    contact = next(row for row in rows if row['producer_role'] == Role.SOCKET_CONNECT_SHUTDOWN.value)
+    assert (contact['contract_task_id'] is not None) is confirmed
 
 
 def test_native_network_attribution_replays_every_role_and_keeps_unknown_scheduler_semantics(tmp_path, monkeypatch):

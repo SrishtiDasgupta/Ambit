@@ -120,6 +120,94 @@ def test_reused_pid_without_a_new_birth_cannot_inherit_attribution() -> None:
         derive(payload=b"".join(encode_process_sensor_record(item) for item in records))
 
 
+def handover_source(*, retired_thread=False, foreign_thread=False, repeated=False):
+    records = list(decode_process_sensor_stream(source()))
+    events = list(records[2:-1])
+    # Match the real failure shape: a thread has demonstrated its TGID, the
+    # leader exits, then sched_process_exec explicitly reports old_pid != pid.
+    events.pop()  # Replace the original nonleader exec.
+    def event(sequence, pid, tgid, kind, payload):
+        return ProcessLifecycleEvent(replace(common(sequence, boot_ns=110 + sequence),
+            pid=pid, tgid=tgid, cgroup_id=42), kind, payload)
+    events.append(event(6, 201, 9000 if foreign_thread else 200, ProcessEventKind.FORK,
+                        ForkEvent(201, 202, b'thread', b'child')))
+    if retired_thread:
+        events.append(event(7, 201, 200, ProcessEventKind.EXIT, ExitEvent(201, b'thread', 120)))
+    sequence = len(events) + 1
+    events.append(event(sequence, 200, 200, ProcessEventKind.EXIT, ExitEvent(200, b'leader', 120)))
+    events.append(event(sequence + 1, 200, 200, ProcessEventKind.EXEC, ExecEvent(200, 201, b'/bin/runtime', False)))
+    events.append(event(sequence + 2, 200, 200, ProcessEventKind.FORK, ForkEvent(200, 203, b'parent', b'child')))
+    if repeated:
+        sequence = len(events) + 1
+        events.append(event(sequence, 200, 200, ProcessEventKind.FORK, ForkEvent(200, 204, b'parent', b'thread')))
+        events.append(event(sequence + 1, 200, 200, ProcessEventKind.EXIT, ExitEvent(200, b'leader', 120)))
+        events.append(event(sequence + 2, 200, 200, ProcessEventKind.EXEC, ExecEvent(200, 204, b'/bin/next', False)))
+    sequence = len(events) + 1
+    events.append(event(sequence, 200, 200, ProcessEventKind.EXIT, ExitEvent(200, b'final', 120)))
+    terminal = replace(records[-1], kernel_events_observed=len(events), ring_events_submitted=len(events),
+                       userspace_events_received=len(events), events_written=len(events))
+    return b''.join(encode_process_sensor_record(item) for item in (*records[:2], *events, terminal))
+
+
+@pytest.mark.parametrize('repeated', [False, True])
+def test_nonleader_exec_can_take_retired_leader_pid_without_bridging_inactive_gap(repeated):
+    result = derive(payload=handover_source(repeated=repeated))
+    tasks = {item.pid: item for item in result.projection.task_vertices}
+    intervals = [item for item in result.attributions if item.task_vertex_id == tasks[200].task_vertex_id]
+    assert [(item.active_from_boottime_ns, item.active_until_boottime_ns) for item in intervals] == (
+        [(112, 117), (118, 121), (122, 123)] if repeated else [(112, 117), (118, 120)])
+    assert all(item.contract_task_id == 'task:table-summary' for item in intervals)
+    caller = next(item for item in result.attributions if item.task_vertex_id == tasks[201].task_vertex_id)
+    assert caller.active_until_boottime_ns == 118
+    assert any(item.parent_task_vertex_id == tasks[200].task_vertex_id
+               and item.child_task_vertex_id == tasks[203].task_vertex_id
+               for item in result.projection.task_forks)
+
+
+@pytest.mark.parametrize('changes', [{'retired_thread': True}, {'foreign_thread': True}])
+def test_retired_or_foreign_thread_cannot_revive_a_leader_pid(changes):
+    with pytest.raises(ValueError, match='retired|TGID|handover'):
+        derive(payload=handover_source(**changes))
+
+
+def test_only_explicit_nonleader_exec_can_use_the_interval_endpoint():
+    from src.ambit.host_process_projection import exec_within_task_interval
+    events = [x for x in decode_process_sensor_stream(handover_source()) if isinstance(x, ProcessLifecycleEvent)]
+    handoff = next(x for x in events if x.event_kind is ProcessEventKind.EXEC and x.event.old_pid != x.event.pid)
+    assert exec_within_task_interval(handoff, 115, 118)
+    assert not exec_within_task_interval(handoff, 115, 117)
+    ordinary = replace(handoff, event=replace(handoff.event, old_pid=handoff.event.pid))
+    assert not exec_within_task_interval(ordinary, 115, 118)
+    assert exec_within_task_interval(ordinary, 115, 119)
+
+
+def test_observed_container_thread_topology_preserves_all_execs_and_handover_gap():
+    import json
+    from pathlib import Path
+    # Derived topology from the 20261113 exec-image failure. IDs, clock values,
+    # names and executable paths are synthetic; original raw evidence is intact.
+    rows = json.loads((Path(__file__).parent / 'fixtures/nonleader_exec_handover_topology.json').read_text())
+    events = []
+    for sequence, row in enumerate(rows, 1):
+        kind, pid, tgid, *fields = row
+        payload = (ForkEvent(*fields, b'parent', b'child') if kind == 'fork' else
+                   ExecEvent(*fields, b'/usr/bin/workload', False) if kind == 'exec' else ExitEvent(pid, b'task', 120))
+        events.append(ProcessLifecycleEvent(replace(common(sequence, boot_ns=110 + sequence),
+            pid=pid, tgid=tgid, cgroup_id=42), ProcessEventKind(kind), payload))
+    records = list(decode_process_sensor_stream(source()))
+    terminal = replace(records[-1], boot_ns=400, kernel_events_observed=len(events), ring_events_submitted=len(events),
+                       userspace_events_received=len(events), events_written=len(events))
+    result = derive_host_process_projection(run_id='topology-regression', contract_task_id='task:generic',
+        process_payload=b''.join(encode_process_sensor_record(item) for item in (*records[:2], *events, terminal)),
+        anchor=VerifiedProcessAnchor(100, 4242, 42, 'trusted-controller-enrollment'),
+        enrolled_boottime_ns=105, controller_finished_boottime_ns=300)
+    assert len(events) == 89
+    assert len(result.projection.exec_observations) == 8
+    task = next(item for item in result.projection.task_vertices if item.pid == 114)
+    assert [(row.active_from_boottime_ns, row.active_until_boottime_ns)
+            for row in result.attributions if row.task_vertex_id == task.task_vertex_id] == [(112, 128), (129, 193)]
+
+
 @pytest.mark.parametrize("payload", [source(loss=1), source(reused_root=True)])
 def test_loss_and_reused_anchor_pid_fail_closed(payload: bytes) -> None:
     with pytest.raises(ValueError, match="clean|reuse|anchor"):

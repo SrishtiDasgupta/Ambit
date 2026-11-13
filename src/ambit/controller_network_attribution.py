@@ -82,7 +82,9 @@ def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) ->
     projection = decode_pilot_task_process_projection(projection_payload)
     outputs = {'source-binding.json': _canonical(source), 'task-process-projection.json': projection_payload}
     contacts, counts = [], {}
-    attribution = {row['task_vertex_id']: row for row in json.loads(projected['task-attributions.json'])['attributions']}
+    attribution = {}
+    for row in json.loads(projected['task-attributions.json'])['attributions']:
+        attribution.setdefault(row['task_vertex_id'], []).append(row)
     for component in capture.sources:
         role = component.role.value
         # Distinct producer namespaces remain distinct even when sequence numbers
@@ -104,12 +106,11 @@ def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) ->
                     reason='outside observed controller execution interval')
             retained.append(binding)
             data = json.loads(encode_network_operation_record(operation))['payload']
-            task = attribution.get(binding.task_vertex_id)
-            task_id = None
-            if (task is not None and task['process_vertex_id'] == binding.process_vertex_id
-                    and task['active_from_boottime_ns'] is not None
-                    and task['active_from_boottime_ns'] <= binding.operation_boot_ns < task['active_until_boottime_ns']):
-                task_id = task['contract_task_id']
+            matches = [task for task in attribution.get(binding.task_vertex_id, ())
+                if task['process_vertex_id'] == binding.process_vertex_id
+                and task['active_from_boottime_ns'] is not None
+                and task['active_from_boottime_ns'] <= binding.operation_boot_ns < task['active_until_boottime_ns']]
+            task_id = matches[0]['contract_task_id'] if len(matches) == 1 else None
             interpretation = (interpret_socket_return(operation)
                 if isinstance(operation, NetworkSocketOperationRecord) else None)
             succeeded = (interpretation.succeeded if interpretation is not None

@@ -52,7 +52,8 @@ def _derive(*, store: ControllerCaptureStore, process_capture: Path,
                               "run_id": binding["run_id"], "source_host": binding["source_host"],
                               "clock_domain_id": parent["clock_domain_id"],
                               "attributions": [asdict(item) for item in result.attributions]})
-    confirmed = sum(item.contract_task_id is not None for item in result.attributions)
+    confirmed = {item.task_vertex_id for item in result.attributions if item.contract_task_id is not None}
+    unresolved = {item.task_vertex_id for item in result.attributions if item.contract_task_id is None}
     projection_payload = encode_pilot_task_process_projection(result.projection)
     report = {"schema_version": _SUMMARY, "run_id": binding["run_id"], "task_id": binding["task_id"],
               "status": "controller-process-and-task-attribution-derived", "verification": "pass",
@@ -61,7 +62,7 @@ def _derive(*, store: ControllerCaptureStore, process_capture: Path,
               "controller_exec_source_sequence": result.controller_exec_source_sequence,
               "controller_started_boottime_ns": result.controller_started_boottime_ns,
               "controller_finished_boottime_ns": parent["controller_finished_boottime_ns"],
-              "confirmed_task_count": confirmed, "unresolved_task_count": len(result.attributions) - confirmed,
+              "confirmed_task_count": len(confirmed), "unresolved_task_count": len(unresolved),
               "process_count": len(result.projection.process_vertices),
               "exec_observation_count": len(result.projection.exec_observations),
               "process_stream_sha256": result.process_stream_sha256,

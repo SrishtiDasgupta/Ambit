@@ -45,6 +45,18 @@ class HostProcessProjection:
     controller_started_boottime_ns: int
 
 
+def exec_within_task_interval(event: ProcessLifecycleEvent, start: int, end: int) -> bool:
+    """An explicit nonleader exec is the retiring caller's final operation.
+
+    Callers must first validate the lifecycle/projection and match the projected
+    calling task. Ordinary operations retain half-open interval semantics.
+    """
+    if event.event_kind is not ProcessEventKind.EXEC or not isinstance(event.event, ExecEvent):
+        raise ValueError('execution attribution requires an exec record')
+    stamp = event.common.boot_ns
+    return start <= stamp < end or (start <= stamp == end and event.event.old_pid != event.event.pid)
+
+
 def derive_host_process_projection(*, run_id: str, contract_task_id: str, process_payload: bytes,
                                    anchor: VerifiedProcessAnchor, enrolled_boottime_ns: int,
                                    controller_finished_boottime_ns: int) -> HostProcessProjection:
@@ -77,24 +89,50 @@ def derive_host_process_projection(*, run_id: str, contract_task_id: str, proces
     root_exec = root_execs[0]
     births: dict[int, ProcessLifecycleEvent] = {}
     retired: dict[int, int] = {}
+    retirement_events: dict[int, ProcessLifecycleEvent] = {}
+    observed_tgids: dict[int, int] = {}
+    handover_gaps: dict[int, list[tuple[int, int]]] = {}
     for item in events:
+        handover = item.event_kind is ProcessEventKind.EXEC and item.event.old_pid != item.event.pid
+        if handover:
+            old_pid = item.event.old_pid
+            birth = births.get(old_pid)
+            # sched_process_exec identifies the surviving caller explicitly.
+            # A birth in this group and no intervening retirement are required;
+            # a similar name, UID or nearby timestamp cannot establish continuity.
+            if (old_pid in retired or birth is None or birth.common.tgid != item.common.tgid
+                    or observed_tgids.get(old_pid, item.common.tgid) != item.common.tgid
+                    or item.event.pid != item.common.pid or item.common.pid != item.common.tgid):
+                raise ValueError('nonleader exec handover refers to a retired or foreign task')
         if item.common.pid in retired:
-            raise ValueError("PID reuse after a retired task is unsupported")
+            previous = retirement_events[item.common.pid]
+            if (not handover or previous.event_kind is not ProcessEventKind.EXIT
+                    or previous.common.pid != previous.common.tgid
+                    or previous.common.tgid != item.common.tgid):
+                raise ValueError("PID reuse after a retired task is unsupported")
+            # Linux de_thread replaces an exited leader with the executing
+            # thread under the same TGID. Keep the inactive gap explicit.
+            handover_gaps.setdefault(item.common.pid, []).append((retired.pop(item.common.pid), item.common.boot_ns))
+            del retirement_events[item.common.pid]
+        observed_tgids[item.common.pid] = item.common.tgid
         if item.event_kind is ProcessEventKind.FORK:
             assert isinstance(item.event, ForkEvent)
             if item.event.parent_pid != item.common.pid:
                 raise ValueError("fork parent disagrees with the kernel calling task")
-            if item.event.child_pid == anchor.pid or item.event.child_pid in births:
+            if (item.event.child_pid == anchor.pid or item.event.child_pid in births
+                    or item.event.child_pid in observed_tgids or item.event.child_pid in retired):
                 raise ValueError("PID reuse or a fork-born anchor is unsupported")
             births[item.event.child_pid] = item
         elif item.event_kind is ProcessEventKind.EXIT:
             retired[item.common.pid] = item.common.boot_ns
+            retirement_events[item.common.pid] = item
         elif item.event_kind is ProcessEventKind.EXEC:
             assert isinstance(item.event, ExecEvent)
             if item.event.old_pid in retired:
                 raise ValueError("exec refers to a retired task identity")
             if item.event.old_pid != item.event.pid:
                 retired[item.event.old_pid] = item.common.boot_ns
+                retirement_events[item.event.old_pid] = item
         if item.common.tgid == anchor.pid and item.common.sequence < root_exec.common.sequence:
             raise ValueError("pre-release anchor process activity is unsupported")
     digest = hashlib.sha256(process_payload).hexdigest()
@@ -141,6 +179,15 @@ def derive_host_process_projection(*, run_id: str, contract_task_id: str, proces
         end = retired.get(task.pid, controller_finished_boottime_ns)
         if confirmed and end < start:
             raise ValueError("task lifetime ends before rooted attribution begins")
+        for gap_start, resume in handover_gaps.get(task.pid, ()):
+            if confirmed and (gap_start < start or resume < gap_start):
+                raise ValueError('nonleader exec handover interval disagrees')
+            attributions.append(HostTaskAttribution(task.task_vertex_id, membership.process_vertex_id,
+                contract_task_id if confirmed else None, start, gap_start,
+                "observed-controller-lineage" if confirmed else "process-not-rooted-in-controller-lineage"))
+            start = resume if confirmed else None
+        if confirmed and end < start:
+            raise ValueError('task lifetime ends before resumed attribution begins')
         attributions.append(HostTaskAttribution(task.task_vertex_id, membership.process_vertex_id,
             contract_task_id if confirmed else None, start, end,
             "observed-controller-lineage" if confirmed else "process-not-rooted-in-controller-lineage"))

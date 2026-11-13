@@ -1,5 +1,17 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 Apptainer handover correction implemented; qualification blocked — 2026-11-13
+
+The retained exec-image cell fails host projection on a nonleader exec taking
+the exited leader's PID. Generic projection now represents that explicitly
+observed handover with disjoint attribution intervals and keeps genuine reuse
+rejected. Regression execution and retained-source replay are pending.
+The same capture also has three successful executions without exact permission
+handles; the cause remains unestablished and the executable identity join is
+unchanged. Zero task exit status and clean collector counters do not qualify
+this capture. TODO 5 and complete G remain open. See the
+[diagnosis and limits](33_controller_capture.md#apptainer-execution-exposed-a-nonleader-handover-qualification-remains-blocked--2026-11-13).
+
 ## TODO 5 real Apptainer command controls implemented; tests/live run pending — 2026-11-13
 
 The shared capture qualifier now has a three-cell `apptainer-commands` suite:
