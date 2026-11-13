@@ -93,6 +93,7 @@ def test_unknown_watch_scope_is_rejected_before_kernel_initialization():
 
 class _Backend:
     def __init__(self, events: tuple[FanotifyEvent, ...]) -> None:
+        self.mark_scope = 'mount'
         self.events = events
         self.poll_count = 0
         self.responses: list[tuple[int, bool]] = []
@@ -186,20 +187,40 @@ def test_cgroup_membership_is_normalized_to_the_cgroup_filesystem() -> None:
             _cgroup_filesystem_path(invalid)
 
 
-def test_filesystem_candidate_cannot_publish_as_a_mount_only_handoff_context(tmp_path):
+@pytest.mark.parametrize('context_scope,backend_scope', [('mount', 'filesystem'), ('filesystem', 'mount')])
+def test_backend_scope_disagreement_cannot_publish_or_announce_ready(tmp_path, context_scope, backend_scope):
+    from dataclasses import replace
+    from src.ambit.schemas.trusted_executable_handoff import TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02
     backend = _Backend(())
-    backend.mark_scope = 'filesystem'
+    backend.mark_scope = backend_scope
+    context = replace(_context(), schema_version=TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02, mark_scope=context_scope)
+    ready = []
     with pytest.raises(TrustedExecutableFanotifyLinuxError, match='handoff context.*watch scope'):
-        collect_trusted_executable_handoff(context=_context(), partial_output=tmp_path / 'partial',
-            final_output=tmp_path / 'final', backend=backend, stop_requested=lambda: True)
+        collect_trusted_executable_handoff(context=context, partial_output=tmp_path / 'partial',
+            final_output=tmp_path / 'final', backend=backend, stop_requested=lambda: True,
+            on_ready=lambda: ready.append(True))
     assert backend.closed
+    assert not ready
     assert not (tmp_path / 'partial').exists()
     assert not (tmp_path / 'final').exists()
 
 
+def test_undeclared_backend_scope_is_not_assumed_to_be_mount(tmp_path):
+    backend = _Backend(())
+    del backend.mark_scope
+    with pytest.raises(TrustedExecutableFanotifyLinuxError, match='watch scope'):
+        collect_trusted_executable_handoff(context=_context(), partial_output=tmp_path / 'partial',
+            final_output=tmp_path / 'final', backend=backend, stop_requested=lambda: True)
+    assert backend.closed
+    assert not (tmp_path / 'partial').exists()
+
+
+@pytest.mark.parametrize('mark_scope', ['mount', 'filesystem'])
 def test_durably_observes_target_descriptor_before_allowing(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mark_scope: str,
 ) -> None:
+    from dataclasses import replace
+    from src.ambit.schemas.trusted_executable_handoff import TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02
     executable = tmp_path / "worker"
     executable.write_bytes(b"exact executable content")
     outside = os.open(executable, os.O_RDONLY)
@@ -210,6 +231,8 @@ def test_durably_observes_target_descriptor_before_allowing(
             FanotifyEvent(target, 400, FAN_OPEN_EXEC_PERM),
         )
     )
+    backend.mark_scope = mark_scope
+    context = replace(_context(), schema_version=TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02, mark_scope=mark_scope)
     monkeypatch.setattr(
         "src.ambit.trusted_executable_fanotify_linux._caller_cgroup",
         lambda pid: "/outside" if pid == 300 else "/job_42/step_0/task_0",
@@ -241,7 +264,7 @@ def test_durably_observes_target_descriptor_before_allowing(
     ready: list[bool] = []
 
     terminal = collect_trusted_executable_handoff(
-        context=_context(),
+        context=context,
         partial_output=tmp_path / "handoff.jsonl.partial",
         final_output=tmp_path / "handoff.jsonl",
         backend=backend,
@@ -262,6 +285,8 @@ def test_durably_observes_target_descriptor_before_allowing(
     assert backend.closed is True
     assert isinstance(records[1], TrustedExecutableHandleObservation)
     assert records[1].caller_tgid == 400
+    assert records[0].mark_scope == mark_scope
+    assert all(record.schema_version == TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02 for record in records)
 
 
 def test_denies_target_when_exact_descriptor_cannot_be_observed(

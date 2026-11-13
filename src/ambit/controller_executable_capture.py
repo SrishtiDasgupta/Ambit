@@ -29,6 +29,7 @@ from .trusted_executable_authority_runtime_linux import TrustedExecutableAuthori
 
 
 _PROFILE = "ambit.controller-executable-capture-profile/v0.1"
+_PROFILE_V02 = "ambit.controller-executable-capture-profile/v0.2"
 _SCHEMA = "ambit.controller-executable-capture/v0.1"
 _ROLES = ("handoff_collector", "successful_exec_collector", "successful_exec_bpf", "cgroup_probe")
 _FIELDS = {"schema_version", "watched_mounts", "trust_domain", "ring_capacity_bytes", "poll_milliseconds",
@@ -43,8 +44,13 @@ class ControllerExecutableSystem(TrustedExecutableAuthoritySystem, Protocol):
 
 def decode_controller_executable_profile(payload: bytes) -> dict[str, object]:
     value = json.loads(payload)
-    if not isinstance(value, dict) or set(value) != _FIELDS or value["schema_version"] != _PROFILE or _canonical(value) != payload:
+    if not isinstance(value, dict):
         raise ValueError("controller executable profile is invalid")
+    expected = _FIELDS | ({'mark_scope'} if value.get('schema_version') == _PROFILE_V02 else set())
+    if set(value) != expected or value["schema_version"] not in (_PROFILE, _PROFILE_V02) or _canonical(value) != payload:
+        raise ValueError("controller executable profile is invalid")
+    if value.get('mark_scope', 'mount') not in ('mount', 'filesystem'):
+        raise ValueError("controller executable watch scope is invalid")
     for role in _ROLES:
         path, digest = value[role], value[role + "_sha256"]
         if (not isinstance(path, str) or not Path(path).is_absolute() or str(Path(path)) != path or ".." in Path(path).parts or "\0" in path
@@ -74,6 +80,7 @@ def _configuration(profile: dict[str, object], root: Path, run_id: str, host: st
         target_cgroup=cgroup, target_cgroup_id=scope, handoff_collector=Path(profile["handoff_collector"]),
         successful_exec_collector=Path(profile["successful_exec_collector"]), successful_exec_bpf=Path(profile["successful_exec_bpf"]),
         watched_mounts=tuple(Path(item) for item in profile["watched_mounts"]), trust_domain=profile["trust_domain"],
+        mark_scope=profile.get('mark_scope', 'mount'),
         readiness_timeout_seconds=profile["readiness_timeout_seconds"], stop_timeout_seconds=profile["stop_timeout_seconds"],
         ring_capacity_bytes=profile["ring_capacity_bytes"], poll_milliseconds=profile["poll_milliseconds"])
 

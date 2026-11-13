@@ -122,7 +122,7 @@ def test_terminal_refuses_hidden_loss_or_false_clean_disposition() -> None:
     assert failed.queue_overflows == 1
 
 
-def test_stream_refuses_out_of_scope_or_impossible_observation() -> None:
+def test_stream_refuses_out_of_scope_observation() -> None:
     with pytest.raises(
         TrustedExecutableHandoffCodecError,
         match="accounting disagrees",
@@ -137,6 +137,48 @@ def test_stream_refuses_out_of_scope_or_impossible_observation() -> None:
             )
         )
 
+
+def test_filesystem_scope_round_trips_without_reinterpreting_retained_mount_evidence():
+    import json
+    from src.ambit.schemas.trusted_executable_handoff import TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02
+    old = encode_trusted_executable_handoff_stream((context(), observation(), terminal()))
+    records = (
+        replace(context(), schema_version=TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02, mark_scope='filesystem'),
+        replace(observation(), schema_version=TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02),
+        replace(terminal(), schema_version=TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02),
+    )
+    payload = encode_trusted_executable_handoff_stream(records)
+    assert decode_trusted_executable_handoff_stream(payload) == records
+    assert json.loads(payload.splitlines()[0])['payload']['mark_scope'] == 'filesystem'
+    retained = decode_trusted_executable_handoff_stream(old)
+    assert retained[0].mark_scope == 'mount'
+    assert encode_trusted_executable_handoff_stream(retained) == old
+    assert b'mark_scope' not in old
+
+
+@pytest.mark.parametrize('mutation', ['missing-scope', 'unknown-scope', 'old-schema', 'mixed-stream'])
+def test_watch_scope_cannot_be_erased_or_mislabelled(mutation):
+    import json
+    from src.ambit.schemas.trusted_executable_handoff import TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02
+    records = (replace(context(), schema_version=TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02, mark_scope='filesystem'),
+               replace(observation(), schema_version=TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02),
+               replace(terminal(), schema_version=TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02))
+    lines = [json.loads(line) for line in encode_trusted_executable_handoff_stream(records).splitlines()]
+    if mutation == 'missing-scope': del lines[0]['payload']['mark_scope']
+    elif mutation == 'unknown-scope': lines[0]['payload']['mark_scope'] = 'automatic'
+    elif mutation == 'old-schema': lines[0]['schema_version'] = context().schema_version
+    else: lines[-1]['schema_version'] = context().schema_version
+    payload = b''.join((json.dumps(line, sort_keys=True, separators=(',', ':')) + '\n').encode() for line in lines)
+    with pytest.raises(TrustedExecutableHandoffCodecError):
+        decode_trusted_executable_handoff_stream(payload)
+
+
+def test_old_schema_cannot_claim_filesystem_scope():
+    with pytest.raises(TrustedExecutableHandoffValidationError, match='scope'):
+        replace(context(), mark_scope='filesystem')
+
+
+def test_stream_refuses_impossible_event_sequence():
     with pytest.raises(
         TrustedExecutableHandoffCodecError,
         match="accounting disagrees",

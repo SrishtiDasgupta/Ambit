@@ -154,6 +154,8 @@ def test_executable_pair_is_frozen_and_pinned_before_run():
     value = play()
     profile = value["vars"]["ambit_controller_qualifier_executable_profile"]
     assert profile["watched_mounts"] == ["/", "/nfshome"]
+    assert profile['schema_version'] == 'ambit.controller-executable-capture-profile/v0.2'
+    assert profile['mark_scope'] == 'filesystem'
     assert profile["ring_capacity_bytes"] == 1048576 and profile["poll_milliseconds"] == 25
     assert "executable_profile_sha256" in value["vars"]["ambit_controller_qualifier_configuration"]
     tasks = {item["name"]: item for item in value["tasks"]}

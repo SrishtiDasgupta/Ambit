@@ -33,9 +33,10 @@ class System(_System):
         pair = decode_trusted_executable_handoff_stream(request.handoff_final.read_bytes())
         producer = request.producer_instance_id
         event = replace(observation(), producer_instance_id=producer, event_sequence=1, observed_boot_ns=139,
+                        schema_version=pair[0].schema_version,
                         caller_tgid=1234, caller_start_ticks=4242, caller_cgroup_path=str(request.configuration.target_cgroup),
                         caller_cgroup_id=42, observed_descriptor_path=b"/usr/bin/controller")
-        end = replace(terminal(), producer_instance_id=producer)
+        end = replace(terminal(), producer_instance_id=producer, schema_version=pair[0].schema_version)
         request.handoff_final.write_bytes(encode_trusted_executable_handoff_stream((pair[0], event, end)))
         path = request.successful_exec_stderr.parent / request.successful_exec_final_name
         pair = decode_trusted_successful_exec_stream(path.read_bytes())
@@ -46,13 +47,15 @@ class System(_System):
         return handle
 
 
-def fixture(tmp_path, monkeypatch):
+def fixture(tmp_path, monkeypatch, *, mark_scope=None):
     captured, frozen, old_profile, options = process.fixture(tmp_path, monkeypatch)
     installed = Path(old_profile["collector"]).parent
     profile = {"schema_version": "ambit.controller-executable-capture-profile/v0.1", "watched_mounts": ["/"],
                "trust_domain": "white-lion-production", "ring_capacity_bytes": 1048576, "poll_milliseconds": 25,
                "readiness_timeout_seconds": 30, "stop_timeout_seconds": 30,
                "cgroup_probe": old_profile["cgroup_probe"], "cgroup_probe_sha256": old_profile["cgroup_probe_sha256"]}
+    if mark_scope is not None:
+        profile.update(schema_version='ambit.controller-executable-capture-profile/v0.2', mark_scope=mark_scope)
     for role in ("handoff_collector", "successful_exec_collector", "successful_exec_bpf"):
         path = installed / role
         path.write_bytes(role.encode())
@@ -74,9 +77,10 @@ def fixture(tmp_path, monkeypatch):
     return captured, frozen, options, executable_options
 
 
-def test_controller_executable_capture_replays_and_binds_actual_native_sources(tmp_path, monkeypatch):
+@pytest.mark.parametrize('mark_scope', [None, 'filesystem'])
+def test_controller_executable_capture_replays_and_binds_actual_native_sources(tmp_path, monkeypatch, mark_scope):
     from src.ambit.controller_process_capture import activate_controller_process_capture
-    captured, frozen, options, executable_options = fixture(tmp_path, monkeypatch)
+    captured, frozen, options, executable_options = fixture(tmp_path, monkeypatch, mark_scope=mark_scope)
     process_session = activate_controller_process_capture(**options, system=process.ControllerSystem())
     session = activate_controller_executable_capture(**executable_options, system=System())
     process.enroll_and_finish(captured, frozen, options)
@@ -86,6 +90,9 @@ def test_controller_executable_capture_replays_and_binds_actual_native_sources(t
     assert report["resolved_executable_count"] == 1
     assert report["identity_binding_status"] == "complete-for-observed-execs"
     assert report["full_workflow_qualified"] is False
+    context = decode_trusted_executable_handoff_stream(
+        (executable_options['output_directory'] / 'native/handoff.jsonl').read_bytes())[0]
+    assert context.mark_scope == (mark_scope or 'mount')
     assert verify_controller_executable_capture(store=captured, directory=executable_options["output_directory"],
         expected_manifest_sha256=report["manifest_sha256"]) == report
     from src.ambit.controller_process_capture import _manifest
@@ -156,3 +163,15 @@ def test_linux_pair_liveness_requires_both_owned_running_children(tmp_path):
     handle.successful_exec = SimpleNamespace(poll=lambda: 5)
     assert system.collectors_are_alive(handle) is False
     assert system.collectors_are_alive(SimpleNamespace(pid=1234)) is False
+
+
+@pytest.mark.parametrize('mutation', ['missing', 'unknown', 'old-version'])
+def test_profile_cannot_hide_or_infer_filesystem_watch_scope(tmp_path, monkeypatch, mutation):
+    from src.ambit.controller_executable_capture import decode_controller_executable_profile
+    _captured, _frozen, _options, executable_options = fixture(tmp_path, monkeypatch, mark_scope='filesystem')
+    value = json.loads(executable_options['profile_path'].read_bytes())
+    if mutation == 'missing': del value['mark_scope']
+    elif mutation == 'unknown': value['mark_scope'] = 'automatic'
+    else: value['schema_version'] = 'ambit.controller-executable-capture-profile/v0.1'
+    with pytest.raises(ValueError, match='profile|scope'):
+        decode_controller_executable_profile(_canonical(value))

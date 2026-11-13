@@ -62,6 +62,8 @@ def handoff_command(
         str(configuration.target_cgroup),
         "--scope",
         "target_and_descendants",
+        "--mark-scope",
+        configuration.mark_scope,
     ]
     for mount in configuration.watched_mounts:
         command.extend(("--watch-mount", str(mount)))

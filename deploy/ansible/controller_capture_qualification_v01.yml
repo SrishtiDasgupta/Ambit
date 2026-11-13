@@ -58,7 +58,8 @@
       - {path: "{{ ambit_controller_qualifier_successful_exec_build_root }}/ambit-trusted-successful-exec-v01", name: successful-exec, sha256: "{{ ambit_controller_qualifier_successful_exec_sha256 }}", mode: '0555'}
       - {path: "{{ ambit_controller_qualifier_successful_exec_build_root }}/trusted_successful_exec_v01.bpf.o", name: successful-exec.bpf.o, sha256: "{{ ambit_controller_qualifier_successful_exec_bpf_sha256 }}", mode: '0444'}
     ambit_controller_qualifier_executable_profile:
-      schema_version: ambit.controller-executable-capture-profile/v0.1
+      schema_version: ambit.controller-executable-capture-profile/v0.2
+      mark_scope: filesystem
       handoff_collector: "{{ ambit_controller_qualifier_install_root }}/handoff-collector"
       handoff_collector_sha256: "{{ ambit_controller_qualifier_handoff_sha256 }}"
       successful_exec_collector: "{{ ambit_controller_qualifier_install_root }}/successful-exec"

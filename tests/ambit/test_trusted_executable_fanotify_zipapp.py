@@ -33,3 +33,7 @@ def test_builds_reproducible_executable_producer(tmp_path: Path) -> None:
     )
     assert completed.returncode == 0
     assert "{collect,verify}" in completed.stdout
+    collect_help = subprocess.run([sys.executable, first, 'collect', '--help'],
+                                  check=False, capture_output=True, text=True)
+    assert collect_help.returncode == 0
+    assert '--mark-scope {mount,filesystem}' in collect_help.stdout

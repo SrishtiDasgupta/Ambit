@@ -1,5 +1,73 @@
 # Generic controller enrollment, launch and phase capture
 
+## Filesystem scope integrated into executable capture; live gate pending — 2026-11-13
+
+The new controller executable profile v0.2 explicitly selects `mark_scope`.
+Its production runtime passes that scope to the standalone fanotify collector,
+which publishes filesystem-mode handoff v0.2 records. Runtime provenance v0.2
+binds the filesystem scope. Both finalization and independent replay compare
+native context scope against the frozen profile; recomputing package hashes
+cannot substitute a mount-only context or provenance. The backend must agree
+with the declared scope before output creation/readiness. Unsupported kernel
+marks still fail without fallback.
+
+The shared controller qualification playbook now freezes a v0.2 filesystem
+profile. This enables a fresh qualification, not an automatic service rollout or
+platform admission. Rebuild BOTH the handoff archive and the complete runtime;
+retain the existing successful-exec C/BPF producer pins. Old evidence retains its
+v0.1 mount-only interpretation and canonical bytes; no old capture is upgraded.
+The legacy `watched_mounts` field lists registration mount points; `mark_scope`
+determines whether each mark covers that mount instance or its filesystem.
+Filesystem scope does not imply automatic registration of later filesystems.
+
+### Saved mechanism receipt
+
+Locally verified `temp/executable-mount-coverage-20261113-002.json` against its
+fetched manifest. Report SHA256:
+`ede5eb0d1d0f6b7df99525da2327d9ba9af98e7e66389d72c2be61fbe0216091`;
+manifest SHA256:
+`a90cec1915f394520364098128c4e1149a30842c98e1ad642e3ae9b036641374`.
+Producer runtime:
+`f9502b42b23cc1c5eb2a34c880d6cc69c956421442ccd7797296afba04ea0212`.
+On login kernel `5.15.0-179-generic`, filesystem scope observed the exact target
+on the host filesystem, through its cloned mount, and on explicitly marked new
+tmpfs. It missed the target on unmarked new tmpfs. All four targets exited zero;
+errors and overflow were zero. The unmarked case observed the host dynamic
+loader only, which cannot substitute for the missing target handle. This is a
+controlled mechanism receipt, not Apptainer/FUSE/SIF qualification or proof of
+the cause of every missing handle in the retained capture.
+
+### Fixed TODO 5 acceptance boundary
+
+The required path is the enrolled workflow orchestrator and its actual admitted
+Apptainer setup. The next run reuses the existing three command cells (version,
+existing-image exec, missing-image exec) under a fresh profile/build/run ID.
+No LAMMPS work, Slurm job or image copy is needed for those controls.
+
+| Required deliverable | Acceptance | Current state |
+| --- | --- | --- |
+| Executable watch scope | Exact scope survives profile/CLI/native/provenance/replay; wrong scope and missing target handle cannot qualify | Implemented; portable tests and fresh integrated live check pending |
+| Actual Apptainer path | Existing-image execution has exact executable/process evidence; failed invocation remains an attempt | Still blocked pending fresh capture; new image filesystems may remain unwatched |
+| Invocation and image binding | Platform evidence binds the actual image and processes to the observed invocation; command arguments alone are insufficient | Open; not claimed by command qualification |
+| Device applicability | Evidence justifies the admitted orchestrator topology across the required interval; empty starting inventory alone is insufficient | Open |
+| Replay and adverse cases | Loss, wrong source identity, omitted exact handle and failed invocation preserve failure/uncertainty; independent replay agrees | Portable regressions added; affected platform gates remain open |
+
+A new-file-system miss on the required path remains a blocker. Do not turn it
+into success by dropping the exec, matching the filename, using the loader
+identity, weakening joins, or restricting the workflow without a research-plan
+decision. Do not add polling or a new sensor family as an implicit solution.
+Other runtimes, arbitrary mount topologies and accelerator families are not new
+TODO 5 work by default. Complete graph union, G and concurrent analysis retain
+their separate TODO ownership.
+
+Regressions exercise actual canonical codecs, capture publication, profile
+binding, native replay and controller process/executable joins. They include
+resealed scope tampering, mixed record versions, exact-flag/no-fallback behavior,
+wrong backend scope before readiness, and clean empty/loader-only handoff streams
+against an independently observed successful exec. OS producer calls are
+substituted only in portable fixtures; these tests are not platform evidence.
+The assistant did not run Python, pytest or White Lion commands. TODO 5 is open.
+
 ## Explicit filesystem-watch candidate implemented; live validation pending — 2026-11-13
 
 `LinuxFanotifyBackend` now accepts explicit `mark_scope='mount'|'filesystem'`.

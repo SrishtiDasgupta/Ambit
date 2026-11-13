@@ -36,6 +36,7 @@ TRUSTED_EXECUTABLE_AUTHORITY_CAPTURE_SCHEMA_V01 = (
 TRUSTED_EXECUTABLE_AUTHORITY_PROVENANCE_SCHEMA_V01 = (
     "ambit.trusted-executable-authority-runtime-provenance/v0.1"
 )
+TRUSTED_EXECUTABLE_AUTHORITY_PROVENANCE_SCHEMA_V02 = "ambit.trusted-executable-authority-runtime-provenance/v0.2"
 TRUSTED_SUCCESSFUL_EXEC_RING_CAPACITY_BYTES_V01 = 1_048_576
 TRUSTED_EXECUTABLE_POLL_MILLISECONDS_V01 = 25
 _RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
@@ -119,8 +120,11 @@ class TrustedExecutableAuthorityRuntimeConfiguration:
     stop_timeout_seconds: int
     ring_capacity_bytes: int = TRUSTED_SUCCESSFUL_EXEC_RING_CAPACITY_BYTES_V01
     poll_milliseconds: int = TRUSTED_EXECUTABLE_POLL_MILLISECONDS_V01
+    mark_scope: str = "mount"
 
     def validate(self) -> None:
+        if self.mark_scope not in ('mount', 'filesystem'):
+            raise TrustedExecutableAuthorityRuntimeError("executable authority watch scope is invalid")
         try:
             canonical_boot_id = str(uuid.UUID(self.boot_id)) == self.boot_id
         except (AttributeError, TypeError, ValueError):
@@ -489,6 +493,7 @@ class TrustedExecutableAuthorityRuntimeSession:
                 or handoff_context.watched_mounts
                 != tuple(str(path) for path in self.configuration.watched_mounts)
                 or handoff_context.trust_domain != self.configuration.trust_domain
+                or handoff_context.mark_scope != self.configuration.mark_scope
                 or not isinstance(handoff_terminal, TrustedExecutableHandoffTerminal)
                 or handoff_terminal.status is not TrustedExecutableHandoffStatus.STOPPED
                 or handoff_terminal.producer_instance_id
@@ -556,6 +561,15 @@ class TrustedExecutableAuthorityRuntimeSession:
             )
 
 
+def _watch_provenance(configuration: TrustedExecutableAuthorityRuntimeConfiguration) -> dict[str, str]:
+    # Retained v0.1 provenance means mount scope only. Never reinterpret it as
+    # filesystem coverage, and never publish filesystem mode under that schema.
+    if configuration.mark_scope == 'filesystem':
+        return {"schema_version": TRUSTED_EXECUTABLE_AUTHORITY_PROVENANCE_SCHEMA_V02,
+                "mark_scope": configuration.mark_scope}
+    return {"schema_version": TRUSTED_EXECUTABLE_AUTHORITY_PROVENANCE_SCHEMA_V01}
+
+
 def activate_trusted_executable_authority_runtime(
     configuration: TrustedExecutableAuthorityRuntimeConfiguration,
     *,
@@ -612,9 +626,7 @@ def activate_trusted_executable_authority_runtime(
             partial / "runtime-provenance.json",
             _canonical(
                 {
-                    "schema_version": (
-                        TRUSTED_EXECUTABLE_AUTHORITY_PROVENANCE_SCHEMA_V01
-                    ),
+                    **_watch_provenance(configuration),
                     "run_id": configuration.run_id,
                     "producer_instance_id": producer,
                     "scope": {
@@ -700,9 +712,10 @@ def verify_trusted_executable_authority_capture(
                    or item.scope_match != "target_and_descendants" for item in (left, right))
             or right.target_cgroup_id != configuration.target_cgroup_id
             or left.watched_mounts != tuple(str(path) for path in configuration.watched_mounts)
-            or left.trust_domain != configuration.trust_domain):
+            or left.trust_domain != configuration.trust_domain
+            or left.mark_scope != configuration.mark_scope):
         raise TrustedExecutableAuthorityRuntimeError("executable authority native contexts or terminals disagree")
-    expected = {"schema_version": TRUSTED_EXECUTABLE_AUTHORITY_PROVENANCE_SCHEMA_V01,
+    expected = {**_watch_provenance(configuration),
                 "run_id": configuration.run_id, "producer_instance_id": left.producer_instance_id,
                 "scope": {"match": "target_and_descendants", "target_cgroup_id": configuration.target_cgroup_id,
                           "target_cgroup_path": str(configuration.target_cgroup)},

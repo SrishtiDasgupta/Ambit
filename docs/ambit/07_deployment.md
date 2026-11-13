@@ -1,5 +1,30 @@
 # AMBIT Deployment Design
 
+## Controller filesystem-watch integration qualification — 2026-11-13
+
+The shared `controller_capture_qualification_v01.yml` now freezes an explicit
+filesystem-scope executable profile v0.2. Rebuild both archives on White Lion:
+
+```bash
+./scripts/prepare_trusted_executable_fanotify_v01.sh 20261113-filesystem-scope-001
+./scripts/prepare_production_seven_channel_v01.sh 20261113-filesystem-scope-001
+```
+
+Use fresh labels if those immutable destinations already exist. Record both
+archive digests and build provenance; update the qualification's handoff build
+root/digest AND runtime build root/digest/provenance pins. Keep the existing
+successful-exec C/BPF and other unchanged sensor pins. An old handoff producer
+cannot satisfy the new explicit CLI/schema contract.
+
+Run the existing bounded Apptainer command suite with a fresh qualification ID
+from the Mac through `run_white_lion_ansible.sh`, explicitly limited to
+`white-lion-login`. Its existing version/exec-image/missing-image controls remain
+unchanged. Inspect exact raw/native replay results; no global service promotion
+or workload run is needed. This is not the invocation/image or device gate.
+If the exact target handle remains absent on a newly mounted image filesystem,
+retain the failed evidence and blocker. Do not repeatedly rerun without a new
+hypothesis or report the mechanism diagnostic as full Apptainer qualification.
+
 ## Bounded scheduler message diagnostic (feasibility only)
 
 For the new **separate-host proof**, build `20261112-feasibility-007` with the

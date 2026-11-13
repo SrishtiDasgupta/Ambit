@@ -10,6 +10,7 @@ from typing import Union
 
 from ..schemas.trusted_executable_handoff import (
     TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01,
+    TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02,
     TrustedExecutableHandleObservation,
     TrustedExecutableHandoffContext,
     TrustedExecutableHandoffStatus,
@@ -72,6 +73,8 @@ def _record(value: TrustedExecutableHandoffRecord) -> dict[str, object]:
             "trust_domain": value.trust_domain,
             "watched_mounts": list(value.watched_mounts),
         }
+        if value.schema_version == TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02:
+            payload["mark_scope"] = value.mark_scope
     elif isinstance(value, TrustedExecutableHandleObservation):
         kind = "observation"
         payload = {
@@ -131,7 +134,7 @@ def _record(value: TrustedExecutableHandoffRecord) -> dict[str, object]:
     return {
         "payload": payload,
         "record_kind": kind,
-        "schema_version": TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01,
+        "schema_version": value.schema_version,
     }
 
 
@@ -173,7 +176,8 @@ def decode_trusted_executable_handoff_record(
             {"payload", "record_kind", "schema_version"},
             "handoff record",
         )
-        if outer["schema_version"] != TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01:
+        schema = outer["schema_version"]
+        if schema not in (TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01, TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02):
             raise ValueError("schema")
         kind = outer["record_kind"]
         payload = outer["payload"]
@@ -189,11 +193,13 @@ def decode_trusted_executable_handoff_record(
                     "target_cgroup_path",
                     "trust_domain",
                     "watched_mounts",
-                },
+                } | ({"mark_scope"} if schema == TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02 else set()),
                 "handoff context",
             )
             value: TrustedExecutableHandoffRecord = (
                 TrustedExecutableHandoffContext(
+                    schema_version=schema,
+                    mark_scope=data.get("mark_scope", "mount"),
                     run_id=data["run_id"],
                     source_host=data["source_host"],
                     boot_id=data["boot_id"],
@@ -227,6 +233,7 @@ def decode_trusted_executable_handoff_record(
             }
             data = _exact(payload, fields, "handoff observation")
             value = TrustedExecutableHandleObservation(
+                schema_version=schema,
                 producer_instance_id=data["producer_instance_id"],
                 event_sequence=data["event_sequence"],
                 observed_boot_ns=data["observed_boot_ns"],
@@ -270,6 +277,7 @@ def decode_trusted_executable_handoff_record(
             }
             data = _exact(payload, fields, "handoff terminal")
             value = TrustedExecutableHandoffTerminal(
+                schema_version=schema,
                 producer_instance_id=data["producer_instance_id"],
                 status=TrustedExecutableHandoffStatus(data["status"]),
                 events_received=data["events_received"],
@@ -351,7 +359,8 @@ def decode_trusted_executable_handoff_stream(
         )
 
     if (
-        terminal.producer_instance_id != context.producer_instance_id
+        any(item.schema_version != context.schema_version for item in records)
+        or terminal.producer_instance_id != context.producer_instance_id
         or terminal.observations_written != len(observations)
         or any(
             item.producer_instance_id != context.producer_instance_id

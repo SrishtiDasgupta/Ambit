@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 
 from .schemas.trusted_executable_handoff import (
+    TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01,
+    TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02,
     TrustedExecutableHandoffContext,
     TrustedExecutableHandoffStatus,
     TrustedExecutableHandoffTerminal,
@@ -94,6 +96,7 @@ def _parser() -> argparse.ArgumentParser:
     collect.add_argument(
         "--watch-mount", type=_absolute, action="append", required=True
     )
+    collect.add_argument("--mark-scope", choices=("mount", "filesystem"), required=True)
     collect.add_argument("--trust-domain", required=True)
     collect.add_argument("--partial-output", type=_absolute, required=True)
     collect.add_argument("--final-output", type=_absolute, required=True)
@@ -236,6 +239,9 @@ def main(argv: list[str] | None = None) -> int:
         return 3
     mounts = tuple(sorted({str(item) for item in arguments.watch_mount}))
     context = TrustedExecutableHandoffContext(
+        schema_version=(TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02 if arguments.mark_scope == 'filesystem'
+                        else TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01),
+        mark_scope=arguments.mark_scope,
         run_id=arguments.run_id,
         source_host=arguments.source_host,
         boot_id=arguments.boot_id,
@@ -259,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     for number in (signal.SIGINT, signal.SIGTERM):
         signal.signal(number, _stop)
     try:
-        backend = LinuxFanotifyBackend(mounts)
+        backend = LinuxFanotifyBackend(mounts, mark_scope=context.mark_scope)
         terminal = collect_trusted_executable_handoff(
             context=context,
             partial_output=arguments.partial_output,

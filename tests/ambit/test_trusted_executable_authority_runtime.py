@@ -37,7 +37,12 @@ class _System:
         return 99
 
     def start(self, request):
+        from src.ambit.schemas.trusted_executable_handoff import TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01, TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02
+        schema = (TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02 if request.configuration.mark_scope == 'filesystem'
+                  else TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01)
         context = TrustedExecutableHandoffContext(
+            schema_version=schema,
+            mark_scope=request.configuration.mark_scope,
             run_id=request.configuration.run_id,
             source_host=request.configuration.source_host,
             boot_id=request.configuration.boot_id,
@@ -50,6 +55,7 @@ class _System:
             trust_domain=request.configuration.trust_domain,
         )
         handoff_terminal = TrustedExecutableHandoffTerminal(
+            schema_version=schema,
             producer_instance_id=request.producer_instance_id,
             status=TrustedExecutableHandoffStatus.STOPPED,
             events_received=0,
@@ -208,8 +214,10 @@ def test_activation_cleanup_failure_preserves_unsealed_raw_prefix(tmp_path):
     assert not (prefixes[0] / "manifest.json").exists()
 
 
-def test_linux_commands_bind_both_producers_to_one_identity(tmp_path: Path) -> None:
-    configuration = _configuration(tmp_path)
+@pytest.mark.parametrize('mark_scope', ['mount', 'filesystem'])
+def test_linux_commands_bind_both_producers_to_one_identity(tmp_path: Path, mark_scope: str) -> None:
+    from dataclasses import replace
+    configuration = replace(_configuration(tmp_path), mark_scope=mark_scope)
     request = type(
         "Request",
         (),
@@ -228,6 +236,7 @@ def test_linux_commands_bind_both_producers_to_one_identity(tmp_path: Path) -> N
     successful = successful_exec_command(request, 8)
 
     assert "target_and_descendants" in handoff
+    assert handoff[handoff.index('--mark-scope') + 1] == mark_scope
     assert "descendants" in successful
     assert request.producer_instance_id in handoff
     assert request.producer_instance_id in successful
@@ -262,3 +271,52 @@ def test_runtime_rejects_two_clean_streams_with_different_producers(
         match="terminal is not clean",
     ):
         session.stop()
+
+
+@pytest.mark.parametrize('mutation', [None, 'context', 'provenance', 'configuration'])
+def test_filesystem_scope_is_bound_by_native_replay_even_after_resealing(tmp_path, mutation):
+    import hashlib
+    import json
+    from dataclasses import replace
+    from src.ambit.trusted_executable_authority_runtime import verify_trusted_executable_authority_capture, _binding, _canonical
+    configuration = replace(_configuration(tmp_path), mark_scope='filesystem')
+    result = activate_trusted_executable_authority_runtime(configuration, system=_System()).stop()
+    root = result.output_directory
+    provenance = json.loads((root / 'runtime-provenance.json').read_bytes())
+    assert provenance['mark_scope'] == 'filesystem'
+    assert provenance['schema_version'] == 'ambit.trusted-executable-authority-runtime-provenance/v0.2'
+    assert verify_trusted_executable_authority_capture(configuration, expected_manifest_sha256=result.manifest_sha256) == result
+    if mutation is None:
+        return
+    if mutation == 'configuration':
+        configuration = replace(configuration, mark_scope='mount')
+    else:
+        path = root / ('handoff.jsonl' if mutation == 'context' else 'runtime-provenance.json')
+        path.chmod(0o600)
+        payload = path.read_bytes()
+        assert b'"mark_scope":"filesystem"' in payload
+        path.write_bytes(payload.replace(b'"mark_scope":"filesystem"', b'"mark_scope":"mount"'))
+        path.chmod(0o400)
+    marker = root / 'manifest.json'
+    manifest = json.loads(marker.read_bytes())
+    manifest['files'] = [_binding(root / item['name']) for item in manifest['files']]
+    marker.chmod(0o600)
+    marker.write_bytes(_canonical(manifest))
+    marker.chmod(0o400)
+    with pytest.raises(TrustedExecutableAuthorityRuntimeError, match='contexts|provenance'):
+        verify_trusted_executable_authority_capture(configuration, expected_manifest_sha256=hashlib.sha256(marker.read_bytes()).hexdigest())
+
+
+def test_filesystem_request_rejects_clean_mount_only_producer_before_publication(tmp_path):
+    from dataclasses import replace
+    from src.ambit.storage.json_trusted_executable_handoff import decode_trusted_executable_handoff_stream
+    configuration = replace(_configuration(tmp_path), mark_scope='filesystem')
+    session = activate_trusted_executable_authority_runtime(configuration, system=_System())
+    path = session.partial_directory / 'handoff.jsonl'
+    records = list(decode_trusted_executable_handoff_stream(path.read_bytes()))
+    records[0] = replace(records[0], mark_scope='mount')
+    path.write_bytes(encode_trusted_executable_handoff_stream(records))
+    with pytest.raises(TrustedExecutableAuthorityRuntimeError, match='terminal is not clean'):
+        session.stop()
+    assert not (configuration.output_directory / 'manifest.json').exists()
+    assert (configuration.output_directory / 'runtime-failure.json').exists()

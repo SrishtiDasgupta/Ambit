@@ -1,5 +1,22 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 filesystem watch integration implemented; actual container gate open — 2026-11-13
+
+Saved diagnostic `executable-mount-coverage-20261113-002` confirms filesystem
+watching observes cloned-mount execution on login kernel `5.15.0-179-generic`.
+Unmarked new tmpfs still misses the target; explicit marking restores it. Zero
+errors/overflow and successful targets do not establish automatic coverage.
+Report pin: `ede5eb0d1d0f6b7df99525da2327d9ba9af98e7e66389d72c2be61fbe0216091`.
+
+Controller profile, collector CLI, handoff schema and runtime replay now carry
+and check the explicit watch scope. The qualification playbook selects filesystem
+scope for fresh captures. New handoff and complete-runtime archives are required;
+no production rollout or complete-container qualification is claimed. Portable
+regressions are written, not run by the assistant. The existing-image Apptainer
+path, actual invocation/image binding and interval/device applicability remain
+open. The finite acceptance matrix and receipt are at the top of
+[controller capture](33_controller_capture.md). Full G remains a separate gate.
+
 ## TODO 5 filesystem-watch candidate implemented; qualification/promotion pending — 2026-11-13
 
 The existing fanotify backend now supports an explicit filesystem-wide mark,

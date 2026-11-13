@@ -61,6 +61,7 @@ class FanotifyEvent:
 
 
 class FanotifyBackend(Protocol):
+    mark_scope: str
     def poll(self, timeout_milliseconds: int) -> tuple[FanotifyEvent, ...]: ...
     def respond(self, descriptor: int, *, allow: bool) -> None: ...
     def close_event(self, descriptor: int) -> None: ...
@@ -514,8 +515,10 @@ class _Counters:
         producer_instance_id: str,
         *,
         error_code: str | None,
+        schema_version: str,
     ) -> TrustedExecutableHandoffTerminal:
         return TrustedExecutableHandoffTerminal(
+            schema_version=schema_version,
             producer_instance_id=producer_instance_id,
             status=(
                 TrustedExecutableHandoffStatus.STOPPED
@@ -535,6 +538,7 @@ def _observation(
 ) -> TrustedExecutableHandleObservation:
     measurement = measure_trusted_executable_handle(event.descriptor)
     return TrustedExecutableHandleObservation(
+        schema_version=context.schema_version,
         producer_instance_id=context.producer_instance_id,
         event_sequence=sequence,
         observed_boot_ns=_boot_time_ns(),
@@ -568,10 +572,11 @@ def collect_trusted_executable_handoff(
 ) -> TrustedExecutableHandoffTerminal:
     """Collect until stopped, denying target exec when observation fails."""
 
-    if getattr(backend, 'mark_scope', 'mount') != 'mount':
+    if (not isinstance(context, TrustedExecutableHandoffContext)
+            or getattr(backend, 'mark_scope', None) != context.mark_scope):
         backend.close()
         raise TrustedExecutableFanotifyLinuxError(
-            'handoff context cannot represent this watch scope; candidate is diagnostic-only'
+            'handoff context disagrees with backend watch scope'
         )
     if (
         not isinstance(context, TrustedExecutableHandoffContext)
@@ -670,6 +675,7 @@ def collect_trusted_executable_handoff(
         terminal = counters.terminal(
             context.producer_instance_id,
             error_code=error_code,
+            schema_version=context.schema_version,
         )
         writer.append(terminal, durable=True)
         writer.publish()

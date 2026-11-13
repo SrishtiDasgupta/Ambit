@@ -1,5 +1,22 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Integrate explicit filesystem watch scope without weakening joins
+
+Verified and recorded the saved filesystem diagnostic: cloned mounts observed,
+unmarked new filesystems missed, explicit new-filesystem watch observed, all
+four controlled targets successful with zero overflow/errors. Implemented scope
+binding through controller profile v0.2, launch command, handoff v0.2 and runtime
+provenance/replay. Fresh controller qualification now declares filesystem scope;
+old evidence keeps its original mount semantics. Added adversarial scope/reseal,
+missing-target and controller integration regressions; Python/pytest were not
+run by the assistant. Rebuild both Python archives before fresh qualification.
+
+TODO 5 remains open for the actual Apptainer path, invocation/image evidence and
+device/interval applicability. Recorded a fixed acceptance matrix in
+`33_controller_capture.md`; no new sensor family, workflow restriction or complete
+G claim is introduced. This supersedes the diagnostic-only integration status
+below, not its platform coverage limits.
+
 ## 2026-11-13 — Implement explicit filesystem-watch candidate and scope gate
 
 Added filesystem-wide marks to the existing backend as an explicit candidate,

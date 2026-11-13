@@ -11,6 +11,8 @@ from dataclasses import dataclass
 TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01 = (
     "ambit.trusted-executable-handoff/v0.1"
 )
+TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02 = "ambit.trusted-executable-handoff/v0.2"
+_SCHEMAS = (TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01, TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V02)
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _TOKEN = re.compile(r"^[a-z][a-z0-9._:-]*$")
 _MAX_U64 = (1 << 64) - 1
@@ -54,12 +56,17 @@ class TrustedExecutableHandoffContext:
     watched_mounts: tuple[str, ...]
     trust_domain: str
     schema_version: str = TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01
+    mark_scope: str = "mount"
 
     def __post_init__(self) -> None:
-        if self.schema_version != TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01:
+        if self.schema_version not in _SCHEMAS:
             raise TrustedExecutableHandoffValidationError(
                 "unsupported executable handoff schema"
             )
+        if self.mark_scope not in ('mount', 'filesystem') or (
+            self.schema_version == TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01 and self.mark_scope != 'mount'
+        ):
+            raise TrustedExecutableHandoffValidationError("executable handoff watch scope is invalid")
         for value, field in (
             (self.run_id, "run_id"),
             (self.source_host, "source_host"),
@@ -128,8 +135,11 @@ class TrustedExecutableHandleObservation:
     observed_descriptor_path: bytes
     executable_sha256: str
     response: str
+    schema_version: str = TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01
 
     def __post_init__(self) -> None:
+        if self.schema_version not in _SCHEMAS:
+            raise TrustedExecutableHandoffValidationError("unsupported executable handoff schema")
         _text(self.producer_instance_id, "producer_instance_id")
         for value, field, zero in (
             (self.event_sequence, "event_sequence", False),
@@ -190,8 +200,11 @@ class TrustedExecutableHandoffTerminal:
     response_failures: int
     runtime_failures: int
     error_code: str | None
+    schema_version: str = TRUSTED_EXECUTABLE_HANDOFF_SCHEMA_V01
 
     def __post_init__(self) -> None:
+        if self.schema_version not in _SCHEMAS:
+            raise TrustedExecutableHandoffValidationError("unsupported executable handoff schema")
         _text(self.producer_instance_id, "producer_instance_id")
         if not isinstance(self.status, TrustedExecutableHandoffStatus):
             raise TrustedExecutableHandoffValidationError(

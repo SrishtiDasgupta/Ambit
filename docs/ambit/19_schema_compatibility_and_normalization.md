@@ -1,5 +1,31 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Executable filesystem scope: profile, stream and provenance — 2026-11-13
+
+`ambit.controller-executable-capture-profile/v0.2` requires `mark_scope` exactly
+`mount` or `filesystem`. Missing/unknown fields fail. v0.1 retains mount-only
+semantics for existing evidence; it cannot carry an extra filesystem claim.
+
+`ambit.trusted-executable-handoff/v0.2` requires the scope in its context and the
+same record version on context, observations and terminal. Observation identity
+and loss equations are unchanged. Mixed-version streams fail. v0.1 canonical
+bytes and interpretation remain unchanged and cannot represent filesystem scope.
+The producer emits v0.2 for filesystem mode and requires an explicit CLI scope.
+
+`ambit.trusted-executable-authority-runtime-provenance/v0.2` binds filesystem
+scope. Runtime capture manifest structure remains v0.1: its exact file digests
+cover the versioned context and provenance. Finalization and replay compare
+scope with the frozen runtime configuration. Retained provenance v0.1 means
+mount only. This distinction preserves evidence interpretation, not an automatic
+upgrade of old profiles or qualification receipts. The controller's outer
+summary format is unchanged; the profile/native manifest pins bind scope.
+
+No scope value asserts coverage of filesystems created after registration.
+Successful-exec joins still require the exact target handle; a clean terminal,
+loader observation or matching path/digest cannot repair a missing identity.
+New qualification must use the rebuilt standalone producer and complete runtime.
+[Acceptance and limits](33_controller_capture.md).
+
 ## Executable mount diagnostic v0.2 and explicit watch scope — 2026-11-13
 
 New diagnostic outputs use `ambit.executable-mount-coverage-diagnostic/v0.2`.
