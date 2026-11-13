@@ -1,5 +1,62 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 prerequisite inspection selects an isolated exec-stop test — 2026-11-13
+
+Preflight report `20261113-001` matches its printed digest
+`608487734f1b313cff0a34bdd4096f6f717e3cdd4903617e6ed928f79863d8d0`.
+BPF LSM is compiled but not active; IMA policy/measurement coverage is unknown.
+The installed Apptainer/starter have no observed set-ID/file-capability inputs,
+so a bounded owned-subtree exec-stop diagnostic is implemented for comparison
+against untraced controls. No kernel configuration changes are proposed.
+
+Tests and live execution are pending. Acquiring stopped handles alone will not
+close the gate: actual container target identity, independent native success
+matching, adverse cells and observer effects remain required. The two-day
+deadline is unchanged. See [controller capture](33_controller_capture.md).
+
+## TODO 5 two-day feasibility checkpoint started — 2026-11-13
+
+User authorized bounded investigation; deadline is **2026-11-15 16:15 Berlin**.
+The initial read-only White Lion prerequisite playbook and portable guard tests
+are written. Tests and platform inventory have not been run by the assistant.
+No candidate has yet demonstrated the missing image executable handle. The
+[finite checkpoint and acceptance matrix](33_controller_capture.md) require
+actual-image exact identity, an independent success witness, adverse cases and
+observer-effect accounting. An unavailable prerequisite is not permission to
+change the cluster or broaden production scope. Report go/no-go/inconclusive by
+the deadline; TODO 5, full G and scientific admission remain open.
+
+## TODO 5 image-filesystem feasibility boundary — 2026-11-13
+
+Reviewed the existing registration path and documented alternatives after the
+seven-of-eight exact-handle diagnostic. No transparent pre-exec registration
+solution has been established for the current image filesystem. Rebuilding or
+repeating the unchanged qualification is not the next gate. Mount polling and
+post-start callbacks cannot establish that the first relevant exec was covered;
+process tracing or different kernel instrumentation requires a separate design
+decision and platform qualification. No production behavior or acceptance check
+was relaxed. The [bounded alternatives and evidence limits](33_controller_capture.md)
+are recorded alongside the corrected acceptance matrix. TODO 5 remains open;
+invocation/image binding and interval/device applicability are independent
+unfinished work. Retaining explicit uncertainty is not complete-G qualification.
+
+## TODO 5 filesystem-scope live check: host helpers recovered, image target still missing — 2026-11-13
+
+Fresh Apptainer qualification `20261113-apptainer-command-002` used the new
+filesystem-scope producer/context/provenance. Its version cell completed; the
+exec-image worker exited zero, but executable derivation failed. Read-only replay
+confirmed a missing exact permission handle. Local checksum-verified source
+comparison finds seven matches among eight successes; only the container target
+has no handle. The two host-helper misses from the earlier run are resolved in
+this capture. Both executable producers report zero loss/errors.
+
+This is a narrowed coverage blocker, not a passing Apptainer qualification.
+Next is a bounded decision on trustworthy coverage of the admitted image
+filesystem before exec; repeating the same run is not progress. Invocation/image
+binding and interval/device applicability remain open. The evidence pins and
+limits are in [controller capture](33_controller_capture.md). No complete-G or
+scientific admission claim is added.
+
 ## TODO 5 filesystem watch integration implemented; actual container gate open — 2026-11-13
 
 Saved diagnostic `executable-mount-coverage-20261113-002` confirms filesystem

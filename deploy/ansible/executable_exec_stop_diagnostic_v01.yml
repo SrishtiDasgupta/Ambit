@@ -1,0 +1,143 @@
+---
+- name: Compare owned unprivileged executions with and without exec-stop tracing
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    ambit_exec_stop_parent: /var/lib/ambit/qualification-evidence
+    ambit_exec_stop_output: '{{ ambit_exec_stop_parent }}/executable-exec-stop-{{ ambit_exec_stop_id }}'
+    ambit_exec_stop_local: '{{ playbook_dir }}/../../temp/executable-exec-stop-{{ ambit_exec_stop_id }}'
+    ambit_exec_stop_image: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
+    ambit_exec_stop_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    ambit_exec_stop_apptainer_sha256: 97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2
+    ambit_exec_stop_starter_sha256: ccc09d9e08206f155645dd926824e278b35c64aa4617b7c2f2397d6b9485209e
+    ambit_exec_stop_true_sha256: 94f5d1c6ad51bbd532bf2e702b3d28cb57ba8887435b4514a06e4ba0cd7fedba
+  tasks:
+    - name: Require exact login topology and pinned fresh inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_exec_stop_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
+          - ambit_exec_stop_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
+          - ambit_exec_stop_runtime_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Inspect source archive through its owning account
+      ansible.builtin.stat:
+        path: '{{ ambit_exec_stop_runtime }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      become_user: user_srishti
+      register: runtime_source
+
+    - name: Require the exact regular runtime archive
+      ansible.builtin.assert:
+        that:
+          - runtime_source.stat.isreg | default(false)
+          - not (runtime_source.stat.islnk | default(true))
+          - runtime_source.stat.checksum | default('') == ambit_exec_stop_runtime_sha256
+
+    - name: Inspect retained evidence boundaries
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: ['{{ ambit_exec_stop_parent }}', '{{ ambit_exec_stop_output }}']
+      register: boundaries
+
+    - name: Refuse unsafe parent and any destination reuse
+      ansible.builtin.assert:
+        that:
+          - boundaries.results[0].stat.isdir | default(false)
+          - not (boundaries.results[0].stat.islnk | default(true))
+          - boundaries.results[0].stat.uid | default(-1) == 0
+          - boundaries.results[0].stat.mode | default('') == '0700'
+          - not boundaries.results[1].stat.exists
+
+    - name: Fetch the archive without changing NFS ownership
+      ansible.builtin.fetch:
+        src: '{{ ambit_exec_stop_runtime }}'
+        dest: '{{ ambit_exec_stop_local }}.pyz'
+        flat: true
+      become_user: user_srishti
+
+    - name: Allocate a private root-owned diagnostic runtime directory
+      ansible.builtin.tempfile:
+        state: directory
+        path: /var/tmp
+        prefix: ambit-exec-stop-
+      register: runtime_directory
+
+    - name: Stage immutable diagnostic code
+      ansible.builtin.copy:
+        src: '{{ ambit_exec_stop_local }}.pyz'
+        dest: '{{ runtime_directory.path }}/runtime.pyz'
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+
+    - name: Run only the diagnostic module with the exact staged bytes
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,runpy,sys
+            from pathlib import Path
+            archive=sys.argv.pop(1)
+            pin=sys.argv.pop(1)
+            if hashlib.sha256(Path(archive).read_bytes()).hexdigest()!=pin:
+                raise ValueError('staged diagnostic runtime digest disagrees')
+            sys.path.insert(0,archive)
+            runpy.run_module('src.ambit.executable_exec_stop_diagnostic',run_name='__main__')
+          - '{{ runtime_directory.path }}/runtime.pyz'
+          - '{{ ambit_exec_stop_runtime_sha256 }}'
+          - --runtime
+          - '{{ runtime_directory.path }}/runtime.pyz'
+          - --runtime-sha256
+          - '{{ ambit_exec_stop_runtime_sha256 }}'
+          - --apptainer-sha256
+          - '{{ ambit_exec_stop_apptainer_sha256 }}'
+          - --starter-sha256
+          - '{{ ambit_exec_stop_starter_sha256 }}'
+          - --true-sha256
+          - '{{ ambit_exec_stop_true_sha256 }}'
+          - --image
+          - '{{ ambit_exec_stop_image }}'
+          - --image-sha256
+          - '{{ ambit_exec_stop_image_sha256 }}'
+          - --output
+          - '{{ ambit_exec_stop_output }}'
+      async: 720
+      poll: 2
+      register: diagnostic
+      failed_when: diagnostic.rc not in [0, 2]
+
+    - name: Verify retained diagnostic checksums
+      ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, -c, SHA256SUMS]
+        chdir: '{{ ambit_exec_stop_output }}'
+      changed_when: false
+
+    - name: Fetch the bounded report and manifest even for inconclusive cells
+      ansible.builtin.fetch:
+        src: '{{ ambit_exec_stop_output }}/{{ item.remote }}'
+        dest: '{{ ambit_exec_stop_local }}{{ item.suffix }}'
+        flat: true
+      loop:
+        - {remote: report.json, suffix: '.json'}
+        - {remote: SHA256SUMS, suffix: '.SHA256SUMS'}
+
+    - name: Report diagnostic outcomes without claiming production qualification
+      ansible.builtin.debug:
+        msg:
+          diagnostic_rc: '{{ diagnostic.rc }}'
+          report: '{{ ambit_exec_stop_local }}.json'
+          result: '{{ diagnostic.stdout | from_json }}'
+          mechanism_feasible: null
+          full_workflow_qualified: false

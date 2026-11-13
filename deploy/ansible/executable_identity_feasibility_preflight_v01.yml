@@ -1,0 +1,175 @@
+---
+- name: Inventory exact-executable capture prerequisites without attaching instrumentation
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    ambit_exec_feasibility_report: "{{ playbook_dir }}/../../temp/executable-identity-feasibility-{{ ambit_exec_feasibility_id }}.json"
+  tasks:
+    - name: Require the exact host and a fresh report identifier
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_exec_feasibility_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
+
+    - name: Inspect the local report destination
+      ansible.builtin.stat:
+        path: "{{ ambit_exec_feasibility_report }}"
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: local_report
+
+    - name: Refuse to replace an earlier diagnostic
+      ansible.builtin.assert:
+        that:
+          - not local_report.stat.exists
+
+    - name: Read the running kernel release
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, '--kill-after=2', '5', /usr/bin/uname, -r]
+      changed_when: false
+      register: kernel_release
+
+    - name: Require a kernel release usable as one config basename
+      ansible.builtin.assert:
+        that:
+          - kernel_release.stdout is match('^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$')
+
+    - name: Read bounded security state while retaining unavailable-source errors
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, '--kill-after=2', '5', /usr/bin/head, -c, '16384', '{{ item }}']
+      loop:
+        - /proc/sys/kernel/random/boot_id
+        - /sys/kernel/security/lsm
+        - /sys/kernel/security/ima/policy
+        - /sys/kernel/security/lockdown
+        - /proc/sys/kernel/yama/ptrace_scope
+        - /proc/sys/kernel/unprivileged_bpf_disabled
+        - /proc/sys/user/max_user_namespaces
+      changed_when: false
+      failed_when: false
+      register: security_reads
+
+    - name: Read only relevant compiled kernel options
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/timeout
+          - --kill-after=2
+          - '5'
+          - /usr/bin/grep
+          - -E
+          - '^(# )?CONFIG_(BPF|BPF_SYSCALL|BPF_LSM|DEBUG_INFO_BTF|SECURITY|SECURITYFS|SECURITY_YAMA|LSM|IMA|IMA_READ_POLICY|IMA_WRITE_POLICY|IMA_DEFAULT_HASH|IMA_DEFAULT_HASH_SHA256|IMA_APPRAISE|FANOTIFY|FANOTIFY_ACCESS_PERMISSIONS|FUSE_FS|USER_NS)(=| is not set)'
+          - '/boot/config-{{ kernel_release.stdout }}'
+      changed_when: false
+      failed_when: false
+      register: kernel_config
+
+    - name: Read security boot options without collecting unrelated boot arguments
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/timeout
+          - --kill-after=2
+          - '5'
+          - /usr/bin/grep
+          - -oE
+          - '(^| )(lsm|ima_[a-z_]+|integrity|security|apparmor)=[^ ]+'
+          - /proc/cmdline
+      changed_when: false
+      failed_when: false
+      register: boot_security_options
+
+    - name: Inspect runtime file identities and privilege bits without executing them
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      loop:
+        - /usr/bin/apptainer
+        - /usr/libexec/apptainer/bin/starter
+        - /usr/libexec/apptainer/bin/starter-suid
+        - /usr/libexec/apptainer/bin/squashfuse
+        - /usr/libexec/apptainer/bin/squashfuse_ll
+        - /usr/bin/true
+      failed_when: false
+      register: runtime_files
+
+    - name: Inspect available kernel interfaces without probing them
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+        get_checksum: false
+        get_mime: false
+        get_attributes: false
+      loop:
+        - /sys/kernel/btf/vmlinux
+        - /sys/kernel/security
+        - /sys/kernel/security/ima
+        - /proc/config.gz
+      failed_when: false
+      register: capability_paths
+
+    - name: Read file capabilities for the fixed runtime paths
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/timeout
+          - --kill-after=2
+          - '5'
+          - /usr/sbin/getcap
+          - /usr/bin/apptainer
+          - /usr/libexec/apptainer/bin/starter
+          - /usr/libexec/apptainer/bin/starter-suid
+      changed_when: false
+      failed_when: false
+      register: file_capabilities
+
+    - name: Save observations without converting missing sources to disabled features
+      ansible.builtin.copy:
+        dest: '{{ ambit_exec_feasibility_report }}'
+        mode: '0600'
+        force: false
+        content: >-
+          {{ {'schema_version': 'ambit.executable-identity-feasibility-preflight/v0.1',
+              'verification': 'diagnostic-read-only',
+              'id': ambit_exec_feasibility_id,
+              'host': inventory_hostname,
+              'kernel_release': kernel_release,
+              'security_reads': security_reads.results,
+              'security_read_limit_bytes': 16384,
+              'limit_sized_read': 'potentially-truncated',
+              'kernel_config': kernel_config,
+              'boot_security_options': boot_security_options,
+              'runtime_files': runtime_files.results,
+              'capability_paths': capability_paths.results,
+              'file_capabilities': file_capabilities,
+              'missing_or_failed_reads': 'unknown-not-disabled',
+              'mechanism_feasible': none,
+              'container_launched': false,
+              'probe_attached': false,
+              'kernel_policy_changed': false,
+              'full_workflow_qualified': false} | to_nice_json }}
+      delegate_to: localhost
+      become: false
+
+    - name: Inspect the saved report digest
+      ansible.builtin.stat:
+        path: '{{ ambit_exec_feasibility_report }}'
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      delegate_to: localhost
+      become: false
+      register: saved_report
+
+    - name: Report the inventory location without claiming feasibility
+      ansible.builtin.debug:
+        msg:
+          report: '{{ ambit_exec_feasibility_report }}'
+          sha256: '{{ saved_report.stat.checksum }}'
+          verification: diagnostic-read-only
+          mechanism_feasible: null
+          full_workflow_qualified: false

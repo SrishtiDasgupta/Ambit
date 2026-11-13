@@ -1041,6 +1041,19 @@ exec, or the independent successful-exec comparison must retain an unresolved
 occurrence. Periodic discovery cannot establish absence of an intervening exec.
 This does not authorize workload restrictions, a kernel upgrade, process stopping,
 or a new sensor family as an implicit way to manufacture complete coverage.
+On 2026-11-13 the user explicitly authorized a two-day feasibility investigation
+of this remaining gap. Its checkpoint is 2026-11-15 16:15 Europe/Berlin
+(15:15 UTC), with no automatic extension. Read-only platform inventory precedes
+candidate selection. Any diagnostic prototype is separate from production and
+uses only owned controlled subjects; changing kernel policy, the admitted runtime
+or workload, or tracing a privileged execution is not implicitly authorized.
+Success requires exact-file identity and digest tied to the independently
+observed successful execution on the actual admitted image-filesystem path,
+with bounded lifetime, failure/loss accounting and explicit observer effects.
+A build, an available kernel feature, a host-filesystem control or a sampled
+post-start digest is insufficient. If this cannot be demonstrated by the
+checkpoint, record no-go or inconclusive with the precise blocker; do not extend
+the engineering effort or silently weaken the complete-executable gate.
 Scientific deployment must not admit executable-authority artifacts from their
 digests alone. The immutable native sensor profile must bind a published platform
 qualification receipt whose complete package manifest replays, whose calibration

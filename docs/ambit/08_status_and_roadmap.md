@@ -1,5 +1,50 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Inspect platform prerequisites and implement isolated exec-stop probe
+
+Read the saved preflight and verified its local digest against the Ansible log.
+Active BPF LSM is absent; unreadable IMA policy remains unknown. Installed
+non-set-ID Apptainer/starter justify a bounded owned-process tracing experiment.
+Added semantic regressions for ownership, nonleader handover, missing handles,
+credential/identity disagreement and control-versus-traced failures before the
+diagnostic implementation. Added the root-owned, source-pinned launcher with
+unprivileged subjects, fresh cgroups and retained inconclusive reports. No Python,
+pytest, Git or remote command was executed by the assistant. Actual-image proof,
+independent success joins and platform qualification remain pending.
+
+## 2026-11-13 — Start the authorized two-day executable-identity checkpoint
+
+Recorded the 15 November 16:15 Berlin decision deadline and the finite evidence
+required to proceed. Reviewed upstream 5.15 helper/cache constraints and prepared
+a bounded read-only login-node inventory of active/compiled security facilities
+and runtime file privileges. The report preserves raw read failures and makes no
+feasibility claim. Added guard tests before the playbook; no Python, pytest, Git
+or White Lion command was executed by the assistant. Platform inventory and
+candidate selection are pending; production behavior and strict joins unchanged.
+
+## 2026-11-13 — Bound the image-filesystem coverage investigation
+
+Reviewed the existing fanotify registration boundary, documented Apptainer
+callbacks and tracing alternatives. No reliable additional pre-exec registration
+path was established within the current capture design. Recorded the limits,
+references and alternatives in controller capture documentation and corrected
+its stale pending-run acceptance rows. Exact-version Apptainer callback source
+was not retrieved, so no exhaustive impossibility claim is made. No runtime
+change, new sensor, workload restriction, test execution or platform closure is
+claimed. A missing handle remains a failed complete-executable gate.
+
+## 2026-11-13 — Locate remaining Apptainer executable coverage gap
+
+Inspected saved filesystem-scope run and its exact-runtime read-only derivation.
+Verified eight fetched source files against their SHA256/size records. Seven of
+eight successful execs have exact permission-handle candidates; container
+`/bin/true` has none. All host helpers now match, including the two previously
+missed occurrences. Native terminals report no loss/errors. The version cell
+completed and exec-image worker exited zero, but trace qualification correctly
+failed. Saved the local identity comparison and recorded the remaining
+image-filesystem coverage decision. No rerun, new sensor family, weakened join,
+raw rewrite or TODO 5 closure is claimed.
+
 ## 2026-11-13 — Integrate explicit filesystem watch scope without weakening joins
 
 Verified and recorded the saved filesystem diagnostic: cloned mounts observed,

@@ -1,5 +1,28 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Isolated executable exec-stop diagnostic — 2026-11-13
+
+`ambit.executable-exec-stop-diagnostic/v0.1` is owned by
+`executable_exec_stop_diagnostic.py`. It retains input pins, boot/kernel identity,
+untraced and traced cell reports, exact open-handle measurements, task handovers,
+failures, durations and cleanup outcomes. A comparison may report
+`exec-stop-handles-acquired` or `inconclusive`; mechanism feasibility is still
+null. Independent successful-exec joins, container-target attribution,
+observer-effect exclusion and full-workflow qualification remain false. This is
+not a replacement handoff stream and has no authority-normalization mapping.
+Checksums bind diagnostic files without establishing scientific admission.
+
+## Executable-identity feasibility inventory — 2026-11-13
+
+`ambit.executable-identity-feasibility-preflight/v0.1` is a diagnostic report owned
+by `deploy/ansible/executable_identity_feasibility_preflight_v01.yml`. It retains
+per-read command results (including rc/stderr), bounded security reads, kernel
+configuration observations and runtime metadata. Missing or failed reads mean
+unknown; limit-sized reads may be truncated. `mechanism_feasible` is null and
+`full_workflow_qualified` is false. This report is not a native capture source,
+does not normalize into authority observations and cannot satisfy a production
+admission gate. Existing executable schemas and exact-handle joins are unchanged.
+
 ## Executable filesystem scope: profile, stream and provenance — 2026-11-13
 
 `ambit.controller-executable-capture-profile/v0.2` requires `mark_scope` exactly

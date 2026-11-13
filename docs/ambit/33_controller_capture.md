@@ -1,5 +1,183 @@
 # Generic controller enrollment, launch and phase capture
 
+## Prerequisite receipt and isolated exec-stop candidate — 2026-11-13
+
+Saved preflight `20261113-001` SHA256 is
+`608487734f1b313cff0a34bdd4096f6f717e3cdd4903617e6ed928f79863d8d0`,
+matching the local report digest printed in its Ansible log. Login kernel remains
+`5.15.0-179-generic`, boot `14cb03b8-5370-48fc-a01b-9e76a1b33281`.
+`CONFIG_BPF_LSM=y`, but the active LSM list is
+`lockdown,capability,landlock,yama,apparmor`, without BPF. The BPF-LSM candidate
+therefore lacks its active facility on this boot. Do not reboot or change LSM
+configuration as part of this checkpoint. IMA is compiled with SHA1 default;
+policy reading is disabled in the config and the live policy read returned
+permission denied. Actual IMA measurement coverage remains unknown. It is not a
+demonstrated SHA256 source. Lockdown reports `none`; ptrace_scope is 1.
+
+The installed Apptainer and starter are root-owned mode 0755, with no file
+capabilities reported; `starter-suid` is absent. Apptainer SHA256 is unchanged
+(`97c9235c…843e2`); starter SHA256 is
+`ccc09d9e08206f155645dd926824e278b35c64aa4617b7c2f2397d6b9485209e`.
+This supports testing an owned, unprivileged subtree with exec stops; it does not
+prove tracing will preserve behavior or support every descendant.
+
+`executable_exec_stop_diagnostic.py` is the selected isolated prototype. It runs
+host `/usr/bin/true` and the existing pinned Apptainer image's `/bin/true`, each
+once untraced and once traced, with the same account/command/environment. It
+starts only its own children; no attach-to-existing-PID interface is provided.
+The parent places each child in a new owned cgroup before releasing it. The
+target drops to `user_srishti` before tracing and exec. Kernel exec stops expose
+the current `/proc/PID/exe` handle synchronously; the existing stable-handle
+measurement code hashes it. Task credentials, tracer and open-file identity are
+checked; nonleader exec handover follows recorded thread-group membership.
+
+The prototype records file identities, acquisition duration, task births,
+missing acquisitions, failures, command exits and output hashes. Any required
+unhandled stop, unowned task, missed handle, timeout, cleanup failure or observed
+output/exit difference makes the comparison inconclusive. It bounds each cell
+to 120 seconds, limits task/exec records, uses EXITKILL for traced tasks, and
+cleans only its fresh cgroup. Untraced helper cleanup is recorded too; this is
+not a claim of identical scheduling or timing. Setup/image checks are separate
+from the bounded cell. Privileged installed runtime inputs are refused.
+
+Even `exec-stop-handles-acquired` does **not** establish the exact container
+target, independent BPF success joins, all observer effects, or production
+coverage. `mechanism_feasible` remains null. The report allows inspection of
+whether an actual image-file handle was obtained before attempting the remaining
+checkpoint matrix. No existing success/fanotify join is relaxed, and no source
+schema is relabelled. Portable tests were written before the prototype; neither
+tests nor the platform experiment have been run by the assistant.
+
+## Authorized two-day executable-identity feasibility checkpoint — 2026-11-13
+
+Start: 2026-11-13 16:15 Europe/Berlin. Decision deadline:
+**2026-11-15 16:15 Europe/Berlin (15:15 UTC)**. This is a bounded investigation,
+not a promise of production completion or unattended background work.
+
+1. Inventory the running kernel's compiled and active security facilities and
+   runtime privilege bits/capabilities. The new read-only preflight retains
+   missing, inaccessible and timed-out sources as unknown. No rebuild is needed.
+2. Select at most one justified candidate for a controlled mechanism experiment.
+   Reject mount polling as completeness proof. Do not assume a newer-kernel
+   helper exists on the installed 5.15 build, or that compiled BPF/IMA features
+   are active. A stop-based candidate must explicitly account for privilege and
+   scheduling effects before it could be admitted for the actual runtime.
+3. Use the existing pinned image and target for an isolated exact-file proof,
+   with independently observed exec success. A host-only positive control is
+   insufficient. Preserve unsuccessful and inconclusive cells without relabeling.
+4. Produce a go/no-go/inconclusive receipt by the deadline. No-go means no viable
+   mechanism demonstrated under the declared constraints, not universal
+   impossibility. Inconclusive identifies missing evidence or access. Neither
+   changes TODO 5 status or authorizes a multi-week extension.
+
+The minimum experimental matrix after prerequisite inspection is: a host positive
+control; a short-lived executable on a newly created filesystem; the actual
+Apptainer image target; repeated/concurrent target executions; and a failed exec
+plus an intentionally missing acquisition. The existing independent successful-
+exec producer supplies the success-side identity; each reported digest must bind
+the same exact file, not merely its name. Nonleader execution must remain covered
+where the candidate's acquisition depends on task identity. Require explicit
+timeouts, missed acquisitions and cleanup of owned subjects. A positive checkpoint
+still leaves production integration and qualification to the subsequent estimate.
+
+Primary-source screening: upstream Linux 5.15 exposes `bpf_ima_inode_hash` to
+eligible LSM hooks, but its IMA implementation returns a cached measurement only
+when policy and inode measurement state exist. This is not an unconditional
+SHA256 acquisition facility. See [5.15 BPF LSM helper implementation](https://raw.githubusercontent.com/torvalds/linux/v5.15/kernel/bpf/bpf_lsm.c)
+and [5.15 IMA implementation](https://raw.githubusercontent.com/torvalds/linux/v5.15/security/integrity/ima/ima_main.c).
+The White Lion vendor kernel still needs inspection; no IMA or LSM candidate is
+selected or implemented from this source review alone.
+
+The first artifact is `executable_identity_feasibility_preflight_v01.yml`,
+documented in [deployment](07_deployment.md). It executes only bounded reads,
+does not launch Apptainer or attach instrumentation, saves a private fresh local
+report, and never claims mechanism feasibility. No kernel feature probe, policy
+write, full system measurement log collection or package installation is used.
+
+## New image filesystem: bounded feasibility finding — 2026-11-13
+
+The current implementation marks the declared filesystems before workload
+release. It has no synchronous registration boundary for an image filesystem
+created afterwards. The retained run establishes a missing exact handle, not
+the exact mount-creation sequence or a general inability of fanotify to watch
+that filesystem. No source-code change has yet been identified that closes this
+gap while keeping the current instrumentation and workload behavior.
+
+The following alternatives were reviewed; none is production-admitted:
+
+| Alternative | Finding and decision |
+| --- | --- |
+| Register the existing host filesystems | Already implemented and exercised: seven host-side successes match. Does not register a separate image filesystem. |
+| Poll mounts or open `/proc/PID/exe` after an asynchronous exec notification | A short-lived process may execute or exit first. Useful observations would not establish complete coverage. Not a closure mechanism. |
+| Apptainer plugin | The documented post-start callback runs after container start; configuration callbacks operate before runtime setup. No documented trusted pre-exec watch-registration guarantee was established. The saved binary reports 1.5.1; exact-version callback source was not retrieved, so this is not a proof that every integration route is impossible. |
+| Trace and stop processes | A different capture design requiring qualification of descendants, exec handover, failures, overhead and privilege effects. `ptrace` can suppress set-ID and file-capability transitions. Not silently introduced as a transparent fix. |
+| Kernel/IMA-based digest or a kernel upgrade | No White Lion capability or exact-file digest qualification was established. Not an admitted replacement, and not a reason to start another sensor family. |
+| Pre-mount or replace the image/runtime invocation | Changes the admitted execution setup and requires a research-plan decision. A different successful setup would not qualify this one. |
+
+Primary references: [fanotify filesystem mark semantics](https://man7.org/linux/man-pages/man2/fanotify_mark.2.html),
+[documented Apptainer plugin callbacks and build limitations](https://apptainer.org/docs/user/main/plugins.html),
+[ptrace execution stops](https://man7.org/linux/man-pages/man2/ptrace.2.html),
+and [execve privilege behavior under tracing](https://man7.org/linux/man-pages/man2/execve.2.html).
+These references inform design assessment; they are not White Lion calibration.
+
+The immediate recommendation is to retain the observed execution and its missing
+digest as explicit uncertainty while continuing independent TODO 5 work. This
+does not waive the complete-executable gate: current paired-package replay still
+rejects the missing handle, and no partial package has been newly implemented or
+admitted. The alternative is an explicitly approved, bounded investigation of a
+new capture boundary. The canonical plan already disallows implicitly adding
+process stopping, a new sensor family, workload restrictions or a kernel upgrade.
+No further identical qualification run is requested. TODO 5 remains open.
+
+## Filesystem-scope Apptainer run: seven identities match; container target missing — 2026-11-13
+
+The fresh user-run `controller-capture-qualification-20261113-apptainer-command-002`
+failed during executable derivation. The version cell completed; the exec-image
+worker exited zero but its executable capture could not qualify. The pinned
+producer is `c298b2833bbb4dbd225485f9d278cf0ef0f9f439779a374c8c04b7c7e5652601`,
+with handoff `8374a67ae675210e0e6d5d5b8601d86db27b60deb2fc5a48e18220c20d878ce2`.
+Both native context and provenance explicitly record filesystem scope.
+
+Read-only replay with that exact installed runtime raised
+`successful exec has no exact permission handle`; source metadata stayed
+unchanged. The saved report is
+`temp/controller-apptainer-exec-derivation-20261113-002.json` (SHA256
+`e32ce0879fa1a51e2dae358b7bccc7c91c68b40fba1cb790aa3b123be7b70199`).
+All eight fetched source byte strings were locally checked against their remote
+SHA256/size records. The separate diagnostic comparison is saved in
+`temp/controller-apptainer-exec-identity-inspection-20261113-002.json`.
+It is not an independent full semantic replay or a scientific measurement.
+
+Seven of eight successful-exec observations each have one unused preceding
+permission handle matching caller TGID, cgroup and file device/inode/size/ctime,
+within that subject's execution interval. These include Python, Apptainer,
+starter and all four squashfuse helper executions. The eighth successful exec,
+container `/bin/true` (display path only), has no matching file handle anywhere
+in the retained permission stream: TGID 1680122, device 0:61, inode
+9223372039628262219, size 26936, ctime_ns 1787670771000000000.
+The comparison does not use the filename to establish identity.
+
+Successful-exec terminal: 8 observed/submitted/received/written, no identity,
+argument, ring, write or runtime failures. Handoff terminal: 56 permissions,
+14 matched/digested/written, 42 unmatched, no overflow/failure/denial. The process
+channel reports 89 events and zero loss. These clean counters do not account for
+a filesystem outside the registered watch set. Fourteen permissions do not mean
+fourteen successful execs; auxiliary loader permissions remain separate.
+
+Compared with the earlier mount-only capture, the two previously missing
+host-helper occurrences now have exact handles. The container target remains
+unobserved at the permission boundary. This supports the demonstrated scope
+correction without proving complete Apptainer image-filesystem coverage or a
+per-target mount-creation cause from these records alone.
+
+No repeated run, matcher relaxation or additional kernel change is justified by
+this receipt. The next bounded design question is whether trusted observation can
+cover the required image filesystem before its first relevant exec on the admitted
+platform, without relying on mount polling or changing workload behavior. If that
+cannot be established, record the blocker and reassess the declared scope; do not
+silently manufacture closure. Invocation/image binding, device applicability,
+TODO 5 and full G remain open. No raw evidence was changed.
+
 ## Filesystem scope integrated into executable capture; live gate pending — 2026-11-13
 
 The new controller executable profile v0.2 explicitly selects `mark_scope`.
@@ -46,8 +224,8 @@ No LAMMPS work, Slurm job or image copy is needed for those controls.
 
 | Required deliverable | Acceptance | Current state |
 | --- | --- | --- |
-| Executable watch scope | Exact scope survives profile/CLI/native/provenance/replay; wrong scope and missing target handle cannot qualify | Implemented; portable tests and fresh integrated live check pending |
-| Actual Apptainer path | Existing-image execution has exact executable/process evidence; failed invocation remains an attempt | Still blocked pending fresh capture; new image filesystems may remain unwatched |
+| Executable watch scope | Exact scope survives profile/CLI/native/provenance/replay; wrong scope and missing target handle cannot qualify | Implemented; fresh filesystem-scope capture confirms host matches but fails the complete-executable gate; no new portable test result asserted here |
+| Actual Apptainer path | Existing-image execution has exact executable/process evidence; failed invocation remains an attempt | Fresh exec-image worker succeeded, but its container target has no permission handle; missing-image cell was not reached |
 | Invocation and image binding | Platform evidence binds the actual image and processes to the observed invocation; command arguments alone are insufficient | Open; not claimed by command qualification |
 | Device applicability | Evidence justifies the admitted orchestrator topology across the required interval; empty starting inventory alone is insufficient | Open |
 | Replay and adverse cases | Loss, wrong source identity, omitted exact handle and failed invocation preserve failure/uncertainty; independent replay agrees | Portable regressions added; affected platform gates remain open |

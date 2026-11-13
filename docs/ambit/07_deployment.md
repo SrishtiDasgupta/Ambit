@@ -1,5 +1,79 @@
 # AMBIT Deployment Design
 
+## Owned-subtree exec-stop feasibility experiment — 2026-11-13
+
+After preflight `20261113-001`, the isolated prototype compares untraced and traced
+host/Apptainer `/bin/true` controls. It uses the existing pinned SIF as a fixture;
+there is no LAMMPS run, Slurm submission or service rollout. Only fresh owned
+subjects are traced. The current installed nonprivileged runtime pins are frozen
+in `executable_exec_stop_diagnostic_v01.yml`; changed inputs must be investigated,
+not silently accepted. The module refuses privileged runtime inputs and a
+setuid-starter installation.
+
+User-run portable regressions:
+
+```bash
+python -m pytest -q tests/ambit/test_executable_exec_stop_diagnostic.py
+```
+
+After the source is synchronized, build on White Lion with a fresh label:
+
+```bash
+./scripts/prepare_production_seven_channel_v01.sh 20261113-exec-stop-feasibility-001
+```
+
+Record its runtime archive SHA256. The Mac launcher requires these explicit
+extra variables: `ambit_exec_stop_id`, `ambit_exec_stop_runtime` (the absolute
+prepared archive path) and `ambit_exec_stop_runtime_sha256`. Run through the
+documented wrapper with `AMBIT_ANSIBLE_LIMIT=white-lion-login`. The launcher
+fetches/stages the exact archive as root, launches a dedicated root tracer whose
+subjects drop to the workflow user, and retains reports under
+`/var/lib/ambit/qualification-evidence/executable-exec-stop-ID`.
+
+The main report and manifest are fetched to `temp/executable-exec-stop-ID.json`
+and `.SHA256SUMS`. Cell reports and stdout/stderr remain in the remote boundary.
+The module's return code 2 means inconclusive and is retained by the playbook;
+Ansible success therefore does not mean the mechanism passed. Per-cell limit is
+120 seconds plus bounded cleanup; the whole playbook action has a 720-second
+limit. The report records cleanup failure and stops further cells in that case.
+Production capture, exact-handle joins and all existing services are unchanged.
+This experiment is not independent BPF replay or complete container qualification.
+
+## Executable-identity feasibility prerequisite inventory — 2026-11-13
+
+This is the first step of the authorized two-day TODO 5 checkpoint. Run from the
+Mac; it needs no new archive, image copy, container launch or remote checkout
+update. The existing wrapper provides its normal trusted root access. All remote
+commands are bounded read-only inspections; failures of optional reads are saved
+and must be interpreted as unknown, not as a disabled feature. BTF availability
+and kernel configuration are prerequisites, not evidence that a mechanism works.
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/executable_identity_feasibility_preflight_v01.yml \
+  -e ambit_exec_feasibility_id=20261113-001 \
+  > temp/executable-identity-feasibility-20261113-001.log 2>&1
+printf 'diagnostic_rc=%s\n' "$?"
+```
+
+The report is `temp/executable-identity-feasibility-20261113-001.json`. Existing
+reports are refused; use a fresh ID for a necessary repeat. Inspect the report
+and per-source return codes even if `diagnostic_rc=0`. No root passwords are
+collected by this diagnostic. The shared launcher can still require the site's
+normal privilege authorization. Do not alter permissions or security policy to
+make an optional read pass. No large measurement log is read or exported.
+
+Portable guards, to be run by the user:
+
+```bash
+python -m pytest -q tests/ambit/test_executable_identity_feasibility_preflight_ansible.py
+```
+
+These guards constrain the playbook to bounded reads, fresh private local output,
+exact host selection and explicit uncertainty; they are not live qualification.
+
 ## Controller filesystem-watch integration qualification — 2026-11-13
 
 The shared `controller_capture_qualification_v01.yml` now freezes an explicit
