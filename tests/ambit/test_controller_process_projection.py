@@ -45,6 +45,54 @@ def test_incomplete_process_channel_cannot_be_promoted_by_projection(tmp_path: P
     assert not output.exists()
 
 
+def test_handover_intervals_replay_without_inflating_task_counts(tmp_path: Path, monkeypatch) -> None:
+    from dataclasses import replace
+    from src.ambit.schemas.process_sensor_records import ExecEvent, ForkEvent, ExitEvent
+    from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor_stream, encode_process_sensor_record
+    from tests.ambit.test_host_process_projection import handover_source
+
+    class HandoverSystem(ControllerSystem):
+        def start_collector(self, request):
+            handle = super().start_collector(request)
+            original = decode_process_sensor_stream(request.final_output.read_bytes())
+            enrolled_common = original[2].common
+            events = []
+            def pid(value):
+                return 1234 if value == 100 else value
+            for event in decode_process_sensor_stream(handover_source())[2:-1]:
+                payload = event.event
+                if isinstance(payload, ForkEvent):
+                    payload = replace(payload, parent_pid=pid(payload.parent_pid), child_pid=pid(payload.child_pid))
+                elif isinstance(payload, ExecEvent):
+                    payload = replace(payload, pid=pid(payload.pid), old_pid=pid(payload.old_pid))
+                elif isinstance(payload, ExitEvent):
+                    payload = replace(payload, pid=pid(payload.pid))
+                events.append(replace(event, common=replace(event.common, pid=pid(event.common.pid),
+                    tgid=pid(event.common.tgid), boot_ns=140 + event.common.sequence,
+                    uid=enrolled_common.uid, gid=enrolled_common.gid), event=payload))
+            terminal = replace(original[-1], kernel_events_observed=len(events), ring_events_submitted=len(events),
+                               userspace_events_received=len(events), events_written=len(events))
+            request.final_output.write_bytes(b''.join(encode_process_sensor_record(row)
+                for row in (*original[:2], *events, terminal)))
+            return handle
+
+    captured, frozen, _profile, options = fixture(tmp_path, monkeypatch)
+    session = activate_controller_process_capture(**options, system=HandoverSystem())
+    enroll_and_finish(captured, frozen, options)
+    receipt = session.stop(controller_finished_boottime_ns=180)
+    assert receipt['process_channel_clean'] is True, receipt['failure_code']
+    assert receipt['controller_exec_observation_count'] == 1
+    output = tmp_path / 'projection'
+    result = materialize_controller_process_projection(store=captured, process_capture=options['output_directory'],
+        process_capture_manifest_sha256=receipt['manifest_sha256'], destination=output, runtime_sha256='e' * 64)
+    rows = json.loads((output / 'task-attributions.json').read_bytes())['attributions']
+    confirmed = [row for row in rows if row['contract_task_id'] is not None]
+    assert len(confirmed) > len({row['task_vertex_id'] for row in confirmed})
+    assert result['confirmed_task_count'] == len({row['task_vertex_id'] for row in confirmed})
+    assert verify_controller_process_projection(store=captured, directory=output,
+        expected_manifest_sha256=result['manifest_sha256'], runtime_sha256='e' * 64) == result
+
+
 def test_resealed_contract_task_substitution_does_not_replay(tmp_path: Path, monkeypatch) -> None:
     from src.ambit.controller_capture import _canonical
     from src.ambit.controller_process_capture import _manifest
