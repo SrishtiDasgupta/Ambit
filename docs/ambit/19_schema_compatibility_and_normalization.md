@@ -1,5 +1,18 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Retained-source validation of nonleader attribution — 2026-11-13
+
+The handover correction below has now replayed the retained native Apptainer
+process source successfully under derivation archive
+`a91b68a54569fd4b197549f03650420ef5cbf364633c777be5ab19d1601b3a64`.
+Producer identity stays separately pinned to
+`89097c3a96e40f2f4690926c0f17dfd6af2ea87fb6d9395480f67452c196970d`.
+No schema or source bytes changed. Disjoint task intervals and eight exec
+observations were retained; the executable-identity stage still fails on a
+missing exact permission handle. This is scoped process replay validation,
+not qualification of executable coverage or container invocation semantics.
+See [receipt](33_controller_capture.md#retained-apptainer-handover-replay-passed-executable-coverage-remains-blocked--2026-11-13).
+
 ## Host process nonleader exec attribution correction — 2026-11-13
 
 Existing host task/ancestry and attribution v0.1 fields are unchanged. An

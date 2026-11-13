@@ -1,5 +1,17 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 retained handover replay passed; permission coverage still blocked — 2026-11-13
+
+The new archive `a91b68a54569fd4b197549f03650420ef5cbf364633c777be5ab19d1601b3a64`
+successfully replays process attribution for the retained Apptainer exec-image
+cell: 41 confirmed tasks, zero unresolved tasks, 12 processes and eight execs.
+This closes the observed handover projection failure for this source. The
+strict executable join still rejects a missing exact permission handle; the
+capture is not qualified. Original native hashes and metadata were unchanged,
+and no new live capture was run. See the
+[receipt and next coverage check](33_controller_capture.md#retained-apptainer-handover-replay-passed-executable-coverage-remains-blocked--2026-11-13).
+TODO 5 and complete G remain open.
+
 ## TODO 5 Apptainer handover correction implemented; qualification blocked — 2026-11-13
 
 The retained exec-image cell fails host projection on a nonleader exec taking

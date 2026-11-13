@@ -1,5 +1,37 @@
 # Generic controller enrollment, launch and phase capture
 
+## Retained Apptainer handover replay passed; executable coverage remains blocked — 2026-11-13
+
+The saved `temp/controller-apptainer-handover-replay-20261113-002.json`
+diagnostic replays the existing exec-image cell using derivation archive
+`a91b68a54569fd4b197549f03650420ef5cbf364633c777be5ab19d1601b3a64`,
+while preserving producer archive
+`89097c3a96e40f2f4690926c0f17dfd6af2ea87fb6d9395480f67452c196970d`.
+The process manifest pin is
+`896f86a8814a77563c8b730c8fc7a5d41173c971b818b8d8e8c766f7b2aa3df4`.
+Native process/handoff/success stream hashes were checked before and after
+replay; retained source metadata was unchanged. No workload or collector was
+started and no derived package was published into the retained capture.
+
+Process derivation returned `verification=pass`: 41 confirmed task vertices,
+zero unresolved task vertices, 12 process vertices and eight exec observations.
+Leader PID 1677970 has two disjoint attribution intervals, preserving the
+exit-to-handover gap. These counts concern process attribution, not executable
+digest coverage or an independently repeated live calibration.
+
+The subsequent strict executable join raised
+`successful exec has no exact permission handle`. This confirms that the
+handover correction reaches the separate permission-coverage blocker. The
+earlier identity inspection identifies three missing matches among eight
+successful execs; this replay does not establish their cause. The collector
+currently uses `FAN_MARK_MOUNT` on `/` and `/nfshome`. Mount-specific coverage is
+a hypothesis to test against cloned mounts and newly mounted filesystems;
+neither missing records nor clean queue counters alone prove that hypothesis.
+The next bounded check must distinguish those topologies before changing
+capture coverage. The full three-cell Apptainer qualification, invocation/image
+binding, device applicability and TODO 5 remain open. No relaxation of identity
+matching or retroactive repair of raw evidence is authorized by this receipt.
+
 ## Apptainer execution exposed a nonleader handover; qualification remains blocked — 2026-11-13
 
 The saved `controller-apptainer-exec-derivation-20261113-001.json` diagnostic

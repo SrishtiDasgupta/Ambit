@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Confirm retained handover replay and isolate permission coverage
+
+Read the user's saved `controller-apptainer-handover-replay-20261113-002.json`.
+The pinned corrected runtime returns process attribution successfully: 41
+confirmed tasks, zero unresolved tasks, 12 processes and eight execs, with the
+leader's inactive handover interval explicit. The subsequent executable join
+still rejects `successful exec has no exact permission handle`. Original native
+hashes and source metadata are unchanged. No workload was rerun and no full
+qualification is claimed. Next is a bounded investigation of mount coverage,
+including cloned mounts and newly mounted filesystems; the missing-handle cause
+is not yet proven. Receipt pins and limits are in the focused capture page.
+
 ## 2026-11-13 — Diagnose Apptainer handover and retain the separate coverage blocker
 
 Saved read-only diagnostics localize the exec-image failure to host projection:
