@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Pass new successful-exec collector integration
+
+User-run `controller-capture-qualification-20261113-exec-arguments-001` passed
+creation and independent replay in 1m51.054s, with zero failed/unreachable tasks.
+All three cells resolved nine executable identities; expected worker exits were
+0, 0 and 7. Manifest:
+`bc07dad986951f2ad260910b444adc156af7dd1592cb37162048166b25cae4c0`.
+The assistant inspected the saved log. Exact argument-content calibration and
+edge cases remain pending, as do container invocation/image binding and device
+applicability. No complete-G or scientific-measurement claim follows.
+
 ## 2026-11-13 — Add bounded post-exec argument acquisition
 
 Extended the existing successful-exec BPF/collector pair, schema and codec with

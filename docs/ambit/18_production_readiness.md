@@ -1,5 +1,18 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 new exec collector integration passed — 2026-11-13
+
+Campaign `controller-capture-qualification-20261113-exec-arguments-001` passed
+three cells and independent replay on White Lion login. All 27 executable
+identities resolved; the log reports clean executable channels and no process
+or filesystem record loss. Manifest
+`bc07dad986951f2ad260910b444adc156af7dd1592cb37162048166b25cae4c0`.
+The [focused receipt](33_controller_capture.md#successful-exec-argument-capture-implemented--2026-11-13)
+pins the collector, BPF and consumer builds. Exact argument bytes, truncation,
+empty/spaced arguments and nonleader cases still need scoped live calibration.
+This supersedes the build/integration pending status below only; TODO 5 and G
+remain open.
+
 ## TODO 5 post-exec argument acquisition implemented; validation pending — 2026-11-13
 
 Extended the existing successful-exec sensor to retain a bounded argument block

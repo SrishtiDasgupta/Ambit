@@ -4,6 +4,21 @@
 
 ## Successful-exec argument capture implemented — 2026-11-13
 
+Integration receipt: user-run campaign
+`controller-capture-qualification-20261113-exec-arguments-001` passed creation
+and independent replay on White Lion login, kernel `5.15.0-179-generic`, in
+1m51.054s (38 successful tasks, zero failed/unreachable). The three nominal cells
+resolved nine executable identities each with zero unresolved identities,
+clean executable channels and zero reported process/filesystem record loss.
+Expected worker exits were 0, 0 and 7; no Slurm jobs were submitted.
+Campaign manifest: `bc07dad986951f2ad260910b444adc156af7dd1592cb37162048166b25cae4c0`.
+Runtime: `c253e5de0f61b31c8304d8eba3076f0e93edf21d380a3ad75df5fc454f36bc4b`;
+collector: `dfe08bc2b0de0ce8f5f0e6f65d42acbd936b6569a1988ffbefcf3fed52c1772d`;
+BPF: `d8610d027feb61578f365ecda3e3b321e527652a633785f010894ea8bd863204`.
+This establishes integration of those exact builds, not exact argument-content
+calibration. The existing suite does not assert expected argument bytes or all
+argument edge cases; those gates and container invocation binding remain open.
+
 The existing successful-exec collector now emits stream v0.2 and native ABI 2.
 At its existing `sched_process_exec` observation it reads the new process's
 `mm.arg_start` to `mm.arg_end` region, retaining at most 1024 bytes. Argument

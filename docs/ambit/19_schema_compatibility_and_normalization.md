@@ -2,6 +2,12 @@
 
 ## Successful-exec v0.2 argument evidence and ABI 2 — 2026-11-13
 
+The new producer/consumer combination passed three nominal integration cells and
+independent replay in `controller-capture-qualification-20261113-exec-arguments-001`
+(manifest `bc07dad986951f2ad260910b444adc156af7dd1592cb37162048166b25cae4c0`).
+This receipt does not establish exact argument-content calibration; the existing
+nominal suite checks stream validity and identity joins, not expected argv bytes.
+
 `schemas.trusted_successful_exec` and `storage.json_trusted_successful_exec` own
 `ambit.trusted-successful-exec/v0.2`. Context/observation/terminal must share one
 epoch. Observation adds `argv` (canonical base64 bytes), `argv_bytes_total` and
