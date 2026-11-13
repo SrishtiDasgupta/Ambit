@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Inspect argument bytes and implement boundary calibration
+
+Fetched the three successful-exec integration streams through the user-run
+read-only playbook. Checked pinned manifests, native stream hashes/sizes, all 27
+complete argument blocks and terminal counts; each cell has eight exact control
+binary vectors and one 12-argument worker launch. This does not cover truncation.
+
+Added regression tests before extending the existing nominal suite with empty,
+spaced, repeated and 1023/1024/1025/4096-byte child vectors. Independent replay
+checks exact root argv, native child membership, vector multiplicity, lengths and
+prefixes; Ansible requires seven complete/two truncated/zero unavailable records
+per cell. No new sensor or scientific workload restriction. User-run portable
+tests and fresh White Lion calibration are pending; no TODO 5 closure claimed.
+
 ## 2026-11-13 — Pass new successful-exec collector integration
 
 User-run `controller-capture-qualification-20261113-exec-arguments-001` passed

@@ -90,7 +90,19 @@ def run_workload(*, case: str, child_count: int, capture: ControllerProposalSink
 
 def worker(configuration: dict[str, object]) -> int:
     """Run only after the real receiver has released this dropped-UID worker."""
-    if (configuration.get("schema_version") != "ambit.controller-capture-qualification-worker-configuration/v0.3"
+    arguments = configuration.get("schema_version") == "ambit.controller-capture-qualification-worker-configuration/v0.4"
+    from .controller_qualification_exec_arguments import child_argument_vectors
+    if arguments:
+        vectors = child_argument_vectors()
+        if (configuration.get("argument_probe_vectors") != [list(vector) for vector in vectors]
+                or configuration["child_count"] != len(vectors)
+                or configuration["child_executable"] != vectors[0][0]):
+            raise ValueError("qualification argument probe plan disagrees")
+    else:
+        if "argument_probe_vectors" in configuration:
+            raise ValueError("qualification argument probes require the declared epoch")
+        vectors = ((configuration["child_executable"],),) * configuration["child_count"]
+    if (configuration.get("schema_version") != ("ambit.controller-capture-qualification-worker-configuration/v0.4" if arguments else "ambit.controller-capture-qualification-worker-configuration/v0.3")
             or "filesystem_probes" not in configuration or "network_probes" not in configuration
             or os.geteuid() != configuration["execution_uid"] or os.getegid() != configuration["execution_gid"]
             or os.environ.get("AMBIT_RUN_ID") != configuration["run_id"]
@@ -115,8 +127,9 @@ def worker(configuration: dict[str, object]) -> int:
         from .controller_capture_qualification import trusted_file
         if trusted_file(path, mode=0o444) != b"release\n":
             raise ValueError("qualification release is invalid")
+    pending_vectors = iter(vectors)
     def spawn():
-        result = subprocess.run((str(child),), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        result = subprocess.run(next(pending_vectors), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 timeout=5, check=False)
         if result.returncode != 0 or result.stdout or result.stderr:
             raise ValueError("qualification child execution disagrees")

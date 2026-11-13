@@ -727,7 +727,7 @@
     - name: Require clean nominal paired sources
       ansible.builtin.assert:
         that:
-          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-qualification/v0.6'
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-qualification/v0.7'
           - ambit_controller_qualifier_verified.cells | map(attribute='controller_coverage.represented_capture_qualified') | list == [true, true, true]
           - ambit_controller_qualifier_verified.cells | map(attribute='controller_coverage.controller_coverage_admitted') | list == [false, false, false]
           - ambit_controller_qualifier_verified.cells[0].controller_coverage.unresolved_applicability == ['scheduler', 'apptainer', 'device-accelerator']
@@ -742,6 +742,10 @@
           - ambit_controller_qualifier_verified.cells | map(attribute='executable_channel_clean') | list == [true, true, true]
           - ambit_controller_qualifier_verified.cells | map(attribute='resolved_executable_count') | list == [9, 9, 9]
           - ambit_controller_qualifier_verified.cells | map(attribute='unresolved_executable_count') | list == [0, 0, 0]
+          - ambit_controller_qualifier_verified.cells | map(attribute='exec_argument_calibration.argument_bytes_qualified') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='exec_argument_calibration.complete_observations') | list == [7, 7, 7]
+          - ambit_controller_qualifier_verified.cells | map(attribute='exec_argument_calibration.truncated_observations') | list == [2, 2, 2]
+          - ambit_controller_qualifier_verified.cells | map(attribute='exec_argument_calibration.unavailable_observations') | list == [0, 0, 0]
           - ambit_controller_qualifier_verified.cells | map(attribute='network_channel_clean') | list == [true, true, true]
           - ambit_controller_qualifier_verified.cells | map(attribute='network_probes.dns_wire_queries') | list == [1, 1, 1]
           - ambit_controller_qualifier_verified.cells | map(attribute='network_probes.dns_responses') | list == [1, 1, 1]

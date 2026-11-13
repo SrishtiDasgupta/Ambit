@@ -1,5 +1,17 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Argument calibration qualification epochs — 2026-11-13
+
+Nominal controller qualification advances to `ambit.controller-capture-qualification/v0.7`.
+Engineering contract v0.5 and probe-worker configuration v0.4 freeze explicit
+`argument_probe_vectors`. Per-cell `exec_argument_calibration` uses
+`ambit.controller-exec-argument-calibration/v0.1`: exact byte comparisons after
+native lineage/identity replay, counts of complete/truncated/unavailable records,
+and explicitly false nonleader, read-failure and container-invocation claims.
+Successful-exec stream v0.2 / ABI 2 are unchanged. Other suite workers retain
+their current argument-free contracts; this is not an alternate nominal capture
+mode. Original qualification receipts require their original pinned runtime.
+
 ## Successful-exec v0.2 argument evidence and ABI 2 — 2026-11-13
 
 The new producer/consumer combination passed three nominal integration cells and

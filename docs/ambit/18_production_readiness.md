@@ -1,5 +1,18 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 exact argument calibration implemented; pending execution — 2026-11-13
+
+Fetched integration evidence contains 27 complete argument records, zero argument
+read failures and zero truncations; native stream digests/sizes were checked
+against the retained manifests. The nominal qualification now tests exact empty,
+spaced and repeated vectors plus both sides of the 1024-byte capture boundary.
+Acceptance requires root argv agreement, exact native child membership and vector
+multiplicity, and seven complete/two truncated/zero unavailable records per cell.
+Portable tests and the new live calibration remain pending user execution. The
+existing native collector/BPF build can be reused; rebuild the complete Python
+archive. Nonleader/read-failure calibration and TODO 5 invocation/device work
+remain open. [Scope](33_controller_capture.md#exact-argument-calibration-implemented-live-run-pending--2026-11-13).
+
 ## TODO 5 new exec collector integration passed — 2026-11-13
 
 Campaign `controller-capture-qualification-20261113-exec-arguments-001` passed

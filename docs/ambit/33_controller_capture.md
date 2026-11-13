@@ -2,6 +2,40 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Exact argument calibration implemented; live run pending — 2026-11-13
+
+Read-only inspection of the fetched integration campaign verified its pinned
+manifest and all 17 fetched covered members, then the three native stream
+digests and sizes. All 27 observations carried complete argument blocks and
+matched their declared byte lengths. Each cell contained eight exact
+`/usr/bin/true` vectors and a 12-argument Python worker launch. Terminal counters
+reported zero argument read failures/truncations. Local diagnostic report:
+`temp/controller-exec-arguments-20261113-001-inspection.json`. This is inspection
+of retained bytes, not a new semantic-replay or edge-case qualification receipt.
+
+The existing nominal engineering suite now freezes eight explicit child argument
+vectors into both its contract and digest-bound worker configuration: short,
+empty argument, spaced argument, total block lengths 1023/1024/1025/4096 bytes,
+and a repeated short vector. The child executable remains the pinned control
+binary. No scientific workflow tools, policies or task contracts change.
+
+After existing native lineage and executable-digest joins pass, replay compares
+the root's exact launch argv and all eight child vectors, including multiplicity,
+captured prefixes, total lengths and completeness. Child membership comes from
+the replayed fork lineage; neither filenames nor argument text establish identity.
+The expected per-cell counts are seven complete and two truncated records, with
+zero unavailable records. The three cases and their expected exits remain
+unchanged. Contract v0.5, probe-worker configuration v0.4 and qualification v0.7
+declare this stronger acceptance scope. Other qualification workers keep their
+own existing scope. Old campaigns require their original pinned runtime.
+
+Tests cover exact boundaries, changed root/child bytes, duplicate child PIDs,
+wrong total length, vector multiplicity, absent v0.2 argument evidence and frozen
+launch/control binding. The assistant has not run Python or pytest. Platform
+calibration is pending the rebuilt consumer and a fresh nominal run. Nonleader
+execs, injected native read failures, interpreter transformations and container
+invocation/image identity are not qualified by these cases.
+
 ## Successful-exec argument capture implemented — 2026-11-13
 
 Integration receipt: user-run campaign

@@ -51,9 +51,10 @@ from .production_native_run_registry import (
 )
 from .schemas.process_sensor_records import ProcessEventKind, ProcessLifecycleEvent
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
+from .controller_qualification_exec_arguments import child_argument_vectors, assess_arguments
 
 
-_SCHEMA = "ambit.controller-capture-qualification/v0.6"
+_SCHEMA = "ambit.controller-capture-qualification/v0.7"
 _CONFIG = "ambit.controller-capture-qualification-configuration/v0.5"
 _INPUT_FIELDS = {"schema_version", "qualification_id", "runtime", "runtime_sha256", "producer_runtime",
                  "producer_runtime_sha256", "python_sha256", "process_profile", "process_profile_sha256",
@@ -77,7 +78,7 @@ def _sha(payload: bytes) -> str:
 
 
 def qualification_contract(case: str, child_count: int, *, filesystem_probe_sha256: str | None = None, executable: bool = False,
-                           network_probe_sha256: str | None = None) -> dict[str, object]:
+                           network_probe_sha256: str | None = None, arguments: bool = False) -> dict[str, object]:
     expected_result(case, child_count)
     result = {"schema_version": "ambit.controller-capture-engineering-contract/v0.1", "case": case,
             "task_id": "task:controller-capture-qualification:" + case, "child_count": child_count,
@@ -98,6 +99,11 @@ def qualification_contract(case: str, child_count: int, *, filesystem_probe_sha2
         result.update(schema_version='ambit.controller-capture-engineering-contract/v0.4',
                       scope='controller-process-filesystem-executable-network-and-peer-checks',
                       network_probe_sha256=network_probe_sha256)
+    if arguments:
+        if not executable or child_count != len(child_argument_vectors()):
+            raise ValueError("argument probes require eight observed child executions")
+        result.update(schema_version="ambit.controller-capture-engineering-contract/v0.5",
+                      argument_probe_vectors=[list(vector) for vector in child_argument_vectors()])
     return result
 
 
@@ -109,8 +115,9 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
     case, count = source["case"], source["child_count"]
     probe_payload = store._read(directory / "filesystem-probes.json") if filesystem else None
     network_payload = store._read(directory / 'network-probes.json') if network else None
+    arguments = json.loads(store._read(directory / "contract.json")).get("schema_version") == "ambit.controller-capture-engineering-contract/v0.5"
     contract_document = qualification_contract(case, count, filesystem_probe_sha256=None if probe_payload is None else _sha(probe_payload), executable=executable,
-        network_probe_sha256=None if network_payload is None else _sha(network_payload))
+        network_probe_sha256=None if network_payload is None else _sha(network_payload), arguments=arguments)
     contract = _canonical(contract_document)
     if store._read(directory / "contract.json") != contract:
         raise ValueError("qualification contract disagrees")
@@ -239,6 +246,11 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
         if store._read(output / "task-exit.json") != _canonical(task_exit):
             raise ValueError("qualification observed task exit disagrees")
         result.update(executable_channel_clean=True, resolved_executable_count=identities["resolved_executable_count"], unresolved_executable_count=0)
+        if arguments:
+            result["exec_argument_calibration"] = assess_arguments(
+                _file(output / "executable-capture/native/successful-exec.jsonl", read=True),
+                root_pid=binding["controller_pid"], child_pids=children,
+                root_argv=tuple(json.loads(profile)["argv"]))
         if tree != _manifest(output, store.trusted_uid):
             raise ValueError("executable qualification sources changed during replay")
     if network:
@@ -430,10 +442,11 @@ def _start_receiver(configuration: dict[str, object], root: Path, *, inventory_r
         raise
 
 
-def _worker_configuration(configuration: dict[str, object], case: str, filesystem_probes: dict[str, object]) -> dict[str, object]:
+def _worker_configuration(configuration: dict[str, object], case: str, filesystem_probes: dict[str, object], *, arguments: bool = False) -> dict[str, object]:
     run_id = configuration["qualification_id"] + "-" + case
     root = _WORK / configuration["qualification_id"] / case
-    return {"schema_version": "ambit.controller-capture-qualification-worker-configuration/v0.3", "case": case,
+    return {"schema_version": "ambit.controller-capture-qualification-worker-configuration/v0.4" if arguments else "ambit.controller-capture-qualification-worker-configuration/v0.3", "case": case,
+            **({"argument_probe_vectors": [list(vector) for vector in child_argument_vectors()]} if arguments else {}),
             'network_probes': probe_plan(configuration['network_dns_port']),
             "run_id": run_id, "child_count": _CHILDREN, "socket": str(_socket(configuration)), "ready": str(root / "data/ready"),
             "release": str(root / "release"), "execution_uid": configuration["execution_uid"], "execution_gid": configuration["execution_gid"],
@@ -445,8 +458,8 @@ def _public_write(store: ControllerCaptureStore, path: Path, payload: bytes) -> 
     publish_trusted_control(path, payload, trusted_uid=store.trusted_uid)
 
 
-def _launch_document(configuration: dict[str, object], case: str, filesystem_probes: dict[str, object]) -> dict[str, object]:
-    worker_config = _worker_configuration(configuration, case, filesystem_probes)
+def _launch_document(configuration: dict[str, object], case: str, filesystem_probes: dict[str, object], *, arguments: bool = False) -> dict[str, object]:
+    worker_config = _worker_configuration(configuration, case, filesystem_probes, arguments=arguments)
     control = _WORK / configuration["qualification_id"] / case / "worker.json"
     return {"schema_version": "ambit.controller-launch-plan/v0.6", "run_id": worker_config["run_id"],
             "credential_classification": str(_OUTPUT / configuration["qualification_id"] / "input-binaries/credential-classification.json"),
@@ -559,10 +572,10 @@ def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
             store._write(directory / "filesystem-probes.json", probes_payload)
             network_payload = _canonical(probe_plan(configuration['network_dns_port']))
             store._write(directory / 'network-probes.json', network_payload)
-            worker_config = _worker_configuration(configuration, case, filesystem_probes)
+            worker_config = _worker_configuration(configuration, case, filesystem_probes, arguments=True)
             _public_write(store, public / "worker.json", _canonical(worker_config))
             contract = qualification_contract(case, _CHILDREN, filesystem_probe_sha256=_sha(probes_payload), executable=True,
-                network_probe_sha256=_sha(network_payload))
+                network_probe_sha256=_sha(network_payload), arguments=True)
             store._write(directory / "contract.json", _canonical(contract))
             now = datetime.now(timezone.utc)
             plan = ProductionNativeRunPlan(run_id=worker_config["run_id"], cluster_name=configuration["cluster_name"],
@@ -571,7 +584,7 @@ def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
                 attempts=(ProductionNativeRunAttempt(1, 1, 1, 1, 128, 60),))
             registered.register(plan)
             store._write(directory / "run-plan.json", encode_production_native_run_plan(plan))
-            profile = _canonical(_launch_document(configuration, case, filesystem_probes))
+            profile = _canonical(_launch_document(configuration, case, filesystem_probes, arguments=True))
             profile_path = _launch_root(configuration) / (plan.run_id + ".json")
             store._write(profile_path, profile)
             started = _client(configuration, "src.ambit.controller_launch_cli", ["start", plan.run_id, "--socket", str(_socket(configuration))])
@@ -671,17 +684,19 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
                (("input", "probe-input"), ("output", "probe-output"), ("missing", "probe-missing"))):
             raise ValueError("qualification filesystem probe paths disagree")
         source = json.loads(store._read(directory / "source.json"))
-        expected_profile = _canonical(_launch_document(configuration, case, filesystem_probes))
+        expected_profile = _canonical(_launch_document(configuration, case, filesystem_probes, arguments=True))
         if (source["case"] != case or source["run_id"] != configuration["qualification_id"] + "-" + case
                 or source["child_count"] != _CHILDREN or source["launch_output"] != str(directory / "launch")
                 or source["launch_profile"] != str(_launch_root(configuration) / (source["run_id"] + ".json"))
                 or source["launch_profile_sha256"] != _sha(expected_profile)
                 or store._read(Path(source["launch_profile"])) != expected_profile):
             raise ValueError("qualification frozen worker launch disagrees")
-        if (trusted_file(public / "worker.json", mode=0o444) != _canonical(_worker_configuration(configuration, case, filesystem_probes))
+        if (trusted_file(public / "worker.json", mode=0o444) != _canonical(_worker_configuration(configuration, case, filesystem_probes, arguments=True))
                 or trusted_file(public / "release", mode=0o444) != b"release\n"):
             raise ValueError("qualification worker controls disagree")
         result = verify_cell(store=store, directory=directory, source=source, filesystem=True, executable=True, network=True)
+        if result.get("exec_argument_calibration", {}).get("argument_bytes_qualified") is not True:
+            raise ValueError("qualification argument calibration is missing")
         plan = decode_production_native_run_plan(store._read(directory / "run-plan.json"))
         if (plan.execution_uid != configuration["execution_uid"] or plan.cluster_name != configuration["cluster_name"]
                 or plan.attempts != (ProductionNativeRunAttempt(1, 1, 1, 1, 128, 60),)):
