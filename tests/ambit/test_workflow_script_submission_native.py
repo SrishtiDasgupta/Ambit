@@ -53,6 +53,8 @@ def native_case(request):
     assert profile.run_id == facts.run_id
     assert not Path(facts.workspace_path).exists() and not Path(facts.scratch_path).exists()
     values = dict(case['scheduler'])
+    if 'excluded_nodes' in values:
+        values['excluded_nodes'] = tuple(values['excluded_nodes'])
     for key, value in tuple(values.items()):
         if key.endswith('_path'):
             values[key] = Path(value)

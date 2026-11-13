@@ -1,5 +1,16 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Temporarily exclude three runtime-mismatched nodes
+
+Login cache maintenance restored staging capacity. Qualification then stopped on
+the 1.4.5 Apptainer digests on node1, node2 and node-small; other staged hosts matched
+the expected 1.5.1 binary. Exact-version package download returned 404 before drain
+or installation. User requested temporary exclusion instead. Added explicit scheduler
+configuration/plan exclusions, matching Ansible scope and complete-inventory partition
+checks. Regressions check submitted arguments, exact replay and malformed or changed
+placement. Native run and user-run portable checks remain pending; the archive needs
+rebuilding. No upgrade, new sensor or scientific scope expansion is included.
+
 ## 2026-11-13 — Add bounded native authored-Slurm staging and qualification
 
 User reports portable submission tests passing and supplies archive SHA256

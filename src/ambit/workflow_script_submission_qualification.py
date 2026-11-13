@@ -40,6 +40,18 @@ from src.ambit.workflow_command_execution import (
 FAILURE_SCRIPT = b"printf 'explicit repair required\\n' >&2\nexit 7\n"
 
 
+def validate_node_inventory(observed: list[str], eligible: list[str], excluded: list[str]) -> None:
+    """The complete inventory must partition into staged and excluded hosts."""
+    lists = (observed, eligible, excluded)
+    if (any(not isinstance(items, list) or any(not isinstance(node, str) or
+            re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', node) is None for node in items) for items in lists)
+            or any(len(items) != len(set(items)) for items in lists)
+            or excluded != sorted(excluded) or eligible != sorted(eligible)
+            or len(eligible) < 4 or set(eligible) & set(excluded)
+            or set(observed) != set(eligible) | set(excluded)):
+        raise ValueError('scheduler inventory differs from the staged and explicitly excluded compute set')
+
+
 def canonical(value: object) -> bytes:
     return (json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False) + '\n').encode()
 
@@ -159,6 +171,8 @@ def prepare(deployment: dict[str, object]) -> dict[str, object]:
     """Root-only materialization of exact profiles/facts for the two fresh runs."""
     if os.geteuid() != 0:
         raise ValueError('qualification preparation requires the administrator')
+    if 'excluded_nodes' not in LammpsWorkflowSchedulerLinuxConfiguration.__dataclass_fields__:
+        raise ValueError('runtime archive lacks explicit scheduler exclusions; rebuild before qualification')
     root = Path(deployment['root'])
     archive = root / 'runtime.pyz'
     _trusted_file(archive, deployment['runtime_sha256'])
@@ -204,7 +218,8 @@ def prepare(deployment: dict[str, object]) -> dict[str, object]:
         scheduler = {'scheduler_cluster': deployment['scheduler_cluster'],
                      'decision_source_type': 'deterministic-rule',
                      'decision_source_identity': 'workflow-script-qualification:0.1',
-                     'command_timeout_seconds': 30}
+                     'command_timeout_seconds': 30,
+                     'excluded_nodes': deployment['excluded_nodes']}
         for name in ('sbatch', 'scontrol', 'scancel', 'srun', 'apptainer', 'shell'):
             scheduler[name + '_path'] = tools[name]['path']
             scheduler[name + '_sha256'] = tools[name]['sha256']
@@ -229,6 +244,8 @@ def load_case(case: dict[str, object]) -> tuple[CommandEnvironment, Any, LammpsW
     if profile.run_id != facts.run_id:
         raise ValueError('qualification run identities disagree')
     values = dict(case['scheduler'])
+    if 'excluded_nodes' in values:
+        values['excluded_nodes'] = tuple(values['excluded_nodes'])
     for key, value in tuple(values.items()):
         if key.endswith('_path'):
             values[key] = Path(value)
@@ -340,8 +357,11 @@ def run(configuration: dict[str, object], deployment: dict[str, object]) -> dict
             write_once(root / 'scheduler-inventory.stdout', result.stdout)
             write_once(root / 'scheduler-inventory.stderr', result.stderr)
             nodes = re.findall(r'(?:^|\n)NodeName=([^\s]+)', result.stdout.decode('utf-8'))
-            if result.returncode != 0 or not nodes or len(nodes) != len(set(nodes)) or set(nodes) != set(deployment['eligible_nodes']):
-                raise ValueError('scheduler inventory differs from the staged compute set; no jobs submitted')
+            if result.returncode != 0:
+                raise ValueError('scheduler inventory query failed; no jobs submitted')
+            validate_node_inventory(nodes, deployment['eligible_nodes'], deployment['excluded_nodes'])
+            if any(list(case[2].excluded_nodes) != deployment['excluded_nodes'] for case in cases):
+                raise ValueError('scheduler configuration exclusions disagree with the frozen deployment')
             reports = []
             for name in ('nominal', 'repair'):
                 report = run_case(name, configuration[name], progress=progress)
@@ -355,6 +375,7 @@ def run(configuration: dict[str, object], deployment: dict[str, object]) -> dict
                       'qualification_id': deployment['id'], 'runtime_sha256': deployment['runtime_sha256'],
                       'driver_sha256': deployment['driver_sha256'], 'deployment_sha256': sha(canonical(deployment)),
                       'configuration_sha256': sha(canonical(configuration)), 'verification': 'pass',
+                      'eligible_nodes': deployment['eligible_nodes'], 'excluded_nodes': deployment['excluded_nodes'],
                       'scope': 'four-node-eight-rank-authored-script-nominal-and-explicit-repair',
                       'cases': reports, 'job_count': 3, 'scientific_measurement': False,
                       'full_workflow_qualified': False, 'model_api_called': False}
@@ -380,10 +401,10 @@ def main(argv: list[str] | None = None) -> int:
         deployment_bytes = _trusted_file(args.deployment, args.deployment_sha256, retain=True)
         deployment = json.loads(deployment_bytes)
         fields = {'schema_version', 'id', 'root', 'evidence_root', 'runtime_sha256', 'image_sha256',
-                  'driver_sha256', 'playbook_sha256', 'scheduler_cluster', 'eligible_nodes', 'tools', 'host_receipts'}
+                  'driver_sha256', 'playbook_sha256', 'scheduler_cluster', 'eligible_nodes', 'excluded_nodes', 'tools', 'host_receipts'}
         if (not isinstance(deployment, dict) or set(deployment) != fields
                 or canonical(deployment) != deployment_bytes
-                or deployment['schema_version'] != 'ambit.workflow-script-deployment/v0.1'):
+                or deployment['schema_version'] != 'ambit.workflow-script-deployment/v0.2'):
             raise ValueError('deployment is invalid or noncanonical')
         _trusted_file(Path(__file__), deployment['driver_sha256'])
         _trusted_file(Path(deployment['root']) / 'runtime.pyz', deployment['runtime_sha256'])

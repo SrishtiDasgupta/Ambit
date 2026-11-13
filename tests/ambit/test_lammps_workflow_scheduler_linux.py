@@ -202,6 +202,29 @@ def prepared(tmp_path: Path):
     return scheduler, gateway, runtime
 
 
+def test_excluded_nodes_reach_submission_and_cannot_change_on_replay(tmp_path):
+    config = replace(configuration(tmp_path), excluded_nodes=('node-a', 'node-b'))
+    gateway = Gateway()
+    scheduler = LammpsWorkflowSchedulerLinux(config, gateway=gateway)
+    runtime = facts(tmp_path)
+    scheduler.prepare_run(runtime)
+    scheduler.submit_attempt(runtime, recovery=False, launch=WorkflowLaunchRequest(nodes=runtime.resources.nodes, tasks=runtime.resources.mpi_ranks))
+    assert '--exclude=node-a,node-b' in gateway.calls[0]['argv']
+    plan = json.loads((Path(runtime.workspace_path) / 'attempts/attempt-1/attempt-plan.json').read_bytes())
+    assert '--exclude=node-a,node-b' in plan['sbatch_argv']
+    replay = LammpsWorkflowSchedulerLinux(config, gateway=Gateway())
+    assert replay.prepare_run(runtime).reason == 'workspace-recovered'
+    changed = LammpsWorkflowSchedulerLinux(replace(config, excluded_nodes=('node-a',)), gateway=Gateway())
+    with pytest.raises(LammpsWorkflowSchedulerLinuxError, match='plan'):
+        changed.prepare_run(runtime)
+
+
+@pytest.mark.parametrize('excluded', [('node-a', 'node-a'), ('node-b', 'node-a'), ('node[1-3]',), ('--flag',), ('node,a',), ['node-a']])
+def test_rejects_ambiguous_excluded_node_lists(tmp_path, excluded):
+    with pytest.raises(LammpsWorkflowSchedulerLinuxError, match='excluded nodes'):
+        replace(configuration(tmp_path), excluded_nodes=excluded)
+
+
 def test_measured_submission_is_one_ordinary_slurm_submission(tmp_path: Path) -> None:
     gateway = Gateway()
     scheduler = LammpsWorkflowSchedulerLinux(

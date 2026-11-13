@@ -4,13 +4,16 @@
 
 `workflow_script_submission_qualification_v01.yml` is an admitted bounded native
 qualification launcher. Run through the Mac wrapper with explicit
-`AMBIT_ANSIBLE_LIMIT='login:compute'`, covering all eligible compute hosts and login.
+`AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node1:!white-lion-node2:!white-lion-node-small'`,
+covering the explicitly eligible compute set and login. Those three runtime-mismatched
+hosts are excluded from both staging and real Slurm submissions; no upgrade or drain
+is performed. Complete inventory must equal eligible plus excluded nodes.
 It stages pinned runtime/image/driver/fixtures, requires identical host receipts
 and matching Slurm inventory, then submits three ordinary jobs as the unprivileged
 workflow identity. No sensors are enabled. See the
 [procedure and capacity requirements](43_workflow_authored_commands.md#acceptance-checks-for-this-extension).
-The separate driver permits use of the supplied authored-Slurm archive without a
-rebuild. New profiles/configuration are administrator-owned and read-only; output
+The exclusion option requires a rebuilt authored-Slurm archive, supplied with an
+explicit path and digest. New profiles/configuration are administrator-owned and read-only; output
 and attempt evidence are private workflow-owned shared directories. Native failure
 retains reports and diagnostics locally on the Mac. No existing evidence is deleted.
 

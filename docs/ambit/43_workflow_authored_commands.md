@@ -67,31 +67,44 @@ receipts substitute for native sensors.
 
 ### Acceptance checks for this extension
 
+Temporary qualification scope, 2026-11-13: exclude `white-lion-node-small`,
+`white-lion-node1` and `white-lion-node2`, whose installed runtime is 1.4.5.
+The attempted 1.5.1 package download returned 404 before drain or installation;
+no runtime upgrade is part of this qualification. Login and nodes3–16 retain the
+expected runtime identity. The explicit sorted exclusions are frozen in deployment
+v0.2 and scheduler configuration, passed as Slurm's `--exclude` argument on every
+submission and retained in the exact attempt plan. Replay under changed exclusions
+fails. No scheduler-wide drain or cluster policy change is made.
+
 The user reported the authored-submission portable tests passing and built archive
 `2bcf537f54b991e939412cc24528da43dde7602d9ae2bd35ba4538bfe2523c2f`.
 The new staging driver has additional portable checks and still needs native execution.
 
 The admitted launcher is `workflow_script_submission_qualification_v01.yml`. It
-stages one protected copy of the pinned image and archive on login and **every**
-compute host, including the small node. It verifies identical fixtures/runtime
-identities and refuses a Slurm node inventory different from that staged set.
-The separately pinned driver uses the already-built archive; no rebuild is needed.
+stages one protected copy of the pinned image and archive on login and every
+eligible compute host. It verifies identical fixtures/runtime identities and
+requires the full Slurm inventory to equal the disjoint staged and excluded sets.
+The submission archive must be rebuilt with the explicit exclusion option; the
+older `2bcf537f...` archive cannot run this revised qualification.
 Administrator-generated profiles are root-owned and read-only but readable by the
 workflow user. Script authoring and scheduler actions run as `user_srishti`.
 
 From the Mac, after the new portable tests pass:
 
 ```bash
-AMBIT_ANSIBLE_LIMIT='login:compute' \
+AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node1:!white-lion-node2:!white-lion-node-small' \
   ./deploy/ansible/run_white_lion_ansible.sh \
   deploy/ansible/workflow_script_submission_qualification_v01.yml \
-  -e ambit_script_id=q20261113-authored-slurm-001 \
-  > temp/workflow-script-q20261113-authored-slurm-001.log 2>&1
+  -e ambit_script_id=q20261113-authored-slurm-002 \
+  -e @temp/authored-slurm-runtime.json \
+  > temp/workflow-script-q20261113-authored-slurm-002.log 2>&1
 rc=$?
 printf 'qualification_rc=%s\n' "$rc"
 ```
 
 Use a fresh ID after any staging attempt; do not overwrite old evidence. Staging
+requires explicit `ambit_script_runtime` and `ambit_script_runtime_sha256` in the
+extra-vars JSON, populated from the new build's path and SHA256 output. Staging
 requires image/archive size plus one GiB free locally and one GiB shared headroom.
 This is a scripted adapter qualification: nominal success, deliberate exit 7,
 then explicit diagnosis/edit/recovery, for three four-node/eight-rank jobs.
@@ -102,7 +115,7 @@ The failure script and repaired script remain separately pinned. Success require
 all eight rank markers, primary/checker exit codes and nonempty scientific outputs;
 this is not independent scientific oracle validation.
 
-Inspect `temp/workflow-script-q20261113-authored-slurm-001/`: the full launcher
+Inspect `temp/workflow-script-q20261113-authored-slurm-002/`: the full launcher
 result, configuration/deployment, per-case reports, polling progress and bounded
 diagnostic tails are fetched even after execution failure. Full attempt files
 remain in the shared evidence root recorded in the deployment. Native reports

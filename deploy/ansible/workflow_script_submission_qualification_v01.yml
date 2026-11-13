@@ -10,8 +10,8 @@
     ambit_script_root: '{{ ambit_script_parent }}/{{ ambit_script_id }}'
     ambit_script_evidence: '/nfshome/user_srishti/ambit-private-evidence/workflow-script-qualification-{{ ambit_script_id }}'
     ambit_script_local: '{{ playbook_dir }}/../../temp/workflow-script-{{ ambit_script_id }}'
-    ambit_script_runtime: /nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-authored-slurm-20261113-190159/ambit-production-seven-channel-v01.pyz
-    ambit_script_runtime_sha256: 2bcf537f54b991e939412cc24528da43dde7602d9ae2bd35ba4538bfe2523c2f
+    ambit_script_excluded_nodes: [white-lion-node-small, white-lion-node1, white-lion-node2]
+    ambit_script_eligible_nodes: '{{ groups["compute"] | difference(ambit_script_excluded_nodes) | sort }}'
     ambit_script_image: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
     ambit_script_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
     ambit_script_cluster: white-lion
@@ -26,9 +26,13 @@
       ansible.builtin.assert:
         that:
           - groups['login'] == ['white-lion-login']
-          - groups['compute'] | length >= 4
-          - ansible_play_hosts_all | sort == ((groups['login'] + groups['compute']) | unique | sort)
+          - ambit_script_excluded_nodes | difference(groups['compute']) | length == 0
+          - ambit_script_excluded_nodes == (ambit_script_excluded_nodes | unique | sort)
+          - ambit_script_eligible_nodes | length >= 4
+          - ansible_play_hosts_all | sort == ((groups['login'] + ambit_script_eligible_nodes) | unique | sort)
           - ambit_script_id is match('^q[a-z0-9-]{1,62}$')
+          - ambit_script_runtime is defined
+          - ambit_script_runtime_sha256 is defined
           - ambit_script_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
           - ambit_script_runtime_sha256 is match('^[0-9a-f]{64}$')
 
@@ -175,12 +179,12 @@
         that:
           - hostvars[item].script_host_hashes is defined
           - hostvars[item].script_host_hashes == script_host_hashes
-      loop: '{{ groups["compute"] }}'
+      loop: '{{ ambit_script_eligible_nodes }}'
 
     - name: Collect the complete staging receipt
       ansible.builtin.set_fact:
         script_host_receipts: '{{ script_host_receipts | default({}) | combine({item: hostvars[item].script_host_hashes}) }}'
-      loop: '{{ (groups["login"] + groups["compute"]) | unique | sort }}'
+      loop: '{{ (groups["login"] + ambit_script_eligible_nodes) | unique | sort }}'
 
     - name: Inspect login execution and scheduler helpers
       ansible.builtin.stat:
@@ -286,7 +290,7 @@
         force: false
       vars:
         deployment:
-          schema_version: ambit.workflow-script-deployment/v0.1
+          schema_version: ambit.workflow-script-deployment/v0.2
           id: '{{ ambit_script_id }}'
           root: '{{ ambit_script_root }}'
           evidence_root: '{{ ambit_script_evidence }}'
@@ -295,7 +299,8 @@
           driver_sha256: '{{ script_host_hashes.driver }}'
           playbook_sha256: '{{ lookup("file", playbook_dir + "/workflow_script_submission_qualification_v01.yml", rstrip=False) | hash("sha256") }}'
           scheduler_cluster: '{{ ambit_script_cluster }}'
-          eligible_nodes: '{{ groups["compute"] | sort }}'
+          eligible_nodes: '{{ ambit_script_eligible_nodes }}'
+          excluded_nodes: '{{ ambit_script_excluded_nodes }}'
           tools: '{{ script_tools }}'
           host_receipts: '{{ script_host_receipts }}'
 

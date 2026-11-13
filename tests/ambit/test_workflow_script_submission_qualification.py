@@ -6,7 +6,22 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from src.ambit.workflow_script_submission_qualification import check_attempt, diagnostics, wait_terminal, write_once
+from src.ambit.workflow_script_submission_qualification import check_attempt, diagnostics, validate_node_inventory, wait_terminal, write_once
+
+
+def test_inventory_requires_every_node_to_be_staged_or_explicitly_excluded():
+    eligible = ['node3', 'node4', 'node5', 'node6']
+    excluded = ['node1', 'node2']
+    validate_node_inventory(eligible + excluded, eligible, excluded)
+    for observed, admitted, omitted in (
+        (eligible + excluded + ['surprise'], eligible, excluded),
+        (eligible + excluded, eligible, ['node1']),
+        (eligible + excluded, eligible, ['node1', 'node2', 'node3']),
+        (eligible, eligible, excluded),
+        (eligible + excluded, eligible[:3], excluded),
+    ):
+        with pytest.raises(ValueError, match='inventory'):
+            validate_node_inventory(observed, admitted, omitted)
 
 
 def attempt(tmp_path, *, failure=False, ranks=2):

@@ -137,11 +137,16 @@ def build_lammps_attempt_plan(
     script: WorkflowScriptReference | None = None,
     script_payload: bytes | None = None,
     command_environment: CommandEnvironment | None = None,
+    excluded_nodes: tuple[str, ...] = (),
 ) -> LammpsAttemptPlan:
     """Build one immutable attempt without executing or writing anything."""
 
     if not isinstance(run_id, str) or _RUN_ID.fullmatch(run_id) is None:
         raise LammpsAttemptPlanError("run_id is invalid")
+    if (not isinstance(excluded_nodes, tuple)
+            or any(not isinstance(node, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', node) is None for node in excluded_nodes)
+            or tuple(sorted(set(excluded_nodes))) != excluded_nodes):
+        raise LammpsAttemptPlanError('excluded nodes must be unique ordered literal hostnames')
     if not isinstance(attempt_kind, LammpsAttemptKind):
         raise LammpsAttemptPlanError("attempt kind is invalid")
     if (
@@ -258,6 +263,7 @@ def build_lammps_attempt_plan(
     sbatch_argv = (
         str(sbatch),
         "--parsable",
+        *((f"--exclude={','.join(excluded_nodes)}",) if excluded_nodes else ()),
         *((f"--ambit-run-id={run_id}", f"--ambit-attempt={ordinal}") if script is None else ()),
         f"--job-name=ambit-{run_id}-a{ordinal}",
         f"--nodes={nodes}",

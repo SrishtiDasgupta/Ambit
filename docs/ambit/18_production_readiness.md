@@ -1,5 +1,15 @@
 # AMBIT Production Readiness and Release Gates
 
+## Temporary authored-submission node exclusions — 2026-11-13
+
+User chose to exclude node1, node2 and node-small rather than upgrade their
+Apptainer 1.4.5 installations. The attempted download of 1.5.1 returned 404 before
+any drain or installation. Qualification staging and real `sbatch --exclude` now
+use the same frozen exclusion list; full inventory coverage is checked as eligible
+plus excluded nodes. The new scheduler option needs portable checks and an archive
+rebuild before a fresh native qualification. No pass, compatibility of the excluded
+runtime, or cluster-wide readiness is claimed. Prior `001` staging is retained.
+
 ## Authored script submission — native qualification pending, 2026-11-13
 
 The [bounded submission extension](43_workflow_authored_commands.md#authored-slurm-submission-extension--2026-11-13)

@@ -3,8 +3,14 @@
 ## Native authored-submission qualification records — 2026-11-13
 
 `workflow_script_submission_qualification` owns the bounded administrative driver.
-`ambit.workflow-script-deployment/v0.1` pins archive, separate driver, image,
+`ambit.workflow-script-deployment/v0.2` pins archive, separate driver, image,
 playbook, helper identities and per-host staging receipts. The canonical
+deployment now separates sorted `eligible_nodes` and `excluded_nodes`. The complete
+Slurm inventory must equal their disjoint union. Scheduler configuration carries
+literal ordered unique excluded hostnames; attempts retain the resulting
+`--exclude` argument in their existing exact `sbatch_argv` field. Reconstruction
+with a different exclusion fails plan comparison. No sealed prior plan is rewritten.
+The canonical
 `ambit.workflow-script-native-test/v0.1` configuration contains exactly two fresh
 cases, nominal/repair, each with pinned command profile/runtime facts and scheduler
 configuration. The report `ambit.workflow-script-submission-qualification/v0.1`

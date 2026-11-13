@@ -110,8 +110,13 @@ class LammpsWorkflowSchedulerLinuxConfiguration:
     decision_source_type: DecisionSourceType = DecisionSourceType.DETERMINISTIC_RULE
     decision_source_identity: str = "lammps-bounded-controller:0.1"
     command_timeout_seconds: int = 30
+    excluded_nodes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
+        if (not isinstance(self.excluded_nodes, tuple)
+                or any(not isinstance(node, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', node) is None for node in self.excluded_nodes)
+                or tuple(sorted(set(self.excluded_nodes))) != self.excluded_nodes):
+            raise LammpsWorkflowSchedulerLinuxError('excluded nodes must be unique ordered literal hostnames')
         if (
             not isinstance(self.scheduler_cluster, str)
             or not self.scheduler_cluster
@@ -564,6 +569,7 @@ class LammpsWorkflowSchedulerLinux:
                 sif=self._configuration.sif_path,
                 task_input=self._configuration.task_input_path,
                 restart_input=self._configuration.restart_input_path,
+                excluded_nodes=self._configuration.excluded_nodes,
                 **self._restored_script_inputs(document, directory, facts),
             )
             if (
@@ -797,6 +803,7 @@ class LammpsWorkflowSchedulerLinux:
             sif=self._configuration.sif_path,
             task_input=self._configuration.task_input_path,
             restart_input=self._configuration.restart_input_path,
+            excluded_nodes=self._configuration.excluded_nodes,
             **script_inputs,
         )
         plan.attempt_directory.mkdir(mode=0o700)
