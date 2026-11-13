@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Validate runtime executable attribution on retained controls
+
+User-run audit `controller-runtime-execution-20261113-001` completed in 1m1.734s
+with zero failed/unreachable tasks. Independent semantic replay and unchanged
+campaign checks passed. Three cells retain nine execs each: eight selected known
+child executions and one other execution, with zero unresolved executable or
+lineage identities. All container outcomes remain unknown and invocation counts
+null. The known child control is not a container-runtime qualification.
+
+Recorded exact derived manifest pins and scope in document 33. The assistant
+checked fetched row/summary consistency without running Python, pytest, Git or
+platform commands. No new workload, production behavior or sealed evidence was
+changed. TODO 5 next requires invocation/argv/image binding and justified
+interval/device applicability; full G remains open.
+
 ## 2026-11-13 — Add runtime executable attribution from retained native evidence
 
 Implemented a workload-neutral package and audit/replay CLI joining selected

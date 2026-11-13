@@ -2,7 +2,53 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Runtime executable attribution retained-source receipt — 2026-11-13
+
+User-run `controller-runtime-execution-20261113-001` passed creation and independent
+semantic replay for all three retained starting-context cells on White Lion login.
+The play recap has 25 successful tasks, zero failed/unreachable tasks and 1m1.734s
+elapsed. Original campaign manifest
+`fcbb85e8e19cf55e6160e6bf22a08f1d1c2e8ef961714565dbcfc64f03e772d3`
+and its covered sources passed unchanged checks before and after derivation.
+No workload or Slurm job was submitted.
+
+Analysis runtime:
+`1e67b62cd9a51d0e1fa49dadc68f33614027791aa55d2f3a6e16c247262d2fd0`;
+build provenance:
+`47ec9073e664f9af79eba47cae4783ec4ff89300b878e573ffd91d31bcd04eeb`.
+Capture producer remains
+`f03545d6702c87db431aa40da164bd9f3261a1316493b819d0a9bb11f2d27cf9`.
+Derived packages reside under
+`/var/lib/ambit/qualification-evidence/controller-runtime-execution-20261113-001`.
+
+| Cell | Derived manifest SHA256 | Execs / selected / other |
+| --- | --- | --- |
+| table-summary | `0cf655305970268a6913b4f2d6e4b6df8f5088e4907c51e79d158c308cd569b2` | 9 / 8 / 1 |
+| socket-diagnostic | `03ddc622af460ac2cef4472ff04a51f2abc2c9772b84089581a3b8d160b93f5f` | 9 / 8 / 1 |
+| declared-failure | `391df26cb46d4c033df1d0898651e031d8a7982647eaec9b889206ce9911c7fb` | 9 / 8 / 1 |
+
+The selection came from the manifest-covered qualification child digest
+`94f5d1c6ad51bbd532bf2e702b3d28cb57ba8887435b4514a06e4ba0cd7fedba`
+(`/usr/bin/true` in this control campaign), not an asserted Apptainer identity.
+Every cell retains all nine unique exec sequences, eight selected occurrences
+and one other occurrence. Executable and lineage unresolved counts are zero;
+all 27 container-launch outcomes remain unknown, invocation counts null, and
+non-applicability/full-workflow/scientific-measurement flags false.
+
+The assistant inspected the saved log and fetched summary/JSONL files and checked
+their occurrence counts, selected digests, lineage and outcome flags. This was
+local report consistency checking, not a local replay of all raw sources. The
+independent raw-source semantic replay was performed by the user-run playbook.
+This receipt validates the observed attribution integration on retained controls.
+It does not qualify container invocation semantics, unsupported runtime binaries,
+unseen/lossy platform cases or device applicability. TODO 5 remains open for
+invocation/argv/image binding and justified applicability over execution.
+
 ## Runtime executable attribution — 2026-11-13
+
+**Subsequent validation:** the retained-source receipt above supersedes this
+implementation checkpoint's pending White Lion attribution replay. Its scope
+does not extend to container invocation semantics.
 
 `controller_runtime_execution` adds a workload-neutral derived audit over existing
 process and trusted executable captures. The analyst supplies the exact executable

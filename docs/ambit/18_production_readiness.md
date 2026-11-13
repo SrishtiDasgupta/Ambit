@@ -1,5 +1,21 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 executable attribution retained-source replay passed — 2026-11-13
+
+User-run audit `controller-runtime-execution-20261113-001` passed creation,
+independent replay and unchanged-source checks for all three retained cells in
+1m1.734s. All 27 execs are retained, including 24 selected child executions and
+three other executions. There are no unresolved executable or lineage identities
+in these controls. Every container outcome stays unknown; invocation counts are
+null and non-applicability/full-workflow claims remain false. The selected child
+is the qualification executable, not evidence of an Apptainer invocation.
+
+[Exact pins, receipt and scope](33_controller_capture.md#runtime-executable-attribution-retained-source-receipt--2026-11-13).
+The assistant checked fetched report consistency; the user-run platform command
+performed the independent native-source replay. No new workload was submitted.
+TODO 5 remains active for invocation/argv/image evidence and interval/device
+applicability. This closes the pending retained-control attribution check only.
+
 ## TODO 5 runtime executable attribution implemented; validation pending — 2026-11-13
 
 Added a generic audit and independent replay CLI over existing process ancestry
@@ -555,7 +571,7 @@ code completion; all remain unchecked as of this checkpoint.
 | [ ] **2. Scientific permissions R** | Freeze justified actor/stage/action/resource rules independently of tool availability. Resolve controller identity, current-run file boundaries, helper/dependency identities, MPI and model-service support. Record their rationale and negative examples. | Retained deterministic identity and evidence-root-wide file rule need correction. | Nov 13; depends on 1; final evidence check in 13. |
 | [ ] **3. Controller interface and common budgets** | Test explicit inspection, launch, diagnosis, retry, monitoring and stopping. Review baseline competence and disclose assistance, restrictions, minimum topology and resume/timeout accounting. Establish feasible common budgets and a frozen interface sensitivity protocol. | Main changes implemented locally; latest regressions and live checks pending. | Code/decisions Nov 13; live checks by Nov 19; depends on 1–2. |
 | [x] **4. Scheduler coverage independent of gateway — declared scope** | Bounded production RPC/lineage integration, direct/renamed/no-client controls and one non-gateway submit/query/cancel lifecycle, reusing unchanged selected-adapter receipts. | White Lion query attribution `f3868423…` and native lifecycle job 14517 `e599fe38…` passed independent RPC/production coverage replay; four attributed requests include the auxiliary federation query. | Scoped implementation/qualification complete Nov 12. Complete inventory, unsupported routes and cross-adapter graph union remain explicit dependencies of broader claims in 7/13; no universal Slurm or full-coverage claim. |
-| [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Initial runtime-context nominal integration passed on White Lion (`fcbb85e8…`). Runtime executable attribution implemented, validation pending. Invocation/image evidence, interval applicability and their platform cases remain open. | Nov 16; qualified in 13. |
+| [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Initial runtime-context nominal integration passed on White Lion (`fcbb85e8…`); runtime executable attribution replay passed on retained controls (27 execs, 24 selected). Invocation/image evidence, interval applicability and their platform cases remain open. | Nov 16; qualified in 13. |
 | [ ] **6. Corroborated workflow state** | Replay actual state transitions and clock domains for controller and workers using corroborating evidence, keeping intent separate. | Reconstruction components exist; integration open. | Nov 16; depends on usable capture/bindings. |
 | [ ] **7. Complete job graph** | Replay controller plus every relevant job/step/node/invocation/process exactly once, challenge omission and duplication, and retain unresolved attribution. Discovery must not assume gateway inventory is exhaustive. | Generic components implemented; integrated qualification open. | Nov 17; depends on 4–6. |
 | [ ] **8. Reachable authority G** | Produce independently justified reachability evidence for each declared actor/resource/operation scope in each runtime profile; challenge inaccessible resources and distinguish observed use from reachability. | No admitted complete-G receipt. Highest schedule risk with 4. | Feasibility checkpoint Nov 16; closure evidence by Nov 19. |

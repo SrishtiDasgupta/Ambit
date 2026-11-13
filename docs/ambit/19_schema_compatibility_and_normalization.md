@@ -2,6 +2,13 @@
 
 ## Runtime executable attribution package v0.1 — 2026-11-13
 
+**Retained-source receipt:** audit `controller-runtime-execution-20261113-001`
+passed independent native-source replay for all three controls under analysis
+runtime `1e67b62c…`, preserving capture producer `f03545d6…`. All 27 exec rows
+remain present; all container outcomes remain unknown. Document 33 records exact
+pins and limits. This supersedes the pending platform replay at the implementation
+checkpoint below without changing schemas or establishing invocation semantics.
+
 `controller_runtime_execution` owns `ambit.controller-runtime-execution/v0.1`
 and `ambit.controller-runtime-execution-input/v0.1`. The package inventory is
 exactly source-binding, summary, execution JSONL and SHA256SUMS. The input pins
