@@ -4,8 +4,10 @@
 
 Use `workflow_command_qualification_v01.yml` via the Mac wrapper with the explicit
 limit `white-lion-node3`. It stages a fresh command execution environment and runs
-ten fixed positive/negative controls as `user_srishti`; root only stages protected
-inputs and obtains independent file witnesses. It does not deploy sensors or
+ten fixed positive/negative controls as `user_srishti`. Ansible housekeeping and
+file witnesses run as root; `runuser` drops to the verified nonzero workflow UID
+before importing/executing workflow code. Async modules remain root-owned instead
+of requiring cross-user temporary-file ACLs. It does not deploy sensors or
 submit a scheduler job. See [the command environment procedure](43_workflow_authored_commands.md#white-lion-qualification-launcher)
 for input variables, retained receipts, capacity requirements and limits of claims.
 The playbook requires the existing configured Ansible privilege escalation;

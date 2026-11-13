@@ -18,6 +18,24 @@ def test_command_qualification_is_single_node_and_runs_as_workflow_user():
     assert 'scientific_measurement: false' in text
 
 
+def test_async_module_stays_root_owned_and_drops_identity_before_workflow_code():
+    play = yaml.safe_load((ROOT / 'deploy/ansible/workflow_command_qualification_v01.yml').read_text())[0]
+    block = next(task['block'] for task in play['tasks'] if 'block' in task)
+    launch = next(task for task in block if task.get('register') == 'command_results')
+    assert play['become'] is True and play['become_user'] == 'root'
+    assert launch['become_user'] == 'root'
+    argv = launch['ansible.builtin.command']['argv']
+    assert argv[:5] == ['/usr/sbin/runuser', '-u', 'user_srishti', '--', '/usr/bin/python3.10']
+    assert argv[5:8] == ['-I', '-S', '-c']
+    assert 'os.geteuid() != expected_uid or expected_uid == 0' in argv[8]
+    assert argv[8].index('os.geteuid()') < argv[8].index('runpy.run_module')
+    assert launch['async'] == 120 and launch['poll'] == 2
+    text = (ROOT / 'deploy/ansible/workflow_command_qualification_v01.yml').read_text()
+    assert 'allow_world_readable_tmpfiles' not in text
+    assert 'world_readable_temp' not in text
+    assert 'launch_helpers' in text
+
+
 def test_native_cases_include_positive_failure_escape_and_lifecycle_controls():
     play = yaml.safe_load((ROOT / 'deploy/ansible/workflow_command_qualification_v01.yml').read_text())[0]
     cases = play['vars']['ambit_command_cases']

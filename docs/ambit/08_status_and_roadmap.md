@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Diagnose native command qualification launcher failure
+
+Inspected saved log and receipts for `q20261113-001`: all ten controls failed
+during Ansible's unprivileged async temporary-file permission setup, with no
+return code/stdout; no qualification report exists. Staging completed, command
+execution did not. Added a regression that inspects the actual async task's
+identity boundary. Changed only the launcher to keep its module root-owned and
+use the existing runuser approach before Python imports workflow code, with an
+explicit expected nonzero UID guard and helper digest witnesses. Environment
+injection must survive the identity switch before it can be tested. No readable
+temporary-file workaround or root workload fallback. Preserved the failed run
+and prepared a fresh ID with the same runtime archive. YAML/static checks only;
+no Python, pytest, Git, Ansible or remote commands executed by the assistant.
+
 ## 2026-11-13 — Stage and exercise the command environment on one node
 
 User supplied successful build `production-seven-channel-workflow-command-20261113-175454`,

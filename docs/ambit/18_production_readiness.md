@@ -13,7 +13,11 @@ The single-node `workflow_command_qualification_v01.yml` staging/qualification
 playbook is now implemented locally, with ten native controls and retained
 adapter receipts plus host-side witnesses. YAML parsing was checked with Ruby;
 Ansible syntax/runtime and the new portable deployment checks remain unexecuted
-by the assistant. There is no native qualification result yet.
+by the assistant. Native attempt `q20261113-001` stopped at Ansible async temporary
+permissions before any of the ten commands ran. The local launcher now keeps
+async modules root-owned and switches to a verified nonroot UID with runuser
+before workflow code. Corrected-launcher execution remains pending; there is no
+native command-environment qualification result yet.
 Isolation, authored distributed submission, baseline/fault/task reconciliation,
 C2 lifecycle separation and the full interface freeze remain open. Do not deploy
 this as a qualified instrument or infer G from its available commands.

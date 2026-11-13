@@ -162,6 +162,18 @@ On a failed cell, inspect `command-results.json` and `witnesses.json` before usi
 a new ID; do not overwrite the retained directory. A failure before execution
 appears in the Ansible log and may have no command receipts.
 
+The first native attempt `q20261113-001` failed in Ansible's async temporary-file
+permission setup: all ten records lacked an execution return code and stdout,
+and no qualification report was produced. It establishes no command/isolation
+outcome. The launcher now keeps Ansible's async module root-owned and invokes
+`runuser -u user_srishti --` before Python/workflow code. It resolves the account
+through NSS, checks the effective UID is that nonzero UID before importing the
+executor, and records protected runuser/interpreter digests. The injected host
+environment is checked after the user switch so a stripped injection cannot
+silently count as a passed environment control. No world-readable temporary-file
+setting or root execution fallback is enabled. The corrected launcher needs a
+fresh native run; the existing archive is unchanged.
+
 Before live admission qualify these descendant and cross-run controls,
 verify actual mounts/credentials independently, and record overhead/loss under
 the intended execution/observation profile. Existing observer-driven termination

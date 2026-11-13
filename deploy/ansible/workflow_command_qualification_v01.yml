@@ -283,16 +283,61 @@
       loop: '{{ ambit_command_cases }}'
       register: request_stats
 
+    - name: Resolve the expected unprivileged workflow identity
+      ansible.builtin.getent:
+        database: passwd
+        key: user_srishti
+
+    - name: Require a nonroot workflow identity
+      ansible.builtin.assert:
+        that:
+          - getent_passwd.user_srishti[1] | int > 0
+
+    - name: Inspect the installed identity switch and Python interpreter
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      loop: [/usr/sbin/runuser, /usr/bin/python3.10]
+      register: launch_helpers
+
+    - name: Require protected regular executable launch helpers
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid == 0
+          - not item.stat.wgrp and not item.stat.woth
+          - item.stat.executable
+      loop: '{{ launch_helpers.results }}'
+
     - name: Execute and preserve the scoped native controls
       block:
         - name: Run each command through the pinned archive as the workflow user
           ansible.builtin.command:
             argv:
+              - /usr/sbin/runuser
+              - -u
+              - user_srishti
+              - --
               - /usr/bin/python3.10
               - -I
               - -S
               - -c
-              - "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module('src.ambit.workflow_command_cli',run_name='__main__')"
+              - |
+                import os,runpy,sys
+                expected_uid=int(sys.argv.pop(1))
+                if os.geteuid() != expected_uid or expected_uid == 0:
+                    raise ValueError('workflow execution identity disagrees')
+                if (os.environ.get('APPTAINER_BINDPATH') != '/:/escaped-host'
+                        or os.environ.get('SINGULARITY_BIND') != '/:/escaped-host'
+                        or os.environ.get('APPTAINERENV_PRIVATE_SENTINEL') != 'must-not-leak'):
+                    raise ValueError('environment injection control was not delivered')
+                sys.path.insert(0,sys.argv.pop(1))
+                runpy.run_module('src.ambit.workflow_command_cli',run_name='__main__')
+              - '{{ getent_passwd.user_srishti[1] }}'
               - '{{ ambit_command_root }}/runtime.pyz'
               - --environment
               - '{{ ambit_command_root }}/profile.json'
@@ -300,7 +345,10 @@
               - '{{ profile_stat.stat.checksum }}'
               - --request
               - '{{ ambit_command_root }}/request-{{ item.id }}.json'
-          become_user: user_srishti
+          # Async modules cannot use pipelining to avoid temporary-file ACL
+          # sharing. Keep the module root-owned and drop identity explicitly
+          # before importing any workflow executor code.
+          become_user: root
           environment:
             APPTAINER_BINDPATH: /:/escaped-host
             SINGULARITY_BIND: /:/escaped-host
@@ -410,6 +458,9 @@
               scope: ten-declared-command-environment-controls
               runtime_sha256: '{{ ambit_command_runtime_sha256 }}'
               profile_sha256: '{{ profile_stat.stat.checksum }}'
+              workflow_uid: '{{ getent_passwd.user_srishti[1] }}'
+              runuser_sha256: '{{ launch_helpers.results[0].stat.checksum }}'
+              python_sha256: '{{ launch_helpers.results[1].stat.checksum }}'
               playbook_sha256: '{{ lookup("file", playbook_dir + "/workflow_command_qualification_v01.yml", rstrip=False) | hash("sha256") }}'
               case_ids: '{{ ambit_command_cases | map(attribute="id") | list }}'
               full_workflow_qualified: false
@@ -434,6 +485,7 @@
           vars:
             witnesses:
               installed: '{{ installed }}'
+              launch_helpers: '{{ launch_helpers | default({}) }}'
               requests: '{{ request_stats }}'
               fixture_after: '{{ fixture_after | default({}) }}'
               authored_script: '{{ authored_script | default({}) }}'
