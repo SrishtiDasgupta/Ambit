@@ -2,6 +2,13 @@
 
 ## Workflow runtime-context snapshot and launch v0.7 — 2026-11-12
 
+**Nominal platform receipt, 2026-11-13:** the new runtime-context v0.1 / coverage
+v0.6 integration passed three cells and independent replay under runtime
+`f03545d6…`, qualification manifest `fcbb85e8…`. Exact pins and scope are recorded
+in document 33. This does not change snapshot interpretation, promote the
+producer's `platform_qualified` flag or establish whole-run non-applicability.
+The validation-pending statement below records the implementation checkpoint.
+
 `controller_runtime_context` owns `ambit.controller-runtime-context/v0.1`,
 `ambit.controller-runtime-context-input/v0.1` and
 `ambit.controller-runtime-context-sampling/v0.1`. The exact package contains

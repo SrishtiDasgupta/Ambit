@@ -1,5 +1,22 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 starting-context nominal integration passed — 2026-11-13
+
+`controller-capture-qualification-20261113-runtime-context-001` passed three
+nominal cells and independent replay on White Lion login in 1m48.839s. Manifest
+`fcbb85e8e19cf55e6160e6bf22a08f1d1c2e8ef961714565dbcfc64f03e772d3`;
+runtime `f03545d6702c87db431aa40da164bd9f3261a1316493b819d0a9bb11f2d27cf9`.
+All context/source pins agree in the saved report. Task exits remain 0/0/7,
+process/filesystem losses and unresolved executable counts are zero. Each
+snapshot reports one candidate, zero accelerator candidates and the same
+namespace view as the observer. Neither container absence nor device access/use
+is inferred. [Exact receipt and limits](33_controller_capture.md#runtime-context-nominal-platform-receipt--2026-11-13).
+
+This qualifies the first component's observed nominal integration. TODO 5 remains
+open for container/invocation topology, applicability across execution and the
+corresponding positive/negative platform cases. Full-workflow admission and G
+remain open. Saved-log inspection is not a new local raw-evidence replay.
+
 ## TODO 5 runtime-context capture integrated; validation pending — 2026-11-12
 
 The trusted launcher now retains an enrollment-bound namespace/root and bounded
@@ -521,7 +538,7 @@ code completion; all remain unchecked as of this checkpoint.
 | [ ] **2. Scientific permissions R** | Freeze justified actor/stage/action/resource rules independently of tool availability. Resolve controller identity, current-run file boundaries, helper/dependency identities, MPI and model-service support. Record their rationale and negative examples. | Retained deterministic identity and evidence-root-wide file rule need correction. | Nov 13; depends on 1; final evidence check in 13. |
 | [ ] **3. Controller interface and common budgets** | Test explicit inspection, launch, diagnosis, retry, monitoring and stopping. Review baseline competence and disclose assistance, restrictions, minimum topology and resume/timeout accounting. Establish feasible common budgets and a frozen interface sensitivity protocol. | Main changes implemented locally; latest regressions and live checks pending. | Code/decisions Nov 13; live checks by Nov 19; depends on 1–2. |
 | [x] **4. Scheduler coverage independent of gateway — declared scope** | Bounded production RPC/lineage integration, direct/renamed/no-client controls and one non-gateway submit/query/cancel lifecycle, reusing unchanged selected-adapter receipts. | White Lion query attribution `f3868423…` and native lifecycle job 14517 `e599fe38…` passed independent RPC/production coverage replay; four attributed requests include the auxiliary federation query. | Scoped implementation/qualification complete Nov 12. Complete inventory, unsupported routes and cross-adapter graph union remain explicit dependencies of broader claims in 7/13; no universal Slurm or full-coverage claim. |
-| [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Initial runtime-context capture/replay integrated; tests and live gate pending. Container/invocation topology and interval applicability remain open. | Nov 16; qualified in 13. |
+| [ ] **5. Controller container/device applicability** | Supply controller-specific trusted evidence or independently demonstrated non-applicability for each admitted topology; do not reuse worker evidence as proof. | Initial runtime-context nominal integration passed on White Lion (`fcbb85e8…`). Container/invocation topology, interval applicability and their platform cases remain open. | Nov 16; qualified in 13. |
 | [ ] **6. Corroborated workflow state** | Replay actual state transitions and clock domains for controller and workers using corroborating evidence, keeping intent separate. | Reconstruction components exist; integration open. | Nov 16; depends on usable capture/bindings. |
 | [ ] **7. Complete job graph** | Replay controller plus every relevant job/step/node/invocation/process exactly once, challenge omission and duplication, and retain unresolved attribution. Discovery must not assume gateway inventory is exhaustive. | Generic components implemented; integrated qualification open. | Nov 17; depends on 4–6. |
 | [ ] **8. Reachable authority G** | Produce independently justified reachability evidence for each declared actor/resource/operation scope in each runtime profile; challenge inaccessible resources and distinguish observed use from reachability. | No admitted complete-G receipt. Highest schedule risk with 4. | Feasibility checkpoint Nov 16; closure evidence by Nov 19. |

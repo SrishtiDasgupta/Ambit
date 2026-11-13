@@ -2,6 +2,47 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Runtime-context nominal platform receipt — 2026-11-13
+
+User-run `controller-capture-qualification-20261113-runtime-context-001` passed
+all three nominal cells and independent semantic replay on `white-lion-login`,
+kernel `5.15.0-179-generic`. The saved Ansible log reports zero failed/unreachable
+tasks, 1m48.839s total, 71.15s acquisition and 5.95s independent replay. Table,
+socket and declared-failure task return codes were respectively 0, 0 and 7;
+the expected task failure did not invalidate clean observation.
+
+Pinned complete runtime:
+`f03545d6702c87db431aa40da164bd9f3261a1316493b819d0a9bb11f2d27cf9`;
+build provenance:
+`35855f656e8f10af3d914c191199f31876f983ffa7983a57c620a45a18dae67b`.
+Qualification manifest:
+`fcbb85e8e19cf55e6160e6bf22a08f1d1c2e8ef961714565dbcfc64f03e772d3`.
+The root-owned package is
+`/var/lib/ambit/qualification-evidence/controller-capture-qualification-20261113-runtime-context-001`.
+
+| Cell | Replayed runtime-context manifest |
+| --- | --- |
+| table-summary | `d0c0f16e2878e3aaa5b7796759b06c93785e7eb2916c5a7380a27c94b5b24b2d` |
+| socket-diagnostic | `501b86e89f8025bf3aa4ca2bedc261cbf23131908914440d6ff87c9f1f183bbf` |
+| declared-failure | `3180edc709c43156e9b9bb07c22d04892cdb6af9d177af33139049416ee77f0e` |
+
+Coverage v0.6 reports match each context pin. Every cell reports the same namespace
+view as the observer at the snapshot, one device candidate and zero accelerator
+candidates, zero process/filesystem lost records and zero unresolved executable
+identities. No specific device model is inferred from these summary counts.
+Container membership, container invocation coverage, device access/use,
+continuous/descendant coverage and non-applicability remain unestablished.
+The snapshot's `platform_qualified=false` is unchanged: acquisition does not
+self-certify its qualification. This external receipt qualifies only the observed
+nominal integration, not foreign views, hardware-positive cases, changed-context
+faults, complete G or full-workflow admission. The three applicability blockers
+remain in this campaign; the separate scoped scheduler receipt is unaffected.
+
+The assistant inspected the saved report and compared its context/source pins;
+the semantic replay was performed by the user-run White Lion playbook. No local
+raw-package replay or new portable test execution is claimed. TODO 5 remains
+open for container/invocation evidence and justified applicability over execution.
+
 ## TODO 5: enrolled runtime context — implemented, qualification pending — 2026-11-12
 
 `controller_runtime_context` records the enrolled workflow process's starting

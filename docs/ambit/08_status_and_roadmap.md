@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Qualify nominal starting-context integration
+
+User-run runtime-context campaign `001` passed three nominal cells and independent
+White Lion replay; manifest `fcbb85e8…`, runtime `f03545d6…`. Elapsed 1m48.839s;
+task exits 0/0/7; zero reported process/filesystem loss and unresolved executable
+identities. All three context pins agree with their coverage source manifests.
+Each snapshot reports one candidate, zero accelerator candidates and the same
+namespace view as the observer. Unknown membership/access/use and applicability
+blockers remain explicit. Exact pins and limitations are recorded in document 33.
+
+Recorded saved-log inspection, not an assistant-executed platform or raw-package
+replay. No code or sealed evidence changed. TODO 5 remains active for container
+invocations and justified applicability across execution; complete G remains open.
+
 ## 2026-11-12 — Start TODO 5 with generic runtime-context evidence
 
 Added enrollment-bound namespace/root and accelerator-candidate observations to
