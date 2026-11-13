@@ -1,5 +1,59 @@
 # Generic controller enrollment, launch and phase capture
 
+## Real Apptainer command qualification implemented; live run pending — 2026-11-13
+
+`controller_apptainer_command_qualification` extends the existing isolated trusted
+capture qualification with the closed `apptainer-commands` suite. It runs as the
+ordinary workflow account, with three frozen controls: the pinned real runtime's
+`--version`, `exec <existing local image> /bin/true`, and `exec` against a missing
+image under the root-owned fresh control directory. It submits no Slurm jobs and
+does not run the image's default application. The image is reused in place; it is
+not copied to the nearly full local filesystem.
+
+Each cell creates and independently replays a runtime-execution v0.2 package using
+native process and executable evidence. Acceptance requires exactly one matching
+complete native argv block, the observed selected executable digest, and confirmed
+workflow attribution. Additional internal execs remain in the full audit; no fixed
+process count is assumed. The version control remains unsupported action syntax;
+both `exec` commands must remain observed even when the worker reports failure.
+The qualification separately requires worker-reported zero exits for version and
+existing-image controls, and a positive nonzero exit for the missing-image control.
+These reports do not establish a container launch outcome. The source binding,
+run plan, capture manifests, launch controls, journal and derived rows all replay.
+No scientific contract, sensor, gateway requirement or workflow affordance changes.
+
+Stable descriptor hashing of the executable and fixture image before capture and
+at replay binds the chosen calibration inputs. It does **not** prove the image
+object used by an invocation. Container outcomes stay unknown; image identity,
+container membership, device applicability, complete G and scientific measurement
+remain unqualified. The general command adapter is not globally marked qualified
+by this narrow suite. It does not cover `run`, `shell`, every option or remote images.
+Portable regressions and a fresh White Lion campaign are pending user execution.
+
+The shared `deploy/ansible/controller_capture_qualification_v01.yml` accepts suite
+`apptainer-commands`, the normal capture inputs, and four additional variables:
+`ambit_controller_qualifier_apptainer`, `ambit_controller_qualifier_apptainer_sha256`,
+`ambit_controller_qualifier_image`, and `ambit_controller_qualifier_image_sha256`.
+Run through `run_white_lion_ansible.sh` with explicit
+`AMBIT_ANSIBLE_LIMIT=white-lion-login`. Build the complete consumer with
+`scripts/prepare_production_seven_channel_v01.sh` under a fresh build label; reuse
+the already calibrated native argument collector/BPF. Run and verify are separate
+pinned-runtime commands. Configuration, worker, contract and qualification schemas
+are scoped v0.1 documents; underlying capture/measurement schemas are unchanged.
+The qualifier requires at least 1 GiB local free space before capture (an operational
+headroom floor, not a proven maximum output size). It never deletes retained data.
+
+Read-only diagnostics `controller-apptainer-inputs-20261113-001` and
+`controller-apptainer-preflight-20261113-002` established on the login host:
+Apptainer 1.5.1 at `/usr/bin/apptainer`, SHA-256
+`97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2`;
+the existing image matches
+`a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4`.
+The image is readable by workflow UID 39200065; the first unreadable result was
+for Ansible's `ubuntu` connection account. No permission repair is necessary.
+Only 590004224 bytes were free on `/`, so restore headroom before running this
+suite. These diagnostics launched no container and establish no platform claim.
+
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
 ## Runtime argument attribution retained-source receipt — 2026-11-13

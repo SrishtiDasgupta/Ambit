@@ -1,5 +1,24 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Implement real-runtime command controls; resolve access diagnostic
+
+Saved login diagnostics show Apptainer 1.5.1 and a digest-matching existing SIF.
+Workflow UID 39200065 can read it; only the Ansible connection account cannot.
+No chmod, image copy, deletion, workload or collector launch was performed.
+Local root has 590 MB free; retained launch evidence accounts for 4.72 GB,
+qualification evidence 1.09 GB and pytest scratch 388 MB. Space is an operational
+prerequisite, not an evidence-quality result.
+
+Implemented a three-cell real-Apptainer command qualification through the existing
+trusted capture/replay path, with regressions written before implementation.
+Positive and failed command observations are checked against complete native argv
+and digest-bound attribution; worker exits remain separate from unknown container
+outcomes. All internal execs remain in the audit. Added explicit shared-playbook
+suite admission and archive CLI coverage. Tests were not run by the assistant;
+user-run portable and live qualification remain pending. No new sensor family,
+workflow restriction or scientific claim was introduced. TODO 5 remains open for
+image/invocation binding and device applicability after this scoped command gate.
+
 ## 2026-11-13 — Pass retained native argument attribution replay
 
 User-run `controller-runtime-execution-20261113-002` passed all three create/replay

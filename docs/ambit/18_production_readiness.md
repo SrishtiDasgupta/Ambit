@@ -1,5 +1,20 @@
 # AMBIT Production Readiness and Release Gates
 
+## TODO 5 real Apptainer command controls implemented; tests/live run pending — 2026-11-13
+
+The shared capture qualifier now has a three-cell `apptainer-commands` suite:
+version, existing-image exec and missing-image exec. It independently replays native
+argv/digest/workflow attribution and keeps reported command exits separate from
+unknown container outcomes. Internal runtime execs are retained without a fixed
+count. [Scope and procedure](33_controller_capture.md#real-apptainer-command-qualification-implemented-live-run-pending--2026-11-13).
+Tests and live acceptance are pending. No image-use, container-membership, device
+or complete-G claim is added. TODO 5 stays open.
+
+Read-only preflight confirmed the actual workflow user can read the digest-matching
+image; the previous denial concerned the Ansible connection account. Apptainer is
+1.5.1. Root has only 590 MB free (98% used), below this qualifier's 1 GiB operational
+headroom floor. Restore space before capture; no evidence or permissions were changed.
+
 ## TODO 5 native argument attribution replay passed — 2026-11-13
 
 `controller-runtime-execution-20261113-002` passed creation, independent replay

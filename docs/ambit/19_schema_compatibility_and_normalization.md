@@ -1,5 +1,17 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Scoped Apptainer command qualification v0.1 — 2026-11-13
+
+Added `ambit.controller-apptainer-command-qualification/v0.1` plus its configuration,
+worker and contract v0.1 controls. This suite consumes existing native successful-
+exec v0.2 arguments and runtime-execution v0.2 packages; no raw sensor, generic
+normalization or scientific measurement schema changes. Replay pins the exact
+configuration, three cases, runtime, fixture inputs, capture packages and derived
+audit selection. Case outcomes are explicitly worker-reported; native command
+observations retain unknown container outcomes and no established image use or
+membership. The shared launcher declares the new suite explicitly; portable and
+platform checks are pending. [Procedure and limits](33_controller_capture.md#real-apptainer-command-qualification-implemented-live-run-pending--2026-11-13).
+
 ## Runtime execution audit v0.2 and declared command adapter — 2026-11-13
 
 Retained-source platform audit `controller-runtime-execution-20261113-002` passed

@@ -9,19 +9,21 @@
   vars:
     ambit_controller_qualifier_suite: nominal
     ambit_controller_qualifier_scheduler_route: gateway
-    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 10, inventory: 4, scheduler: 1, scheduler-execs: 3}
+    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 10, inventory: 4, scheduler: 1, scheduler-execs: 3, apptainer-commands: 3}
     ambit_controller_qualifier_modules:
       nominal: src.ambit.controller_capture_qualification
       fault: src.ambit.controller_capture_fault_qualification
       inventory: src.ambit.controller_scheduler_inventory_qualification
       scheduler: src.ambit.controller_scheduler_reconciliation_qualification
       scheduler-execs: src.ambit.controller_scheduler_execution_qualification
+      apptainer-commands: src.ambit.controller_apptainer_command_qualification
     ambit_controller_qualifier_statuses:
       nominal: controller-process-filesystem-executable-network-and-peer-cells-passed
       fault: paired-controller-loss-and-interruption-cells-passed
       inventory: registered-scheduler-gateway-boundaries-passed
       scheduler: "{{ 'native-lifecycle-captured-rpc-acceptance-pending' if ambit_controller_qualifier_scheduler_route == 'direct' else 'registered-scheduler-cross-source-lifecycle-passed' }}"
       scheduler-execs: outside-gateway-client-executions-detected
+      apptainer-commands: native-apptainer-command-controls-passed
     ambit_controller_qualifier_module: "{{ ambit_controller_qualifier_modules[ambit_controller_qualifier_suite] }}"
     ambit_controller_qualifier_expected_status: "{{ ambit_controller_qualifier_statuses[ambit_controller_qualifier_suite] }}"
     ambit_controller_qualifier_release_inputs:
@@ -116,10 +118,27 @@
         scontrol: {path: "{{ ambit_controller_qualifier_install_root }}/scontrol", sha256: "{{ ambit_controller_qualifier_scheduler_commands.scontrol.sha256 }}"}
         scancel: {path: "{{ ambit_controller_qualifier_install_root }}/scancel", sha256: "{{ ambit_controller_qualifier_scheduler_commands.scancel.sha256 }}"}
         sacct: {path: "{{ ambit_controller_qualifier_install_root }}/sacct", sha256: "{{ ambit_controller_qualifier_scheduler_commands.sacct.sha256 }}"}
-    ambit_controller_qualifier_configuration_bytes: "{{ (ambit_controller_qualifier_configuration | combine(ambit_controller_qualifier_inventory_configuration if ambit_controller_qualifier_suite == 'inventory' else (ambit_controller_qualifier_execution_configuration if ambit_controller_qualifier_suite == 'scheduler-execs' else (ambit_controller_qualifier_scheduler_configuration if ambit_controller_qualifier_suite == 'scheduler' else {})))) | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+    ambit_controller_qualifier_apptainer_configuration:
+      schema_version: ambit.controller-apptainer-command-qualification-configuration/v0.1
+      apptainer: "{{ ambit_controller_qualifier_apptainer }}"
+      apptainer_sha256: "{{ ambit_controller_qualifier_apptainer_sha256 }}"
+      image: "{{ ambit_controller_qualifier_image }}"
+      image_sha256: "{{ ambit_controller_qualifier_image_sha256 }}"
+    ambit_controller_qualifier_configuration_bytes: "{{ (ambit_controller_qualifier_configuration | combine(ambit_controller_qualifier_apptainer_configuration if ambit_controller_qualifier_suite == 'apptainer-commands' else (ambit_controller_qualifier_inventory_configuration if ambit_controller_qualifier_suite == 'inventory' else (ambit_controller_qualifier_execution_configuration if ambit_controller_qualifier_suite == 'scheduler-execs' else (ambit_controller_qualifier_scheduler_configuration if ambit_controller_qualifier_suite == 'scheduler' else {}))))) | to_json(sort_keys=True, separators=[',', ':']) }}\n"
     ambit_controller_qualifier_bootstrap: "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
 
   tasks:
+    - name: Require explicit Apptainer command qualification inputs
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_apptainer is match('^/[^\n]+$')
+          - ambit_controller_qualifier_image is match('^/[^\n]+$')
+          - ambit_controller_qualifier_apptainer_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_controller_qualifier_image_sha256 is match('^[0-9a-f]{64}$')
+          - "'..' not in ambit_controller_qualifier_apptainer.split('/')"
+          - "'..' not in ambit_controller_qualifier_image.split('/')"
+      when: ambit_controller_qualifier_suite == 'apptainer-commands'
+
     - name: Require explicit scheduler lifecycle scope and command pins
       ansible.builtin.assert:
         that:
@@ -146,7 +165,7 @@
         that:
           - ansible_play_hosts_all | length == 1
           - inventory_hostname == (groups['login'] | first)
-          - ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory', 'scheduler', 'scheduler-execs']
+          - ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory', 'scheduler', 'scheduler-execs', 'apptainer-commands']
           - ambit_controller_qualifier_id is defined
           - ambit_controller_qualifier_build_root is defined
           - ambit_controller_qualifier_runtime_sha256 is defined
@@ -712,6 +731,20 @@
           - ambit_controller_qualifier_verified.all_scheduler_access_covered == false
           - ambit_controller_qualifier_verified.scheduler_cross_source_qualified == false
       when: ambit_controller_qualifier_suite == 'scheduler-execs'
+
+    - name: Require demonstrated native Apptainer command observations
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-apptainer-command-qualification/v0.1'
+          - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['version', 'exec-image', 'missing-image']
+          - ambit_controller_qualifier_verified.cells | map(attribute='matched_command_count') | list == [1, 1, 1]
+          - ambit_controller_qualifier_verified.cells | map(attribute='native_capture_clean') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='command_disposition') | list == ['unresolved', 'action-command-observed', 'action-command-observed']
+          - ambit_controller_qualifier_verified.cells | map(attribute='container_launch_outcome') | list == ['unknown', 'unknown', 'unknown']
+          - ambit_controller_qualifier_verified.image_identity_established == false
+          - ambit_controller_qualifier_verified.container_membership_established == false
+          - ambit_controller_qualifier_verified.device_applicability_established == false
+      when: ambit_controller_qualifier_suite == 'apptainer-commands'
 
     - name: Require exact scoped qualification replay
       ansible.builtin.assert:

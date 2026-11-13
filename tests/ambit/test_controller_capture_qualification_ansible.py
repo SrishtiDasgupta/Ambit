@@ -73,13 +73,15 @@ def test_output_requires_scoped_results_and_preserves_unknown_full_workflow():
 def test_shared_count_check_uses_the_closed_suite_case_counts():
     value = play()
     counts = value['vars']['ambit_controller_qualifier_cell_counts']
-    assert counts == {'nominal': 3, 'fault': 10, 'inventory': 4, 'scheduler': 1, 'scheduler-execs': 3}
+    assert counts == {'nominal': 3, 'fault': 10, 'inventory': 4, 'scheduler': 1, 'scheduler-execs': 3, 'apptainer-commands': 3}
     assert set(counts) == set(value['vars']['ambit_controller_qualifier_modules'])
     assert set(counts) == set(value['vars']['ambit_controller_qualifier_statuses'])
     from src.ambit.controller_capture_fault_qualification import CASES as fault_cases
     from src.ambit.controller_scheduler_execution_qualification import CASES as execution_cases
+    from src.ambit.controller_apptainer_command_qualification import CASES as apptainer_cases
     assert counts['fault'] == len(fault_cases)
     assert counts['scheduler-execs'] == len(execution_cases)
+    assert counts['apptainer-commands'] == len(apptainer_cases)
     tasks = {item['name']: item for item in value['tasks']}
     checks = tasks['Require exact scoped qualification replay']['ansible.builtin.assert']['that']
     assert 'ambit_controller_qualifier_verified.cells | length == ambit_controller_qualifier_cell_counts[ambit_controller_qualifier_suite]' in checks
@@ -137,10 +139,11 @@ def test_fault_suite_is_explicit_closed_and_uses_the_same_source_bound_staging()
         "nominal": "src.ambit.controller_capture_qualification", "fault": "src.ambit.controller_capture_fault_qualification",
         "inventory": "src.ambit.controller_scheduler_inventory_qualification",
         "scheduler": "src.ambit.controller_scheduler_reconciliation_qualification",
-        "scheduler-execs": "src.ambit.controller_scheduler_execution_qualification"}
+        "scheduler-execs": "src.ambit.controller_scheduler_execution_qualification",
+        "apptainer-commands": "src.ambit.controller_apptainer_command_qualification"}
     tasks = {item["name"]: item for item in value["tasks"]}
     checks = tasks["Require one explicit controller qualification request"]["ansible.builtin.assert"]["that"]
-    assert "ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory', 'scheduler', 'scheduler-execs']" in checks
+    assert "ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory', 'scheduler', 'scheduler-execs', 'apptainer-commands']" in checks
     assert "ambit_controller_qualifier_suite == 'nominal'" in tasks["Require clean nominal paired sources"]["when"]
     checks = tasks["Require demonstrated loss and interruption handling"]["ansible.builtin.assert"]["that"]
     assert any("target_lost_record_count > 0" in item for item in checks)
@@ -158,3 +161,18 @@ def test_executable_pair_is_frozen_and_pinned_before_run():
     assert freeze["owner"] == "root" and freeze["force"] is False and freeze["mode"] == "0400"
     checks = tasks["Require clean nominal paired sources"]["ansible.builtin.assert"]["that"]
     assert any("resolved_executable_count" in item and "[9, 9, 9]" in item for item in checks)
+
+
+def test_apptainer_suite_requires_real_input_pins_and_keeps_outcomes_unknown():
+    value = play()
+    variables = value['vars']
+    assert variables['ambit_controller_qualifier_cell_counts']['apptainer-commands'] == 3
+    tasks = {item['name']: item for item in value['tasks']}
+    preflight = tasks['Require explicit Apptainer command qualification inputs']
+    assert preflight['when'] == "ambit_controller_qualifier_suite == 'apptainer-commands'"
+    assert 'ambit_controller_qualifier_image_sha256' in str(preflight)
+    checks = tasks['Require demonstrated native Apptainer command observations']['ansible.builtin.assert']['that']
+    assert any("['version', 'exec-image', 'missing-image']" in check for check in checks)
+    assert any("['unknown', 'unknown', 'unknown']" in check for check in checks)
+    assert any('image_identity_established == false' in check for check in checks)
+    assert any('device_applicability_established == false' in check for check in checks)
