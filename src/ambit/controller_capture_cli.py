@@ -27,6 +27,7 @@ from .controller_scheduler_rpc import materialize_scheduler_rpc, verify_schedule
 from .controller_coverage import materialize_controller_coverage, verify_controller_coverage, require_controller_coverage
 from .controller_scheduler_coverage import SchedulerCoverageSource, SchedulerInventorySource
 from .controller_scheduler_execution_audit import materialize_execution_audit, verify_execution_audit
+from .controller_runtime_execution import materialize_runtime_executions, verify_runtime_executions
 from .controller_scheduler_inventory import (
     initialize_inventory, seal_inventory, verify_inventory, DEFAULT_ROOT as INVENTORY_ROOT,
 )
@@ -145,7 +146,8 @@ def main(argv: list[str] | None = None) -> int:
                  "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
                  "coverage", "verify-coverage", "require-coverage", "init-scheduler-inventory",
                  "seal-scheduler-inventory", "verify-scheduler-inventory", "bind-slurm-sources", "verify-slurm-sources",
-                 "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution", "attribute-scheduler-rpc", "verify-scheduler-rpc"):
+                 "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution", "attribute-scheduler-rpc", "verify-scheduler-rpc",
+                 "audit-runtime-execs", "verify-runtime-execs"):
         command = commands.add_parser(name)
         for field in ("registry-root", "capture-root", "runtime"):
             command.add_argument("--" + field, type=Path, required=True)
@@ -154,7 +156,8 @@ def main(argv: list[str] | None = None) -> int:
         if name in {"verify", "proposals", "verify-process", "verify-filesystem", "verify-executable", "verify-network", "project-process", "verify-projection",
                     "reconcile-scheduler", "verify-scheduler", "capture-credentials", "verify-credentials",
                     "coverage", "verify-coverage", "require-coverage", "seal-scheduler-inventory", "verify-scheduler-inventory",
-                    "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution", "attribute-scheduler-rpc", "verify-scheduler-rpc"}:
+                    "audit-scheduler-execs", "verify-scheduler-execs", "attribute-network", "verify-network-attribution", "attribute-scheduler-rpc", "verify-scheduler-rpc",
+                    "audit-runtime-execs", "verify-runtime-execs"}:
             command.add_argument("--capture-runtime-sha256",
                                  help="Expected original capture producer digest; defaults to the loaded runtime digest")
         if name in {"enroll", "verify", "proposals", "capture-credentials"}:
@@ -183,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--launch-plan-sha256", required=True)
         elif name == "proposals":
             command.add_argument("--output", type=Path, required=True)
-        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory", "verify-scheduler-execs", "verify-network-attribution", "verify-scheduler-rpc"}:
+        elif name in {"verify-process", "verify-filesystem", "verify-executable", "verify-network", "verify-projection", "verify-scheduler", "verify-credentials", "verify-coverage", "verify-scheduler-inventory", "verify-scheduler-execs", "verify-network-attribution", "verify-scheduler-rpc", "verify-runtime-execs"}:
             command.add_argument("--directory", type=Path, required=True)
             command.add_argument("--manifest-sha256", required=True)
         elif name == 'attribute-scheduler-rpc':
@@ -196,6 +199,12 @@ def main(argv: list[str] | None = None) -> int:
                 command.add_argument('--' + field, type=Path, required=True)
             for field in ('process-manifest-sha256', 'network-manifest-sha256'):
                 command.add_argument('--' + field, required=True)
+        elif name == 'audit-runtime-execs':
+            for field in ('process-capture', 'executable-capture', 'destination'):
+                command.add_argument('--' + field, type=Path, required=True)
+            for field in ('process-manifest-sha256', 'executable-manifest-sha256'):
+                command.add_argument('--' + field, required=True)
+            command.add_argument('--selected-executable-sha256', action='append', required=True)
         elif name == 'audit-scheduler-execs':
             for field in ('projection', 'executable-capture', 'inventory', 'destination'):
                 command.add_argument('--' + field, type=Path, required=True)
@@ -260,6 +269,15 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 result = seal_inventory(store=store, root=root, process_capture=arguments.process_capture,
                     process_manifest_sha256=arguments.process_manifest_sha256)
+        elif arguments.command == 'audit-runtime-execs':
+            result = materialize_runtime_executions(store=store, process_capture=arguments.process_capture,
+                process_manifest_sha256=arguments.process_manifest_sha256,
+                executable_capture=arguments.executable_capture, executable_manifest_sha256=arguments.executable_manifest_sha256,
+                selected_digests=tuple(arguments.selected_executable_sha256), runtime_sha256=arguments.runtime_sha256,
+                destination=arguments.destination)
+        elif arguments.command == 'verify-runtime-execs':
+            result = verify_runtime_executions(store=store, directory=arguments.directory,
+                expected_manifest_sha256=arguments.manifest_sha256, runtime_sha256=arguments.runtime_sha256)
         elif arguments.command == 'verify-scheduler-inventory':
             result = verify_inventory(store=store, root=arguments.directory, expected_manifest_sha256=arguments.manifest_sha256)
         elif arguments.command == 'audit-scheduler-execs':

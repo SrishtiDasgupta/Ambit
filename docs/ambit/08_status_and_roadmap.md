@@ -1,5 +1,20 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-13 — Add runtime executable attribution from retained native evidence
+
+Implemented a workload-neutral package and audit/replay CLI joining selected
+executable digests to observed workflow ancestry. Every native exec is retained;
+repeated executions, unselected binaries and unresolved identities remain
+explicit. No pathname inference, Slurm-rank dependency, mandatory gateway or
+new sensor is introduced. Selected execution is not container invocation proof:
+argv/image binding, launch outcomes and non-applicability remain unestablished.
+
+Added native-source replay, tampering, loss, uncertainty, CLI and complete-archive
+regressions. The assistant did not run Python, pytest, Git or platform commands.
+Validation remains pending. This advances TODO 5's identity/lineage component;
+it does not close container/device applicability, complete G or whole-workflow
+admission. No sealed raw package was modified.
+
 ## 2026-11-13 — Qualify nominal starting-context integration
 
 User-run runtime-context campaign `001` passed three nominal cells and independent

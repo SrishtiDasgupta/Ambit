@@ -1,5 +1,29 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Runtime executable attribution package v0.1 — 2026-11-13
+
+`controller_runtime_execution` owns `ambit.controller-runtime-execution/v0.1`
+and `ambit.controller-runtime-execution-input/v0.1`. The package inventory is
+exactly source-binding, summary, execution JSONL and SHA256SUMS. The input pins
+both native captures, the original producing runtime, analysis runtime and
+canonical nonempty unique digest selection. The output retains all exec
+occurrences, source-relative task/process vertices, observed BOOTTIME, resolved
+digest or null, selection class, lineage attribution and explicit uncertainty.
+
+Replay derives ancestry and executable identity from the native packages again,
+requires the same enrollment/launch/host/clock and interval, and compares the
+complete derived payloads. Changed pins, noncanonical sources, extra package
+members and resealed derived substitutions fail. Empty or unselected observations
+cannot prove non-applicability. `successful_exec_observed` describes the native
+exec transition; `container_launch_outcome=unknown` and a null invocation count
+preserve the absence of argv/image/launch-effect evidence.
+
+The shared CLI adds `audit-runtime-execs` and `verify-runtime-execs`. The complete
+archive includes the module through the existing source inventory. Capture,
+launch and coverage schemas are unchanged; no sealed evidence migration occurs.
+This standalone audit does not remove applicability blockers or constitute
+platform qualification. Portable execution and White Lion replay are pending.
+
 ## Workflow runtime-context snapshot and launch v0.7 — 2026-11-12
 
 **Nominal platform receipt, 2026-11-13:** the new runtime-context v0.1 / coverage

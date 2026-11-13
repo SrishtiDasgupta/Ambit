@@ -2,6 +2,68 @@
 
 [Documentation index](README.md) · [Readiness](18_production_readiness.md)
 
+## Runtime executable attribution — 2026-11-13
+
+`controller_runtime_execution` adds a workload-neutral derived audit over existing
+process and trusted executable captures. The analyst supplies the exact executable
+digests under examination. This selection is not an execution allowlist, an
+exhaustive runtime inventory, or independent proof that a binary implements a
+particular container runtime. The measured workflow receives no new restriction.
+
+For each native successful-exec occurrence, the audit independently replays the
+process stream, enrolled-root ancestry and fanotify/successful-exec identity pair.
+It joins by source sequence and process/task vertices within observed lifetimes.
+Matching run names, pathnames, UIDs or nearby timestamps do not establish identity.
+Both source packages must belong to the same launch and enrollment, with exact
+host, clock, completion and manifest bindings. Missing or lossy native evidence
+cannot produce an accepted audit.
+
+All exec occurrences remain in `executions.jsonl`: selected, unselected and
+unresolved. Repeated executions of the same bytes are not deduplicated. Unresolved
+identity or lineage retains `uncertain=true`. Confirmed attribution means the
+selected executable ran in the observed workflow lineage; it does not mean its
+action was authorized or that it created a container. A version query and a
+container-launch command can execute the same binary. Consequently container
+invocation count is unknown (`null`), container launch outcomes stay `unknown`,
+and argv/image identity require separate evidence. Zero selected executions
+does not establish container non-applicability, and unknown is never blocked.
+
+The exact derived package contains `source-binding.json`, `summary.json`,
+`executions.jsonl` and `SHA256SUMS`. Producer and analysis runtime digests are
+separate. Creation requires a fresh destination, replays sources before writing,
+and publishes the manifest last. Verification replays the native evidence and
+reconstructs every derived byte; resealing a changed report is insufficient.
+Sealed inputs are never rewritten.
+
+The product interface is `src.ambit.controller_capture_cli`:
+
+- `audit-runtime-execs`: `--process-capture`, `--process-manifest-sha256`,
+  `--executable-capture`, `--executable-manifest-sha256`, repeatable
+  `--selected-executable-sha256`, and fresh `--destination`.
+- `verify-runtime-execs`: `--directory` and `--manifest-sha256`.
+- Both use the existing administration arguments `--registry-root`,
+  `--capture-root`, `--runtime`, `--runtime-sha256`, `--python-sha256`, and
+  `--capture-runtime-sha256` when the capture producer differs from the analyst's
+  pinned runtime. These are trusted-observer administration commands, not a
+  gateway the measured workflow must call.
+
+Portable regressions exercise real encoded native-source replay, CLI/archive
+loading, repeated execs, loss, changed pins, relocated sources, resealed derived
+claims, uncertainty and preservation of unknown invocation outcomes. They have
+been written but not run by the assistant. This audit has no new White Lion
+qualification receipt. The preceding starting-context receipt does not qualify
+this new derivation. Platform acceptance must replay retained source packages,
+compare all occurrence counts, demonstrate selected and unselected cases, and
+retain unknown invocation/non-applicability conclusions. Positive runtime
+semantics require independently identified runtime binaries, not a selected
+test executable relabelled as a container invocation.
+
+This is a standalone derived component; launch and coverage schemas do not
+change. Container/device applicability blockers and full-workflow admission
+remain unchanged. TODO 5 still needs invocation/image evidence and justified
+applicability over execution. No new sensor family or Slurm-rank assumption is
+introduced.
+
 ## Runtime-context nominal platform receipt — 2026-11-13
 
 User-run `controller-capture-qualification-20261113-runtime-context-001` passed
