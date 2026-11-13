@@ -8,6 +8,10 @@ and digest now bind the host step-local `/dev/shm` lifecycle and Apptainer
 attempt plans retain their old script bytes and replay independently; no sealed
 input is rewritten or silently upgraded. This is an execution-adapter change,
 not a new sensor record or a claim of platform-wide profile qualification.
+The corrected batch bytes generate a fresh UUID separately for primary and
+restart steps and pass it as a rank argument. A peer accepts only the exact
+fresh ready marker; completion waits remain within the Slurm job limit. No
+schema field is added, but the changed batch digest prevents old/new conflation.
 
 ## Native authored-submission qualification records — 2026-11-13
 

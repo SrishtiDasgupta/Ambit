@@ -7,11 +7,23 @@ The authored Slurm rank launcher now uses Apptainer `--scratch /dev/shm
 `--containall`, clean environment, explicit binds, and `--no-mount` settings.
 The host rank shell validates numeric Slurm job/step/local-rank identities. Local
 rank zero creates one mode-0700 `/dev/shm/ambit-step-JOB-STEP` directory; other
-local ranks wait for it and verify owner and mode. After each rank's container
-returns, a bounded local completion barrier permits rank zero to remove that exact
-directory. Missing identities, stale directories, unsafe modes, missing peers, and
+local ranks require its fresh batch-generated UUID ready marker and verify owner
+and mode. After each rank's container returns, rank zero waits for every local
+completion marker until Slurm's job limit and then removes that exact directory.
+Missing identities, stale directories, unsafe modes, missing peers, and
 cleanup failures fail closed. An interrupted step can leave its private directory
 for diagnosis. The primary and restart steps get different directories.
+
+The first implementation's 30-second completion cutoff could reject valid uneven
+rank durations, and a same-owner stale directory could admit peers after rank zero
+failed. The fresh per-step UUID and job-bounded completion wait correct both
+cases. Linux-only shell execution regressions are platform-gated; portable plan
+checks still run on macOS.
+Direct corrected-generation jobs 14542, 14543 and 14544 on nodes 4–7 passed
+nominal execution/checker (0/0), deliberate rank exit (7/125), and explicit
+repair (0/0), respectively. A separate four-node check found no step directory
+remaining for these jobs. The retained receipts are direct adapter diagnostics,
+not all-eligible-node or profile-wide qualification.
 
 This changes only the authored MPI launch path. The interactive command adapter
 keeps its existing mount policy. The site-default P0 MPI path keeps normal site

@@ -18,7 +18,15 @@ remain open. No scientific comparison is admitted by these checks.
 The P0 smoke used a direct site-default launch; it does not qualify the authored
 controller interface under P0. Matched P0 authored MPI execution remains an
 implementation and qualification gate before a P0/P1 comparison.
-Focused portable verification passed 65 tests. The full suite stopped at its
+The subsequent rank-lifecycle correction makes each step publish a fresh batch
+UUID after rank-zero directory creation; peers require that exact ready value.
+The completion wait now uses the Slurm job limit, avoiding false failure for a
+valid peer that finishes more than 30 seconds after rank zero. Linux shell tests
+are gated on macOS. The superseding archive is `-002`, SHA-256
+`b095d6f725bca7a122b16ad403a9362bc0a04a56996808697b9a4266bb728aa8`.
+Direct corrected-generation jobs 14542–14544 passed nominal, deliberate
+failure and repair on nodes 4–7; the directories were absent afterward.
+Focused portable verification passed 67 tests. The full suite stopped at its
 first unrelated missing topology fixture,
 `tests/ambit/fixtures/nonleader_exec_handover_topology.json`, after 1,351 passes
 and 11 skips; it is not reported as a full-suite pass.

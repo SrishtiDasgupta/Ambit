@@ -12,9 +12,14 @@ creates and removes one private node-local directory per Slurm job step. Direct
 jobs 14537–14539 passed nominal, deliberate exit 7, and explicit repair on nodes
 4–7; cleanup was observed on those nodes. Full suite and immutable cluster-wide
 profile qualification are separate gates, and no scientific result is claimed.
-Focused checks passed 65 tests. Full portable verification reached 1,351 passes
+The follow-up correction removes the 30-second rank-zero completion cutoff,
+requires a fresh batch UUID before peers accept the directory, and gates Linux
+shell execution tests on macOS. Focused checks passed 67 tests. Full portable
+verification of the prior generation reached 1,351 passes
 and 11 skips before a pre-existing missing topology fixture caused its first
 failure; no full-suite pass is claimed.
+Corrected-generation direct jobs 14542–14544 passed nominal, deliberate failure
+and explicit repair on nodes 4–7, with a separate cleanup witness on each node.
 
 ## 2026-11-13 — Temporarily exclude three runtime-mismatched nodes
 

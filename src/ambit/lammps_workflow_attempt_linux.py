@@ -230,7 +230,8 @@ def build_lammps_attempt_plan(
         rank_command = step_shared_mpi_command(command_environment, script_payload,
                                                work=output, scratch=attempt / 'scratch',
                                                ranks_per_node=ranks_per_node, shm_root=step_shm_root)
-        execution_command = _quote((*common[:7], '--export=NONE', str(shell), '-c', rank_command))
+        execution_command = (_quote((*common[:7], '--export=NONE', str(shell), '-c',
+                                     rank_command, 'ambit-rank')) + ' "$step_nonce"')
         checker_mounts = [item.destination for item in command_environment.read_only_files
                           if item.source == restart_input and item.destination.startswith('/checker/')]
         if len(checker_mounts) != 1:
@@ -240,7 +241,8 @@ def build_lammps_attempt_plan(
         checker_command = step_shared_mpi_command(command_environment, checker_program.encode(),
                                                   work=output, scratch=attempt / 'scratch',
                                                   ranks_per_node=ranks_per_node, shm_root=step_shm_root)
-        restart_command = _quote((*common[:7], '--export=NONE', str(shell), '-c', checker_command))
+        restart_command = (_quote((*common[:7], '--export=NONE', str(shell), '-c',
+                                   checker_command, 'ambit-rank')) + ' "$step_nonce"')
     def output_path(name: str) -> str:
         return shlex.quote(str(output / name)) if script is not None else name
     lines = (
@@ -248,11 +250,15 @@ def build_lammps_attempt_plan(
         "set -u",
         f"cd {shlex.quote(str(attempt))}",
         "set +e",
+        *(("IFS= read -r step_nonce < /proc/sys/kernel/random/uuid || exit 71",
+           "[ \"${#step_nonce}\" -eq 36 ] || exit 71") if script is not None else ()),
         f"{execution_command} > {output_path('task.stdout')} 2> {output_path('task.stderr')}",
         "execution_rc=$?",
         "printf '%s\\n' \"$execution_rc\" > execution.returncode",
         "restart_rc=125",
         "if [ \"$execution_rc\" -eq 0 ]; then",
+        *(("  IFS= read -r step_nonce < /proc/sys/kernel/random/uuid || exit 71",
+           "  [ \"${#step_nonce}\" -eq 36 ] || exit 71") if script is not None else ()),
         f"  {restart_command} > {output_path('restart-validation.stdout')} 2> {output_path('restart-validation.stderr')}",
         "  restart_rc=$?",
         "else",

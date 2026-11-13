@@ -3,11 +3,20 @@
 ## MPI profile cluster handoff — 2026-11-13
 
 The source checkout now builds reproducible archive
-`build/production-seven-channel-mpi-profile-20261113-001/ambit-production-seven-channel-v01.pyz`
-with SHA-256 `6a17bc66e5b17392c625409837b1fe241c6cbfef9d4883d6c3b6f8a3b76f66ee`.
-It contains the authored P1 MPI step-scratch lifecycle. Direct jobs 14537–14539
+`build/production-seven-channel-mpi-profile-20261113-002/ambit-production-seven-channel-v01.pyz`
+with SHA-256 `b095d6f725bca7a122b16ad403a9362bc0a04a56996808697b9a4266bb728aa8`.
+It contains the corrected authored P1 MPI step-scratch lifecycle. The prior
+`-001` archive is superseded and must not be staged. Direct jobs 14537–14539
 on nodes 4–7 passed nominal, deliberate exit 7 and explicit repair; these are
 predeployment diagnostics. The cluster-wide gate is still open.
+The corrected launcher generates a fresh UUID in the batch shell for each MPI
+step and passes it as a rank argument. Local rank zero publishes that value only
+after creating a fresh directory; peers refuse stale ready values. Rank zero's
+completion wait is bounded by the Slurm job limit rather than a 30-second local
+cutoff. A local native rerun of this corrected generation is recorded separately
+in the focused MPI design/status pages.
+The corrected direct rerun used jobs 14542–14544 on nodes 4–7 and passed
+nominal, deliberate failure, repair and per-node directory cleanup checks.
 
 Before using the existing authored qualification playbook, repair node3's
 `SlurmdSpoolDir is full` drain and validate it can run ordinary jobs. Preserve

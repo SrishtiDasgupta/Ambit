@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -112,6 +113,7 @@ def test_rank_environment_is_explicit_and_does_not_inherit_bind_controls(tmp_pat
     assert b"APPTAINER_BINDPATH" not in result.stdout
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='step shell uses Linux stat and procfs')
 def test_step_shared_mpi_scratch_is_private_shared_and_removed_after_both_ranks(tmp_path):
     profile = environment(tmp_path)
     root = tmp_path / 'shm'
@@ -133,7 +135,8 @@ def test_step_shared_mpi_scratch_is_private_shared_and_removed_after_both_ranks(
         profile, b'exit 0\n', work=tmp_path / 'work', scratch=tmp_path / 'scratch',
         ranks_per_node=2, shm_root=root)
     assert '--scratch /dev/shm --workdir "$shared"' in command
-    processes = [subprocess.Popen(('/bin/sh', '-c', command),
+    processes = [subprocess.Popen(('/bin/sh', '-c', command, 'ambit-rank',
+                                   '00000000-0000-4000-8000-000000000001'),
                  env={'PATH': '/usr/bin:/bin', 'SLURM_JOB_ID': '88', 'SLURM_STEP_ID': '3',
                       'SLURM_LOCALID': str(rank), 'PMI_RANK': str(rank)}, stdout=subprocess.PIPE,
                  stderr=subprocess.PIPE) for rank in (1, 0)]
@@ -141,6 +144,57 @@ def test_step_shared_mpi_scratch_is_private_shared_and_removed_after_both_ranks(
     assert [process.returncode for process in processes] == [7, 7]
     assert all(stderr == b'' for _, stderr in results)
     assert (receipts / 'rank-0').read_text() == (receipts / 'rank-1').read_text()
+    assert not (root / 'ambit-step-88-3').exists()
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='step shell uses Linux stat')
+def test_step_shared_mpi_refuses_stale_directory_for_every_rank(tmp_path):
+    profile = environment(tmp_path)
+    root = tmp_path / 'shm'
+    root.mkdir(mode=0o700)
+    stale = root / 'ambit-step-88-3'
+    stale.mkdir(mode=0o700)
+    (stale / 'ready').write_text('00000000-0000-4000-8000-000000000000\n')
+    marker = tmp_path / 'runtime-called'
+    profile.runtime.write_text('#!/bin/sh\ntouch ' + str(marker) + '\n')
+    profile.runtime.chmod(0o700)
+    command = step_shared_mpi_command(profile, b'exit 0\n', work=tmp_path / 'work',
+                                      scratch=tmp_path / 'scratch', ranks_per_node=2,
+                                      shm_root=root)
+    results = [subprocess.run(('/bin/sh', '-c', command, 'ambit-rank',
+                              '00000000-0000-4000-8000-000000000001'),
+                              env={'PATH': '/usr/bin:/bin', 'SLURM_JOB_ID': '88',
+                                   'SLURM_STEP_ID': '3', 'SLURM_LOCALID': str(rank)},
+                              capture_output=True, timeout=5) for rank in (0, 1)]
+    assert all(result.returncode != 0 for result in results)
+    assert not marker.exists()
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='step shell uses Linux stat')
+def test_step_shared_mpi_waits_for_slow_local_peer_without_short_timeout(tmp_path):
+    profile = environment(tmp_path)
+    root = tmp_path / 'shm'
+    root.mkdir(mode=0o700)
+    fake_bin = tmp_path / 'bin'
+    fake_bin.mkdir()
+    (fake_bin / 'sleep').write_text('#!/bin/sh\nexit 0\n')
+    (fake_bin / 'sleep').chmod(0o700)
+    profile.runtime.write_text('#!/bin/sh\n'
+                               'if [ "$APPTAINERENV_PMI_RANK" = 1 ]; then /bin/sleep 0.4; fi\n'
+                               'exit 0\n')
+    profile.runtime.chmod(0o700)
+    command = step_shared_mpi_command(profile, b'exit 0\n', work=tmp_path / 'work',
+                                      scratch=tmp_path / 'scratch', ranks_per_node=2,
+                                      shm_root=root)
+    processes = [subprocess.Popen(('/bin/sh', '-c', command, 'ambit-rank',
+                                   '00000000-0000-4000-8000-000000000001'),
+                 env={'PATH': str(fake_bin) + ':/usr/bin:/bin', 'SLURM_JOB_ID': '88',
+                      'SLURM_STEP_ID': '3', 'SLURM_LOCALID': str(rank),
+                      'PMI_RANK': str(rank)}, stdout=subprocess.PIPE,
+                 stderr=subprocess.PIPE) for rank in (0, 1)]
+    for process in processes:
+        process.communicate(timeout=15)
+    assert [process.returncode for process in processes] == [0, 0]
     assert not (root / 'ambit-step-88-3').exists()
 
 
@@ -154,7 +208,8 @@ def test_step_shared_mpi_refuses_missing_rank_identity_before_runtime(tmp_path):
     command = step_shared_mpi_command(
         profile, b'exit 0\n', work=tmp_path / 'work', scratch=tmp_path / 'scratch',
         ranks_per_node=2, shm_root=root)
-    result = subprocess.run(('/bin/sh', '-c', command),
+    result = subprocess.run(('/bin/sh', '-c', command, 'ambit-rank',
+                             '00000000-0000-4000-8000-000000000001'),
                             env={'PATH': '/usr/bin:/bin', 'SLURM_JOB_ID': '88',
                                  'SLURM_STEP_ID': '3'}, capture_output=True)
     assert result.returncode != 0
@@ -211,6 +266,7 @@ def test_changed_content_cannot_reuse_the_same_submission_identity(tmp_path):
         LammpsWorkflowSchedulerLinux(config, gateway=gateway, command_environment=profile).prepare_run(runtime)
 
 
+@pytest.mark.skipif(sys.platform != 'linux', reason='Slurm batch shell reads Linux procfs')
 def test_actual_batch_shell_preserves_failure_and_does_not_invent_a_retry(tmp_path):
     from src.ambit.lammps_workflow_attempt_linux import build_lammps_attempt_plan, LammpsAttemptKind
     profile = environment(tmp_path)
@@ -234,6 +290,7 @@ def test_actual_batch_shell_preserves_failure_and_does_not_invent_a_retry(tmp_pa
         step_shm_root=tmp_path / 'step-shm')
     assert b'--containall' in plan.batch_script
     assert b'--scratch /dev/shm --workdir' in plan.batch_script
+    assert plan.batch_script.count(b'/proc/sys/kernel/random/uuid') == 2
     (tmp_path / 'step-shm').mkdir(mode=0o700)
     plan.attempt_directory.mkdir(parents=True)
     (plan.attempt_directory / 'work').mkdir()

@@ -122,24 +122,32 @@ def step_shared_mpi_command(
     invocation = ' '.join(('/usr/bin/env', '-i', *assignments, *arguments))
     root = shlex.quote(str(shm_root))
     # Slurm's numeric identities are checked before they enter the host path.
-    # Rank zero alone creates it. A local completion barrier prevents cleanup
-    # while another rank's contained MPI process may still use the directory.
+    # The batch shell passes a fresh, shared step nonce as $1; a stale ready
+    # marker cannot admit peers when rank zero refuses an existing directory.
+    # Slurm's job limit bounds the completion barrier, including slow peers.
     return '\n'.join((
         'set -u',
         'for value in "${SLURM_JOB_ID-}" "${SLURM_STEP_ID-}" "${SLURM_LOCALID-}"; do',
         '  case "$value" in ""|*[!0-9]*) exit 64;; esac',
         'done',
         f'[ "$SLURM_LOCALID" -lt {ranks_per_node} ] || exit 64',
+        'step_nonce=${1-}',
+        'case "$step_nonce" in ""|*[!0-9a-f-]*) exit 64;; esac',
+        '[ "${#step_nonce}" -eq 36 ] || exit 64',
         f'shared={root}/ambit-step-${{SLURM_JOB_ID}}-${{SLURM_STEP_ID}}',
         'if [ "$SLURM_LOCALID" -eq 0 ]; then',
         '  (umask 077; mkdir -m 700 -- "$shared") || exit 65',
+        '  (umask 077; printf "%s\\n" "$step_nonce" > "$shared/ready.tmp") || exit 65',
+        '  mv -- "$shared/ready.tmp" "$shared/ready" || exit 65',
         'else',
         '  wait_count=0',
-        '  while [ ! -d "$shared" ]; do',
+        '  while [ ! -f "$shared/ready" ]; do',
         '    [ "$wait_count" -lt 60 ] || exit 66',
         '    wait_count=$((wait_count + 1))',
         '    sleep 0.5',
         '  done',
+        '  IFS= read -r ready_nonce < "$shared/ready" || exit 66',
+        '  [ "$ready_nonce" = "$step_nonce" ] || exit 66',
         'fi',
         '[ ! -L "$shared" ] || exit 67',
         '[ "$(stat -c %u -- "$shared")" -eq "$(id -u)" ] || exit 67',
@@ -148,12 +156,9 @@ def step_shared_mpi_command(
         'rank_rc=$?',
         '(umask 077; : > "$shared/done-$SLURM_LOCALID") || exit 68',
         'if [ "$SLURM_LOCALID" -eq 0 ]; then',
-        '  wait_count=0',
         '  while :; do',
         f'    done_count=$(find "$shared" -maxdepth 1 -type f -name "done-*" | wc -l)',
         f'    [ "$done_count" -eq {ranks_per_node} ] && break',
-        '    [ "$wait_count" -lt 60 ] || exit 69',
-        '    wait_count=$((wait_count + 1))',
         '    sleep 0.5',
         '  done',
         '  rm -rf -- "$shared" || exit 70',
