@@ -71,6 +71,18 @@ pending immutable qualification. The corrected MPI `-002` archive already accept
 the changed inventory, so no runtime rebuild is required for this placement change.
 The assistant has not run pytest or the new White Lion qualification.
 
+## White Lion storage pressure — root audit pending, 2026-11-13
+
+Login local `/` had only 256 MiB free of 20 GiB; cleanup of our disposable
+interrupted pytest tree recovered about 278 MiB, leaving about 534 MiB free.
+NFS had about 12 GiB free of 147 GiB, with 35 GiB of AMBIT private evidence
+retained. Several compute roots had only 1–2.5 GiB free. User-visible `du`
+under-accounted near-full root filesystems by roughly 10–12 GiB, so a
+root-owned cache or deleted-open-file audit is required before declaring the
+cause or deleting historical logs. The new read-only Mac-wrapper playbook is
+`white_lion_storage_audit_v01.yml`; no cluster cleanup or node3 recovery is
+claimed. This blocks operational readiness and broad restaging.
+
 ## MPI profile launch boundary — 2026-11-13
 
 P0 and P1 MPI startup were checked separately on the pinned LAMMPS image and

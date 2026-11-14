@@ -79,6 +79,18 @@ Prepared fresh local qualification inputs using the corrected MPI `-002` archive
 no runtime rebuild, cluster maintenance, node resume or evidence deletion was done.
 Portable pytest and the fresh native qualification remain user-run gates.
 
+## 2026-11-13 — Storage pressure triage needs root audit
+
+Login root was 99% full with 256 MiB available. Removing our temporary pytest
+tree recovered roughly 278 MiB; sealed evidence and staged images were untouched.
+NFS was 92% full with about 12 GiB available. Nodes4,6 and several others had
+only 1–2.5 GiB free, while sampled spool directories were around 3 MiB. The
+large gap between `df` and unprivileged `du` means the dominant bytes are not
+yet identified. A read-only root audit playbook now covers login and all compute
+hosts through the required Mac wrapper, including drained node3. Identical
+561 MiB SIF copies in `001` and `002` staging are a reviewed candidate
+for later retirement of the older `001` copy, not a blanket deletion.
+
 ## 2026-11-13 — Diagnose contained MPI shared memory by profile
 
 Four-node/eight-rank diagnostics showed that direct private-directory binds into

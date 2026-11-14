@@ -1,0 +1,78 @@
+---
+- name: Audit local White Lion disk use without changing files
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  tasks:
+    - name: Record exact local filesystem capacity and inode use
+      ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, -T, -P, /, /var/spool, /opt, /tmp]
+      changed_when: false
+      register: storage_df
+
+    - name: Record top-level local disk allocation without crossing mounts
+      ansible.builtin.command:
+        argv: [/usr/bin/du, -x, -B1, -d1, /]
+      changed_when: false
+      register: storage_top_level
+
+    - name: Record likely root-owned cache and log locations
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/du
+          - -x
+          - -B1
+          - -s
+          - /root
+          - /root/.apptainer
+          - /root/.cache
+          - /var/lib/apptainer
+          - /var/log
+          - /var/spool
+          - /opt/ambit-workflow-script-qualification
+          - /tmp
+      changed_when: false
+      failed_when: false
+      register: storage_candidates
+
+    - name: Identify large local files in likely disposable locations
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/find
+          - /root
+          - /var/lib/apptainer
+          - /var/log
+          - /opt/ambit-workflow-script-qualification
+          - /tmp
+          - -xdev
+          - -type
+          - f
+          - -size
+          - +100M
+          - -printf
+          - '%s %u %p\n'
+      changed_when: false
+      failed_when: false
+      register: storage_large_files
+
+    - name: Identify deleted files still held open
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, '30', /usr/bin/lsof, -nP, +L1]
+      changed_when: false
+      failed_when: false
+      register: storage_deleted_open
+
+    - name: Report the read-only root audit for this host
+      ansible.builtin.debug:
+        msg:
+          host: '{{ inventory_hostname }}'
+          filesystems: '{{ storage_df.stdout_lines }}'
+          top_level_bytes: '{{ storage_top_level.stdout_lines }}'
+          candidate_bytes: '{{ storage_candidates.stdout_lines }}'
+          candidate_errors: '{{ storage_candidates.stderr_lines }}'
+          large_files: '{{ storage_large_files.stdout_lines }}'
+          large_file_errors: '{{ storage_large_files.stderr_lines }}'
+          deleted_open: '{{ storage_deleted_open.stdout_lines }}'
+          deleted_open_errors: '{{ storage_deleted_open.stderr_lines }}'
+          deleted_open_rc: '{{ storage_deleted_open.rc }}'
