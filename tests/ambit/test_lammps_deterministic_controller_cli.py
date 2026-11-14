@@ -143,8 +143,9 @@ def test_run_rejects_a_changed_declared_source(
     assert "task prompt source disagrees" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize('excluded', [(), ('white-lion-node-small', 'white-lion-node1', 'white-lion-node2', 'white-lion-node3')])
 def test_run_wires_exact_sources_into_the_production_harness(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, excluded
 ) -> None:
     argv = arguments(tmp_path)
     for option, payload in (
@@ -170,6 +171,8 @@ def test_run_wires_exact_sources_into_the_production_harness(
     monkeypatch.setattr(cli, "run_lammps_deterministic_controller", fake_controller)
 
     argv.extend(["--min-nodes", "2"])
+    for node in excluded:
+        argv.extend(['--exclude-node', node])
     created = cli._run(cli.parser().parse_args(argv))
 
     assert created == expected
@@ -181,6 +184,7 @@ def test_run_wires_exact_sources_into_the_production_harness(
     assert harness.facts.resources.nodes == 4
     assert harness.facts.resources.mpi_ranks == 8
     configuration = harness._backend._scheduler._configuration
+    assert configuration.excluded_nodes == excluded
     assert not hasattr(harness._backend._scheduler, "_durable_observation")
     assert observed["poll_interval_seconds"] == 30.0
     assert observed["initial_launch"].nodes == 4

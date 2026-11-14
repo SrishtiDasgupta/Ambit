@@ -4,7 +4,9 @@ import json
 
 import pytest
 
-from src.ambit.controller_capture_qualification import assess_passive_executables, qualification_contract
+from src.ambit.controller_capture_qualification import (
+    assess_passive_executables, qualification_contract, require_complete_qualification_launch,
+)
 from tests.ambit.test_controller_passive_executable_capture import complete, System
 
 
@@ -56,3 +58,30 @@ def test_passive_engineering_contract_has_its_own_scope_and_keeps_unknown_identi
     assert passive['scientific_measurement'] is False
     with pytest.raises(ValueError):
         qualification_contract('table-summary', 8, passive=True)
+
+
+def test_incomplete_native_launch_reports_failed_source_before_opening_complete_package():
+    # Minimal shape of the retained White Lion passive-launch-001 receipt.
+    receipt = {'schema_version': 'ambit.controller-launch-incomplete-receipt/v0.1',
+        'manifest_sha256': None, 'launch_result': {
+            'schema_version': 'ambit.controller-launch-incomplete/v0.1',
+            'process_returncode': 0, 'observation_complete': False,
+            'observation_failures': {'credentials/health': {'error_type': 'ValueError', 'errno': None},
+                                     'credentials/finalize': {'error_type': 'ValueError', 'errno': None}}}}
+    with pytest.raises(ValueError, match='capture incomplete') as raised:
+        require_complete_qualification_launch(receipt)
+    assert 'return code=0' in str(raised.value)
+    assert 'credentials/health:ValueError' in str(raised.value)
+    assert 'launch-result.json' not in str(raised.value)
+
+
+@pytest.mark.parametrize('code', [0, 7])
+def test_complete_capture_keeps_success_and_declared_failure_distinct(code):
+    receipt = {'schema_version': 'ambit.controller-launch-receipt/v0.7', 'manifest_sha256': 'a' * 64,
+               'launch_result': {'schema_version': 'ambit.controller-launch-result/v0.7', 'process_returncode': code}}
+    assert require_complete_qualification_launch(receipt) is receipt
+    with pytest.raises(ValueError, match='capture incomplete'):
+        require_complete_qualification_launch({**receipt, 'manifest_sha256': None})
+    with pytest.raises(ValueError, match='capture incomplete'):
+        require_complete_qualification_launch({**receipt,
+            'launch_result': {**receipt['launch_result'], 'observation_complete': False}})

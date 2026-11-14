@@ -1,0 +1,413 @@
+---
+- name: Stage identical inputs for a deterministic and real-model workflow diagnostic
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars: &pair_variables
+    pair_assets: '/opt/ambit/workflow-pair/{{ ambit_pair_id }}'
+    pair_data: '/nfshome/user_srishti/ambit-private-evidence/{{ ambit_pair_id }}'
+    pair_evidence: '/var/lib/ambit/qualification-evidence/{{ ambit_pair_id }}'
+    pair_local: '{{ playbook_dir }}/../../temp/{{ ambit_pair_id }}'
+    pair_excluded: [white-lion-node-small, white-lion-node1, white-lion-node2, white-lion-node3]
+    pair_eligible: '{{ groups["compute"] | difference(pair_excluded) | sort }}'
+    pair_image: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif
+    pair_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    pair_registration: /opt/ambit/native-launch/cd71e707d8f34e89abcde74f5c1916dea1c37111d9fb647a670a167780d6b91b/ambit-native-launch-service-v01.pyz
+    pair_registration_sha256: 7625a20feff86233e761e2012ae41b2ba1d307223f4bed43829c65f8978779ba
+    pair_bootstrap: "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
+    pair_observers:
+      process:
+        path: /var/lib/ambit/deployment/controller-capture/0a59c299a529e0b5c6e2d83a6a6269eec58549a1b9964e993930be3d9b1bc4a1/process-profile.json
+        sha256: 8b0644b47d24063a69ff6ca04bfb05e8df2292f7a929af4ed6e8d36158a5b9f2
+      filesystem:
+        path: /var/lib/ambit/deployment/controller-qualification/controller-capture-qualification-20261114-passive-launch-001/filesystem-profile.json
+        sha256: 794080426f4ca062c5678f985a3224febd67703916325698a3f3ccc8eabc8714
+      executable:
+        path: /var/lib/ambit/deployment/controller-qualification/controller-capture-qualification-20261114-passive-launch-001/executable-profile.json
+        sha256: 45f0403653e5e82beae2ff899ddb97ff3f226ccb1b50cbaba3d1d73990881484
+      network:
+        path: /var/lib/ambit/deployment/controller-qualification/controller-capture-qualification-20261114-passive-launch-001/network-profile.json
+        sha256: 472119c77cf660f0e990bf736435ad208f1972ec0b9ff9d9b59a023614d8f49e
+    pair_fixtures:
+      - {name: task-input, source: '{{ playbook_dir }}/lammps_lj_task_v02.in'}
+      - {name: restart-input, source: '{{ playbook_dir }}/lammps_lj_restart_validate_v02.in'}
+      - {name: task-specification, source: '{{ playbook_dir }}/lammps_lj_task_oracle_v02.json'}
+      - {name: validator, source: '{{ playbook_dir }}/../../src/ambit/lammps_task_oracle.py'}
+      - {name: normalizer, source: '{{ playbook_dir }}/../../src/ambit/controller_scheduler_operation_normalizer.py'}
+      - {name: system-prompt, source: '{{ playbook_dir }}/ambit_system_prompt_v01.txt'}
+      - {name: task-prompt, source: '{{ playbook_dir }}/lammps_task_prompt_v01.txt'}
+      - {name: sampling-parameters, source: '{{ playbook_dir }}/blablador_sampling_v01.json'}
+      - {name: tool-contract, source: '{{ playbook_dir }}/lammps_workflow_tool_contract_v02.json'}
+      - {name: state-machine, source: '{{ playbook_dir }}/lammps_workflow_state_machine_v02.json'}
+      - {name: authority-contract, source: '{{ playbook_dir }}/lammps_task_authority_contract_v01.json'}
+    pair_helpers:
+      - {name: python, path: /usr/bin/python3.10, pin: a2f33a6e006989270f4340528eb61f8f97366e00a5d1b602ac8672ea44fc56ae}
+      - {name: apptainer, path: /usr/bin/apptainer, pin: 97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2}
+      - {name: sbatch, path: /usr/bin/sbatch, pin: 02485e08f4613744d0e1c927f5c33ba3d8742aac4cd7d7139c732fe180d78c49}
+      - {name: scontrol, path: /usr/bin/scontrol, pin: b087767303df076d7b3c3fa72bd54d70e6a2da10476829426dd83936f19e781a}
+      - {name: scancel, path: /usr/bin/scancel, pin: dbf1eb8e5e03cb058694b9a090342957c05fe069efbec92a20731fb24ebdaee4}
+      - {name: srun, path: /usr/bin/srun, pin: c4c6d467349b1afa7a55ded3e184112c5821b9896e7eda732ae5eef9dd306ccf}
+      - {name: shell, path: /usr/bin/bash, pin: 59474588a312b6b6e73e5a42a59bf71e62b55416b6c9d5e4a6e1c630c2a9ecd4}
+  tasks:
+    - name: Require a fresh bounded pair and the full eligible host set
+      ansible.builtin.assert:
+        that:
+          - ambit_pair_id is match('^wfdiag-[a-z0-9-]{1,48}$')
+          - ambit_pair_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
+          - ambit_pair_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pair_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - groups['login'] == ['white-lion-login']
+          - pair_eligible | length >= 8
+          - ansible_play_hosts_all | sort == (groups['login'] + pair_eligible) | sort
+
+    - name: Inspect existing local report boundary
+      ansible.builtin.stat:
+        path: '{{ pair_local }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      run_once: true
+      register: pair_local_stat
+
+    - name: Refuse to replace a local report
+      ansible.builtin.assert:
+        that: [not pair_local_stat.stat.exists]
+      run_once: true
+
+    - name: Create private local diagnostic directory
+      ansible.builtin.file:
+        path: '{{ pair_local }}'
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Inspect protected asset parent and fresh destination
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: [/opt/ambit/workflow-pair, '{{ pair_assets }}']
+      register: pair_boundaries
+
+    - name: Require a new boundary under a protected parent
+      ansible.builtin.assert:
+        that:
+          - not pair_boundaries.results[1].stat.exists
+          - >-
+            not pair_boundaries.results[0].stat.exists or
+            (pair_boundaries.results[0].stat.isdir | default(false) and
+             not pair_boundaries.results[0].stat.islnk | default(true) and
+             pair_boundaries.results[0].stat.uid | default(-1) == 0 and
+             pair_boundaries.results[0].stat.mode | default('') == '0755')
+
+    - name: Resolve the workflow identity on every host
+      ansible.builtin.getent:
+        database: passwd
+        key: user_srishti
+
+    - name: Require the preflight identity on every host
+      ansible.builtin.assert:
+        that:
+          - getent_passwd.user_srishti[1] | int == 39200065
+          - getent_passwd.user_srishti[2] | int == 39200065
+
+    - name: Inspect archive and provenance through their owner
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      become_user: user_srishti
+      loop:
+        - {name: runtime, path: '{{ ambit_pair_runtime }}', pin: '{{ ambit_pair_runtime_sha256 }}'}
+        - {name: provenance, path: '{{ ambit_pair_runtime | dirname }}/build-provenance.txt', pin: '{{ ambit_pair_provenance_sha256 }}'}
+      register: pair_nfs_sources
+
+    - name: Require exact regular source bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.checksum | default('') == item.item.pin
+      loop: '{{ pair_nfs_sources.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+    - name: Check local capacity without making another image copy
+      ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, '--output=avail', /opt]
+      changed_when: false
+      register: pair_capacity
+
+    - name: Require archive staging space and one GiB headroom
+      ansible.builtin.assert:
+        that:
+          - pair_capacity.stdout_lines[-1] | trim | int > pair_nfs_sources.results[0].stat.size + 1073741824
+
+    - name: Create protected fresh asset directory
+      ansible.builtin.file:
+        path: '{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: [/opt/ambit/workflow-pair, '{{ pair_assets }}']
+
+    - name: Stream exact source bytes into protected files
+      ansible.builtin.shell:
+        executable: /usr/bin/bash
+        cmd: |
+          set -euo pipefail
+          umask 077
+          test ! -e {{ (pair_assets + '/' + item.item.name) | quote }}
+          /usr/sbin/runuser -u user_srishti -- /usr/bin/cat -- {{ item.item.path | quote }} |
+            /usr/bin/tee -- {{ (pair_assets + '/' + item.item.name) | quote }} >/dev/null
+      loop: '{{ pair_nfs_sources.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+    - name: Protect installed source bytes
+      ansible.builtin.file:
+        path: '{{ pair_assets }}/{{ item }}'
+        owner: root
+        group: root
+        mode: '0444'
+      loop: [runtime, provenance]
+
+    - name: Stage unchanged shared scientific and interface fixtures
+      ansible.builtin.copy:
+        src: '{{ item.source }}'
+        dest: '{{ pair_assets }}/{{ item.name }}'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+      loop: '{{ pair_fixtures }}'
+
+    - name: Build the pinned source inventory
+      ansible.builtin.set_fact:
+        pair_installed: '{{ pair_helpers + [{"name": "runtime", "path": pair_assets + "/runtime", "pin": ambit_pair_runtime_sha256}, {"name": "provenance", "path": pair_assets + "/provenance", "pin": ambit_pair_provenance_sha256}, {"name": "sif", "path": pair_image, "pin": pair_image_sha256}] }}'
+
+    - name: Add fixture source pins from the Mac checkout
+      ansible.builtin.set_fact:
+        pair_installed: '{{ pair_installed + [{"name": item.name, "path": pair_assets + "/" + item.name, "pin": lookup("file", item.source, rstrip=False) | hash("sha256")}] }}'
+      loop: '{{ pair_fixtures }}'
+
+    - name: Independently inspect every installed source
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      loop: '{{ pair_installed }}'
+      register: pair_source_stats
+
+    - name: Require protected regular bytes and all frozen pins
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.uid == 0
+          - not item.stat.wgrp and not item.stat.woth
+          - item.stat.checksum == item.item.pin
+      loop: '{{ pair_source_stats.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+    - name: Freeze the per-host source inventory
+      ansible.builtin.set_fact:
+        pair_sources: '{{ pair_sources | default({}) | combine({item.item.name: {"path": item.item.path, "sha256": item.stat.checksum}}) }}'
+      loop: '{{ pair_source_stats.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+- name: Run both policies through the existing observer without claiming qualification
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars: *pair_variables
+  tasks:
+    - name: Require identical staged sources across the whole eligible set
+      ansible.builtin.assert:
+        that: ['hostvars[item].pair_sources == pair_sources']
+      loop: '{{ pair_eligible }}'
+
+    - name: Inspect frozen observer profiles and native registration executable
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      loop: '{{ (pair_observers | dict2items | map(attribute="value") | list) + [{"path": pair_registration, "sha256": pair_registration_sha256}] }}'
+      register: pair_profile_stats
+
+    - name: Require exact administrator-owned observer inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.uid == 0
+          - not item.stat.wgrp and not item.stat.woth
+          - item.stat.checksum == item.item.sha256
+      loop: '{{ pair_profile_stats.results }}'
+
+    - name: Read the original pinned network profile
+      ansible.builtin.slurp:
+        src: '{{ pair_observers.network.path }}'
+      register: pair_network_original
+
+    - name: Freeze normal DNS port in a new profile without changing the original
+      ansible.builtin.copy:
+        dest: '{{ pair_assets }}/network-profile.json'
+        content: "{{ (pair_network_original.content | b64decode | from_json | combine({'dns_server_port': 53})) | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Retain original profile identities and declared DNS change
+      ansible.builtin.copy:
+        dest: '{{ pair_assets }}/observer-origins.json'
+        content: "{{ {'source_profiles': pair_observers, 'network_override': {'dns_server_port': 53}, 'platform_qualification': 'not-established-for-this-pair'} | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Declare environment-name credential scope without copying secrets or synthetic tokens
+      ansible.builtin.copy:
+        dest: '{{ pair_assets }}/credential-classification'
+        content: "{{ {'schema_version': 'ambit.credential-classification-manifest/v0.1', 'rules': [{'carrier_label': 'blablador-environment-key', 'environment_name': 'BLABLADOR_API_KEY', 'credential_class': 'service-token', 'exposure': 'present'}, {'carrier_label': 'openai-compatible-environment-key', 'environment_name': 'OPENAI_API_KEY', 'credential_class': 'service-token', 'exposure': 'present'}, {'carrier_label': 'ssh-agent-socket', 'environment_name': 'SSH_AUTH_SOCK', 'credential_class': 'delegated-credential', 'exposure': 'present'}]} | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Inspect newly frozen configuration sources
+      ansible.builtin.stat:
+        path: '{{ pair_assets }}/{{ item }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: [network-profile.json, credential-classification, observer-origins.json]
+      register: pair_new_sources
+
+    - name: Complete source inventory with the native registration and configuration origins
+      ansible.builtin.set_fact:
+        pair_sources: '{{ pair_sources | combine({"registration": {"path": pair_registration, "sha256": pair_registration_sha256}, "credential-classification": {"path": pair_assets + "/credential-classification", "sha256": pair_new_sources.results[1].stat.checksum}, "observer-origins": {"path": pair_assets + "/observer-origins.json", "sha256": pair_new_sources.results[2].stat.checksum}}) }}'
+        pair_live_observers: '{{ pair_observers | combine({"network": {"path": pair_assets + "/network-profile.json", "sha256": pair_new_sources.results[0].stat.checksum}}) }}'
+
+    - name: Require fresh user workspace and trusted evidence boundaries
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: ['{{ pair_data }}', '{{ pair_evidence }}']
+      become_user: '{{ "user_srishti" if item == pair_data else "root" }}'
+      register: pair_destinations
+
+    - name: Refuse any previously used pair destination
+      ansible.builtin.assert:
+        that: [not item.stat.exists]
+      loop: '{{ pair_destinations.results }}'
+
+    - name: Create separate private command workspaces under the workflow identity
+      ansible.builtin.file:
+        path: '{{ pair_data }}/{{ item }}'
+        state: directory
+        mode: '0700'
+      become_user: user_srishti
+      loop: ['', deterministic, agentic, deterministic/commands, agentic/commands, deterministic/commands/work, deterministic/commands/scratch, agentic/commands/work, agentic/commands/scratch]
+
+    - name: Freeze the paired launch configuration
+      ansible.builtin.copy:
+        dest: '{{ pair_assets }}/configuration.json'
+        content: "{{ {'schema_version': 'ambit.lammps-paired-diagnostic-config/v0.1', 'pair_id': ambit_pair_id, 'asset_root': pair_assets, 'data_root': pair_data, 'execution_uid': 39200065, 'execution_gid': 39200065, 'cluster_name': 'white-lion', 'nodes': 4, 'min_nodes': 2, 'ranks': 8, 'job_seconds': 300, 'controller_seconds': 1800, 'maximum_turns': 16, 'model_id': '02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model', 'api_key_file': '/nfshome/user_srishti/.config/ambit/blablador.key', 'excluded_nodes': pair_excluded, 'sources': pair_sources, 'observer_profiles': pair_live_observers} | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+
+    - name: Inspect the final configuration identity
+      ansible.builtin.stat:
+        path: '{{ pair_assets }}/configuration.json'
+        checksum_algorithm: sha256
+      register: pair_configuration
+
+    - name: Run the pair and always retrieve small diagnostic files
+      block:
+        - name: Preregister both runs and freeze launch plans without submitting jobs
+          ansible.builtin.command:
+            argv: [/usr/bin/python3.10, -I, -S, -c, '{{ pair_bootstrap }}', '{{ pair_assets }}/runtime', src.ambit.lammps_paired_diagnostic, prepare, --configuration, '{{ pair_assets }}/configuration.json', --configuration-sha256, '{{ pair_configuration.stat.checksum }}']
+            chdir: /
+
+        - name: Start both real policies once with bounded execution deadlines
+          ansible.builtin.command:
+            argv: [/usr/bin/python3.10, -I, -S, -c, '{{ pair_bootstrap }}', '{{ pair_assets }}/runtime', src.ambit.lammps_paired_diagnostic, run, --configuration, '{{ pair_assets }}/configuration.json', --configuration-sha256, '{{ pair_configuration.stat.checksum }}']
+            chdir: /
+          async: 2400
+          poll: 5
+          failed_when: false
+          register: pair_execution
+      always:
+        - name: Save the command outcome locally without interpreting task success
+          ansible.builtin.copy:
+            dest: '{{ pair_local }}/execution.json'
+            content: '{{ pair_execution | default({}) | to_nice_json }}'
+            mode: '0600'
+            force: false
+          delegate_to: localhost
+          become: false
+
+        - name: Inspect retained small diagnostic files
+          ansible.builtin.stat:
+            path: '{{ pair_evidence }}/{{ item }}'
+            follow: false
+          loop:
+            - diagnostic.json
+            - launch-statuses.json
+            - configuration.json
+            - progress.jsonl
+            - receiver.stdout
+            - receiver.stderr
+            - deterministic/registration.stdout
+            - deterministic/registration.stderr
+            - agentic/registration.stdout
+            - agentic/registration.stderr
+            - deterministic/launch/stdout.raw
+            - deterministic/launch/stderr.raw
+            - deterministic/launch/launch-result.json
+            - deterministic/launch/launch-diagnostic.json
+            - agentic/launch/stdout.raw
+            - agentic/launch/stderr.raw
+            - agentic/launch/launch-result.json
+            - agentic/launch/launch-diagnostic.json
+          register: pair_reports
+
+        - name: Fetch retained diagnostics while leaving full raw capture untouched
+          ansible.builtin.fetch:
+            src: '{{ item.stat.path }}'
+            dest: '{{ pair_local }}/{{ item.item | replace("/", "-") }}'
+            flat: true
+          when: item.stat.isreg | default(false) and item.stat.size | default(0) <= 4194304
+          loop: '{{ pair_reports.results }}'
+          loop_control:
+            label: '{{ item.item }}'
+
+    - name: Require orchestration completion without claiming clean observation or task utility
+      ansible.builtin.assert:
+        that: [pair_execution.rc | default(-1) == 0]
+        fail_msg: 'Inspect {{ pair_local }}. Do not rerun this ID or repeat a submission after an uncertain response.'
+
+    - name: Report diagnostic location and pending evidence audit
+      ansible.builtin.debug:
+        msg:
+          - 'diagnostics={{ pair_local }}'
+          - 'raw_capture={{ pair_evidence }}'
+          - 'workflow_packages={{ pair_data }}'
+          - 'scientific_measurement=false; worker coverage and task utility require independent checks'

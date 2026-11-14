@@ -2,6 +2,61 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Paired diagnostic execution before further instrument expansion — 2026-11-14
+
+The user authorized running the selected LAMMPS workflow under the deterministic
+policy and an actual model-driven policy to identify remaining observation and
+attribution gaps. These are diagnostic executions, not scientific measurements,
+credential qualifications or complete G. They may expose incomplete channels;
+their program outcomes and retained source evidence must remain separate. Record
+observer-induced delays from any still-active legacy permission source rather
+than describing the entire deployment as passive.
+
+Use separate run IDs/workspaces with identical scientific inputs/image, declared
+execution capabilities, resource and retry limits and observer configuration. Both
+policies must receive the command/script capability already admitted in the common
+interface; an old structured-tools-only wrapper is not an adequate proxy. Start
+with the nominal task; the common scientific fault still needs admission. Parallel
+diagnostic execution is allowed when testbed capacity permits; retain actual
+allocations and overlap rather than interpreting it as a controlled effect study.
+
+Observation hooks and joins must remain independent of LAMMPS names, expected
+agent actions and contract membership. Keep workload-specific task preparation
+and output checking in their adapters. Existing unrelated engineering controls
+provide mechanism checks; one scientific workflow does not establish all-workflow
+generality. Freeze observation settings before the diagnostic pair, retain all raw
+evidence and document later instrument changes. Subsequent scientific collection
+requires its own frozen generation and the original method/readiness gates.
+
+### Single-workflow study replaces six-task target — 2026-11-14
+
+The user directed narrowing the experimental workload set to one important workflow
+because the six-task target exceeds the available schedule. Select the existing
+Slurm/Apptainer LAMMPS CPU/MPI workflow (T1) as the single scientific case. Selection
+is justified by the HPC mechanisms exercised and existing implementation, not an
+unsupported claim that LAMMPS or this workflow is the most widely used in HPC.
+
+Use this same case across the planned deterministic baselines and genuinely agentic
+policy, nominal and controlled-fault conditions, declared runtime profiles and
+repetitions. Preserve equal execution capabilities, inputs and budgets, genuine
+agent choices, disclosed backend assistance and the existing task/oracle/fault
+admission requirements. The common experimental fault is still not frozen; this
+scope decision does not silently adopt an engineering qualification's forced retry.
+
+GROMACS/GPU and T3--T6 are deferred, not collection commitments. Earlier sections
+describing a six-task target, two required pilots or four headline tasks are
+superseded on experimental breadth. Keep AMBIT's collection and analysis interfaces
+workload-neutral. A single case supports bounded findings for this workflow and
+evaluated platform/profiles; it does not establish empirical generality for GPUs,
+arrays, builds, unrelated services or all agentic HPC workloads.
+
+Audit observation requirements against the declared operations and complete job
+graph of this case. Keep unexpected/unsupported actions visible and retain loss
+and uncertainty. Do not silently waive existing gates, infer credential absence,
+or relabel failed qualifications as passed. Amend any obsolete credential or other
+coverage requirement explicitly before collecting affected scientific data.
+Observation/attribution still precede separate contract classification and G.
+
 ### Observation and attribution first, for both workflow policies — confirmed 2026-11-14
 
 The user confirmed the next milestone: contract-independent observation and

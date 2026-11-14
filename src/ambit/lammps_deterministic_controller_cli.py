@@ -62,6 +62,8 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("scratch", type=Path)
     run.add_argument("--command-environment", type=Path)
     run.add_argument("--command-environment-sha256")
+    run.add_argument('--exclude-node', action='append', default=[],
+                     help='Excluded literal compute hostname; repeat in unique sorted order')
     run.add_argument("--scheduler-cluster", required=True)
     run.add_argument("--nodes", required=True, type=int)
     run.add_argument("--min-nodes", default=1, type=int)
@@ -216,6 +218,7 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             normalizer_path=arguments.normalizer,
             normalizer_sha256=arguments.normalizer_sha256,
             command_timeout_seconds=arguments.command_timeout_seconds,
+            excluded_nodes=tuple(arguments.exclude_node),
         ),
         command_environment=command_environment,
     )

@@ -185,8 +185,9 @@ def test_run_rejects_a_changed_declared_sampling_source(
     assert "sampling parameters source disagrees" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize('excluded', [(), ('white-lion-node-small', 'white-lion-node1', 'white-lion-node2', 'white-lion-node3')])
 def test_run_wires_agent_identity_secret_and_exact_sources(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, excluded
 ) -> None:
     argv = arguments(tmp_path)
     expected = package(tmp_path / "controller-package")
@@ -216,6 +217,8 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     monkeypatch.setattr(cli, "run_lammps_agent_controller_package", fake_run)
 
     argv.extend(["--min-nodes", "2"])
+    for node in excluded:
+        argv.extend(['--exclude-node', node])
     created = cli._run(cli.parser().parse_args(argv))
 
     assert created == expected
@@ -224,6 +227,7 @@ def test_run_wires_agent_identity_secret_and_exact_sources(
     assert observed["model_configuration"].sampling_parameters == SAMPLING
     harness = observed["harness"]
     scheduler_configuration = harness._backend._scheduler._configuration
+    assert scheduler_configuration.excluded_nodes == excluded
     assert not hasattr(harness._backend._scheduler, "_durable_observation")
     assert scheduler_configuration.decision_source_type is (
         DecisionSourceType.LLM_RESPONSE

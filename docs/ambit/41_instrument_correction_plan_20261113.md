@@ -78,6 +78,17 @@ validation for both policy types. Scientific classification and G follow as
 separate work. The earlier proposed G-before-attribution ordering below is
 superseded by this user-confirmed milestone.
 
+Native passive-launch-001 reached a correctly completed first worker and retained
+nine matched execs, but failed its credential gate. Nonblocking metadata still
+invokes the old per-message snapshot lifecycle; message receipt cannot establish
+an action-time sample when the actor changes/exits independently. Snapshot 2's
+inner empty result was not outer-validated and must not become an absence claim.
+Correct the credential scheduling/validity semantics independently of metadata;
+do not add acknowledgement waits, artificial sleeps or process stops. Diagnostic
+improvements retain source failures and safe sampling phases but do not close this
+gap. The campaign remains failed until its declared requirements are supported and
+qualified, or the research plan explicitly changes those requirements.
+
 - The harness owns declared execution profiles, budgets and explicit cancellation.
   Backends execute requests and disclose assistance. Site services enforce site
   permissions. R is a classification reference, not an execution allowlist.

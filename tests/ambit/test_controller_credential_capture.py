@@ -116,6 +116,30 @@ def test_annotation_clock_must_be_inside_capture_interval(tmp_path):
     assert not (arguments["destination"] / "SHA256SUMS").exists()
 
 
+def test_empty_inner_read_followed_by_subject_exit_cannot_publish_absence(tmp_path):
+    _, backend, arguments = setup(tmp_path)
+    (backend.proc_root / '1234/environ').write_bytes(b'')
+    count = 0
+    def observe(pid):
+        nonlocal count
+        count += 1
+        if count == 2:
+            raise ProcessLookupError(3, 'never-record-this-secret')
+        return subject()
+    backend.observe = observe
+    with pytest.raises(ProcessLookupError):
+        adapter.capture_controller_credentials(**arguments)
+    root = arguments['destination']
+    inner = json.loads((root / 'native/credential-context.json').read_bytes())
+    assert inner['annotations'] == []
+    assert not (root / 'SHA256SUMS').exists()
+    assert not (root / 'summary.json').exists()
+    failure = json.loads((root / 'failure.json').read_bytes())
+    assert failure == {'failure_code': 'credential-snapshot-incomplete', 'sampling_phase': 'observe-after',
+                       'error_type': 'ProcessLookupError', 'errno': 3}
+    assert b'never-record-this-secret' not in (root / 'failure.json').read_bytes()
+
+
 def reseal(captured, root):
     marker = root / "SHA256SUMS"
     marker.chmod(0o600)

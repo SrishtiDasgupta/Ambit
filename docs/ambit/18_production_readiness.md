@@ -1,5 +1,74 @@
 # AMBIT Production Readiness and Release Gates
 
+## Paired launch adapter implemented; execution still pending — 2026-11-15
+
+The saved read-only preflight passed availability checks on login and 13 eligible
+nodes. A dedicated paired diagnostic adapter/playbook now freezes common inputs,
+capabilities and observers, reuses the installed image and starts the deterministic
+and actual-model policies once each through the existing normal observer. It
+retains incomplete receipts and unknown remote job state without changing task
+outcomes, restricting agent actions or claiming complete observation. Port 53 is a
+declared new network operating point, bound to its original profile; no old
+qualification is inherited for the pair. Credential timing, authored-script
+worker-selector omissions and legacy worker permission sources remain open.
+The user reported the five requested portable test files passing on 2026-11-15.
+A fresh archive and native run remain required. No pair has been submitted; no
+scientific or full-workflow gate is closed.
+See page 43 for the exact preparation and invocation procedure.
+
+## Paired diagnostic is authorized; launch preparation remains open — 2026-11-14
+
+The user authorized nominal LAMMPS deterministic and actual-model diagnostic runs
+to identify gaps before further instrument expansion. They are not scientific
+measurements or a waiver of incomplete channels. Inspection found that old wrappers
+omit command-environment arguments and current CLIs omitted scheduler exclusions.
+Both CLIs now forward the existing explicit exclusion setting; tests are pending.
+The read-only local preflight will establish source/helper/model/testbed availability
+before fresh shared-capability profiles and paired launch commands are prepared.
+No paired jobs have been submitted. In particular, authored scripts currently
+omit native run/attempt selector flags, and credential/legacy worker-source issues
+remain explicit. Do not claim generic full-workflow coverage from one application
+or hide instrumentation gaps by restricting agent actions.
+
+## Experimental scope narrowed to one workflow — 2026-11-14
+
+The user narrowed the workload set to the existing Slurm/Apptainer LAMMPS CPU/MPI
+workflow, used across the planned controller policies, runtime profiles and
+conditions. GROMACS/GPU and the other four task candidates are deferred. Readiness
+work must now be audited against this case's declared operation set and full job
+graph; it does not require universal Linux/secret visibility. Generic code remains
+workload-neutral, and findings must be bounded to the evaluated case/platform.
+The common experimental fault/oracle still require admission. Existing failed
+credential qualification and other open gates remain failed/open until supported
+or explicitly revised in the research plan; this decision alone closes none.
+
+## Passive launch 001 retained execution evidence; credential gate failed — 2026-11-14
+
+White Lion run `controller-capture-qualification-20261114-passive-launch-001`
+returned 65 inside Ansible (wrapper rc 2). Retained diagnostics report first-cell
+worker output value 5/exit 0, a clean passive exec source with nine unique native
+matches, zero unmatched execs/lineage failures and seven complete/two truncated
+argument records. Process/filesystem/network summaries report clean sources. These
+are inspected host-produced reports, not a completed independent local raw replay
+or a passed qualification campaign. Root available space was about 3.07 GB.
+
+Credential snapshot 1 was valid/present. Snapshot 2's inner reader returned empty,
+but outer sampling never sealed successfully. Its output cannot establish absence.
+The retained metadata does not identify the exact failing outer operation; do not
+assert a proven process-exit race. The design conflict is independently visible:
+nonblocking proposals cannot guarantee a live process or a sample at the sender's
+action boundary. The earlier acknowledgement-dependent credential lifecycle is
+still attached to the new proposal path. This gate remains failed; no sleep,
+acknowledgement wait, process stop or relaxed credential acceptance is introduced.
+
+Added regressions and diagnostic changes (user execution pending) to reject an
+incomplete launch receipt before reading a complete package, retain the real program
+outcome/source errors, and describe failed snapshot phases using only fixed phase
+names, exception type and errno. No credential values or exception messages are
+saved. The next behavior change requires separating credential sampling and its
+actual-time validity from optional proposal delivery. Passive content/image
+identity and both-policy full workflow attribution remain separate open gates.
+
 ## Passive normal-launch portable checks pass; native execution pending — 2026-11-14
 
 The existing isolated launcher qualifier now has an explicit `passive` suite,

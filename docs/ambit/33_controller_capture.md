@@ -1,5 +1,33 @@
 # Generic controller enrollment, launch and phase capture
 
+## Native passive launch exposed the remaining credential timing dependency — 2026-11-14
+
+Native run `controller-capture-qualification-20261114-passive-launch-001` did not
+qualify. Its first program completed correctly and its retained passive summary
+reports nine matched executions, no unmatched records, confirmed lineage and the
+expected seven complete/two truncated argument records. The credential lifecycle
+failed on proposal 2: the native inner snapshot was empty, but the outer snapshot
+was incomplete, so this is not an observed absence. The exact failing outer step
+was not retained by that generation. No root-cause claim beyond those facts is
+established by the saved summaries.
+
+The current service still performs an acknowledgement-era credential snapshot in
+the proposal handler. With asynchronous optional metadata, a subject may change
+or exit before/during that read. Message receipt is not an atomic action-time
+state witness. Restoring acknowledgements, sleeping the worker or stopping it for
+a sample would contradict the approved observation boundary. The required next
+behavior correction is independent credential sampling with actual sampling times
+and explicit incomplete outcomes; no complete-boundary claim can be retained
+without an independent native witness. That redesign remains open and the current
+qualification assertions remain strict.
+
+The qualifier now checks receipt completeness before opening the sealed capture
+and reports observation failures separately from the program outcome. Failed
+snapshots record privacy-safe phase/type/errno only. New regression coverage uses
+an empty inner read followed by subject loss to require no outer absence result
+or manifest. These diagnostic changes await user tests and do not fix or qualify
+credential observation.
+
 ## Passive normal-launch qualification procedure — 2026-11-14
 
 `controller_capture_qualification_v01.yml` now defaults to the explicit `passive`

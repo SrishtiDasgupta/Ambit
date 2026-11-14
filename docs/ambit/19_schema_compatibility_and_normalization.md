@@ -1,5 +1,43 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Paired diagnostic adapter records — 2026-11-15
+
+`ambit.lammps-paired-diagnostic-config/v0.1` is a task/testbed launch configuration,
+not a sensor schema. It freezes both policy budgets, paths and source/profile
+hashes, including archive provenance and observer-origin declarations. Generated
+command environments and normal launch plans retain their existing schemas.
+`ambit.lammps-paired-diagnostic/v0.1` is an unqualified orchestration summary:
+program return codes may be null; capture publication requires a complete normal
+receipt; remote job completion, worker coverage and task utility remain unproven.
+Incomplete normal receipts keep their original source/phase failures. No new
+normalization, identity inference, scientific result or legacy-schema fallback
+is introduced. Raw sources and original profiles are not rewritten.
+
+## Common controller CLI node exclusions — 2026-11-14
+
+Both LAMMPS controller CLIs accept repeated `--exclude-node` values and forward
+them to the existing scheduler configuration's `excluded_nodes` tuple. Validation
+remains unique, sorted literal hostnames; no expression expansion or silent sorting
+is added. This exposes an existing execution-adapter setting without changing
+sensor schemas or scientific task contracts. Actual submission arguments/attempt
+plans retain the exclusions through the existing scheduler path. New forwarding
+regressions are pending user execution; this is not a native paired-workflow pass.
+
+## Credential failure diagnostics and incomplete qualification receipts — 2026-11-14
+
+Unsealed credential snapshot failures now include a fixed `sampling_phase`, bounded
+`error_type` and integer-or-null `errno` alongside the existing failure code. They
+contain no exception text or credential values and do not change successful sealed
+snapshot schemas. Failed inner/outer snapshot fragments are not valid absence proof.
+
+The normal-launch qualifier now rejects an incomplete receipt before attempting
+to read `launch-result.json` or publish a qualification cell. Its bounded error
+retains the program return code separately from failed observation source/operation
+types. Complete receipts still require their normal schema and manifest pin;
+all existing native replay and coverage checks follow unchanged. Diagnostic
+improvements are implemented with regressions pending user execution. They do not
+qualify the unresolved asynchronous credential lifecycle.
+
 ## Passive normal-launch qualification generations — 2026-11-14
 
 Engineering contract `ambit.controller-capture-engineering-contract/v0.6` declares

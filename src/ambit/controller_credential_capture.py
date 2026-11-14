@@ -175,37 +175,48 @@ def capture_controller_credentials(*, store: ControllerCaptureStore, run_id: str
     backend = ControllerCredentialBackend() if backend is None else backend
     enrolled = _subject(json.loads(enrollment)["subject"])
     destination.mkdir(mode=0o700)
+    phase = 'prepare'
     try:
         store._write(destination / "source-binding.json", _canonical(binding))
         store._write(destination / "enrollment.json", enrollment)
         store._write(destination / "classification.json", policy_payload)
         started = backend.now()
+        phase = 'observe-before'
         before = backend.observe(enrolled.pid)
+        phase = 'validate-before'
         _check_subjects(enrolled, before, before)
         plan = store.registry.load(run_id)
+        phase = 'native-capture'
         materialize_credential_context_capture(run_id=run_id, cluster_name=plan.cluster_name,
             node_name=before.source_host, snapshot_sequence=snapshot_sequence, subject=_credential_subject(before),
             classification_manifest_path=destination / "classification.json", destination=destination / "native",
             proc_root=backend.proc_root, monotonic_ns=backend.now, utc_clock=backend.utc_now)
+        phase = 'observe-after'
         after = backend.observe(enrolled.pid)
         finished = backend.now()
+        phase = 'publish-sampling'
         store._write(destination / "sampling.json", _canonical({"schema_version": _SAMPLING,
             "clock_source": "CLOCK_BOOTTIME", "clock_domain_id": "linux-boottime:" + before.boot_id,
             "started_ns": started, "finished_ns": finished, "before": before.document(), "after": after.document()}))
         # Bind the entire native tree across semantic replay, including its own manifest.
         original = _manifest(destination, store.trusted_uid)
+        phase = 'replay'
         report = _derive(store, destination, runtime_sha256)
         if original != _manifest(destination, store.trusted_uid):
             raise ValueError("controller credential capture changed during replay")
+        phase = 'publish-summary'
         store._write(destination / "summary.json", _canonical(report))
         marker = _manifest(destination, store.trusted_uid)
         store._sync_directories(destination / "native", destination)
         store._write(destination / "SHA256SUMS", marker)
         store._sync_directories(destination, destination.parent)
-    except Exception:
+    except Exception as exc:
         # Do not retain exception text that could contain sensitive procfs contents.
         if not (destination / "SHA256SUMS").exists():
-            store._write(destination / "failure.json", _canonical({"failure_code": "credential-snapshot-incomplete"}))
+            errno = getattr(exc, 'errno', None)
+            store._write(destination / 'failure.json', _canonical({
+                'failure_code': 'credential-snapshot-incomplete', 'sampling_phase': phase,
+                'error_type': type(exc).__name__[:80], 'errno': errno if type(errno) is int else None}))
             store._sync_directories(destination, destination.parent)
         raise
     return {**report, "manifest_sha256": hashlib.sha256(marker).hexdigest()}

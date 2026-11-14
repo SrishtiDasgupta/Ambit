@@ -151,6 +151,31 @@ def _passive_profile(configuration: dict[str, object]) -> bool:
     return decode_controller_executable_profile(payload)['schema_version'] == 'ambit.controller-executable-capture-profile/v0.3'
 
 
+def require_complete_qualification_launch(receipt: dict) -> dict:
+    """Do not mistake a completed program for a completely published capture."""
+    report = receipt.get('launch_result') if isinstance(receipt, dict) else None
+    report = report if isinstance(report, dict) else {}
+    pin = receipt.get('manifest_sha256') if isinstance(receipt, dict) else None
+    if (isinstance(receipt, dict) and receipt.get('schema_version') == 'ambit.controller-launch-receipt/v0.7'
+            and report.get('schema_version') == 'ambit.controller-launch-result/v0.7'
+            and report.get('observation_complete', True) is True
+            and report.get('capture_publication_complete', True) is True
+            and isinstance(pin, str) and re.fullmatch(r'[0-9a-f]{64}', pin)):
+        return receipt
+    failures = report.get('observation_failures', {})
+    details = []
+    if isinstance(failures, dict):
+        for key in sorted(k for k in failures if isinstance(k, str))[:16]:
+            value = failures[key]
+            error = value.get('error_type') if isinstance(value, dict) else None
+            if re.fullmatch(r'[A-Za-z0-9._/-]{1,80}', key) and isinstance(error, str) and re.fullmatch(r'[A-Za-z0-9_.]{1,80}', error):
+                details.append(key + ':' + error)
+    code = report.get('process_returncode')
+    code = str(code) if type(code) is int else 'unknown'
+    raise ValueError('qualification launch capture incomplete (program return code=' + code
+                     + '; failed observations: ' + (', '.join(details) or 'see retained launch-diagnostic.json') + ')')
+
+
 def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[str, object], filesystem: bool = False, executable: bool = False,
                 network: bool = False) -> dict[str, object]:
     """Reconstruct a cell from its actual launch, kernel stream and enrollment."""
@@ -657,7 +682,7 @@ def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
             store._write(directory / "peer-probe.json", _canonical(probe))
             _public_write(store, public / "release", b"release\n")
             completed = _wait(configuration, plan.run_id, lambda value: value["disposition"] == "completed")
-            receipt = completed["result"]
+            receipt = require_complete_qualification_launch(completed['result'])
             freeze_filesystem_probes(filesystem_probes)
             source = {"case": case, "run_id": plan.run_id, "child_count": _CHILDREN, "launch_output": str(directory / "launch"),
                       "launch_manifest_sha256": receipt["manifest_sha256"], "launch_profile": str(profile_path), "launch_profile_sha256": _sha(profile)}
@@ -692,6 +717,9 @@ def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
         failure["case"] = case
         diagnostics = {}
         for relative, path in (("launch/stderr.raw", directory / "launch/stderr.raw"),
+                ('launch/launch-diagnostic.json', directory / 'launch/launch-diagnostic.json'),
+                ('executable-collector.stderr', directory / 'launch/executable-capture/native/collector.stderr'),
+                ('credential-boundary-failure.json', directory / 'launch/credential-capture/failure.json'),
                 ("process-collector.stderr", directory / "launch/process-capture/native/collector.stderr"),
                 ("filesystem-collector.stderr", directory / "launch/filesystem-capture/native/collector.stderr"),
                 ("receiver.stderr", root / "receiver.stderr"),

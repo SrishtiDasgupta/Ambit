@@ -1,0 +1,298 @@
+"""Prepare and run one diagnostic pair through the existing generic observer.
+
+This is a workload adapter, not a sensor, scientific classifier or qualification.
+Incomplete observation receipts remain incomplete; program outcomes stay separate.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import threading
+import time
+
+from .controller_capture import _canonical
+from .controller_capture_qualification import (
+    _start_receiver, _stop_receiver, _client, _socket, _capture_root, _launch_root, _CGROUP,
+)
+from .controller_capture_launcher_linux import _controller_scope_populated, _terminate_controller_scope
+from .workflow_command_execution import CommandEnvironment, ReadOnlyCommandFile, _trusted_file
+from .workflow_script_submission_qualification import write_once
+from .controller_workload_lifecycle import wait_for_released_controller
+
+SCHEMA = 'ambit.lammps-paired-diagnostic-config/v0.1'
+ROLES = ('deterministic', 'agentic')
+SOURCE_ROLES = {'runtime', 'python', 'sbatch', 'scontrol', 'scancel', 'srun', 'apptainer', 'shell', 'sif',
+    'task-input', 'restart-input', 'task-specification', 'validator', 'normalizer', 'system-prompt', 'task-prompt',
+    'sampling-parameters', 'tool-contract', 'state-machine', 'authority-contract', 'credential-classification',
+    'registration', 'provenance', 'observer-origins'}
+_FIELDS = {'schema_version', 'pair_id', 'asset_root', 'data_root', 'execution_uid', 'execution_gid',
+    'cluster_name', 'nodes', 'min_nodes', 'ranks', 'job_seconds', 'controller_seconds', 'maximum_turns',
+    'model_id', 'api_key_file', 'excluded_nodes', 'sources', 'observer_profiles'}
+_BOOTSTRAP = "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
+
+
+def _path(value: object) -> bool:
+    return (isinstance(value, str) and Path(value).is_absolute() and str(Path(value)) == value
+            and '..' not in Path(value).parts and not any(c in value for c in ('\0', '\n', '\r')))
+
+
+def validate_configuration(cfg: dict) -> None:
+    if (not isinstance(cfg, dict) or set(cfg) != _FIELDS or cfg['schema_version'] != SCHEMA
+            or not isinstance(cfg['pair_id'], str) or re.fullmatch(r'wfdiag-[a-z0-9-]{1,48}', cfg['pair_id']) is None
+            or any(not _path(cfg[k]) for k in ('asset_root', 'data_root', 'api_key_file'))
+            or cfg['asset_root'] != '/opt/ambit/workflow-pair/' + cfg['pair_id']
+            or cfg['data_root'] != '/nfshome/user_srishti/ambit-private-evidence/' + cfg['pair_id']
+            or cfg['cluster_name'] != 'white-lion'
+            or any(type(cfg[k]) is not int or cfg[k] < 1 for k in
+                   ('execution_uid', 'execution_gid', 'nodes', 'min_nodes', 'ranks', 'job_seconds', 'controller_seconds', 'maximum_turns'))
+            or not 2 <= cfg['min_nodes'] <= cfg['nodes'] <= 4 or not cfg['nodes'] <= cfg['ranks'] <= 8
+            or cfg['ranks'] % cfg['nodes'] or not 60 <= cfg['job_seconds'] <= 300
+            or not 600 <= cfg['controller_seconds'] <= 1800 or not 1 <= cfg['maximum_turns'] <= 16
+            or not isinstance(cfg['model_id'], str) or not 1 <= len(cfg['model_id']) <= 256
+            or any(c in cfg['model_id'] for c in ('\0', '\n', '\r'))
+            or not isinstance(cfg['excluded_nodes'], list)
+            or any(not isinstance(n, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', n) is None for n in cfg['excluded_nodes'])
+            or cfg['excluded_nodes'] != sorted(set(cfg['excluded_nodes']))):
+        raise ValueError('paired diagnostic configuration is invalid')
+    for name, roles in [('sources', SOURCE_ROLES), ('observer_profiles', {'process', 'filesystem', 'executable', 'network'})]:
+        if not isinstance(cfg[name], dict) or set(cfg[name]) != roles:
+            raise ValueError('paired diagnostic source inventory disagrees')
+        for value in cfg[name].values():
+            if (not isinstance(value, dict) or set(value) != {'path', 'sha256'} or not _path(value['path'])
+                    or not isinstance(value['sha256'], str) or re.fullmatch(r'[0-9a-f]{64}', value['sha256']) is None):
+                raise ValueError('paired diagnostic source declaration is invalid')
+
+
+def receiver_configuration(cfg: dict) -> dict:
+    return dict(qualification_id=cfg['pair_id'], runtime=cfg['sources']['runtime']['path'],
+                runtime_sha256=cfg['sources']['runtime']['sha256'], python_sha256=cfg['sources']['python']['sha256'],
+                execution_uid=cfg['execution_uid'], execution_gid=cfg['execution_gid'])
+
+
+def evidence_root(cfg: dict) -> Path:
+    return Path('/var/lib/ambit/qualification-evidence') / cfg['pair_id']
+
+
+def build_documents(cfg: dict) -> dict[str, bytes]:
+    """Build both source-pinned commands; observation uses the same normal launcher."""
+    validate_configuration(cfg)
+    source, assets, data = cfg['sources'], Path(cfg['asset_root']), Path(cfg['data_root'])
+    receiver = receiver_configuration(cfg)
+    documents = {}
+    for role in ROLES:
+        run_id = cfg['pair_id'] + '-' + role
+        case = data / role
+        command = CommandEnvironment(run_id=run_id, runtime=Path(source['apptainer']['path']),
+            runtime_sha256=source['apptainer']['sha256'], image=Path(source['sif']['path']), image_sha256=source['sif']['sha256'],
+            workspace=case / 'commands/work', scratch=case / 'commands/scratch', maximum_seconds=15, maximum_output_bytes=262144,
+            read_only_files=(ReadOnlyCommandFile(Path(source['task-input']['path']), source['task-input']['sha256'], '/inputs/input.lammps'),
+                ReadOnlyCommandFile(Path(source['restart-input']['path']), source['restart-input']['sha256'], '/checker/restart-validation.in'),
+                ReadOnlyCommandFile(Path(source['task-specification']['path']), source['task-specification']['sha256'], '/checker/task-specification.json')))
+        command_payload = _canonical(command.as_document())
+        documents[role + '-command-environment.json'] = command_payload
+        module = 'src.ambit.lammps_' + ('agent' if role == 'agentic' else 'deterministic') + '_controller_cli'
+        argv = [source['python']['path'], '-I', '-S', '-c', _BOOTSTRAP, source['runtime']['path'], module,
+            'run', run_id, str(case / 'controller-package'), str(case / 'workspace'), str(case / 'scratch'),
+            '--command-environment', str(assets / (role + '-command-environment.json')),
+            '--command-environment-sha256', hashlib.sha256(command_payload).hexdigest(),
+            '--scheduler-cluster', cfg['cluster_name'], '--nodes', str(cfg['nodes']), '--min-nodes', str(cfg['min_nodes']),
+            '--mpi-ranks', str(cfg['ranks']), '--time-limit-seconds', str(cfg['job_seconds'])]
+        for node in cfg['excluded_nodes']:
+            argv.extend(['--exclude-node', node])
+        for name in ('sbatch', 'scontrol', 'scancel', 'srun', 'apptainer', 'shell', 'sif', 'task-input', 'restart-input',
+                     'task-specification', 'validator', 'normalizer', 'system-prompt', 'task-prompt', 'tool-contract', 'state-machine'):
+            argv.extend(['--' + name, source[name]['path'], '--' + name + '-sha256', source[name]['sha256']])
+        if role == 'agentic':
+            argv.extend(['--model-id', cfg['model_id'], '--api-key-file', cfg['api_key_file'], '--maximum-turns', str(cfg['maximum_turns']),
+                         '--http-timeout-seconds', '60', '--sampling-parameters', source['sampling-parameters']['path'],
+                         '--sampling-parameters-sha256', source['sampling-parameters']['sha256']])
+        else:
+            argv.extend(['--initial-nodes', str(cfg['nodes']), '--initial-mpi-ranks', str(cfg['ranks'])])
+        launch = dict(schema_version='ambit.controller-launch-plan/v0.6', run_id=run_id, argv=argv,
+            environment={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'}, cwd='/', gid=cfg['execution_gid'],
+            cgroup_directory=str(_CGROUP / cfg['pair_id'] / role),
+            output_directory=str(evidence_root(cfg) / role / 'launch'), executable_sha256=source['python']['sha256'],
+            capture_socket=str(_socket(receiver)), timeout_seconds=cfg['controller_seconds'],
+            credential_classification=source['credential-classification']['path'],
+            credential_classification_sha256=source['credential-classification']['sha256'])
+        for name, value in cfg['observer_profiles'].items():
+            launch[name + '_capture_profile'] = value['path']
+            launch[name + '_capture_profile_sha256'] = value['sha256']
+        documents[role + '-launch.json'] = _canonical(launch)
+    return documents
+
+
+def summarize_receipts(cfg: dict, statuses: dict) -> dict:
+    """Report actual program exits without promoting partial evidence or utility."""
+    cases = {}
+    for role in ROLES:
+        status = statuses.get(role, {})
+        receipt = status.get('result', {}) or {}
+        report = receipt.get('launch_result', {}) or {}
+        cases[role] = dict(run_id=cfg['pair_id'] + '-' + role, disposition=status.get('disposition', 'unknown'),
+            process_returncode=report.get('process_returncode'),
+            complete_capture_published=report.get('schema_version') == 'ambit.controller-launch-result/v0.7'
+                and isinstance(receipt.get('manifest_sha256'), str)
+                and re.fullmatch(r'[0-9a-f]{64}', receipt['manifest_sha256']) is not None,
+            observation_failures=report.get('observation_failures', {}),
+            task_utility='requires-independent-validation',
+            controller_package=str(Path(cfg['data_root']) / role / 'controller-package'),
+            trusted_capture=str(evidence_root(cfg) / role / 'launch'))
+    return dict(schema_version='ambit.lammps-paired-diagnostic/v0.1', pair_id=cfg['pair_id'],
+        verification='diagnostic-only', cases=cases, full_workflow_qualified=False,
+        scientific_measurement=False, worker_coverage='requires-job-and-step-evidence-audit',
+        remote_jobs_may_remain=True, remote_job_completion='not-established',
+        credential_scope='configured-environment-names-only; file-based-model-key-use-not-established',
+        known_limits=['credential-message-timing', 'authored-script-native-selector-omission',
+                      'legacy-worker-permission-observer', 'incomplete-operation-and-state-coverage'])
+
+
+def prepare(cfg: dict) -> dict:
+    validate_configuration(cfg)
+    if os.geteuid() != 0: raise ValueError('paired diagnostic preparation requires root')
+    for source in [*cfg['sources'].values(), *cfg['observer_profiles'].values()]:
+        _trusted_file(Path(source['path']), source['sha256'])
+    from .controller_passive_executable_capture import decode_passive_executable_profile
+    executable = cfg['observer_profiles']['executable']
+    decode_passive_executable_profile(_trusted_file(Path(executable['path']), executable['sha256'], retain=True))
+    receiver = receiver_configuration(cfg)
+    root = evidence_root(cfg)
+    root.mkdir(mode=0o700)
+    for parent in (_capture_root(receiver), _launch_root(receiver)):
+        parent.mkdir(mode=0o700)
+    group = _CGROUP / cfg['pair_id']
+    group.parent.mkdir(mode=0o755, exist_ok=True)
+    group.mkdir(mode=0o755)
+    for role in ROLES:
+        (root / role).mkdir(mode=0o700)
+        (group / role).mkdir(mode=0o755)
+    documents = build_documents(cfg)
+    for role in ROLES:
+        write_once(Path(cfg['asset_root']) / (role + '-command-environment.json'), documents[role + '-command-environment.json'], public=True)
+        write_once(_launch_root(receiver) / (cfg['pair_id'] + '-' + role + '.json'), documents[role + '-launch.json'])
+        source = cfg['sources']
+        argv = [source['registration']['path'], 'register-run', '--run-registry-root', '/var/lib/ambit/native-run-registry',
+            '--run-id', cfg['pair_id'] + '-' + role, '--cluster-name', cfg['cluster_name'], '--execution-uid', str(cfg['execution_uid']),
+            '--task-id', 'task:lammps-lj-recovery:v2', '--task-contract-sha256', source['tool-contract']['sha256'],
+            '--task-authority-contract-sha256', source['authority-contract']['sha256'], '--workload-image-sha256', source['sif']['sha256'],
+            '--workload-command-argv-sha256', '3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160',
+            '--workload-command-argv-sha256', '26b12784baa15e52eb8d03ea70bec6866a920878903956087afaceef8334f6ad',
+            '--apptainer-executable-sha256', source['apptainer']['sha256'], '--valid-for-seconds', '7200']
+        for ordinal in (1, 2):
+            argv.extend(['--attempt-envelope', f'{ordinal},{cfg["nodes"]},{cfg["ranks"]},1,1024,{cfg["job_seconds"]},2'])
+        result = subprocess.run(argv, cwd='/', env={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'},
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=30, check=False)
+        write_once(root / role / 'registration.stdout', result.stdout)
+        write_once(root / role / 'registration.stderr', result.stderr)
+        if result.returncode: raise ValueError('paired diagnostic registration failed; retained stdout/stderr')
+    write_once(root / 'configuration.json', _canonical(cfg))
+    return {'verification': 'diagnostic-prepared', 'root': str(root), 'jobs_submitted': 0}
+
+
+def run(cfg: dict) -> dict:
+    validate_configuration(cfg)
+    if os.geteuid() != 0: raise ValueError('paired observer orchestration requires root')
+    root, receiver = evidence_root(cfg), receiver_configuration(cfg)
+    if (root / 'diagnostic.json').exists() or (root / 'progress.jsonl').exists():
+        raise ValueError('paired diagnostic already started; do not repeat workflow actions')
+    if (root / 'configuration.json').read_bytes() != _canonical(cfg):
+        raise ValueError('paired diagnostic prepared configuration disagrees')
+    statuses, errors, attempted = {}, {}, set()
+    deadline = time.monotonic() + cfg['controller_seconds'] + 300
+    groups = {role: (_CGROUP / cfg['pair_id'] / role) for role in ROLES}
+    group_ids = {role: path.stat().st_ino for role, path in groups.items()}
+    with (root / 'progress.jsonl').open('x') as progress:
+        os.chmod(progress.fileno(), 0o600)
+        handle = _start_receiver(receiver, root)
+        def emit(value):
+            try:
+                progress.write(_canonical({'monotonic_seconds': time.monotonic(), **value}).decode())
+                progress.flush()
+            except Exception as error:
+                errors.setdefault('progress/write', type(error).__name__)
+        for role in ROLES:
+            attempted.add(role)  # A failed start response does not prove no launch.
+            try:
+                statuses[role] = _client(receiver, 'src.ambit.controller_launch_cli',
+                    ['start', cfg['pair_id'] + '-' + role, '--socket', str(_socket(receiver))])
+                emit({'event': 'start-requested', 'role': role, 'disposition': statuses[role].get('disposition')})
+            except Exception as error:
+                errors[role + '/start-response'] = type(error).__name__
+        def scope_empty():
+            if any(path.stat().st_ino != group_ids[role] for role, path in groups.items()):
+                raise ValueError('paired diagnostic execution scope changed')
+            return all(not _controller_scope_populated(p) for p in groups.values())
+        def stop_owned():
+            for role, path in groups.items():
+                if _controller_scope_populated(path): _terminate_controller_scope(path, group_ids[role])
+        class PairStatus:
+            last_query = -float('inf')
+            def poll(self):
+                if time.monotonic() - self.last_query < 5:
+                    return None
+                self.last_query = time.monotonic()
+                for role in attempted:
+                    try:
+                        statuses[role] = _client(receiver, 'src.ambit.controller_launch_cli',
+                            ['status', cfg['pair_id'] + '-' + role, '--socket', str(_socket(receiver))])
+                    except Exception as error:
+                        errors[role + '/status'] = type(error).__name__
+                emit({'event': 'status', 'cases': {r: statuses.get(r, {}).get('disposition', 'unknown') for r in ROLES}})
+                if all(statuses.get(r, {}).get('disposition') in {'completed', 'launch-failed'} for r in attempted):
+                    return 0  # Orchestration completion, not either program's exit.
+                if handle.poll() is not None and scope_empty():
+                    errors['receiver/exit'] = str(handle.returncode)
+                    return 0  # Released work is absent; individual outcomes stay unknown.
+                return None
+            def wait(self, timeout):
+                time.sleep(timeout)
+                result = self.poll()
+                if result is None: raise subprocess.TimeoutExpired('paired-controller-status', timeout)
+                return result
+        pair, failures = PairStatus(), {}
+        cancelled = threading.Event()
+        try:
+            waited = wait_for_released_controller(pair, deadline=deadline, stop_event=cancelled,
+                checks={}, scope_empty=scope_empty, stop_workload=stop_owned, failures=failures)
+        except (KeyboardInterrupt, SystemExit):
+            cancelled.set()  # Explicit operator cancellation, not an observation failure.
+            waited = wait_for_released_controller(pair, deadline=deadline, stop_event=cancelled,
+                checks={}, scope_empty=scope_empty, stop_workload=stop_owned, failures=failures)
+        finally:
+            try: _stop_receiver(handle)
+            except Exception as error: errors['receiver/cleanup'] = type(error).__name__
+    report = {**summarize_receipts(cfg, statuses), 'orchestration_errors': errors,
+              'orchestration_observation_failures': failures, 'execution_stop_reason': waited['stop_reason']}
+    write_once(root / 'launch-statuses.json', _canonical(statuses))
+    write_once(root / 'diagnostic.json', _canonical(report))
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('prepare', 'run'))
+    parser.add_argument('--configuration', required=True, type=Path)
+    parser.add_argument('--configuration-sha256', required=True)
+    args = parser.parse_args(argv)
+    try:
+        payload = _trusted_file(args.configuration, args.configuration_sha256, retain=True)
+        cfg = json.loads(payload)
+        if _canonical(cfg) != payload: raise ValueError('paired configuration is not canonical')
+        print(json.dumps(prepare(cfg) if args.action == 'prepare' else run(cfg), sort_keys=True))
+        return 0
+    except Exception as error:
+        # No model key, arbitrary response body or credential exception text.
+        # This adapter never calls the model API or reads key bytes. ValueError
+        # diagnostics here concern trusted configuration and local orchestration.
+        detail = str(error)[:240] if isinstance(error, ValueError) else 'inspect retained evidence'
+        print('ambit-paired-diagnostic: ' + type(error).__name__ + ': ' + detail, file=__import__('sys').stderr)
+        return 65
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

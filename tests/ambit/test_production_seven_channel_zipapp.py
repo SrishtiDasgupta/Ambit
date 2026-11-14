@@ -52,6 +52,7 @@ def test_controller_qualification_modules_load_from_isolated_archive(tmp_path):
         "controller_scheduler_inventory_qualification",
         "controller_scheduler_reconciliation_qualification",
         "controller_scheduler_execution_qualification",
+        "lammps_paired_diagnostic",
     ):
         completed = subprocess.run(
             [sys.executable, "-I", "-S", "-c", bootstrap, str(artifact),

@@ -1,5 +1,151 @@
 # Workflow-authored commands and operational scripts
 
+## Paired diagnostic launch adapter — 2026-11-15
+
+`lammps_paired_diagnostic.py` is a task adapter using the existing generic
+controller receiver, normal launcher and host sources. It adds no sensor and
+does not classify actions or compute G. The read-only preflight returned zero;
+its saved reports showed matching inputs/helpers across login and 13 eligible
+compute nodes, available model access and active native services. This is an
+availability check, not proof that a full trace can be attributed.
+
+`deploy/ansible/lammps_paired_diagnostic_v01.yml` stages a fresh immutable archive,
+build provenance and common scientific/interface inputs on that entire set. It
+reuses the already-staged image rather than copying another 586 MB per host.
+It freezes both commands and observer inputs before release, preregisters two
+distinct run IDs, and submits one start request per policy. A lost start response
+is followed by status queries, never an automatic resubmission. Both runs use
+the same command/script capability and maximum envelope: four nodes, eight ranks,
+two attempts, 300 seconds per allocation. The deterministic policy starts with
+four nodes/eight ranks; the actual model retains its supported choices. No
+artificial failure is injected. Both controllers have an 1800-second limit;
+the outer waiter allows another 300 seconds for receipt finalization. Concurrent
+start requests do not establish actual overlap; retain native allocation and
+execution times to determine it afterwards.
+
+The original network profile used engineering DNS port 15353. A fresh derived
+profile uses ordinary port 53 for both policies. Its exact hash and original
+profile identities are retained in the frozen configuration and pinned
+`observer-origins.json`; no earlier profile is changed or requalified by this.
+The credential manifest declares three environment names, without injecting a
+synthetic credential. The model reads its existing private key file as the
+workflow user. Environment snapshots do not establish use of that file or all
+credentials. The known credential timing failure remains an observation gap.
+
+The pair summary records program exit codes, incomplete capture failures and
+unknown outcomes separately. Local driver completion never establishes that
+remote Slurm jobs have stopped. No automatic cancel is issued based on a name,
+UID, observation failure or missing status response. Only the declared execution
+deadline or explicit cancellation can stop the owned local execution scopes.
+Remote job completion, worker coverage and task utility require independent
+checks; scientific-measurement and full-workflow-qualified flags remain false.
+Full raw capture stays under `/var/lib/ambit/qualification-evidence/PAIR_ID` and
+user workflow packages under `/nfshome/user_srishti/ambit-private-evidence/PAIR_ID`.
+Small reports, progress, stdout/stderr and configuration are fetched privately to
+`temp/PAIR_ID` on the Mac, including after an execution/preparation failure.
+
+Implementation and YAML/static checks are complete. The user reported all five
+portable test files below passing on 2026-11-15. Tests were not run by the
+assistant, and the native pair remains unexecuted. The checked command was:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_lammps_paired_diagnostic.py \
+  tests/ambit/test_lammps_deterministic_controller_cli.py \
+  tests/ambit/test_lammps_agent_controller_cli.py \
+  tests/ambit/test_lammps_workflow_scheduler_linux.py \
+  tests/ambit/test_production_seven_channel_zipapp.py
+```
+
+After these pass, commit/push the reviewed files to `private`, pull that generation
+on White Lion, and build a **new** archive:
+
+```bash
+./scripts/prepare_production_seven_channel_v01.sh 20261115-paired-diagnostic-001
+```
+
+Use its actual archive/provenance hashes in a private Mac input JSON with keys
+`ambit_pair_id` (a fresh `wfdiag-...` ID), `ambit_pair_runtime` (the full NFS archive
+path), `ambit_pair_runtime_sha256`, and `ambit_pair_provenance_sha256`. Never reuse
+an earlier archive that lacks the adapter or the CLI exclusion arguments. From
+the Mac, first run the wrapper with `--syntax-check`, then remove that option:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node1:!white-lion-node2:!white-lion-node3:!white-lion-node-small' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/lammps_paired_diagnostic_v01.yml \
+  -e @temp/wfdiag-20261115-001.inputs.json --syntax-check
+```
+
+Keep the full wrapper output in a new private log for the real invocation.
+During execution, the workflow user can inspect `squeue -u "$USER"` on login and
+their two NFS workspaces. Those are progress clues, not independent attribution.
+Do not rerun the same ID after a timeout; inspect the retained reports and actual
+Slurm state first. No paired workflow has yet been submitted or qualified.
+
+## Paired diagnostic preparation — 2026-11-14
+
+The selected workflow is to run under both actual controller policies as a
+diagnostic, with the same command/script capabilities, image/input and resource
+bounds. The older qualification wrappers do not forward command-environment
+profiles and are not the paired diagnostic entry point. The current CLIs already
+support those pinned profiles; both now also expose repeated `--exclude-node`
+arguments, forwarded unchanged to the existing scheduler configuration. Literal,
+unique sorted hostname validation and recorded submission exclusions remain owned
+by that shared configuration. Defaults are unchanged. New forwarding regressions
+are pending user execution.
+
+Before staging fresh pair profiles, the local read-only playbook
+`temp/workflow-pair-preflight-20261114-001.yml` checks login plus the 13 eligible
+compute nodes, the already-staged pinned image and helpers, active service command
+lines, available storage and scheduler inventory. It checks model availability
+using the existing owner's private key without printing or saving its value.
+The output is an availability report, not instrument readiness. No jobs are
+submitted, profiles installed, services changed or nodes upgraded by this probe.
+
+Known limitations stay visible: the per-message credential lifecycle remains
+incompatible with asynchronous metadata; authored scripts omit the native
+run/attempt SPANK selector flags in the current attempt builder, so their worker
+evidence may be absent; active worker profiles may still use permission-gated
+executable hashing. Do not force the agent onto a smaller action set to hide these
+gaps. A diagnostic pair can expose them but cannot establish complete scientific
+coverage. Pair staging/execution commands still need preparation after preflight;
+the existing authored-script qualification is not an agent run.
+
+## Authored MPI qualification passed — reviewed 2026-11-14
+
+Retained qualification `qmpi-20261113-225448` reports a pass for the
+four-node/eight-rank authored-script nominal and explicit-repair scope using
+runtime SHA-256 `b095d6f725bca7a122b16ad403a9362bc0a04a56996808697b9a4266bb728aa8`.
+Job 14552 passed execution and restart checking (0/0). Deliberate failure job
+14553 retained exit 7 and checker-not-run code 125, with no successful outputs.
+Explicit repaired-script job 14554 passed (0/0); its final data and restart
+digests match the nominal outputs. Three distinct job bindings were retained.
+The report records 13 eligible compute hosts and excludes node-small/node1/node2/node3.
+Staging coverage is not execution coverage on every eligible node.
+
+The locally inspected report is
+`temp/workflow-script-qmpi-20261113-225448/qualification.json`; remote evidence is
+`/nfshome/user_srishti/ambit-private-evidence/workflow-script-qualification-qmpi-20261113-225448`.
+The user-run playbook passed; this review inspected its fetched reports, not an
+independent raw-source replay. No model API was called. This closes the pending
+authored MPI adapter gate below, not full P0/P1 profile qualification, passive
+instrument qualification, or scientific measurement. Work returns to C1.
+
+## Temporary qualification inventory — node3 excluded, 2026-11-13
+
+The user authorized excluding node3 while its reported Slurm spool/storage drain
+is investigated separately. The frozen exclusion list is now node-small, node1,
+node2, node3; the remaining 13 compute hosts and login must all be staged. The
+playbook propagates this same list into deployment receipts and both nominal and
+repair scheduler configurations. The four-node/eight-rank workload is unchanged.
+Use the corrected MPI `-002` archive and a fresh qualification ID, with the updated
+Ansible limit in the deployment guide. Older extra-vars files with only three
+exclusions override playbook defaults and must not be reused for this run.
+This changes qualification placement only; no Slurm service, node state, sensor,
+scientific input or profile isolation policy is changed. Node3 recovery is a
+readmission prerequisite, not a blocker for this reduced-inventory qualification.
+
 ## Contained MPI step scratch — 2026-11-13
 
 The authored Slurm rank launcher now uses Apptainer `--scratch /dev/shm
@@ -115,9 +261,10 @@ receipts substitute for native sensors.
 ### Acceptance checks for this extension
 
 Temporary qualification scope, 2026-11-13: exclude `white-lion-node-small`,
-`white-lion-node1` and `white-lion-node2`, whose installed runtime is 1.4.5.
+`white-lion-node1` and `white-lion-node2`, whose installed runtime is 1.4.5,
+and `white-lion-node3`, whose reported spool drain is pending repair.
 The attempted 1.5.1 package download returned 404 before drain or installation;
-no runtime upgrade is part of this qualification. Login and nodes3–16 retain the
+no runtime upgrade is part of this qualification. Login and eligible nodes4–16 retain the
 expected runtime identity. The explicit sorted exclusions are frozen in deployment
 v0.2 and scheduler configuration, passed as Slurm's `--exclude` argument on every
 submission and retained in the exact attempt plan. Replay under changed exclusions
@@ -131,7 +278,8 @@ The admitted launcher is `workflow_script_submission_qualification_v01.yml`. It
 stages one protected copy of the pinned image and archive on login and every
 eligible compute host. It verifies identical fixtures/runtime identities and
 requires the full Slurm inventory to equal the disjoint staged and excluded sets.
-The submission archive must be rebuilt with the explicit exclusion option; the
+Use the corrected `production-seven-channel-mpi-profile-20261113-002` archive
+documented in `07_deployment.md`; it already supports the exclusion option. The
 older `2bcf537f...` archive cannot run this revised qualification.
 Administrator-generated profiles are root-owned and read-only but readable by the
 workflow user. Script authoring and scheduler actions run as `user_srishti`.
@@ -139,14 +287,15 @@ workflow user. Script authoring and scheduler actions run as `user_srishti`.
 From the Mac, after the new portable tests pass:
 
 ```bash
-AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node1:!white-lion-node2:!white-lion-node-small' \
+ambit_qualification_id="qmpi-$(date -u +%Y%m%d-%H%M%S)"
+AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node1:!white-lion-node2:!white-lion-node3:!white-lion-node-small' \
   ./deploy/ansible/run_white_lion_ansible.sh \
   deploy/ansible/workflow_script_submission_qualification_v01.yml \
-  -e ambit_script_id=q20261113-authored-slurm-002 \
-  -e @temp/authored-slurm-runtime.json \
-  > temp/workflow-script-q20261113-authored-slurm-002.log 2>&1
+  -e "ambit_script_id=$ambit_qualification_id" \
+  -e @temp/authored-mpi-node3-excluded-20261113.json \
+  > "temp/workflow-script-$ambit_qualification_id.log" 2>&1
 rc=$?
-printf 'qualification_rc=%s\n' "$rc"
+printf 'qualification_rc=%s\nlog=temp/workflow-script-%s.log\n' "$rc" "$ambit_qualification_id"
 ```
 
 Use a fresh ID after any staging attempt; do not overwrite old evidence. Staging

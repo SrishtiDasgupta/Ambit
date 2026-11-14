@@ -1,5 +1,57 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-15 — Implemented the paired diagnostic launch path
+
+Reviewed the successful user-run preflight: login and 13 eligible compute nodes
+had matching staged image/helper hashes, model availability and active native
+services. Added the paired task adapter and trusted staging playbook, reusing the
+existing generic observer and image. Both real policies receive common scientific
+inputs, command/script capabilities, budgets and observers with distinct data
+paths. A lost start response is never retried as a new submission. Unknown remote
+job state and incomplete observation remain explicit; no synthetic fault or
+credential was injected. Added regression cases for actual CLI/launch decoding,
+shared environments, socket bounds, rejected configurations, lost start responses,
+unqualified summaries and isolated-archive loading. YAML parsing/static whitespace
+checks were performed; Python/tests/Ansible/native execution remain user-run.
+The user subsequently reported all five requested portable test files passing.
+Fresh build and paired native execution are pending; this closes no coverage gate.
+
+## 2026-11-14 — Preparing an honest paired workflow diagnostic
+
+Recorded the user's decision to run the one selected case under deterministic and
+actual-model policies to expose remaining gaps. Audited older wrappers and current
+CLI paths; the wrappers omit command profiles and the CLIs lacked the scheduler
+exclusion option. Added that option to both existing CLIs, with forwarding
+regressions before the behavior change. Prepared a private local read-only testbed
+and model-availability probe; no remote command or job was run by the assistant.
+Pair staging and execution remain pending preflight and user tests. Keep known
+credential timing, authored-script native-selector and worker permission-source
+limitations explicit; do not change generic sensors to recognize LAMMPS or prune
+agent choices to improve coverage. Scientific collection remains gated separately.
+
+## 2026-11-14 — Replaced six-workflow ambition with one active study case
+
+The user directed focusing on one important workflow for all comparisons. Recorded
+the existing Slurm/Apptainer LAMMPS CPU/MPI lifecycle as the active case; the GPU
+pilot and T3--T6 are deferred. Selection is based on useful mechanisms and existing
+implementation, not unsupported usage rankings. Preserve common capabilities,
+genuine agent choices, task/oracle/fault admission and explicit uncertainty. The
+paper's empirical claims must be bounded to this case and platform. No sensor or
+coverage gate was disabled or retroactively passed by this documentation change.
+
+## 2026-11-14 — Diagnosed native passive-launch failure without weakening gates
+
+Inspected saved read-only diagnostics from passive-launch-001. The first worker
+succeeded (value 5/exit 0); host summaries report nine unique passive matches and
+the expected argument controls. Qualification failed because credential snapshot
+2 was incomplete; its empty inner snapshot is not absence evidence. The native
+records do not establish exactly which outer sampling operation failed. The old
+per-message credential lifecycle conflicts with asynchronous metadata delivery.
+This is a remaining design issue, not a passed native qualification or a reason
+to gate/stop the workload. Fixed the qualifier's masking missing-file error and
+added privacy-safe failed-snapshot phase/type/errno plus regressions. Tests are
+pending; credential sampling redesign remains open. Retained evidence is unchanged.
+
 ## 2026-11-14 — Passive qualification portable checks passed
 
 The user reports the requested tests passing for the passive qualifier, passive
