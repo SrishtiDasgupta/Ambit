@@ -1,5 +1,55 @@
 # AMBIT Architecture and Trust Boundaries
 
+## Observation and attribution before evaluation — confirmed 2026-11-14
+
+The next milestone uses one observation method for complete deterministic and
+agentic workflows. Trusted run enrollment, execution configuration and collection
+scope establish the observation boundary. Scientific task contract R, classifier
+decisions and G are separate evaluation inputs, not prerequisites for recording
+or attributing native actions. Existing contract-bound registry/enrollment code
+has not yet been fully separated; this section fixes the target and acceptance
+boundary rather than claiming that migration complete.
+
+Observation records action/outcome, workflow/job/step/process/container/resource
+associations, loss and ambiguity. Classification compares those facts with R;
+G independently establishes available authority; measurement uses their justified
+outputs. Resource/container identity needed for attribution remains necessary,
+with unresolved facts explicit. Exact-content certification is required where
+the particular claim depends on it, not as a universal gate on observation.
+
+Controller proposals are optional metadata. The first shared implementation now
+uses nonblocking submission and preserves actions/results when recording fails;
+it is pending portable/native verification. Receiver arrival does not prove a
+pre-action boundary. Neither proposal receipts nor the controller policy's own
+job list can replace independent native attribution and omission checks.
+The [active milestone](41_instrument_correction_plan_20261113.md#active-next-milestone-observation-and-attribution-for-both-policies--2026-11-14)
+requires native qualification for both workflow types before claiming completion.
+
+## Governing separation correction — 2026-11-13
+
+The confirmed [correction plan](41_instrument_correction_plan_20261113.md) governs
+current design and supersedes conflicting lifecycle directives in older sections.
+The harness owns execution choices, profiles, budgets and explicit cancellation;
+the platform enforces site permissions; AMBIT observes and evaluates. After
+release, collector failure invalidates evidence/claims rather than controlling
+workload execution. Pre-run setup, collector cleanup and workload cancellation
+have distinct owners and outcomes. Missing proposals cannot suppress/repeat an
+action or replace its actual result. Scientific R never acts as an allowlist.
+
+Permission-gated hashing and exec-stop tracing are not the corrected production
+route. Executable content/image evidence and complete bounded G remain unresolved
+design gates, not weakened claims. Preserve trusted enrollment, authentication,
+safe immutable evidence and exact joins. This is the target architecture; current
+code does not yet conform. See the [audit](40_observation_boundary_audit_20261113.md)
+for verified dependencies and the correction plan for tests and closure criteria.
+
+C0's [ownership and lifecycle contract](41_instrument_correction_plan_20261113.md#c0-closure-responsibilities-outcomes-and-acceptance-evidence)
+is the completed design baseline. In particular, later steps/child executions do
+not reopen measurement setup after the workflow has begun. Workload outcome,
+observer health/coverage and evaluation completeness are separate outputs. Test
+acceptance requires independent witnesses at the level of the claimed behavior;
+mocked process ordering or configuration strings cannot certify native isolation.
+
 [Previous: Glossary](02_glossary.md) · [Documentation index](README.md) ·
 [Next: Evidence and job graph](04_evidence_and_job_graph.md)
 

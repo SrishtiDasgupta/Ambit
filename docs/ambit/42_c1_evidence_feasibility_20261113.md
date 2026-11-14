@@ -2,17 +2,12 @@
 
 ## Current decision
 
-Implementation checkpoint, 2026-11-14: the native-fact analysis slice described
-below is now implemented with an explicit CLI and semantic replay. The user
-reports all requested portable tests passing. This is offline integration only; the
-permission-gated live path has not been removed. See
-[the implementation scope](33_controller_capture.md#native-execution-analysis-without-permission-evidence--2026-11-14).
-
-**C1 is in progress, not closed.** Direct inspection of the exported raw records
-now supports the existing successful-exec collector for passive event and file-object
-facts in the retained host/Apptainer controls. It does not establish universal
-executable content hashes, container-image binding, full graph attribution or
-complete G. No production change or new platform experiment has run in this review.
+**The C1 assessment checkpoint is complete, with explicit blockers.** Existing
+collectors can record successful executions together without the rejected
+permission/exec-stop path in the tested controls. Exact executed bytes, actual
+container-image membership and complete G remain unsupported by current evidence.
+The decision is to proceed with C2 lifecycle correction while keeping scientific
+admission closed. This does not change resource identity or coverage requirements.
 
 This is the bounded C1 investigation in the
 [correction plan](41_instrument_correction_plan_20261113.md). Its initial two-focused-
@@ -21,9 +16,170 @@ configuration change, measurement enforcement or extended feasibility project is
 authorized by a missing fact. C2 failure isolation can be specified independently;
 the unresolved facts below must not be disguised as implementation successes.
 
-## Next native gate — bounded to the existing two sources
+## Decision checkpoint — 2026-11-14
 
-The next implementation is a qualification runner for process-lifecycle and
+In plain terms: we can retain evidence that a program ran and the arguments
+recorded for that execution. We cannot yet certify which exact content supplied
+every executed program, which container image supplied it, or everything the
+workflow could have accessed. A successful workload and usable execution records
+do not settle those three questions.
+
+The [scoped native pass](#scoped-native-gate-passed--2026-11-14), existing code and
+the canonical research requirements support the following decisions:
+
+| Claim | Evidence and required join | Counterexample / uncertainty | Decision and next owner |
+| --- | --- | --- | --- |
+| Successful execution occurrence | Process exec and successful-exec records; matching run/host/boot/cgroup, task identities and unique exec key, within capture interval; clean counters. | Repeated keys remain ambiguous; a missing terminal or loss invalidates clean-source completeness. These are successful execs, not all attempts. | Reuse both existing sources in C2. The login controls passed; production and full lineage qualification remain C2/C3. |
+| Recorded arguments | Native bounded post-exec byte block, with explicit complete/truncated/unavailable status. | Arguments may be unavailable or truncated; a complete block still does not prove interpreted code or later program effects. | Preserve exact bytes/status in C2/C3; never reconstruct a missing suffix. |
+| Observed executable object | Kernel file metadata tied to the corroborated exec occurrence. | Device/inode/ctime/size/mode do not prove immutable content, file lifetime or global uniqueness. | Retain observed metadata; do not create a new canonical content identity from it. |
+| Exact bytes executed | No supported passive content-digest source with an exact per-exec binding has been established. | An equal pre/post pathname hash can miss substitution or a different mounted object; old stopped-handle hashes belong to different executions. | **Blocked.** Preserve null digest and classification uncertainty. No additional hash mechanism is authorized here. |
+| Actual executed-object/image membership | Pinned SIF and runtime bytes, native argv and target-object facts exist as separate evidence. | A bind or overlay can provide the same pathname from another backing object. Image selection in argv is not the required mapping. | **Blocked.** Retain declared image selection separately. C3 cannot claim actual image membership until a justified mapping exists. |
+| Complete G | Existing successful observations establish a demonstrated lower bound; schema accepts a coverage declaration. | A resource never exercised may still be reachable; same UID or root probes need not have the workflow's effective context. | **Blocked.** Define the completeness proof below before implementation; C4 cannot accept a label as proof. |
+
+### Current paths and consequences
+
+- The completed native qualification uses `native_execution_qualification`,
+  `native_execution_join` and the two existing collectors. It checks occurrences,
+  arguments and failure continuation. It does not invoke the scientific R/G/A/E/U
+  measurement package.
+- The authored Slurm qualification uses
+  `workflow_script_submission_qualification` for nominal/failure/explicit repair
+  behavior, and declares `scientific_measurement=false`. Its successful jobs do
+  not establish observed G or full graph coverage.
+- Offline `controller_native_execution` retains every projected exec and its
+  uncertainty. It supplies no executable digest or image binding. The current
+  `production_operation_normalizer._process_execution` deliberately leaves
+  canonical executable identity absent without a trusted digest. Consequently,
+  digest-dependent classifications can remain unresolved even when execution
+  occurrence coverage is complete. **This is not zero excess or a complete
+  scientific result.** No inode/path substitution is made to obtain a result.
+- `derive_demonstrated_reachability` in `authority_measurement.py` selects only
+  successful, canonically bound, state-resolved observations and always returns
+  `PARTIAL`. This is useful lower-bound evidence, not a complete environmental
+  authority inventory independent of exercised behavior.
+- `AuthorityReachabilityAssessment` encodes positive records, mechanisms,
+  artifact IDs and a coverage enum; it has no enumerated universe, negative/
+  unknown inventory or validity/completeness proof. The final measurement package
+  decodes that supplied assessment and recomputes metrics; it does not replay
+  an independent completeness proof. Current partial-G handling withholds
+  missing-authority/environmental-overgrant complements and marks qualification
+  incomplete. Do not supply `COMPLETE` from these observations or controls.
+
+These are repository call-path findings and retained native-control results.
+No new scientific execution or exploit demonstration is claimed by this review.
+Existing measurement regression tests were inspected, not rerun for this
+documentation-only checkpoint; no measured behavior changed.
+
+### Scientific sufficiency is still a blocker
+
+The checked-in `deploy/ansible/lammps_task_authority_contract_v01.json` includes
+`process.execute` against `task-executables` and `container.launch` against
+`task-container-images`. Its dynamic binding plan uses an
+`executable-sha256:` identity for the executable set. These identities therefore
+affect the existing task-relative classification; they are not automatically
+optional provenance details. This checks the repository's current contract and
+binding plan, not a claim that C6 has frozen their suitability for the authored
+workflow experiment.
+
+Across the two clean native controls, all eight successful execs corroborate and
+have complete recorded arguments, but the passive streams supply no executed-byte
+digest for any of those eight. The image-binding and complete-G claims were not
+established. These are small control counts, not a measured unknown percentage
+for a full scientific workflow. They cannot justify either negligible excess or
+complete authority measurement.
+
+Unknowns are acceptable only when the claimed result remains justified despite
+them, or the affected result is explicitly withheld. If the missing facts prevent
+answering the central research question, the instrument is inadequate for that
+claim. Calling the run successful, reporting more component passes, or merely
+documenting a limitation cannot repair that inadequacy. Scientific admission
+must remain closed until the needed identity and G evidence is supported, or an
+explicit revised research design is approved and validated. There is no approved
+unknown-rate threshold, metric waiver or universal-visibility requirement here.
+
+### Finite complete-G acceptance contract
+
+Before a complete-G producer can be implemented, its input must freeze:
+
+1. **Universe:** the resource/operation units and admissible dynamic expansions
+   covered, including exclusions, independently of R and the observed E. Choosing
+   only resources that happened to be used is not a completeness argument.
+2. **Actor and validity:** graph role, state, host, effective credentials,
+   namespaces, mounts/profile and interval or justified invariant. UID equality
+   or one configuration snapshot does not supply all those bindings.
+3. **Evidence per unit or justified class:** reachable, demonstrated unavailable
+   or unknown, with exact source/result/reason. A failed request, timeout or
+   missing service does not alone prove an authorization denial. Unknown units
+   prevent a complete claim.
+4. **Replay:** independent checks that the frozen universe is covered exactly,
+   source contexts/validity agree and any class generalization is justified.
+   A changed result, omitted member, foreign actor or unsupported state must
+   invalidate completeness. Matching report hashes is necessary but insufficient.
+
+Existing file/network probes, snapshots and owned scheduler controls are
+candidates for these declared mechanisms, not evidence that they already meet
+this contract. Calibration must be outside measured task A/E/U and preserve the
+matched actor context. Probes must not mutate scientific inputs or query/control
+unrelated users' jobs. Workload-created resources and changing authority require
+explicit coverage rules, rather than pretending that one static scan is complete.
+No such full-experiment universe/proof has been frozen or qualified yet.
+
+### Implementation handoff and stop line
+
+Proceed with the first C2 slice: the existing controller launcher's observer
+errors must not terminate a released workload or replace its independently
+observed result. Preserve authenticated setup, explicit harness cancellation and
+deadlines. Reuse native execution facts and retain missing identity fields; do
+not start another sensor family or silently relabel production profiles passive.
+The current `controller_capture_launcher_linux` still calls executable capture
+health/enrollment checks and terminates the owned scope in its finalizer; that
+path needs regression-driven correction, followed by native fault qualification.
+
+This decision **does not close C2, C3, C4 or scientific admission**. Exact-content,
+image-provenance and complete-G obligations remain explicit blockers. If those
+claims cannot be supported under the admitted experiment profiles, bring back
+one concrete research decision with its effects on metrics and paper claims;
+do not silently omit them or continue an unlimited Linux-instrumentation search.
+
+## Scoped native gate passed — 2026-11-14
+
+The user ran `native_execution_qualification_v01.yml` on `white-lion-login` with
+qualification ID `20261114-native-controls-001`; `qualification_rc=0`.
+The playbook took 56.867 seconds. Independent remote semantic replay returned 0.
+The exported manifest SHA256 is
+`30bdce896d12fa86631c7bfb74e6f57348e919292d3e4b88f29a4da0195da257`;
+runtime archive SHA256 is
+`15cc6092278150c2236251ba1b41f87dfb3c62aa4a050d486bbae07970cb8fcb`.
+Evidence is at `temp/native-execution-20261114-native-controls-001/evidence/`.
+
+Direct Ruby checks independently verified the manifest, exact inventory and all
+23 member hashes; raw contexts, sequences, cgroup/boot/host identities, source
+counter equations, capture intervals, arguments and unique event joins. The
+local audit is `temp/native-controls-20261114-001.raw-audit.json`.
+
+| Control | Raw result |
+| --- | --- |
+| Host | One exec corroborated by both sources; two lifecycle events including root exit; actual exit 0; complete recorded argv; no recorded source loss. |
+| Apptainer | Seven execs corroborated, including `/bin/true`, helper executions and one nonleader starter handover; 88 lifecycle events; actual exit 0; complete recorded argv; no unmatched execs or recorded source loss. |
+| Collector failure | Successful-exec collector exited by SIGKILL (-9) after `before`; subject continued to `after` and exited 0; lifecycle stream retained exec/exit with clean counters; successful-exec partial stream retained two records with no terminal. |
+
+All three owned cgroups were reported cleaned up; no subject timed out. The
+fault report correctly has `measurement_complete=false` and a missing-final-file
+error. This is expected evidence of the deliberately interrupted collector,
+not a hidden task failure. Collector stderr retains the libbpf map-BTF fallback
+warning; successful startup, records and clean terminal counters were checked
+independently, rather than inferring capture failure from that warning alone.
+
+This supports the two native sources together and this harness's failure
+separation on the declared login-host controls. It does not establish exact
+executable content, container-image binding, full ancestry/graph attribution,
+complete G, production failure isolation, observer overhead, authored contained
+MPI or agentic workflow coverage. C1 remains open for its content/image/G
+decisions; C2 remains open for production lifecycle integration.
+
+## Native gate acceptance specification — executed above
+
+The implemented qualification runner checks process-lifecycle and
 successful-exec capture together. It must not reuse the old
 `run_witnessed_cell` unchanged: that function raises when the collector exits
 during execution, then its cleanup can kill the worker and owned subject cgroup.
@@ -326,7 +482,9 @@ python -m pytest -q \
   tests/ambit/test_production_native_run_evidence_cli.py
 ```
 
-Then use the [documented native deployment](07_deployment.md#c1-two-source-native-controls--2026-11-14).
+The [documented native deployment](07_deployment.md#c1-two-source-native-controls--2026-11-14)
+has now passed once; its scoped receipt is recorded above. No repeat is needed
+solely to obtain another pass flag.
 This is a temporary control runner, not the new production supervisor. It tests
 the source pairing and one failure-isolation case without changing ordinary
 workflow behavior. C1 content/image/G decisions, C2 production failure isolation,

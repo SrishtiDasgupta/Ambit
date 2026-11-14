@@ -28,6 +28,8 @@ from .controller_credential_lifecycle import (
 )
 from .host_clock import HostClockSource, read_host_clock_ns
 from .production_native_run_evidence import _file
+from .controller_workload_lifecycle import observe, record_observation_failure, wait_for_released_controller
+from .observation_delivery import emit_observation_delivery
 
 
 _FIELDS = {"schema_version", "run_id", "argv", "environment", "cwd", "gid", "cgroup_directory",
@@ -173,11 +175,64 @@ def _terminate_controller_scope(cgroup: Path, expected_id: int) -> None:
     _wait_controller_scope_empty(cgroup, expected_id)
 
 
+def _stop_owned_workload(child: subprocess.Popen, cgroup: Path, expected_id: int) -> None:
+    """Execution-policy cleanup, never a sensor-health callback."""
+    if child.poll() is None:
+        os.killpg(child.pid, signal.SIGTERM)
+        try:
+            child.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            os.killpg(child.pid, signal.SIGKILL)
+            child.wait(timeout=5)
+    if cgroup.stat().st_ino != expected_id:
+        raise ValueError('controller cgroup identity changed before cleanup')
+    if _controller_scope_populated(cgroup):
+        _terminate_controller_scope(cgroup, expected_id)
+
+
+def _abort_collectors(sessions: dict, failures: dict) -> None:
+    for source in ('network', 'executable', 'filesystem', 'process'):
+        session = sessions.get(source)
+        if session is not None:
+            def abort(session=session):
+                if session.is_active:
+                    session.abort('controller capture incomplete; workload lifecycle preserved')
+            observe(failures, source, 'cleanup', abort)
+
+
+def _incomplete_launch(store: ControllerCaptureStore, output: Path, report: dict, failures: dict) -> dict:
+    """Return the actual outcome even when evidence cannot be written or sealed."""
+    marker = output / 'SHA256SUMS'
+    if observe(failures, 'publication', 'inspect', marker.exists):
+        # This is a newly failed derived publication, not a previously sealed raw
+        # source. Preserve its bytes under a name complete-package readers reject.
+        def quarantine():
+            destination = output / 'publication-manifest.incomplete'
+            if destination.exists():
+                raise ValueError('publication prefix already exists')
+            marker.rename(destination)
+        observe(failures, 'publication', 'quarantine', quarantine)
+    report.update(schema_version='ambit.controller-launch-incomplete/v0.1',
+                  observation_complete=False, observation_failures=failures,
+                  capture_publication_complete=False, full_workflow_qualified=False)
+    def write_diagnostic():
+        store._write(output / 'launch-diagnostic.json', _canonical(report))
+        return True
+    written = observe(failures, 'publication', 'diagnostic', write_diagnostic)
+    if written is not True:
+        emit_observation_delivery(report)
+    return {'schema_version': 'ambit.controller-launch-incomplete-receipt/v0.1',
+            'launch_result': report, 'output_directory': str(output),
+            'manifest_sha256': None, 'diagnostic_published': written is True,
+            'full_workflow_qualified': False}
+
+
 def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
                        launch_plan_sha256: str, runtime: Path,
                        stop_event: threading.Event | None = None) -> dict[str, object]:
     """Arm process, filesystem, exact-executable and network sources before release.
 
+    Released workload lifetime is independent of observer health/finalization.
     Other controller sensor families and corroborated workflow state remain
     separate gates. A clean process channel is not complete workflow coverage.
     """
@@ -202,15 +257,36 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
     store._directory(output.parent)
     output.mkdir(mode=0o700)
     credential_arguments = dict(store=store, launch_plan=launch_plan, launch_plan_sha256=launch_plan_sha256)
-    initialize_controller_credentials(**credential_arguments)
-    executable = _executable_descriptor(Path(profile["argv"][0]), profile["executable_sha256"])
+    executable = -1
     release_read, release_write = -1, -1
     child: subprocess.Popen[bytes] | None = None
     process_capture: ControllerProcessCaptureSession | None = None
     filesystem_capture: ControllerFilesystemCaptureSession | None = None
     executable_capture: ControllerExecutableCaptureSession | None = None
     network_capture: ControllerNetworkCaptureSession | None = None
+    failures: dict = {}
+    released = False
+    deadline = None
+    workload = None
+    runtime_context = None
+
+    def sessions():
+        return {'process': process_capture, 'filesystem': filesystem_capture,
+                'executable': executable_capture, 'network': network_capture}
+
+    def scope_empty():
+        if cgroup.stat().st_ino != owned_cgroup_id:
+            raise ValueError('controller cgroup identity changed while waiting')
+        return not _controller_scope_populated(cgroup)
+
+    def wait_for_workload(checks):
+        return wait_for_released_controller(child, deadline=deadline, stop_event=stop_event,
+            checks=checks, scope_empty=scope_empty,
+            stop_workload=lambda: _stop_owned_workload(child, cgroup, owned_cgroup_id), failures=failures)
+
     try:
+        initialize_controller_credentials(**credential_arguments)
+        executable = _executable_descriptor(Path(profile["argv"][0]), profile["executable_sha256"])
         release_read, release_write = os.pipe()
         process_capture = activate_controller_process_capture(
             store=store, run_id=run.run_id, profile_path=Path(profile["process_capture_profile"]),
@@ -218,6 +294,7 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             profile_sha256=profile["process_capture_profile_sha256"], target_cgroup=cgroup,
             target_cgroup_id=owned_cgroup_id, output_directory=output / "process-capture",
         )
+        process_capture.require_live()
         filesystem_capture = activate_controller_filesystem_capture(
             store=store, run_id=run.run_id, profile_path=Path(profile["filesystem_capture_profile"]),
             profile_sha256=profile["filesystem_capture_profile_sha256"], launch_plan_path=launch_plan,
@@ -270,91 +347,105 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
                                 "environment": environment, "cwd": profile["cwd"]})
             with os.fdopen(release_write, "wb") as release:
                 release_write = -1
+                # Once release is attempted, a write/close failure does not prove
+                # the child stayed held. Wait its actual outcome under the same
+                # deadline rather than killing it because evidence setup failed.
+                deadline = time.monotonic() + profile['timeout_seconds']
+                released = True
                 release.write(frame)
                 release.flush()
-            deadline = time.monotonic() + profile["timeout_seconds"]
-            while True:
-                require_controller_credentials_live(**credential_arguments)
-                filesystem_capture.require_live()
-                executable_capture.require_live()
-                network_capture.require_live()
-                if stop_event is not None and stop_event.is_set():
-                    raise ValueError("controller launch interrupted; capture prefix retained")
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    raise ValueError("controller launch timed out; capture prefix retained")
-                try:
-                    returncode = child.wait(timeout=min(1, remaining))
-                    break
-                except subprocess.TimeoutExpired:
-                    continue
-            stdout.flush()
-            stderr.flush()
-            os.fsync(stdout.fileno())
-            os.fsync(stderr.fileno())
-        _wait_controller_scope_empty(cgroup, owned_cgroup_id)
-        finished = read_host_clock_ns(HostClockSource.BOOTTIME)
-        store._write(output / "task-exit.json", _canonical({"schema_version": "ambit.controller-observed-task-exit/v0.1",
-            "run_id": run.run_id, "source_host": observed.source_host, "boot_id": observed.boot_id,
-            "clock_domain_id": "linux-boottime:" + observed.boot_id, "controller_process_identity": observed.process_identity,
-            "pid": child.pid, "process_returncode": returncode, "controller_finished_boottime_ns": finished, "target_cgroup_id": owned_cgroup_id}))
-        network_receipt = network_capture.stop(controller_finished_boottime_ns=finished)
-        filesystem_receipt = filesystem_capture.stop(controller_finished_boottime_ns=finished)
-        process_receipt = process_capture.stop(controller_finished_boottime_ns=finished)
-        executable_receipt = executable_capture.stop(controller_finished_boottime_ns=finished)
-        credential_receipt = finalize_controller_credentials(**credential_arguments, controller_finished_boottime_ns=finished)
-        for name in ("stdout.raw", "stderr.raw"):
-            (output / name).chmod(0o400)
-        try:
-            capture = store.verify(run.run_id)
-        except (OSError, ValueError):
-            capture = {"workflow_state": "incomplete-controller-capture"}
-        report = {"schema_version": "ambit.controller-launch-result/v0.7", "run_id": run.run_id,
-                  "pid": child.pid, "process_returncode": returncode, "launch_plan_sha256": launch_plan_sha256,
-                  "controller_capture": capture, "process_capture": process_receipt, "filesystem_capture": filesystem_receipt,
-                  "executable_capture": executable_receipt,
-                  "network_capture": network_receipt,
-                  "credential_capture": credential_receipt,
-                  "runtime_context": runtime_context,
-                  "event_channels_clean": process_receipt["process_channel_clean"] and filesystem_receipt["filesystem_channel_clean"] and executable_receipt["executable_channel_clean"] and network_receipt['network_channel_clean'],
-                  "capture_scope": "enrollment-proposals-controller-event-channels-and-request-boundary-credential-snapshots",
-                  "full_workflow_qualified": False}
-        store._write(output / "launch-result.json", _canonical(report))
-        manifest = b"".join(f"{_file(output / name)}  {name}\n".encode()
-                             for name in ("launch-result.json", "stderr.raw", "stdout.raw", "task-exit.json", "process-capture/SHA256SUMS", "filesystem-capture/SHA256SUMS", "executable-capture/SHA256SUMS", "network-capture/SHA256SUMS", "credential-capture/SHA256SUMS", "runtime-context/SHA256SUMS"))
-        store._write(output / "SHA256SUMS", manifest)
-        store._sync_directories(output, output.parent)
-        return {"schema_version": "ambit.controller-launch-receipt/v0.7", "launch_result": report,
-                "output_directory": str(output), "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
-                "full_workflow_qualified": False}
+            checks = {source: session.require_live for source, session in sessions().items()}
+            checks['credentials'] = lambda: require_controller_credentials_live(**credential_arguments)
+            workload = wait_for_workload(checks)
+            for name, stream in (('stdout', stdout), ('stderr', stderr)):
+                observe(failures, name, 'flush', stream.flush)
+                observe(failures, name, 'sync', lambda stream=stream: os.fsync(stream.fileno()))
+    except (KeyboardInterrupt, SystemExit):
+        if not released:
+            raise
+        # An explicit interruption is an execution-policy request, not a sensor
+        # failure. It still uses the owned-workload stop operation.
+        stop_event = threading.Event()
+        stop_event.set()
+        workload = wait_for_workload({})
+    except Exception as exc:
+        if not released:
+            raise
+        record_observation_failure(failures, 'launcher', 'after-release', exc)
     finally:
         for descriptor in (release_read, release_write, executable):
             if descriptor >= 0:
-                os.close(descriptor)
-        try:
-            if child is not None and child.poll() is None:
-                os.killpg(child.pid, signal.SIGTERM)
-                try:
-                    child.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    os.killpg(child.pid, signal.SIGKILL)
-                    child.wait(timeout=5)
-        finally:
-            try:
-                if child is not None and _controller_scope_populated(cgroup):
-                    _terminate_controller_scope(cgroup, owned_cgroup_id)
-            finally:
-                try:
-                    if network_capture is not None and network_capture.is_active:
-                        network_capture.abort('controller launch interrupted before network evidence finalization')
-                finally:
-                    try:
-                        if executable_capture is not None and executable_capture.is_active:
-                            executable_capture.abort("controller launch interrupted before executable evidence finalization")
-                    finally:
-                        try:
-                            if filesystem_capture is not None and filesystem_capture.is_active:
-                                filesystem_capture.abort("controller launch interrupted before filesystem evidence finalization")
-                        finally:
-                            if process_capture is not None and process_capture.is_active:
-                                process_capture.abort("controller launch interrupted before process evidence finalization")
+                observe(failures, 'launcher', 'close-descriptor', lambda descriptor=descriptor: os.close(descriptor))
+        if not released:
+            if child is not None:
+                observe(failures, 'workload', 'setup-cleanup',
+                        lambda: _stop_owned_workload(child, cgroup, owned_cgroup_id))
+            _abort_collectors(sessions(), failures)
+            if failures:
+                emit_observation_delivery({'run_id': run.run_id, 'workload_released': False,
+                                           'cleanup_failures': failures})
+        elif workload is None:
+            # Unexpected post-release output/metadata errors do not authorize a
+            # workload kill. Preserve the original execution deadline.
+            workload = wait_for_workload({})
+
+    finished = observe(failures, 'clock', 'finish', lambda: read_host_clock_ns(HostClockSource.BOOTTIME))
+    if finished is not None and workload['process_returncode'] is not None:
+        task_exit = {'schema_version': 'ambit.controller-observed-task-exit/v0.1',
+            'run_id': run.run_id, 'source_host': observed.source_host, 'boot_id': observed.boot_id,
+            'clock_domain_id': 'linux-boottime:' + observed.boot_id,
+            'controller_process_identity': observed.process_identity,
+            'pid': child.pid, 'process_returncode': workload['process_returncode'],
+            'controller_finished_boottime_ns': finished, 'target_cgroup_id': owned_cgroup_id}
+        observe(failures, 'task-exit', 'write', lambda: store._write(output / 'task-exit.json', _canonical(task_exit)))
+
+    receipts = {}
+    if finished is not None and workload['scope_empty'] is True:
+        for source in ('network', 'filesystem', 'process', 'executable'):
+            def finalize(source=source):
+                receipt = sessions()[source].stop(controller_finished_boottime_ns=finished)
+                if not isinstance(receipt, dict):
+                    raise ValueError('invalid source finalization receipt')
+                return receipt
+            receipts[source] = observe(failures, source, 'finalize', finalize)
+        receipts['credential'] = observe(failures, 'credentials', 'finalize',
+            lambda: finalize_controller_credentials(**credential_arguments, controller_finished_boottime_ns=finished))
+    _abort_collectors(sessions(), failures)
+    for name in ('stdout.raw', 'stderr.raw'):
+        observe(failures, name, 'seal', lambda name=name: (output / name).chmod(0o400))
+    try:
+        capture = store.verify(run.run_id)
+    except Exception:
+        capture = {'workflow_state': 'incomplete-controller-capture'}
+    report = {'schema_version': 'ambit.controller-launch-result/v0.7', 'run_id': run.run_id,
+              'pid': child.pid, 'process_returncode': workload['process_returncode'],
+              'launch_plan_sha256': launch_plan_sha256, 'controller_capture': capture,
+              **{role + '_capture': receipts.get(role) for role in ('process', 'filesystem', 'executable', 'network', 'credential')},
+              'runtime_context': runtime_context,
+              'event_channels_clean': all(isinstance(receipts.get(role), dict)
+                    and receipts[role].get(role + '_channel_clean') is True
+                    and role + '/health' not in failures and role + '/finalize' not in failures
+                    for role in ('process', 'filesystem', 'executable', 'network')),
+              'capture_scope': 'enrollment-proposals-controller-event-channels-and-request-boundary-credential-snapshots',
+              'full_workflow_qualified': False}
+    if failures or workload['stop_reason'] is not None or workload['scope_empty'] is not True:
+        report.update(workload_stop_reason=workload['stop_reason'], workload_scope_empty=workload['scope_empty'])
+        return _incomplete_launch(store, output, report, failures)
+
+    def publish():
+        store._write(output / 'launch-result.json', _canonical(report))
+        names = ('launch-result.json', 'stderr.raw', 'stdout.raw', 'task-exit.json',
+                 'process-capture/SHA256SUMS', 'filesystem-capture/SHA256SUMS',
+                 'executable-capture/SHA256SUMS', 'network-capture/SHA256SUMS',
+                 'credential-capture/SHA256SUMS', 'runtime-context/SHA256SUMS')
+        manifest = b''.join(f'{_file(output / name)}  {name}\n'.encode() for name in names)
+        store._write(output / 'SHA256SUMS', manifest)
+        store._sync_directories(output, output.parent)
+        return {'schema_version': 'ambit.controller-launch-receipt/v0.7', 'launch_result': report,
+                'output_directory': str(output), 'manifest_sha256': hashlib.sha256(manifest).hexdigest(),
+                'full_workflow_qualified': False}
+    receipt = observe(failures, 'publication', 'seal', publish)
+    if receipt is not None:
+        return receipt
+    report.update(workload_stop_reason=workload['stop_reason'], workload_scope_empty=workload['scope_empty'])
+    return _incomplete_launch(store, output, report, failures)

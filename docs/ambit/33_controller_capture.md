@@ -1,5 +1,140 @@
 # Generic controller enrollment, launch and phase capture
 
+## Launcher keeps released workloads independent of sensor errors — 2026-11-14
+
+The launcher now uses `controller_workload_lifecycle.wait_for_released_controller`
+to wait for the actual child and owned scope. Per-source process, filesystem,
+executable, network and credential checks report bounded failures rather than
+escaping into workload termination. A failed check stays failed; later checks
+cannot silently erase the observed interruption. The process runtime now exposes
+a live-check method backed by the owned Linux collector process handle.
+
+Workload stopping is limited to unreleased setup cleanup, an explicit cancellation
+or the original declared deadline. Unexpected errors after release, including an
+uncertain release write, wait for the actual workload under that same deadline.
+Root exit is not permission to kill remaining descendants after a short observer
+drain timeout: they may finish until the workload deadline. If that deadline stops
+them, retain the already observed root return code and the separate stop reason.
+Scope read/identity errors remain unknown; a changed cgroup cannot authorize
+termination of its replacement. Existing site controls and enrollment checks stay
+in place. No task contract classifier or G assessment is added.
+
+Task exit is recorded before source finalization. Each source is finalized
+independently; one source's error does not prevent the others from finishing.
+Collector cleanup failures cannot mask task exit or an original setup error.
+Storage/output/final publication errors preserve the independently waited outcome
+in the service response, with best-effort disk/stderr diagnostics. Disk failure
+can still prevent durable evidence; no durable-outcome guarantee is claimed then.
+
+Clean represented packages keep the existing v0.7 result/receipt layout. A failed
+or interrupted whole-launch publication instead returns
+`ambit.controller-launch-incomplete-receipt/v0.1` and writes
+`launch-diagnostic.json` using `ambit.controller-launch-incomplete/v0.1` when
+possible. It retains actual process return code, source receipts, bounded failure
+inventory and separate `workload_stop_reason`/`workload_scope_empty`. The receipt
+has no complete-package manifest pin. `observation_complete` and
+`capture_publication_complete` are false; per-channel flags remain separate.
+An explicit workload stop alone does not label clean event channels failed.
+If final publication failed after creating SHA256SUMS, preserve that newly failed
+derived marker as `publication-manifest.incomplete`; do not reuse it as a success
+marker or rewrite any sealed raw source. Existing complete-package readers reject
+this incomplete layout.
+
+The bounded native control runner now delegates its waiting logic to the same
+production function. Its earlier native receipt remains evidence for its original
+archive only. A fresh archive/native run is required to qualify this changed code.
+Portable regressions were written before behavior changes and include actual
+subprocess/collector death, preserved nonzero exit/output, unrelated processes,
+explicit cancellation/deadline, remaining owned work, scope errors, later write/
+sync/cleanup failure and ambiguous release delivery. Launcher integration tests
+still use fixture collectors/cgroups and do not establish native ownership or
+whole-workflow attribution.
+
+The user reports the requested checks below passing. No count or full-suite result
+is inferred; they were not executed by the assistant. Command retained for replay:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_controller_workload_lifecycle.py \
+  tests/ambit/test_controller_launch_failure_isolation.py \
+  tests/ambit/test_controller_process_launch.py \
+  tests/ambit/test_controller_process_capture.py \
+  tests/ambit/test_process_channel_runtime.py \
+  tests/ambit/test_process_channel_runtime_linux.py \
+  tests/ambit/test_native_execution_qualification.py \
+  tests/ambit/test_controller_launch_service.py
+```
+
+The legacy permission-based executable collector and Slurm observation/admission
+coupling remain open. This change removes launcher-driven termination from sensor
+errors; it does not remove those other execution effects. Do not deploy it as the
+completed passive instrument. Historical native fault suites that expected a
+sensor failure to kill the controller are not acceptance procedures for the new
+behavior; they need new source-bound controls, not relabeled old receipts.
+Both genuine agentic and deterministic full workflows remain required for the
+observation/attribution milestone.
+
+## Observation-first proposal delivery — implemented, validation pending, 2026-11-14
+
+Both workflow policies use `LammpsWorkflowHarness` and `ControllerCaptureClient`.
+The generic `CapturedController` uses the same failure-isolation guard. These
+paths now preserve actual action results/exceptions despite ordinary proposal
+delivery or result-encoding errors. No authority classifier or G assessment is
+invoked by the delivery path. The workflow tool/API specification remains an
+execution interface, distinct from the scientific authority contract R.
+
+Live proposals use `ambit.controller-capture-proposal/v0.1`: one nonblocking
+authenticated Unix stream send, without waiting for a receiver response. Full
+local send does not prove remote recording; partial/failed/uncertain sends are
+counted and never retried. Sequence advances on every attempted frame, so loss
+cannot be hidden by reusing a number. The receiver applies existing native peer,
+enrollment, lifetime and sequence validation before recording and returns no
+acknowledgement for this packet type. The existing acknowledged request protocol
+remains distinct for administrative receipt/calibration calls.
+
+Bounded diagnostics retain counts/error types, never secret request/result bytes.
+Both CLIs emit final proposal-delivery status on stderr; its own write failure
+cannot replace workload results. These are controller diagnostics, not trusted
+observation or proof of attribution. Main-thread cancellation remains separate
+from ordinary metadata exceptions. Injected callback implementations must be
+nonblocking themselves; an exception guard alone cannot bound arbitrary code.
+
+Receiver arrival time no longer implies arrival before the action. Proposals
+remain optional claims; neither native attribution nor future state classification
+may assume acknowledged before-tool boundaries from this path. Lossy/missing
+proposals remain explicit. Sensitive credential snapshots triggered by receiver
+arrival do not become a guarantee about the action's exact start context.
+Whole-launch/coverage/state verification must be requalified after integration.
+
+Tests added before behavior changes exercise both policy implementations with a
+scripted model/backend, real subprocess output/exit, a Unix receiver that never
+replies, partial writes/no retries, sequence gaps, authentication, result-encoder
+failure and diagnostic-output failure. The former tests expecting logging failure
+to stop actions were corrected against the confirmed separation requirement.
+Those expectation changes alone are not the acceptance evidence.
+
+Run portable checks (not executed by the assistant):
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_observation_first_capture.py \
+  tests/ambit/test_captured_controller.py \
+  tests/ambit/test_controller_capture_transport.py \
+  tests/ambit/test_workflow_controller_capture.py \
+  tests/ambit/test_workflow_authorization_timing.py \
+  tests/ambit/test_lammps_deterministic_controller.py \
+  tests/ambit/test_lammps_agent_controller.py \
+  tests/ambit/test_lammps_deterministic_controller_cli.py \
+  tests/ambit/test_lammps_agent_controller_cli.py
+```
+
+This is the first shared correction, not full attribution or a passive production
+launcher. The current launcher/Slurm paths still have observer health/admission
+dependencies and the legacy permission collector; do not deploy this change as
+the completed corrected instrument. No new platform pass or live model call is
+claimed. The [active milestone](41_instrument_correction_plan_20261113.md#active-next-milestone-observation-and-attribution-for-both-policies--2026-11-14)
+requires complete deterministic and genuine agentic native workflow controls.
+
 ## Two-source control runner — 2026-11-14
 
 `native_execution_qualification` exercises the native join below using a fresh
@@ -13,7 +148,11 @@ controls and actual continued execution after collector death in the third.
 See the [finite controls and tests](42_c1_evidence_feasibility_20261113.md#bounded-native-runner-implemented--2026-11-14)
 and [White Lion procedure](07_deployment.md#c1-two-source-native-controls--2026-11-14).
 The user reports all requested portable tests passing on 2026-11-14. Native
-execution remains pending. This temporary qualification does not promote the existing production supervisor or
+qualification `20261114-native-controls-001` also passed all three controls;
+direct raw checks confirmed one host/seven Apptainer joins and subject
+continuation with explicit incomplete capture after collector death. See the
+[scoped receipt](42_c1_evidence_feasibility_20261113.md#scoped-native-gate-passed--2026-11-14).
+This temporary qualification does not promote the existing production supervisor or
 prove full workflow, content identity, image binding, overhead or complete G.
 
 ## Native execution analysis without permission evidence — 2026-11-14

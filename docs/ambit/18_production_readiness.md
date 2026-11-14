@@ -1,5 +1,74 @@
 # AMBIT Production Readiness and Release Gates
 
+## Launcher failure isolation: portable pass reported; native check pending — 2026-11-14
+
+The launcher now preserves released workload execution and actual outcome when
+sensor health, observation finalization, cleanup or publication fails. Remaining
+owned descendants use the original execution deadline rather than an observer
+drain timeout. Explicit cancellation/deadline and unreleased setup cleanup retain
+their separate ownership. Incomplete captures receive a diagnostic/response
+instead of a success manifest; source quality and workload outcome stay separate.
+
+Regressions include real subprocesses/signals and source-integration fixtures.
+They were added before behavior changes. The user reports all requested tests
+passing; no count or full-suite result is inferred, and the assistant did not
+rerun Python. The existing
+bounded native runner now uses the production wait function, so a fresh native
+run after portable checks can validate this function on White Lion. No current
+platform pass is claimed. See [tests and limitations](33_controller_capture.md#launcher-keeps-released-workloads-independent-of-sensor-errors--2026-11-14).
+
+This does not close C2 or attribution: the legacy executable permission path,
+Slurm observation/admission dependency, observation-only enrollment and full
+graph validation for deterministic and genuine agentic workflows remain open.
+
+## Observation/attribution milestone for both workflows; first correction implemented — 2026-11-14
+
+The user confirmed that scientific classification and G follow observation and
+attribution. They must not gate collection. The active milestone is a complete
+native deterministic workflow and genuine agentic workflow with the same trusted
+collection/attribution method and independent known-action/graph witnesses.
+
+Implemented the first shared correction: optional proposal metadata uses one
+nonblocking send without waiting on an acknowledgement; ordinary logging/encoding
+failure preserves actual actions/results, with explicit bounded diagnostics and
+no scientific action retry. Added real subprocess/socket regressions and tests
+of both policy implementations with fixture backend/model. The user reports all
+requested tests passing; no count or full-suite result is inferred. The assistant
+did not rerun Python. No live model or native pass claimed.
+Passive controller launch, observer-independent Slurm integration, observation-only
+enrollment and complete job graph attribution remain open. This is not an admitted
+production release. See [scope/tests](33_controller_capture.md#observation-first-proposal-delivery--implemented-validation-pending-2026-11-14).
+
+## C1 assessment complete with scientific blockers — 2026-11-14
+
+The [decision checkpoint](42_c1_evidence_feasibility_20261113.md#decision-checkpoint--2026-11-14)
+admits existing native execution facts for bounded C2 implementation, while
+retaining explicit blockers for exact executed content, object/image provenance
+and complete G. The current task contract uses executable/image bindings, so
+these gaps cannot automatically be treated as optional reporting details.
+All eight execs in the clean controls corroborate, but no executed-byte digest
+is supplied by those passive streams; this is not a full-workflow uncertainty
+rate or a qualified authority measurement. Production integration and scientific
+collection remain gated. No acceptance threshold or scientific requirement was
+relaxed. This checkpoint changes research/development decisions only; no runtime,
+schema, collector or execution behavior changed.
+
+## Two-source native controls passed; production integration remains open — 2026-11-14
+
+Qualification `20261114-native-controls-001` passed on `white-lion-login` in
+56.867 seconds, with separate semantic replay returning 0. Direct local checks
+verified all 23 exported members against manifest
+`30bdce896d12fa86631c7bfb74e6f57348e919292d3e4b88f29a4da0195da257`.
+Both sources corroborate one host and seven Apptainer execs, including the final
+container command and a nonleader handover, with complete recorded arguments
+and zero recorded loss. Killing the successful-exec collector left the subject
+running: it printed `after` and exited 0 while capture remained explicitly
+incomplete. The other source and owned cleanup completed.
+
+This closes this three-control native gate only. Content/image/G decisions,
+production observer/workload lifecycle separation, full graph integration and
+observer-overhead controls remain open. See the [raw receipt and limits](42_c1_evidence_feasibility_20261113.md#scoped-native-gate-passed--2026-11-14).
+
 ## Three native execution controls: portable pass reported; native run pending — 2026-11-14
 
 Added a bounded standalone runner for host exec, Apptainer exec and actual

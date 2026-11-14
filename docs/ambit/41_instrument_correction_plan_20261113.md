@@ -15,6 +15,61 @@ why correction is needed. The canonical research plan governs decisions.
 
 ## Fixed design rules
 
+### Active next milestone: observation and attribution for both policies — 2026-11-14
+
+The user confirmed that collection/attribution precedes scientific classification
+and G. Use the same trusted method for deterministic and agentic workflows, with
+no treatment-specific attribution shortcut. Enrollment/configuration and legitimate
+execution limits remain distinct from the later scientific task contract.
+
+The milestone is a complete native workflow observation and attribution package
+for each policy type. It must retain controller, scheduler, jobs, every step/rank,
+container/runtime, worker and support/validation activity, actual outcomes, loss
+and unresolved associations. It must not require R, classifier decisions or G to
+start observing. Unknown exact-content/image facts must remain unknown and must
+not erase observed executions. They still block any attribution claim that
+actually needs them. Neither a zero-unknown claim nor a universal code-integrity
+claim is introduced.
+
+Acceptance uses one declared supported CPU/MPI topology, both policies and:
+
+- Nominal execution and explicit failure/diagnosis/retry, with independently
+  retained scheduler and native task/process/container witnesses.
+- A genuine model-driven agentic run; scripted model decisions qualify local
+  control flow only. A label saying "agentic" is not evidence of such a run.
+- The same collection path and coverage checks for both policies. Neither a
+  scheduler gateway nor proposal delivery defines which native actions count.
+- Missing/failed proposal delivery, including an unresponsive receiver: actions
+  continue and native attribution remains independently testable.
+- Observer crash/loss/storage failure after release: actual workload behavior and
+  outcomes survive; incomplete evidence cannot pass as complete coverage.
+- Owned unrelated same-UID activity, foreign sources, duplicate/omitted steps,
+  resource substitution and short/nonleader/image-mounted exec controls.
+- Every declared positive-control action and required graph edge accounted for;
+  unresolved required attribution fails this milestone. Other observed unresolved
+  records remain visible and counted. No classification score or G result can
+  substitute for attribution evidence.
+
+The shared proposal-dependency slice is implemented and the user reports its
+requested portable tests passing:
+nonblocking, unacknowledged optional metadata plus bounded failure diagnostics;
+before/after/result-encoding failures cannot suppress or replace an action. Tests
+cover both actual policy implementations with fixture backend/model and separate
+real subprocess/socket controls. The next launcher slice is now implemented with
+tests pending: source health/finalization/publication errors preserve actual
+workload results, remaining owned work retains its original deadline, and explicit
+cancellation still uses the execution-policy stop path. The native controls now
+share its production wait code and require a fresh qualification. The legacy
+executable permission collector, Slurm admission coupling, contract-bound
+enrollment and full graph integration remain open. Neither slice completes the
+attribution milestone or establishes a live agentic native qualification.
+
+Next implementation order is passive controller capture and lifecycle correction,
+observation-only enrollment, native job/step enrollment and whole-workflow graph
+validation for both policy types. Scientific classification and G follow as
+separate work. The earlier proposed G-before-attribution ordering below is
+superseded by this user-confirmed milestone.
+
 - The harness owns declared execution profiles, budgets and explicit cancellation.
   Backends execute requests and disclose assistance. Site services enforce site
   permissions. R is a classification reference, not an execution allowlist.
@@ -171,7 +226,7 @@ platform-qualified.
 | ID | Work and exit criterion | Status / old TODO mapping |
 |---|---|---|
 | C0 | Freeze responsibilities, failure semantics, scope and acceptance evidence in the governing plan and component design. | **Complete — design/specification only, Nov 13.** Exit review above. Implementation does not yet conform. |
-| C1 | Decide executable/object/content/image claims and the evidence route for bounded G. For each claim record source, join, uncertainty and a counterexample. Produce a feasible route or explicit blocker within the first two focused working days. | **In progress Nov 14:** [raw evidence audit and next gate](42_c1_evidence_feasibility_20261113.md). Export checked; native-fact analysis implemented and user reports portable tests passing. Two-source unpaused native qualification remains pending. Exact content/image binding and complete G remain unproven. No new IMA/kernel project or scope reduction by default. |
+| C1 | Decide executable/object/content/image claims and the evidence route for bounded G. For each claim record source, join, uncertainty and a counterexample. Produce a feasible route or explicit blocker within the first two focused working days. | **Assessment checkpoint complete Nov 14; scientific obligations blocked:** [decision, evidence and counterexamples](42_c1_evidence_feasibility_20261113.md#decision-checkpoint--2026-11-14). Existing native sources support successful exec/argv/object facts in the scoped controls. Exact executed content, executed-object/image provenance and complete G lack supported evidence routes. Proceed only with bounded C2 lifecycle correction; no scientific admission, identity substitution, scope reduction or new kernel project is authorized. |
 | C2 | Separate observer and workload lifecycles across controller launcher, SPANK integration, proposal delivery and executable capture. Fault injection must show workload continuation, preserved actual outcomes and explicit incomplete evidence. | Open. Corrects dependencies across old 3–5/12. |
 | C3 | Integrate container/device applicability, corroborated per-host state and all attributable jobs/steps into one complete graph. Preserve unknown identities and prove omission/duplication detection, including non-gateway routes. | Open. Old 5–7, with scoped old 4 reused and changed integration requalified. |
 | C4 | Connect that graph to the actual final measurement path, including justified G inputs, occurrence limits, ambiguity, unknown outcomes and failed-versus-denied distinctions. Independently replay one full-run package. | Open. Old 8–9; cannot close from synthetic inputs or partial G alone. |
@@ -187,6 +242,66 @@ implement only the approved observation route and applicability requirements.
 Unsolved required facts remain blockers, not implicitly accepted omissions.
 
 ## Implementation sequence and reviewable increments
+
+### Proposed finite completion route — 2026-11-14
+
+This is a recommendation following the C1 decision and the user's request for a
+way to finish. It changes no identity schema, contract, execution profile,
+qualification threshold or scientific admission. Any identity/claim-model change
+must be explicitly agreed and versioned in the canonical plan before affected
+collection. Existing raw evidence must retain its original interpretation.
+
+The governing question remains authority exercise across a complete workflow,
+compared between direct execution, deterministic recovery and agentic control
+under the same state-aware task contract and declared runtime profiles. AMBIT
+is not a general binary-integrity, cluster-protection or universal monitoring
+project. Exact content identity is mandatory where the contract/claim requires
+it; it must not silently become a prerequisite for every other observable fact.
+
+| Package | Concrete completion work | Required refutation/acceptance evidence |
+| --- | --- | --- |
+| C1 identity and C3 runtime mapping | Decide the identity needed for each authority claim. First test whether verified fixed-software/image inventories can be joined to actual kernel objects, namespaces, mount backing and lifetimes. A content catalog alone is insufficient. Keep mutable/authored code distinct; do not ban it to make collection pass. | Known host/image target, changed object at the same path, bind replacing an image member, short/nonleader exec, and writable content. Wrong source must never acquire the approved identity. No pauses or permission gating. |
+| C1/C4 bounded G | Freeze resource/operation scope independently of R and observed E, and effective actor/state/profile validity. Combine justified existing policy mechanisms with separate owned capability controls. Bind positive/negative/unknown evidence and replay completeness. | Known reachable/unavailable/unknown controls, changed credentials/mount/profile, omitted unit and foreign-source substitution. Outside-universe observations stay visible and cannot be discarded to preserve completeness. |
+| C2 workload independence | Correct controller health/finalization, proposal recording, Slurm hooks and executable collection dependencies using the existing passive sources. | Crash each observer, fail proposal/storage delivery, and interrupt publication while actual children/jobs continue; real outcomes survive. Explicit deadline/cancellation must still work. |
+| C3 whole graph and state | Connect controller, all jobs/steps/ranks, runtime invocations, workers and support/checker operations using existing discovery/registry/scheduler sources. Bind state per host/clock domain. | One full workflow, with deliberate omitted/duplicate/foreign steps and ambiguous state. Registration alone must not stand for discovery. |
+| C4 final evaluation | Select one native-source-to-final-measurement path; replay R/G/A/E/U and uncertainty through it. Distinguish which evidence each claimed result needs. | Occurrence-limit excess survives deduplication; unknown outcomes are not failures/denials; ambiguous decisions remain uncertain; incomplete G does not yield complement metrics. |
+| C5 analysis operations | Reuse bounded workers for independent analysis/replays; bound scratch, memory and storage; preserve atomic publication, progress and interruption recovery. | Serial/parallel derived results agree, workers actually overlap, and failure/full storage/interruption cannot publish success. |
+| C6/C7 scientific and instrument admission | Reconcile the task contract/resource rules and independent oracle with authored workflows. Qualify both execution profiles and meaningful agent choices, then the integrated instrument. | Required/unrelated/state-dependent actions, wrong scientific output, matched interfaces/budgets, full native nominal/failure/cancellation runs and repeated observer-enabled/disabled controls. |
+
+**First proof, before a broad rollout:** finish the identity/mount counterexample
+control and specify a defensible bounded-G universe/mechanism for the admitted
+CPU/MPI use case and both intended profiles. Fixed-code catalogs are a candidate,
+not an established solution. A pathname, inode tuple or pre/post pathname hash
+alone cannot discharge the proof. If required content/image evidence cannot be
+established, stop that branch and return one concrete identity/claim-design
+decision; do not add an indefinite kernel project or weaken a test expectation.
+The previously agreed two-focused-working-day feasibility stop rule remains.
+
+Then integrate one deterministic full workflow early, using its missing evidence
+to drive C2–C4 rather than extending standalone sensor features. Follow with an
+agentic qualification through the same interface/profile and the full C7 matrix.
+Do not collect comparative scientific results until admitted. C5 and independent
+C6 work may overlap stable interfaces; no extra agent or remote process is
+started by this recommendation.
+
+Complete G is needed for environmental-overgrant and missing-authority claims.
+It is not mathematically required to compare a known exercised authority unit
+with a justified R. This distinction does not waive current admission: the
+current whole-result qualification flag remains incomplete for partial G. Any
+future per-claim qualification change must explicitly preserve each result's
+dependencies and the experiment's declared contributions. An unknown that affects
+the central claimed comparison is a blocker, not a cosmetic limitation.
+
+Technical basis and limits: Apptainer documents read-only image content together
+with [bind/overlay behavior](https://apptainer.org/docs/user/1.5/bind_paths_and_mounts.html);
+therefore a selected image does not identify every visible object. Linux documents
+[mount namespace view/source/device data and mount-ID reuse](https://www.kernel.org/doc/html/v5.15/filesystems/proc.html#proc-pid-mountinfo-information-about-mounts),
+so a later mount snapshot is not automatic event-time provenance.
+[fs-verity](https://www.kernel.org/doc/html/v5.15/filesystems/fsverity.html)
+can provide an enforced-content digest on supported enabled files, with a digest
+different from ordinary whole-file SHA256. It is not evidence of support on the
+current White Lion filesystems and is not a proposed platform conversion here.
+No candidate mechanism is marked platform-qualified by this review.
 
 1. **First: failure specification and evidence decision.** Write the lifecycle
    outcome matrix and semantic tests before behavior changes. In parallel with

@@ -32,6 +32,8 @@ def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enroll
               "filesystem_capture_profile": "/var/lib/ambit/controller-profiles/filesystem.json",
               "filesystem_capture_profile_sha256": "c" * 64,
               "executable_capture_profile": "/var/lib/ambit/controller-profiles/executable.json", "executable_capture_profile_sha256": "e" * 64}
+    if descendants_remain:
+        launch['timeout_seconds'] = 1
     launch_path = tmp_path / "launch.json"
     launch_path.write_bytes(_canonical(launch))
     launch_path.chmod(0o400)
@@ -72,6 +74,8 @@ def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enroll
 
     class Capture:
         is_active = True
+        def require_live(self):
+            pass
         def stop(self, *, controller_finished_boottime_ns):
             assert controller_finished_boottime_ns == 180
             events.append("drain")
@@ -205,8 +209,6 @@ def setup_launch(tmp_path: Path, monkeypatch, *, readiness_failure=False, enroll
         events.append("terminate-scope")
         (cgroup / "cgroup.events").write_text("populated 0\n")
     monkeypatch.setattr(module, "_terminate_controller_scope", terminate_scope)
-    if descendants_remain:
-        monkeypatch.setattr(module, "_wait_controller_scope_empty", lambda *args: (_ for _ in ()).throw(ValueError("descendants remain")))
     options = dict(store=captured, launch_plan=launch_path,
                    launch_plan_sha256=hashlib.sha256(launch_path.read_bytes()).hexdigest(), runtime=tmp_path / "runtime.pyz")
     return events, options
@@ -248,15 +250,17 @@ def test_sensor_readiness_failure_prevents_controller_spawn(tmp_path: Path, monk
     assert not (tmp_path / "output/SHA256SUMS").exists()
 
 
-def test_credential_failure_stops_the_owned_launch_and_preserves_no_success(tmp_path, monkeypatch):
+def test_credential_failure_preserves_task_outcome_and_reports_incomplete_capture(tmp_path, monkeypatch):
     events, options = setup_launch(tmp_path, monkeypatch)
     def failed(**kwargs):
         raise ValueError("credential capture failed")
     monkeypatch.setattr(module, "require_controller_credentials_live", failed)
-    with pytest.raises(ValueError, match="credential capture failed"):
-        module.launch_controller(**options)
-    assert "terminate-child" in events
-    assert "abort-network" in events and "abort-capture" in events
+    receipt = module.launch_controller(**options)
+    assert receipt['launch_result']['process_returncode'] == 0
+    assert 'credentials/health' in receipt['launch_result']['observation_failures']
+    assert receipt['launch_result']['observation_complete'] is False
+    assert "terminate-child" not in events and 'terminate-scope' not in events
+    assert {'network-drain', 'executable-drain', 'filesystem-drain', 'drain'} <= set(events)
     assert not (tmp_path / "output/SHA256SUMS").exists()
 
 
@@ -283,12 +287,18 @@ def test_enrollment_failure_never_releases_controller_and_aborts_after_reaping(t
     assert not (tmp_path / "output/SHA256SUMS").exists()
 
 
-def test_background_descendants_prevent_clean_finalization(tmp_path: Path, monkeypatch) -> None:
+def test_remaining_descendants_use_declared_deadline_instead_of_observer_drain_timeout(tmp_path: Path, monkeypatch) -> None:
     events, options = setup_launch(tmp_path, monkeypatch, descendants_remain=True)
-    with pytest.raises(ValueError, match="descendants remain"):
-        module.launch_controller(**options)
-    assert events[-5:] == ["terminate-scope", "abort-network", "abort-executable", "abort-filesystem", "abort-capture"]
-    assert "drain" not in events
+    receipt = module.launch_controller(**options)
+    report = receipt['launch_result']
+    assert report['process_returncode'] == 0
+    assert report['workload_stop_reason'] == 'workload-deadline'
+    assert report['workload_scope_empty'] is True
+    assert report['observation_failures'] == {}
+    assert report['event_channels_clean'] is True
+    assert 'terminate-scope' in events
+    assert 'terminate-child' not in events
+    assert {'network-drain', 'executable-drain', 'filesystem-drain', 'drain'} <= set(events)
     assert not (tmp_path / "output/SHA256SUMS").exists()
 
 
@@ -363,8 +373,9 @@ def test_executable_exit_prevents_release_and_aborts_all_owned_captures(tmp_path
 
 def test_observed_task_exit_survives_later_executable_join_failure(tmp_path, monkeypatch):
     events, options = setup_launch(tmp_path, monkeypatch, executable_finalization_failure=True)
-    with pytest.raises(ValueError, match="executable join failed"):
-        module.launch_controller(**options)
+    receipt = module.launch_controller(**options)
+    assert receipt['launch_result']['process_returncode'] == 0
+    assert 'executable/finalize' in receipt['launch_result']['observation_failures']
     result = json.loads((tmp_path / "output/task-exit.json").read_bytes())
     assert result["process_returncode"] == 0
     assert result["pid"] == 1234
@@ -396,10 +407,12 @@ def test_network_loss_does_not_change_task_exit_but_invalidates_trace_quality(tm
     assert report['event_channels_clean'] is False
 
 
-def test_network_finalization_failure_retains_task_exit_and_aborts_other_sources(tmp_path, monkeypatch):
+def test_network_finalization_failure_retains_task_exit_and_finishes_other_sources(tmp_path, monkeypatch):
     events, options = setup_launch(tmp_path, monkeypatch, network_finalization_failure=True)
-    with pytest.raises(ValueError, match='network finalization'):
-        module.launch_controller(**options)
+    receipt = module.launch_controller(**options)
+    assert 'network/finalize' in receipt['launch_result']['observation_failures']
     assert json.loads((tmp_path / 'output/task-exit.json').read_bytes())['process_returncode'] == 0
-    assert events[-4:] == ['abort-network', 'abort-executable', 'abort-filesystem', 'abort-capture']
+    assert events[-1] == 'abort-network'
+    assert {'filesystem-drain', 'executable-drain', 'drain'} <= set(events)
+    assert 'terminate-child' not in events and 'terminate-scope' not in events
     assert not (tmp_path / 'output/SHA256SUMS').exists()

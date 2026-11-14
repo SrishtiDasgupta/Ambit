@@ -11,6 +11,7 @@ from typing import Callable, Protocol
 
 from .controller_capture import ControllerCaptureStore, ControllerProcessObservation, _canonical
 from .controller_capture_linux import observe_controller_process
+from .observation_delivery import ObservationDelivery
 from .schemas.state_change_records import WorkflowStageV02
 from .schemas.workflow_launch_request import launch_document
 from .schemas.workflow_inspection_request import inspection_document
@@ -21,6 +22,7 @@ from .storage.jsonl_workflow_tool_journal import encode_workflow_tool_journal
 
 
 _REQUEST = "ambit.controller-capture-request/v0.1"
+_PROPOSAL = "ambit.controller-capture-proposal/v0.1"
 _RESPONSE = "ambit.controller-capture-response/v0.1"
 _MAX = 64 * 1024
 
@@ -65,7 +67,7 @@ def handle_controller_capture_request(
         return _canonical({"schema_version": _RESPONSE, "collector_runtime_sha256": store.runtime_sha256,
                            "disposition": "capture-receiver-ready", "verification": "pass"})
     if (not isinstance(value, dict) or set(value) != {"schema_version", "run_id", "action", "event"}
-            or value.get("schema_version") != _REQUEST or value.get("action") != "record"
+            or value.get("schema_version") not in {_REQUEST, _PROPOSAL} or value.get("action") != "record"
             or _canonical(value) != payload):
         raise ValueError("controller capture request is invalid")
     subject = observe_controller_process(pid=peer_pid) if observer is None else observer(peer_pid)
@@ -73,43 +75,53 @@ def handle_controller_capture_request(
                            peer_uid=peer_uid, subject=subject)
     if after_record is not None:
         after_record(value["run_id"], value["event"], receipt)
+    if value['schema_version'] == _PROPOSAL:
+        # Live workflows send optional metadata without waiting for a receipt.
+        # Authentication and recording use exactly the same native peer checks.
+        return b''
     return _canonical({"schema_version": _RESPONSE, "run_id": value["run_id"],
                        "receipt": receipt, "verification": "pass"})
 
 
 class ControllerCaptureClient:
-    """Controller-side producer of proposals with root-authenticated receipts."""
+    """Send optional metadata to an authenticated receiver without waiting on it.
 
-    def __init__(self, *, run_id: str, socket_path: Path, timeout_seconds: float = 10) -> None:
-        if not socket_path.is_absolute() or ".." in socket_path.parts or timeout_seconds <= 0:
+    A local send is not proof of durable receipt or native action attribution.
+    Failed/partial sends are not retried; sequence gaps remain detectable.
+    """
+
+    def __init__(self, *, run_id: str, socket_path: Path) -> None:
+        if not socket_path.is_absolute() or ".." in socket_path.parts:
             raise ValueError("controller capture client configuration is invalid")
-        self.run_id, self.socket_path, self.timeout_seconds = run_id, socket_path, timeout_seconds
+        self.run_id, self.socket_path = run_id, socket_path
         self._sequence = 0
+        self._delivery = ObservationDelivery()
+
+    @property
+    def delivery_status(self) -> dict:
+        return {**self._delivery.status,
+                'locally_submitted': self._delivery.attempts - self._delivery.failures,
+                'dropped_or_uncertain': self._delivery.failures,
+                'receiver_acknowledgement': 'not-requested'}
 
     def _send(self, stage: WorkflowStageV02, kind: str, payload: bytes) -> None:
-        event = {"sequence": self._sequence + 1, "stage": stage.value,
-                 "kind": kind, "payload_sha256": hashlib.sha256(payload).hexdigest()}
-        request = _canonical({"schema_version": _REQUEST, "action": "record", "run_id": self.run_id, "event": event})
-        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
-            connection.settimeout(self.timeout_seconds)
-            connection.connect(str(self.socket_path))
-            _pid, uid, _gid = peer_identity(connection)
-            if uid != 0:
-                raise ValueError("controller capture service is not root-authenticated")
-            connection.sendall(request)
-            response = json.loads(receive_line(connection))
-        if (set(response) != {"schema_version", "run_id", "receipt", "verification"}
-                or response.get("schema_version") != _RESPONSE or response.get("run_id") != self.run_id
-                or response.get("verification") != "pass"
-                or response["receipt"].get("sequence") != event["sequence"]
-                or type(response["receipt"].get("sequence")) is not int
-                or response["receipt"].get("request_sha256") != hashlib.sha256(_canonical(event)).hexdigest()
-                or response["receipt"].get("evidence_kind") != "proposed"):
-            raise ValueError("controller capture receipt is invalid")
         self._sequence += 1
+        event = {"sequence": self._sequence, "stage": stage.value,
+                 "kind": kind, "payload_sha256": hashlib.sha256(payload).hexdigest()}
+        request = _canonical({"schema_version": _PROPOSAL, "action": "record", "run_id": self.run_id, "event": event})
+        def send_once():
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+                connection.setblocking(False)
+                connection.connect(str(self.socket_path))
+                _pid, uid, _gid = peer_identity(connection)
+                if uid != 0:
+                    raise ValueError("controller capture service is not root-authenticated")
+                if connection.send(request) != len(request):
+                    raise OSError('partial controller proposal send; outcome unknown')
+        self._delivery.attempt(send_once)
 
     def propose(self, *, stage: WorkflowStageV02, kind: str, payload: bytes) -> None:
-        """Record any controller's proposal; payload bytes are committed by hash."""
+        """Submit any controller's proposal; payload bytes are represented by hash."""
         if not isinstance(stage, WorkflowStageV02) or not isinstance(payload, bytes):
             raise ValueError("controller proposal is invalid")
         self._send(stage, kind, payload)

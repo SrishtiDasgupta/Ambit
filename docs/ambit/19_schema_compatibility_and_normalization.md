@@ -1,5 +1,62 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Incomplete controller launch diagnostics preserve workload outcomes — 2026-11-14
+
+New `ambit.controller-launch-incomplete/v0.1` diagnostics and
+`ambit.controller-launch-incomplete-receipt/v0.1` responses retain independently
+waited process return code, successfully finalized source receipts, bounded
+source/operation error types/errno, and workload stop/scope status. The complete
+publication pin is null. A diagnostic is not a sealed complete capture and its
+mere existence or successful service return does not establish coverage.
+Clean v0.7 represented launch packages keep their current layout/semantics.
+Interrupted/failed publication does not enter that layout as a success.
+
+`event_channels_clean` reflects source receipts and observed health failures.
+It is separate from whole-launch publication completeness and actual workload
+exit. A requested cancellation or deadline alone does not dirty clean source
+channels; a root exit 0 does not prove that all remaining descendants finished.
+Unknown scope or exit remains unknown. Existing task-exit schema is retained for
+established return code and clock; if it cannot be durably written, the actual
+waited result can still be returned, with publication failure explicit.
+
+No raw sensor schema, classifier, G or canonical identity change is made. New
+process live checks use the owned collector handle. The native qualification
+runner now shares production waiting code and requires a fresh native receipt
+after portable checks; its previous pass is not transferred to this code version.
+
+## Optional nonblocking controller proposals — 2026-11-14
+
+New `ambit.controller-capture-proposal/v0.1` is a controller metadata packet using
+the existing record payload and native peer/enrollment/lifetime checks, with no
+response acknowledgement. Receiver records keep their existing proposed-evidence
+schema; a local send is not a recording receipt. Existing acknowledged request
+messages remain separately identifiable. No raw sensor schema changes.
+
+`ambit.controller-proposal-delivery/v0.1` identifies bounded stderr diagnostics
+for attempts, ordinary failures and transport-local submitted/uncertain counts.
+The diagnostics establish neither platform attribution nor durable receipt.
+Missing sequence frames remain detectable. Arrival timestamps must not be
+interpreted as acknowledged pre-action boundaries. Existing scientific state/
+coverage paths are not relabeled qualified under this transport.
+
+Scientific R/G/classification is not required by this delivery slice. Full
+observation-only enrollment and native attribution integration remain pending;
+legacy registry contract pins are not claimed removed by this change. Both policy
+paths share the new behavior, with portable/native qualification still pending.
+
+## C1 decision preserves identity and G semantics — 2026-11-14
+
+The canonical plan now records the [C1 decision](42_c1_evidence_feasibility_20261113.md#decision-checkpoint--2026-11-14).
+No schema or canonical identity changes accompany it. Observed file metadata
+does not replace `executable-sha256:` identity; declared image choice does not
+become actual object/image membership. Absent evidence remains unresolved.
+Successful, state-resolved operations support partial demonstrated G only.
+Current measurement complements remain unavailable for partial G; the coverage
+enum is not an independently replayed completeness proof. A complete-G producer
+must first bind an independently frozen universe, effective context/validity,
+per-unit evidence and completeness argument. This is a prerequisite and blocker,
+not an implemented new schema or claim of a verified producer.
+
 ## Native execution control report — 2026-11-14
 
 `ambit.native-execution-qualification/v0.1` owns a closed three-cell report:
@@ -12,7 +69,11 @@ death, continuing successful subject and other clean source are recorded.
 Content identity, image identity, complete G, scientific measurement and
 production failure-isolation qualification stay false. Existing raw schema
 versions and production profiles do not change. The user reports the requested
-portable tests passing on 2026-11-14; native execution remains pending.
+portable tests passing on 2026-11-14. Native qualification
+`20261114-native-controls-001` passed with independent remote replay and local
+raw/hash checks. The fault control retains an explicit incomplete measurement
+alongside successful task exit. The [receipt](42_c1_evidence_feasibility_20261113.md#scoped-native-gate-passed--2026-11-14)
+qualifies this report on the three controls only.
 `measurement_complete` refers only to the declared paired exec inventory and
 recorded arguments; incomplete arguments cannot pass the clean controls. It is
 not completeness of authority measurement. OS read errors use stable errno

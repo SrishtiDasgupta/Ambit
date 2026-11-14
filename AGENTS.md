@@ -10,6 +10,20 @@ nodes, container invocations, processes, and resources.
 The canonical research plan is `agentic_hpc_security_plan.md`. If implementation or
 analysis conflicts with it, amend the plan before collecting affected data.
 
+## Communication with the user
+
+Use plain, easy language in conversation by default. Keep explanations concrete
+and explain unavoidable technical terms in everyday words. Avoid unexplained
+jargon, acronyms and invented labels.
+
+Use technical or scientific language when the user requests it, or when preparing
+scientific writing, precise scope decisions or similar formal material. Keep any
+accompanying explanation accessible. This preference concerns communication; code,
+schemas and formal scientific artifacts should retain the terminology they need.
+
+When discussing progress, explain what changed, why it matters, what was actually
+tested and what comes next. Clearly distinguish completed work from remaining work.
+
 ## Active implementation boundary
 
 Current product code is limited to:

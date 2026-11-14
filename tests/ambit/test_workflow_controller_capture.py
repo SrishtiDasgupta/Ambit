@@ -7,7 +7,7 @@ from src.ambit.schemas.workflow_tool_protocol import WorkflowToolName
 from tests.ambit.test_lammps_workflow_harness import Backend, runtime_facts, call
 
 
-def test_capture_failure_before_dispatch_cannot_silently_run_the_backend() -> None:
+def test_capture_failure_cannot_suppress_backend_and_is_reported() -> None:
     class Capture:
         def before_tool(self, value):
             raise OSError("capture unavailable")
@@ -15,10 +15,11 @@ def test_capture_failure_before_dispatch_cannot_silently_run_the_backend() -> No
             raise AssertionError("unexpected end")
     backend = Backend()
     harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=backend, capture=Capture())
-    with pytest.raises(OSError, match="capture unavailable"):
-        harness.execute(call(harness, WorkflowToolName.PREPARE_RUN))
-    assert backend.calls == []
-    assert harness.exchanges == ()
+    response = harness.execute(call(harness, WorkflowToolName.PREPARE_RUN))
+    assert response.exchange.result.outcome.value == 'succeeded'
+    assert backend.calls == [('prepare', runtime_facts().run_id)]
+    assert len(harness.exchanges) == 1
+    assert harness.observation_delivery['failures'] == 2
 
 
 def test_capture_sees_attempts_and_results_including_denied_calls() -> None:

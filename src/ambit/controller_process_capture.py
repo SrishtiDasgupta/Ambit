@@ -256,6 +256,9 @@ class ControllerProcessCaptureSession:
     def is_active(self) -> bool:
         return self.runtime.is_active
 
+    def require_live(self) -> None:
+        self.runtime.require_live()
+
     def stop(self, *, controller_finished_boottime_ns: int) -> dict[str, object]:
         native = self.runtime.stop()
         _artifacts(self.profile, self.store.trusted_uid)

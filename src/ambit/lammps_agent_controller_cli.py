@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from .controller_capture_transport import ControllerCaptureClient
+from .observation_delivery import emit_observation_delivery
 from .workflow_command_execution import load_command_environment
 
 from .lammps_agent_controller import LammpsAgentModelConfiguration
@@ -300,18 +301,21 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
         timeout_seconds=arguments.http_timeout_seconds,
     )
     model = CanonicalLammpsAgentModel(transport)
-    return run_lammps_agent_controller_package(
-        harness=harness,
-        model=model,
-        model_configuration=model_configuration,
-        system_prompt=sources["system_prompt"],
-        task_prompt=sources["task_prompt"],
-        destination=arguments.destination,
-        maximum_turns=arguments.maximum_turns,
-        qualification_kill_after_decision_checkpoint_sequence=(
-            arguments.qualification_kill_after_decision_checkpoint_sequence
-        ),
-    )
+    try:
+        return run_lammps_agent_controller_package(
+            harness=harness,
+            model=model,
+            model_configuration=model_configuration,
+            system_prompt=sources["system_prompt"],
+            task_prompt=sources["task_prompt"],
+            destination=arguments.destination,
+            maximum_turns=arguments.maximum_turns,
+            qualification_kill_after_decision_checkpoint_sequence=(
+                arguments.qualification_kill_after_decision_checkpoint_sequence
+            ),
+        )
+    finally:
+        emit_observation_delivery(harness.observation_delivery)
 
 
 def _report(result: LammpsAgentControllerPackage) -> dict[str, object]:

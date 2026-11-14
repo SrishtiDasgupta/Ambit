@@ -1,5 +1,103 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-14 — Launcher failure-isolation tests reported passing
+
+The user reports all requested launcher/runtime/qualification regression tests
+passing. No count or full-suite result was supplied. The next platform check
+reuses the bounded three-control runner with a fresh archive and ID; it now uses
+the same waiting code as the launcher. This can qualify that waiting function
+on White Lion but cannot qualify the entire legacy launcher or either complete
+workflow. The older permission-based executable observer still needs replacement.
+
+## 2026-11-14 — Implement launcher workload/observation failure separation
+
+Added regression tests before changing launcher behavior. Released workloads now
+wait independently of source health, and retain actual exit despite finalization,
+storage or cleanup failures. Only explicit execution-policy cancellation/deadline
+or unreleased setup cleanup invokes workload termination. Root exit no longer
+triggers a short observer-drain deadline for remaining descendants. Every source
+still gets its own finalization/cleanup attempt. Incomplete publication returns
+an explicit diagnostic, with no complete manifest pin and preserved failed marker
+bytes where applicable. Channel quality remains distinct from task return code.
+Process collection gained an owned-handle live check. The existing native control
+runner now reuses the production wait function, rather than another wait loop.
+New tests use actual subprocesses/signals plus launcher fixtures; they are pending
+user execution. Static whitespace checks passed; no Python, pytest, native run,
+model call or remote deployment occurred here. Legacy permission collection,
+Slurm admission coupling and full two-policy attribution remain open.
+
+## 2026-11-14 — Shared proposal-delivery tests reported passing
+
+The user reports all requested tests passing for the shared recording change,
+including both policy implementations and the child-process/socket controls.
+No count, full-suite result or native workflow qualification is inferred. Added
+the user's plain-language communication preference to AGENTS.md. The next change
+is to prevent a failed sensor from stopping a running workflow through the
+production launcher; complete attribution for both workflow types remains open.
+
+## 2026-11-14 — Begin observation-first correction shared by both workflow policies
+
+User confirmed observation/attribution before scientific classification and G,
+for complete deterministic and agentic workflows. Amended the canonical plan and
+active acceptance milestone before behavior changes. Found both policies share
+the harness/capture client, where proposal failure could suppress an action or
+hide its result. Added regressions first, then optional nonblocking proposal
+submission, common failure counters and CLI diagnostics. Partial/failed sends are
+not retried and sequence loss is not concealed. Existing root/native peer checks
+remain. Added real child/socket controls and both policy implementations with
+fixture backend/scripted model; these are pending user execution and do not prove
+a live agentic native run. No R/G/classifier path added. The old deny-on-logging
+failure assertions were updated to the confirmed ownership rule, with separate
+behavioral regressions rather than relying on those assertions alone. Current
+launcher, Slurm, enrollment and full attribution gaps remain explicit. No remote
+operation, model API call, Python or pytest run occurred here.
+
+## 2026-11-14 — Propose a finite completion route against the research scope
+
+Mapped remaining C1–C7 work to concrete implementation and acceptance cases in
+the correction plan. Prioritized a falsifiable identity/mount proof and bounded-G
+definition, followed by early full-workflow integration, instead of another
+standalone sensor family. Fixed-code/image inventories are a candidate requiring
+actual object/mount/lifetime evidence; mutable code is not silently prohibited.
+Distinguished observed-authority comparison from G-dependent complement metrics
+without changing current schemas or admission. Checked primary Linux 5.15 and
+Apptainer 1.5 documentation for the proposed mechanisms' limits. No candidate
+was implemented or qualified, no execution profile or scientific scope changed,
+and no additional native run was requested by this planning review.
+
+## 2026-11-14 — Complete C1 decision checkpoint with explicit blockers
+
+Reviewed the canonical plan, raw scoped controls, native analysis/normalizer,
+checked-in LAMMPS contract/binding plan, authored qualification and final
+reachability/measurement call paths. Recorded sources, joins, counterexamples,
+affected claims and a finite complete-G acceptance contract. Existing sources
+support successful-exec/argv/object facts for C2 implementation. Passive exact
+content, object/image provenance and complete G remain unsupported; the checked-in
+contract depends on executable/image identities, so these are scientific blockers.
+Amended the governing plan before any affected scientific collection. No resource
+identity was weakened, no partial G relabeled complete, and no new instrumentation
+or broad rollout authorized. C1's assessment checkpoint is complete; its unmet
+scientific obligations and C2–C7 remain open. This was code/evidence review and
+documentation only, with Git whitespace validation; no new Python/native tests
+or remote operations ran.
+
+## 2026-11-14 — Three native execution controls passed and raw evidence inspected
+
+User reported `qualification_rc=0` for `20261114-native-controls-001` on login.
+Inspected fetched report, command/replay results, receipts, streams, partial
+stream and stderr. Remote semantic replay returned 0; local independent Ruby
+checks verified all 23 manifest-covered files and raw context/counter/argument/
+join facts. Host has one matched exec; Apptainer has seven including `/bin/true`
+and one nonleader starter handover. Both clean controls have zero recorded loss.
+After successful-exec collector SIGKILL, the subject printed `after` and exited
+0; the remaining lifecycle source stayed clean and the report preserved capture
+incompleteness. All owned cleanup receipts are true; no workload timed out.
+The playbook took 56.867 seconds. Manifest SHA256:
+`30bdce896d12fa86631c7bfb74e6f57348e919292d3e4b88f29a4da0195da257`.
+This is a scoped native pass, not C1/C2/full-workflow closure. No new source code
+or remote operation was needed to inspect and record it. Content/image/G
+decisions and production observer/workload integration remain open.
+
 ## 2026-11-14 — Native control runner portable pass reported
 
 The user reports all five requested test files passing: native qualification

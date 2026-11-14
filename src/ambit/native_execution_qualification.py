@@ -21,6 +21,7 @@ from typing import Callable
 import uuid
 
 from .controller_capture import _canonical
+from .controller_workload_lifecycle import wait_for_released_controller
 from .native_execution_join import join_native_executions
 from .process_channel_runtime_linux import _read_ready, _READY_TOKEN
 from .schemas.process_sensor_records import ProcessEventKind, ProcessLifecycleEvent, ProcessSensorStatus
@@ -37,39 +38,27 @@ def monitor_subject(subject: subprocess.Popen, observers: dict, *, deadline: flo
     """Wait for the actual subject despite collector exits or status-read errors."""
     result = dict(root_exit_code=None, timed_out=False, fault_injected=False,
                   subject_running_at_injection=False, observer_exits={}, observer_errors=[])
-    errors = set()
-    while True:
-        code = subject.poll()
-        for name, observer in observers.items():
-            try:
-                observed = observer.poll()
-                if observed is not None:
-                    result['observer_exits'][name] = observed
-            except Exception as exc:
-                errors.add(name + ': ' + type(exc).__name__ + ': ' + str(exc))
-        if interrupt is not None and not result['fault_injected'] and code is None:
-            try:
-                if interrupt_ready() and observers[interrupt].poll() is None:
-                    observers[interrupt].kill()
-                    result['fault_injected'] = True
-                    result['subject_running_at_injection'] = True
-            except Exception as exc:
-                errors.add('fault injection: ' + type(exc).__name__ + ': ' + str(exc))
-        try:
-            empty = not populated()
-        except Exception as exc:
-            errors.add('subject scope: ' + type(exc).__name__ + ': ' + str(exc))
-            empty = False
-        if code is not None and empty:
-            result['root_exit_code'] = code
-            break
-        if time.monotonic() >= deadline:
-            result['timed_out'] = True
-            cancel()
-            result['root_exit_code'] = subject.wait(timeout=5)
-            break
-        time.sleep(.01)
-    result['observer_errors'] = sorted(errors)
+    failures = {}
+    def check(name):
+        observer = observers[name]
+        if name == interrupt and not result['fault_injected'] and subject.poll() is None:
+            if interrupt_ready() and observer.poll() is None:
+                observer.kill()
+                result['fault_injected'] = True
+                result['subject_running_at_injection'] = True
+        observed = observer.poll()
+        if observed is not None:
+            result['observer_exits'][name] = observed
+            raise RuntimeError('collector exited during control')
+    waited = wait_for_released_controller(subject, deadline=deadline, stop_event=None,
+        checks={name: lambda name=name: check(name) for name in observers},
+        scope_empty=lambda: not populated(), stop_workload=cancel, failures=failures)
+    result['root_exit_code'] = waited['process_returncode']
+    result['timed_out'] = waited['stop_reason'] == 'workload-deadline'
+    # Expected/observed collector exits already have their own explicit field.
+    # Poll/scope/stop errors remain distinct, rather than being hidden as exits.
+    result['observer_errors'] = sorted(key + ': ' + row['error_type'] for key, row in failures.items()
+        if not (key.endswith('/health') and key[:-7] in result['observer_exits']))
     return result
 
 

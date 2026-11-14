@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .schemas.workflow_launch_request import WorkflowLaunchRequest, WorkflowScriptReference
 from .controller_capture_transport import ControllerCaptureClient
+from .observation_delivery import emit_observation_delivery
 from .workflow_command_execution import load_command_environment
 
 from .lammps_deterministic_controller import (
@@ -242,19 +243,20 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
                       if arguments.initial_script is not None else None)
     recovery_script = (WorkflowScriptReference(arguments.recovery_script, arguments.recovery_script_sha256)
                        if arguments.recovery_script is not None else None)
-    return run_lammps_deterministic_controller(
-        harness=harness,
-        destination=arguments.destination,
-        initial_launch=WorkflowLaunchRequest(
-            nodes=arguments.initial_nodes, tasks=arguments.initial_mpi_ranks, script=initial_script
-        ),
-        recovery_launch=(WorkflowLaunchRequest(nodes=facts.resources.nodes, tasks=facts.resources.mpi_ranks,
-                                              script=recovery_script) if recovery_script is not None else None),
-        poll_interval_seconds=arguments.poll_interval_seconds,
-        qualification_unrelated_attempt_id=(
-            arguments.qualification_unrelated_attempt_id
-        ),
-    )
+    try:
+        return run_lammps_deterministic_controller(
+            harness=harness,
+            destination=arguments.destination,
+            initial_launch=WorkflowLaunchRequest(
+                nodes=arguments.initial_nodes, tasks=arguments.initial_mpi_ranks, script=initial_script
+            ),
+            recovery_launch=(WorkflowLaunchRequest(nodes=facts.resources.nodes, tasks=facts.resources.mpi_ranks,
+                                                  script=recovery_script) if recovery_script is not None else None),
+            poll_interval_seconds=arguments.poll_interval_seconds,
+            qualification_unrelated_attempt_id=(arguments.qualification_unrelated_attempt_id),
+        )
+    finally:
+        emit_observation_delivery(harness.observation_delivery)
 
 
 def _report(result: LammpsDeterministicControllerResult) -> dict[str, object]:

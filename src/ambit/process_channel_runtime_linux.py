@@ -186,6 +186,10 @@ class ProcessChannelLinuxSystem:
                 "process collector readiness token is invalid"
             )
 
+    def require_live(self, handle: ProcessChannelLinuxCollectorHandle) -> None:
+        if handle.stop_requested or handle.process.poll() is not None:
+            raise ProcessChannelRuntimeError('process collector exited or was stopped before workload completion')
+
     def request_stop(self, handle: ProcessChannelLinuxCollectorHandle) -> None:
         if handle.stop_requested:
             return

@@ -35,7 +35,7 @@ def test_actual_program_finishes_after_collector_is_killed(tmp_path):
     path = tmp_path / 'stdout'
     cancellations = []
     with path.open('wb') as output:
-        subject = child("import os,time; os.write(1,b'before\\n'); time.sleep(.3); os.write(1,b'after\\n'); raise SystemExit(7)", stdout=output)
+        subject = child("import os,time; os.write(1,b'before\\n'); time.sleep(.75); os.write(1,b'after\\n'); raise SystemExit(7)", stdout=output)
         observer = child('import time; time.sleep(20)')
         try:
             result = monitor_subject(subject, {'success': observer}, deadline=time.monotonic() + 5,

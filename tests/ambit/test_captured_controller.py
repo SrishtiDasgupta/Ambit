@@ -70,13 +70,13 @@ def test_unrelated_workloads_use_identical_capture_and_independent_replay(tmp_pa
     assert captured.proposals(workload)[0].new_state is WorkflowStageV02.EXECUTE
 
 
-def test_generic_controller_stops_before_action_when_capture_is_unavailable() -> None:
+def test_generic_controller_retains_action_when_capture_is_unavailable() -> None:
     class MissingCapture:
         def propose(self, **kwargs):
             raise OSError("capture unavailable")
     executed = []
     controller = CapturedController(MissingCapture())
-    with pytest.raises(OSError, match="capture unavailable"):
-        controller.execute(stage=WorkflowStageV02.PREPARE, request=b"prepare",
-                           action=lambda: executed.append(True), encode_result=lambda value: b"done")
-    assert executed == []
+    controller.execute(stage=WorkflowStageV02.PREPARE, request=b"prepare",
+                       action=lambda: executed.append(True), encode_result=lambda value: b"done")
+    assert executed == [True]
+    assert controller.observation_delivery['failures'] == 2

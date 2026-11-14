@@ -137,6 +137,8 @@ class ProcessChannelRuntimeSystem(Protocol):
 
     def request_stop(self, handle: ProcessChannelCollectorHandle) -> None: ...
 
+    def require_live(self, handle: ProcessChannelCollectorHandle) -> None: ...
+
     def wait_stopped(
         self, handle: ProcessChannelCollectorHandle, timeout_seconds: int
     ) -> int: ...
@@ -365,6 +367,11 @@ class ProcessChannelRuntimeSession:
         """Whether this launcher-owned collector session is still live."""
 
         return not self._finished
+
+    def require_live(self) -> None:
+        if self._finished:
+            raise ProcessChannelRuntimeError('process runtime session is already terminal')
+        self.system.require_live(self.handle)
 
     def stop(self) -> ProcessChannelRuntimeResult:
         if self._finished:

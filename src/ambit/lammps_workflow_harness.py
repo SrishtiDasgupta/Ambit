@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from typing import Callable, Protocol
 
 from .controller_capture_transport import WorkflowCaptureSink
+from .observation_delivery import ObservationDelivery
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .schemas.workflow_inspection_request import WorkflowInspectionRequest
 from .schemas.workflow_command_request import WorkflowCommandRequest
@@ -201,6 +202,7 @@ class LammpsWorkflowHarness:
                                        for name in ("before_tool", "after_tool")):
             raise LammpsWorkflowHarnessError("controller capture sink is invalid")
         self._capture = capture
+        self._observation_delivery = ObservationDelivery()
         self._monotonic = monotonic
         self._sleep = sleeper
         self._started = monotonic()
@@ -209,6 +211,12 @@ class LammpsWorkflowHarness:
         self._state = initial_workflow_tool_runtime_state(facts.run_id, machine)
         self._exchanges: list[WorkflowToolExchange] = []
         self._elapsed_offset = 0
+
+    @property
+    def observation_delivery(self) -> dict | None:
+        if self._capture is None:
+            return None
+        return self._observation_delivery.report(self._capture)
 
     @property
     def state(self) -> WorkflowToolRuntimeState:
@@ -345,7 +353,7 @@ class LammpsWorkflowHarness:
         """Execute one requested tool call and retain its complete exchange."""
 
         if self._capture is not None:
-            self._capture.before_tool(call)
+            self._observation_delivery.attempt(lambda: self._capture.before_tool(call))
         authorization_elapsed = self._elapsed()
         if authorization_elapsed < self._state.elapsed_wall_time_seconds:
             raise LammpsWorkflowHarnessError("monotonic clock moved backwards")
@@ -407,5 +415,5 @@ class LammpsWorkflowHarness:
         )
         self._exchanges.append(exchange)
         if self._capture is not None:
-            self._capture.after_tool(exchange, next_stage=self._state.stage)
+            self._observation_delivery.attempt(lambda: self._capture.after_tool(exchange, next_stage=self._state.stage))
         return LammpsToolResponse(exchange=exchange, payload=payload)

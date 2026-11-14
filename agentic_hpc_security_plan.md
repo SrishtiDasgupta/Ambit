@@ -2,6 +2,67 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Observation and attribution first, for both workflow policies — confirmed 2026-11-14
+
+The user confirmed the next milestone: contract-independent observation and
+attribution of a complete deterministic workflow and an agentic workflow using
+the same trusted collection method. Enrollment and declared execution setup remain
+required; scientific R, classifier decisions and G are not collection inputs or
+execution prerequisites. Tool/API execution specifications are distinct from R.
+
+First establish observed action/outcome, workflow/job/step/process/container and
+resource attribution, explicit loss and ambiguity. Validate against independent
+native witnesses rather than the controller's own receipts alone. A model-driven
+policy with a scripted test model is portable control-flow evidence, not a live
+agentic platform qualification. Both real workflow types remain required.
+
+Proposal delivery is optional controller metadata. It must not hold an action
+waiting for evidence acknowledgement, suppress it on delivery failure, hide its
+actual result or trigger replay. Native attribution cannot depend on proposals
+arriving before an action; receiver arrival time is not the action's start time.
+Loss/uncertainty must remain visible without granting the proposal platform truth.
+
+Classification, G and scientific R/G/A/E/U qualification follow independently.
+This supersedes the proposed ordering that made a complete-G method a prerequisite
+for attribution integration. It does not weaken attribution, exact-content or
+image evidence claims, nor authorize scientific collection. Runtime identity work
+needed for actual attribution stays in scope; unrelated integrity certification
+and a universal instrumentation project do not.
+
+### C1 evidence decision checkpoint — 2026-11-14
+
+The C1 assessment has produced a supported native-fact route and explicit
+remaining blockers, recorded in
+[the evidence decision](docs/ambit/42_c1_evidence_feasibility_20261113.md#decision-checkpoint--2026-11-14).
+Scoped White Lion controls support existing process-lifecycle and successful-exec
+sources together for successful execution occurrences, bounded recorded arguments
+and kernel file-object metadata. That evidence permits C2 implementation of
+passive collection and independent workload outcomes. Production integration,
+full graph attribution and observer effects still require qualification.
+
+This is a **go for that implementation slice and a no-go for scientific
+collection**. Neither the controls nor current code establish a passive exact
+executed-content digest, executed-object-to-container-image provenance, or complete
+G for the declared experiment. Preserve those unknowns. Do not replace immutable
+executable identities with pathname or inode-based canonical identities, infer
+image membership from argv, or promote demonstrated successful operations to
+complete reachability. The existing classification/completeness requirements
+remain in force; this decision grants no scientific admission or scope reduction.
+
+Complete-G implementation requires a frozen resource/operation universe,
+actor/state/profile and validity binding, positive/negative/unknown evidence, and
+an independently replayable completeness argument. It must be independent of
+the observed exercised set and scientific R. Until justified, retain partial G
+and leave complement-dependent results unavailable. The current assessment schema
+and a `complete` label alone do not provide that argument.
+
+No new sensor family, IMA/kernel deployment, process pause, permission gate or
+general code-provenance project is authorized by this checkpoint. The unsupported
+claims remain blockers for the relevant scientific results; an alternative
+identity model, narrower scientific scope or additional mechanism requires a
+separate explicit decision before affected collection. C1's assessment checkpoint
+is complete; its unresolved scientific admission obligations remain open.
+
 ### Workflow-authored operations — authorized 2026-11-13
 
 Following the current-code interface audit, the user authorized commands and
