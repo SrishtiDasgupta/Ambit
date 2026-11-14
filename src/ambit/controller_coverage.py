@@ -42,6 +42,12 @@ def assess_controller_coverage(receipts: dict[str, dict[str, object]], *, journa
     clean = {role: receipts[role].get(role + '_channel_clean') is True for role in _ROLES[:-1]}
     unresolved = receipts['executable'].get('unresolved_executable_count')
     clean['executable'] &= type(unresolved) is int and unresolved == 0
+    scopes = dict(_SCOPES)
+    if receipts['executable'].get('schema_version') == 'ambit.controller-executable-capture/v0.2':
+        # This older gate requires content identities. An empty passive stream
+        # cannot establish them, and its scope must not be labelled as paired.
+        clean['executable'] = False
+        scopes['executable'] = 'passive-successful-exec-occurrences-and-recorded-arguments'
     boundaries = credential.get('request_boundary_count')
     annotations = credential.get('annotation_count')
     clean['credential'] = (type(boundaries) is int and boundaries == journal_count
@@ -52,7 +58,7 @@ def assess_controller_coverage(receipts: dict[str, dict[str, object]], *, journa
     unresolved_applicability = ['scheduler', 'apptainer', 'device-accelerator']
     return {'schema_version': SCHEMA, 'represented_capture_qualified': not incomplete,
             'components': [{'component': role, 'status': 'replayed-clean' if clean[role] else 'incomplete',
-                            'scope': _SCOPES[role]} for role in _ROLES],
+                            'scope': scopes[role]} for role in _ROLES],
             'incomplete_components': incomplete, 'unresolved_applicability': unresolved_applicability,
             'credential_scope': 'enrolled-process-at-authenticated-request-boundaries',
             'controller_coverage_admitted': False, 'full_workflow_qualified': False,

@@ -46,6 +46,9 @@ def decode_controller_executable_profile(payload: bytes) -> dict[str, object]:
     value = json.loads(payload)
     if not isinstance(value, dict):
         raise ValueError("controller executable profile is invalid")
+    if value.get('schema_version') == 'ambit.controller-executable-capture-profile/v0.3':
+        from .controller_passive_executable_capture import decode_passive_executable_profile
+        return decode_passive_executable_profile(payload)
     expected = _FIELDS | ({'mark_scope'} if value.get('schema_version') == _PROFILE_V02 else set())
     if set(value) != expected or value["schema_version"] not in (_PROFILE, _PROFILE_V02) or _canonical(value) != payload:
         raise ValueError("controller executable profile is invalid")
@@ -69,6 +72,10 @@ def decode_controller_executable_profile(payload: bytes) -> dict[str, object]:
 
 
 def _check_artifacts(profile: dict[str, object], uid: int) -> None:
+    if profile.get('schema_version') == 'ambit.controller-executable-capture-profile/v0.3':
+        from .controller_passive_executable_capture import check_artifacts
+        check_artifacts(profile, uid)
+        return
     for collector in ("handoff_collector", "successful_exec_collector"):
         _artifacts({"collector": profile[collector], "collector_sha256": profile[collector + "_sha256"],
                     "bpf_object": profile["successful_exec_bpf"], "bpf_object_sha256": profile["successful_exec_bpf_sha256"],
@@ -169,6 +176,10 @@ def _derive(store: ControllerCaptureStore, root: Path) -> tuple[dict[str, object
 
 def verify_controller_executable_capture(*, store: ControllerCaptureStore, directory: Path, expected_manifest_sha256: str) -> dict[str, object]:
     store._directory(directory)
+    if json.loads(store._read(directory / 'profile.json')).get('schema_version') == 'ambit.controller-executable-capture-profile/v0.3':
+        from .controller_passive_executable_capture import verify_controller_passive_executable_capture
+        return verify_controller_passive_executable_capture(store=store, directory=directory,
+            expected_manifest_sha256=expected_manifest_sha256)
     if {item.name for item in directory.iterdir()} != {"profile.json", "launch-source.json", "binding.json", "capture-interval.json", "native", "identities.json", "summary.json", "SHA256SUMS"}:
         raise ValueError("controller executable capture is not sealed")
     marker = store._read(directory / "SHA256SUMS")
@@ -241,6 +252,8 @@ def activate_controller_executable_capture(*, store: ControllerCaptureStore, run
     if store.runtime_sha256 is None or hashlib.sha256(payload).hexdigest() != profile_sha256 or hashlib.sha256(launch_payload).hexdigest() != launch_plan_sha256:
         raise ValueError("controller executable profile or launch digest disagrees")
     profile, launch = decode_controller_executable_profile(payload), decode_controller_launch_plan(launch_payload)
+    if profile['schema_version'] == 'ambit.controller-executable-capture-profile/v0.3':
+        raise ValueError('passive profile cannot activate the legacy permission runtime')
     if (launch["schema_version"] not in {"ambit.controller-launch-plan/v0.4", "ambit.controller-launch-plan/v0.5", "ambit.controller-launch-plan/v0.6"} or launch["run_id"] != run_id
             or launch["executable_capture_profile"] != str(profile_path) or launch["executable_capture_profile_sha256"] != profile_sha256
             or launch["cgroup_directory"] != str(target_cgroup) or output_directory != Path(launch["output_directory"]) / "executable-capture"):

@@ -1,5 +1,107 @@
 # Generic controller enrollment, launch and phase capture
 
+## Passive normal-launch qualification procedure — 2026-11-14
+
+`controller_capture_qualification_v01.yml` now defaults to the explicit `passive`
+suite. It reuses the isolated ordinary-user launch service and three existing
+engineering workers: table summary, socket diagnostic and deliberate exit 7. Each
+worker has one root execution and eight child executions, including complete and
+intentionally truncated argument controls. No Slurm job, MPI workload or installed
+cluster service is changed by this suite. This is instrument integration testing,
+not a scientific workflow experiment or either controller policy's full graph.
+
+The passive suite stages only the successful-exec collector and BPF object; it
+does not require, install or start a permission-handoff collector. Profile v0.3
+and the source mode are pinned into the release. The runner freezes engineering
+contract v0.6 and emits qualification v0.8 with its own scope/status. Historical
+paired-profile replay retains its original contract and report generations.
+
+Acceptance requires independent replay of all three normal launches, actual
+worker output/return codes, exact positive-control execution counts, unique
+process/native joins, confirmed ancestry, all argument controls, other declared
+source checks and peer rejection. Missing native events, ambiguous joins, repeated
+source sequences, wrong lineage and lost uncertainty cannot pass. Hashes remain
+unknown: each cell reports nine observed executions and nine unresolved content
+identities. The older content-coverage gate must remain false with exactly its
+executable-content blocker; that expected limitation is never reported as source
+loss or a failed worker. Extra incomplete sources fail the qualification.
+
+The user reports the requested portable tests for this procedure passing; native
+execution remains pending. The report
+keeps `observer_failure_qualified`, `content_identity_qualified`, full-workflow and
+scientific-measurement claims false. After these positive controls, normal-launch
+collector-death and explicit cancellation/deadline controls remain required;
+the earlier standalone collector-death pass does not establish them.
+
+After portable tests, commit/push to `private`, pull that branch on White Lion and
+build a fresh archive using `scripts/prepare_production_seven_channel_v01.sh`.
+Use a fresh qualification ID and pin both the new archive and its build provenance.
+The local prepared input template is
+`temp/controller-passive-launch-20261114-001.inputs.template.json`; it deliberately
+contains invalid replacement markers for those two hashes. It must not be run as
+if it were a completed input file. Preserve the other exact source pins and set
+`ambit_controller_qualifier_suite` to `passive` explicitly.
+
+Once the completed input file exists, run from the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/controller_capture_qualification_v01.yml \
+  -e @temp/controller-passive-launch-20261114-001.inputs.json \
+  > temp/controller-passive-launch-20261114-001.log 2>&1
+printf 'qualification_rc=%s\n' "$?"
+```
+
+Inspect the exported creation/replay receipts and raw records even after rc 0.
+Their exact manifests, source pins and checked scope must be recorded before
+calling the native gate passed. Never reuse an old ID or overwrite failed evidence.
+
+## Passive executable source in the normal launcher — 2026-11-14
+
+New normal launches use `controller_passive_executable_capture`, with executable
+profile `ambit.controller-executable-capture-profile/v0.3`. The exact profile has
+only successful-exec collector/BPF/probe paths and SHA256 pins, ring capacity
+4194304, poll interval 10 ms and bounded readiness/stop timeouts. There is no
+handoff collector, watched filesystem, permission response or per-exec hash.
+The existing launch-plan v0.6 carries this profile pin; its other fields and
+pre-release enrollment requirements have not changed. A legacy profile fails
+before controller creation. This is shared launcher infrastructure for either
+controller policy, not an agent-specific execution restriction.
+
+The collector starts outside the owned workload cgroup, observes that cgroup and
+its descendants, and must signal readiness before enrollment/release. The native
+cgroup probe, trusted installation checks and host/boot/enrollment context are
+mandatory. Collector shutdown and readiness cleanup target only its owned process.
+After release its failure enters the existing observation-failure ledger; actual
+task completion, explicit cancellation and the original deadline remain separate.
+
+The new executable capture summary is `ambit.controller-executable-capture/v0.2`.
+It retains native v0.2 successful-exec bytes/stderr, source profile, frozen launch
+reference, enrollment binding and trusted capture interval. Replay reconstructs
+process ancestry and the conservative occurrence join from the pinned process
+capture. Derived `executions.jsonl` and `unmatched-successful-execs.jsonl` retain
+unmatched/ambiguous sources. Lifecycle executions missing a native counterpart
+remain in the lifecycle inventory and unresolved count; the successful-exec content
+count is separate. No combined unique occurrence total is asserted. Content hashes
+are null; object metadata is not
+immutable content identity, and command syntax/image membership are not inferred
+from paths. Process loss, a foreign producer/context, unsuccessful collector exit,
+missing terminal or a resealed derived disagreement prevents complete publication.
+
+Legacy paired-handle evidence keeps its original verifier; it is not relabelled
+passive. Older exact-content qualification suites and downstream digest-dependent
+analysis cannot establish their claims with the passive source. The coverage gate
+labels the new scope accurately and retains the missing-content blocker, including
+for empty captures. This does not block running or observing the workflow.
+
+New regression tests cover source replay, resealed tampering, wrong native scope,
+unmatched observations, pre-release rejection, real readiness/owned cleanup and a
+real program retaining output/exit 7 after its collector dies. User-run portable
+tests and a new normal-launch native qualification are pending. Earlier standalone
+host/Apptainer controls do not qualify this integration. No full-workflow, content,
+image, G or scientific-measurement claim follows from this implementation.
+
 ## Launcher keeps released workloads independent of sensor errors — 2026-11-14
 
 The launcher now uses `controller_workload_lifecycle.wait_for_released_controller`
@@ -42,7 +144,16 @@ this incomplete layout.
 
 The bounded native control runner now delegates its waiting logic to the same
 production function. Its earlier native receipt remains evidence for its original
-archive only. A fresh archive/native run is required to qualify this changed code.
+archive only. Fresh qualification `20261114-native-controls-002` passed on login:
+one host and seven Apptainer execs corroborated; the program continued and exited
+0 after collector SIGKILL, with explicit incomplete capture. Direct checks verified
+all 23 exported members and exact archive/check-out module bytes. The native
+runtime is pinned by
+`6c6d45840324f327822d1dcea7afcac364d9c297c362b80aa71df508c55381ff`
+and its evidence manifest by
+`9db4a41097cdd00001880d96b791c4717a5f97782d450caa42f6beaa663d94bb`.
+This qualifies the shared wait function in the three bounded controls, not the
+full launcher path or both complete workflows.
 Portable regressions were written before behavior changes and include actual
 subprocess/collector death, preserved nonzero exit/output, unrelated processes,
 explicit cancellation/deadline, remaining owned work, scope errors, later write/

@@ -7,11 +7,12 @@
   any_errors_fatal: true
 
   vars:
-    ambit_controller_qualifier_suite: nominal
+    ambit_controller_qualifier_suite: passive
     ambit_controller_qualifier_scheduler_route: gateway
-    ambit_controller_qualifier_cell_counts: {nominal: 3, fault: 10, inventory: 4, scheduler: 1, scheduler-execs: 3, apptainer-commands: 3}
+    ambit_controller_qualifier_cell_counts: {nominal: 3, passive: 3, fault: 10, inventory: 4, scheduler: 1, scheduler-execs: 3, apptainer-commands: 3}
     ambit_controller_qualifier_modules:
       nominal: src.ambit.controller_capture_qualification
+      passive: src.ambit.controller_capture_qualification
       fault: src.ambit.controller_capture_fault_qualification
       inventory: src.ambit.controller_scheduler_inventory_qualification
       scheduler: src.ambit.controller_scheduler_reconciliation_qualification
@@ -19,6 +20,7 @@
       apptainer-commands: src.ambit.controller_apptainer_command_qualification
     ambit_controller_qualifier_statuses:
       nominal: controller-process-filesystem-executable-network-and-peer-cells-passed
+      passive: controller-passive-execution-and-source-cells-passed
       fault: paired-controller-loss-and-interruption-cells-passed
       inventory: registered-scheduler-gateway-boundaries-passed
       scheduler: "{{ 'native-lifecycle-captured-rpc-acceptance-pending' if ambit_controller_qualifier_scheduler_route == 'direct' else 'registered-scheduler-cross-source-lifecycle-passed' }}"
@@ -30,7 +32,8 @@
       runtime_sha256: "{{ ambit_controller_qualifier_runtime_sha256 }}"
       filesystem_collector_sha256: "{{ ambit_controller_qualifier_filesystem_collector_sha256 }}"
       filesystem_bpf_sha256: "{{ ambit_controller_qualifier_filesystem_bpf_sha256 }}"
-      handoff_sha256: "{{ ambit_controller_qualifier_handoff_sha256 }}"
+      handoff_sha256: "{{ ambit_controller_qualifier_handoff_sha256 | default('not-used') }}"
+      executable_source_mode: "{{ 'passive' if ambit_controller_qualifier_suite == 'passive' else 'legacy-paired' }}"
       successful_exec_sha256: "{{ ambit_controller_qualifier_successful_exec_sha256 }}"
       successful_exec_bpf_sha256: "{{ ambit_controller_qualifier_successful_exec_bpf_sha256 }}"
       process_profile_sha256: "{{ ambit_controller_qualifier_receiver.process_profile_sha256 }}"
@@ -57,6 +60,10 @@
       - {path: "{{ ambit_controller_qualifier_handoff_build_root }}/ambit-trusted-executable-fanotify-v01.pyz", name: handoff-collector, sha256: "{{ ambit_controller_qualifier_handoff_sha256 }}", mode: '0555'}
       - {path: "{{ ambit_controller_qualifier_successful_exec_build_root }}/ambit-trusted-successful-exec-v01", name: successful-exec, sha256: "{{ ambit_controller_qualifier_successful_exec_sha256 }}", mode: '0555'}
       - {path: "{{ ambit_controller_qualifier_successful_exec_build_root }}/trusted_successful_exec_v01.bpf.o", name: successful-exec.bpf.o, sha256: "{{ ambit_controller_qualifier_successful_exec_bpf_sha256 }}", mode: '0444'}
+    ambit_controller_qualifier_passive_sources:
+      - {path: "{{ ambit_controller_qualifier_successful_exec_build_root }}/ambit-trusted-successful-exec-v01", name: successful-exec, sha256: "{{ ambit_controller_qualifier_successful_exec_sha256 }}", mode: '0555'}
+      - {path: "{{ ambit_controller_qualifier_successful_exec_build_root }}/trusted_successful_exec_v01.bpf.o", name: successful-exec.bpf.o, sha256: "{{ ambit_controller_qualifier_successful_exec_bpf_sha256 }}", mode: '0444'}
+    ambit_controller_qualifier_active_executable_sources: "{{ ambit_controller_qualifier_passive_sources if ambit_controller_qualifier_suite == 'passive' else ambit_controller_qualifier_executable_sources }}"
     ambit_controller_qualifier_executable_profile:
       schema_version: ambit.controller-executable-capture-profile/v0.2
       mark_scope: filesystem
@@ -74,7 +81,19 @@
       poll_milliseconds: 25
       readiness_timeout_seconds: 30
       stop_timeout_seconds: 30
-    ambit_controller_qualifier_executable_profile_bytes: "{{ ambit_controller_qualifier_executable_profile | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+    ambit_controller_qualifier_passive_profile:
+      schema_version: ambit.controller-executable-capture-profile/v0.3
+      successful_exec_collector: "{{ ambit_controller_qualifier_install_root }}/successful-exec"
+      successful_exec_collector_sha256: "{{ ambit_controller_qualifier_successful_exec_sha256 }}"
+      successful_exec_bpf: "{{ ambit_controller_qualifier_install_root }}/successful-exec.bpf.o"
+      successful_exec_bpf_sha256: "{{ ambit_controller_qualifier_successful_exec_bpf_sha256 }}"
+      cgroup_probe: "{{ ambit_controller_qualifier_process_profile.cgroup_probe }}"
+      cgroup_probe_sha256: "{{ ambit_controller_qualifier_process_profile.cgroup_probe_sha256 }}"
+      ring_capacity_bytes: 4194304
+      poll_milliseconds: 10
+      readiness_timeout_seconds: 30
+      stop_timeout_seconds: 30
+    ambit_controller_qualifier_executable_profile_bytes: "{{ (ambit_controller_qualifier_passive_profile if ambit_controller_qualifier_suite == 'passive' else ambit_controller_qualifier_executable_profile) | to_json(sort_keys=True, separators=[',', ':']) }}\n"
     ambit_controller_qualifier_network_profile_bytes: "{{ ambit_controller_qualifier_network_profile | to_json(sort_keys=True, separators=[',', ':']) }}\n"
     ambit_controller_qualifier_configuration:
       schema_version: ambit.controller-capture-qualification-configuration/v0.5
@@ -166,7 +185,7 @@
         that:
           - ansible_play_hosts_all | length == 1
           - inventory_hostname == (groups['login'] | first)
-          - ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory', 'scheduler', 'scheduler-execs', 'apptainer-commands']
+          - ambit_controller_qualifier_suite in ['nominal', 'passive', 'fault', 'inventory', 'scheduler', 'scheduler-execs', 'apptainer-commands']
           - ambit_controller_qualifier_id is defined
           - ambit_controller_qualifier_build_root is defined
           - ambit_controller_qualifier_runtime_sha256 is defined
@@ -183,16 +202,11 @@
           - ambit_controller_qualifier_filesystem_build_root is defined
           - ambit_controller_qualifier_filesystem_collector_sha256 is defined
           - ambit_controller_qualifier_filesystem_bpf_sha256 is defined
-          - ambit_controller_qualifier_handoff_build_root is defined
           - ambit_controller_qualifier_successful_exec_build_root is defined
-          - ambit_controller_qualifier_handoff_sha256 is defined
           - ambit_controller_qualifier_successful_exec_sha256 is defined
           - ambit_controller_qualifier_successful_exec_bpf_sha256 is defined
-          - ambit_controller_qualifier_handoff_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
           - ambit_controller_qualifier_successful_exec_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
-          - "'..' not in ambit_controller_qualifier_handoff_build_root.split('/')"
           - "'..' not in ambit_controller_qualifier_successful_exec_build_root.split('/')"
-          - ambit_controller_qualifier_handoff_sha256 is match('^[0-9a-f]{64}$')
           - ambit_controller_qualifier_successful_exec_sha256 is match('^[0-9a-f]{64}$')
           - ambit_controller_qualifier_successful_exec_bpf_sha256 is match('^[0-9a-f]{64}$')
           - ambit_controller_qualifier_id is match('^controller-capture-qualification-[A-Za-z0-9._-]{1,70}$')
@@ -214,6 +228,16 @@
           - ambit_controller_qualifier_receiver.deployment_sha256 is match('^[0-9a-f]{64}$')
           - ambit_controller_qualifier_receiver.python_sha256 is match('^[0-9a-f]{64}$')
         fail_msg: Controller qualification requires a fresh ID and exact qualifier and installed receiver inputs
+
+    - name: Require legacy permission inputs only for retained paired suites
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_handoff_build_root is defined
+          - ambit_controller_qualifier_handoff_sha256 is defined
+          - ambit_controller_qualifier_handoff_build_root is match('^/nfshome/[A-Za-z0-9_./-]+$')
+          - "'..' not in ambit_controller_qualifier_handoff_build_root.split('/')"
+          - ambit_controller_qualifier_handoff_sha256 is match('^[0-9a-f]{64}$')
+      when: ambit_controller_qualifier_suite != 'passive'
 
     - name: Inspect exact qualifier build sources
       ansible.builtin.stat:
@@ -252,7 +276,7 @@
         path: "{{ item.path }}"
         follow: false
         checksum_algorithm: sha256
-      loop: "{{ ambit_controller_qualifier_executable_sources }}"
+      loop: "{{ ambit_controller_qualifier_active_executable_sources }}"
       register: ambit_controller_qualifier_executable_stats
 
     - name: Require exact regular immutable executable authority sources
@@ -463,14 +487,14 @@
         owner: root
         group: root
         mode: "{{ item.mode }}"
-      loop: "{{ ambit_controller_qualifier_executable_sources }}"
+      loop: "{{ ambit_controller_qualifier_active_executable_sources }}"
 
     - name: Inspect installed executable authority inputs
       ansible.builtin.stat:
         path: "{{ ambit_controller_qualifier_install_root }}/{{ item.name }}"
         follow: false
         checksum_algorithm: sha256
-      loop: "{{ ambit_controller_qualifier_executable_sources }}"
+      loop: "{{ ambit_controller_qualifier_active_executable_sources }}"
       register: ambit_controller_qualifier_executable_installed
 
     - name: Require exact trusted executable authority before execution
@@ -784,6 +808,38 @@
           - ambit_controller_qualifier_verified.cells | map(attribute='network_probes.dns_wire_queries') | list == [1, 1, 1]
           - ambit_controller_qualifier_verified.cells | map(attribute='network_probes.dns_responses') | list == [1, 1, 1]
       when: ambit_controller_qualifier_suite == 'nominal'
+
+    - name: Require passive occurrence checks without content identity claims
+      ansible.builtin.assert:
+        that:
+          - ambit_controller_qualifier_verified.schema_version == 'ambit.controller-capture-qualification/v0.8'
+          - ambit_controller_qualifier_verified.scope == 'controller-passive-execution-and-other-declared-source-checks'
+          - ambit_controller_qualifier_verified.permission_stream_required == false
+          - ambit_controller_qualifier_verified.content_identity_qualified == false
+          - ambit_controller_qualifier_verified.passive_exec_occurrences_qualified == true
+          - ambit_controller_qualifier_verified.observer_failure_qualified == false
+          - ambit_controller_qualifier_verified.cells | map(attribute='case') | list == ['table-summary', 'socket-diagnostic', 'declared-failure']
+          - ambit_controller_qualifier_verified.cells | map(attribute='passive_exec_occurrences_qualified') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='observed_execution_count') | list == [9, 9, 9]
+          - ambit_controller_qualifier_verified.cells | map(attribute='resolved_executable_count') | list == [0, 0, 0]
+          - ambit_controller_qualifier_verified.cells | map(attribute='unresolved_executable_count') | list == [9, 9, 9]
+          - ambit_controller_qualifier_verified.cells | map(attribute='content_identity_qualified') | list == [false, false, false]
+          - ambit_controller_qualifier_verified.cells | map(attribute='controller_coverage.represented_capture_qualified') | list == [false, false, false]
+          - ambit_controller_qualifier_verified.cells | map(attribute='controller_coverage.incomplete_components') | list == [['executable'], ['executable'], ['executable']]
+          - ambit_controller_qualifier_verified.cells | map(attribute='controller_coverage.controller_coverage_admitted') | list == [false, false, false]
+          - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_channel_clean') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='filesystem_lost_record_count') | list == [0, 0, 0]
+          - ambit_controller_qualifier_verified.cells | map(attribute='executable_channel_clean') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='network_channel_clean') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='network_probes.dns_wire_queries') | list == [1, 1, 1]
+          - ambit_controller_qualifier_verified.cells | map(attribute='network_probes.dns_responses') | list == [1, 1, 1]
+          - ambit_controller_qualifier_verified.cells | map(attribute='exec_argument_calibration.argument_bytes_qualified') | list == [true, true, true]
+          - ambit_controller_qualifier_verified.cells | map(attribute='exec_argument_calibration.complete_observations') | list == [7, 7, 7]
+          - ambit_controller_qualifier_verified.cells | map(attribute='exec_argument_calibration.truncated_observations') | list == [2, 2, 2]
+          - ambit_controller_qualifier_verified.cells | map(attribute='exec_argument_calibration.unavailable_observations') | list == [0, 0, 0]
+          - ambit_controller_qualifier_verified.credential_boundary_presence_qualified == true
+          - ambit_controller_qualifier_verified.credential_failure_qualified == false
+      when: ambit_controller_qualifier_suite == 'passive'
 
     - name: Require demonstrated loss and interruption handling
       ansible.builtin.assert:

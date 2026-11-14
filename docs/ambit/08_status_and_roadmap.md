@@ -1,5 +1,84 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-14 — Passive qualification portable checks passed
+
+The user reports the requested tests passing for the passive qualifier, passive
+executable capture, existing qualification replay and Ansible procedure. Native
+execution has not run. Next is publication to the private branch, a fresh White
+Lion archive build, and completion of the prepared input template with that
+archive's runtime/provenance pins before the isolated native suite is invoked.
+No additional platform or full-workflow claim follows from portable tests.
+
+## 2026-11-14 — Added scoped native checks for normal passive launches
+
+Extended the existing isolated qualifier instead of adding another sensor family
+or workload-specific route. Its explicit passive suite stages only the existing
+successful-exec inputs, runs three ordinary-user workers through the normal launch
+service, and independently checks nine execs/ancestry/argument controls per worker.
+New contract v0.6/report v0.8 preserve unresolved content and the separate coverage
+blocker; duplicate/missing records or erased uncertainty cannot pass. Program exit
+7 is still a valid deliberate-failure control. Observer-failure, full-workflow,
+content-identity and scientific claims stay false. Portable regressions and native
+execution for this procedure are pending. Prepared a local input template requiring
+new archive/provenance hashes; no remote commands or service changes were made.
+
+## 2026-11-14 — Portable regressions pass; native procedure needs adaptation
+
+The user reports all tests passing after the stale qualification-worker expectation
+was corrected. Native normal-launch integration is still unqualified. Inspection
+confirmed that the existing paired-source qualification runner expects digest
+identities and its playbook generates the old permission profile. That procedure
+must be adapted explicitly for passive occurrence/argument checks; it must not be
+rerun unchanged or represented as evidence for the new source. The next native
+test remains the normal launcher, not full workflow measurement or G.
+
+## 2026-11-14 — Corrected stale worker metadata-dependency regression
+
+User-run full portable suite reported 5390 passed, 104 skipped and one failure:
+the qualification-worker test still required an unavailable proposal sink to
+suppress worker actions. That expectation contradicts the approved observer
+independence design. Production behavior is unchanged. Replacement regressions
+exercise each of the five proposal failures and total unavailability for all three
+worker cases; they require unchanged results/exit codes, action order, exactly-once
+child creation and bounded explicit delivery diagnostics. Complementary checks
+require actual release/probe failures to preserve their original exception and
+prevent subsequent actions. These new tests await user execution; this checkpoint
+does not establish native readiness or full-workflow attribution.
+
+## 2026-11-14 — Normal launcher switches to passive executable capture
+
+Added a separate owned successful-exec session and profile v0.3, wired into the
+normal launch path. It starts no permission-handoff producer and performs no
+per-exec hash or process stop. New capture v0.2 replays trusted source context,
+process ancestry, unique occurrence joins and unmatched records while retaining
+unknown content/image identities. Legacy evidence is not converted. The old
+coverage gate cannot mistake even an empty passive capture for exact identities.
+Regression tests were added before behavior changes, including real process
+readiness/cleanup and collector failure preserving a program's output and exit 7.
+User-run tests and native normal-launch integration controls are pending. The
+previous standalone native pass does not qualify this integration or full graphs.
+
+## 2026-11-14 — Shared production waiting function passed native controls
+
+User reported `qualification_rc=0` for `20261114-native-controls-002`; the Mac
+wrapper run took 54.030 seconds and separate remote replay returned 0. Inspected
+raw records, exit receipts, retained partial file, output and replay. Independent
+local checks verified all 23 manifest members plus the exact runtime module bytes
+against this checkout, including the production wait function and its native
+runner adapter. Host: one matched exec/two lifecycle events. Apptainer: seven
+matched execs/92 lifecycle events, including `/bin/true` and one nonleader handover.
+Both clean captures have complete recorded argv and zero reported loss counters.
+After collector SIGKILL, the subject printed `after` and exited 0; the other source
+stayed clean, cleanup completed and capture remained incomplete.
+Runtime SHA256:
+`6c6d45840324f327822d1dcea7afcac364d9c297c362b80aa71df508c55381ff`.
+Manifest SHA256:
+`9db4a41097cdd00001880d96b791c4717a5f97782d450caa42f6beaa663d94bb`.
+Audit: `temp/native-controls-20261114-002.raw-audit.json`. This is scoped native
+evidence for the shared wait function. Full launcher, Slurm and two-policy workflow
+attribution are not qualified. Next is passive executable-source integration in
+the normal launcher. No new sensor family or remote action was started here.
+
 ## 2026-11-14 — Launcher failure-isolation tests reported passing
 
 The user reports all requested launcher/runtime/qualification regression tests

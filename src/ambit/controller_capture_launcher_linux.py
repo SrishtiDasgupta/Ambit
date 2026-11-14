@@ -20,7 +20,10 @@ from .controller_capture_linux import observe_controller_process, _file_identity
 from .controller_capture_transport import peer_identity, receive_line
 from .controller_process_capture import activate_controller_process_capture, ControllerProcessCaptureSession
 from .controller_filesystem_capture import activate_controller_filesystem_capture, ControllerFilesystemCaptureSession
-from .controller_executable_capture import activate_controller_executable_capture, ControllerExecutableCaptureSession
+from .controller_passive_executable_capture import (
+    activate_controller_passive_executable_capture as activate_controller_executable_capture,
+    ControllerPassiveExecutableCaptureSession as ControllerExecutableCaptureSession,
+)
 from .controller_network_capture import activate_controller_network_capture, ControllerNetworkCaptureSession
 from .controller_runtime_context import capture_controller_runtime_context
 from .controller_credential_lifecycle import (
@@ -230,7 +233,7 @@ def _incomplete_launch(store: ControllerCaptureStore, output: Path, report: dict
 def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
                        launch_plan_sha256: str, runtime: Path,
                        stop_event: threading.Event | None = None) -> dict[str, object]:
-    """Arm process, filesystem, exact-executable and network sources before release.
+    """Arm process, filesystem, passive-exec and network sources before release.
 
     Released workload lifetime is independent of observer health/finalization.
     Other controller sensor families and corroborated workflow state remain

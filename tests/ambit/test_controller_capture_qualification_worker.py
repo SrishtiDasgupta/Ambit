@@ -42,15 +42,54 @@ def test_distinct_workloads_share_capture_and_preserve_declared_failure(case, va
     assert capture.events[-1]["stage"].value == ("terminal-failure" if code else "terminal-success")
 
 
-def test_unavailable_capture_prevents_worker_actions():
+@pytest.mark.parametrize('case', ['table-summary', 'socket-diagnostic', 'declared-failure'])
+@pytest.mark.parametrize('failed_attempt', [1, 2, 3, 4, 5, 'all'])
+def test_unavailable_metadata_preserves_worker_actions_and_result(case, failed_attempt, capsys):
+    class Unavailable:
+        def __init__(self):
+            self.attempts = []
+        def propose(self, **kwargs):
+            self.attempts.append(kwargs)
+            if failed_attempt == 'all' or len(self.attempts) == failed_attempt:
+                raise OSError('capture unavailable')
+    capture = Unavailable()
+    executed = []
+    result, code = run_workload(case=case, child_count=8, capture=capture,
+        wait_release=lambda: executed.append('release'), spawn_child=lambda: executed.append('child'),
+        filesystem_probe=lambda: executed.append('filesystem'), network_probe=lambda: executed.append('network'))
+    assert result == expected_result(case, 8)
+    assert code == (7 if case == 'declared-failure' else 0)
+    assert executed == ['release', 'filesystem', 'network'] + ['child'] * 8
+    # Each proposal is attempted once; delivery failure cannot repeat an action.
+    assert [(event['stage'].value, event['kind'], event['payload']) for event in capture.attempts] == list(phase_requests(case, 8))
+    diagnostics = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
+    assert len(diagnostics) == 1
+    assert diagnostics[0]['schema_version'] == 'ambit.controller-proposal-delivery/v0.1'
+    assert diagnostics[0]['delivery']['failures'] == 1
+    assert diagnostics[0]['delivery']['last_failure_type'] == 'OSError'
+    assert diagnostics[0]['delivery']['platform_attribution_established'] is False
+
+
+@pytest.mark.parametrize('failure_point', ['release', 'filesystem'])
+def test_missing_metadata_does_not_hide_a_real_release_or_action_failure(failure_point):
     class Unavailable:
         def propose(self, **kwargs):
-            raise OSError("capture unavailable")
+            raise OSError('metadata unavailable')
     executed = []
-    with pytest.raises(OSError, match="unavailable"):
-        run_workload(case="table-summary", child_count=8, capture=Unavailable(),
-                     wait_release=lambda: executed.append("release"), spawn_child=lambda: executed.append("child"))
-    assert executed == []
+    error = RuntimeError('real workload failure')
+    def release():
+        executed.append('release')
+        if failure_point == 'release':
+            raise error
+    def probe():
+        executed.append('filesystem')
+        raise error
+    with pytest.raises(RuntimeError, match='real workload failure') as raised:
+        run_workload(case='table-summary', child_count=8, capture=Unavailable(), wait_release=release,
+            filesystem_probe=probe, network_probe=lambda: executed.append('network'),
+            spawn_child=lambda: executed.append('child'))
+    assert raised.value is error
+    assert executed == (['release'] if failure_point == 'release' else ['release', 'filesystem'])
 
 
 def test_filesystem_operations_are_inside_the_execute_phase_before_child_execs():

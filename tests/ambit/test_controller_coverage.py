@@ -42,6 +42,18 @@ def test_unresolved_executables_and_missing_snapshots_remain_blockers():
     assert report['incomplete_components'] == ['executable', 'credential']
 
 
+@pytest.mark.parametrize('count', [0, 1])
+def test_passive_occurrences_never_satisfy_the_older_content_identity_gate(count):
+    evidence = receipts()
+    evidence['executable'].update(schema_version='ambit.controller-executable-capture/v0.2',
+        content_identity='not-established', unresolved_executable_count=count)
+    report = assess_controller_coverage(evidence, journal_count=5)
+    assert 'executable' in report['incomplete_components']
+    component = next(c for c in report['components'] if c['component'] == 'executable')
+    assert component['scope'] == 'passive-successful-exec-occurrences-and-recorded-arguments'
+    assert report['represented_capture_qualified'] is False
+
+
 @pytest.mark.parametrize('change', ['missing-role', 'extra-role', 'zero-boundaries', 'bool-boundaries',
                                   'continuous-claim', 'descendant-claim'])
 def test_unsupported_scope_or_receipt_inventory_fails_closed(change):

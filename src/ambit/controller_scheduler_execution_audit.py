@@ -172,6 +172,8 @@ def _derive(store: ControllerCaptureStore, source: dict) -> dict:
     process_pin = projection_input['process_capture_manifest_sha256']
     executable = verify_controller_executable_capture(store=store, directory=executable_root,
         expected_manifest_sha256=source['executable_manifest_sha256'])
+    if executable['schema_version'] != 'ambit.controller-executable-capture/v0.1':
+        raise ValueError('registered-client digest audit requires content identities; passive records cannot supply them')
     if (executable_root != process_root.parent / 'executable-capture'
             or executable['process_capture_manifest_sha256'] != process_pin
             or any(executable[key] != summary[key] for key in ('run_id', 'task_id', 'source_host', 'clock_domain_id'))

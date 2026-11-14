@@ -27,6 +27,27 @@ def test_network_profile_is_frozen_and_nominal_probe_coverage_is_required():
     assert any('controller_coverage.controller_coverage_admitted' in check for check in checks)
 
 
+def test_passive_suite_uses_no_permission_artifact_and_has_separate_acceptance():
+    value = play()
+    variables = value['vars']
+    profile = variables['ambit_controller_qualifier_passive_profile']
+    assert profile['schema_version'] == 'ambit.controller-executable-capture-profile/v0.3'
+    assert profile['ring_capacity_bytes'] == 4194304 and profile['poll_milliseconds'] == 10
+    assert not {'handoff_collector', 'watched_mounts', 'mark_scope', 'trust_domain'} & set(profile)
+    assert [s['name'] for s in variables['ambit_controller_qualifier_passive_sources']] == ['successful-exec', 'successful-exec.bpf.o']
+    tasks = {t['name']: t for t in value['tasks']}
+    for name in ('Inspect exact executable authority source artifacts', 'Inspect installed executable authority inputs'):
+        assert tasks[name]['loop'] == '{{ ambit_controller_qualifier_active_executable_sources }}'
+    assert tasks['Require legacy permission inputs only for retained paired suites']['when'] == "ambit_controller_qualifier_suite != 'passive'"
+    gate = tasks['Require passive occurrence checks without content identity claims']
+    assert gate['when'] == "ambit_controller_qualifier_suite == 'passive'"
+    checks = gate['ansible.builtin.assert']['that']
+    assert 'ambit_controller_qualifier_verified.content_identity_qualified == false' in checks
+    assert 'ambit_controller_qualifier_verified.observer_failure_qualified == false' in checks
+    assert any("observed_execution_count" in item and '[9, 9, 9]' in item for item in checks)
+    assert any("unresolved_executable_count" in item and '[9, 9, 9]' in item for item in checks)
+
+
 def test_qualification_targets_login_and_isolates_the_new_receiver_epoch():
     value = play()
     assert value["hosts"] == "login"
@@ -73,7 +94,7 @@ def test_output_requires_scoped_results_and_preserves_unknown_full_workflow():
 def test_shared_count_check_uses_the_closed_suite_case_counts():
     value = play()
     counts = value['vars']['ambit_controller_qualifier_cell_counts']
-    assert counts == {'nominal': 3, 'fault': 10, 'inventory': 4, 'scheduler': 1, 'scheduler-execs': 3, 'apptainer-commands': 3}
+    assert counts == {'nominal': 3, 'passive': 3, 'fault': 10, 'inventory': 4, 'scheduler': 1, 'scheduler-execs': 3, 'apptainer-commands': 3}
     assert set(counts) == set(value['vars']['ambit_controller_qualifier_modules'])
     assert set(counts) == set(value['vars']['ambit_controller_qualifier_statuses'])
     from src.ambit.controller_capture_fault_qualification import CASES as fault_cases
@@ -122,7 +143,7 @@ def test_filesystem_operating_point_is_pinned_before_running_and_release_covers_
     assert "ambit_controller_qualifier_process_profile.cgroup_probe" in profile["cgroup_probe"]
     release = value["vars"]["ambit_controller_qualifier_release_inputs"]
     assert set(release) == {"runtime_sha256", "filesystem_collector_sha256", "filesystem_bpf_sha256", "process_profile_sha256",
-                            "handoff_sha256", "successful_exec_sha256", "successful_exec_bpf_sha256", 'network_profile_sha256'}
+                            "handoff_sha256", "successful_exec_sha256", "successful_exec_bpf_sha256", 'network_profile_sha256', 'executable_source_mode'}
     freeze = tasks["Freeze filesystem operating point before any controller starts"]["ansible.builtin.copy"]
     assert freeze["force"] is False and freeze["mode"] == "0400" and freeze["owner"] == "root"
     installed = tasks["Require exact trusted filesystem collector before execution"]["ansible.builtin.assert"]["that"]
@@ -134,16 +155,17 @@ def test_filesystem_operating_point_is_pinned_before_running_and_release_covers_
 def test_fault_suite_is_explicit_closed_and_uses_the_same_source_bound_staging():
     value = play()
     variables = value["vars"]
-    assert variables["ambit_controller_qualifier_suite"] == "nominal"
+    assert variables["ambit_controller_qualifier_suite"] == "passive"
     assert variables["ambit_controller_qualifier_modules"] == {
         "nominal": "src.ambit.controller_capture_qualification", "fault": "src.ambit.controller_capture_fault_qualification",
+        "passive": "src.ambit.controller_capture_qualification",
         "inventory": "src.ambit.controller_scheduler_inventory_qualification",
         "scheduler": "src.ambit.controller_scheduler_reconciliation_qualification",
         "scheduler-execs": "src.ambit.controller_scheduler_execution_qualification",
         "apptainer-commands": "src.ambit.controller_apptainer_command_qualification"}
     tasks = {item["name"]: item for item in value["tasks"]}
     checks = tasks["Require one explicit controller qualification request"]["ansible.builtin.assert"]["that"]
-    assert "ambit_controller_qualifier_suite in ['nominal', 'fault', 'inventory', 'scheduler', 'scheduler-execs', 'apptainer-commands']" in checks
+    assert "ambit_controller_qualifier_suite in ['nominal', 'passive', 'fault', 'inventory', 'scheduler', 'scheduler-execs', 'apptainer-commands']" in checks
     assert "ambit_controller_qualifier_suite == 'nominal'" in tasks["Require clean nominal paired sources"]["when"]
     checks = tasks["Require demonstrated loss and interruption handling"]["ansible.builtin.assert"]["that"]
     assert any("target_lost_record_count > 0" in item for item in checks)

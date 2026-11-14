@@ -150,6 +150,8 @@ def _derive(store: ControllerCaptureStore, source: dict, runtime_sha256: str) ->
         process_capture_manifest_sha256=source['process_manifest_sha256'], runtime_sha256=runtime_sha256)
     observed = verify_controller_executable_capture(store=store, directory=executable,
         expected_manifest_sha256=source['executable_manifest_sha256'])
+    if observed['schema_version'] != 'ambit.controller-executable-capture/v0.1':
+        raise ValueError('digest-selected analysis requires content identities; use native execution analysis for passive records')
     if (observed['process_capture_manifest_sha256'] != source['process_manifest_sha256']
             or any(observed[key] != summary[key] for key in ('run_id', 'task_id', 'source_host', 'clock_domain_id', 'controller_finished_boottime_ns'))
             or observed['executable_channel_clean'] is not True):

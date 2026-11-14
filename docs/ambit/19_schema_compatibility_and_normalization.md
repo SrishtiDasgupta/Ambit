@@ -1,5 +1,49 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Passive normal-launch qualification generations — 2026-11-14
+
+Engineering contract `ambit.controller-capture-engineering-contract/v0.6` declares
+the passive occurrence/argument controls and explicitly excludes content identity
+and permission-stream requirements. Qualification
+`ambit.controller-capture-qualification/v0.8` derives from the pinned executable
+profile v0.3, independently replayed capture v0.2 and all existing declared source
+controls. Its status is `controller-passive-execution-and-source-cells-passed`;
+its scope is `controller-passive-execution-and-other-declared-source-checks`.
+Three cells must each corroborate nine executions with unique source sequences and
+confirmed ancestry. Missing hashes remain unresolved, not promoted to identities.
+Argument calibration still requires seven complete and two truncated records per
+cell, with zero unavailable argument records. The historical exact-content gate
+must remain unqualified; other incomplete components are not excused.
+
+Configuration v0.5 fields are unchanged: the pinned profile determines source mode.
+The playbook adds an explicit `passive` suite and includes source mode in its release
+identity. Legacy contracts/reports retain their verifier semantics. The user
+reports the requested portable checks passing. Native checks remain pending.
+Full-workflow, scientific, observer-failure and content-identity claims remain false.
+
+## Passive normal-launch executable capture — 2026-11-14
+
+Executable profile v0.3 contains only `successful_exec_collector`,
+`successful_exec_bpf`, `cgroup_probe`, their SHA256 fields, ring capacity 4194304,
+poll milliseconds 10 and readiness/stop timeout seconds. Its canonical exact-field
+decoder rejects permission-specific fields and older profiles for normal live
+activation. Launch-plan v0.6 binds the new profile without changing its field set.
+Normal activation has no fallback to paired permission capture.
+
+Capture summary `ambit.controller-executable-capture/v0.2` and binding
+`ambit.controller-passive-executable-binding/v0.1` distinguish passive occurrence
+and argument evidence from legacy content identities. Native successful-exec
+v0.2 is required. Independent replay checks trusted profile/artifact pins,
+enrollment, host/boot/cgroup subtree, producer, interval, clean terminals and the
+existing conservative process/native join. It recomputes both derived inventories.
+The new layout has `executions.jsonl` and `unmatched-successful-execs.jsonl`, with
+no permission stream or digest identities file. Generic source verification
+dispatches by the pinned profile epoch; legacy replay keeps its original rules.
+Digest-dependent consumers cannot reinterpret the new output as exact content
+identity. The older coverage gate retains this blocker even for zero occurrences.
+Portable and new native integration checks are pending; old control receipts do
+not establish this generation's production readiness.
+
 ## Incomplete controller launch diagnostics preserve workload outcomes — 2026-11-14
 
 New `ambit.controller-launch-incomplete/v0.1` diagnostics and
@@ -23,6 +67,11 @@ No raw sensor schema, classifier, G or canonical identity change is made. New
 process live checks use the owned collector handle. The native qualification
 runner now shares production waiting code and requires a fresh native receipt
 after portable checks; its previous pass is not transferred to this code version.
+That fresh receipt is now `20261114-native-controls-002`, manifest
+`9db4a41097cdd00001880d96b791c4717a5f97782d450caa42f6beaa663d94bb`.
+It passed shared-wait/exec-join controls with unchanged raw schemas. It did not
+exercise the full launch-incomplete diagnostic/publication path natively; those
+formats retain their portable tests and pending native qualification.
 
 ## Optional nonblocking controller proposals — 2026-11-14
 

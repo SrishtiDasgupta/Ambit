@@ -58,10 +58,18 @@ cover both actual policy implementations with fixture backend/model and separate
 real subprocess/socket controls. The next launcher slice is now implemented with
 tests pending: source health/finalization/publication errors preserve actual
 workload results, remaining owned work retains its original deadline, and explicit
-cancellation still uses the execution-policy stop path. The native controls now
-share its production wait code and require a fresh qualification. The legacy
-executable permission collector, Slurm admission coupling, contract-bound
-enrollment and full graph integration remain open. Neither slice completes the
+cancellation still uses the execution-policy stop path. The requested portable
+tests passed per the user. Native controls now share its production wait code;
+fresh qualification `20261114-native-controls-002` passed host, Apptainer and
+collector-death continuation checks with independent raw/hash/runtime checks.
+This qualifies that shared function in those controls, not the whole launcher,
+all fault modes or either full workflow. The normal launcher now selects a separate
+passive executable profile/session with no permission producer; the user reports
+its requested portable regressions and the new scoped qualification procedure's
+portable checks passing. Native normal-launch controls remain pending. This is implementation,
+not qualification or closure of passive content/image identity. Slurm admission
+coupling, contract-bound enrollment and full graph integration remain open. None
+of these slices completes the
 attribution milestone or establishes a live agentic native qualification.
 
 Next implementation order is passive controller capture and lifecycle correction,

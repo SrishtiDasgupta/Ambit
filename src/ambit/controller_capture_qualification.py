@@ -78,7 +78,7 @@ def _sha(payload: bytes) -> str:
 
 
 def qualification_contract(case: str, child_count: int, *, filesystem_probe_sha256: str | None = None, executable: bool = False,
-                           network_probe_sha256: str | None = None, arguments: bool = False) -> dict[str, object]:
+                           network_probe_sha256: str | None = None, arguments: bool = False, passive: bool = False) -> dict[str, object]:
     expected_result(case, child_count)
     result = {"schema_version": "ambit.controller-capture-engineering-contract/v0.1", "case": case,
             "task_id": "task:controller-capture-qualification:" + case, "child_count": child_count,
@@ -104,7 +104,51 @@ def qualification_contract(case: str, child_count: int, *, filesystem_probe_sha2
             raise ValueError("argument probes require eight observed child executions")
         result.update(schema_version="ambit.controller-capture-engineering-contract/v0.5",
                       argument_probe_vectors=[list(vector) for vector in child_argument_vectors()])
+    if type(passive) is not bool or (passive and (not arguments or network_probe_sha256 is None)):
+        raise ValueError('passive qualification requires all declared native source controls')
+    if passive:
+        result.update(schema_version='ambit.controller-capture-engineering-contract/v0.6',
+            scope='controller-passive-execution-and-other-declared-source-checks',
+            permission_stream_required=False, content_identity_qualified=False)
     return result
+
+
+def assess_passive_executables(receipt: dict, rows: list[dict], *, expected_count: int) -> dict:
+    """Check known positive-control occurrences after independent native replay.
+
+    Missing hashes remain uncertainty; they cannot satisfy the legacy content gate.
+    This function alone cannot certify the provenance of caller-supplied receipts.
+    """
+    if (type(expected_count) is not int or expected_count < 1
+            or receipt.get('schema_version') != 'ambit.controller-executable-capture/v0.2'
+            or receipt.get('executable_channel_clean') is not True
+            or receipt.get('permission_stream_required') is not False
+            or receipt.get('content_identity') != 'not-established'
+            or receipt.get('native_join_complete') is not True
+            or any(type(receipt.get(k)) is not int or receipt[k] != expected_count for k in
+                   ('native_execution_count', 'successful_exec_observation_count', 'matched_successful_exec_count',
+                    'unresolved_executable_count', 'unresolved_successful_exec_content_count'))
+            or any(type(receipt.get(k)) is not int or receipt[k] != 0 for k in
+                   ('resolved_executable_count', 'unresolved_native_join_count', 'unmatched_successful_exec_count', 'unresolved_lineage_count'))
+            or len(rows) != expected_count
+            or any(row.get('workflow_attribution') != 'confirmed' or row.get('native_join_status') != 'unique-native-match'
+                   or row.get('executable_sha256') is not None or row.get('observed_file_object') is None
+                   or row.get('uncertain') is not True
+                   or any(type(row.get(k)) is not int or row[k] < 1 for k in
+                          ('source_sequence', 'successful_exec_sequence')) for row in rows)
+            or any(len({row[k] for row in rows}) != expected_count for k in
+                   ('source_sequence', 'successful_exec_sequence'))):
+        raise ValueError('passive qualification occurrence inventory or uncertainty disagrees')
+    return dict(executable_channel_clean=True, passive_exec_occurrences_qualified=True,
+        observed_execution_count=expected_count, resolved_executable_count=0,
+        unresolved_executable_count=expected_count, content_identity_qualified=False)
+
+
+def _passive_profile(configuration: dict[str, object]) -> bool:
+    payload = trusted_file(Path(configuration['executable_profile']), mode=0o400)
+    if _sha(payload) != configuration['executable_profile_sha256']:
+        raise ValueError('qualification passive profile pin disagrees')
+    return decode_controller_executable_profile(payload)['schema_version'] == 'ambit.controller-executable-capture-profile/v0.3'
 
 
 def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[str, object], filesystem: bool = False, executable: bool = False,
@@ -115,9 +159,11 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
     case, count = source["case"], source["child_count"]
     probe_payload = store._read(directory / "filesystem-probes.json") if filesystem else None
     network_payload = store._read(directory / 'network-probes.json') if network else None
-    arguments = json.loads(store._read(directory / "contract.json")).get("schema_version") == "ambit.controller-capture-engineering-contract/v0.5"
+    contract_schema = json.loads(store._read(directory / 'contract.json')).get('schema_version')
+    passive = contract_schema == 'ambit.controller-capture-engineering-contract/v0.6'
+    arguments = passive or contract_schema == 'ambit.controller-capture-engineering-contract/v0.5'
     contract_document = qualification_contract(case, count, filesystem_probe_sha256=None if probe_payload is None else _sha(probe_payload), executable=executable,
-        network_probe_sha256=None if network_payload is None else _sha(network_payload), arguments=arguments)
+        network_probe_sha256=None if network_payload is None else _sha(network_payload), arguments=arguments, passive=passive)
     contract = _canonical(contract_document)
     if store._read(directory / "contract.json") != contract:
         raise ValueError("qualification contract disagrees")
@@ -234,10 +280,18 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
     if executable:
         identities = verify_controller_executable_capture(store=store, directory=output / "executable-capture",
             expected_manifest_sha256=report["executable_capture"]["manifest_sha256"])
-        if (identities != report["executable_capture"] or identities["executable_channel_clean"] is not True
-                or identities["identity_binding_status"] != "complete-for-observed-execs" or identities["resolved_executable_count"] != count + 1
-                or identities["unresolved_executable_count"] != 0):
-            raise ValueError("qualification executable identities lack complete exact-source coverage")
+        if identities != report['executable_capture']:
+            raise ValueError('qualification executable source replay disagrees')
+        if passive:
+            rows = [json.loads(line) for line in store._read(output / 'executable-capture/executions.jsonl').splitlines()]
+            result.update(assess_passive_executables(identities, rows, expected_count=count + 1))
+        else:
+            if (identities['schema_version'] != 'ambit.controller-executable-capture/v0.1'
+                    or identities['executable_channel_clean'] is not True
+                    or identities['identity_binding_status'] != 'complete-for-observed-execs'
+                    or identities['resolved_executable_count'] != count + 1 or identities['unresolved_executable_count'] != 0):
+                raise ValueError('qualification executable identities lack complete exact-source coverage')
+            result.update(executable_channel_clean=True, resolved_executable_count=identities['resolved_executable_count'], unresolved_executable_count=0)
         task_exit = {"schema_version": "ambit.controller-observed-task-exit/v0.1", "pid": report["pid"],
                      "run_id": plan.run_id, "source_host": binding["source_host"], "boot_id": binding["boot_id"],
                      "clock_domain_id": "linux-boottime:" + binding["boot_id"], "controller_process_identity": binding["controller_process_identity"],
@@ -245,7 +299,6 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
                      "target_cgroup_id": binding["target_cgroup_id"]}
         if store._read(output / "task-exit.json") != _canonical(task_exit):
             raise ValueError("qualification observed task exit disagrees")
-        result.update(executable_channel_clean=True, resolved_executable_count=identities["resolved_executable_count"], unresolved_executable_count=0)
         if arguments:
             result["exec_argument_calibration"] = assess_arguments(
                 _file(output / "executable-capture/native/successful-exec.jsonl", read=True),
@@ -275,9 +328,11 @@ def verify_cell(*, store: ControllerCaptureStore, directory: Path, source: dict[
     if credentials:
         coverage = inspect_controller_coverage(store=store, launch_output=output,
                                                launch_manifest_sha256=source['launch_manifest_sha256'])
-        if (coverage['represented_capture_qualified'] is not True or coverage['controller_coverage_admitted'] is not False
+        if (coverage['represented_capture_qualified'] is not (not passive) or coverage['controller_coverage_admitted'] is not False
                 or coverage['unresolved_applicability'] != ['scheduler', 'apptainer', 'device-accelerator']):
             raise ValueError('qualification controller coverage or unresolved applicability disagrees')
+        if passive and coverage['incomplete_components'] != ['executable']:
+            raise ValueError('passive qualification cannot hide other incomplete sources')
         result['controller_coverage'] = coverage
     return result
 
@@ -575,7 +630,7 @@ def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
             worker_config = _worker_configuration(configuration, case, filesystem_probes, arguments=True)
             _public_write(store, public / "worker.json", _canonical(worker_config))
             contract = qualification_contract(case, _CHILDREN, filesystem_probe_sha256=_sha(probes_payload), executable=True,
-                network_probe_sha256=_sha(network_payload), arguments=True)
+                network_probe_sha256=_sha(network_payload), arguments=True, passive=_passive_profile(configuration))
             store._write(directory / "contract.json", _canonical(contract))
             now = datetime.now(timezone.utc)
             plan = ProductionNativeRunPlan(run_id=worker_config["run_id"], cluster_name=configuration["cluster_name"],
@@ -657,6 +712,7 @@ def run_qualification(configuration: dict[str, object]) -> dict[str, object]:
 
 def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptureStore) -> dict[str, object]:
     _check_sources(configuration, root / "input-binaries")
+    passive = _passive_profile(configuration)
     if {path.name for path in (root / "input-binaries").iterdir()} != {"python", "child", "runuser", "credential-classification.json"}:
         raise ValueError("qualification binary snapshot inventory disagrees")
     if store._read(root / "input-binaries/credential-classification.json") != _credential_policy():
@@ -712,16 +768,20 @@ def _replay(configuration: dict[str, object], root: Path, store: ControllerCaptu
         results.append(result)
     if len({(item["source_host"], item["boot_id"], item["kernel_release"]) for item in results}) != 1:
         raise ValueError("qualification host boot or kernel changes across cells")
-    return {"schema_version": _SCHEMA, "qualification_id": configuration["qualification_id"],
-            "status": "controller-process-filesystem-executable-network-and-peer-cells-passed", "cells": results,
+    return {"schema_version": 'ambit.controller-capture-qualification/v0.8' if passive else _SCHEMA, "qualification_id": configuration["qualification_id"],
+            "status": 'controller-passive-execution-and-source-cells-passed' if passive else "controller-process-filesystem-executable-network-and-peer-cells-passed", "cells": results,
             "source_host": results[0]["source_host"], "boot_id": results[0]["boot_id"], "kernel_release": results[0]["kernel_release"],
             "producer_runtime_sha256": configuration["producer_runtime_sha256"], "qualifier_runtime_sha256": configuration["runtime_sha256"],
-            "scope": "controller-process-filesystem-executable-network-and-peer-checks", "slurm_submissions": 0, "isolated_receiver": True,
+            "scope": 'controller-passive-execution-and-other-declared-source-checks' if passive else "controller-process-filesystem-executable-network-and-peer-checks", "slurm_submissions": 0, "isolated_receiver": True,
+            **({'permission_stream_required': False, 'content_identity_qualified': False,
+                'passive_exec_occurrences_qualified': True, 'observer_failure_qualified': False} if passive else {}),
             "full_workflow_qualified": False, "scientific_measurement": False,
             'network_loss_qualified': False, 'network_collector_exit_qualified': False,
             "credential_boundary_presence_qualified": True, "credential_failure_qualified": False,
-            "remaining_gates": ["interruption-and-loss-injection", "other-controller-authority-channels", "scheduler-cross-source-qualification",
-                                "corroborated-state-and-evaluation", "complete-G"], "verification": "pass"}
+            "remaining_gates": (['normal-launch-observer-failure-controls', 'passive-content-and-image-identity',
+                                  'both-policy-full-workflow-attribution', 'observation-only-enrollment'] if passive else
+                                ["interruption-and-loss-injection", "other-controller-authority-channels", "scheduler-cross-source-qualification",
+                                 "corroborated-state-and-evaluation", "complete-G"]), "verification": "pass"}
 
 
 def verify_qualification(*, configuration: dict[str, object], root: Path, expected_manifest_sha256: str) -> dict[str, object]:

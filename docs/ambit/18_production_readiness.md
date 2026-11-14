@@ -1,5 +1,69 @@
 # AMBIT Production Readiness and Release Gates
 
+## Passive normal-launch portable checks pass; native execution pending — 2026-11-14
+
+The existing isolated launcher qualifier now has an explicit `passive` suite,
+profile v0.3, engineering contract v0.6 and qualification report v0.8. It stages
+no permission collector and independently replays three worker outcomes plus root
+and child exec/argument controls and the other declared native sources. Exact
+content identities remain unavailable and the older coverage gate remains false.
+Tests pass portable fixture captures through the actual replay code to reject
+missing/repeated events, wrong lineage and erased uncertainty. The user reports
+the requested passive qualifier, passive capture, existing qualification and
+Ansible procedure tests passing. The assistant did not execute pytest.
+White Lion qualification has not run. Positive normal-launch controls come next;
+normal-launch observer failure, explicit cancellation/deadline and both actual
+workflow policies remain additional gates. No complete instrument or scientific
+measurement claim is made by adding this procedure.
+
+## Normal launcher passive-exec integration implemented, not qualified — 2026-11-14
+
+The normal launcher now activates only the successful-exec sensor through
+executable profile v0.3. It never starts the old permission-handoff producer.
+Capture v0.2 retains occurrences/arguments/object metadata, conservative ancestry
+joins and unmatched inventories, with exact content/image identity unestablished.
+Collector errors retain the existing workload-independent handling. Historical
+paired-source evidence remains replayable under its original scope.
+
+The user reports the requested portable regressions passing, including the
+corrected worker metadata-independence tests. Native controls must now exercise the
+normal launcher with the new profile: host and Apptainer execution; descendant and
+nonleader events; collector death after release with preserved output/return code;
+startup failure without release; explicit cancellation/deadline; and independent
+replay of raw bytes, counts, interval/context and unmatched inventory. These are
+integration controls, not full deterministic/agentic workflow qualification.
+The paired-source qualification procedure's legacy mode still requires digest
+identities. Use its new explicit passive suite for this source, rather than
+rerunning a historical paired-profile command. Do not interpret an old
+qualification pass as this gate.
+Existing standalone controls do not close this gate. Full workflow attribution,
+observation-only enrollment/Slurm separation, passive content/image identity and G
+remain separate open items. No scientific collection is authorized by this slice.
+
+## Shared waiting code passed bounded native controls — 2026-11-14
+
+Qualification `20261114-native-controls-002` passed on `white-lion-login` in
+54.030 seconds; independent remote replay returned 0. The new runner calls the
+same `wait_for_released_controller` function as the production launcher. Local
+checks verified all 23 exported files and the exact archive/source bytes of the
+waiting code, runner, native join and launcher. Archive SHA256:
+`6c6d45840324f327822d1dcea7afcac364d9c297c362b80aa71df508c55381ff`.
+Manifest SHA256:
+`9db4a41097cdd00001880d96b791c4717a5f97782d450caa42f6beaa663d94bb`.
+
+The clean host control has one corroborated exec. The Apptainer control has seven,
+including `/bin/true` and a nonleader starter handover, with complete recorded
+arguments and no reported loss. In the fault control, the successful-exec sensor
+exited by SIGKILL while the subject was running; the subject printed `after` and
+exited 0, the other source stayed clean, cleanup completed and capture stayed
+explicitly incomplete. Audit: `temp/native-controls-20261114-002.raw-audit.json`.
+
+This qualifies the shared waiting function in these native controls, not the full
+production launch path, cancellation/finalization/storage faults on White Lion,
+Slurm integration or either complete workflow. Those retain their separate gates.
+Next implementation is replacing the older permission-based executable capture
+in the normal launcher with the existing passive successful-exec source.
+
 ## Launcher failure isolation: portable pass reported; native check pending — 2026-11-14
 
 The launcher now preserves released workload execution and actual outcome when
@@ -12,10 +76,9 @@ instead of a success manifest; source quality and workload outcome stay separate
 Regressions include real subprocesses/signals and source-integration fixtures.
 They were added before behavior changes. The user reports all requested tests
 passing; no count or full-suite result is inferred, and the assistant did not
-rerun Python. The existing
-bounded native runner now uses the production wait function, so a fresh native
-run after portable checks can validate this function on White Lion. No current
-platform pass is claimed. See [tests and limitations](33_controller_capture.md#launcher-keeps-released-workloads-independent-of-sensor-errors--2026-11-14).
+rerun Python. The bounded native runner now uses the production wait function;
+its subsequent scoped pass is recorded above. It does not qualify the complete
+launcher. See [tests and limitations](33_controller_capture.md#launcher-keeps-released-workloads-independent-of-sensor-errors--2026-11-14).
 
 This does not close C2 or attribution: the legacy executable permission path,
 Slurm observation/admission dependency, observation-only enrollment and full
