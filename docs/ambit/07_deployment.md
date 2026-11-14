@@ -59,6 +59,52 @@ bounded to 30 seconds. A pass establishes only these controls, not passive
 production integration, exact content/image identity, complete G, MPI or agentic
 workflow coverage. Scientific collection remains gated.
 
+## White Lion storage pressure audit — 2026-11-13
+
+The read-only `deploy/ansible/white_lion_storage_audit_v01.yml` collects root
+filesystem capacity, top-level disk use, root-owned cache/log candidates, files
+larger than 100 MiB in those locations, and deleted files still held open on
+login and every compute host. It changes no files or services. Run it from the
+local Mac through `run_white_lion_ansible.sh`, with
+`AMBIT_ANSIBLE_LIMIT='login:compute'`, and retain the redirected Ansible log.
+This explicit limit includes drained node3 and the three runtime-excluded nodes
+for storage diagnosis; it does not change their scheduler eligibility.
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+mkdir -p temp
+AMBIT_ANSIBLE_LIMIT='login:compute' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/white_lion_storage_audit_v01.yml \
+  > temp/white-lion-storage-audit-20261113-001.log 2>&1
+```
+
+Keep that log private and review the per-host `df`/`du` gap, root cache sizes,
+large files, and deleted-open file list before planning any deletion or transfer.
+
+Read-only login measurements before root access showed `/` at 19 GiB used of
+20 GiB, initially 256 MiB free. Removing a 279 MiB temporary pytest tree from
+our interrupted portable run raised free space to about 534 MiB. NFS had about
+12 GiB free of 147 GiB; `ambit-private-evidence` occupied 35 GiB and remains
+preserved. On nodes4–16, root free space ranged from roughly 1.17 to 12.35 GiB.
+The visible Slurm spool was about 3 MiB per sampled node. Accessible `du` totals
+on the login and sampled near-full compute nodes were roughly 7 GiB against
+19 GiB used by `df`; root-owned or deleted-open bytes remain unaccounted for.
+No cache, sealed evidence or old stage was removed based on that discrepancy.
+
+Two staged SIF copies under
+`/opt/ambit-workflow-script-qualification/q20261113-authored-slurm-{001,002}`
+consume about 1.1 GiB per host. Both copies on login and nodes4–16 independently
+hashed to the same pinned SIF digest
+`a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4`.
+An administrator can assess retirement of the older `001` staging after the
+root audit and preservation of its exact file inventory and identities. Its
+duplicate SIF bytes need not be copied again to the nearly full NFS; the pinned
+NFS source already exists. Removal must target only reviewed obsolete local
+staging, never the source SIF or sealed raw evidence. Node3 has not been audited
+from this login session because Slurm drains it and direct SSH authentication
+did not succeed.
+
 ## MPI profile cluster handoff — 2026-11-13
 
 The source checkout now builds reproducible archive
