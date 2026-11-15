@@ -1,0 +1,305 @@
+---
+- name: Prepare matching native runtimes while retaining installed sensor controls
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    native_update_install: '/opt/ambit/native-launch/{{ ambit_native_launch_provenance_sha256 }}'
+    native_update_profile_root: '{{ ambit_native_launch_sensor_lifecycle_profile | dirname }}'
+    native_update_services: '{{ ["ambit-native-launch-coordinator.service", "ambit-native-slurm-admission.service"] if inventory_hostname in groups["login"] else ["ambit-native-launch-node.service"] }}'
+  tasks:
+    - name: Require the complete installed native host set and exact new release
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == (groups['login'] + groups['compute']) | unique | sort
+          - ambit_native_launch_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_launch_executable_sha256 is match('^[0-9a-f]{64}$')
+          - native_update_profile_sha256 == ambit_native_launch_sensor_lifecycle_profile_sha256
+          - ambit_native_launch_sensor_lifecycle_profile == '/var/lib/ambit/deployment/native-sensor-profile/' + ambit_native_launch_provenance_sha256 + '/profile.json'
+          - ambit_native_launch_address_resolver_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_native_admission_address_resolver_sha256 == ambit_native_launch_address_resolver_sha256
+
+    - name: Recheck current cluster activity immediately before staging
+      ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, '--format=%i|%T|%N']
+        chdir: /
+      become_user: user_srishti
+      delegate_to: white-lion-login
+      run_once: true
+      changed_when: false
+      register: native_update_jobs
+
+    - name: Require no jobs while updating the native runtime generation
+      ansible.builtin.assert:
+        that:
+          - native_update_jobs.stdout | trim == ""
+      run_once: true
+
+    - name: Recheck installed unit definitions against the saved snapshot
+      ansible.builtin.command:
+        argv: [/usr/bin/systemctl, cat, '{{ item }}']
+        chdir: /
+      loop: '{{ native_update_services }}'
+      changed_when: false
+      register: native_update_units
+
+    - name: Require unchanged installed service settings
+      ansible.builtin.assert:
+        that:
+          - item.stdout | hash('sha256') == native_update_unit_sha256[inventory_hostname][item.item]
+      loop: '{{ native_update_units.results }}'
+
+    - name: Check the installed name resolver package provider
+      ansible.builtin.command:
+        argv: [/usr/bin/dpkg-query, --search, /usr/bin/getent]
+        chdir: /
+      delegate_to: white-lion-login
+      run_once: true
+      changed_when: false
+      register: native_update_resolver_owner
+
+    - name: Require the expected installed package provider
+      ansible.builtin.assert:
+        that:
+          - "native_update_resolver_owner.stdout | trim == 'libc-bin: /usr/bin/getent'"
+      run_once: true
+
+    - name: Verify the declared resolver pin against installed package metadata
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,json,os,stat,sys
+            def read_checked(path,limit):
+                fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+                try:
+                    before=os.fstat(fd)
+                    if not stat.S_ISREG(before.st_mode) or before.st_uid!=os.geteuid() or before.st_mode & 0o022 or before.st_size>limit:
+                        raise ValueError('unsafe package verification source')
+                    with os.fdopen(fd,'rb',closefd=False) as stream:
+                        data=stream.read(limit+1)
+                    after=os.fstat(fd)
+                    identity=lambda s:(s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+                    if len(data)>limit or identity(before)!=identity(after):
+                        raise ValueError('package verification source changed')
+                    return data
+                finally:
+                    os.close(fd)
+            binary=read_checked(sys.argv[1],8*1024*1024)
+            metadata=read_checked(sys.argv[2],1024*1024).decode('ascii')
+            declared=sys.argv[3]
+            if hashlib.sha256(binary).hexdigest()!=declared:
+                raise ValueError('declared resolver SHA256 disagrees')
+            entries=[line.split() for line in metadata.splitlines()]
+            matched=[item[0] for item in entries if len(item)==2 and item[1]=='usr/bin/getent']
+            # MD5 is the dpkg consistency record, not the declared file identity.
+            if len(matched)!=1 or matched[0]!=hashlib.md5(binary,usedforsecurity=False).hexdigest():
+                raise ValueError('resolver bytes disagree with installed package record')
+            print(json.dumps({'verification':'declared-sha256-and-installed-package-record-match','sha256':declared}))
+          - /usr/bin/getent
+          - /var/lib/dpkg/info/libc-bin.md5sums
+          - '{{ ambit_native_launch_address_resolver_sha256 }}'
+        chdir: /
+      delegate_to: white-lion-login
+      run_once: true
+      changed_when: false
+      register: native_update_resolver_package
+
+    - name: Inspect existing plugstack bytes
+      ansible.builtin.stat:
+        path: /etc/slurm/plugstack.conf
+        follow: false
+        checksum_algorithm: sha256
+      register: native_update_plugstack
+
+    - name: Require the unchanged installed plugstack
+      ansible.builtin.assert:
+        that:
+          - native_update_plugstack.stat.isreg | default(false)
+          - not native_update_plugstack.stat.islnk | default(true)
+          - native_update_plugstack.stat.uid == 0
+          - native_update_plugstack.stat.checksum == native_update_previous_plugstack_sha256
+
+    - name: Inspect the existing worker profile
+      ansible.builtin.stat:
+        path: '{{ native_update_old_profile }}'
+        follow: false
+        checksum_algorithm: sha256
+      when: inventory_hostname in groups['compute']
+      register: native_update_original_profile
+
+    - name: Require the exact protected worker profile before deriving a new one
+      ansible.builtin.assert:
+        that:
+          - native_update_original_profile.stat.isreg | default(false)
+          - not native_update_original_profile.stat.islnk | default(true)
+          - native_update_original_profile.stat.uid == 0
+          - native_update_original_profile.stat.mode == '0400'
+          - native_update_original_profile.stat.checksum == native_update_old_profile_sha256
+      when: inventory_hostname in groups['compute']
+
+    - name: Read the original profile without modifying it
+      ansible.builtin.slurp:
+        src: '{{ native_update_old_profile }}'
+      when: inventory_hostname in groups['compute']
+      register: native_update_original
+
+    - name: Require only the declared supervisor and software identity changes
+      ansible.builtin.assert:
+        that:
+          - >-
+            (lookup('file', native_update_profile_source, rstrip=False) | from_json) ==
+            (native_update_original.content | b64decode | from_json | combine({
+              'supervisor_executable': native_update_install + '/ambit-native-launch-service-v01.pyz',
+              'supervisor_executable_sha256': ambit_native_launch_executable_sha256,
+              'activation_implementation': native_update_install + '/ambit-native-launch-service-v01.pyz',
+              'activation_implementation_sha256': ambit_native_launch_executable_sha256,
+              'runtime_identity': native_update_install + '/ambit-native-launch-service-v01.pyz'}))
+          - lookup('file', native_update_profile_source, rstrip=False) | hash('sha256') == native_update_profile_sha256
+      when: inventory_hostname in groups['compute']
+
+    - name: Inspect new source archives and the retained hook
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      loop:
+        - {path: '{{ ambit_native_launch_build_root }}/ambit-native-launch-service-v01.pyz', pin: '{{ ambit_native_launch_executable_sha256 }}', mode: '0555'}
+        - {path: '{{ ambit_native_admission_build_root }}/ambit-native-slurm-admission-service-v01.pyz', pin: '{{ ambit_native_admission_executable_sha256 }}', mode: '0555'}
+        - {path: '{{ ambit_native_launch_build_root }}/ambit-slurm-launch-hook-v03.pyz', pin: '{{ native_update_new_hook_sha256 }}', mode: '0555'}
+        - {path: '{{ native_update_old_hook }}', pin: '{{ native_update_hook_sha256 }}', mode: '0555'}
+        - {path: '{{ ambit_native_launch_build_root }}/build-provenance.txt', pin: '{{ ambit_native_launch_provenance_sha256 }}', mode: '0444'}
+      register: native_update_sources
+
+    - name: Require exact regular non-writable source bytes
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.mode == item.item.mode
+          - not item.stat.wgrp and not item.stat.woth
+          - item.stat.checksum == item.item.pin
+      loop: '{{ native_update_sources.results }}'
+
+    - name: Check the retained hook interfaces against the new bundle without executing either
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import sys,zipfile
+            names=('production_distributed_slurm_hook_helper_cli.py',
+                   'production_native_launch_client.py','production_native_slurm_admission.py',
+                   'production_distributed_slurm_hook_helper.py',
+                   'production_distributed_slurm_hook_coordination.py')
+            with zipfile.ZipFile(sys.argv[1]) as old,zipfile.ZipFile(sys.argv[2]) as new:
+                changed=[name for name in names if old.read('src/ambit/'+name)!=new.read('src/ambit/'+name)]
+            if changed:
+                print('retained-hook-code-differs:'+','.join(changed))
+                raise SystemExit(65)
+            print('retained-hook-interface-sources-identical')
+          - '{{ native_update_old_hook }}'
+          - '{{ ambit_native_launch_build_root }}/ambit-slurm-launch-hook-v03.pyz'
+        chdir: /
+      changed_when: false
+      failed_when: false
+      register: native_update_wire
+
+    - name: Require unchanged hook interface sources before retaining the installed plugin
+      ansible.builtin.assert:
+        that:
+          - native_update_wire.rc == 0
+        fail_msg: 'Retained hook sources differ; stop and review the hook deployment before any runtime changes.'
+
+    - name: Create the protected new runtime directory
+      ansible.builtin.file:
+        path: '{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: [/opt/ambit/native-launch, '{{ native_update_install }}']
+
+    - name: Install the new immutable native runtime without replacing any release
+      ansible.builtin.copy:
+        src: '{{ ambit_native_launch_build_root }}/ambit-native-launch-service-v01.pyz'
+        dest: '{{ native_update_install }}/ambit-native-launch-service-v01.pyz'
+        remote_src: true
+        force: false
+        owner: root
+        group: root
+        mode: '0555'
+
+    - name: Independently verify the installed runtime before executing it
+      ansible.builtin.stat:
+        path: '{{ native_update_install }}/ambit-native-launch-service-v01.pyz'
+        follow: false
+        checksum_algorithm: sha256
+      register: native_update_installed
+
+    - name: Require exact protected installed bytes
+      ansible.builtin.assert:
+        that:
+          - native_update_installed.stat.isreg | default(false)
+          - not native_update_installed.stat.islnk | default(true)
+          - native_update_installed.stat.uid == 0
+          - native_update_installed.stat.mode == '0555'
+          - native_update_installed.stat.checksum == ambit_native_launch_executable_sha256
+
+    - name: Check the new registration capability without registering a run
+      ansible.builtin.command:
+        argv: ['{{ native_update_install }}/ambit-native-launch-service-v01.pyz', register-run, --help]
+        chdir: /
+      changed_when: false
+      register: native_update_help
+
+    - name: Require envelope support in the installed runtime
+      ansible.builtin.assert:
+        that:
+          - "'--attempt-envelope' in native_update_help.stdout"
+
+    - name: Create a fresh protected worker profile directory
+      ansible.builtin.file:
+        path: '{{ native_update_profile_root }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+      when: inventory_hostname in groups['compute']
+
+    - name: Install the derived profile while retaining every collector and control
+      ansible.builtin.copy:
+        src: '{{ native_update_profile_source }}'
+        dest: '{{ ambit_native_launch_sensor_lifecycle_profile }}'
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+      when: inventory_hostname in groups['compute']
+
+    - name: Inspect the newly installed profile
+      ansible.builtin.stat:
+        path: '{{ ambit_native_launch_sensor_lifecycle_profile }}'
+        follow: false
+        checksum_algorithm: sha256
+      when: inventory_hostname in groups['compute']
+      register: native_update_profile_installed
+
+    - name: Require the exact derived profile before any service update
+      ansible.builtin.assert:
+        that:
+          - native_update_profile_installed.stat.isreg | default(false)
+          - not native_update_profile_installed.stat.islnk | default(true)
+          - native_update_profile_installed.stat.uid == 0
+          - native_update_profile_installed.stat.mode == '0400'
+          - native_update_profile_installed.stat.checksum == native_update_profile_sha256
+      when: inventory_hostname in groups['compute']

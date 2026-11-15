@@ -1,5 +1,89 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-15 — Confirmed pair 004 control mode blockers without another launch
+
+Read the successful audit: the actual protected reader rejected the two 0444
+controls, accepted the other pinned profiles, and found empty launch prefixes,
+no enrollments/workflow files and empty current scopes/queue. The user reported
+all three requested regression files passing. Ready to commit the corrections
+and build a fresh pair archive with private launch-exception diagnostics. No
+new workflow was started and no installed native service update is required.
+
+## 2026-11-15 — Pair 004 exposed hidden background launch errors
+
+Inspected the zero-exit pair: both launches failed with null exits/captures. The
+preflight had only established receiver startup/status, and actual future errors
+were discarded. Code review found network/classification controls staged 0444
+against a required 0400 reader. Added actual-reader regressions, corrected future
+staging/preflight and prepared a retained read-only audit. Added bounded private
+exception source diagnostics with tests for original-error preservation, privacy
+and no retry. A separate playbook outcome gate prevents another orchestration-only
+green status without requiring utility success or clean observation. User tests,
+retained audit and a fresh pair archive remain pending; no new run was requested.
+
+## 2026-11-15 — Audited receiver preparation after pair 003 startup failure
+
+Read receiver stderr and empty progress: socket parent absent, neither policy
+started. Compared all setup obligations with the existing trusted qualifier and
+receiver, then added socket lifecycle preparation plus a real native startup/status
+probe before workflow release. The probe also checks frozen observer artifacts and
+cgroup prerequisites; no workflow action is allowed in that phase. Added regression
+ordering/action checks first and preserved separate probe diagnostics. YAML/static
+checks passed; user tests and pair 004 are pending. No binary rebuild is involved.
+
+## 2026-11-15 — Corrected paired archive staging permissions
+
+Read pair 002's execution and receiver logs: registration passed, but receiver
+startup rejected the runtime archive staged as 0444. No start request or workflow
+execution occurred. Added receiver-gate regressions before correcting the playbook
+to 0555 for runtime/0444 for provenance, with post-install mode assertions. Fresh
+003 inputs reuse the same pinned binaries and preserve both failed pairs. Static
+checks passed; user tests and native execution remain pending. No service change,
+new sensor or relaxed acceptance requirement is involved.
+
+## 2026-11-15 — Matching native generation active on all hosts
+
+The user reported update_rc=0. Inspected the saved log: all 18 hosts passed the
+active-generation checks for release `d1420884...`, including derived worker
+profiles and retained plugstack. Prepared fresh pair 002 inputs against installed
+registration runtime `6431e68d...`; retained pair archive `d90c3b16...` is unchanged.
+No paired job has yet started and no workflow coverage gate is declared passed.
+
+## 2026-11-15 — Update stopped before restart on changed system resolver
+
+Reviewed the failed update log: all native preparation/interface/profile gates
+passed; the coordinator rejected an old getent pin. Files were staged, but no
+unit or running service changed. Preserved the original inputs and prepared a
+fresh resume input file with only two resolver pins changed. Added pre-staging
+provider/package-record verification and real-file positive/negative regressions
+before implementing that check. User tests and native execution are pending;
+the binary's change cause is not inferred and no paired workload was submitted.
+
+## 2026-11-15 — Prepared compatible native service and supervisor deployment
+
+Reviewed all 18 saved deployment snapshots. Worker profiles were identical on
+17 nodes; plugstack bytes matched everywhere; new bundle hashes matched; the
+scheduler query listed no jobs. Prepared a fresh profile that changes only five
+software identity/supervisor fields and a staging guard before the existing native
+service deployment playbooks. Inspection corrected the earlier overbroad statement
+that the hook reads run plans: it transports client messages. An exact interface
+source-equality gate permits retaining it without a Slurm restart. Native runtime
+readers still need the new generation. Wrote deployment regressions before adding
+the guard. YAML/import/profile-hash checks passed locally; user tests and native
+activation remain pending. No daemon was restarted and no workflow submitted by
+the assistant.
+
+## 2026-11-15 — Diagnosed pair preregistration version mismatch
+
+Read the saved first-pair log and fetched registration stderr. Staging passed;
+the installed Nov 9 native archive rejected envelope arguments before either
+policy was launched. Removed the stale hardcoded registration default from the
+pair playbook, required explicit installed pins and added a read-only capability
+gate before staging. Regression tests were written before the playbook change;
+they remain user-run. Retained the failed pair unchanged. Preparing and deploying
+a compatible native bundle is the next requirement, including all plan readers;
+no agent capability was removed, raw evidence rewritten or service changed.
+
 ## 2026-11-15 — Implemented the paired diagnostic launch path
 
 Reviewed the successful user-run preflight: login and 13 eligible compute nodes

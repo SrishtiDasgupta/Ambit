@@ -35,6 +35,41 @@ def request(run_id: str, action: str = "start", **extra) -> bytes:
                        "run_id": run_id, "action": action, **extra})
 
 
+@pytest.mark.parametrize('diagnostic_io_fails', [False, True])
+def test_launch_exception_is_retained_without_messages_or_repeating_work(tmp_path, monkeypatch, capsys, diagnostic_io_fails):
+    service, _captured, frozen = setup_service(tmp_path)
+    failure = ValueError('SECRET_PAYLOAD_MUST_NOT_BE_LOGGED')
+    calls = []
+    def failed_launch(**kwargs):
+        calls.append(kwargs['launch_plan'])
+        raise failure
+    monkeypatch.setattr(service_module, 'launch_controller', failed_launch)
+    if diagnostic_io_fails:
+        def broken_report(*args, **kwargs):
+            raise BrokenPipeError('unavailable diagnostic sink')
+        monkeypatch.setattr(service, '_report_launch_exception', broken_report)
+    try:
+        service.handle(payload=request(frozen.run_id), peer_uid=frozen.execution_uid)
+        with pytest.raises(ValueError) as caught:
+            service._runs[frozen.run_id].result(timeout=5)
+        assert caught.value is failure
+        result = json.loads(service.handle(payload=request(frozen.run_id), peer_uid=frozen.execution_uid))
+        assert result['disposition'] == 'launch-failed'
+        assert result['result'] is None and len(calls) == 1
+        stderr = capsys.readouterr().err
+        assert 'SECRET_PAYLOAD_MUST_NOT_BE_LOGGED' not in stderr
+        if not diagnostic_io_fails:
+            report = json.loads(stderr)
+            assert report['schema_version'] == 'ambit.controller-launch-diagnostic/v0.1'
+            assert report['run_id'] == frozen.run_id
+            assert report['exception_type'] == 'ValueError'
+            assert report['workload_outcome'] == 'not-established'
+            assert 0 < len(report['frames']) <= 8
+            assert all(set(frame) == {'module', 'function', 'line'} for frame in report['frames'])
+    finally:
+        service.close()
+
+
 def test_user_can_select_only_their_registered_run_and_cannot_supply_launch_configuration(tmp_path: Path) -> None:
     service, captured, frozen = setup_service(tmp_path)
     try:

@@ -1,5 +1,195 @@
 # Workflow-authored commands and operational scripts
 
+## Pair 004 retained audit confirmed control-reader rejection — 2026-11-15
+
+The user-run read-only audit returned zero. The existing trusted reader rejected
+the retained classification and derived network profile at mode 0444; process,
+filesystem and executable profiles were accepted at 0400 with matching pins.
+Both launch directories were empty, neither enrollment directory existed, both
+execution scopes were empty, workflow-owned file inventory was empty, and the
+current user queue was empty. These are retained/current-state observations,
+not recovered background exception traces. The classification read occurs before
+controller creation in the normal launch path, consistent with the observed prefix.
+
+The user reported all three requested regression files passing (launch service,
+paired deployment, paired adapter). The corrected future staging, actual-store
+preflight, recorded-outcome gate and bounded private failure logging are ready to
+commit/build. A fresh paired archive is required for the Python logging change;
+the already-deployed native service bundle need not be rebuilt or redeployed.
+No further pair has been started. Preserve pair 004 and use a fresh ID after the
+new archive is pinned.
+
+## Pair 004 orchestration finished, both launches failed — 2026-11-15
+
+The user reported pair_rc=0. Inspection shows both dispositions are `launch-failed`,
+with null program return codes and no published captures. The startup/status
+preflight passed; the actual starts then failed. The receiver discarded the
+background launch exceptions, so their precise causes were not retained. A zero
+orchestration exit must not be described as workflow execution or success.
+
+Code audit found two further staging/reader mismatches: newly derived network
+profiles and credential classification controls were installed as 0444, while the
+normal launcher reads them through the existing exact-0400 trusted store reader.
+Corrected future staging to 0400 and changed the native preflight to use that same
+reader, including classification decoding/pins and output-parent checks. Added
+real-file regressions against the actual store reader before changing behavior.
+A private read-only audit of retained pair 004 is prepared to check actual on-host
+metadata and partial capture layout without repeating either launch; exact failure
+attribution is not asserted from code review alone.
+
+The existing launch service now writes bounded, payload-free exception source
+locations to private receiver stderr before propagating the original failure.
+Records bind run/launch/runtime identities, exception type, optional errno and
+at most eight module/function/line frames. No messages, frame locals, argv or
+environment values are included. Diagnostic I/O failure cannot mask the original
+exception or retry the launch. These changes require new user tests and a fresh
+pair archive; they are not installed by editing local Python files.
+
+The playbook now separately requires both completed launches to have integer
+recorded process return codes. It accepts nonzero program exits as diagnostic
+outcomes and does not require clean capture or passed task utility. This removes
+the misleading orchestration-only green status without conflating program outcome
+and evidence quality. No new pair will be requested before the retained audit.
+
+## Pair 003 missing socket boundary; native startup gate added — 2026-11-15
+
+The pair 003 receiver passed the corrected archive check, then failed because the
+pair adapter had not prepared its per-run socket directory. Empty progress and
+receiver stderr confirm failure before either start request; no policy ran.
+Compared the adapter against the existing qualification boundary setup and the
+receiver's actual requirements: archive 0555, evidence/plan roots 0700, empty owned
+cgroups, control root 0755 and per-run socket parent root-owned/workflow-group 0750.
+
+The trusted playbook now derives the socket address through the pinned `_socket`
+implementation, refuses a reused leaf, and prepares those exact directory controls.
+Before releasing either workflow it verifies observer artifact closures and owned
+cgroups, starts the actual isolated receiver, makes real ordinary-user **status**
+requests for both registered plans, requires `not-started`, then closes that probe
+receiver. Its logs/report are retained under `receiver-preflight`; the actual run
+uses separate receiver logs. The probe never calls start, enrolls an actor, submits
+a Slurm job or attaches sensors. It proves startup/status routing and source-file
+checks only, not kernel capture, full attribution or task utility.
+
+Regression checks require correct socket ownership/mode, probe-before-release
+ordering and status-only probe actions. They await user execution. Fresh pair
+004 reuses the same archives; this is a Mac-side deployment correction. Failed
+pair 003 and all preceding evidence remain untouched. No native runtime rebuild
+or installed service change is required.
+
+## Pair 002 receiver startup rejected staging mode — 2026-11-15
+
+The pair 002 run stopped at receiver startup, before either start request.
+Both registrations completed, but progress was empty and no launch outputs were
+created. Retained receiver stderr states that the archive must be immutable and
+root-owned. The pair playbook had incorrectly staged the runtime as 0444; the
+existing receiver requires root-owned 0555. Its rejection remains unchanged.
+
+Corrected the staging declaration to runtime 0555/provenance 0444 and added exact
+mode checks after installation, before recording the source inventory. New unit
+regressions feed the declared staging mode into the real receiver archive gate;
+they simulate root/platform only and stop at the next independent validation
+boundary, making no native qualification claim. Modes 0444 and 0755 must still
+be rejected. User test execution remains pending. Fresh pair 003 inputs retain
+the same archive/registration hashes; the correction is Mac-side YAML and needs
+no rebuild or service update. Failed pair 002 remains untouched.
+
+## Matching native services active; fresh diagnostic pair ready — 2026-11-15
+
+The user-run update resume returned zero. Its log contains 18 successful host
+recaps and 18 active-generation reports for native release `d1420884...`.
+The new worker profile hash is `dc4c968d...`; plugstack preservation checks passed.
+The resolver package check passed before service changes. These establish the
+scoped deployment checks only, not native workflow execution or qualification.
+Prepared fresh pair `wfdiag-20261115-002` inputs using existing pair archive
+`d90c3b16...` and installed registration archive `6431e68d...`. The failed first
+pair remains retained. No workflow has yet been submitted; the next user command
+will stage and request both real policies once under the unchanged exclusions.
+
+## Native update staged, then stopped on resolver drift — 2026-11-15
+
+The first native update passed interface equality, new registration support and
+profile checks on all hosts. It installed immutable runtime/profile files but
+stopped in the coordinator's source checks before changing any unit or restarting
+any service. `/usr/bin/getent` was root-owned mode 0755 but its observed SHA256
+was `232f14dc0ccabeca096b0ba250dfd8182cac54556fdf83c6d70408e93edb910f`,
+while retained deployment inputs still declared `bc2c1be5...`. The cause of the
+binary change is not established by that log.
+
+Fresh resume inputs retain the old inputs/log and change only the two declared
+coordinator/admission resolver pins. Before any staging/service operation, the
+guard now requires libc-bin package ownership and verifies both the declared
+SHA256 and the file's installed dpkg MD5 consistency record, using stable protected
+file reads. This does not infer package origin or authorize an unverified new
+binary merely because a stat returned its hash. A mismatch stops deployment.
+Regressions exercise the actual embedded checker on real fixture files, including
+independent binary, declared-pin and package-record disagreement. They await user
+execution. No rebuild is needed for this Mac-side deployment correction, and no
+workflow has yet started.
+
+## Matching native runtime deployment prepared — 2026-11-15
+
+The saved read-only update preflight contains login and all 17 compute nodes.
+All worker profiles match `64da9180...`, all plugstacks match `2394e611...`, the
+new native bundle hashes match the user's build, and the login scheduler query
+returned no jobs. These are snapshot facts, not continuing guarantees or workflow
+qualification.
+
+`production_native_runtime_update_prepare_v01.yml` stages the new native runtime
+and a new immutable profile before invoking the existing service deployment
+procedures. It rechecks cluster inactivity, installed unit hashes, old profile
+and plugstack hashes, source archive hashes and hook interface source equality
+before writing. A profile comparison permits only five changed fields:
+supervisor path/hash, activation implementation path/hash, and runtime identity.
+They name the new native archive. Every collector, BPF object, snapshot input,
+channel precondition, operating point and executable-source qualification reference
+stays unchanged. The derived profile's full hash is
+`dc4c968ddefaf80a4c669a7b018648e09105e9a0caab97e7a3dc8b7c5020f71a`.
+
+Closer source inspection establishes that the SPANK hook transports native client
+requests rather than decoding the registered run plan. Keeping that hook requires
+byte-identical client/helper interface sources in the installed and new archives;
+the staging gate checks five relevant source entries and stops on disagreement.
+This permits retaining the unchanged plugstack and avoids a Slurm daemon restart;
+it is not an old-plan fallback. The new registration/coordinator and worker
+supervisor actually use the new runtime. Admission service deployment uses the
+same generation as well. A successful service update is not a native job test.
+
+Private locally prepared inputs and orchestration are under
+`temp/native-update-20261115-001*`. The wrapper imports the new staging guard,
+existing launch/admission service playbooks and a final active-generation check.
+It updates AMBIT services on login/all compute nodes; it does not change Slurm
+packages, plugstack bytes, drain state or workflow exclusions. Old profiles,
+archives and evidence remain available. New portable deployment regressions,
+native staging and service activation remain pending user execution. No services
+have been updated by the assistant.
+
+## First paired attempt stopped before registration — 2026-11-15
+
+`wfdiag-20261115-001` staged inputs successfully but failed during preparation,
+before the receiver or either policy was started. Retained
+`deterministic-registration.stderr` shows the selected installed native launch
+archive requires `--attempt` and does not implement `--attempt-envelope`. That
+archive is the Nov 9 `cd71e707...` release; variable-topology native plans were
+implemented later. Successful file hashes and active services did not establish
+this protocol compatibility. No Slurm submission by either policy occurred.
+
+The pair playbook now requires explicit registration executable/path pins and
+checks its read-only help output for envelope support **before any staging or
+workspace creation**. This is an early rejection, not a runtime upgrade. All
+native components that read the plans must support the new schema before
+retrying, and the hook transport must use a checked compatible interface. Merely switching
+the registration writer to a newer archive would leave old readers incompatible.
+Do not silently replace the envelope with exact fixed slots, restrict the agent
+to four-node requests or bypass native capture to make the run start.
+
+Prepare the current native bundle with the existing reproducible build script:
+`./scripts/prepare_distributed_slurm_launch_spank_v01.sh 20261115-paired-native-001`.
+Its pins are needed to prepare/review the existing deployment procedures. The
+pair archive `d90c3b16...` need not be rebuilt for this playbook-only correction.
+Retain the failed pair's inputs, assets and evidence; retry with a fresh ID only
+after compatible native deployment and checks. The new playbook regressions
+remain pending user execution; no native service has been changed by the assistant.
+
 ## Paired diagnostic launch adapter — 2026-11-15
 
 `lammps_paired_diagnostic.py` is a task adapter using the existing generic
@@ -66,7 +256,9 @@ on White Lion, and build a **new** archive:
 
 Use its actual archive/provenance hashes in a private Mac input JSON with keys
 `ambit_pair_id` (a fresh `wfdiag-...` ID), `ambit_pair_runtime` (the full NFS archive
-path), `ambit_pair_runtime_sha256`, and `ambit_pair_provenance_sha256`. Never reuse
+path), `ambit_pair_runtime_sha256`, `ambit_pair_provenance_sha256`,
+`ambit_pair_registration` (the compatible installed native launch executable),
+and `ambit_pair_registration_sha256`. Never reuse
 an earlier archive that lacks the adapter or the CLI exclusion arguments. From
 the Mac, first run the wrapper with `--syntax-check`, then remove that option:
 

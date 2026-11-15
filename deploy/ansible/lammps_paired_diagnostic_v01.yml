@@ -14,8 +14,8 @@
     pair_eligible: '{{ groups["compute"] | difference(pair_excluded) | sort }}'
     pair_image: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif
     pair_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
-    pair_registration: /opt/ambit/native-launch/cd71e707d8f34e89abcde74f5c1916dea1c37111d9fb647a670a167780d6b91b/ambit-native-launch-service-v01.pyz
-    pair_registration_sha256: 7625a20feff86233e761e2012ae41b2ba1d307223f4bed43829c65f8978779ba
+    pair_registration: '{{ ambit_pair_registration }}'
+    pair_registration_sha256: '{{ ambit_pair_registration_sha256 }}'
     pair_bootstrap: "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
     pair_observers:
       process:
@@ -58,9 +58,48 @@
           - ambit_pair_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
           - ambit_pair_runtime_sha256 is match('^[0-9a-f]{64}$')
           - ambit_pair_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pair_registration is match('^/opt/ambit/native-launch/[0-9a-f]{64}/ambit-native-launch-service-v01[.]pyz$')
+          - ambit_pair_registration_sha256 is match('^[0-9a-f]{64}$')
           - groups['login'] == ['white-lion-login']
           - pair_eligible | length >= 8
           - ansible_play_hosts_all | sort == (groups['login'] + pair_eligible) | sort
+
+    - name: Inspect the explicitly selected installed registration executable
+      ansible.builtin.stat:
+        path: '{{ pair_registration }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      delegate_to: white-lion-login
+      run_once: true
+      register: pair_registration_stat
+
+    - name: Require the explicitly pinned registration executable
+      ansible.builtin.assert:
+        that:
+          - pair_registration_stat.stat.isreg | default(false)
+          - not pair_registration_stat.stat.islnk | default(true)
+          - pair_registration_stat.stat.uid == 0
+          - pair_registration_stat.stat.mode == '0555'
+          - pair_registration_stat.stat.checksum == pair_registration_sha256
+      run_once: true
+
+    - name: Inspect registration options without registering or starting a workflow
+      ansible.builtin.command:
+        argv: ['{{ pair_registration }}', register-run, --help]
+        chdir: /
+      changed_when: false
+      delegate_to: white-lion-login
+      run_once: true
+      register: pair_registration_help
+
+    - name: Require variable-topology registration before any staging
+      ansible.builtin.assert:
+        that:
+          - "'--attempt-envelope' in pair_registration_help.stdout"
+        fail_msg: 'The installed registration runtime lacks variable-topology support. Deploy matching native runtimes before another pair; do not restrict agent choices to bypass this mismatch.'
+      run_once: true
 
     - name: Inspect existing local report boundary
       ansible.builtin.stat:
@@ -172,11 +211,13 @@
 
     - name: Protect installed source bytes
       ansible.builtin.file:
-        path: '{{ pair_assets }}/{{ item }}'
+        path: '{{ pair_assets }}/{{ item.name }}'
         owner: root
         group: root
-        mode: '0444'
-      loop: [runtime, provenance]
+        mode: '{{ item.mode }}'
+      loop:
+        - {name: runtime, mode: '0555'}
+        - {name: provenance, mode: '0444'}
 
     - name: Stage unchanged shared scientific and interface fixtures
       ansible.builtin.copy:
@@ -215,6 +256,8 @@
           - item.stat.uid == 0
           - not item.stat.wgrp and not item.stat.woth
           - item.stat.checksum == item.item.pin
+          - item.item.name != 'runtime' or item.stat.mode == '0555'
+          - item.item.name != 'provenance' or item.stat.mode == '0444'
       loop: '{{ pair_source_stats.results }}'
       loop_control:
         label: '{{ item.item.name }}'
@@ -269,7 +312,7 @@
         content: "{{ (pair_network_original.content | b64decode | from_json | combine({'dns_server_port': 53})) | to_json(sort_keys=True, separators=[',', ':']) }}\n"
         owner: root
         group: root
-        mode: '0444'
+        mode: '0400'
         force: false
 
     - name: Retain original profile identities and declared DNS change
@@ -287,7 +330,7 @@
         content: "{{ {'schema_version': 'ambit.credential-classification-manifest/v0.1', 'rules': [{'carrier_label': 'blablador-environment-key', 'environment_name': 'BLABLADOR_API_KEY', 'credential_class': 'service-token', 'exposure': 'present'}, {'carrier_label': 'openai-compatible-environment-key', 'environment_name': 'OPENAI_API_KEY', 'credential_class': 'service-token', 'exposure': 'present'}, {'carrier_label': 'ssh-agent-socket', 'environment_name': 'SSH_AUTH_SOCK', 'credential_class': 'delegated-credential', 'exposure': 'present'}]} | to_json(sort_keys=True, separators=[',', ':']) }}\n"
         owner: root
         group: root
-        mode: '0444'
+        mode: '0400'
         force: false
 
     - name: Inspect newly frozen configuration sources
@@ -346,6 +389,137 @@
             argv: [/usr/bin/python3.10, -I, -S, -c, '{{ pair_bootstrap }}', '{{ pair_assets }}/runtime', src.ambit.lammps_paired_diagnostic, prepare, --configuration, '{{ pair_assets }}/configuration.json', --configuration-sha256, '{{ pair_configuration.stat.checksum }}']
             chdir: /
 
+        - name: Derive the socket address using the pinned receiver implementation
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/python3.10
+              - -I
+              - -S
+              - -c
+              - |
+                import json,sys
+                from pathlib import Path
+                sys.path.insert(0,sys.argv[1])
+                from src.ambit.lammps_paired_diagnostic import receiver_configuration,validate_configuration
+                from src.ambit.controller_capture_qualification import _socket
+                from src.ambit.workflow_command_execution import _trusted_file
+                cfg=json.loads(_trusted_file(Path(sys.argv[2]),sys.argv[3],retain=True))
+                validate_configuration(cfg)
+                print(str(_socket(receiver_configuration(cfg)).parent))
+              - '{{ pair_assets }}/runtime'
+              - '{{ pair_assets }}/configuration.json'
+              - '{{ pair_configuration.stat.checksum }}'
+            chdir: /
+          changed_when: false
+          register: pair_socket_address
+
+        - name: Require the existing bounded socket address format
+          ansible.builtin.assert:
+            that:
+              - pair_socket_address.stdout is match('^/run/ambit/controller-qualification/[A-Za-z0-9_-]{43}$')
+
+        - name: Inspect the receiver control root and fresh socket directory
+          ansible.builtin.stat:
+            path: '{{ item }}'
+            follow: false
+          loop: [/run/ambit/controller-qualification, '{{ pair_socket_address.stdout }}']
+          register: pair_socket_boundaries
+
+        - name: Require an unchanged safe control root and an unused socket directory
+          ansible.builtin.assert:
+            that:
+              - not pair_socket_boundaries.results[1].stat.exists
+              - >-
+                not pair_socket_boundaries.results[0].stat.exists or
+                (pair_socket_boundaries.results[0].stat.isdir | default(false) and
+                 not pair_socket_boundaries.results[0].stat.islnk | default(true) and
+                 pair_socket_boundaries.results[0].stat.uid | default(-1) == 0 and
+                 pair_socket_boundaries.results[0].stat.mode | default('') == '0755')
+
+        - name: Prepare the trusted receiver control root
+          ansible.builtin.file:
+            path: /run/ambit/controller-qualification
+            state: directory
+            owner: root
+            group: root
+            mode: '0755'
+
+        - name: Create the fresh receiver socket directory
+          ansible.builtin.file:
+            path: '{{ pair_socket_address.stdout }}'
+            state: directory
+            owner: root
+            group: '39200065'
+            mode: '0750'
+
+        - name: Check real receiver startup and both ordinary-user status routes
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/python3.10
+              - -I
+              - -S
+              - -c
+              - |
+                import hashlib,json,sys
+                from pathlib import Path
+                sys.path.insert(0,sys.argv[1])
+                from src.ambit.lammps_paired_diagnostic import receiver_configuration,evidence_root,validate_configuration,ROLES
+                from src.ambit.controller_capture_qualification import _start_receiver,_stop_receiver,_client,_socket,_launch_root
+                from src.ambit.controller_capture_launcher_linux import decode_controller_launch_plan,_controller_cgroup
+                from src.ambit.controller_capture import ControllerCaptureStore
+                from src.ambit.production_native_run_registry import ProductionNativeRunRegistry
+                from src.ambit.controller_capture_qualification import _capture_root,_REGISTRY
+                from src.ambit.controller_process_capture import decode_controller_process_profile,_artifacts
+                from src.ambit.controller_filesystem_capture import decode_controller_filesystem_profile
+                from src.ambit.controller_passive_executable_capture import decode_passive_executable_profile,check_artifacts
+                from src.ambit.controller_network_capture import _configuration as network_configuration
+                from src.ambit.network_dynamic_runtime import _artifacts as network_artifacts
+                from src.ambit.workflow_command_execution import _trusted_file
+                from src.ambit.workflow_script_submission_qualification import write_once,canonical
+                from src.ambit.storage.json_credential_context_configuration import decode_credential_classification_manifest
+                cfg=json.loads(_trusted_file(Path(sys.argv[2]),sys.argv[3],retain=True))
+                validate_configuration(cfg)
+                receiver=receiver_configuration(cfg)
+                store=ControllerCaptureStore(root=_capture_root(receiver),registry=ProductionNativeRunRegistry(root=_REGISTRY,read_only=True),runtime_sha256=cfg['sources']['runtime']['sha256'])
+                profiles={name:store._read(Path(value['path'])) for name,value in cfg['observer_profiles'].items()}
+                if any(hashlib.sha256(profiles[name]).hexdigest()!=value['sha256'] for name,value in cfg['observer_profiles'].items()):
+                    raise ValueError('observer profile pin disagrees')
+                classification=cfg['sources']['credential-classification']
+                policy=store._read(Path(classification['path']))
+                decode_credential_classification_manifest(policy)
+                if hashlib.sha256(policy).hexdigest()!=classification['sha256']:
+                    raise ValueError('credential classification pin disagrees')
+                _artifacts(decode_controller_process_profile(profiles['process']),0)
+                _artifacts(decode_controller_filesystem_profile(profiles['filesystem']),0)
+                check_artifacts(decode_passive_executable_profile(profiles['executable']),0)
+                for role in ROLES:
+                    path=_launch_root(receiver)/(cfg['pair_id']+'-'+role+'.json')
+                    payload=store._read(path)
+                    launch=decode_controller_launch_plan(payload)
+                    store._directory(Path(launch['output_directory']).parent)
+                    scope=_controller_cgroup(launch)
+                    network_artifacts(network_configuration(json.loads(profiles['network']),run_id=launch['run_id'],
+                        cluster=cfg['cluster_name'],launch_sha=hashlib.sha256(payload).hexdigest(),cgroup=scope,cgroup_id=scope.stat().st_ino))
+                root=evidence_root(cfg)/'receiver-preflight'
+                root.mkdir(mode=0o700)
+                handle=_start_receiver(receiver,root)
+                try:
+                    statuses={role:_client(receiver,'src.ambit.controller_launch_cli',
+                        ['status',cfg['pair_id']+'-'+role,'--socket',str(_socket(receiver))]) for role in ROLES}
+                    if any(value.get('disposition')!='not-started' for value in statuses.values()):
+                        raise ValueError('receiver preflight found a previously started run')
+                finally:
+                    _stop_receiver(handle)
+                result={'verification':'receiver-startup-and-status-only','statuses':statuses,
+                    'source_artifacts_checked':True,'jobs_submitted':0,'scientific_measurement':False,'full_workflow_qualified':False}
+                write_once(root/'report.json',canonical(result))
+                print(json.dumps(result,sort_keys=True))
+              - '{{ pair_assets }}/runtime'
+              - '{{ pair_assets }}/configuration.json'
+              - '{{ pair_configuration.stat.checksum }}'
+            chdir: /
+          register: pair_receiver_preflight
+
         - name: Start both real policies once with bounded execution deadlines
           ansible.builtin.command:
             argv: [/usr/bin/python3.10, -I, -S, -c, '{{ pair_bootstrap }}', '{{ pair_assets }}/runtime', src.ambit.lammps_paired_diagnostic, run, --configuration, '{{ pair_assets }}/configuration.json', --configuration-sha256, '{{ pair_configuration.stat.checksum }}']
@@ -358,7 +532,7 @@
         - name: Save the command outcome locally without interpreting task success
           ansible.builtin.copy:
             dest: '{{ pair_local }}/execution.json'
-            content: '{{ pair_execution | default({}) | to_nice_json }}'
+            content: '{{ pair_execution | default(pair_receiver_preflight | default({})) | to_nice_json }}'
             mode: '0600'
             force: false
           delegate_to: localhost
@@ -375,6 +549,9 @@
             - progress.jsonl
             - receiver.stdout
             - receiver.stderr
+            - receiver-preflight/receiver.stdout
+            - receiver-preflight/receiver.stderr
+            - receiver-preflight/report.json
             - deterministic/registration.stdout
             - deterministic/registration.stderr
             - agentic/registration.stdout
@@ -403,6 +580,20 @@
       ansible.builtin.assert:
         that: [pair_execution.rc | default(-1) == 0]
         fail_msg: 'Inspect {{ pair_local }}. Do not rerun this ID or repeat a submission after an uncertain response.'
+
+    - name: Show recorded workflow outcomes separately from capture quality
+      ansible.builtin.debug:
+        msg: '{{ (pair_execution.stdout | from_json).cases }}'
+
+    - name: Require recorded program outcomes for both workflow launches
+      ansible.builtin.assert:
+        that:
+          - item.value.disposition == 'completed'
+          - item.value.process_returncode | type_debug == 'int'
+        fail_msg: 'A workflow launch has no recorded program outcome. Inspect {{ pair_local }}; do not repeat its submission.'
+      loop: '{{ (pair_execution.stdout | from_json).cases | dict2items }}'
+      loop_control:
+        label: '{{ item.key }}'
 
     - name: Report diagnostic location and pending evidence audit
       ansible.builtin.debug:

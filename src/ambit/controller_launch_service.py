@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 import threading
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
@@ -73,8 +74,36 @@ class ControllerLaunchService:
         try:
             return launch_controller(store=self.store, launch_plan=path, launch_plan_sha256=digest,
                                      runtime=self.runtime, stop_event=self.stopped)
+        except Exception as error:
+            try:
+                self._report_launch_exception(path, digest, error)
+            except Exception:
+                # Diagnostics cannot hide the original failure or retry work.
+                pass
+            raise
         finally:
             self._slots.release()
+
+    def _report_launch_exception(self, path: Path, digest: str, error: Exception) -> None:
+        """Write bounded source locations to the private receiver stderr only."""
+        frames = []
+        trace = error.__traceback__
+        while trace is not None:
+            frame = trace.tb_frame
+            frames.append({'module': str(frame.f_globals.get('__name__', 'unknown'))[:80],
+                           'function': frame.f_code.co_name[:80], 'line': trace.tb_lineno})
+            frames = frames[-8:]
+            trace = trace.tb_next
+        errno = getattr(error, 'errno', None)
+        report = {'schema_version': 'ambit.controller-launch-diagnostic/v0.1',
+                  'run_id': path.stem, 'launch_plan_sha256': digest,
+                  'runtime_sha256': self.store.runtime_sha256,
+                  'exception_type': type(error).__name__[:80],
+                  'errno': errno if type(errno) is int else None,
+                  'frames': frames, 'workload_outcome': 'not-established'}
+        # No exception messages, frame locals, argv, environment or secret values.
+        sys.stderr.write(_canonical(report).decode('utf-8'))
+        sys.stderr.flush()
 
     def handle(self, *, payload: bytes, peer_uid: int) -> bytes:
         value = json.loads(payload)

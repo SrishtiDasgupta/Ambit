@@ -1,5 +1,93 @@
 # AMBIT Production Readiness and Release Gates
 
+## Retained control-file blockers confirmed; corrections passed portable tests — 2026-11-15
+
+The read-only pair 004 audit reproduced rejection of classification/network
+controls at 0444 and accepted the other profiles at 0400 with matching hashes.
+There were no enrollment directories, task-exit files or workflow-owned files;
+both current scopes and the user queue were empty. This confirms invalid launch
+preconditions without manufacturing a missing exception trace. The user reported
+the three requested regression files passing. A fresh paired archive and native
+execution remain pending; deployed native services are unchanged and no full
+workflow or scientific readiness claim is made.
+
+## Pair 004 did not establish workflow execution — 2026-11-15
+
+Both starts ended `launch-failed` with unknown program outcomes despite the
+orchestration returning zero. Startup/status checks passed but background errors
+were not retained. Corrected two code-audited admin-control permission mismatches
+and expanded the preflight to the actual trusted store reader. Added private
+bounded exception source diagnostics and a separate recorded-outcome gate for
+both policies; nonzero program exits remain valid diagnostic outcomes, not passed
+utility. A retained read-only audit is pending to confirm on-host layout/modes.
+New tests and a fresh pair archive are required before retrying. No complete
+workflow capture, attribution or scientific result has been established.
+
+## Pair 003 stopped at missing socket; real startup preflight required — 2026-11-15
+
+Neither policy started. The receiver's per-run socket parent was omitted by the
+pair setup. The trusted playbook now prepares the exact root/group/mode boundary
+using the pinned address implementation. A native preflight checks source artifacts
+and empty owned cgroups, boots the real receiver and tests both ordinary-user
+status routes before any start request. It is not an observer attachment or
+workflow qualification. Regression execution and fresh pair 004 remain pending;
+archive and deployed native service pins are unchanged.
+
+## Pair 002 stopped before either policy; staging permission corrected — 2026-11-15
+
+The receiver rejected the incorrectly staged 0444 runtime archive. Neither policy
+started; registrations and empty progress were retained. Corrected the playbook
+to the receiver's existing root-owned 0555 requirement and added an installed-mode
+check plus regressions against the actual permission gate. No receiver validation
+was relaxed. Fresh pair 003 is prepared with unchanged archive pins; user tests
+and native execution remain pending. The successful service update remains valid.
+
+## Compatible native service update passed — 2026-11-15
+
+Reviewed the user's successful update log: 18 hosts reported the selected native
+release active, no failures, and unchanged plugstack bytes. Worker profiles use
+the derived `dc4c968d...` profile. Resolver package consistency checks passed.
+This closes the diagnosed installed-version blocker for starting the diagnostic
+pair; it is not proof of native job execution, complete attribution or scientific
+readiness. Fresh pair `wfdiag-20261115-002` is prepared but not yet started.
+
+## Native files staged; services remain on the old generation — 2026-11-15
+
+The first update stopped before any service unit change/restart because login's
+getent hash differs from saved deployment inputs. New native runtime/profile
+files were installed and checked; interface-source equality passed. Fresh resume
+inputs declare the observed resolver hash explicitly, gated by package ownership,
+declared SHA256 and installed package-record agreement before further operations.
+The reason for the binary change and scientific calibration of this generation
+are not established. New checker regressions, native verification/restart and
+paired execution remain pending. Old inputs, releases and raw evidence are retained.
+
+## Compatible native deployment is prepared, not activated — 2026-11-15
+
+The user-run read-only snapshot confirmed matching old profiles/plugstacks on
+17 compute nodes, exact new bundle hashes and an empty scheduler job list at
+inspection. Prepared a guarded runtime/profile update using existing AMBIT service
+deployment playbooks. Only supervisor/activation/runtime identity references
+change in the new profile; collector settings and artifacts stay fixed. The hook
+does not decode run plans and may be retained only after byte-equality checks of
+its client/helper interface sources. No Slurm restart or drain-state change is
+part of this update. Source guards and active-service checks do not qualify an
+actual job. New deployment regression execution and native activation are pending;
+the paired workflow remains unexecuted and observation gaps stay open.
+
+## Paired run blocked by installed native protocol mismatch — 2026-11-15
+
+The first pair `wfdiag-20261115-001` failed in preregistration. The selected Nov 9
+native executable accepts exact `--attempt` slots, not `--attempt-envelope`.
+Neither policy or its Slurm jobs started. Existing preflight hash/service checks
+missed this capability mismatch. The playbook now requires explicit native
+registration pins and an envelope-support check before any staging. That check
+does not upgrade or qualify installed services. A compatible native release must
+be deployed across every run-plan reader before a fresh diagnostic pair; changing
+only the writer, narrowing agent choices or bypassing capture is not a remedy.
+New preflight regressions await user execution. The existing pair archive remains
+usable; service build/deployment and native execution are pending.
+
 ## Paired launch adapter implemented; execution still pending — 2026-11-15
 
 The saved read-only preflight passed availability checks on login and 13 eligible

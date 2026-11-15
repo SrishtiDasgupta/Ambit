@@ -1,5 +1,41 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Private launch exception diagnostics — 2026-11-15
+
+`ambit.controller-launch-diagnostic/v0.1` is a private receiver stderr record,
+not a public launch response or authority observation. It contains run/plan/runtime
+references, bounded exception class, integer-or-null errno, up to eight bounded
+module/function/line frames, and `workload_outcome=not-established`. It excludes
+exception messages, locals, argv and environment values. Existing launch response
+schemas are unchanged; failed futures still fail and cannot be relaunched by a
+repeated start request. Failed diagnostic output never changes the original error.
+The paired playbook now distinguishes orchestration completion from recorded
+program outcomes; neither implies task utility or capture quality. Fresh archive
+and native verification are pending.
+
+## Runtime-only native profile derivation — 2026-11-15
+
+The new deployment retains native sensor profile v0.3 and all its sensor controls.
+Five fields are changed to identify the new native archive: supervisor path/hash,
+activation implementation path/hash, runtime identity path. The original profile
+remains immutable and the new bytes have an independently checked hash. The
+SPANK hook carries native RPC messages, not run-plan v0.7 records; it can remain
+installed only when the deployed client/helper interface source entries equal the
+new bundle's entries. The prepare playbook rejects disagreement before changing
+files. This is a scoped deployment check, not general compatibility inference or
+an experimental qualification. New schema readers are deployed, not downgraded.
+
+## Native writer and reader compatibility is a deployment prerequisite — 2026-11-15
+
+The pair's variable-topology registration uses `--attempt-envelope` and native
+run-plan v0.7. The selected Nov 9 installed registration archive still requires
+exact `--attempt` slots and rejected preparation. A matching source hash does not
+establish support for a later schema. The pair configuration schema is unchanged;
+its playbook now takes explicit installed registration path/hash inputs and checks
+the required CLI capability before staging. Native admission, coordinator, hook
+and lifecycle readers must also support the chosen schema in the deployed
+generation. No fallback to fixed slots or conversion of sealed plans is admitted.
+
 ## Paired diagnostic adapter records — 2026-11-15
 
 `ambit.lammps-paired-diagnostic-config/v0.1` is a task/testbed launch configuration,

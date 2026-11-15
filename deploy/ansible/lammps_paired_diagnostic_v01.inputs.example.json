@@ -2,5 +2,7 @@
   "ambit_pair_id": "wfdiag-20261115-001",
   "ambit_pair_runtime": "/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-20261115-paired-diagnostic-001/ambit-production-seven-channel-v01.pyz",
   "ambit_pair_runtime_sha256": "REPLACE_WITH_THE_NEW_ARCHIVE_SHA256",
-  "ambit_pair_provenance_sha256": "REPLACE_WITH_THE_NEW_BUILD_PROVENANCE_SHA256"
+  "ambit_pair_provenance_sha256": "REPLACE_WITH_THE_NEW_BUILD_PROVENANCE_SHA256",
+  "ambit_pair_registration": "/opt/ambit/native-launch/REPLACE_WITH_INSTALLED_NATIVE_RELEASE_PROVENANCE/ambit-native-launch-service-v01.pyz",
+  "ambit_pair_registration_sha256": "REPLACE_WITH_INSTALLED_NATIVE_LAUNCH_SHA256"
 }
