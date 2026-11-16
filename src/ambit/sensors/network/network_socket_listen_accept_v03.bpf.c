@@ -384,7 +384,7 @@ static __always_inline int endpoint_from_user(
         return -1;
     endpoint->length = result > (long)sizeof(endpoint->address)
         ? sizeof(endpoint->address) : (ambit_netop3_u16)result - 1U;
-    if (result > (long)sizeof(endpoint->address))
+    if (result >= (long)sizeof(endpoint->address))
         endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
     return 0;
 }
@@ -476,9 +476,30 @@ static __always_inline int endpoint_from_kernel_address(
         return -1;
     endpoint->length = result > (long)sizeof(endpoint->address)
         ? sizeof(endpoint->address) : (ambit_netop3_u16)result - 1U;
-    if (result > (long)sizeof(endpoint->address))
+    if (result >= (long)sizeof(endpoint->address))
         endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
     return 0;
+}
+
+static __always_inline void unnamed_unix_endpoint(struct endpoint_v03 *endpoint)
+{
+    __builtin_memset(endpoint, 0, sizeof(*endpoint));
+    endpoint->family = AF_UNIX_V03;
+    endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+}
+
+static __always_inline int receive_without_peer_name(
+    struct endpoint_v03 *endpoint, ambit_netop3_u16 transport, ambit_netop3_u32 size)
+{
+    /* A zero-length result supplies no new address. Preserve independently
+     * captured peer state, including absence; it does not prove unnamed Unix. */
+    if (size == 0U)
+        return 0;
+    if (size == 2U && (transport == UNIX_STREAM_V03 || transport == UNIX_DGRAM_V03)) {
+        unnamed_unix_endpoint(endpoint);
+        return 0;
+    }
+    return -1;
 }
 
 static __always_inline int endpoint_from_kernel_unix_peer(
@@ -491,6 +512,7 @@ static __always_inline int endpoint_from_kernel_unix_peer(
     struct sock *peer;
     struct unix_address *address;
     ambit_netop3_u32 size;
+    ambit_netop3_u32 index;
     long result;
 
     if (socket == 0 || socket->__sk_common.skc_family != AF_UNIX_V03)
@@ -506,9 +528,10 @@ static __always_inline int endpoint_from_kernel_unix_peer(
     unix_peer = (struct unix_sock *)peer;
     if (bpf_probe_read_kernel(&address, sizeof(address), &unix_peer->addr) != 0)
         return -1;
+    __builtin_memset(endpoint, 0, sizeof(*endpoint));
     endpoint->family = AF_UNIX_V03;
     if (address == 0) {
-        endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+        unnamed_unix_endpoint(endpoint);
         return 0;
     }
     /* Helper-loaded pointers are scalar values to the verifier.  Every
@@ -516,6 +539,10 @@ static __always_inline int endpoint_from_kernel_unix_peer(
     if (bpf_probe_read_kernel(&size, sizeof(size), &address->len) != 0
         || size < 2U)
         return -1;
+    if (size == 2U) {
+        unnamed_unix_endpoint(endpoint);
+        return 0;
+    }
     scratch = bpf_map_lookup_elem(&ambit_netop3_lifecycle_scratch, &key);
     if (scratch == 0)
         return -1;
@@ -530,8 +557,11 @@ static __always_inline int endpoint_from_kernel_unix_peer(
             endpoint->length = sizeof(endpoint->address);
             endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
         }
-        __builtin_memcpy(endpoint->address, scratch->raw + 2,
-            sizeof(endpoint->address));
+#pragma unroll
+        for (index = 0U; index < AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03; index++) {
+            if (index < endpoint->length)
+                endpoint->address[index] = scratch->raw[index + 2U];
+        }
         return 0;
     }
     endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_PATHNAME_V03;
@@ -541,7 +571,7 @@ static __always_inline int endpoint_from_kernel_unix_peer(
         return -1;
     endpoint->length = result > (long)sizeof(endpoint->address)
         ? sizeof(endpoint->address) : (ambit_netop3_u16)result - 1U;
-    if (result > (long)sizeof(endpoint->address))
+    if (result >= (long)sizeof(endpoint->address))
         endpoint->kind |= AMBIT_NETWORK_SOCKET_ENDPOINT_TRUNCATED_V03;
     return 0;
 }
@@ -572,6 +602,7 @@ static __always_inline int endpoint_from_kernel_inet_peer(
     } else if (socket->sk_protocol != UDP_V03 || state != CONNECTED_STATE_V03)
         return -1;
     port = bpf_ntohs(socket->__sk_common.skc_dport);
+    __builtin_memset(endpoint, 0, sizeof(*endpoint));
     endpoint->family = family;
     endpoint->kind = AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03;
     endpoint->port = port;
@@ -611,6 +642,7 @@ static __always_inline int endpoint_from_kernel_netlink_peer(
     if (group_index > 32U)
         return -1;
     group_mask = group_index == 0U ? 0U : 1U << (group_index - 1U);
+    __builtin_memset(endpoint, 0, sizeof(*endpoint));
     endpoint->family = AF_NETLINK_V03;
     endpoint->length = 10U;
     port_id = bpf_htonl(port_id);
@@ -634,6 +666,7 @@ static __always_inline int endpoint_from_kernel_inet_local(
         return -1;
     if (port == 0U)
         return 1;
+    __builtin_memset(endpoint, 0, sizeof(*endpoint));
     if (family == AF_INET_V03) {
         if (bpf_probe_read_kernel(endpoint->address, 4U,
                 &socket->__sk_common.skc_rcv_saddr) != 0)
@@ -933,8 +966,12 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                 count->peer_user_read_failures++;
                 goto cleanup;
             } else if (peer_size <= 2U) {
-                pending->remote.family = AF_UNIX_V03;
-                pending->remote.kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+                if (receive_without_peer_name(&pending->remote, detail->transport, peer_size) != 0) {
+                    count->pending_misses++;
+                    count->peer_resolution_misses++;
+                    count->peer_endpoint_parse_failures++;
+                    goto cleanup;
+                }
             } else if (endpoint_from_user(&pending->remote,
                     (const void *)pending->peer_address, peer_size) != 0) {
                 count->pending_misses++;
@@ -951,8 +988,12 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                 goto cleanup;
             }
         } else if (pending->operation == OP_RECEIVE_V03 && peer_size <= 2U) {
-            pending->remote.family = AF_UNIX_V03;
-            pending->remote.kind = AMBIT_NETWORK_SOCKET_ENDPOINT_UNNAMED_V03;
+            if (receive_without_peer_name(&pending->remote, detail->transport, peer_size) != 0) {
+                count->pending_misses++;
+                count->peer_resolution_misses++;
+                count->peer_endpoint_parse_failures++;
+                goto cleanup;
+            }
         } else if (endpoint_from_user(&pending->remote,
                 (const void *)pending->peer_address, peer_size) != 0) {
             count->pending_misses++;

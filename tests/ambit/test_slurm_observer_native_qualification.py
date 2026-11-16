@@ -76,9 +76,98 @@ def test_no_filesystem_candidate_preserves_installed_selection():
     assert receipt is None
 
 
+def staged_network_inputs(tmp_path):
+    producers = {}
+    for role in ('dns', 'socket-connect-shutdown', 'socket-lifecycle-transfer'):
+        declared = {}
+        for field, suffix, mode in (('collector','.collector',0o555), ('bpf_object','.bpf.o',0o444)):
+            path = tmp_path / (role + suffix)
+            payload = (role + field + ' non-native fixture').encode()
+            path.write_bytes(payload)
+            path.chmod(mode)
+            declared[field] = str(path)
+            declared[field+'_sha256'] = hashlib.sha256(payload).hexdigest()
+        producers[role] = declared
+    return {'dns_server_port':53, 'producers':producers}
+
+
+def test_network_candidates_require_explicit_full_role_set_and_preserve_installed_inputs(tmp_path):
+    inputs = staged_network_inputs(tmp_path)
+    original = {'cluster_name':'white-lion'}
+    selected = controls.bind_network_candidates(original, inputs, assets=tmp_path, trusted_uid=os.geteuid())
+    assert original == {'cluster_name':'white-lion'}
+    assert selected['dns_server_port'] == 53
+    assert selected['network_dns_collector'] == inputs['producers']['dns']['collector']
+    assert selected['network_lifecycle_transfer_bpf_sha256'] == inputs['producers']['socket-lifecycle-transfer']['bpf_object_sha256']
+
+
+def test_playbook_network_inventory_and_command_bind_the_actual_candidate_roles(tmp_path):
+    import yaml
+    NativeEnvironment = pytest.importorskip('jinja2.nativetypes').NativeEnvironment
+    inputs = staged_network_inputs(tmp_path)
+    play = yaml.safe_load((DRIVER.parent.parent / 'slurm_observer_native_qualification_v01.yml').read_text())[0]
+    def fact(name):
+        return next(task['ansible.builtin.set_fact'] for task in play['tasks'] if task.get('name') == name)
+    environment = NativeEnvironment()
+    environment.filters['combine'] = lambda left,right: {**left,**right}
+    environment.filters['to_json'] = json.dumps
+    environment.filters['bool'] = bool
+    context = dict(observer_effective_artifacts=[], observer_network_local_producers={},
+        observer_control_assets=str(tmp_path), observer_network_dns_port=53)
+    declaration = fact('Bind network artifacts to exact root-local producer roles')
+    for role, producer in inputs['producers'].items():
+        context['item'] = {'key':role, 'value':dict(collector_source=producer['collector'],
+            collector_sha256=producer['collector_sha256'], bpf_source=producer['bpf_object'],
+            bpf_sha256=producer['bpf_object_sha256'])}
+        updates = {key:environment.from_string(value).render(context) for key,value in declaration.items()}
+        context.update(updates)
+    assert len(context['observer_effective_artifacts']) == 6
+    assert {item['destination'] for item in context['observer_effective_artifacts']} == {
+        role+suffix for role in inputs['producers'] for suffix in ('.collector','.bpf.o')}
+    payload = environment.from_string(fact('Bind the exact operator network input bytes')['observer_network_payload']).render(context)
+    decoded = json.loads(payload) if isinstance(payload, str) else payload
+    assert decoded == inputs
+    controls.bind_network_candidates({}, decoded, assets=tmp_path, trusted_uid=os.geteuid())
+    pin = hashlib.sha256(json.dumps(decoded).encode()).hexdigest()
+    context.update(observer_capture_passive=True, observer_filesystem_failure=False,
+        observer_control_filesystem_bpf_source='', observer_network_input_stat={'stat':{'checksum':pin}})
+    argv = environment.from_string(fact('Select the explicit passive-capture test mode')['observer_capture_arguments']).render(context)
+    assert argv == ['--capture-passive', '--network-inputs', str(tmp_path/'network-inputs.json'),
+                    '--network-inputs-sha256', pin]
+
+
+@pytest.mark.parametrize('fault', ['missing-role', 'extra-role', 'subject-pid', 'bad-port', 'wrong-hash',
+                                  'foreign-path', 'symlink', 'writable'])
+def test_network_candidate_admission_rejects_ambiguous_or_changed_inputs(tmp_path, fault):
+    inputs = staged_network_inputs(tmp_path)
+    dns = inputs['producers']['dns']
+    if fault == 'missing-role':
+        del inputs['producers']['dns']
+    elif fault == 'extra-role':
+        inputs['producers']['inferred-network'] = dns
+    elif fault == 'subject-pid':
+        inputs['subject_pid'] = 123
+    elif fault == 'bad-port':
+        inputs['dns_server_port'] = True
+    elif fault == 'wrong-hash':
+        dns['bpf_object_sha256'] = 'f'*64
+    elif fault == 'foreign-path':
+        dns['collector'] = '/opt/old/collector'
+    elif fault == 'symlink':
+        path = Path(dns['bpf_object'])
+        real = tmp_path / 'actual'
+        path.rename(real)
+        path.symlink_to(real)
+    else:
+        Path(dns['collector']).chmod(0o777)
+    with pytest.raises((ValueError, OSError)):
+        controls.bind_network_candidates({}, inputs, assets=tmp_path, trusted_uid=os.geteuid())
+
+
 def test_filesystem_failure_receipt_requires_failed_source_and_surviving_peers():
     terminal = dict(setup_ready=True, capture_lifecycle_complete=False, measurement_complete=False,
-        collector_exit_codes={'process':0, 'success':0, 'filesystem':-9},
+        collector_exit_codes={'process':0, 'success':0, 'filesystem':-9,
+            'network-dns':0, 'network-connect':0, 'network-transfer':0},
         collector_failures={'filesystem':{'returncode':-9, 'reason':'collector-exited-before-session-stop'}},
         errors=[], budget_exceeded=False, stop_reason='requested',
         source_semantic_verification='pending-independent-replay')

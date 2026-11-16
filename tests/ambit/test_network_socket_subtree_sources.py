@@ -19,7 +19,13 @@ def test_shared_socket_hooks_and_lengths_are_strict_warning_safe():
     assert all("(void)ctx;" in body for body in bodies)
     shared = (SOURCES / "network_socket_listen_accept_v03.bpf.c").read_text()
     assert "int index;" not in shared
-    assert shared.count("result > (long)sizeof(endpoint->address)") == 6
+    # Check signedness, not an exact spelling/count: full-buffer truncation
+    # correctly uses >=, while the length clamp still uses >. Executing C
+    # regressions cover that boundary behavior separately.
+    comparisons = re.findall(
+        r"result\s*(?:>=|>)\s*(\([^()\n]+\))?\s*sizeof\(endpoint->address\)", shared)
+    assert comparisons
+    assert all(cast == "(long)" for cast in comparisons)
 
 
 def test_subtree_matching_delegates_dynamic_membership_to_kernel_helper(tmp_path):

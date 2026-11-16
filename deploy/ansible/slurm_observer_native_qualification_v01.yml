@@ -6,17 +6,19 @@
   become_user: root
   any_errors_fatal: true
   vars:
-    observer_control_id: obsh-20261116-003
+    observer_control_id: obsh-20261116-net-001
     observer_capture_passive: false
     observer_filesystem_failure: false
     observer_control_filesystem_bpf_source: ''
     observer_control_filesystem_bpf_sha256: ''
+    observer_network_dns_port: 53
+    observer_network_producers: {}
     observer_control_nodes: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
     observer_control_parent: /opt/ambit-slurm-observer
     observer_control_assets: '{{ observer_control_parent }}/{{ observer_control_id }}'
-    observer_control_source: /nfshome/user_srishti/Ambit/Ambit/build/slurm-observer-20261116-passive-capture-001
+    observer_control_source: /nfshome/user_srishti/Ambit/Ambit/build/slurm-observer-20261116-network-211725
     observer_control_plugin_sha256: 2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8
-    observer_control_runtime_sha256: f7f7d167ff65cb9f97ccf9cc7e498814aabcca4976c1ddd046a09d8b44111203
+    observer_control_runtime_sha256: 9757780a3db85179e480f39dea48af74c6648f191d9daa2f986d0f0192bef037
     observer_control_legacy_sha256: 2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57
     observer_control_slurm_config_uid: 128
     observer_control_slurm_config_gid: 128
@@ -38,11 +40,29 @@
           - observer_control_id is match('^obsh-[a-z0-9-]{1,32}$')
           - not (observer_filesystem_failure | bool) or (observer_capture_passive | bool)
           - >-
+            not (observer_capture_passive | bool) or
+            (observer_network_producers is mapping and observer_network_producers.keys() | list | sort ==
+             ['dns', 'socket-connect-shutdown', 'socket-lifecycle-transfer'])
+          - observer_network_dns_port is integer and observer_network_dns_port is not boolean
+          - observer_network_dns_port >= 1 and observer_network_dns_port <= 65535
+          - >-
             (observer_control_filesystem_bpf_source == '' and observer_control_filesystem_bpf_sha256 == '') or
             (observer_capture_passive | bool and
              observer_control_filesystem_bpf_source is match('^/nfshome/user_srishti/Ambit/Ambit/build/filesystem-sensor-[A-Za-z0-9._-]+/filesystem_open_v01.bpf.o$') and
              observer_control_filesystem_bpf_sha256 is match('^[0-9a-f]{64}$'))
         fail_msg: This test temporarily replaces the exact AMBIT-only plugstack on exclusively allocated nodes and restores it afterward.
+
+    - name: Require explicit network source roles and hashes before staging
+      ansible.builtin.assert:
+        that:
+          - item.value is mapping
+          - item.value.keys() | list | sort == ['bpf_sha256', 'bpf_source', 'collector_sha256', 'collector_source']
+          - item.value.collector_source is match('^/nfshome/user_srishti/Ambit/Ambit/build/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$')
+          - item.value.bpf_source is match('^/nfshome/user_srishti/Ambit/Ambit/build/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$')
+          - item.value.collector_sha256 is match('^[0-9a-f]{64}$')
+          - item.value.bpf_sha256 is match('^[0-9a-f]{64}$')
+      loop: '{{ observer_network_producers | dict2items }}'
+      when: observer_capture_passive | bool
 
     - name: Bind the optional qualification-only filesystem candidate inventory
       ansible.builtin.set_fact:
@@ -53,6 +73,28 @@
                 'destination': 'filesystem_open_v01.bpf.o',
                 'sha256': observer_control_filesystem_bpf_sha256, 'mode': '0444'}]
               if observer_control_filesystem_bpf_source != '' else []) }}
+        observer_network_local_producers: {}
+
+    - name: Bind network artifacts to exact root-local producer roles
+      ansible.builtin.set_fact:
+        observer_effective_artifacts: >-
+          {{ observer_effective_artifacts +
+             [{'source': item.key + '.collector', 'source_path': item.value.collector_source,
+               'destination': item.key + '.collector', 'sha256': item.value.collector_sha256, 'mode': '0555'},
+              {'source': item.key + '.bpf.o', 'source_path': item.value.bpf_source,
+               'destination': item.key + '.bpf.o', 'sha256': item.value.bpf_sha256, 'mode': '0444'}] }}
+        observer_network_local_producers: >-
+          {{ observer_network_local_producers | combine({item.key:
+             {'collector': observer_control_assets + '/' + item.key + '.collector',
+              'collector_sha256': item.value.collector_sha256,
+              'bpf_object': observer_control_assets + '/' + item.key + '.bpf.o',
+              'bpf_object_sha256': item.value.bpf_sha256}}) }}
+      loop: '{{ observer_network_producers | dict2items }}'
+      when: observer_capture_passive | bool
+
+    - name: Bind the exact operator network input bytes
+      ansible.builtin.set_fact:
+        observer_network_payload: '{{ {"dns_server_port": observer_network_dns_port, "producers": observer_network_local_producers} | to_json }}'
 
     - name: Refuse remote and local qualification ID reuse
       ansible.builtin.stat:
@@ -200,10 +242,39 @@
         mode: '0444'
         force: false
 
+    - name: Stage immutable explicit network inputs for this qualification only
+      ansible.builtin.copy:
+        content: '{{ observer_network_payload }}'
+        dest: '{{ observer_control_assets }}/network-inputs.json'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+      when: observer_capture_passive | bool
+
+    - name: Hash the exact staged network declaration bytes
+      ansible.builtin.stat:
+        path: '{{ observer_control_assets }}/network-inputs.json'
+        follow: false
+        checksum_algorithm: sha256
+      register: observer_network_input_stat
+      when: observer_capture_passive | bool
+
+    - name: Require the protected network declaration before execution
+      ansible.builtin.assert:
+        that:
+          - observer_network_input_stat.stat.isreg and not observer_network_input_stat.stat.islnk
+          - observer_network_input_stat.stat.uid == 0 and observer_network_input_stat.stat.nlink == 1
+          - observer_network_input_stat.stat.mode == '0444'
+          - observer_network_input_stat.stat.size > 0 and observer_network_input_stat.stat.size <= 65536
+      when: observer_capture_passive | bool
+
     - name: Select the explicit passive-capture test mode
       ansible.builtin.set_fact:
         observer_capture_arguments: >-
-          {{ (["--capture-passive"] if observer_capture_passive | bool else []) +
+          {{ (["--capture-passive", "--network-inputs", observer_control_assets + "/network-inputs.json",
+               "--network-inputs-sha256", observer_network_input_stat.stat.checksum]
+              if observer_capture_passive | bool else []) +
              (["--filesystem-failure"] if observer_filesystem_failure | bool else []) +
              (["--filesystem-bpf", observer_control_assets + "/filesystem_open_v01.bpf.o",
                "--filesystem-bpf-sha256", observer_control_filesystem_bpf_sha256]

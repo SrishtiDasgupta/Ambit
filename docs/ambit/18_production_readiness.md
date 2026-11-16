@@ -1,5 +1,63 @@
 # AMBIT Production Readiness and Release Gates
 
+## Native socket endpoint defects identified; corrected candidate unqualified — 2026-11-16
+
+Reviewed all four network-audit reports after `diagnostic_rc=0`: manifests verify,
+no byte allowance or ring overflow is reported, but transfer collectors exit1
+with ABI rejection/runtime76 on every host. Rejected receive records have Unix
+unnamed kind4 with nonzero length20; ABI rejection counts are1/2/1/1 by node4/5/6/7.
+Node7's connect collector also rejects one operation3 record. Other recorders close
+normally, DNS has zero observations, and work/cleanup/rollback remain passed.
+The empty DNS source is not a DNS coverage or non-applicability pass.
+
+Source inspection identifies endpoint reconstruction paths that can leave old
+bytes and receive paths that overwrite known peer kind on zero-length address
+results. Added C regressions before changing shared producer helpers: kernel
+endpoint replacement now resets old fields/tails, copies only declared abstract
+name bytes and handles unnamed Unix addresses canonically. Both receive APIs
+preserve existing peer facts when no new address is returned, and reject invalid
+short non-Unix addresses. Full pathname buffers preserve truncation uncertainty.
+ABI validation is unchanged; bounded rejected-record hex diagnostics improve
+future proof of the separate node7 rejection. No accepted/raw evidence is repaired.
+
+The user reports the focused portable regressions passing, including the corrected
+signedness guard and executing C endpoint/validator test. Rebuilt native socket
+collector/BPF pins and a fresh native qualification remain pending. Transfer pending-update counters and node7's
+connection rejection are not assumed resolved. Six-source admission remains failed
+until the native result proves otherwise.
+
+## Native six-source net-001 fails observer closure; diagnostic pending — 2026-11-16
+
+Reviewed all four reports after `qualification_rc=2`: jobs14590/node4,
+14593/node5, 14591/node6 and14592/node7 completed all six work/receiver controls;
+owned allocation cancellation, observer cleanup and exact original plugstack
+restoration pass. The passive observer exits65 on all hosts before network
+semantic replay is reached. The exported summary does not yet identify the
+failing source/counter. A read-only audit of retained owner/source terminals,
+stderr and manifest inventory is prepared; no workload resubmission or sensor
+change is justified before reviewing it. Six-source native recording remains
+unqualified. No source-loss or lifecycle check is relaxed.
+
+## Six-source native input selection and replay prepared — 2026-11-16
+
+The user reports reproducible runtime build SHA256
+`9757780a3db85179e480f39dea48af74c6648f191d9daa2f986d0f0192bef037`.
+The native driver now constructs the active v0.3 operator profile from explicit
+protected network inputs, rather than inferring legacy installed network roles.
+The playbook stages and hashes all six native files and the exact root-local
+input JSON before allocation; candidate admission requires closed producer roles,
+correct modes/paths and matching pins. Raw inventory now requires all three
+network contexts/events/terminals/stderr. Final native replay reuses the owner
+checks/decoders and fails clean admission on any reported network loss. The
+filesystem fault mode also requires all three network peers to close normally.
+
+Added real-file candidate admission regressions plus actual playbook-expression
+rendering through to exact selected paths, hashes and driver arguments. These
+new administrative tests await execution. Native net-001 is pending and limited
+to startup/recording/replay plus earlier controls. Controlled workflow network
+actor attribution, per-network-recorder failure and whole-workflow gates remain
+open. The new archive is not yet platform-qualified by its build alone.
+
 ## Independent network recording wired; native gates pending — 2026-11-16
 
 The v0.3 owner now pre-arms the existing dynamic DNS, subtree connect/shutdown

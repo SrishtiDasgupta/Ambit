@@ -1,5 +1,110 @@
 # AMBIT Deployment Design
 
+## Socket endpoint replacement candidate after net-001 diagnostic — 2026-11-16
+
+The user reports the focused portable regressions below passing. Native rebuild
+and qualification remain pending; portable execution does not establish BPF
+verifier acceptance or live kernel endpoint correctness.
+
+Reviewed the four read-only diagnostic reports. Transfer collectors reject malformed
+Unix receive endpoints on all hosts: unnamed kind4 carries stale length20/address
+bytes. Node7 also rejects a connection record whose complete rejected bytes were
+not retained by the old diagnostic. All source manifests verify; work/rollback
+remain passed, while native recording remains unqualified.
+
+The source candidate fixes shared producer endpoint replacement, not validation:
+reset kernel-derived endpoints before rebuilding them; copy only declared abstract
+name bytes; handle a two-byte Unix address canonically; preserve verified peer
+state when receive reports no new name; do not invent Unix identity for short
+non-Unix names. Both recvfrom and recvmsg use the same helper. Full pathname
+buffers retain conservative truncation. The collector keeps strict ABI validation
+and now reports up to eight rejected raw records as hex in protected stderr,
+outside the accepted raw stream; all rejection counts remain retained.
+
+On the Mac, run:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_network_socket_endpoint_replacement.py \
+  tests/ambit/test_network_socket_operation_v03.py \
+  tests/ambit/test_network_socket_udp_connect.py \
+  tests/ambit/test_network_socket_local_wildcard.py \
+  tests/ambit/test_network_socket_subtree_sources.py \
+  tests/ambit/test_network_channel_dynamic_capture.py
+```
+
+The new C regression executes production endpoint helper bodies and the real ABI
+validator against dirty/reused memory, short/absent/abstract/pathname addresses,
+truncation, missing peer reads and the retained malformed record shape. It models
+kernel memory access helpers, so it cannot qualify BPF verifier or live reads.
+After portable passing and source commit/transfer, rebuild only the changed
+native socket producers on White Lion:
+
+```bash
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_network_socket_subtree_v01.sh \
+  "20261116-endpoint-replacement-$(date +%H%M%S)"
+```
+
+The Python archive9757780a and DNS producer formats remain unchanged. Wait for
+actual new collector/BPF hashes before preparing a fresh native test ID. Neither
+net-001 nor its raw records may be overwritten. Native resolution of node7's
+connection rejection and transfer pending-update counters is not yet established.
+
+## Native six-source startup and replay test net-001 — prepared 2026-11-16
+
+The user built `slurm-observer-20261116-network-211725` reproducibly:
+runtime `9757780a3db85179e480f39dea48af74c6648f191d9daa2f986d0f0192bef037`,
+hook `2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8`,
+provenance `b272ce90a46985c4c82110d1a8f779238cc046b39a8cf2dd8f27f68217ee6ffa`.
+The directly staged driver/playbook now requires explicit network producer inputs
+for passive mode. All three collector/BPF pairs are staged under a fresh root
+qualification directory, mode0555/0444, verified by SHA256, then named in a closed
+root-local `network-inputs.json`. Its exact staged bytes are hashed before the
+driver reads them. Wrong/missing roles, subjects, paths, modes or hashes fail
+before allocation; no installed network-role substitution or profile promotion
+occurs. The same v0.3 profile validation and network semantic replay as the
+independent owner are used. Source loss/unsupported topology remains failure.
+
+Prepared `temp/slurm-observer-network-001-inputs.json` selects:
+
+- Runtime above and fresh ID `obsh-20261116-net-001`.
+- Corrected filesystem BPF `d38592ef93bdde6ade8e4341b9b8dad64ba05ff169f204efa196249a64fed706`.
+- Existing socket build `network-socket-subtree-20261116-udp-connect-001`:
+  shutdown collector `6c4bbf22c91e43e8a3e493b67dd382c63f605953f8e2001f115aac2bfbf156e5`,
+  transfer collector `093870e783ac02c1eedacb9838d81aba4b25c1a3fb17d290f86e37e9bff7ec72`,
+  shutdown BPF `93b6e7305cedf087e99c4db0dd4dac79b0f9bc7657e0ba20f77e30983596d56e`,
+  transfer BPF `5edd5f87fc24b55ebc2178207fc382ffe22dee341580ddb4308c42212ce413d7`.
+- Existing DNS build `network-dns-dynamic-20261111-dynamic-dns-004`:
+  collector `26c5bebc0ec44649f61850a8266c61d9a134bb4304ea1e1485f37591ff09c4bd`,
+  BPF `2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e`,
+  explicit DNS port53.
+
+First run on the Mac:
+
+```bash
+python -m pytest -q tests/ambit/test_slurm_observer_native_qualification.py
+```
+
+If this passes, run from the repository on the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @/Users/di54nuv/CodeBase/Container_Vulner/temp/slurm-observer-network-001-inputs.json \
+  > temp/obsh-20261116-net-001.log 2>&1
+echo "qualification_rc=$?"
+```
+
+No archive rebuild or White Lion pull is needed for these administrative-driver
+changes. This first six-source native control checks readiness, protected input
+selection, raw closure, existing network decoder/loss replay and the earlier
+rank/file/work/rollback controls. It does not yet prove controlled workflow
+network actor attribution, DNS completeness, recorder-crash independence for each
+network source, whole-workflow coverage or overhead. An empty clean network
+source cannot establish non-applicability. Results are pending.
+
 ## Six-recorder observer source candidate — 2026-11-16
 
 The user reports all seven requested portable modules below passing. Next is a

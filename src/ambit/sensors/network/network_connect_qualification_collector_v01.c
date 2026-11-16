@@ -445,6 +445,17 @@ static void report_rejected_record(
         (unsigned int)record->remote_endpoint_kind,
         (unsigned int)record->remote_port,
         (unsigned int)record->remote_address_length);
+    /* Preserve the rejected bytes for diagnosis, never in the accepted raw
+     * stream. That keeps validator failure independent from error reporting. */
+    {
+        const unsigned char *bytes = (const unsigned char *)record;
+        size_t index;
+
+        (void)fprintf(stderr, AMBIT_COLLECTOR_NAME ": rejected_record_hex=");
+        for (index = 0U; index < sizeof(*record); index++)
+            (void)fprintf(stderr, "%02x", (unsigned int)bytes[index]);
+        (void)fputc('\n', stderr);
+    }
 #else
     (void)record;
     (void)fprintf(stderr,
@@ -460,7 +471,8 @@ static int receive_record(void *opaque, void *data, size_t size)
 
     if (!valid_record(record, size)) {
         output->abi_records_rejected++;
-        report_rejected_record(record, size);
+        if (output->abi_records_rejected <= 8U)
+            report_rejected_record(record, size);
         return -1;
     }
     if (write_all(output->descriptor, record, size) != 0) {

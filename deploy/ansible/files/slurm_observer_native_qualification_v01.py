@@ -339,6 +339,8 @@ def verify_capture_files(root: Path, *, filesystem_terminal_required: bool = Tru
                               'filesystem/runtime-provenance.json'}
     if filesystem_terminal_required:
         required.add('filesystem/collector-terminal.json')
+    required.update(channel + '/' + name for channel in ('network-dns', 'network-connect', 'network-transfer')
+                    for name in ('context.jsonl', 'events.raw', 'terminal.json', 'collector.stderr'))
     if seen != actual or not required <= seen:
         raise ValueError('native capture manifest inventory disagrees')
 
@@ -431,12 +433,38 @@ def kill_owned_filesystem_collector(pid: int, *, owner_pid: int, expected_prefix
         os.close(descriptor)
 
 
+def bind_network_candidates(profile: dict, inputs: dict, *, assets: Path, trusted_uid: int = 0) -> dict:
+    """Require three explicit protected native interfaces, never installed-role inference."""
+    roles = {'dns':'network_dns', 'socket-connect-shutdown':'network_connect_shutdown',
+             'socket-lifecycle-transfer':'network_lifecycle_transfer'}
+    if (not isinstance(inputs, dict) or set(inputs) != {'dns_server_port', 'producers'}
+            or type(inputs['dns_server_port']) is not int or not 1 <= inputs['dns_server_port'] <= 65535
+            or not isinstance(inputs['producers'], dict) or set(inputs['producers']) != set(roles)):
+        raise ValueError('native network candidate declaration is invalid')
+    from src.ambit.slurm_observer_capture import _file
+    selected = dict(profile, dns_server_port=inputs['dns_server_port'])
+    for role, prefix in roles.items():
+        producer = inputs['producers'][role]
+        if not isinstance(producer, dict) or set(producer) != {'collector','collector_sha256','bpf_object','bpf_object_sha256'}:
+            raise ValueError('native network producer role is incomplete')
+        for field, suffix, mode, key in (('collector','.collector',0o555,'_collector'), ('bpf_object','.bpf.o',0o444,'_bpf')):
+            path = assets / (role + suffix)
+            pin = producer[field + '_sha256']
+            if (producer[field] != str(path) or not isinstance(pin, str) or re.fullmatch('[0-9a-f]{64}', pin) is None
+                    or _file(path, trusted_uid) != pin or stat.S_IMODE(path.lstat().st_mode) != mode):
+                raise ValueError('native network candidate path, custody or hash disagrees')
+            selected[prefix + key] = str(path)
+            selected[prefix + key + '_sha256'] = pin
+    return selected
+
+
 def audit_filesystem_failure(terminal: dict) -> None:
     """An expected recorder failure never becomes a clean measurement."""
     if (terminal.get('setup_ready') is not True or terminal.get('capture_lifecycle_complete') is not False
             or terminal.get('measurement_complete') is not False or terminal.get('errors') != []
             or terminal.get('budget_exceeded') is not False or terminal.get('stop_reason') != 'requested'
-            or terminal.get('collector_exit_codes') != {'process':0, 'success':0, 'filesystem':-signal.SIGKILL}
+            or terminal.get('collector_exit_codes') != {'process':0, 'success':0, 'filesystem':-signal.SIGKILL,
+                'network-dns':0, 'network-connect':0, 'network-transfer':0}
             or terminal.get('collector_failures') != {'filesystem':{
                 'returncode':-signal.SIGKILL, 'reason':'collector-exited-before-session-stop'}}
             or terminal.get('source_semantic_verification') != 'pending-independent-replay'):
@@ -456,9 +484,15 @@ def main() -> int:
     parser.add_argument('--filesystem-bpf', type=Path)
     parser.add_argument('--filesystem-bpf-sha256')
     parser.add_argument('--filesystem-failure', action='store_true')
+    parser.add_argument('--network-inputs', type=Path)
+    parser.add_argument('--network-inputs-sha256')
     args = parser.parse_args()
     if args.filesystem_failure and not args.capture_passive:
         raise ValueError('filesystem failure control requires passive capture')
+    if args.capture_passive != (args.network_inputs is not None and args.network_inputs_sha256 is not None):
+        raise ValueError('passive capture requires explicit pinned network inputs')
+    if (args.network_inputs is not None or args.network_inputs_sha256 is not None) and not args.capture_passive:
+        raise ValueError('network candidate requires passive capture')
     if (args.filesystem_bpf is not None or args.filesystem_bpf_sha256 is not None) and not args.capture_passive:
         raise ValueError('filesystem candidate requires passive capture mode')
     if os.geteuid() != 0 or not re.fullmatch(r'obsh-[a-z0-9-]{1,32}', args.id):
@@ -554,7 +588,7 @@ def main() -> int:
             # Administrative profile discovery is not workflow identity inference.
             # Read the effective root-installed unit and its pinned profile; keep
             # those exact source bytes in the qualification receipt.
-            from src.ambit.slurm_observer_capture import decode_capture_profile, _file, collector_commands
+            from src.ambit.slurm_observer_capture import decode_capture_profile, _file, collector_commands, PROFILE
             rc, unit, _ = command('installed-launch-unit', ['/usr/bin/systemctl', 'show',
                 'ambit-native-launch-node.service', '--property=ExecStart', '--value'])
             paths = re.findall(r'--sensor-lifecycle-profile (/[^ ;]+)', unit)
@@ -569,7 +603,7 @@ def main() -> int:
                 raise ValueError('installed native collector profile schema is unsupported')
             with (root / 'installed-sensor-profile.json').open('xb') as target:
                 target.write(source_bytes)
-            passive_profile = dict(schema_version='ambit.slurm-observer-capture-profile/v0.2',
+            passive_profile = dict(schema_version=PROFILE,
                 cluster_name='white-lion', capture_cgroup='/sys/fs/cgroup', maximum_seconds=360,
                 maximum_output_bytes=67108864, readiness_timeout_seconds=15, stop_timeout_seconds=15)
             for role in ('process_collector', 'process_bpf', 'successful_exec_collector',
@@ -580,6 +614,14 @@ def main() -> int:
                 candidate=args.filesystem_bpf, pin=args.filesystem_bpf_sha256, assets=assets)
             if candidate_receipt is not None:
                 save(root / 'filesystem-candidate.json', candidate_receipt)
+            if (args.network_inputs != assets / 'network-inputs.json'
+                    or not re.fullmatch('[0-9a-f]{64}', args.network_inputs_sha256)
+                    or _file(args.network_inputs, 0) != args.network_inputs_sha256):
+                raise ValueError('native network input binding disagrees')
+            network_inputs = json.loads(_file(args.network_inputs, 0, maximum=65536, read=True))
+            passive_profile = bind_network_candidates(passive_profile, network_inputs, assets=assets)
+            save(root / 'network-candidates.json', {'inputs':network_inputs, 'sha256':args.network_inputs_sha256,
+                                                 'installed_profile_changed':False})
             payload = (json.dumps(passive_profile, sort_keys=True, separators=(',', ':')) + '\n').encode()
             decode_capture_profile(payload)
             profile_path = root / 'capture-profile.json'
@@ -889,6 +931,19 @@ def main() -> int:
                 from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor_stream
                 from src.ambit.storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
                 terminal = json.loads((root / 'passive/terminal.json').read_bytes())
+                from src.ambit.slurm_observer_capture import replay_network_capture
+                from src.ambit.network_channel_dynamic_capture import DynamicNetworkComponent
+                from src.ambit.network_channel_capture import NetworkChannelComponentRole
+                from src.ambit.storage.jsonl_network_sensor_records import decode_network_sensor_record
+                network_sources = tuple(DynamicNetworkComponent(NetworkChannelComponentRole(role),
+                    decode_network_sensor_record((root / 'passive' / channel / 'context.jsonl').read_bytes()),
+                    (root / 'passive' / channel / 'events.raw').read_bytes(),
+                    (root / 'passive' / channel / 'terminal.json').read_bytes())
+                    for channel, role in (('network-dns','dns'), ('network-connect','socket-connect-shutdown'),
+                                          ('network-transfer','socket-lifecycle-transfer')))
+                result['native_network_audit'] = replay_network_capture(passive_profile, passive_binding, terminal, network_sources)
+                if not result['native_network_audit']['network_channel_clean']:
+                    raise ValueError('native network recording is incomplete; retain source loss counters')
                 if args.filesystem_failure:
                     audit_filesystem_failure(terminal)
                 elif not terminal['capture_lifecycle_complete'] or terminal['budget_exceeded']:

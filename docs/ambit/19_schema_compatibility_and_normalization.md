@@ -1,5 +1,42 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Socket endpoint replacement correction candidate — 2026-11-16
+
+No socket ABI, source schema, permitted operation or validator rule changes.
+Producer reconstruction clears previous endpoint metadata/padding; Unix abstract
+names copy only declared bytes. A verified unnamed Unix endpoint uses family1,
+kind4, port0, length0 and zero address bytes. A receive result with zero name length
+does not itself prove unnamed identity: retain separately observed peer state or
+absence. Two-byte unnamed addresses require an actual Unix transport; invalid
+short other-family names remain capture failure. The same helper covers recvfrom
+and recvmsg. A pathname read filling its buffer retains the existing truncation bit
+conservatively rather than asserting a complete identity.
+
+The native collector still rejects malformed records, retaining counters and an
+incomplete terminal. Up to eight rejected complete-record byte strings are emitted
+as hex to protected stderr for diagnosis; they never enter accepted events.raw.
+Historical net-001 remains invalid/incomplete, not silently normalized. Current
+Python replay archive9757780a can decode the unchanged formats after native rebuild;
+new collector/BPF hashes require fresh explicit qualification inputs.
+
+## Native six-source qualification inputs — 2026-11-16
+
+Passive native qualification now requires `--network-inputs` and
+`--network-inputs-sha256`. The root-local JSON contains exactly `dns_server_port`
+and `producers`; producers are exactly `dns`, `socket-connect-shutdown` and
+`socket-lifecycle-transfer`. Each requires collector/BPF-object paths and their
+SHA256s. Only exact fresh qualification asset paths and modes0555/0444 are
+admitted. The driver constructs a v0.3 capture profile and preserves the candidate
+input receipt; installed profiles remain unchanged. No configured subject PID,
+launch-plan field or inferred legacy role is accepted.
+
+Native manifests require all three network context/raw/terminal/stderr sources.
+The existing `replay_network_capture` checks their health and context; clean
+admission fails if any failed role remains. A passing native administrative
+startup/replay control is still not controlled workflow network attribution or
+non-applicability evidence. Historical qualification packages retain the exact
+driver/archive that produced them; the current driver adds no live v0.2 fallback.
+
 ## Active six-source capture contract — 2026-11-16
 
 Active live profile/session contracts are

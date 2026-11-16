@@ -1,5 +1,59 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Focused endpoint correction regressions pass
+
+The user reports the focused regressions passing after the signedness test
+correction. This includes executing production C endpoint helpers/ABI validation
+on reused memory and conservative full-buffer handling. Next is committing and
+transferring the source, rebuilding native socket collectors/BPF objects and
+running a fresh pinned native qualification. Archive9757780a and DNS artifacts
+are unchanged. Existing native failures and their counters remain retained;
+neither node7's separate rejection nor native resolution is assumed fixed.
+
+## 2026-11-16 — Replace brittle source-count check with signedness verification
+
+User reports39 focused tests passing and one source-shape failure: the old check
+expected six literal greater-than comparisons. Three truncation guards now use
+greater-than-or-equal so a filled buffer retains uncertainty. Updated the guard
+to check every relevant comparison's signed cast regardless of operator/count;
+the executing C regression checks the full-buffer behavior. No producer or
+validator behavior changed in this test correction. Focused rerun is pending;
+native endpoint correction is still unqualified.
+
+## 2026-11-16 — Diagnose malformed Unix endpoints without relaxing source health
+
+Read-only net-001 diagnostics show transfer ABI rejections on all four hosts,
+including unnamed endpoints retaining nonzero address length20; node7 also has a
+separate connect rejection. Raw inventories verify, other recording/work outcomes
+remain retained, and empty DNS is not promoted to coverage. Added executing C
+regressions for dirty endpoint replacement, receive name semantics, padding and
+strict rejection before correcting shared producer construction. Added bounded
+rejected-byte diagnostics to distinguish remaining failures. The candidate changes
+native socket producers only; no Python raw format or validator relaxation.
+Portable and native retests remain pending, and no complete native resolution is
+claimed for the separate connection rejection or pending-update counters.
+
+## 2026-11-16 — Inspect six-source closure failure before changing behavior
+
+Net-001's four saved reports show normal work/control completion and exact
+rollback, but observer exit65 on all hosts, before network replay. Jobs14590,
+14593, 14591 and14592 are retained; no resubmission is planned. Prepared a
+read-only four-host audit of sealed inventory, recorder terminals and stderr to
+identify the actual failure. Cause remains unestablished; six-source native
+admission is failed/pending, not a platform pass.
+
+## 2026-11-16 — Prepare pinned native six-source startup/replay control
+
+User supplied reproducible six-source runtime9757780a. Updated the administrative
+driver/playbook to stage explicit native network collector/BPF inputs and their
+protected JSON declaration, construct a v0.3 profile, require network raw
+inventories and replay source loss/context using the existing owner adapter.
+Added real-file admission/substitution regressions and a rendered-playbook test
+of candidate role paths, hashes and command arguments. Prepared net-001 with the
+already pinned socket-subtree/DNS builds and corrected filesystem BPF. New tests
+and native startup/replay remain pending; workflow network actor attribution and
+network recorder failures are separate gates. No installed service changed.
+
 ## 2026-11-16 — Wire existing network sources into independent recording
 
 Added three existing network producers to the pre-armed owner and introduced a

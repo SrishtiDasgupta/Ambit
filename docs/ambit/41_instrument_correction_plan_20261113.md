@@ -67,6 +67,28 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Current candidate after network diagnostic:** transfer recorders reject malformed
+Unix endpoints retaining old length/address data; node7 also has a connect-record
+rejection. Source reconstruction now clears replacement fields, preserves peer
+uncertainty correctly across both receive APIs and keeps the ABI validator strict.
+The user reports focused portable regressions passing, including the executing C
+test. A rebuilt socket candidate/native retest is pending. Preserve all old failed source counters/bytes. Do not assume node7's
+separate rejection or pending-update counts are fixed before native evidence.
+
+**Current native blocker: net-001 observer closure fails.** Work/control cases,
+owned cleanup and exact rollback pass on all four hosts, but the observer exits65
+before network replay. Read retained source terminals/stderr and verify their
+inventory before choosing a fix. No new submission, weakened loss check or
+production promotion is authorized by this failed result alone.
+
+**Prepared native network startup/replay gate.** Reproducible archive9757780a is
+built. The native driver now stages explicit protected network inputs, rejects
+legacy-role inference, creates the active v0.3 profile and checks all network
+source inventories/contexts/loss through existing decoders. New admission and
+rendered-playbook regressions await execution, followed by net-001. This first
+native gate does not establish controlled workflow network actor attribution,
+per-network-recorder failure independence or full workflow coverage.
+
 **Current source slice: existing network producers wired, verification pending.**
 The independent v0.3 owner pre-arms dynamic DNS and both qualified subtree socket
 interfaces with the existing process/executable/filesystem sources. Each keeps
