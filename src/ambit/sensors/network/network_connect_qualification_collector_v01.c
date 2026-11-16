@@ -273,7 +273,7 @@ static int valid_v03_endpoint(
         return zero_tail(address, 0U, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
     if (length == 0U || length > AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03)
         return 0;
-    if ((kind == 2U && address[0] != (ambit_collector_u8)'/')
+    if ((kind == 2U && memchr(address, 0, length) != NULL)
         || (kind == 3U && address[0] != 0U)
         || (kind != 2U && kind != 3U))
         return 0;
@@ -756,6 +756,7 @@ int main(int argc, char **argv)
     int unsupported_families_fd = -1;
     int connect_recovery_families_fd = -1;
     int connect_recovery_lengths_fd = -1;
+    int peer_read_contexts_fd = -1;
 #endif
     int ready_fd;
     int runtime_status = 0;
@@ -841,6 +842,8 @@ int main(int argc, char **argv)
         "ambit_netop3_lifecycle_connect_recovery_families");
     connect_recovery_lengths_fd = map_fd(object,
         "ambit_netop3_lifecycle_connect_recovery_lengths");
+    peer_read_contexts_fd = map_fd(object,
+        "ambit_netop3_lifecycle_peer_read_contexts");
 #endif
     config.abi_version = AMBIT_COLLECTOR_ABI;
     config.target_cgroup_id = target_cgroup_id;
@@ -990,6 +993,7 @@ cleanup:
             "connect-recovery-family");
         report_length_counts(connect_recovery_lengths_fd,
             "connect-recovery-length");
+        report_length_counts(peer_read_contexts_fd, "peer-read-context");
 #endif
     }
 #endif

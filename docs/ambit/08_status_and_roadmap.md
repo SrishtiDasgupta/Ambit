@@ -1,5 +1,45 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Relative Unix and peer-diagnostic regressions pass
+
+The user reports all seven requested focused portable modules passing, including
+real local Unix sockets/native validation, raw/JSON roundtrip, explicit canonical
+identity refusal, bounded diagnostic helper execution and read-only native
+reporting. Next is source commit/transfer and fresh Python/socket builds. Receive
+peer losses and pending updates remain unresolved until native reason evidence
+is reviewed; the portable pass is not six-source platform admission.
+
+## 2026-11-16 — Preserve real relative socket names; diagnose separate peer-read loss
+
+The current diagnostic bytes identify valid relative Unix endpoints, rather than
+the old malformed unnamed record shape, plus a distinct receive peer-metadata
+loss. Corrected the pathname observation domain without inventing absolute
+identity; raw/JSON records preserve the selector and canonical normalization
+explicitly requires context. Added real Unix socket/C validator and roundtrip/
+normalization tests before behavior changes. Added a bounded reason/call-shape
+diagnostic ledger for peer-read failures while retaining every loss/admission
+gate. Portable tests, new archive/native builds and native reason proof remain
+pending. Six-source native health is failed; peer loss/pending updates are open.
+
+## 2026-11-16 — Inspect current net-002 source failure and export diagnostics automatically
+
+Net-002 reports observer exit65 on all four nodes after the corrected native
+build; cleanup and configuration restoration pass. Prepared parameterized
+read-only audit for this retained ID. Cause is not established by the local
+summary. Added bounded source outcomes/stderr to future native receipts to
+avoid an extra remote diagnostic step for common recorder failures, with a
+real-file regression ensuring read-only behavior and refusal of aliases.
+Diagnostic regression and current source investigation remain pending; no new
+sensor fix or native pass is claimed.
+
+## 2026-11-16 — Prepare native endpoint-correction retest with actual build pins
+
+User supplied endpoint-replacement-214511 build results. Prepared new net-002
+inputs with exact shutdown/transfer collector and BPF hashes, retaining the
+earlier runtime, DNS and corrected filesystem selections. Old failed test inputs
+and retained evidence are unchanged. Native startup/source replay result remains
+pending; no source-health requirement or platform claim was relaxed.
+
 ## 2026-11-16 — Focused endpoint correction regressions pass
 
 The user reports the focused regressions passing after the signedness test

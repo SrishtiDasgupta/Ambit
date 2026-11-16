@@ -217,6 +217,41 @@ struct {
     __type(value, ambit_netop3_u64);
 } ambit_netop3_lifecycle_connect_recovery_lengths SEC(".maps");
 
+/* Diagnostic only: preserve which peer metadata read failed and its syscall
+ * shape. Aggregate loss accounting and admission remain unchanged. */
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_HASH);
+    __uint(max_entries, 32);
+    __type(key, ambit_netop3_u32);
+    __type(value, ambit_netop3_u64);
+} ambit_netop3_lifecycle_peer_read_contexts SEC(".maps");
+
+static __always_inline ambit_netop3_u32 peer_failure_context_key(
+    ambit_netop3_u32 reason, const struct pending_v03 *pending)
+{
+    return reason | (pending->descriptor_io_candidate != 0U ? 1U << 8U : 0U)
+        | (pending->peer_message != 0U ? 1U << 9U : 0U)
+        | (pending->peer_address != 0U ? 1U << 10U : 0U)
+        | (pending->peer_length != 0U ? 1U << 11U : 0U)
+        | ((ambit_netop3_u32)pending->operation << 12U)
+        | ((ambit_netop3_u32)pending->remote.family << 16U);
+}
+
+static __always_inline void note_peer_read_failure(
+    ambit_netop3_u32 reason, const struct pending_v03 *pending)
+{
+    const ambit_netop3_u32 key = peer_failure_context_key(reason, pending);
+    ambit_netop3_u64 *observed = bpf_map_lookup_elem(
+        &ambit_netop3_lifecycle_peer_read_contexts, &key);
+    if (observed != 0) {
+        (*observed)++;
+    } else {
+        const ambit_netop3_u64 initial = 1U;
+        (void)bpf_map_update_elem(&ambit_netop3_lifecycle_peer_read_contexts,
+            &key, &initial, BPF_NOEXIST);
+    }
+}
+
 struct {
     __uint(type, BPF_MAP_TYPE_RINGBUF);
     __uint(max_entries, AMBIT_NETOP3_RING_BYTES);
@@ -708,7 +743,7 @@ static __always_inline int message_name_from_user(const void *message,
         || bpf_probe_read_user(&header, sizeof(header), message) != 0)
         return -1;
     if ((header.name == 0U) != (header.name_length == 0U))
-        return -1;
+        return -2;
     *name = header.name;
     *name_length = header.name_length;
     return 0;
@@ -948,19 +983,23 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                     sizeof(*connected));
         } else if (pending->peer_message != 0U) {
             ambit_netop3_u64 peer_address;
+            int name_status;
 
             /* recvmsg(2) reports the received peer length by updating the
              * userspace msghdr.  Re-read it at exit and reject a changed
              * name pointer rather than attributing a raced user buffer. */
-            if (message_name_from_user((const void *)pending->peer_message,
-                    &peer_address, &peer_size) != 0) {
+            name_status = message_name_from_user((const void *)pending->peer_message,
+                &peer_address, &peer_size);
+            if (name_status != 0) {
                 if (pending->remote.family == 0U) {
+                    note_peer_read_failure(name_status == -2 ? 2U : 1U, pending);
                     count->pending_misses++;
                     count->peer_resolution_misses++;
                     count->peer_user_read_failures++;
                     goto cleanup;
                 }
             } else if (peer_address != pending->peer_address) {
+                note_peer_read_failure(3U, pending);
                 count->pending_misses++;
                 count->peer_resolution_misses++;
                 count->peer_user_read_failures++;
@@ -982,6 +1021,7 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         } else if (bpf_probe_read_user(&peer_size, sizeof(peer_size),
                 (const void *)pending->peer_length) != 0) {
             if (pending->remote.family == 0U) {
+                note_peer_read_failure(4U, pending);
                 count->pending_misses++;
                 count->peer_resolution_misses++;
                 count->peer_user_read_failures++;

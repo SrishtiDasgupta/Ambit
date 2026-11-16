@@ -76,6 +76,33 @@ def test_no_filesystem_candidate_preserves_installed_selection():
     assert receipt is None
 
 
+def test_recorder_diagnostics_retain_failures_read_only_and_do_not_follow_aliases(tmp_path):
+    capture = tmp_path / 'passive'
+    capture.mkdir()
+    terminal = capture / 'terminal.json'
+    terminal.write_text(json.dumps({'capture_lifecycle_complete':False, 'collector_exit_codes':{'network-transfer':1}}))
+    directory = capture / 'network-transfer'
+    directory.mkdir()
+    source_terminal = directory / 'terminal.json'
+    source_terminal.write_text(json.dumps({'abi_records_rejected':1, 'runtime_status':76}))
+    stderr = directory / 'collector.stderr'
+    stderr.write_bytes(b'rejected_record_hex=0102\n')
+    original = {p:(p.read_bytes(),p.stat().st_mtime_ns) for p in (terminal,source_terminal,stderr)}
+    other = capture / 'network-connect'
+    other.mkdir()
+    foreign = tmp_path / 'foreign'
+    foreign.write_bytes(b'not a trusted source log')
+    (other / 'collector.stderr').symlink_to(foreign)
+    result = controls.recorder_diagnostics(capture, trusted_uid=os.geteuid())
+    assert result['terminal']['capture_lifecycle_complete'] is False
+    assert result['sources']['network-transfer']['terminal']['abi_records_rejected'] == 1
+    assert result['sources']['network-transfer']['stderr_tail'] == 'rejected_record_hex=0102\n'
+    assert 'diagnostic_error' in result['sources']['network-connect']
+    assert 'not a trusted source log' not in json.dumps(result)
+    for path,(content,mtime) in original.items():
+        assert (path.read_bytes(),path.stat().st_mtime_ns) == (content,mtime)
+
+
 def staged_network_inputs(tmp_path):
     producers = {}
     for role in ('dns', 'socket-connect-shutdown', 'socket-lifecycle-transfer'):

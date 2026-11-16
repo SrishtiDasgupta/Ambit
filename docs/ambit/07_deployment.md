@@ -1,5 +1,85 @@
 # AMBIT Deployment Design
 
+## Net-002 relative Unix names and peer-read diagnosis candidate — 2026-11-16
+
+The user reports all seven requested focused portable modules below passing.
+Fresh Python archive/socket builds and native receive-loss investigation remain
+pending. This does not establish that the outstanding source loss is resolved.
+
+Read-only diagnostics now retain exact rejected bytes. The current rejections
+contain valid relative Unix names (`public/pickup` and `public/qmgr`), not the
+earlier malformed unnamed length20 shape. The collector and typed raw endpoint
+validator incorrectly required pathname addresses to start with `/`. The
+candidate admits actual pathname bytes while keeping empty/NUL/padding rules
+strict. It never prepends a directory or derives an absolute endpoint identity
+from network namespace/name alone. Raw encode/decode preserves the observation;
+canonical identity/normalization explicitly refuses missing relative path context.
+
+Transfer streams also report peer read failures31–53 and pending update failures;
+these are separate unresolved loss, not fixed by the pathname correction. Added
+a bounded diagnostic map for reason/call shape. It distinguishes failed message
+header reads, inconsistent name/length pairs, changed pointers and failed
+socklen reads. It retains only presence flags/family/operation, not pointer values.
+The collector exports those counters to stderr; all original loss counters and
+clean-admission rules remain unchanged.
+
+Run on the Mac:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_network_socket_relative_path.py \
+  tests/ambit/test_network_socket_peer_failure_context.py \
+  tests/ambit/test_network_socket_endpoint_replacement.py \
+  tests/ambit/test_network_sensor_records.py \
+  tests/ambit/test_network_socket_operation_v03.py \
+  tests/ambit/test_network_operation_normalizer.py \
+  tests/ambit/test_slurm_observer_native_qualification.py
+```
+
+The new C test creates a real relative Unix socket connection, then executes the
+production validator on its record shape. Python tests require raw/JSON roundtrip
+and explicit refusal to invent canonical identity. Separate C tests execute the
+diagnostic key/update/message-status helpers; these do not prove BPF attachment
+or establish the live cause of the remaining peer-read failures.
+
+After portable passing/source transfer, this candidate needs both a fresh socket
+sensor build and Python archive: the raw decoder's admitted pathname domain has
+changed. Archive9757780a must not be reused with these new relative-name-capable
+collectors. DNS native binaries and filesystem BPF are unchanged. Native controls
+remain pending and the receive-loss issue remains open; do not start another
+full native test using old pins or claim net-002 complete.
+
+## Socket endpoint correction native retest net-002 — prepared 2026-11-16
+
+The user built `network-socket-subtree-20261116-endpoint-replacement-214511`:
+shutdown collector `95c08a892bcbcb60c7d1e9ffdba13a40ba877a4fb3507f2ca8b55b975e9be7c3`,
+transfer collector `74a925e93bd066b3d518cb3985baac68551f7874e24906fb5dfd47f2d221ad3a`,
+shutdown BPF `4741d8a3d90312737e4dd5c6c81cd98f9c74db33b8849826c8204cacf6048ff5`,
+transfer BPF `11cdfcdb979000758d2480f728760f68d3fbacaf352d31bf13ae0c7a99d85e4c`,
+build provenance `e9afe283cc256f16a4bff2b3bca3837bd3130bbd21bacfd0fa822263dab1e697`,
+source manifest `7f1b3ec94caabb3efa64b52ab9bacd26bc3c242042cedda2d5f3096795ef3c7f`.
+Build success is not verifier/native qualification. Prepared
+`temp/slurm-observer-network-002-inputs.json` changes only the test ID and these
+socket artifact paths/pins from net-001. Python runtime9757780a, DNS, corrected
+filesystem inputs, scope and source-health requirements remain identical.
+
+Run on the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @/Users/di54nuv/CodeBase/Container_Vulner/temp/slurm-observer-network-002-inputs.json \
+  > temp/obsh-20261116-net-002.log 2>&1
+echo "qualification_rc=$?"
+```
+
+No additional source pull, archive rebuild or installed-service promotion is
+needed. Keep net-001 intact. Review closure/counters and strict semantic replay;
+do not assume the separate node7 rejection or pending-update counters resolved
+from the portable pass. This remains startup/source-health qualification, with
+controlled workflow network actor/fault gates still separate. Result pending.
+
 ## Socket endpoint replacement candidate after net-001 diagnostic — 2026-11-16
 
 The user reports the focused portable regressions below passing. Native rebuild

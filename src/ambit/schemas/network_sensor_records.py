@@ -379,10 +379,10 @@ class NetworkSocketEndpoint:
         )
         if (
             self.unix_address_type is NetworkUnixAddressType.PATHNAME
-            and not self.address.startswith(b"/")
+            and b"\x00" in self.address
         ):
             raise NetworkSensorRecordValidationError(
-                "pathname Unix address must be absolute"
+                "pathname Unix address cannot contain a zero byte"
             )
         if (
             self.unix_address_type is NetworkUnixAddressType.ABSTRACT

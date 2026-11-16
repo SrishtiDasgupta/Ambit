@@ -67,6 +67,22 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Current net-002 findings:** valid relative Unix names were excluded by an
+absolute-only raw validator; the candidate retains them without inventing absolute
+identity. Canonical resolution fails explicitly without context. Separate peer
+read failures and pending updates remain genuine unresolved source loss. A
+bounded diagnostic reason/call-shape ledger is added without weakening counters.
+The focused portable tests pass by user report. Fresh archive/socket builds and native evidence remain pending; next native evidence
+must explain peer loss before six-source admission can pass. No new family or
+classification/G work is introduced.
+
+**Latest native state: net-002 still exits65 during observer closure.** Owned
+cleanup and exact rollback pass; source-specific cause awaits retained reports.
+Reuse the read-only audit with net-002 and a fresh local output name. Future
+receipts now include bounded recorder diagnostics automatically, with a pending
+read-only/custody regression. No further sensor behavior is changed before
+identifying this current failure.
+
 **Current candidate after network diagnostic:** transfer recorders reject malformed
 Unix endpoints retaining old length/address data; node7 also has a connect-record
 rejection. Source reconstruction now clears replacement fields, preserves peer

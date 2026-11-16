@@ -16,6 +16,8 @@ from .network_sensor_records import (
     NetworkOperationOutcome,
     NetworkResolvedAddress,
     NetworkSocketEndpoint,
+    NetworkAddressFamily,
+    NetworkUnixAddressType,
 )
 from .operation_records import CorrelationStatus
 
@@ -402,6 +404,11 @@ def _endpoint_data(endpoint: NetworkSocketEndpoint) -> dict[str, object]:
 def derive_network_endpoint_identity(
     network_namespace_inode: int, endpoint: NetworkSocketEndpoint
 ) -> str:
+    if (endpoint.family is NetworkAddressFamily.UNIX
+            and endpoint.unix_address_type is NetworkUnixAddressType.PATHNAME
+            and not endpoint.address.startswith(b'/')):
+        raise NetworkOperationRecordValidationError(
+            'relative Unix endpoint requires path context before canonical identity')
     return _identity(
         "network-endpoint",
         {"network_namespace_inode": network_namespace_inode,

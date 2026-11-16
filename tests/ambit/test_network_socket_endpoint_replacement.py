@@ -15,7 +15,7 @@ SENSOR = Path(__file__).resolve().parents[2] / 'src/ambit/sensors/network'
 
 
 def function(source, name):
-    start = re.search(r'static __always_inline (?:int|void) ' + name + r'\(', source)
+    start = re.search(r'static __always_inline (?:int|void|ambit_netop3_u32) ' + name + r'\(', source)
     assert start, name
     opening = source.index('{', start.start())
     depth = 1

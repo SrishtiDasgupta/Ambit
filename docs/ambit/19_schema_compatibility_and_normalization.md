@@ -1,5 +1,39 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Relative Unix pathname domain correction — 2026-11-16
+
+Unix PATHNAME/kind2 records can contain relative pathname bytes. The layout,
+endpoint kind and JSON field shape do not change; the old implementation's
+absolute-only raw-domain restriction is corrected for a new pinned runtime/native
+generation. Empty names, embedded NUL, invalid flags and nonzero padding remain
+invalid. Abstract/unnamed rules are unchanged. The raw codec preserves exact
+relative bytes; no leading slash, working directory or mount identity is inferred.
+`derive_network_endpoint_identity` and canonical normalization reject a relative
+Unix pathname explicitly until its required path context can be established.
+Historical failed capture health is never rewritten. Older runtime9757780a does
+not admit these relative records and must not be used with the new collector.
+
+The diagnostic-only peer-read context map adds no raw ABI/terminal fields.
+Its key packs reason in bits0–7 (1=message header read,2=name/length inconsistency,
+3=message pointer changed,4=socklen read), descriptor-I/O flag in bit8, message/
+address/length-pointer-or-value presence in bits9/10/11, operation in bits12–15
+and remote family in bits16–31. Presence is not pointer identity. A bounded
+32-entry per-CPU ledger is reported as `peer-read-context length=<key> count=<n>`;
+the existing aggregate loss counters remain authoritative, including if diagnostic
+capacity is exhausted. Changing the internal header helper error classification
+does not change any caller's failure acceptance.
+
+## Bounded native recorder diagnostics — 2026-11-16
+
+Administrative receipts optionally include `recorder_diagnostics` after owned
+observer quiescence: owner terminal, per-source native terminals and stderr tails,
+with explicit read/custody errors. Source files are verified through protected
+file reads of at most65536 bytes each and stderr output is bounded to8192
+characters per source. Diagnostic content is neither source admission nor a
+replacement for immutable raw inventories/semantic replay. Missing, unsafe or
+oversized logs do not turn a failed capture into a pass; original failure fields
+are preserved. No raw schema or native artifact changes.
+
 ## Socket endpoint replacement correction candidate — 2026-11-16
 
 No socket ABI, source schema, permitted operation or validator rule changes.

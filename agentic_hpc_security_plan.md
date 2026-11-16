@@ -2,6 +2,19 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Relative Unix socket selectors remain observations — 2026-11-16
+
+Native net-002 evidence contains successful relative Unix pathname operations
+(`public/pickup`, `public/qmgr`). Existing Unix pathname coverage must retain
+those exact bytes without inventing an absolute filesystem identity. This is a
+correction within the already admitted Unix socket family, not a new workflow
+capability or sensor family. Absolute endpoint identity derivation must fail
+explicitly when required path context is absent; source recording and raw replay
+remain separate from canonical resource resolution, classification and G.
+Missing receive-peer metadata remains explicit source incompleteness. Diagnostic
+reason accounting may be expanded to identify that gap, but not erased or
+relabelled complete merely to obtain a passing native control.
+
 ### Existing network sources join independent pre-armed recording — 2026-11-16
 
 The next P0-A integration reuses the already implemented socket-subtree

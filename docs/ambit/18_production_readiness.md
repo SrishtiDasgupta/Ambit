@@ -1,5 +1,58 @@
 # AMBIT Production Readiness and Release Gates
 
+## Net-002 exact failures identified; relative names and peer loss separated — 2026-11-16
+
+Reviewed all four current diagnostics. The rejected record bytes contain
+relative Unix pathname selectors `public/pickup`/`public/qmgr`, with real connect
+and send outcomes. The previously observed malformed unnamed length20 shape is
+not present in these reported current rejection samples. All source inventories
+verify. Transfer peer-user-read failure counts are53/33/31/52 by node4/5/6/7;
+pending update failures also remain. DNS reports no events; this is not coverage.
+No ring overflow or storage allowance exhaustion is reported.
+
+Corrected the raw pathname domain: relative bytes are retained, while NUL,
+unnamed form and padding constraints stay strict. Canonical endpoint identity
+derivation refuses relative names without context, rather than inventing an
+absolute endpoint or silently coalescing names across directories. Added tests
+before behavior changes using actual local Unix sockets, the native ABI validator,
+raw/JSON roundtrip and canonical-normalization refusal. This requires a new
+runtime archive and native collector pins; old failed evidence is unchanged.
+
+Added bounded diagnostic reason/call-shape accounting for the separate peer-read
+failure, without altering its loss counters or acceptance. The user reports all
+seven requested focused portable modules passing; native reason investigation
+remains pending. The peer failures/pending updates remain
+unresolved; six-source native admission is still failed. A valid relative raw
+selector is not complete resource identity, attribution, classification or G.
+
+## Net-002 observer closure still fails; retain exact diagnostics — 2026-11-16
+
+Reviewed all four reports after `qualification_rc=2`: jobs14595/node4,
+14594/node5, 14597/node6 and14596/node7 reach observer closure failure/exit65.
+Observer cleanup and original configuration restoration pass. The exported
+summary has not yet identified which current source/counter failed; do not infer
+that the previous malformed shape persists or that another source is clean.
+Prepared the same read-only audit for retained net-002, using fresh local report
+paths rather than overwriting net-001 diagnostics.
+
+Updated future administrative receipts to include bounded protected recorder
+terminals and stderr after owned observer shutdown, on both successful and failed
+tests. Reading an unsafe/missing diagnostic is reported explicitly and cannot
+replace the original failure. Added a real-file read-only/alias-refusal regression;
+its execution remains pending. No sensor behavior, loss admission or native
+artifact pin changed in this diagnostic improvement. Native admission remains
+failed until actual source reports explain and resolve the current problem.
+
+## Corrected native socket artifacts built; net-002 pending — 2026-11-16
+
+The user supplied fresh endpoint-replacement build214511: shutdown/transfer BPF
+hashes4741d8a3/11cdfcdb and collector hashes95c08a89/74a925e9. Full pins and
+provenance are recorded in deployment instructions. Prepared fresh net-002
+inputs using these four files while retaining runtime9757780a, DNS, filesystem,
+scope and unchanged loss/ABI admission. Native verifier acceptance, clean closure,
+node7's connection rejection and transfer pending-update counters remain pending
+review; neither successful build nor portable tests close those native gates.
+
 ## Native socket endpoint defects identified; corrected candidate unqualified — 2026-11-16
 
 Reviewed all four network-audit reports after `diagnostic_rc=0`: manifests verify,

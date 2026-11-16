@@ -471,6 +471,31 @@ def audit_filesystem_failure(terminal: dict) -> None:
         raise ValueError('filesystem interruption did not retain the exact incomplete-source outcome')
 
 
+def recorder_diagnostics(capture: Path, *, trusted_uid: int = 0) -> dict:
+    """Read bounded closed recorder outcomes without repairing raw evidence."""
+    from src.ambit.slurm_observer_capture import _file, ObserverNoticeStorageError
+    result = {'sources':{}}
+    try:
+        result['terminal'] = json.loads(_file(capture / 'terminal.json', trusted_uid, read=True, maximum=65536))
+    except (ValueError, OSError, ObserverNoticeStorageError) as error:
+        result['diagnostic_error'] = str(error)[:512]
+    for channel in ('process','success','filesystem','network-dns','network-connect','network-transfer'):
+        report = {}
+        directory = capture / channel
+        try:
+            path = directory / ('collector-terminal.json' if channel == 'filesystem' else 'terminal.json')
+            if path.exists() or path.is_symlink():
+                report['terminal'] = json.loads(_file(path, trusted_uid, read=True, maximum=65536))
+            log = directory / 'collector.stderr'
+            if log.exists() or log.is_symlink():
+                report['stderr_tail'] = _file(log, trusted_uid, read=True, maximum=65536,
+                    allow_empty=True).decode('utf-8', errors='backslashreplace')[-8192:]
+        except (ValueError, OSError, ObserverNoticeStorageError) as error:
+            report['diagnostic_error'] = str(error)[:512]
+        result['sources'][channel] = report
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--id', required=True)
@@ -984,6 +1009,8 @@ def main() -> int:
                 result['verification'] = 'failed'
                 result['passive_capture_error'] = f'{type(error).__name__}: {error}'
             result['passive_observer_cleanup_confirmed'] = passive_quiesced
+            if passive_quiesced:
+                result['recorder_diagnostics'] = recorder_diagnostics(root / 'passive')
         save(root / 'qualification.json', result)
         # Never chmod/hash an observer's raw files while its ownership/stop is
         # unconfirmed. Missing publication remains an explicit failed boundary.
