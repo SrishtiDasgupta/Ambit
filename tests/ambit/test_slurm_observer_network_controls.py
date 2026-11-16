@@ -137,6 +137,28 @@ def test_extra_unselected_events_remain_outside_control_results():
     assert report['unrelated_control_events_verified']==7
 
 
+def test_overlapping_process_lifetimes_without_overlapping_network_activity_fail():
+    # Reproduce the retained test-setup failure: all seven operations and actor
+    # identities are valid, but the other process is between traffic bursts.
+    rows=[replace(r,entry_boot_ns=40,exit_boot_ns=50) for r in records(100)]+records(200)
+    with pytest.raises(ValueError,match='no unrelated network activity'):
+        audit(rows,subjects=[dict(subject(100),exec_boot_ns=30)])
+
+
+def test_real_independent_background_traffic_keeps_its_first_resource_ports_reserved():
+    result=subprocess.run([sys.executable,'-I','-S','-c',controls.NETWORK_WORKER,'unrelated','traffic-only'],
+                          capture_output=True,text=True,timeout=15)
+    assert result.returncode==0,result.stderr
+    rows=controls.read_network_witnesses(result.stdout,repeated=True)
+    assert len(rows)==controls.NETWORK_BACKGROUND_ROUNDS
+    assert len({r['pid'] for r in rows})==1
+    first_tcp={rows[0][k] for k in ('tcp_server','tcp_client','refused')}
+    first_udp={rows[0][k] for k in ('udp_server','udp_client')}
+    for row in rows[1:]:
+        assert first_tcp.isdisjoint(row[k] for k in ('tcp_server','tcp_client','refused'))
+        assert first_udp.isdisjoint(row[k] for k in ('udp_server','udp_client'))
+
+
 def test_ambiguous_repeated_control_is_not_selected_by_time_proximity():
     with pytest.raises(ValueError,match='unique'):
         audit(records(100)+records(200)+[replace(records(100)[0],entry_boot_ns=21,exit_boot_ns=22)])

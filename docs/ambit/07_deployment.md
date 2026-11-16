@@ -1,5 +1,96 @@
 # AMBIT Deployment Design
 
+## Ordered lifecycle and independent-traffic regressions pass — 2026-11-17
+
+User reports the actor-control and native-driver modules passing after the dense
+independent-traffic and held-resource correction. The13 ordered lifecycle pytest
+cases also pass by user report. Only the scoped collector, administrative driver,
+regressions and matching documents are staged; unrelated edits remain separate.
+After committing/pushing and pulling that commit on White Lion, build:
+
+```bash
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_network_socket_subtree_v01.sh 20261117-ordered-lifecycle-001
+```
+
+Bind the actual output hashes before preparing a fresh native qualification.
+Collector hashes/source manifest should change; BPF objects may remain unchanged.
+The existing relative-peer-001 Python runtime is reusable; the revised test driver
+is staged from the Mac. No actor/source-health or full workflow native pass yet.
+
+## Effective independent concurrency stimulus — candidate 2026-11-17
+
+Read-only Nov17 replay matches the selected actors'28 expected operations per
+host. Three hosts fail only actual concurrency: the independent process is between
+100ms traffic bursts during the short selected workers. Node7 has actual overlap,
+but its source health is still incomplete, so it remains diagnostic evidence only.
+
+The revised administrative stimulus uses600 rounds with5ms spacing (nominal3s
+pacing) and retains first-round socket objects through later rounds. Explicit
+ephemeral TCP client binds and held first sockets prevent port reuse ambiguity.
+Workers remain independent; no scientific workflow, prompt, policy, sensor match
+or source-health criterion changes. Native overlap must still be observed, never
+assumed from frequency. The workload result binds round count/interval metadata.
+Portable traffic-only testing may skip refusal explicitly; native mode still
+requires actual Linux refusal. Updated actor/background regressions are pending;
+the13 ordered collector lifecycle pytest cases pass by user report. Do not rebuild
+or resubmit until the new administrative regressions pass.
+
+## Ordered collector start/stop and retained actor replay — candidate 2026-11-17
+
+Nov17 neta-001 work, cleanup and restoration pass, and transfer submitted/received/
+written counts agree. Entry/return gaps remain on all four hosts. The corrected
+candidate orders active v0.3 attachment (return/detail before entry), closes new
+admission first on stop, and retains return/detail hooks for a bounded2-second
+pending-call drain. An open call at the deadline remains incomplete; no workload
+is paused or cancelled, and counts are not rewritten. Thirteen standalone C
+regressions pass locally; the updated pytest run and native build remain pending.
+
+Before another native submission, inspect retained actor controls separately:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/slurm-observer-network-actor-audit-20261117-001.yml \
+  > temp/obsh-20261117-neta-001-actor-details.log 2>&1
+echo "diagnostic_rc=$?"
+```
+
+This reads existing protected records and verifies their hashes and original
+driver/runtime pins. `diagnostic_actor_check` evaluates only known controls in
+the retained records; the report keeps source cleanliness separate and always
+sets native_qualification=false/scientific_measurement=false. No new job is
+submitted and no source evidence is modified. Do not reuse the failed run ID.
+
+## Actual shutdown-drain build and fresh actor qualification — 2026-11-17
+
+User supplied `network-socket-subtree-20261117-shutdown-drain-001`:
+
+- Shutdown collector `63d3cd57e3249dd632eee7f5ef29c03b9a45aa8e6c7379ea10369107790d5754`.
+- Transfer collector `54bad564885ad9f5ab63fe3d4be23830bbc217f9c66784a3557a020d8a1fbd76`.
+- Shutdown BPF `e3809724acca6917a715afac7bbf8d074ef8ca9ce7e6b43d5d0548bad79fd765`.
+- Transfer BPF `7de3d28f3aa4cdae4cc9feba9ca2354bef32e5192d3cf52951f3f6f2b53cdea4`.
+- Provenance `fde2c9d45b644da36a4ac97e79c2087ca23c6e7ea6122267f876097c50eaec5d`.
+- Source manifest `4db668ee1319ad110c4901fc278c4cf8b9a3b8aaf29d4b7a6ec99e69ff922043`.
+
+Prepared `temp/slurm-observer-network-actors-20261117-001-inputs.json`, ID
+`obsh-20261117-neta-001`. It selects these native producers and the corrected
+Mac-staged blocking calibration driver. Python runtime, hook, DNS and filesystem
+pins remain unchanged. No additional build is required. On the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @temp/slurm-observer-network-actors-20261117-001-inputs.json \
+  > temp/obsh-20261117-neta-001.log 2>&1
+echo "qualification_rc=$?"
+```
+
+Native actor and shutdown verification remain pending. This run does not establish
+eventual asynchronous outcomes, DNS activity, recorder-death independence or full
+workflow measurement. Prior failed IDs and records remain unchanged.
+
 ## Blocking calibration and collector shutdown correction — 2026-11-17
 
 User reports the four requested focused modules passing. Real native diagnostics

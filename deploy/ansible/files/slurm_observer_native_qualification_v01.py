@@ -36,7 +36,10 @@ WORK = ('printf "AMBIT_OBSERVER_WORK|%s|%s|%s|%s\\n" '
 # Administrative test workload only. No sensor configuration, external service,
 # DNS lookup or workload-launch mediation. Ephemeral ports remain held until the
 # corresponding checks finish; a bound non-listening TCP socket proves refusal.
-NETWORK_WORKER = r'''
+NETWORK_BACKGROUND_ROUNDS = 600
+NETWORK_BACKGROUND_INTERVAL_SECONDS = 0.005
+NETWORK_WORKER = (f'BACKGROUND_ROUNDS = {NETWORK_BACKGROUND_ROUNDS}\n'
+                  f'BACKGROUND_INTERVAL_SECONDS = {NETWORK_BACKGROUND_INTERVAL_SECONDS!r}\n' + r'''
 import errno,json,os,socket,sys,time
 def connect_control_socket(item,address):
     # Positive Python timeouts make connect nonblocking at the syscall boundary.
@@ -45,13 +48,17 @@ def connect_control_socket(item,address):
     item.settimeout(None)
     try: item.connect(address)
     finally: item.settimeout(2)
-for iteration in range(30 if len(sys.argv)>1 and sys.argv[1]=='unrelated' else 1):
+background=len(sys.argv)>1 and sys.argv[1]=='unrelated'
+held=[]
+for iteration in range(BACKGROUND_ROUNDS if background else 1):
     sockets=[]
+    completed=False
     def new(kind):
         item=socket.socket(socket.AF_INET,kind); item.settimeout(2); sockets.append(item); return item
     try:
         listener=new(socket.SOCK_STREAM); listener.bind(('127.0.0.1',0)); listener.listen(1)
-        client=new(socket.SOCK_STREAM); connect_control_socket(client,listener.getsockname())
+        client=new(socket.SOCK_STREAM); client.bind(('127.0.0.1',0))
+        connect_control_socket(client,listener.getsockname())
         accepted,_=listener.accept(); accepted.settimeout(2); sockets.append(accepted)
         message=b'AMBITnet'
         client.sendall(message)
@@ -67,7 +74,7 @@ for iteration in range(30 if len(sys.argv)>1 and sys.argv[1]=='unrelated' else 1
         # Portable tests can exercise successful traffic separately. Native
         # qualification never selects traffic-only and still requires the raw
         # ECONNREFUSED record; timeout is not a refused or denied operation.
-        if len(sys.argv)<2 or sys.argv[1]!='traffic-only':
+        if 'traffic-only' not in sys.argv[1:]:
             failed=new(socket.SOCK_STREAM)
             try: connect_control_socket(failed,refused.getsockname())
             except OSError as error:
@@ -82,10 +89,17 @@ for iteration in range(30 if len(sys.argv)>1 and sys.argv[1]=='unrelated' else 1
                  tcp_client=client.getsockname()[1],refused=refused.getsockname()[1],
                  udp_server=receiver.getsockname()[1],udp_client=sender.getsockname()[1])
         print('AMBIT_OBSERVER_NETWORK|'+json.dumps(row,sort_keys=True),flush=True)
+        completed=True
     finally:
-        for item in sockets: item.close()
-    if len(sys.argv)>1: time.sleep(0.1)
-'''
+        if background and iteration==0 and completed:
+            # Keep the first witnessed objects alive throughout later bursts.
+            # Explicit binds prevent port reuse from making its controls ambiguous.
+            held.extend(sockets)
+        else:
+            for item in sockets: item.close()
+    if background: time.sleep(BACKGROUND_INTERVAL_SECONDS)
+for item in held: item.close()
+''')
 
 
 def stage_network_worker(path: Path) -> None:
@@ -114,7 +128,7 @@ def read_network_witnesses(output: str, *, repeated: bool = False) -> list[dict]
         if not repeated and any(prior['pid']==row['pid'] for prior in rows):
             raise ValueError('duplicate network control witness')
         rows.append(row)
-    if not rows or len(rows)>30:
+    if not rows or len(rows)>(NETWORK_BACKGROUND_ROUNDS if repeated else 30):
         raise ValueError('network control witness inventory is empty or excessive')
     return rows
 
@@ -1039,9 +1053,10 @@ def main() -> int:
                         raise ValueError('unrelated same-UID network work failed')
                     unrelated_launch['after_boot_ns']=time.clock_gettime_ns(time.CLOCK_BOOTTIME)
                     unrelated_witnesses=read_network_witnesses((root / 'unrelated-network.stdout').read_text(),repeated=True)
-                    if len(unrelated_witnesses)!=30 or any(r['pid']!=unrelated.pid for r in unrelated_witnesses):
+                    if len(unrelated_witnesses)!=NETWORK_BACKGROUND_ROUNDS or any(r['pid']!=unrelated.pid for r in unrelated_witnesses):
                         raise ValueError('unrelated direct child witness inventory disagrees')
                     save(root / 'unrelated-network.result.json',dict(unrelated_launch,returncode=0,
+                         rounds=NETWORK_BACKGROUND_ROUNDS,interval_seconds=NETWORK_BACKGROUND_INTERVAL_SECONDS,
                          witnesses=unrelated_witnesses))
                 entry_count = None
                 if receiver is not None and case != 'crashed':

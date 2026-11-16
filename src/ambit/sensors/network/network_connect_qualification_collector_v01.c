@@ -490,6 +490,116 @@ static int map_fd(struct bpf_object *object, const char *name)
     return map == NULL ? -1 : bpf_map__fd(map);
 }
 
+/* Entry detachment closes the admitted cohort; it does not end calls already
+ * running. Keep their socket/detail/return hooks until they finish or until the
+ * observer's bounded drain expires. Never wait for or stop workload processes. */
+static int pending_operations(struct bpf_object *object)
+{
+    static const char *const names[] = {
+        "ambit_netop3_lifecycle_pending",
+        "ambit_netop3_transfer_connect_pending",
+        "ambit_netop3_lifecycle_socketpair_pending",
+        "ambit_netop3_bind_pending",
+        "ambit_netq2_connect_pending",
+        "ambit_netq_connect_pending",
+    };
+    size_t index;
+    int found = 0;
+
+    for (index = 0U; index < sizeof(names) / sizeof(names[0]); ++index) {
+        ambit_collector_u32 key;
+        const int descriptor = map_fd(object, names[index]);
+
+        if (descriptor < 0)
+            continue;
+        found = 1;
+        if (bpf_map_get_next_key(descriptor, NULL, &key) == 0)
+            return 1;
+        if (errno != ENOENT)
+            return -1;
+    }
+    return found ? 0 : -1;
+}
+
+static int drain_admitted_calls(struct bpf_object *object, struct ring_buffer *ring,
+    ambit_collector_u64 *received)
+{
+    struct timespec now;
+    ambit_collector_u64 started;
+
+    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
+        return 81;
+    started = (ambit_collector_u64)now.tv_sec * 1000000000ULL
+        + (ambit_collector_u64)now.tv_nsec;
+    for (;;) {
+        const int pending = pending_operations(object);
+        int consumed;
+        ambit_collector_u64 current;
+
+        if (pending == 0)
+            return 0;
+        if (pending < 0)
+            return 81;
+        consumed = ring_buffer__poll(ring, 20);
+        if (consumed < 0 && consumed != -EINTR)
+            return 79;
+        if (consumed > 0)
+            *received += (ambit_collector_u64)consumed;
+        if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
+            return 81;
+        current = (ambit_collector_u64)now.tv_sec * 1000000000ULL
+            + (ambit_collector_u64)now.tv_nsec;
+        if (current - started >= 2000000000ULL) {
+            /* A result at the deadline still belongs to the admitted cohort. */
+            const int remaining = pending_operations(object);
+
+            return remaining == 0 ? 0 : remaining > 0 ? 80 : 81;
+        }
+    }
+}
+
+#if defined(AMBIT_COLLECTOR_ATTACH_ALL)
+static int is_admission_section(const char *section)
+{
+    static const char prefix[] = "tracepoint/syscalls/sys_enter_";
+
+    return section != NULL && strncmp(section, prefix, sizeof(prefix) - 1U) == 0;
+}
+
+static int attach_ordered_programs(struct bpf_object *object, struct bpf_link **links,
+    unsigned char *admission_links, size_t capacity, size_t *link_count)
+{
+    struct bpf_program *program;
+    size_t admission_count = 0U;
+    int phase;
+
+    /* Complete the observation path before admitting any syscall. The reverse
+     * shutdown protocol removes admission first and retains this path to drain. */
+    for (phase = 0; phase < 2; ++phase) {
+        bpf_object__for_each_program(program, object) {
+            const int admission = is_admission_section(bpf_program__section_name(program));
+            struct bpf_link *link;
+
+            if (admission != phase)
+                continue;
+            if (*link_count >= capacity)
+                return 74;
+            link = bpf_program__attach(program);
+            if (link == NULL || libbpf_get_error(link) != 0) {
+                bpf_link__destroy(link);
+                return 74;
+            }
+            links[*link_count] = link;
+            admission_links[*link_count] = (unsigned char)admission;
+            ++*link_count;
+            if (admission != 0)
+                ++admission_count;
+        }
+    }
+    return *link_count != 0U && admission_count != 0U ? 0 : 74;
+}
+#endif
+
 #if !defined(AMBIT_COLLECTOR_ATTACH_ALL)
 static struct bpf_link *attach_tracepoint(
     struct bpf_object *object, const char *program_name, const char *tracepoint
@@ -721,8 +831,8 @@ int main(int argc, char **argv)
      * message-style transfer hooks.  Keep this bound explicit and above its
      * 20 current programs; exceeding it still fails closed. */
     struct bpf_link *links[64] = {0};
+    unsigned char admission_links[64] = {0};
     size_t link_count = 0U;
-    struct bpf_program *program;
 #else
     struct bpf_link *entry_link = NULL;
     struct bpf_link *fentry_link = NULL;
@@ -878,22 +988,8 @@ int main(int argc, char **argv)
         goto cleanup;
     }
 #if defined(AMBIT_COLLECTOR_ATTACH_ALL)
-    bpf_object__for_each_program(program, object) {
-        struct bpf_link *link;
-
-        if (link_count >= sizeof(links) / sizeof(links[0])) {
-            runtime_status = 74;
-            goto cleanup;
-        }
-        link = bpf_program__attach(program);
-        if (link == NULL || libbpf_get_error(link) != 0) {
-            bpf_link__destroy(link);
-            runtime_status = 74;
-            goto cleanup;
-        }
-        links[link_count++] = link;
-    }
-    if (link_count == 0U) {
+    if (attach_ordered_programs(object, links, admission_links,
+            sizeof(links) / sizeof(links[0]), &link_count) != 0) {
         runtime_status = 74;
         goto cleanup;
     }
@@ -949,18 +1045,49 @@ int main(int argc, char **argv)
 cleanup:
     if (ready_fd >= 0)
         close(ready_fd);
-    /* Stop this observer's producers before the last drain and counter read.
-     * Otherwise unrelated host activity can submit after consume returns empty
-     * but before counters are sampled. Keep the object/maps alive through drain;
-     * detaching observation hooks never stops or waits for workload syscalls. */
+    /* First stop admitting calls. Return/detail hooks must remain attached while
+     * previously admitted calls finish; arbitrary detach order can itself create
+     * entry/exit gaps. No workload is stopped, signalled or waited on here. */
+#if defined(AMBIT_COLLECTOR_ATTACH_ALL)
+    {
+        size_t index;
+
+        for (index = 0U; index < link_count; ++index) {
+            if (admission_links[index] != 0U && links[index] != NULL) {
+                if (bpf_link__destroy(links[index]) != 0 && runtime_status == 0)
+                    runtime_status = 78;
+                links[index] = NULL;
+            }
+        }
+    }
+#else
+    if (entry_link != NULL) {
+        if (bpf_link__destroy(entry_link) != 0 && runtime_status == 0)
+            runtime_status = 78;
+        entry_link = NULL;
+    }
+#endif
+    if (object != NULL && ring != NULL) {
+        const int drained = drain_admitted_calls(object, ring, &received);
+
+        if (drained != 0) {
+            (void)fprintf(stderr, "%s: admitted-call drain failed status=%d\n",
+                AMBIT_COLLECTOR_NAME, drained);
+            if (runtime_status == 0)
+                runtime_status = drained;
+        }
+    }
+    /* Now detach remaining hooks, drain already submitted records, and sample
+     * stable counters while object/maps remain alive. A drain timeout stays an
+     * incomplete observation boundary; never reset entry/exit or loss counts. */
 #if defined(AMBIT_COLLECTOR_ATTACH_ALL)
     while (link_count > 0U) {
-        if (bpf_link__destroy(links[--link_count]) != 0 && runtime_status == 0)
+        struct bpf_link *link = links[--link_count];
+
+        if (link != NULL && bpf_link__destroy(link) != 0 && runtime_status == 0)
             runtime_status = 78;
     }
 #else
-    if (entry_link != NULL && bpf_link__destroy(entry_link) != 0 && runtime_status == 0)
-        runtime_status = 78;
     if (fentry_link != NULL && bpf_link__destroy(fentry_link) != 0 && runtime_status == 0)
         runtime_status = 78;
     if (exit_link != NULL && bpf_link__destroy(exit_link) != 0 && runtime_status == 0)

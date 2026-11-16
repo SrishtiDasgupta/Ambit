@@ -1,5 +1,45 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-17 — Combined lifecycle and independent-concurrency tests pass
+
+User reports both updated actor/native-driver modules passing; ordered lifecycle
+pytest cases already pass. Scoped source/tests/docs are staged. Next is pulling
+the resulting source commit on White Lion and building ordered-lifecycle-001,
+then binding actual native hashes for a fresh gate. Existing raw failures remain
+immutable and no platform or complete workflow pass is claimed.
+
+## 2026-11-17 — Diagnose ineffective concurrency stimulus from retained records
+
+Read-only Nov17 replay matches all selected actors'expected operations. Node7
+also has actual concurrency; nodes4/5/6 encounter gaps in the independent traffic.
+No source is admitted as clean from this diagnostic. Revised only the test's
+independent traffic pattern to600 rounds/5ms (same nominal3s pacing), retaining
+the strict actual-event overlap check. Hold first socket objects and bind clients
+explicitly to prevent reuse ambiguity. Added real-generator and negative overlap
+regressions. Updated actor tests are pending; user reports13 lifecycle pytest
+cases passing. No new sensor, dependency between workers, or scientific result.
+
+## 2026-11-17 — Correct both ends of multi-hook source lifecycle
+
+Nov17 neta-001 completes work/cleanup/restoration and balances transfer submission/
+receipt/write counts, but entry/return gaps remain on all four hosts. The previous
+fix detached in arbitrary order. Candidate startup now attaches return/detail
+before entry; stop removes admission first and retains the return path during a
+bounded pending-call drain, with honest incomplete status for unresolved calls.
+Thirteen standalone C lifecycle regressions pass locally, including timeout and
+late-result cases missing from the earlier test model. Updated pytest and native
+verification remain pending. Prepared retained actor replay with explicit dirty
+source/non-measurement status before another submission. No workload-control or
+sensor-family expansion.
+
+## 2026-11-17 — Bind corrected collector artifacts for native actor/shutdown gate
+
+Recorded user-supplied shutdown-drain-001 hashes: both collector binaries change,
+while BPF objects are unchanged. Prepared fresh `obsh-20261117-neta-001` with exact
+pins and corrected Mac-staged blocking calibration. Existing Python runtime and
+other sources are reused. Native qualification remains pending; prior failed
+records are retained and not reinterpreted.
+
 ## 2026-11-17 — Correct asynchronous calibration assumption and collector closure
 
 Retained records show32 selected connects returned115; the timeout-enabled Python

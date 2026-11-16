@@ -67,6 +67,37 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Combined portable corrections pass (2026-11-17):** user reports actor and
+native-driver modules passing; all13 ordered lifecycle cases also pass. Scoped
+changes are staged. Next: source commit/pull, ordered-lifecycle-001 native build,
+bind actual hashes and fresh native gate. No new sensor family or wider workflow
+changes are needed for this next step; P0-A and scientific measurement remain open.
+
+**Retained actor matches succeed; concurrency setup corrected (2026-11-17):**
+all selected operation checks match; three hosts miss actual overlap because
+100ms background gaps exceed short worker lifetimes. Node7 observes overlap,
+but source health remains incomplete. Keep the gate strict. Revised only the
+independent stimulus (600 rounds/5ms, nominal3s pacing, first sockets held) and
+added no-event overlap and real-generator regressions. The13 lifecycle pytest
+cases pass by user report. Next: those actor/native-driver portable tests, then
+fresh ordered-lifecycle collector build and native gate. No new dependency between
+processes, source-family expansion, scientific workflow change or measurement.
+
+**Nov17 neta-001 lifecycle boundary still fails:** all work/cleanup/rollback pass
+and submitted/received/written counts agree, but entry/return gaps remain.
+Implemented ordered active startup (returns before entry) and two-phase stop
+(entry admission off, bounded pending-call drain, full detach, final drain/counts).
+Unfinished calls remain incomplete; no workload signalling or count waiver.
+Thirteen standalone C cases pass. Next: updated pytest plus read-only retained
+actor replay, then choose a fresh native build/test from those results. Do not
+submit another job merely to expose actor failures hidden behind source health.
+
+**Corrected native build ready (2026-11-17):** supplied shutdown-drain-001 collector
+hashes are bound to fresh `obsh-20261117-neta-001` inputs; BPF and other source
+pins are unchanged. The Mac stages the blocking calibration driver. Next is that
+native run and receipt review. No additional build or wider instrumentation work
+is required before this bounded actor/shutdown gate.
+
 **Neta-003 corrections pass portable checks (2026-11-17):** retained connects
 are115 because the Python control used timeout/nonblocking sockets. Corrected
 the calibration to blocking connects without changing real workflows or pending

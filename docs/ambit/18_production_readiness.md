@@ -1,5 +1,81 @@
 # AMBIT Production Readiness and Release Gates
 
+## Combined collector/stimulus regressions pass; fresh build pending — 2026-11-17
+
+User reports the updated actor and native-driver portable modules passing,
+including real independent background traffic and held resource-port exclusion.
+The13 ordered startup/shutdown cases also pass by user report. Prepared the
+reproducible build procedure for ordered-lifecycle-001; actual artifact pins and
+fresh native source/actor qualification remain required. Do not promote retained
+diagnostic matches or portable results to clean native measurement.
+
+## Retained actor replay separates matching from concurrency stimulus — 2026-11-17
+
+Read all four saved Nov17 actor diagnostics. Seven expected operations match
+each of the four selected native actors and the independently proved same-UID
+process before the final concurrency predicate. Node7 also satisfies that
+predicate (28 selected operation references,7 independent-process references).
+Nodes4/5/6 fail only because no independent network event lies inside the short
+selected actor lifetimes. The independent process was alive, but its100ms traffic
+gaps exceed the roughly30–50ms selected lifetimes. This is an ineffective
+concurrency stimulus, not evidence of failed actor identity matching. All four
+sources remain incomplete from the separately recorded entry/return cutoff gap;
+these diagnostic matches are not native qualification or measurement admission.
+
+The administrative background generator now uses600 rounds at5ms intervals,
+retaining the same nominal3-second pacing budget. It remains independent of
+selected workers: no peer dependency, observer callback wait or foreground delay.
+The existing gate still requires an actual native overlapping event; scheduling
+or process-lifetime overlap alone cannot pass. First-iteration sockets are held
+through later bursts, and TCP clients explicitly bind ephemeral ports, preventing
+later port reuse from making the first controls ambiguous. Expected round count
+and parse bound share one declaration. Resource/rate metadata is retained in the
+administrative result. New tests cover the original no-event overlap failure and
+real background traffic with held resource ports. Their portable result is pending.
+The ordered collector lifecycle's13 pytest cases pass by user report.
+
+## Nov17 neta-001 entry/return cutoff failure; ordered lifecycle candidate — 2026-11-17
+
+Reviewed receipts for jobs14621/14618/14620/14619 on nodes4/5/6/7. All six
+work cases, owned observer cleanup and exact plugstack restoration pass. Submitted,
+received and written transfer counts now agree (3749/3529/3793/3657 respectively).
+The source still fails because entry counts exceed return counts by12/110/40/80,
+with all reported pending/ABI/reservation/write loss counters0. Actor checks are
+blocked by this source-health failure; no actor pass is claimed.
+
+The previous detach-before-drain fix was incomplete: arbitrary hook removal can
+remove return observation while entry hooks still admit calls. The active v0.3
+startup also admitted calls before the complete return/detail path was attached.
+The candidate now attaches return/detail hooks before syscall-entry hooks and
+removes entry hooks first at shutdown. It then polls only its observer ring while
+checking the closed set of known pending maps for at most2 monotonic seconds.
+Return/detail hooks remain during this interval. Remaining hooks are then detached,
+queued records drained and final counters read with maps still alive.
+
+Unfinished admitted calls at the deadline produce runtime80/incomplete evidence;
+pending-map or clock failure81 also fails closed. No counter is reset, completed
+outcome invented, process signalled or workload syscall waited on. The grace
+period is observer-owned and does not guarantee that every asynchronous or long
+running call has completed. Prior failed raw evidence remains incomplete.
+
+Thirteen standalone strict-warning C regressions passed locally: ten shutdown
+cases (both attachment modes, late completion, detach/drain/prior errors and a
+bounded genuinely open call) and three active startup-order/capacity/error cases.
+Updated pytest and native verification remain pending. A separate read-only
+diagnostic can replay the retained actor controls but must explicitly retain dirty
+source health and native_qualification=false. This avoids another submission
+merely to inspect actor matching; it cannot admit a measurement from these records.
+
+## Corrected collector artifacts built; fresh actor gate prepared — 2026-11-17
+
+User supplied reproducible shutdown-drain-001 native artifacts. Collector hashes
+changed to63d3cd57… (shutdown) and54bad564… (transfer); BPF hashes remain e3809724…
+and7de3d28f…, as expected for the collector-only source correction. Full supplied
+pins are recorded in deployment instructions. Fresh `obsh-20261117-neta-001`
+inputs use those binaries and the corrected blocking calibration driver, with
+other source selections unchanged. Native outcome is pending; no actor, shutdown,
+DNS, asynchronous-final-outcome or full workflow gate is closed by the build.
+
 ## Neta-003 findings resolved locally; native requalification pending — 2026-11-17
 
 Read-only actor diagnostics show all32 selected connect returns across nodes4–7

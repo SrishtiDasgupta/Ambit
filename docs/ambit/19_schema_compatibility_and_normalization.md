@@ -1,5 +1,36 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Independent network stimulus declaration — candidate 2026-11-17
+
+The administrative unrelated-work result records `rounds` and `interval_seconds`.
+One declaration sets the generator's600 rounds, the repeated-output parse bound
+and expected result count; interval5ms replaces100ms while retaining nominal3s
+pacing. First witnessed socket objects remain open through the remaining rounds;
+TCP clients explicitly bind ephemeral ports. This improves known-object control
+identity without deriving it from timing or weakening native socket matching.
+The actual concurrent-event requirement is unchanged. Process-lifetime overlap
+without an overlapping network event still fails. Raw ABI, scientific schema,
+task contract, actor binding rules and measured workflow execution are unchanged.
+Portable/background verification and fresh native admission remain pending.
+
+## Ordered source lifecycle and bounded admitted-call drain — candidate 2026-11-17
+
+Active v0.3 multi-hook producers now attach return/detail hooks before syscall
+entry hooks; empty/missing admission attachment fails setup. Shutdown removes
+entry hooks first, keeps the return path for already admitted calls, and drains
+the closed known pending-map set for at most2 monotonic seconds. Unsupported
+pending-map layout or clock/read errors fail closed (runtime81); admitted calls
+still open at the deadline retain an incomplete boundary (runtime80). Existing
+detach78 and drain79 failures retain precedence when earlier. Full detach then
+precedes last ring drain and counter snapshot. No raw ABI, outcome classifier,
+canonical identity or scientific measurement schema changes, and no old terminal
+or count is rewritten. Corrected binaries require fresh pins/native qualification.
+
+Source health and selected actor checks remain separate. Read-only diagnosis may
+describe known matching records in an incomplete source, but cannot publish that
+source as clean, establish missing-call outcomes or admit a scientific measurement.
+The complete workflow and eventual asynchronous outcomes remain unqualified.
+
 ## Collector shutdown order and synchronous calibration — 2026-11-17
 
 Wire ABI, raw errno, normalized outcome mappings and canonical identity are
