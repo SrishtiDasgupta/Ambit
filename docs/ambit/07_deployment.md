@@ -1,5 +1,66 @@
 # AMBIT Deployment Design
 
+## Optional socket address correction — 2026-11-16
+
+Native net-003 finished its work, cleanup and exact plugstack restoration on
+nodes4–7, but transfer sources remained incomplete. All four report 54
+peer-user-read failures with context28162: recvmsg returned a nonnull name pointer
+and zero name length. ABI rejections are now zero. Each source also reports52
+pending updates; the accept4 entry handler rejects legal omitted address buffers.
+That source defect is corrected, but its contribution to the native count remains
+to be confirmed. Node5 additionally reports six submitted events not received;
+do not assume the optional-address corrections resolve that discrepancy.
+
+The user reports all five requested focused regression modules passing. Rebuild
+the native socket artifacts after transferring this source change to White Lion:
+
+```bash
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_network_socket_subtree_v01.sh 20261116-receive-accept-001
+```
+
+Use a fresh label if that destination exists. The Python runtime remains
+`slurm-observer-20261116-relative-peer-001`, hash
+`e6ab868a08745056cb553f42fd52a355acd2db4b5f7f0e285213f61b6de646f2`.
+Only the native producer source changed. Bind actual new build hashes before a
+fresh net-004 run; never reuse net-003 or invent hashes. No native pass yet.
+
+## Relative Unix and peer-reason native run net-003 — prepared 2026-11-16
+
+The user prepared socket build `network-socket-subtree-20261116-relative-peer-001`
+and matching Python runtime `slurm-observer-20261116-relative-peer-001`.
+Native pins:
+
+- Shutdown collector `1e283fb5cf39514e764e4ac68e40b829b696444118c42a4d258cd77a5fa3184b`;
+  BPF `890e209a1302a9cdd0f146f75d0c90628425390a2d7cefd0c2bd745596d5b312`.
+- Transfer collector `9c3b980bc351237269cbdbc7a7716de816840790edefd6c64b91c132a84a71a5`;
+  BPF `e3f01aa1539ce3005f7a8353580c80b2ad7a4d893b0befb43774dc21f6fcdb22`.
+- Socket provenance `5a5dc4c694abee3258ecebed05c121d6c7bf03c5c3df607459a6aca17f5fa59d`;
+  source manifest `d7999defab5095b486d9c758d6945ea1aca9a8e07aeea7fd25a85bb2228572f9`.
+- Runtime `e6ab868a08745056cb553f42fd52a355acd2db4b5f7f0e285213f61b6de646f2`;
+  provenance `f06daf9c4108696fb2102efa32d9cf554dd46f05e373507ca7cc858f5b098fbc`.
+
+Prepared `temp/slurm-observer-network-003-inputs.json` uses new ID
+`obsh-20261116-net-003`, the exact new runtime/socket pins, and unchanged hook,
+DNS and corrected filesystem selections. On the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @/Users/di54nuv/CodeBase/Container_Vulner/temp/slurm-observer-network-003-inputs.json \
+  > temp/obsh-20261116-net-003.log 2>&1
+echo "qualification_rc=$?"
+```
+
+This bounded run checks native relative-name recording and diagnoses still-open
+receive-peer failures. A failed qualification remains possible and must remain
+failed when source loss is reported. The current driver exports recorder outcomes
+and error tails to local receipts automatically; read its peer-context reason
+counts before choosing a receive-path fix. No separate remote audit should be
+needed for ordinary source errors. Native success is not assumed from build or
+portable tests, and no full workflow/attribution claim is made.
+
 ## Net-002 relative Unix names and peer-read diagnosis candidate — 2026-11-16
 
 The user reports all seven requested focused portable modules below passing.

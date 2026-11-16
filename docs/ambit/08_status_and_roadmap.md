@@ -1,5 +1,28 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Correct optional receive and accept address handling
+
+Net-003 source diagnostics identify54 recvmsg name/length consistency rejections
+per node; a nonnull pointer with returned length0 is a valid no-new-address
+result. The reader now retains it, preserving the exit pointer race check and
+existing unknown/verified peer semantics. The accept4 entry handler also stops
+rejecting deliberately absent output buffers. Successful accepted socket hooks
+read the peer from the actual new socket; missing kernel peer facts still fail
+source admission. No workload launch, permission, loss threshold or wire ABI
+changes. User reports five focused modules passing, including real socket calls
+and execution of production C reader/entry logic. A new native build and fresh
+qualification remain required; net-003 stays incomplete, including node5's
+submitted/received count discrepancy. No full workflow or measurement claim.
+
+## 2026-11-16 — Bind actual relative-peer artifacts for native diagnosis
+
+User supplied runtimee6ab868a and both relative-peer-001 native socket producers.
+Prepared fresh net-003 inputs with their exact hashes, preserving all earlier
+failed IDs/evidence. This run checks valid relative pathname representation and
+exposes receive-peer loss reasons; it is not a claim those losses are fixed.
+Source results and detailed errors will be retained automatically in local
+administrative receipts for review. No service promotion or relaxed admission.
+
 ## 2026-11-16 — Relative Unix and peer-diagnostic regressions pass
 
 The user reports all seven requested focused portable modules passing, including

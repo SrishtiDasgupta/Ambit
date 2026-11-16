@@ -1,5 +1,19 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Optional socket address producer correction — 2026-11-16
+
+No wire layout, endpoint kind, JSON shape or normalization identity changes.
+A returned recvmsg name length0 preserves verified peer facts or explicit absent
+peer evidence; it does not fabricate an unnamed Unix endpoint. The unchanged
+pointer is still checked against the entry pointer. Unreadable headers and
+inconsistent absent-pointer/nonzero-length shapes retain their failure handling.
+Accept4 can omit user address outputs: the successful inet/unix accept fexit
+hook supplies the actual new socket, from which the existing peer reader obtains
+facts. A missing peer for this accept still fails admission. Loss counters and
+strict ABI validation are unchanged. Historical raw streams remain immutable.
+Five focused modules pass by user report; a newly pinned native producer and
+White Lion qualification remain required. Existing Python runtime is reusable.
+
 ## Relative Unix pathname domain correction — 2026-11-16
 
 Unix PATHNAME/kind2 records can contain relative pathname bytes. The layout,

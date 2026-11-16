@@ -1,5 +1,34 @@
 # AMBIT Production Readiness and Release Gates
 
+## Net-003 optional address defects corrected locally — 2026-11-16
+
+All four nodes completed work, cleanup and original plugstack restoration, but
+transfer recorders exited1 and the owner exited65. ABI rejects are zero across
+connect/transfer. Each transfer source reports54 peer-user-read failures, reason
+context28162 (recvmsg, nonnull pointer, returned name length0), and52 pending
+updates. The reader now accepts that legitimate receive output. Separately,
+accept4(NULL,NULL) is retained and its peer must be recovered from the actual
+accepted socket, using existing successful kernel hooks. This corrects an entry
+defect; attributing the full52 count to it requires native confirmation.
+
+The user reports all five focused modules passing: diagnostic reader, optional
+accept address, endpoint replacement, subtree sources and operation codec.
+These include real local socket calls and production C helper/entry execution,
+but do not prove BPF attachment or complete source coverage. Native rebuild and
+fresh four-node qualification are pending. In particular, node5's six submitted
+events not received remain an independent open check. DNS emitted no events,
+which does not establish DNS coverage or non-applicability. P0-A remains open.
+
+## Relative-name-capable artifacts built; native reason evidence pending — 2026-11-16
+
+User supplied reproducible runtimee6ab868a and socket build relative-peer-001
+(shutdown collector1e283fb5/BPF890e209a; transfer9c3b980b/BPFe3f01aa1).
+Full pins are recorded in deployment instructions and fresh net-003 inputs.
+DNS, filesystem and hook selections are unchanged. The next bounded native run
+must establish relative-name recording and report the unresolved peer metadata
+failure reasons. No native pass is claimed or expected by default; all source
+loss checks remain active, and incomplete results must remain incomplete.
+
 ## Net-002 exact failures identified; relative names and peer loss separated — 2026-11-16
 
 Reviewed all four current diagnostics. The rejected record bytes contain

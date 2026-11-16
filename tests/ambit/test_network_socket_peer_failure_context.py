@@ -19,6 +19,9 @@ def test_peer_failure_ledger_preserves_reason_and_call_shape_without_pointer_ide
 #include <assert.h>
 #include <stddef.h>
 #include <string.h>
+#include <sys/socket.h>
+#include <sys/uio.h>
+#include <unistd.h>
 #undef __always_inline
 #define __always_inline inline
 #define BPF_NOEXIST 1
@@ -66,9 +69,30 @@ int main(void) {
     p.peer_message=0; note_peer_read_failure(4,&p); assert(used==3);
     assert(message_name_from_user(NULL,&name,&length)==-1);
     header.name=123; header.name_length=0;
-    assert(message_name_from_user(&header,&name,&length)==-2); /* classification only; still a failure */
+    assert(message_name_from_user(&header,&name,&length)==0 && name==123 && length==0);
+    header.name=0; header.name_length=12;
+    assert(message_name_from_user(&header,&name,&length)==-2);
+    header.name=123;
     header.name_length=12;
     assert(message_name_from_user(&header,&name,&length)==0 && name==123 && length==12);
+    {
+        int sockets[2]; char byte=0, address[128];
+        struct iovec iov={&byte,1};
+        struct msghdr message={0};
+        assert(socketpair(AF_UNIX,SOCK_STREAM,0,sockets)==0);
+        assert(write(sockets[0],"x",1)==1);
+        message.msg_name=address; message.msg_namelen=sizeof(address);
+        message.msg_iov=&iov; message.msg_iovlen=1;
+        assert(recvmsg(sockets[1],&message,0)==1 && byte=='x');
+        assert(message.msg_name==address && message.msg_namelen==0);
+        /* Exercise the production reader on the actual returned call shape.
+         * Construct its Linux wire header explicitly for portable host tests. */
+        header.name=(uint64_t)(uintptr_t)message.msg_name;
+        header.name_length=message.msg_namelen;
+        assert(message_name_from_user(&header,&name,&length)==0);
+        assert(name==header.name && length==0);
+        assert(close(sockets[0])==0 && close(sockets[1])==0);
+    }
     return 0;
 }
 '''

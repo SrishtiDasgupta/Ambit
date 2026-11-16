@@ -67,6 +67,16 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Net-003 current state:** work, cleanup and rollback passed on all four nodes;
+transfer sources remain incomplete. Reason28162 identifies54 legitimate recvmsg
+zero-length address results per node that the old reader rejected. Corrected
+that reader and the separate legal accept4(NULL,NULL) entry rejection, retaining
+actual accepted-socket peer recovery and strict loss admission. User reports the
+five focused regression modules passing. Next: native socket rebuild, bind its
+actual hashes and run fresh net-004. Confirm pending updates disappear and check
+node5's separate six submitted/received-event discrepancy. Do not declare this
+gate closed from portable tests. No new sensor family or classification work.
+
 **Current net-002 findings:** valid relative Unix names were excluded by an
 absolute-only raw validator; the candidate retains them without inventing absolute
 identity. Canonical resolution fails explicitly without context. Separate peer

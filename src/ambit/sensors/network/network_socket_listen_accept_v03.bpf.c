@@ -742,7 +742,10 @@ static __always_inline int message_name_from_user(const void *message,
     if (message == 0
         || bpf_probe_read_user(&header, sizeof(header), message) != 0)
         return -1;
-    if ((header.name == 0U) != (header.name_length == 0U))
+    /* A successful recvmsg can leave msg_name unchanged while returning
+     * msg_namelen == 0: no source address was supplied by this receive.
+     * Preserve the pointer for the exit race check; never invent an endpoint. */
+    if (header.name == 0U && header.name_length != 0U)
         return -2;
     *name = header.name;
     *name_length = header.name_length;
@@ -894,7 +897,7 @@ static __always_inline int remember_detail(struct socket *socket)
          * connected peer from the kernel at this in-scope security hook. */
         (void)endpoint_from_kernel_connected_peer(&pending->remote, socket->sk);
     }
-    if (pending->operation == OP_RECEIVE_V03
+    if ((pending->operation == OP_RECEIVE_V03 || pending->operation == OP_ACCEPT_V03)
         && pending->remote.family == 0U)
         (void)endpoint_from_kernel_connected_peer(&pending->remote, socket->sk);
     if (bpf_map_update_elem(&ambit_netop3_lifecycle_details, &tid, &detail, BPF_ANY) != 0) {
@@ -937,13 +940,17 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         || pending->operation == OP_RECEIVE_V03) {
         ambit_netop3_u32 peer_size = 0U;
         if (pending->operation == OP_ACCEPT_V03
-            && (context->ret < 0 || pending->peer_address == 0U
-                || pending->peer_length == 0U)) {
+            && (context->ret < 0 || (pending->peer_address == 0U
+                && pending->remote.family == 0U))) {
             count->pending_misses++;
             count->peer_resolution_misses++;
             goto cleanup;
         }
-        if (pending->operation == OP_RECEIVE_V03 && context->ret < 0) {
+        if (pending->operation == OP_ACCEPT_V03 && pending->peer_address == 0U) {
+            /* The accepted socket hook supplied the peer from new_socket.
+             * accept4(fd, NULL, NULL, flags) deliberately has no user output
+             * address. Its absent buffer is not an observation failure. */
+        } else if (pending->operation == OP_RECEIVE_V03 && context->ret < 0) {
             if (pending->remote.family == 0U) {
                 struct socket_key_v03 key = {
                     .tgid = pending->tgid,
@@ -1308,8 +1315,7 @@ int on_enter_accept4_v03(struct trace_event_raw_sys_enter *context)
     identity(pending, OP_ACCEPT_V03, (ambit_netop3_i32)context->args[0]);
     pending->peer_address = context->args[1];
     pending->peer_length = context->args[2];
-    if (pending->socket_fd < 0 || pending->peer_address == 0U
-        || pending->peer_length == 0U || pending->comm_length == 0U
+    if (pending->socket_fd < 0 || pending->comm_length == 0U
         || bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid, pending, BPF_ANY) != 0)
         count->pending_update_failures++;
     return 0;
