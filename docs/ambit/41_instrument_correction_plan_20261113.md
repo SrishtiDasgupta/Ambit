@@ -67,6 +67,33 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**TCP/UDP actor portable checks pass; native gate prepared.** User reports all
+three requested modules passing, with Linux refusal explicitly gated on the Mac.
+Fresh ID `obsh-20261116-neta-001` uses the existing net-004 artifacts and revised
+Mac-staged administrative driver. Run and inspect its native receipts before
+closing actor controls. DNS and per-network-recorder failure remain separate;
+no new sensor build, production promotion or full workflow claim.
+
+**Next TCP/UDP actor control implemented, tests pending.** Opt-in administrative
+mode uses known rank TCP/UDP calls and an overlapping same-user direct child
+outside Slurm. Requires native lifetimes and actor/cgroup/endpoint/outcome/socket
+identity, preserves raw background events and rejects ambiguous matches. Tests
+include real local socket calls and hostile substitutions. Reuse the current
+artifacts; no sensor or workflow adapter change. Portable verification and a new
+native ID are required. DNS activity is deliberately a separate remaining gate,
+as are network-recorder death, context and integrated paired workflow tests.
+
+**Latest native state: net-004 startup/network replay passes.** Reviewed all four
+receipts: all six recorders exit0, source counts agree, zero reported network
+pending/ABI/ring/write loss,13115 network records replay, and work/exit7/cleanup/
+rollback controls pass. DNS has no events and one unresolved process lifecycle
+per host remains explicit. The source fixes do not confer workflow membership.
+Close this scoped startup/closure/replay gate. Next finite slice: controlled
+network actor attribution with unrelated activity and deliberate DNS activity,
+then owned network-recorder failure while work continues. Reuse existing sensor
+families. Context and integrated deterministic/agentic workflow gates remain;
+P0-A and measurement are not complete.
+
 **Net-003 current state:** work, cleanup and rollback passed on all four nodes;
 transfer sources remain incomplete. Reason28162 identifies54 legitimate recvmsg
 zero-length address results per node that the old reader rejected. Corrected

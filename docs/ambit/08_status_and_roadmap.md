@@ -1,5 +1,55 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Network actor regressions pass; native inputs prepared
+
+User reports the network actor, native-driver and passive-capture portable
+modules passing after separating portable traffic from Linux refusal. Prepared
+fresh `obsh-20261116-neta-001` with actor controls enabled and unchanged net-004
+artifact hashes. The Mac stages the revised administrative driver directly;
+no rebuild or repository pull on White Lion is required. Native verification
+remains pending; no whole-workflow or scientific measurement claim.
+
+## 2026-11-16 — Separate portable traffic from Linux refusal calibration
+
+Read the saved regression log: TCP echo completed, then the held non-listening
+TCP connect timed out on the Mac before UDP ran. Do not reinterpret that timeout.
+Added a portable TCP/UDP traffic test and retained the actual-refusal test as
+Linux-gated. The native driver still runs refusal by default and its raw audit
+requires the errno111 record; a new negative test rejects traffic without it.
+The earlier loss fixture now represents consistent failed-source accounting and
+its regression passes by user report. Updated verification is pending.
+
+## 2026-11-16 — Add scoped TCP/UDP actor and same-UID exclusion controls
+
+Added an opt-in extension to the existing native administrative driver. It
+exercises actual loopback sockets and an expected refusal, then compares native
+actor/lifetime/cgroup/resource/outcome evidence for selected ranks with a separately
+proved same-UID direct child outside Slurm. Source health remains a prerequisite;
+work output cannot establish identity. Tests include actual socket execution and
+hostile substitutions, not only receipt-shape checks. Portable tests and fresh
+native qualification are pending. No artifact rebuild, new sensor family or
+measured-workflow launch change is needed. DNS and recorder-failure gates remain.
+
+## 2026-11-16 — Net-004 native network replay passes on four nodes
+
+Reviewed receipts for jobs14603/14604/14602/14605 on nodes4/5/6/7. All work cases,
+declared exit7, cancellation, observer cleanup and exact configuration restoration
+pass. All six recorders exit0. The optional-address failures and pending updates
+are absent; network submission/receive/write counts agree on each host. Native
+network replay validates13115 records with no failed roles. DNS has no events,
+so its active coverage is not established. One unresolved process lifecycle per
+host remains explicit. This closes only the startup/network replay slice; next
+are controlled network actor attribution and recorder-failure independence,
+then remaining context and integrated deterministic/agentic workflow checks.
+
+## 2026-11-16 — Corrected receive/accept objects prepared for net-004
+
+Selected user-built receive-accept-002, whose BPF objects and source manifest
+change from the prior producer. Prepared fresh net-004 inputs with exact supplied
+hashes; existing Python runtime and other sensor selections remain unchanged.
+No native pass yet. The earlier receive-accept-001 had prior hashes and was not
+used to claim the source correction was deployed.
+
 ## 2026-11-16 — Correct optional receive and accept address handling
 
 Net-003 source diagnostics identify54 recvmsg name/length consistency rejections

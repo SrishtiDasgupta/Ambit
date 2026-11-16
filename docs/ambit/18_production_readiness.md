@@ -1,6 +1,74 @@
 # AMBIT Production Readiness and Release Gates
 
+## Controlled native network actor gate implemented, verification pending — 2026-11-16
+
+Latest verification: user reports the three requested updated portable modules
+passing, including actual TCP/UDP traffic, with Linux-specific refusal gated on
+the Mac. Prepared fresh native ID `obsh-20261116-neta-001` using existing exact
+net-004 artifact pins. Neither Linux refusal nor native actor matching has yet
+been reported passing. No rebuild or production promotion is needed for this
+administrative control.
+
+Initial portable run reported two failures: an inconsistent loss fixture and a
+Mac timeout in the deliberate TCP-refusal control. The loss fixture is corrected;
+the subsequent run passes26 tests but retains that socket timeout. Portable
+TCP/UDP traffic and Linux-specific real refusal are now separate tests. Native
+qualification still requires actual ECONNREFUSED evidence and never uses the
+traffic-only test mode. A regression requires refusal-absent traffic to fail
+native admission. That updated portable run now passes by user report; White Lion
+qualification remains pending.
+
+Opt-in administrative controls now exercise TCP/UDP success, a real refused TCP
+connection, and an overlapping same-UID direct child outside Slurm. Existing
+clean-source replay remains mandatory before actor checks. Known rank lifetimes
+come from authenticated Slurm notices and independent kernel observations. The
+unrelated child requires exact native parent/fork, paired exec and exit evidence.
+Socket selection requires PID/TGID, UID, cgroup, full call interval, endpoint,
+outcome and cross-producer TCP cookie/namespace agreement. Seven unique native
+operation references are required per selected subject. Unselected activity is
+retained, not assigned to a workflow merely because it shares a UID or host.
+
+New regressions cover real socket execution without an observer, injected foreign
+actors/resources/outcomes/lifetimes, PID reuse, duplicate matches, source truncation,
+socket-identity substitution, exact unrelated-child lineage and rendered playbook
+selection. Portable results now pass by user report; native results remain pending. Existing
+artifacts are reusable; no sensor or measured-workflow code changes. This narrows
+the next P0-A gate to TCP/UDP selected actor controls. Active DNS, recorder failure,
+context integration and integrated deterministic/agentic workflows remain open.
+
+## Net-004 six-source startup and network replay pass — 2026-11-16
+
+Reviewed four local native receipts, not only the wrapper return code:
+nodes4/5/6/7 used jobs14603/14604/14602/14605. All six work/receiver cases per
+host pass, deliberate work failure remains exit7, explicit owned cancellation and
+observer cleanup pass, and the original plugstack checksum2394e611… is restored.
+All six recorder exit codes are0; raw sources finalize without reported budget
+exhaustion or owner errors. Network replay passes on every host. Connect and
+transfer sources have zero ABI rejects, pending misses, pending updates, ring
+reservation failures and write failures. Submitted/received/written counts agree,
+including node5 in this run. Historical net-003's discrepancy remains historical
+incomplete evidence; this pass does not retrospectively repair it.
+
+The replay covers13115 network records (3369/3320/3197/3229 by host), all from
+connect/transfer sources. DNS records are0: controlled DNS and DNS attribution
+are not established. Sixteen selected rank executions/argument sets and48 file
+outcomes (16 successful,16 denied,16 missing) pass their existing native controls.
+Each broad process inventory still reports one unresolved lifecycle; no identity
+is assigned from timing or names. Whole-subtree capture is not workflow membership.
+
+This closes the scoped six-source startup/closure and native network replay gate.
+It does not close P0-A, full workflow observation, network actor attribution,
+per-network-recorder failure independence, context integration or scientific
+measurement. Next is controlled network activity with known native actors and
+unrelated activity, followed by owned network-recorder failure while work continues.
+
 ## Net-003 optional address defects corrected locally — 2026-11-16
+
+User supplied receive-accept-002 with changed BPF and source-manifest hashes;
+exact pins are recorded in deployment instructions. Fresh net-004 input file is
+prepared using those native objects and the existing Python runtime. Qualification
+has not yet been reported. The earlier receive-accept-001 reproduced prior hashes
+and was not selected as evidence for this correction.
 
 All four nodes completed work, cleanup and original plugstack restoration, but
 transfer recorders exited1 and the owner exited65. ABI rejects are zero across

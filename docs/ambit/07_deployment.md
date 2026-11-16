@@ -1,6 +1,95 @@
 # AMBIT Deployment Design
 
+## Controlled network actors, same-user unrelated activity — candidate 2026-11-16
+
+The user reports the updated network-controls, native-driver and passive-capture
+test modules passing on the Mac, with the Linux refusal test explicitly gated.
+Prepared `temp/slurm-observer-network-actors-001-inputs.json`: fresh ID
+`obsh-20261116-neta-001`, actor controls enabled, all artifact selections unchanged
+from passing net-004. On the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @temp/slurm-observer-network-actors-001-inputs.json \
+  > temp/obsh-20261116-neta-001.log 2>&1
+echo "qualification_rc=$?"
+```
+
+The wrapper stages the changed administrative driver directly from the Mac; no
+new Python archive/native object build or White Lion repository pull is needed
+for this test. Native actor qualification remains pending.
+
+Portable-test correction: the saved Mac failure occurred at the deliberate
+non-listening TCP connect, which timed out instead of returning ECONNREFUSED.
+TCP/UDP traffic now has a separate `traffic-only` test mode; the real refusal
+test is Linux-gated. Native driver arguments never select traffic-only, and
+native replay still requires the actual Linux errno111 connect record. A held
+port or printed witness alone cannot satisfy this check. No timeout is reclassified
+as a refusal, denial or success. The loss regression also now constructs an
+internally consistent failed terminal (4 observed,3 submitted,1 reservation
+failure) so the attribution join, rather than fixture construction, rejects it.
+
+The native qualification driver has an opt-in
+`observer_network_actor_controls: true` / `--network-actors` mode. It requires
+clean passive capture and is separate from filesystem-recorder fault injection.
+It uses the already built receive-accept-002 BPF objects and relative-peer-001
+Python runtime. Only the administrative driver/playbook changes; no new sensor,
+archive rebuild, installed service promotion or measured-workflow adapter change.
+
+The root-staged read-only test program uses loopback and held ephemeral ports.
+Each ordinary Slurm rank performs TCP connect/accept/echo, a deliberately refused
+connect to a held non-listening socket, and UDP send/receive. It does not contact
+external systems or request observation permission. Healthy/paused-receiver rank
+notices are joined to existing fork/exec/exit and successful-exec sources before
+network checks. Work output supplies port witnesses, never platform actor truth.
+The kernel PID/TGID, UID, cgroup, complete call interval and actual endpoints must
+agree. TCP connect/send/receive also require one socket cookie and network
+namespace across producers. Each checked operation must have a unique role/raw
+ordinal reference; repeated ambiguous observations fail rather than choosing one.
+
+A direct child of the administrative driver runs30 iterations as the same user,
+outside the allocation, overlapping the healthy rank control. The driver retains
+its actual child PID and parent PID. Independent native fork, paired execution
+and exit records must prove that lifetime and UID; matching printed PID text is
+insufficient. Its network records must be observed while selected ranks are alive,
+and remain outside their selected control result. All unselected source records
+are retained. Cleanup controls only that exact owned child, not an inferred PID.
+
+Portable tests pass by user report; native qualification
+is pending. Prepare a fresh input file from net-004 with
+a fresh ID and `observer_network_actor_controls: true`, preserving exact artifact
+pins. Do not reuse a completed ID. Execute through the documented Mac wrapper
+on nodes4–7. This test does not establish DNS activity, network-recorder death
+independence, general workflow attribution, container context or scientific
+measurement. Those gates remain separate.
+
+## Net-004 outcome reviewed — 2026-11-16
+
+Local receipts `temp/obsh-20261116-net-004-white-lion-node{4,5,6,7}.json`
+report pass for jobs14603/14604/14602/14605 respectively. All recorder exit codes
+are0; network replay passes, with exact submission/receive/write count agreement
+and no reported pending/ABI/ring/write loss. Work, deliberate exit7, cancellation,
+observer cleanup and original plugstack restoration pass. Failed IDs are retained.
+No installed-service promotion or full workflow qualification follows from this
+scoped test. Next controls require known network actors, unrelated activity and
+network-recorder failure; zero DNS records are not a DNS coverage claim.
+
 ## Optional socket address correction — 2026-11-16
+
+The actual corrected build is `network-socket-subtree-20261116-receive-accept-002`.
+Its shutdown BPF is
+`e3809724acca6917a715afac7bbf8d074ef8ca9ce7e6b43d5d0548bad79fd765`;
+transfer BPF is
+`7de3d28f3aa4cdae4cc9feba9ca2354bef32e5192d3cf52951f3f6f2b53cdea4`.
+Collector hashes are unchanged (`1e283fb5…` and `9c3b980b…`, full pins below).
+Provenance is `54fa633d9e97960ece7b7785a7cf5b8e3169cf27a9b47c5cd200bcf3a5781e94`;
+source manifest is `3c7bd77e87a4dfde306ee7d5fac38f7f8677077b8204766f77cd179ca87bead9`.
+Build receive-accept-001 had unchanged prior BPF/source hashes and was not selected
+for the next qualification. Fresh local inputs
+`temp/slurm-observer-network-004-inputs.json` bind build002 and ID
+`obsh-20261116-net-004`, preserving the previous runtime, DNS, filesystem and hook.
 
 Native net-003 finished its work, cleanup and exact plugstack restoration on
 nodes4–7, but transfer sources remained incomplete. All four report 54

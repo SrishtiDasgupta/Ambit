@@ -16,6 +16,7 @@ from pathlib import Path
 import pwd
 import re
 import signal
+import shlex
 import stat
 import subprocess
 import sys
@@ -31,6 +32,191 @@ LEGACY_SHA256 = '2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff5
 WORK = ('printf "AMBIT_OBSERVER_WORK|%s|%s|%s|%s\\n" '
         '"$SLURM_JOB_ID" "$SLURM_STEP_ID" "$SLURM_PROCID" "$SLURMD_NODENAME"; '
         '/bin/true')
+
+# Administrative test workload only. No sensor configuration, external service,
+# DNS lookup or workload-launch mediation. Ephemeral ports remain held until the
+# corresponding checks finish; a bound non-listening TCP socket proves refusal.
+NETWORK_WORKER = r'''
+import errno,json,os,socket,sys,time
+for iteration in range(30 if len(sys.argv)>1 and sys.argv[1]=='unrelated' else 1):
+    sockets=[]
+    def new(kind):
+        item=socket.socket(socket.AF_INET,kind); item.settimeout(2); sockets.append(item); return item
+    try:
+        listener=new(socket.SOCK_STREAM); listener.bind(('127.0.0.1',0)); listener.listen(1)
+        client=new(socket.SOCK_STREAM); client.connect(listener.getsockname())
+        accepted,_=listener.accept(); accepted.settimeout(2); sockets.append(accepted)
+        message=b'AMBITnet'
+        client.sendall(message)
+        def read_exact(item):
+            data=b''
+            while len(data)<len(message):
+                part=item.recv(len(message)-len(data))
+                if not part: raise ValueError('short TCP control receive')
+                data+=part
+            if data!=message: raise ValueError('TCP control data disagrees')
+        read_exact(accepted); accepted.sendall(message); read_exact(client)
+        refused=new(socket.SOCK_STREAM); refused.bind(('127.0.0.1',0))
+        # Portable tests can exercise successful traffic separately. Native
+        # qualification never selects traffic-only and still requires the raw
+        # ECONNREFUSED record; timeout is not a refused or denied operation.
+        if len(sys.argv)<2 or sys.argv[1]!='traffic-only':
+            failed=new(socket.SOCK_STREAM)
+            try: failed.connect(refused.getsockname())
+            except OSError as error:
+                if error.errno!=errno.ECONNREFUSED: raise
+            else: raise ValueError('non-listening socket unexpectedly accepted')
+        receiver=new(socket.SOCK_DGRAM); receiver.bind(('127.0.0.1',0))
+        sender=new(socket.SOCK_DGRAM); sender.bind(('127.0.0.1',0))
+        if sender.sendto(message,receiver.getsockname())!=len(message): raise ValueError('short UDP send')
+        data,peer=receiver.recvfrom(64)
+        if data!=message or peer!=sender.getsockname(): raise ValueError('UDP control data disagrees')
+        row=dict(pid=os.getpid(),uid=os.getuid(),tcp_server=listener.getsockname()[1],
+                 tcp_client=client.getsockname()[1],refused=refused.getsockname()[1],
+                 udp_server=receiver.getsockname()[1],udp_client=sender.getsockname()[1])
+        print('AMBIT_OBSERVER_NETWORK|'+json.dumps(row,sort_keys=True),flush=True)
+    finally:
+        for item in sockets: item.close()
+    if len(sys.argv)>1: time.sleep(0.1)
+'''
+
+
+def read_network_witnesses(output: str, *, repeated: bool = False) -> list[dict]:
+    """Read control outputs as resource witnesses, never as actor authority."""
+    rows = []
+    keys = {'pid','uid','tcp_server','tcp_client','refused','udp_server','udp_client'}
+    for line in output.splitlines():
+        if not line.startswith('AMBIT_OBSERVER_NETWORK|'):
+            continue
+        row = json.loads(line.split('|',1)[1])
+        if (not isinstance(row,dict) or set(row)!=keys
+                or any(type(v) is not int for v in row.values())
+                or row['pid']<=0 or row['uid']<0
+                or any(not 1<=row[key]<=65535 for key in keys-{'pid','uid'})):
+            raise ValueError('network control witness is invalid')
+        if not repeated and any(prior['pid']==row['pid'] for prior in rows):
+            raise ValueError('duplicate network control witness')
+        rows.append(row)
+    if not rows or len(rows)>30:
+        raise ValueError('network control witness inventory is empty or excessive')
+    return rows
+
+
+def audit_unrelated_network_process(process: tuple, success: tuple, *, binding: dict,
+                                    launched: dict) -> dict:
+    """Corroborate the operator's direct child; never trust worker-reported PID."""
+    from src.ambit.native_execution_join import join_native_executions
+    from src.ambit.schemas.process_sensor_records import ProcessEventKind as Kind, ProcessLifecycleEvent
+    joined=join_native_executions(run_id=binding['session_id'],process_records=process,
+                                 successful_exec_records=success)
+    if process[0].node_name!=binding['source_host'] or process[0].boot_id!=binding['boot_id']:
+        raise ValueError('unrelated process source host or boot disagrees')
+    pid=launched['pid']
+    events=[r for r in process if isinstance(r,ProcessLifecycleEvent)]
+    births=[r for r in events if r.event_kind is Kind.FORK and r.event.child_pid==pid
+            and launched['before_boot_ns']<=r.common.boot_ns<=launched['after_boot_ns']]
+    deaths=[r for r in events if r.event_kind is Kind.EXIT and r.event.pid==pid
+            and launched['before_boot_ns']<=r.common.boot_ns<=launched['after_boot_ns']]
+    if len(births)!=1 or len(deaths)!=1 or births[0].event.parent_pid!=launched['parent_pid']:
+        raise ValueError('unrelated process direct parent or unique lifetime disagrees')
+    birth,death=births[0].common.boot_ns,deaths[0].common.boot_ns
+    executions=[(seq,e) for seq,e in joined.matches if e.exec_pid==e.old_pid==pid
+                and e.filename==b'/usr/bin/python3.10' and birth<=e.boot_ns<=death]
+    if len(executions)!=1:
+        raise ValueError('unrelated process has no unique corroborated Python execution')
+    sequence,execution=executions[0]
+    event=next(r for r in events if r.common.sequence==sequence)
+    if event.common.uid!=launched['uid']:
+        raise ValueError('unrelated process native UID disagrees')
+    return dict(task_pid=pid,uid=event.common.uid,native_cgroup_id=execution.cgroup_id,
+                birth_boot_ns=birth,exec_boot_ns=execution.boot_ns,death_boot_ns=death,
+                process_event_sequence=sequence,successful_exec_sequence=execution.sequence)
+
+
+def audit_network_controls(raw: dict[str, bytes], *, subjects: list[dict], witnesses: list[dict],
+                           unrelated_subject: dict, unrelated_witnesses: list[dict]) -> dict:
+    """Check known native actors after callers replay source custody and health.
+
+    Raw role/ordinal references stay separate. A successful PID match alone is
+    insufficient: native fork/exec/exit, UID, cgroup and call interval must agree.
+    This control is not a general workflow-membership or policy classifier.
+    """
+    from src.ambit.network_socket_operation_v03 import (
+        NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03 as size, decode_network_socket_operation_record_v03)
+    from src.ambit.schemas.network_sensor_records import NetworkOperation as Op, NetworkTransport as Transport
+    if set(raw)!={'socket-connect-shutdown','socket-lifecycle-transfer'}:
+        raise ValueError('network control raw roles disagree')
+    records = []
+    for role,payload in sorted(raw.items()):
+        if len(payload)%size:
+            raise ValueError('network control raw stream is truncated')
+        for offset in range(0,len(payload),size):
+            records.append((role,offset//size+1,decode_network_socket_operation_record_v03(payload[offset:offset+size])))
+    pids = [s['task_pid'] for s in subjects]
+    if (not subjects or len(set(pids))!=len(pids) or unrelated_subject['task_pid'] in pids
+            or len(witnesses)!=len(subjects) or {r['pid'] for r in witnesses}!=set(pids)):
+        raise ValueError('network control actor inventory disagrees')
+    if (not unrelated_witnesses
+            or any(r['pid']!=unrelated_subject['task_pid'] for r in unrelated_witnesses)
+            or any(s['uid']!=unrelated_subject['uid'] for s in subjects)):
+        raise ValueError('unrelated control must be a distinct same-UID actor')
+
+    def verify(subject: dict, witness: dict) -> dict:
+        if witness['uid']!=subject['uid']:
+            raise ValueError('network witness UID disagrees with native actor')
+        eligible = [(role,index,r) for role,index,r in records
+            if r.pid==r.tgid==subject['task_pid'] and r.uid==subject['uid']
+            and r.cgroup_id==subject['native_cgroup_id']
+            and max(subject['birth_boot_ns'],subject['exec_boot_ns'])<=r.entry_boot_ns
+            <=r.exit_boot_ns<=subject['death_boot_ns']]
+        references=[]
+        cookie_namespaces=[]
+        for op,transport,port,error,amount in (
+            (Op.CONNECT,Transport.TCP,witness['tcp_server'],0,None),
+            (Op.ACCEPT,Transport.TCP,witness['tcp_client'],0,None),
+            (Op.SEND,Transport.TCP,witness['tcp_server'],0,8),
+            (Op.RECEIVE,Transport.TCP,witness['tcp_server'],0,8),
+            (Op.CONNECT,Transport.TCP,witness['refused'],111,None),
+            (Op.SEND,Transport.UDP,witness['udp_server'],0,8),
+            (Op.RECEIVE,Transport.UDP,witness['udp_client'],0,8)):
+            matches=[(role,index,r) for role,index,r in eligible
+                if r.operation is op and r.transport is transport and r.result_errno==error
+                and r.remote_endpoint is not None and not r.remote_endpoint.truncated
+                and r.remote_endpoint.address==b'127.0.0.1' and r.remote_endpoint.port==port
+                and (amount is None or r.bytes_transferred==amount)]
+            if len(matches)!=1:
+                raise ValueError('network control lacks unique native actor/resource/outcome support')
+            role,index,r=matches[0]
+            expected_role='socket-connect-shutdown' if op is Op.CONNECT else 'socket-lifecycle-transfer'
+            if role!=expected_role:
+                raise ValueError('network control operation producer disagrees')
+            references.append(dict(role=role,record_ordinal=index,operation=op.value,
+                                   entry_boot_ns=r.entry_boot_ns,exit_boot_ns=r.exit_boot_ns))
+            if transport is Transport.TCP and port==witness['tcp_server']:
+                cookie_namespaces.append((r.socket_cookie,r.network_namespace_inode))
+        if len(set(cookie_namespaces))!=1:
+            raise ValueError('TCP control socket identity disagrees across producers')
+        return dict(task_pid=subject['task_pid'],references=references)
+
+    verified=[verify(s,next(r for r in witnesses if r['pid']==s['task_pid'])) for s in subjects]
+    # The first unrelated iteration is checked exactly. Its full raw inventory
+    # remains excluded by native process identity, including later iterations.
+    other=verify(unrelated_subject,unrelated_witnesses[0])
+    if not any(max(s['exec_boot_ns'],unrelated_subject['exec_boot_ns'])
+               <min(s['death_boot_ns'],unrelated_subject['death_boot_ns']) for s in subjects):
+        raise ValueError('unrelated control did not overlap selected actor lifetimes')
+    if not any(r.pid==r.tgid==unrelated_subject['task_pid']
+               and r.uid==unrelated_subject['uid'] and r.cgroup_id==unrelated_subject['native_cgroup_id']
+               and unrelated_subject['exec_boot_ns']<=r.entry_boot_ns<=r.exit_boot_ns<=unrelated_subject['death_boot_ns']
+               and any(s['exec_boot_ns']<=r.entry_boot_ns<=r.exit_boot_ns<=s['death_boot_ns'] for s in subjects)
+               for _,_,r in records):
+        raise ValueError('no unrelated network activity occurred during selected lifetimes')
+    return dict(subjects_verified=len(verified),subjects=verified,control_events_verified=7*len(verified),
+        unrelated_control_events_verified=len(other['references']),unrelated_activity_excluded=True,
+        concurrent_network_activity_verified=True,
+        unselected_socket_records=sum(r.tgid not in pids for _,_,r in records),
+        workflow_attribution='selected-native-controls-only',measurement_complete=False,
+        dns_activity_qualified=False)
 
 
 def read_stack(path: Path, *, owner: int = 0) -> bytes:
@@ -509,9 +695,12 @@ def main() -> int:
     parser.add_argument('--filesystem-bpf', type=Path)
     parser.add_argument('--filesystem-bpf-sha256')
     parser.add_argument('--filesystem-failure', action='store_true')
+    parser.add_argument('--network-actors', action='store_true')
     parser.add_argument('--network-inputs', type=Path)
     parser.add_argument('--network-inputs-sha256')
     args = parser.parse_args()
+    if args.network_actors and (not args.capture_passive or args.filesystem_failure):
+        raise ValueError('network actor controls require clean passive capture, separate from fault controls')
     if args.filesystem_failure and not args.capture_passive:
         raise ValueError('filesystem failure control requires passive capture')
     if args.capture_passive != (args.network_inputs is not None and args.network_inputs_sha256 is not None):
@@ -569,12 +758,18 @@ def main() -> int:
     witness_descriptors = []
     fault_work = None
     fault_step = None
+    unrelated = None
+    unrelated_launch = None
+    unrelated_witnesses = []
+    network_witnesses = []
     work_command = WORK
     result['passive_capture_requested'] = args.capture_passive
     if args.capture_passive:
         result['scope'] = 'prearmed-process-successful-exec-and-native-slurm-hook-controls'
     if args.filesystem_failure:
         result['scope'] = 'native-filesystem-recorder-failure-independence'
+    if args.network_actors:
+        result['scope'] = 'native-selected-network-actors-and-same-uid-unrelated-control'
 
     def command(label, argv, *, user=False, timeout=30):
         save(root / (label + '.request.json'), {'argv': argv, 'as_user': user})
@@ -681,6 +876,14 @@ def main() -> int:
             work_command = (WORK + '; true < ' + filesystem_witness['allowed']['path'] + ' || exit 43'
                 + '; if true < ' + filesystem_witness['denied']['path'] + '; then exit 41; fi'
                 + '; if true < ' + filesystem_witness['missing']['path'] + '; then exit 42; fi')
+            if args.network_actors:
+                worker = assets / 'network-worker.py'
+                descriptor = os.open(worker,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o444)
+                with os.fdopen(descriptor,'wb') as target:
+                    target.write(NETWORK_WORKER.encode()); target.flush(); os.fsync(target.fileno())
+                save(root / 'network-worker-source.json',dict(path=str(worker),
+                    sha256=hashlib.sha256(NETWORK_WORKER.encode()).hexdigest()))
+                work_command += '; exec /usr/bin/python3.10 -I -S ' + shlex.quote(str(worker))
             save(root / 'capture-admission.json', {'installed_profile': paths[0],
                 'installed_profile_sha256': pins[0], 'profile_sha256': hashlib.sha256(payload).hexdigest(),
                 'capture_scope': 'existing-whole-node-cgroup-subtree',
@@ -779,12 +982,37 @@ def main() -> int:
                         receiver.kill()
                         if receiver.wait(timeout=5) != -signal.SIGKILL:
                             raise ValueError('receiver crash was not established')
+                if args.network_actors and case == 'healthy':
+                    account=pwd.getpwnam('user_srishti')
+                    argv=['/usr/bin/python3.10','-I','-S',str(worker),'unrelated']
+                    before=time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+                    with (root / 'unrelated-network.stdout').open('xb') as out, (root / 'unrelated-network.stderr').open('xb') as err:
+                        unrelated=subprocess.Popen(argv,stdin=subprocess.DEVNULL,stdout=out,stderr=err,
+                            cwd='/',env=env,user=account.pw_uid,group=account.pw_gid,
+                            extra_groups=os.getgrouplist(account.pw_name,account.pw_gid))
+                    unrelated_launch=dict(pid=unrelated.pid,parent_pid=os.getpid(),uid=account.pw_uid,
+                                          before_boot_ns=before,argv=argv)
+                    save(root / 'unrelated-network.request.json',unrelated_launch)
                 rc, output, _ = command(case, ['/usr/bin/srun', '--jobid=' + str(job), '--nodes=1',
                     '--ntasks=2', '--mpi=none', '--time=00:00:30', '--chdir=/',
                     '/bin/sh', '-c', work_command], user=True, timeout=45)
                 rows = check_work(output, job, host)
                 if rc:
                     raise ValueError('native work failed; observer continuation not qualified')
+                if args.network_actors and case in ('healthy','paused'):
+                    seen=read_network_witnesses(output)
+                    if len(seen)!=2:
+                        raise ValueError('two distinct network control rank witnesses required')
+                    network_witnesses.extend(seen)
+                if args.network_actors and case == 'healthy':
+                    if unrelated.wait(timeout=10)!=0:
+                        raise ValueError('unrelated same-UID network work failed')
+                    unrelated_launch['after_boot_ns']=time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+                    unrelated_witnesses=read_network_witnesses((root / 'unrelated-network.stdout').read_text(),repeated=True)
+                    if len(unrelated_witnesses)!=30 or any(r['pid']!=unrelated.pid for r in unrelated_witnesses):
+                        raise ValueError('unrelated direct child witness inventory disagrees')
+                    save(root / 'unrelated-network.result.json',dict(unrelated_launch,returncode=0,
+                         witnesses=unrelated_witnesses))
                 entry_count = None
                 if receiver is not None and case != 'crashed':
                     if case == 'paused':
@@ -896,6 +1124,15 @@ def main() -> int:
     except Exception as error:
         result['error'] = f'{type(error).__name__}: {error}'
     finally:
+        if unrelated is not None and unrelated.poll() is None:
+            # This exact direct child belongs to the administrative control.
+            # Never terminate an inferred PID, Slurm rank or collector here.
+            try:
+                unrelated.kill()
+                unrelated.wait(timeout=5)
+            except Exception as error:
+                result['verification']='failed'
+                result['unrelated_cleanup_error']=f'{type(error).__name__}: {error}'
         try:
             if current != LEGACY_STACK:
                 replace_stack(stack, current, LEGACY_STACK, trusted_parents=trusted_parents)
@@ -979,6 +1216,18 @@ def main() -> int:
                 success = decode_trusted_successful_exec_stream((root / 'passive/success/events.jsonl').read_bytes())
                 result['native_kernel_audit'] = audit_kernel_capture(passive_profile, passive_binding,
                     process, success, kernel_notices, job=job)
+                if args.network_actors:
+                    if _file(worker,0)!=hashlib.sha256(NETWORK_WORKER.encode()).hexdigest():
+                        raise ValueError('network worker source changed')
+                    other=audit_unrelated_network_process(process,success,binding=passive_binding,launched=unrelated_launch)
+                    result['native_network_actor_audit'] = audit_network_controls(
+                        {role:(root / 'passive' / channel / 'events.raw').read_bytes()
+                         for role,channel in (('socket-connect-shutdown','network-connect'),
+                                              ('socket-lifecycle-transfer','network-transfer'))},
+                        subjects=result['native_kernel_audit']['subjects'],witnesses=network_witnesses,
+                        unrelated_subject=other,unrelated_witnesses=unrelated_witnesses)
+                    save(root / 'network-actor-control.json',dict(result['native_network_actor_audit'],
+                         witnesses=network_witnesses,unrelated_subject=other))
                 for kind, descriptor in zip(('allowed', 'denied'), witness_descriptors):
                     expected = filesystem_witness[kind]
                     info = os.fstat(descriptor)

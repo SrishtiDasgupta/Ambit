@@ -9,6 +9,7 @@
     observer_control_id: obsh-20261116-net-001
     observer_capture_passive: false
     observer_filesystem_failure: false
+    observer_network_actor_controls: false
     observer_control_filesystem_bpf_source: ''
     observer_control_filesystem_bpf_sha256: ''
     observer_network_dns_port: 53
@@ -39,6 +40,8 @@
           - observer_native_controls_approved | default(false) | bool
           - observer_control_id is match('^obsh-[a-z0-9-]{1,32}$')
           - not (observer_filesystem_failure | bool) or (observer_capture_passive | bool)
+          - not (observer_network_actor_controls | bool) or (observer_capture_passive | bool)
+          - not ((observer_network_actor_controls | bool) and (observer_filesystem_failure | bool))
           - >-
             not (observer_capture_passive | bool) or
             (observer_network_producers is mapping and observer_network_producers.keys() | list | sort ==
@@ -299,7 +302,7 @@
       block:
         - name: Reserve one exclusive bounded allocation and exercise the real callbacks
           ansible.builtin.command:
-            argv: '{{ observer_driver_arguments + observer_capture_arguments }}'
+            argv: '{{ observer_driver_arguments + observer_capture_arguments + (["--network-actors"] if observer_network_actor_controls | bool else []) }}'
           vars:
             observer_driver_arguments:
               - /usr/bin/python3.10

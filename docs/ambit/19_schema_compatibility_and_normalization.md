@@ -1,5 +1,26 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Administrative network actor control receipt — 2026-11-16
+
+The portable test-only traffic mode prints the same port-witness shape but does
+not establish refusal. Raw admission continues to require the actual failed
+connect for that port. It is not selected by the native driver. Timeouts keep
+their unknown/uncompleted control status rather than becoming refused operations;
+no raw schema or outcome mapping changes.
+
+The existing native qualification receipt gains optional `native_network_actor_audit`
+only in explicitly selected actor-control mode. It reports selected subject PIDs
+with producer-role/raw-record-ordinal references, counts of verified controls,
+unrelated same-UID activity exclusion and observed concurrency. Its attribution
+scope is `selected-native-controls-only`; `measurement_complete` and
+`dns_activity_qualified` remain false. `network-actor-control.json` also retains
+port witnesses and independently proved unrelated-child lifetime. Raw streams,
+ABI, normalized operations, canonical identities and classifier semantics do not
+change. References bind the raw files already covered by the enclosing immutable
+qualification manifest. Counter/source replay must pass before this control is
+admitted. Background rows are not dropped or silently declared unrelated in a
+general workflow graph. Portable and White Lion verification remain pending.
+
 ## Optional socket address producer correction — 2026-11-16
 
 No wire layout, endpoint kind, JSON shape or normalization identity changes.
