@@ -1,5 +1,70 @@
 # Instrument correction plan — 2026-11-13
 
+## Active priorities reset — 2026-11-16
+
+This is the active TODO order. It supersedes the earlier C1-first sequence and
+the recent launch-specific repair sequence; C0–C8 identifiers below remain as
+the obligation ledger, not a second competing queue. The user explicitly put
+observer independence and prevention of cross-run contamination first.
+
+Job14561 demonstrated foreign-file access in the former fixed worker environment.
+Jobs14562–14563 demonstrated scoped read isolation and task/restart success in a
+changed contained environment. Pair005 then showed the AMBIT rank hook denying
+that launch because it expected direct Apptainer argv. These are useful diagnoses,
+not completion of an independent observer. Do not continue fitting workload launch
+syntax to the instrument or count unregistered execution as registered-path proof.
+
+| Priority | Concrete TODO and completion evidence | Status / existing obligations |
+|---|---|---|
+| P0-A: independent observer | Remove AMBIT per-rank execution authorization, readiness waits, permission-gated hashing and observer-triggered workload cancellation from the selected production path. Existing site enforcement remains. Authenticate evidence independently; an unverifiable notice is rejected as evidence, not as a workload. Observe ordinary direct launches, scripts and child execs without rewriting argv or requiring a particular launcher. | **First implementation, in progress. C2.** Current installed native hooks still violate this requirement. No paired rerun until the registered-path continuation gate passes. |
+| P0-B: independent trial data | Define file access as an explicit experimental environment, separate from observation and R. Same environment for both policies; own earlier attempts accessible, foreign trials/baseline/home witnesses inaccessible, declared common inputs readable, optional non-task work still executable. Use site-supported Slurm/MPI/Apptainer settings; any stricter profile is a disclosed experimental condition, not an observer repair. | **Joint first priority, C6/C7.** Existing command controls and changed-worker read/task checks pass only their cells. Whole-workflow paths, foreign writes/aliases and both intended profiles remain open. Do not claim universal isolation or historical contamination. |
+| P1: native workflow attribution | Collect one full deterministic and genuine model-driven workflow through the same observer. Join controller/jobs/all steps/ranks/processes/runtime/resources from native evidence. Resolve known credential-finalization and sequence issues; inventory remaining content/image/coverage uncertainty explicitly. Unsupported runtime syntax must not prevent the job. | C1/C3 plus remaining C2. No classifier or G calculation substitutes for attribution. No new sensor family or universal-visibility project. |
+| P2: defensible measurement and task checks | Connect the audited graph to the final measurement route; preserve occurrence-limit excess, unknown outcomes and ambiguity. Resolve each required identity/G claim and validate the task oracle independently. Keep execution environment, task contract and scientific evaluator distinct. | C1/C4/C6. Required unsupported claims remain blockers. No oracle implementation work in the current observer correction. |
+| P3: reliable analysis and storage | Qualify bounded concurrent replay, serial/parallel equality, progress, interruption recovery and atomic publication. Arrange larger evidence storage and verified retention through cluster administration; do not repeatedly fill root or delete evidence without verification. | C5. Storage is a prerequisite when it blocks a run; it does not change observation semantics. Reuse existing workers and the separately coordinated cluster-management route. |
+| P4: integrated admission, then experiments | Run the C7 matrix on the complete changed instrument, freeze one admitted generation, then C8 matched repetitions/sensitivity runs. Retain failed/null outcomes. | Blocked by the required earlier gates. Component passes and orchestration exit codes are insufficient. |
+
+### P0-A implementation slices and stop rules
+
+The user reports the transport, replacement-hook and receiver tests passing.
+Observer-owned notice service/journal and reproducible candidate build are now
+implemented; the user reports the five-file focused test set passing. Linux-gated
+execution and native qualification remain pending. The service owns its socket and bounded
+private evidence only. Persistent deployment, existing kernel collector pre-arming,
+enrollment/source joins and native enabled/absent/crashed/slow/storage-failure
+comparison remain open. No selected production hook or workload launch is changed
+by these source increments, and the notices-only receiver is not full observation.
+
+Transport controls passed per the user. The next source increment implements a
+replacement observation-only SPANK hook and a kernel-credential receiver, with
+new behavioral tests pending. Neither is selected by the existing native build
+or installed service. Remaining slice2 work is the observer-owned persistent
+receiver/collector lifecycle, bounded storage/health accounting, enrollment and
+native source integration. This source increment must not be described as the
+production observer being independent or a completed workflow graph.
+
+1. Define and implement a shared nonblocking local observation-notice boundary.
+   Real socket/process tests must show no receive/acknowledgement wait, no retry,
+   bounded queue-full/missing-receiver behavior and explicit delivery uncertainty.
+   This is an IPC correction within the existing Slurm integration, not a sensor.
+2. Replace synchronous SPANK helper/probe/authorize/release/finalization dependence
+   with observation notices and observer-owned lifecycle processing. Separate
+   authenticated rank-entry facts from later observed container invocation facts.
+   Root-only peer validation and exact native identities remain evidence checks;
+   source format/loss/storage failure cannot turn into Slurm job failure.
+3. Remove the selected worker permission observer dependency and qualify ordinary
+   launch with the observer healthy, absent, crashed, slow and out of storage.
+   Before/after accounting and independently retained task outputs must agree;
+   missing coverage stays incomplete. Explicit user/harness cancellation must work.
+4. Only after those registered native controls pass, repeat a diagnostic policy
+   pair and audit the full job graph. Measure observer overhead. Do not promise
+   literally zero execution overhead or promote missing terminal evidence to clean.
+
+The first code slice does not close P0-A. In particular, a new notification helper
+cannot qualify the old synchronous installed hook. No new service deployment,
+launch rewrite, registry/schema migration or automatic rerun is authorized by a
+portable test pass. Preserve all existing evidence and make later integration
+changes reviewable against this checklist.
+
 ## Objective and authority
 
 Deliver an instrument that observes agentic and deterministic HPC workflows under

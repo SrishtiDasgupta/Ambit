@@ -1,5 +1,58 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Notice-service session publication and candidate build — 2026-11-16
+
+`ambit.slurm-observer-service-terminal/v0.1` binds retained record/byte counts,
+byte budget, stop reason, receipt-disposition counts and raw journal name. Finalized
+`notices.jsonl` means only that the retained journal was closed normally; it never
+means complete callback delivery or complete measurement. Storage faults retain
+`notices.jsonl.partial` where safely readable; failed/absent terminal or manifest
+prevents affected publication claims. Both forms keep `measurement_complete=false`
+and `delivery_completeness=not-established`. Original notice bytes/credentials are
+inside each receipt; journals/terminal/manifests are fresh files, not old evidence
+rewrites. Source identity still requires the pinned native build/deployment receipt.
+
+`ambit.slurm-observer-build/v0.1` packages the new callback hook and source-complete
+receiver service. It is distinct from the old admission-helper bundle and does not
+select a new plugstack configuration or implicitly accept old raw schemas. The
+collector service is a replacement observation component, not another user-facing
+gateway. Kernel collector lifecycle and whole-workflow joins are not established
+by packaging it.
+
+## Slurm callback notice and receipt schemas — 2026-11-16
+
+The replacement hook emits `ambit.slurm-observer-notice/v0.1`. Its closed action
+set is step-open/rank-fork/rank-entry/step-close/allocation-end; job/step/rank/PID
+fields are reported callback facts. Callback clock kind, timestamp, emitter-local
+sequence and local queue/drop counters are explicit. Rank-entry argv uses lowercase
+hex bytes, at most256 arguments and24576 raw bytes including terminators. Complete,
+unavailable, over-limit and not-requested states are distinct; incomplete bytes
+cannot be promoted to a complete argv. No command form or container selection is
+inferred by the transport/parser.
+
+`ambit.slurm-observer-receipt/v0.1` retains the exact raw bytes/hash, Linux kernel
+peer credentials and receiver host/boot/receipt clock context. Root is the default
+trusted peer UID; the claimed emitter must match the kernel PID. That authenticates
+a local peer, not its executable, a full process lifetime or a workflow association.
+Those joins remain unestablished, successful execution remains false, and delivery
+completeness remains unestablished. Storage failure is an observer result, never
+a Slurm permission result. No existing native launch request schema is converted
+or silently accepted by this receiver; no old raw package changes interpretation.
+This component is not yet selected by the current build or installed service.
+
+## Observer notice transport boundary, not a launch permission protocol — 2026-11-16
+
+`slurm_spank/observer_notice_v01.[ch]` defines a C transport API for one bounded
+nonblocking local datagram attempt. Its payload is opaque: this increment does
+not define an event schema, trust an argv/run-name claim or replace the currently
+installed v0.4/v0.5 native launch request protocols. `LOCALLY_QUEUED` means only
+that the local send syscall accepted the bytes; `DROPPED_OR_UNCERTAIN` includes
+queue/storage/endpoint failures and is not a workload outcome. Both lack any
+receiver-acceptance or coverage claim. Receiver credentials, validated native
+identities, bounded decoding, event/loss accounting and integration source pins
+are required in the next increment. No existing raw evidence changes meaning and
+no compatibility shim is introduced to pass unsupported runtime syntax.
+
 ## Shared contained fixed/authored worker plans — 2026-11-16
 
 Fixed attempt plans advance from v0.3 to v0.5; authored plans advance from v0.4

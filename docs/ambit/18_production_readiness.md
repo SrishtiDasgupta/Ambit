@@ -1,5 +1,184 @@
 # AMBIT Production Readiness and Release Gates
 
+## Observer-owned notice service and candidate packaging implemented — 2026-11-16
+
+The user reports the three transport/hook/receiver test modules passing; that
+does not establish execution of Linux-gated cells on the Mac. Added an independent
+notice-service loop with strict private path ownership, exclusive sessions,
+bounded append, immutable terminal/manifest publication and inode-checked socket
+cleanup. A storage/budget/source failure preserves partial evidence or missing
+terminal evidence, never issues a workload control action and never establishes
+complete delivery. The CLI requires root, with service-local stop signals and
+optional duration limit; stopping this service does not cancel jobs.
+
+Added complete archive packaging through the existing source-bound builder and
+`scripts/prepare_slurm_observer_v01.sh` for reproducible native hook/service builds.
+The script captures its C sources and checks installed Slurm headers before/after
+compilation. It produces candidate artifacts only and installs nothing. New tests
+cover actual private files, byte-budget exhaustion, tamper/reuse/alias refusal,
+source-complete reproducible archive execution and a real Linux service receiving
+compiled callback notices. The user now reports the five-file focused set passing;
+this does not establish execution of Linux-gated cases on the Mac. Shell syntax
+and whitespace checks pass. Native service ownership/credential/fault tests, deployment and
+pre-arming the existing passive collectors remain required. The installed legacy
+hook and worker permission observer are unchanged; P0-A is still open.
+
+## Replacement observation-only callbacks and authenticated receiver implemented — 2026-11-16
+
+The user reports all five transport controls passing. Added a replacement
+`slurm_spank/observer_v01.c` that uses the shared nonblocking sender for step-open,
+rank-fork, rank-entry, step-close and allocation-end callbacks. Every callback
+returns Slurm success, including missing/invalid observer configuration. It does
+not invoke helpers, wait for admission/readiness/permission, require AMBIT user
+selectors, inspect shell syntax or modify job argv. Sender-local sequence/drop
+counters are bounded contextual reports, not proof of complete delivery.
+
+Added `slurm_observer_notice.py`: bounded strict versioned decoding, duplicate-key
+and malformed-argument rejection, Linux SCM_CREDENTIALS validation (root by default),
+kernel-peer/emitter agreement, raw-byte/hash retention and independent storage-error
+receipts. No reply or workload lifecycle callback is sent. Rank-entry is pre-exec
+metadata, not successful execution or container identity. Local peer credentials
+alone do not establish source binary identity, PID lifetime or run attribution;
+the receipt keeps those unresolved and delivery completeness unestablished.
+
+Added real C-callback/socket/process tests and Linux credential-bearing C-to-Python
+integration, including callbacks with no reader, missing/full receiver, unchanged
+shell argv, untrusted/forged source, truncated input and failed storage. User tests
+are pending. A strict C syntax check against stub Slurm declarations passed; that
+is not native ABI qualification. Persistent observer-owned service/collector
+lifecycle, source/enrollment joins, build/deployment integration and removal of
+worker permission gating remain open. The currently installed v0.3 hook is unchanged
+and still blocks the demonstrated registered launch. No new pair is admitted.
+
+## Active TODO reset: observer independence and trial separation first — 2026-11-16
+
+The user reported four passing transport controls and one failure in the overload
+stimulus: macOS raised ENOBUFS while the test only caught BlockingIOError.
+The fixture now accepts only EAGAIN/EWOULDBLOCK/ENOBUFS as overload signals, fills
+with the caller's exact payload size, verifies queued bytes without draining,
+and requires delivery to resume after draining. The C transport and workload
+continuation assertions are unchanged. The focused rerun remains pending.
+
+The user explicitly reprioritized [the active correction TODO](41_instrument_correction_plan_20261113.md#active-priorities-reset--2026-11-16).
+P0-A removes observation-dependent execution control; P0-B establishes independent
+trial data through a separately declared environment. Attribution follows, then
+scientific measurement/G/oracle obligations, analysis/storage and complete native
+admission. No launch rewrite or parser expansion is the fix for pair005's rank gate.
+The earlier native receipts retain only their stated component/environment scope.
+
+Started P0-A's first slice with a shared C local-datagram notification boundary
+under the existing Slurm integration. It attempts one nonblocking send, never
+receives/waits for acknowledgement, retries, forks a helper or controls a workload.
+It bounds payload size, does not silently truncate, preserves caller errno and
+reports locally-queued versus dropped/uncertain only. Neither result establishes
+receiver acceptance, identity, evidence durability or clean collection. Receiver
+authentication and native source joins remain mandatory integration work.
+
+Added real C/socket/subprocess controls before implementation: caller work must
+finish with an absent receiver, unread receiver, saturated queue, wrong endpoint
+type and oversized payload. Tests also check exact single delivery and caller
+errno preservation. User execution is pending. The new transport is not yet wired
+into SPANK or a receiver, built into the release or deployed. The installed hook
+still blocks registered workers and the legacy worker permission observer remains;
+P0-A is open. No paired workflow rerun or independence claim is justified yet.
+
+## Native service diagnostic identifies direct-Apptainer launch assumption — 2026-11-16
+
+Read job14564's native failure diagnostic, including node-service records for both
+pair005 jobs at their failure times. All four allocated nodes report the initial
+exception `ProductionNativeApptainerObservationError: job argv is not an Apptainer
+exec`. The registered launch service calls the direct-invocation observer during
+rank authorization; that parser requires the initial argv to be `Apptainer exec`
+and supports only the older bind/pwd option form. The corrected contained MPI
+route legitimately starts a rank-local shell before invoking Apptainer, so this
+assumption rejects it before execution. Subsequent dead-PID registration and
+missing invocation/seal records are downstream failures, not the initial cause.
+
+The worker-boundary change was not integrated with this older observer assumption;
+the earlier unregistered MPI test could not detect the mismatch. The correction
+must distinguish authenticated Slurm rank entry from later observed container
+execution, retain unsupported/unresolved observation status, and preserve exact
+run/job/step/rank/peer checks. Do not parse arbitrary shell text into purported
+container truth, fabricate direct invocation records, disable the hook or remove
+container isolation. A registered launch qualification is required before another
+paired run. The compact source audit is retained as
+`temp/wfdiag-20261116-005-native-failure-summary.json`; implementation is pending.
+
+## Pair005 export proves native registered rank launch failed before simulation — 2026-11-16
+
+Audited `temp/wfdiag-20261116-005-evidence.json`: all selected exported file hashes
+and both controller package manifests verify. Queue inspection returned zero and
+no user jobs. Job14564 (deterministic) and job14565 (agentic) each retain execution
+return code1, restart code125 and no LAMMPS log. Both task stderr files show native
+hook `response is invalid`, eight exact-rank authorization failures and required
+SPANK task-initialization failure. This establishes pre-worker launch failure;
+it is not an agent topology error or a simulation failure. The agent selected
+four nodes/eight ranks and later exhausted provider retries while diagnosing.
+
+Job14563's task/restart pass deliberately omitted native observer registration,
+so it did not qualify this failing registered launch path. Do not bypass rank
+authorization, loosen the container boundary, silently resubmit or describe this
+pair as task success. Next inspect the exact node-service failure records for
+job14564/step0 on nodes4–7 before changing behavior. The local audit records this
+at `temp/wfdiag-20261116-005-attribute-audit.json`. Credential sequence/finalization
+and passive content-identity gaps remain separate open observation issues.
+
+## Pair005 orchestration completed; controller utility and capture incomplete — 2026-11-16
+
+Inspected local pair005 launch stdout and diagnostic summaries. Both controller
+packages report `incomplete`, with one submission each and no recovery submission.
+Deterministic stopped at diagnose after six calls (`diagnostic-evidence-unavailable`).
+Agentic stopped at decision11 after ten calls: `provider-timeout` after three
+provider attempts. These are controller outcomes, not independent simulation/job
+outcomes. Both captures retain credential-finalization incompleteness. Receiver
+stderr contains 17 request-sequence rejections at the capture service sequence
+guard; client metadata delivery counters alone did not establish receiver acceptance.
+Controller process/filesystem channels report zero lost records; this does not
+establish complete job-graph coverage. Prepared a bounded read-only export of
+retained workflow/capture evidence and current queue state for diagnosis, without
+submitting new work. No scientific measurement or full workflow qualification is
+admitted. Earlier execution-adapter calibration passes retain their narrower scope.
+
+## Fresh pair004 blocked by login-host capacity before workflow execution — 2026-11-16
+
+Inspected `temp/wfdiag-20261116-004.log`: the login host failed the runtime-copy
+plus one GiB headroom gate; all selected compute hosts passed it. The run stopped
+before asset staging, registration or workflow execution, so this pair submitted
+no jobs. Preserve the local pair004 diagnostic boundary. A login-only read-only
+storage audit is the next action; do not lower the gate or infer cache/evidence
+deletion targets from the capacity error alone. The completed worker access and
+MPI/task/restart calibrations remain valid for their declared scopes.
+
+## Corrected fixed route passes multi-node task and restart calibration — 2026-11-16
+
+Inspected `temp/worker-access-20261116-mpi-001.json`: job14563 ran the generated
+fixed contained task/checker script on four nodes/eight ranks with runtime
+`e108fff0960181a113a6ca5ee47c9d8a48e370fe0272d4a2e11a1fb5e6c712a7`.
+The scheduler completed, both task/restart return codes are zero, and the current
+validator reports 2000 steps, 256 atoms, readable restart and relative energy
+drift 0.0012253436189527634. This qualifies that execution-adapter case, in addition
+to job14562's scoped own/foreign-file read checks. It does not qualify all-node
+isolation, native observer capture or a full workflow. The next diagnostic is a
+fresh matched deterministic/agentic pair using this runtime and the existing
+observer/registration pins. Credential snapshot races, passive executable-content
+uncertainty and native rejected-submission recovery remain open; scientific
+measurement remains unadmitted. No sensor or resident-service update is required.
+
+## Corrected fixed-worker access probe passed its declared read cases — 2026-11-16
+
+Inspected the saved report for `worker-access-20261116-003`, job14562, using runtime
+`e108fff0960181a113a6ca5ee47c9d8a48e370fe0272d4a2e11a1fb5e6c712a7`.
+Both ranks read `/work/own.txt`; none read other-run, baseline, previous-trial or
+home witnesses. The driver had read these same files on the host before submitting;
+container ENOENT is consistent with those host paths being absent from its view.
+This closes the tested read-exposure case on the selected node, not arbitrary
+escape, foreign writes, all-node isolation, MPI startup or full workflow coverage.
+Prepared `temp/worker-task-check-20261116.yml` for the next bounded check: unmodified
+generated task/checker script on four nodes/eight ranks, existing pinned scientific
+inputs and validator, no native observer registration. It retains intent, job ID,
+accounting, task/restart outputs and a diagnostic manifest without repeating a
+submission. This next check remains pending and establishes no scientific result.
+
 ## Shared contained worker route implemented; focused tests pass, native checks pending — 2026-11-16
 
 The fixed planner no longer emits an uncontained Apptainer command. Both fixed and

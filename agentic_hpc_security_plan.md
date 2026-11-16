@@ -2,6 +2,29 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Observer independence and trial separation are the first priorities — 2026-11-16
+
+The active order is the [Nov 16 priority reset](docs/ambit/41_instrument_correction_plan_20261113.md#active-priorities-reset--2026-11-16).
+AMBIT must observe the ordinary site-supported Slurm/MPI/Apptainer chain without
+requiring its own wrapper, gateway, direct-runtime argv form or per-rank permission
+ticket. Trusted evidence authentication remains strict, but rejecting evidence or
+losing a collector after workflow release must not deny later jobs/steps/execs.
+An observer's inability to establish container identity is an observation gap,
+not authority to prevent the process from running. Setup readiness may reject a
+measurement before starting it; it cannot be reopened as a per-action execution gate.
+
+Cross-run data separation is a separate experimental requirement: declare the
+execution profile independently of AMBIT, use it for both policies, preserve own
+history and genuine action choices, and demonstrate foreign-trial denial with
+positive host controls. Native and stricter profiles are explicit conditions, not
+silent observer-driven launch transformations. The recent contained-worker change
+and its checks are candidate environment evidence only; they do not prescribe
+the native workflow or establish observer independence. No further launch rewrite
+is the remedy for the pair005 observer-hook failure. Correct the observer boundary
+first, then whole-workflow attribution, justified evaluation/G/oracle, operations
+and integrated scientific admission. Required existing scientific obligations are
+retained; no scope narrowing or new sensor family is introduced.
+
 ### One declared worker boundary for fixed and authored execution — 2026-11-16
 
 The native fixed-worker visibility probe (job14561) demonstrated reads of foreign

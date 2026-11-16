@@ -1,5 +1,18 @@
 # Workflow-authored commands and operational scripts
 
+Native fixed-route task/restart calibration `worker-access-20261116-mpi-001`
+(job14563) passed on four nodes/eight ranks: both return codes zero, 2000 steps,
+256 atoms and readable restart under the existing validator. This verifies that
+the corrected contained launch supports the declared task case; it does not
+establish complete workflow capture or general isolation. Scoped read-visibility
+evidence remains the separate job14562 probe. Fresh paired observation is next.
+
+Corrected-route probe `worker-access-20261116-003` (job14562) passed the declared
+read checks: each rank read its own bound witness and none read the four foreign
+host-readable witnesses. This is a scoped read-visibility result. MPI startup and
+task/restart utility require the separate four-node/eight-rank check; complete
+workflow observation and general sandbox security do not follow from this probe.
+
 The fixed worker planner now uses the same `step_shared_mpi_command` mechanism
 as authored scripts for both task execution and restart validation. All workers
 mount only the declared read-only sources and attempt `work`/`scratch`; the

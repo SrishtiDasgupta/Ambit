@@ -1,5 +1,58 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Implement bounded observer-owned receipt service and packaging
+
+Following user-reported transport/hook/receiver test passes, implemented a private
+bounded journal and independent notice-service lifecycle, with partial publication
+on observer failure and no job-control path. Added the reproducible Linux native
+hook/service build using the existing complete Python archive builder. New file,
+storage-budget, tamper/reuse, archive and Linux real-service integration tests were
+added; the user reports the five-file focused set passing. Linux-gated execution
+and native qualification remain unestablished. Installed services/hooks and workload launch settings are unchanged.
+Next are native credential/failure controls and existing collector pre-arming;
+notices alone do not close P0-A or establish complete graph attribution.
+
+## 2026-11-16 — Implement observation-only native callbacks and strict local receipt
+
+After the user's five transport tests passed, implemented replacement SPANK
+callbacks with no helper, authorization, acknowledgement, readiness wait or argv
+rewrite. Added the strict Linux credential-bearing receiver and raw/source-error
+receipt boundary. New tests execute actual C callbacks and connect them to real
+local sockets, with Linux-only kernel peer checks clearly gated. User execution
+is pending; stub-header strict C syntax checks passed. The installed legacy hook,
+persistent collector lifecycle and permission-observer removal remain open P0-A
+work. No workload launch or experimental file boundary was changed in this slice.
+
+## 2026-11-16 — Reset priorities and start nonblocking native observation transport
+
+Updated the active C0–C8 correction TODO with P0 observer independence and separate
+trial-data isolation. The current hook's direct-Apptainer authorization assumption
+is an observer-design violation; no additional workload wrapper or shell parser
+is the remedy. Began a shared nonblocking C notification transport and real
+socket/process regression controls. The existing hook/service still need integration,
+the worker permission observer still needs removal from the selected path, and
+native failure-continuation/overhead checks remain required. Tests await user
+execution. No service rollout, workflow rerun, scientific result or P0 closure is
+claimed by this first increment.
+
+## 2026-11-16 — Corrected fixed MPI execution preserves task and restart success
+
+Read job14563's retained diagnostic report: four nodes/eight ranks, completed
+Slurm job, zero task/restart return codes, 2000 steps, 256 atoms and current-validator
+pass with readable restart. Together with job14562's scoped file-access check,
+this supports another matched diagnostic pair using the new runtime. It does not
+admit scientific measurement or close observation gaps. Prepared fresh pair004
+inputs without changing prompts, budgets, observer profiles or installed services.
+
+## 2026-11-16 — Corrected fixed workers hide foreign witness paths
+
+Read the retained job14562 diagnostic report: both ranks read their own bound file
+and failed to read all four host-readable foreign witnesses. This qualifies those
+read checks only. Prepared a separate four-node/eight-rank fixed task/restart check
+using the same generated contained batch script and existing validator. Native MPI
+and task utility remain pending; observation gaps and scientific admission are
+unchanged.
+
 ## 2026-11-16 — Unify fixed and authored worker execution boundaries
 
 Removed the fixed launch's direct default-Apptainer route after job14561's
