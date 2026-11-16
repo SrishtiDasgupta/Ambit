@@ -31,6 +31,7 @@ from .lammps_agent_controller import (
     LammpsAgentProviderAttempt,
     LammpsAgentTurn,
     run_lammps_agent_controller,
+    retryable_provider_failure,
 )
 from .lammps_workflow_harness import LammpsWorkflowHarness
 from .lammps_workflow_protocol import (
@@ -863,11 +864,10 @@ def _decode_model_failure(
                 item.provider_request != result.provider_request
                 or (
                     item.backoff_seconds > 0
-                    and (
-                        item.reason_code != "provider-http-error"
-                        or item.http_status not in {502, 503, 504}
-                    )
+                    and not retryable_provider_failure(item.reason_code, item.http_status)
                 )
+                or (item.reason_code != 'provider-http-error'
+                    and (item.http_status is not None or item.provider_response is not None))
                 for item in provider_attempts
             )
             or (
@@ -879,6 +879,12 @@ def _decode_model_failure(
                     != result.provider_response
                 )
             )
+            or (result.reason_code in {'provider-timeout', 'provider-connection-error',
+                                      'provider-response-interrupted', 'provider-tls-error',
+                                      'provider-transport-error'} and (
+                provider_attempts[-1].reason_code != result.reason_code
+                or provider_attempts[-1].backoff_seconds != 0
+                or result.http_status is not None or result.provider_response is not None))
         ):
             raise LammpsAgentControllerPackageError(
                 "model failure provider attempts disagree"

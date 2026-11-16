@@ -85,6 +85,15 @@ class LammpsAgentProviderAttempt:
             raise LammpsAgentControllerError("provider attempt is invalid")
 
 
+def retryable_provider_failure(reason_code: str, http_status: int | None) -> bool:
+    """Closed transient failure set shared by transport and retained replay."""
+    if not isinstance(reason_code, str) or (http_status is not None and type(http_status) is not int):
+        return False
+    return ((reason_code == 'provider-http-error' and http_status in {429, 502, 503, 504})
+            or (reason_code in {'provider-timeout', 'provider-connection-error',
+                                'provider-response-interrupted'} and http_status is None))
+
+
 class LammpsAgentDecisionError(RuntimeError):
     """Typed, bounded, secret-free failure crossing the model boundary."""
 

@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Recover transient model-service failures with retained attempts
+
+At the user's request, extended limited HTTP gateway recovery to bounded transient
+network and rate-limit recovery. Defaults are three attempts with 2/4 second
+waits; each repeats identical decision inputs and checks remaining workflow time.
+Failed requests survive success/exhaustion, and absent responses/unknown usage stay
+explicit. Response wire generation is v0.7. Added regression tests before behavior
+changes, including sealed package replay and fabricated-response rejection.
+The user reports the seven-file targeted regression set passing. Build and native
+workflow validation remain pending. This does not resolve the
+separate late-process credential-snapshot limitation or prove the old failure cause.
+
 ## 2026-11-16 — Expose rejected controller metadata before another paired check
 
 The deterministic diagnostic reports task/validator success, a completed Slurm

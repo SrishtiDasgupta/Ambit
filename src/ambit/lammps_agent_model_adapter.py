@@ -20,6 +20,7 @@ from .lammps_agent_controller import (
     LammpsAgentModelConfiguration,
     LammpsAgentObservation,
     LammpsAgentRequest,
+    retryable_provider_failure,
 )
 from .lammps_workflow_protocol import (
     lammps_workflow_state_machine,
@@ -37,8 +38,8 @@ from .storage.jsonl_workflow_tool_journal import encode_workflow_tool_journal
 LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06 = (
     "ambit.lammps-agent-model-request/v0.6"
 )
-LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V06 = (
-    "ambit.lammps-agent-model-response/v0.6"
+LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V07 = (
+    "ambit.lammps-agent-model-response/v0.7"
 )
 _MAX_WIRE_BYTES = 32 * 1024 * 1024
 _MAX_PROVIDER_PAYLOAD_BYTES = 8 * 1024 * 1024
@@ -259,8 +260,7 @@ def _provider_failures(value: object) -> None:
             not isinstance(item, dict)
             or set(item) != _PROVIDER_FAILURE_FIELDS
             or item["sequence"] != sequence
-            or item["reason_code"] != "provider-http-error"
-            or item["http_status"] not in {502, 503, 504}
+            or not retryable_provider_failure(item['reason_code'], item['http_status'])
             or isinstance(item["backoff_seconds"], bool)
             or not isinstance(item["backoff_seconds"], int)
             or item["backoff_seconds"] < 0
@@ -272,6 +272,10 @@ def _provider_failures(value: object) -> None:
             )
         encoded = item["provider_response_base64"]
         digest = item["provider_response_sha256"]
+        if item['reason_code'] != 'provider-http-error':
+            if encoded is not None or digest is not None:
+                raise LammpsAgentModelAdapterError('network failure cannot claim an HTTP response')
+            continue
         if not isinstance(encoded, str) or not isinstance(digest, str):
             raise LammpsAgentModelAdapterError(
                 "provider failure payload is invalid"
@@ -342,7 +346,7 @@ class CanonicalLammpsAgentModel:
         provider_response = _provider_payload(
             document["provider_response_base64"], "response"
         )
-        if schema_version == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V06:
+        if schema_version == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V07:
             _provider_failures(document["provider_failures"])
         if (
             document["provider_request_sha256"]
@@ -355,7 +359,7 @@ class CanonicalLammpsAgentModel:
             )
         configuration = request.model_configuration
         if (
-            schema_version != LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V06
+            schema_version != LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V07
             or document["run_id"] != request.run_id
             or document["turn"] != request.turn
             or document["provider"] != configuration.provider

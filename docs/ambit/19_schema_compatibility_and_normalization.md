@@ -1,5 +1,21 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Provider response v0.7 and nullable transport-failure evidence — 2026-11-16
+
+Canonical model request remains v0.6. Response v0.7 extends the closed retry
+failure semantics to HTTP 429 and typed network timeout/connection/interrupted
+response failures. For failed attempts without a received response, HTTP status,
+response base64 and digest are null. HTTP error responses retain exact bytes and
+digest. The adapter validates these distinctions; terminal failure-package replay
+rejects fabricated response bytes/status for a network failure and inconsistent
+backoff/last-attempt evidence. Model failure v0.3 and controller result field sets
+are unchanged. Matching current transport/adapter code is required; use retained
+pinned older runtimes to verify older wire generations rather than rewriting them.
+
+No-response attempt counts and typed reasons expose uncertain provider execution
+and usage. Token totals retain reported usage, not invented zero-cost claims.
+Retry sleeps and per-attempt timeout caps consume the existing wall-time allowance.
+
 ## Receiver rejection diagnostic contract — 2026-11-16
 
 `ambit.controller-capture-rejection/v0.1` is a private receiver stderr record,

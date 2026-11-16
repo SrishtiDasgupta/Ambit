@@ -1,5 +1,47 @@
 # AMBIT Production Readiness and Release Gates
 
+## Provider exponential recovery regressions pass; native run pending — 2026-11-16
+
+The user ran the retained-input offline audit successfully: decision four can be
+constructed locally without provider contact, using the last durable elapsed-time
+floor. It is not reconstruction of the exact failed request and establishes no
+historical connection failure cause. Added bounded provider recovery for transient
+HTTP/network failures, default 2/4 second backoff, request retention on exhaustion,
+remaining-time checks and nullable absent-response evidence. Added fake-clock
+failure/success/exhaustion, no-retry, budget and sealed replay regressions. The user
+reports the seven-file targeted regression set passing; the assistant did not run
+Python or pytest. Source inspection and portable regressions do not establish
+platform readiness. Prompts, workflow action limits, task contract, sensor families
+and snapshot policy are unchanged. A new workflow archive and diagnostic run are
+required after portable validation; no resident-service update is needed.
+
+## Paired diagnostic completes; deterministic terminal rejection cause identified — 2026-11-16
+
+The user reported `pair_rc=0` for `wfdiag-20261116-002`. Local reports show
+deterministic policy success with one submission and no retry. The agent package
+is incomplete at submit-or-launch after three tools/four decision attempts,
+`model-transport-invalid`, and zero submissions; its zero program exit is not
+workflow success. Export of retained agent failure sources is required before
+assigning cause or changing model transport.
+
+New receiver records correlate by claimed-run digest to deterministic end-tool
+26 and terminal 27. Both failed during the live procfs peer observation with a
+retained FileNotFoundError/ENOENT cause. This identifies exited-process timing for
+those requests; no credential snapshot or accepted terminal evidence is inferred.
+Both complete observation packages remain unpublished. This is not a completed
+deterministic/agentic scientific comparison.
+
+## Paired attribute diagnostic prepared with rejection reporting — 2026-11-16
+
+The user supplied new production archive SHA256 `b4379d74...` and provenance
+`ca95c337...` after the reported portable regression pass. Prepared fresh pair
+`wfdiag-20261116-002` using the existing paired launcher, active registration
+runtime `c8b9ab91...`, unchanged task/interface budgets and the checked network
+profile `685f783a...`. Both policies will use the same configured collectors;
+credential scope remains snapshots and incomplete capture remains explicit.
+Execution and evidence audit are pending. These are development diagnostics for
+workflow attributes and missingness, not scientific result collection.
+
 ## Receiver rejection regressions pass; live attribution pending — 2026-11-16
 
 Added bounded, redacted request-rejection stderr records to the existing receiver

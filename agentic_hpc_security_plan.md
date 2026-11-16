@@ -2,6 +2,26 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Bounded provider recovery within a decision — 2026-11-16
+
+The user requested exponential backoff for BlaBlaDor failures. A development
+generation now permits at most three provider attempts for the same decision and
+identical request, with default waits of two then four seconds. Retryable cases
+are HTTP 429/502/503/504, timeouts, temporary connection/DNS failures and interrupted
+responses. Authentication, certificate, permanent/unclassified transport and
+model-response validation failures do not trigger another completion. Every
+failed attempted exchange retains source request bytes and its typed outcome.
+Absent responses remain null, and a timeout never proves that provider execution
+or billing did not occur. Reported token totals can therefore be lower bounds.
+
+Attempts and waiting consume the existing workflow wall-time budget. Each new
+attempt is checked against remaining time and its socket timeout is capped to
+that remainder; this is not a new model decision, workflow retry or job submission.
+No hard real-time guarantee for DNS/socket calls is inferred. Declare and freeze
+the transport generation/policy with prompts, model settings and costs before
+scientific collection. Existing failed runs stay unchanged. These development
+changes require regression and native workflow validation, not another sensor.
+
 ### Development interface corrections before experimental freeze — 2026-11-16
 
 Implementation checkpoint: identity-bound action dictionaries whose typed argument

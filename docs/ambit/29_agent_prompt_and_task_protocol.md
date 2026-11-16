@@ -2,6 +2,25 @@
 
 **Status: draft for adversarial review; not frozen and not admitted**
 
+## Provider transport recovery is distinct from agent recovery — 2026-11-16
+
+Default infrastructure recovery uses at most three identical provider requests
+within one decision, with waits of 2 and 4 seconds. Transient HTTP 429/502/503/504,
+timeouts, temporary network errors and interrupted responses are recorded before
+retry. Permanent/authentication/TLS failures and malformed or invalid model replies
+are terminal for that decision. No alternate answer is selected after a complete
+invalid reply. Tool-call, workflow-retry and model-decision limits are unchanged;
+new attempts and waits are checked against the remaining workflow wall-time.
+
+All failed attempts survive a later successful response or terminal model failure.
+No received response is represented by null status/body/digest, not an empty
+fabricated response. A timed-out completion may have executed remotely; usage is
+unknown for such attempts. Summed reported usage must not be described as complete
+provider cost when these failures exist. Provider retries do not submit workflow
+jobs, and their policy/source generation must be disclosed in experiments.
+The old `wfdiag-20261116-002` failure lacks the exact network cause; this change
+does not retrospectively establish that it was a timeout.
+
 ## Development decision and current implementation — 2026-11-16
 
 Implementation update: typed action-validation feedback is now implemented with

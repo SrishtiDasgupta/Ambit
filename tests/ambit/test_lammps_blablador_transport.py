@@ -9,7 +9,7 @@ import pytest
 from src.ambit.lammps_agent_controller import LammpsAgentModelConfiguration
 from src.ambit.lammps_agent_model_adapter import (
     CanonicalLammpsAgentModel,
-    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V06,
+    LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V07,
     encode_lammps_agent_model_request,
 )
 from src.ambit.lammps_blablador_transport import (
@@ -216,14 +216,14 @@ def test_transport_rejects_provider_or_action_substitution(
     assert failure.value.http_status == 200
 
 
-def test_transport_rejects_http_failure_without_hidden_retry() -> None:
-    post = Post(BlabladorHttpResponse(status=429, body=b'{"error":"rate"}'))
+def test_transport_rejects_authentication_failure_without_hidden_retry() -> None:
+    post = Post(BlabladorHttpResponse(status=401, body=b'{"error":"authentication"}'))
     transport = LammpsBlabladorTransport(
         api_key="secret-test-key",
         post=post,
     )
 
-    with pytest.raises(LammpsBlabladorTransportError, match="HTTP 429"):
+    with pytest.raises(LammpsBlabladorTransportError, match="HTTP 401"):
         transport.complete(
             encode_lammps_agent_model_request(model_request()),
             configuration(),
@@ -254,7 +254,7 @@ def test_transport_retries_only_transient_gateway_failures_with_exact_request() 
     assert len(post.calls) == 3
     assert post.calls[0][2] == post.calls[1][2] == post.calls[2][2]
     assert delays == [2.0, 5.0]
-    assert response["schema_version"] == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V06
+    assert response["schema_version"] == LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V07
     assert [item["http_status"] for item in response["provider_failures"]] == [
         502,
         503,
