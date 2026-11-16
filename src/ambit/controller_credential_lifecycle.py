@@ -18,6 +18,20 @@ from .production_native_run_evidence import _file
 from .storage.json_credential_context_configuration import decode_credential_classification_manifest
 
 
+class ControllerCredentialLifecycleIncompleteError(ValueError):
+    """Valid retained snapshots without a declared workflow terminal boundary."""
+
+    def __init__(self, prefix: dict[str, object]) -> None:
+        self.prefix = {
+            **prefix,
+            "schema_version": "ambit.controller-credential-prefix/v0.1",
+            "reason": "controller-terminal-proposal-missing",
+            "coverage": "retained-authenticated-boundary-snapshots-only",
+            "full_workflow_qualified": False,
+        }
+        super().__init__("credential lifecycle incomplete: controller terminal proposal missing")
+
+
 def _source(store: ControllerCaptureStore, launch_plan: Path, launch_plan_sha256: str) -> tuple[dict[str, object], Path, bytes]:
     from .controller_capture_launcher_linux import decode_controller_launch_plan
     payload = store._read(launch_plan)
@@ -178,6 +192,17 @@ def finalize_controller_credentials(*, store: ControllerCaptureStore, launch_pla
         require_controller_credentials_live(store=store, launch_plan=launch_plan, launch_plan_sha256=launch_plan_sha256)
         if {p.name for p in root.iterdir() if not p.name.startswith("proposal-")} != {"launch-plan.json", "classification.json", "lock"}:
             raise ValueError("credential lifecycle is not an unpublished capture")
+        records = _records(store, plan, launch_plan_sha256)
+        if records and records[-1]["request"]["kind"] != "terminal":
+            # Verify every retained snapshot before distinguishing missing
+            # workflow metadata from a broken snapshot. Never seal this prefix
+            # or synthesize a terminal proposal from observed process exit.
+            raise ControllerCredentialLifecycleIncompleteError(
+                verify_controller_credential_prefix(
+                    store=store, launch_plan=launch_plan,
+                    launch_plan_sha256=launch_plan_sha256,
+                )
+            )
         before = _manifest(root, store.trusted_uid)
         report = _report(store, plan, root, launch_plan_sha256, controller_finished_boottime_ns)
         if before != _manifest(root, store.trusted_uid):

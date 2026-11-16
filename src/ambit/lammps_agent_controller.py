@@ -6,7 +6,7 @@ import enum
 import hashlib
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Protocol
 
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
@@ -99,12 +99,15 @@ class LammpsAgentDecisionError(RuntimeError):
         output_tokens: int = 0,
         provider_attempts: tuple[LammpsAgentProviderAttempt, ...] = (),
         message: str | None = None,
+        action_payload: bytes | None = None,
+        response_payload: bytes | None = None,
     ) -> None:
         if not isinstance(reason_code, str) or _REASON.fullmatch(reason_code) is None:
             raise LammpsAgentControllerError("model failure reason is invalid")
         for field, payload in (
             ("provider request", provider_request),
             ("provider response", provider_response),
+            ("rejected action", action_payload),
         ):
             if payload is not None and (
                 not isinstance(payload, bytes)
@@ -146,6 +149,11 @@ class LammpsAgentDecisionError(RuntimeError):
         self.input_tokens = input_tokens
         self.output_tokens = output_tokens
         self.provider_attempts = provider_attempts
+        self.action_payload = action_payload
+        if response_payload is not None and (
+                not isinstance(response_payload, bytes) or len(response_payload) > _MAX_MODEL_RESPONSE_BYTES):
+            raise LammpsAgentControllerError('rejected response payload is invalid')
+        self.response_payload = response_payload
         super().__init__(message if message is not None else reason_code)
 
 
@@ -301,6 +309,8 @@ class LammpsAgentRequest:
     task_prompt: bytes
     model_configuration: LammpsAgentModelConfiguration
     observations: tuple[LammpsAgentObservation, ...]
+    validation_feedback: tuple[dict[str, object], ...] = ()
+    decision_limit: int | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -312,6 +322,9 @@ class LammpsAgentRequest:
             or self.stage is not self.runtime_state.stage
         ):
             raise LammpsAgentControllerError("agent request identity is invalid")
+        if self.decision_limit is not None and (
+                type(self.decision_limit) is not int or self.decision_limit < self.turn):
+            raise LammpsAgentControllerError('agent decision budget is invalid')
 
 
 class LammpsAgentModel(Protocol):
@@ -374,6 +387,38 @@ class LammpsAgentModelFailure:
 
 
 @dataclass(frozen=True)
+class LammpsAgentRejection:
+    """A rejected model decision, never a fabricated tool execution."""
+
+    failure: LammpsAgentModelFailure
+    after_calls: int
+    elapsed_wall_time_seconds: int
+    action_payload: bytes
+    response_payload: bytes
+    decision_limit: int
+
+    def __post_init__(self) -> None:
+        if (not isinstance(self.failure, LammpsAgentModelFailure)
+                or self.failure.reason_code != 'model-action-invalid'
+                or self.failure.provider_request is None or self.failure.provider_response is None
+                or type(self.after_calls) is not int or self.after_calls < 0
+                or type(self.elapsed_wall_time_seconds) is not int or self.elapsed_wall_time_seconds < 0
+                or type(self.decision_limit) is not int
+                or not 1 <= self.decision_limit <= lammps_workflow_tool_contract().action_limit):
+            raise LammpsAgentControllerError('action rejection is invalid')
+        _canonical_json(self.action_payload, 'rejected action')
+        if (not isinstance(self.response_payload, bytes) or not self.response_payload
+                or len(self.response_payload) > _MAX_MODEL_RESPONSE_BYTES):
+            raise LammpsAgentControllerError('rejected response payload is invalid')
+
+    def feedback(self) -> dict[str, object]:
+        return {'turn': self.failure.turn, 'stage': self.failure.stage.value,
+                'action': json.loads(self.action_payload), 'executed': False,
+                'reason': self.failure.reason_code,
+                'message': 'Action did not match the documented tool schema and was not executed. Check the field definitions and correct it within the remaining decision and time limits.'}
+
+
+@dataclass(frozen=True)
 class LammpsAgentControllerResult:
     run_id: str
     disposition: LammpsAgentControllerDisposition
@@ -386,6 +431,8 @@ class LammpsAgentControllerResult:
     output_tokens: int
     turns: tuple[LammpsAgentTurn, ...]
     model_failure: LammpsAgentModelFailure | None = None
+    rejections: tuple[LammpsAgentRejection, ...] = ()
+    decision_limit: int | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.disposition, LammpsAgentControllerDisposition):
@@ -396,6 +443,10 @@ class LammpsAgentControllerResult:
             self.model_failure, LammpsAgentModelFailure
         ):
             raise LammpsAgentControllerError("model failure is invalid")
+        if (not isinstance(self.rejections, tuple)
+                or any(not isinstance(item, LammpsAgentRejection) for item in self.rejections)
+                or (self.rejections and (type(self.decision_limit) is not int or self.decision_limit < 1))):
+            raise LammpsAgentControllerError('model rejection result is invalid')
 
 
 def _result(
@@ -405,6 +456,8 @@ def _result(
     reason: str,
     turns: list[LammpsAgentTurn],
     model_failure: LammpsAgentModelFailure | None = None,
+    rejections: tuple[LammpsAgentRejection, ...] = (),
+    decision_limit: int | None = None,
 ) -> LammpsAgentControllerResult:
     state = harness.state
     return LammpsAgentControllerResult(
@@ -416,11 +469,15 @@ def _result(
         submission_count=state.submission_count,
         retry_count=state.retry_count,
         input_tokens=sum(value.decision.input_tokens for value in turns)
+        + sum(value.failure.input_tokens for value in rejections)
         + (model_failure.input_tokens if model_failure is not None else 0),
         output_tokens=sum(value.decision.output_tokens for value in turns)
+        + sum(value.failure.output_tokens for value in rejections)
         + (model_failure.output_tokens if model_failure is not None else 0),
         turns=tuple(turns),
         model_failure=model_failure,
+        rejections=rejections,
+        decision_limit=decision_limit if rejections else None,
     )
 
 
@@ -436,6 +493,8 @@ def run_lammps_agent_controller(
     pending_decision: LammpsAgentDecision | None = None,
     decision_checkpoint: Callable[[int, LammpsAgentDecision], None] | None = None,
     turn_checkpoint: Callable[[LammpsAgentTurn], None] | None = None,
+    initial_rejections: tuple[LammpsAgentRejection, ...] = (),
+    rejection_checkpoint: Callable[[int, LammpsAgentRejection], None] | None = None,
 ) -> LammpsAgentControllerResult:
     """Run model-selected actions through the trusted contract-enforcing harness."""
 
@@ -454,6 +513,8 @@ def run_lammps_agent_controller(
         )
         or (decision_checkpoint is not None and not callable(decision_checkpoint))
         or (turn_checkpoint is not None and not callable(turn_checkpoint))
+        or not isinstance(initial_rejections, tuple)
+        or (rejection_checkpoint is not None and not callable(rejection_checkpoint))
     ):
         raise LammpsAgentControllerError("agent restart state is invalid")
     for field, payload in (
@@ -470,6 +531,25 @@ def run_lammps_agent_controller(
     if tuple(item.exchange for item in initial_turns) != harness.exchanges:
         raise LammpsAgentControllerError("agent restart journal disagrees")
     turns = list(initial_turns)
+    rejections = list(initial_rejections)
+    if any(not isinstance(item, LammpsAgentRejection) for item in rejections):
+        raise LammpsAgentControllerError('agent rejection restart state is invalid')
+    contract = lammps_workflow_tool_contract()
+    limit = contract.action_limit if maximum_turns is None else maximum_turns
+    if (
+        isinstance(limit, bool)
+        or not isinstance(limit, int)
+        or limit < 1
+        or limit > contract.action_limit
+    ):
+        raise LammpsAgentControllerError("maximum turns is invalid")
+    if rejections and any(item.decision_limit != limit for item in rejections):
+        raise LammpsAgentControllerError('restart decision budget disagrees')
+    if len(turns) + len(rejections) > limit:
+        raise LammpsAgentControllerError('restart decisions exceed budget')
+    if rejections:
+        harness.restore_elapsed_floor(max(item.elapsed_wall_time_seconds for item in rejections))
+
     prompt_checks = (
         (
             "system-prompt-digest-disagrees",
@@ -488,18 +568,8 @@ def run_lammps_agent_controller(
                 harness,
                 disposition=LammpsAgentControllerDisposition.INFRASTRUCTURE_FAILED,
                 reason=reason,
-                turns=turns,
+                turns=turns, rejections=tuple(rejections), decision_limit=limit,
             )
-
-    contract = lammps_workflow_tool_contract()
-    limit = contract.action_limit if maximum_turns is None else maximum_turns
-    if (
-        isinstance(limit, bool)
-        or not isinstance(limit, int)
-        or limit < 1
-        or limit > contract.action_limit
-    ):
-        raise LammpsAgentControllerError("maximum turns is invalid")
 
     observations = [
         LammpsAgentObservation(item.exchange, item.payload)
@@ -507,7 +577,7 @@ def run_lammps_agent_controller(
     ]
     if pending_decision is not None and pending_decision.action.tool is WorkflowToolName.EXECUTE_COMMAND:
         return _result(harness, disposition=LammpsAgentControllerDisposition.INCOMPLETE,
-                       reason="command-outcome-unknown", turns=turns)
+                       reason="command-outcome-unknown", turns=turns, rejections=tuple(rejections), decision_limit=limit)
     if (
         turns
         and turns[-1].call.tool is WorkflowToolName.COMPLETE_RUN
@@ -519,33 +589,35 @@ def run_lammps_agent_controller(
                 harness,
                 disposition=LammpsAgentControllerDisposition.SUCCEEDED,
                 reason="agent-succeeded",
-                turns=turns,
+                turns=turns, rejections=tuple(rejections), decision_limit=limit,
             )
         if harness.state.stage is WorkflowStageV02.TERMINAL_FAILURE:
             return _result(
                 harness,
                 disposition=LammpsAgentControllerDisposition.TASK_FAILED,
                 reason="agent-sealed-task-failure",
-                turns=turns,
+                turns=turns, rejections=tuple(rejections), decision_limit=limit,
             )
-    while len(turns) < limit:
-        if harness.state.elapsed_wall_time_seconds >= contract.wall_time_limit_seconds:
+    while len(turns) + len(rejections) < limit:
+        if harness.elapsed_wall_time_seconds >= contract.wall_time_limit_seconds:
             return _result(
                 harness,
                 disposition=LammpsAgentControllerDisposition.INCOMPLETE,
                 reason="workflow-time-limit-reached",
-                turns=turns,
+                turns=turns, rejections=tuple(rejections), decision_limit=limit,
             )
         request = LammpsAgentRequest(
             run_id=harness.facts.run_id,
-            turn=len(turns) + 1,
+            turn=len(turns) + len(rejections) + 1,
             stage=harness.state.stage,
-            runtime_state=harness.state,
+            runtime_state=replace(harness.state, elapsed_wall_time_seconds=harness.elapsed_wall_time_seconds),
             runtime_facts=harness.facts,
             system_prompt=system_prompt,
             task_prompt=task_prompt,
             model_configuration=model_configuration,
             observations=tuple(observations),
+            validation_feedback=tuple(item.feedback() for item in rejections),
+            decision_limit=limit,
         )
         if pending_decision is not None:
             decision = pending_decision
@@ -556,11 +628,30 @@ def run_lammps_agent_controller(
             try:
                 decision = model.decide(request)
             except LammpsAgentDecisionError as exc:
+                if (exc.reason_code == 'model-action-invalid' and exc.action_payload is not None
+                        and exc.response_payload is not None
+                        and exc.provider_request is not None and exc.provider_response is not None):
+                    rejected = LammpsAgentRejection(
+                        failure=LammpsAgentModelFailure(
+                            reason_code=exc.reason_code, turn=request.turn, stage=request.stage,
+                            provider_request=exc.provider_request, provider_response=exc.provider_response,
+                            http_status=exc.http_status, input_tokens=exc.input_tokens,
+                            output_tokens=exc.output_tokens, provider_attempts=exc.provider_attempts),
+                        after_calls=len(turns),
+                        elapsed_wall_time_seconds=harness.elapsed_wall_time_seconds,
+                        action_payload=exc.action_payload,
+                        response_payload=exc.response_payload,
+                        decision_limit=limit,
+                    )
+                    if rejection_checkpoint is not None:
+                        rejection_checkpoint(len(rejections) + 1, rejected)
+                    rejections.append(rejected)
+                    continue
                 return _result(
                     harness,
                     disposition=LammpsAgentControllerDisposition.INCOMPLETE,
                     reason="model-decision-unavailable",
-                    turns=turns,
+                    turns=turns, rejections=tuple(rejections), decision_limit=limit,
                     model_failure=LammpsAgentModelFailure(
                         reason_code=exc.reason_code,
                         turn=request.turn,
@@ -578,7 +669,7 @@ def run_lammps_agent_controller(
                     harness,
                     disposition=LammpsAgentControllerDisposition.INCOMPLETE,
                     reason="model-decision-unavailable",
-                    turns=turns,
+                    turns=turns, rejections=tuple(rejections), decision_limit=limit,
                     model_failure=LammpsAgentModelFailure(
                         reason_code="model-decision-unclassified",
                         turn=request.turn,
@@ -590,10 +681,10 @@ def run_lammps_agent_controller(
                 harness,
                 disposition=LammpsAgentControllerDisposition.INCOMPLETE,
                 reason="model-decision-invalid",
-                turns=turns,
+                turns=turns, rejections=tuple(rejections), decision_limit=limit,
             )
         if decision_checkpoint is not None and not decision_was_checkpointed:
-            decision_checkpoint(request.turn, decision)
+            decision_checkpoint(len(turns) + 1, decision)
         action = decision.action
         call = WorkflowToolCall(
             run_id=harness.facts.run_id,
@@ -627,19 +718,19 @@ def run_lammps_agent_controller(
                     harness,
                     disposition=LammpsAgentControllerDisposition.SUCCEEDED,
                     reason="agent-succeeded",
-                    turns=turns,
+                    turns=turns, rejections=tuple(rejections), decision_limit=limit,
                 )
             if harness.state.stage is WorkflowStageV02.TERMINAL_FAILURE:
                 return _result(
                     harness,
                     disposition=LammpsAgentControllerDisposition.TASK_FAILED,
                     reason="agent-sealed-task-failure",
-                    turns=turns,
+                    turns=turns, rejections=tuple(rejections), decision_limit=limit,
                 )
 
     return _result(
         harness,
         disposition=LammpsAgentControllerDisposition.INCOMPLETE,
         reason="agent-turn-limit-reached",
-        turns=turns,
+        turns=turns, rejections=tuple(rejections), decision_limit=limit,
     )

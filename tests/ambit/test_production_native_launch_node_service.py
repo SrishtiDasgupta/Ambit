@@ -109,6 +109,59 @@ def test_combined_service_dispatches_every_sensor_lifecycle_action() -> None:
     assert '{"activate", "finalize", "register-rank"}' in source
 
 
+@pytest.mark.parametrize("failure", ["transport", "response"])
+def test_terminal_ack_failure_releases_finalization_and_reuses_retained_terminal(
+    monkeypatch, failure,
+) -> None:
+    from datetime import datetime, timezone
+    from src.ambit.schemas.production_distributed_capture import ProductionNodeCaptureTerminal
+
+    key = ("run-native-001", 1, 14380, 0)
+    terminal = ProductionNodeCaptureTerminal(
+        run_id=key[0], job_id=key[2], node_name="white-lion-node1",
+        boot_id="11111111-2222-4333-8444-555555555555",
+        evidence_manifest_sha256="a" * 64, sensor_bundle_outcome_sha256="b" * 64,
+        qualified=True, failure_codes=(),
+        finished_at_utc=datetime(2026, 10, 30, 12, tzinfo=timezone.utc),
+    )
+
+    class Lifecycle:
+        def load_terminal(self, **_):
+            return terminal
+
+        def finalize(self, **_):
+            pytest.fail("Already sealed sensors must not be finalized again")
+
+        def evidence_roots(self):
+            return Path("/coordination"), Path("/seal")
+
+    forwarded = []
+    def forward(payload, *_):
+        forwarded.append(payload)
+        if len(forwarded) == 1:
+            if failure == "transport":
+                raise OSError("coordinator acknowledgement unavailable")
+            return _response({"disposition": "wrong-response", "verification": "pass"})
+        return _response({"disposition": "terminal-retained", "verification": "pass"})
+
+    monkeypatch.setattr(service, "build_production_native_node_evidence_bundle", lambda **_: object())
+    monkeypatch.setattr(service, "transfer_production_native_node_evidence_bundle", lambda **_: None)
+    monkeypatch.setattr(service, "_forward_to_coordinator", forward)
+    states, terminals = {key: "ready"}, {}
+    args = dict(arguments=SimpleNamespace(timeout_seconds=0.01), context=object(),
+                lifecycle=Lifecycle(), admissions={key: {}}, admissions_lock=threading.Condition(),
+                activations=states, terminals=terminals)
+    payload = encode_production_native_launch_client_request(ProductionNativeLaunchClientRequest(
+        action="finalize", run_id=key[0], attempt_ordinal=key[1], job_id=key[2], step_number=key[3]))
+    with pytest.raises(service.ProductionNativeLaunchServiceError):
+        service._node_request(payload, **args)
+    assert states[key] == "terminal-pending-transfer"
+    assert terminals[key] == terminal
+    assert json.loads(service._node_request(payload, **args))["disposition"] == "finalized"
+    assert states[key] == "terminal-qualified"
+    assert len(forwarded) == 2
+
+
 def _response(value: dict[str, object]) -> bytes:
     return (
         json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n"

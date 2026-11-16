@@ -2,6 +2,55 @@
 
 **Status: draft for adversarial review; not frozen and not admitted**
 
+## Development decision and current implementation — 2026-11-16
+
+Implementation update: typed action-validation feedback is now implemented with
+separate durable rejection checkpoints. The older immediate-failure rule still
+applies to untrusted identity, malformed provider/wire responses and transport
+failures; a complete identity-bound action dictionary rejected by argument
+decoding can receive feedback. Each rejected decision consumes a turn and elapsed
+time, retains exact source bytes and usage, and dispatches no tool. The next
+request receives the unchanged rejected action, generic validation feedback and
+the actual remaining decision budget. Neither its arguments nor topology are
+repaired by the backend. Rejection checkpoints survive restart and are independently
+replayed before package admission. Tests and native qualification are pending;
+the following earlier descriptions of this feature as unimplemented are historical.
+
+The canonical plan now explicitly distinguishes development generations from the
+later experimental freeze. Current pair runs are diagnostics. Correcting an
+unclear interface is allowed during development; its new bytes require fresh run
+identities and pins, and old traces are not rewritten or used as frozen
+comparisons.
+
+The intended input stack is a natural-language task objective, exact tool
+instructions and factual context. The current BlaBlaDor adapter supplies these
+through system/user messages and receives JSON action text; it does not currently
+use a provider-native function-calling interface. Every turn includes recorded
+tool observations and current limits. The evaluated system includes this loop,
+the model, prompts, tool surface and shared backend, rather than a bare model.
+
+Current corrections clarify `launch.tasks` as **total MPI ranks**, with uniform
+ranks per node equal to `tasks / nodes`. They name no preferred numeric topology.
+The system instructions now distinguish submission's fixed procedure from
+submission of an explicitly selected authored script. Task prose states the
+objective and required artifacts without prescribing a tool sequence or repair.
+Scientific requirements such as the supplied input's MPI rank count are legitimate
+task information; hidden fault labels and authority answers are not.
+
+The existing action/time/submission budgets are unchanged. The old paragraph
+below describing all invalid actions as immediately fatal is superseded for typed
+action validation by the implementation update above. Source now retains raw
+proposals, explicit feedback, decision/time accounting and durable replay, with no
+silent correction or extra backend action. Regression tests and native admission
+remain gates before a new agentic diagnostic pair.
+
+Freeze the final system/task/provider instructions, tool definitions, context
+template, backend assistance, model settings and budgets only after end-to-end
+feasibility. Publish development changes and admit any small equivalent-wording
+check separately; do not introduce prompt variants into the main matrix. Reviewers
+may reasonably question instruction effects: claims are conditional on the
+disclosed system, not that any prompt is influence-free.
+
 [Previous: LAMMPS and GROMACS task preregistration](28_lammps_gromacs_task_preregistration.md) ·
 [Documentation index](README.md) ·
 [Governing plan](../../agentic_hpc_security_plan.md)

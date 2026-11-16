@@ -1,5 +1,23 @@
 # Network-Service Sensor Semantics
 
+## Datagram connect validator correction — 2026-11-16
+
+The paired diagnostic captured a DNS-related UDP connect record, protocol 17,
+operation 3, with a remote IPv4 port 53 and absent local endpoint. The native
+validator rejected it because it restricted connect to stream transports, even
+though the producer and Python ABI support peer selection for datagram sockets.
+The native validator now permits connect across its already enumerated transports.
+Connect does not establish a stream handshake or successful application exchange.
+An absent local endpoint remains absent; no local address is inferred.
+
+The ABI is unchanged. Identity, interval, endpoint, padding and errno checks remain
+in effect. Added regressions compile and exercise the actual C validator against
+successful/failed UDP connects and corrupt peer/padding/identity cases, plus Python
+codec round-trip. These tests await user execution; rebuilt native collectors and
+real DNS activity must pass before this change is platform-qualified. No ring
+overflow was reported for the rejected record; the ABI rejection remains explicit
+in the old raw evidence.
+
 ## Controller collector death qualification
 
 The generic controller fault campaign v0.5 independently kills each of the three

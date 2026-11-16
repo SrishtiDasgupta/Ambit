@@ -28,6 +28,7 @@ from .controller_network_capture import activate_controller_network_capture, Con
 from .controller_runtime_context import capture_controller_runtime_context
 from .controller_credential_lifecycle import (
     initialize_controller_credentials, require_controller_credentials_live, finalize_controller_credentials,
+    ControllerCredentialLifecycleIncompleteError,
 )
 from .host_clock import HostClockSource, read_host_clock_ns
 from .production_native_run_evidence import _file
@@ -411,8 +412,16 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
                     raise ValueError('invalid source finalization receipt')
                 return receipt
             receipts[source] = observe(failures, source, 'finalize', finalize)
-        receipts['credential'] = observe(failures, 'credentials', 'finalize',
-            lambda: finalize_controller_credentials(**credential_arguments, controller_finished_boottime_ns=finished))
+        def finalize_credentials():
+            try:
+                return finalize_controller_credentials(
+                    **credential_arguments, controller_finished_boottime_ns=finished)
+            except ControllerCredentialLifecycleIncompleteError as exc:
+                receipts['credential_prefix'] = exc.prefix
+                observe(failures, 'credential-prefix', 'write',
+                        lambda: store._write(output / 'credential-prefix.json', _canonical(exc.prefix)))
+                raise
+        receipts['credential'] = observe(failures, 'credentials', 'finalize', finalize_credentials)
     _abort_collectors(sessions(), failures)
     for name in ('stdout.raw', 'stderr.raw'):
         observe(failures, name, 'seal', lambda name=name: (output / name).chmod(0o400))
@@ -424,6 +433,8 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
               'pid': child.pid, 'process_returncode': workload['process_returncode'],
               'launch_plan_sha256': launch_plan_sha256, 'controller_capture': capture,
               **{role + '_capture': receipts.get(role) for role in ('process', 'filesystem', 'executable', 'network', 'credential')},
+              **({'credential_prefix_capture': receipts['credential_prefix']}
+                 if 'credential_prefix' in receipts else {}),
               'runtime_context': runtime_context,
               'event_channels_clean': all(isinstance(receipts.get(role), dict)
                     and receipts[role].get(role + '_channel_clean') is True

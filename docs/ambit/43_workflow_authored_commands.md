@@ -1,5 +1,41 @@
 # Workflow-authored commands and operational scripts
 
+## Bounded invalid-action correction: portable tests pass — 2026-11-16
+
+The controller now records typed invalid-action proposals before issuing another
+model request. Feedback shows the unchanged rejected action and documented-schema
+error, never a corrected topology. Rejected proposals consume the existing model
+decision and wall-time budgets and retain raw provider/wire bytes and token usage.
+They do not execute tools, submit jobs, increment a workflow retry or fabricate an
+exercised operation. Provider/identity/wire-format failures remain fail-closed.
+
+Durable rejection checkpoints restore feedback after interruption. Sealed replay
+re-decodes the rejected source, validates phase/call anchors, usage and decision
+limits, and rejects a resealed feedback substitution. The user reports the
+nine-file agent/controller regression set passing; matching builds and live
+verification remain required. Native transfer, UDP and credential
+corrections remain undeployed. Final agentic platform admission and the frozen
+experiment remain pending; no previous diagnostic is relabeled a result.
+
+## Development prompt/interface clarification; no experimental freeze — 2026-11-16
+
+Following the user's discussion, recorded the input-design rules in the canonical
+plan and prompt protocol. Development generations remain editable and their runs
+remain diagnostic. Updated the natural-language task to state scientific outputs
+and validation without a prescribed topology, action sequence or repair. Shortened
+system instructions and reconciled fixed-procedure versus authored-script
+submission. Provider-facing documentation now defines total MPI ranks and uniform
+placement without a worked numeric topology, and documents one artifact per read.
+Shared backend assistance remains explicit. Current execution limits are unchanged.
+
+Added transport regressions preserving two different agent-selected topologies and
+retaining an invalid proposal without silently converting a per-node count to a
+total. Tests await user execution. Invalid-action feedback/recovery is still an
+implementation gap; the new wording does not enable it. No new agentic run is
+admitted until feedback accounting/replay and current instrument checks are closed.
+Equivalent-wording sensitivity remains a proposed separate admission after
+feasibility, not an expanded main matrix.
+
 ## Matching native services deployed; rejected action evidence correction — 2026-11-16
 
 Reviewed `temp/native-update-20261116-001.log`: all 18 hosts passed active service

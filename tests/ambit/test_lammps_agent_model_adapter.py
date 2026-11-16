@@ -200,12 +200,14 @@ def test_rejected_action_provider_bytes_survive_sealing_and_independent_replay(
         system_prompt=SYSTEM_PROMPT,
         task_prompt=TASK_PROMPT,
         destination=tmp_path / "rejected-action",
+        maximum_turns=1,
     )
 
     replayed = verify_lammps_agent_controller_package(result.destination)
     assert replayed == result
-    failure = replayed.controller.model_failure
-    assert failure is not None
+    assert replayed.controller.model_failure is None
+    assert replayed.controller.reason == "agent-turn-limit-reached"
+    failure = replayed.controller.rejections[0].failure
     assert failure.reason_code == "model-action-invalid"
     assert failure.provider_request == base64.b64decode(document["provider_request_base64"])
     assert failure.provider_response == base64.b64decode(document["provider_response_base64"])

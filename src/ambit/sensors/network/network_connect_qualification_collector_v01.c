@@ -319,7 +319,9 @@ static int valid_record(
             || record->transport_protocol == 2U
             || record->transport_protocol == 3U
             || record->transport_protocol == 4U)
-        && ((record->operation != 2U && record->operation != 3U
+        /* connect selects a peer for datagram sockets too. It does not
+         * imply a stream handshake or a populated local endpoint. */
+        && ((record->operation != 2U
                 && record->operation != 4U && record->operation != 7U)
             || record->transport_protocol == 6U
             || record->transport_protocol == 1U)

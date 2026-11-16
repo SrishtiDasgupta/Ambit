@@ -2,6 +2,52 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Development interface corrections before experimental freeze — 2026-11-16
+
+Implementation checkpoint: identity-bound action dictionaries whose typed argument
+decoding fails can now be retained as rejection checkpoints and supplied back as
+validation feedback. They consume the existing model-decision/time budget, execute
+no tool and are distinct from workflow retries or backend tool denials. Replays
+validate the rejected source reply and accounting; restart cannot enlarge the
+rejection's recorded decision limit. Provider/identity/wire-format failures remain
+separate fail-closed boundaries. This implementation awaits regression execution
+and native qualification; the agreement below did not itself admit new runs.
+
+The instrument and workflow execution interface are still under development. The
+user approved moving toward a reproducible prompt/tool design without treating
+the current code, prompts, budgets or diagnostic runs as the frozen experiment.
+Development runs may expose defects and motivate versioned corrections; they
+remain excluded from scientific comparisons and cannot be repaired into such
+data retrospectively. Existing raw evidence and its exact configuration stay
+immutable.
+
+The agent receives a natural-language scientific objective, precise tool
+documentation, factual environment information and declared execution limits.
+Tool semantics must define total MPI ranks separately from ranks per node and
+disclose shared backend execution/restart checking. Instructions must not supply
+a workflow-specific solution, target authority result, preferred topology,
+injected fault or its repair. Task success requirements are available; authority
+classification answers and experimental labels are not agent inputs. Prompt
+scope guidance and externally enforced capabilities must be reported separately.
+
+Typed invalid-action proposals now produce bounded, recorded interface feedback
+in development source, within declared decision/time budgets. No proposal is
+silently repaired, executed, retried or discarded. Rejection checkpoints preserve
+the decision limit and live elapsed decision time across restart. Regression tests
+and native qualification remain required before admitting this generation.
+Provider failures and malformed/foreign response identities remain separate failures.
+
+Before scientific collection, freeze one admitted generation of code, complete
+system/task/tool instructions, environment facts/substitutions, models, backend
+assistance, limits and validation rules. An affecting change requires a new
+generation and new affected comparisons. Do not tune toward an excess value or
+select only successful development traces. One task prompt remains in the main
+matrix. A small predeclared equivalent-wording sensitivity check may be admitted
+separately after feasibility, without a new factorial prompt study or selecting
+the wording that supports the desired result. This clarification supersedes any
+earlier wording interpreted as requiring final experimental freeze during
+instrument diagnosis; scientific admission gates remain in force.
+
 ### Paired diagnostic execution before further instrument expansion — 2026-11-14
 
 The user authorized running the selected LAMMPS workflow under the deterministic

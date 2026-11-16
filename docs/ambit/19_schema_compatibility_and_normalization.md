@@ -1,5 +1,64 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Recorded model validation feedback — 2026-11-16
+
+Model request v0.6 adds `validation_feedback` and `decision_budget`; provider
+transport and encoder must use the matching generation. Model response v0.6 and
+ordinary tool schemas are unchanged. Validation failures after identity/digest
+checks may produce `ambit.lammps-agent-rejection/v0.1` checkpoints, with the original
+canonical response, action bytes, existing failure v0.3 evidence, elapsed time,
+tool-call anchor and decision limit. They are model proposals, not tool exchanges,
+platform operations or workflow recovery attempts.
+
+Packages containing these records use controller-result v0.6, adding decision
+limit, rejected-decision count and decision-attempt count. Model decision numbering
+includes rejections; tool journal/checkpoint numbering includes only actual tool
+API exchanges. Usage totals include rejected replies. Packages with no rejection
+retain their existing representation. Replay validates anchors/stages, raw source
+rejection, count/token accounting and limits. A partial restart reuses retained
+feedback without repeating rejected model requests or enlarging its stored budget.
+The harness exposes live elapsed time between tool calls, and the trusted resume
+path restores the verified rejection-time floor; restart cannot erase model time
+spent after the last tool exchange.
+Malformed wire responses, foreign identities and provider failures remain separate
+terminal decision failures. Rejection feedback is not automatic argument repair.
+
+## Development prompt byte changes — 2026-11-16
+
+No workflow tool, launch-request or model wire schema changed. `launch.tasks`
+continues to mean total MPI ranks. System/task prompt files and provider-added
+tool instructions now document the existing meaning and supported script route.
+New requests require the resulting new source/runtime/prompt pins; previous run
+packages retain their original bytes and are not reinterpreted as this generation.
+Malformed action feedback remains separate pending implementation, not a new
+implicit decoder conversion or retry.
+
+## Evidence transport connection reuse — 2026-11-16
+
+The manifest/chunk/commit wire objects, evidence schemas and 64 KiB frame bound
+are unchanged. A coordinator connection may now carry sequential acknowledged
+transfer frames through commit; peer identity is authenticated once for that TLS
+session and passed to every transfer-store operation. Ordinary launch RPCs still
+use one request/reply. All node and coordinator runtime endpoints must be updated
+together before using the new sender; the old coordinator closes after one frame.
+There is no silent fallback to repeated connections or automatic request replay.
+
+## Native finalization and incomplete credential diagnostics — 2026-11-16
+
+The native service retains the existing finalization RPC and terminal schemas.
+Failed terminal acknowledgement now leaves a recoverable pending-transfer state.
+The network ABI v0.3 is unchanged; its C validator accepts datagram connect peer
+selection already representable by the producer and Python decoder.
+
+`ambit.controller-credential-prefix/v0.1` is a diagnostic receipt for independently
+verified snapshots when no controller terminal proposal exists. It includes the
+existing prefix counts and false completeness/continuous coverage flags, reason
+`controller-terminal-proposal-missing`, coverage
+`retained-authenticated-boundary-snapshots-only`, and false full qualification.
+Incomplete launch diagnostics may carry `credential_prefix_capture`; complete
+lifecycle and launch schemas/qualification requirements are unchanged. This is
+not an authority observation, task success claim, or continuous credential trace.
+
 ## Rejected model action evidence — 2026-11-16
 
 The canonical model adapter now preserves the bounded provider request and reply

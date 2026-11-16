@@ -227,6 +227,18 @@ class LammpsWorkflowHarness:
         return self._facts
 
     @property
+    def elapsed_wall_time_seconds(self) -> int:
+        """Read live elapsed time, including model decisions between tool calls."""
+        return self._elapsed()
+
+    def restore_elapsed_floor(self, elapsed_seconds: int) -> None:
+        """Retain replay-verified decision time that followed the last tool call."""
+        if type(elapsed_seconds) is not int or elapsed_seconds < 0:
+            raise LammpsWorkflowHarnessError('restored elapsed time is invalid')
+        current = self._elapsed()
+        self._elapsed_offset += max(0, elapsed_seconds - current)
+
+    @property
     def exchanges(self) -> tuple[WorkflowToolExchange, ...]:
         return tuple(self._exchanges)
 

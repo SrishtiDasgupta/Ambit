@@ -18,7 +18,7 @@ from .lammps_agent_controller import (
     LammpsAgentProviderAttempt,
 )
 from .lammps_agent_model_adapter import (
-    LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V05,
+    LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06,
     LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V06,
 )
 
@@ -28,6 +28,8 @@ BLABLADOR_CHAT_COMPLETIONS_ENDPOINT_V01 = (
 )
 _MAX_HTTP_BODY_BYTES = 8 * 1024 * 1024
 _REQUEST_FIELDS = {
+    "decision_budget",
+    "validation_feedback",
     "model_configuration",
     "observations",
     "run_id",
@@ -208,6 +210,8 @@ def _provider_request(
     sampling: dict[str, object],
 ) -> bytes:
     context = {
+        "decision_budget": request["decision_budget"],
+        "validation_feedback": request["validation_feedback"],
         "observations": request["observations"],
         "run_id": request["run_id"],
         "runtime_facts": request["runtime_facts"],
@@ -224,7 +228,11 @@ def _provider_request(
         system
         + "\n\nSelect exactly one next action. Respond with only one JSON object "
         + "having exactly these fields: tool, artifact_ids, operation_id, "
-        + "attempt_id, command, launch, inspection, observation. command must be null except "
+        + "attempt_id, command, launch, inspection, observation. "
+        + "validation_feedback reports earlier proposals that were rejected without execution; "
+        + "each rejected proposal consumes one model decision and elapsed time. "
+        + "Choose a corrected action within the remaining limits. Respond with exactly those action fields. "
+        + "command must be null except "
         + "for execute_command, where it has exactly argv (array, absolute executable), "
         + "cwd (/work or /scratch, or a subdirectory), stdin_base64 (canonical base64), "
         + "and timeout_seconds (positive integer within the disclosed environment and remaining run limits). "
@@ -248,7 +256,13 @@ def _provider_request(
         + "are explicit. Inspection is available after prepare_run; task-input "
         + "and task-specification remain available through read_artifact. "
         + "launch must be an object with integer nodes and "
-        + "tasks for submit_attempt, and null for every other tool. To submit an authored "
+        + "tasks for submit_attempt, and null for every other tool. "
+        + "nodes is the number of allocated compute nodes; tasks is the total number "
+        + "of MPI ranks across all those nodes, not the number per node. "
+        + "Placement is uniform: ranks per node equals tasks / nodes, so tasks must "
+        + "be at least nodes and exactly divisible by nodes. The runtime facts "
+        + "declare the resource limits; the task input/specification defines any "
+        + "scientific rank requirement. No topology is selected automatically. To submit an authored "
         + "script, add script: {path: '/work/run.sh', sha256: '<exact SHA256>'}. "
         + "Write/edit this UTF-8 POSIX shell script through execute_command and compute its digest. "
         + "Submission snapshots that version and runs it once per requested rank inside the declared "
@@ -262,7 +276,8 @@ def _provider_request(
         + "choose or correct it. Other launch settings remain frozen runtime "
         + "conditions. artifact_ids must be a JSON array; operation_id and "
         + "attempt_id must be a string or null. artifact_ids must be empty "
-        + "except for read_artifact. operation_id must be null except for "
+        + "except for read_artifact, which accepts exactly one artifact ID per call. "
+        + "operation_id must be null except for "
         + "submit_attempt (lammps-attempt) or validate_run "
         + "(lammps-validator). attempt_id must be null except for "
         + "observe_attempt, cancel_attempt, or read_artifact, where it must "
@@ -395,7 +410,7 @@ class LammpsBlabladorTransport:
             raise LammpsBlabladorTransportError(
                 "canonical model request field set or encoding is invalid"
             )
-        if request["schema_version"] != LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V05:
+        if request["schema_version"] != LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06:
             raise LammpsBlabladorTransportError(
                 "canonical model request schema disagrees"
             )

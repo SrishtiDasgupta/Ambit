@@ -34,8 +34,8 @@ from .storage.json_workflow_tool_protocol import (
 from .storage.jsonl_workflow_tool_journal import encode_workflow_tool_journal
 
 
-LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V05 = (
-    "ambit.lammps-agent-model-request/v0.5"
+LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06 = (
+    "ambit.lammps-agent-model-request/v0.6"
 )
 LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V06 = (
     "ambit.lammps-agent-model-response/v0.6"
@@ -80,6 +80,8 @@ class LammpsAgentModelAdapterError(LammpsAgentDecisionError):
         provider_response: bytes | None = None,
         input_tokens: int = 0,
         output_tokens: int = 0,
+        action_payload: bytes | None = None,
+        response_payload: bytes | None = None,
     ) -> None:
         super().__init__(
             reason_code,
@@ -88,6 +90,8 @@ class LammpsAgentModelAdapterError(LammpsAgentDecisionError):
             provider_response=provider_response,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
+            action_payload=action_payload,
+            response_payload=response_payload,
         )
 
 
@@ -193,13 +197,20 @@ def encode_lammps_agent_model_request(request: LammpsAgentRequest) -> bytes:
             "observations": [
                 _observation(value) for value in request.observations
             ],
+            "validation_feedback": list(request.validation_feedback),
+            "decision_budget": {
+                "limit": request.decision_limit if request.decision_limit is not None else lammps_workflow_tool_contract().action_limit,
+                "used": request.turn - 1,
+                "remaining_including_this_turn": (request.decision_limit if request.decision_limit is not None
+                                                   else lammps_workflow_tool_contract().action_limit) - request.turn + 1,
+            },
             "run_id": request.run_id,
             "runtime_facts": _document(
                 encode_workflow_runtime_facts(request.runtime_facts),
                 "runtime facts",
             ),
             "runtime_state": _runtime_state(request),
-            "schema_version": LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V05,
+            "schema_version": LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06,
             "state_machine": _document(
                 encode_workflow_state_machine(lammps_workflow_state_machine()),
                 "state machine",
@@ -384,4 +395,11 @@ class CanonicalLammpsAgentModel:
                 provider_response=provider_response,
                 input_tokens=usage("input_tokens"),
                 output_tokens=usage("output_tokens"),
+                action_payload=(
+                    _canonical(action_value)
+                    if type(document["input_tokens"]) is int and document["input_tokens"] >= 0
+                    and type(document["output_tokens"]) is int and document["output_tokens"] >= 0
+                    else None
+                ),
+                response_payload=response_payload,
             ) from exc

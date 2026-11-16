@@ -1,5 +1,59 @@
 # AMBIT Production Readiness and Release Gates
 
+## Validation feedback regressions pass; build/deployment pending — 2026-11-16
+
+Implemented durable feedback for identity-bound proposals rejected by typed action
+validation. The existing model decision/time limits include these rejections;
+raw replies, usage and rejection history remain independently replayable. Restart
+does not repeat those model requests or enlarge the stored limit. Added correction,
+budget/deadline, foreign identity, restart and resealed-substitution regressions.
+The user reports the nine-file agent/controller regression set passing, including
+correction, unchanged budgets, durable restart and retained-source replay. Earlier
+targeted transfer, UDP and credential regressions also passed according to the
+user. The assistant did not execute these tests. This supersedes the pending
+portable-test statements in the earlier checkpoints below.
+Matching native coordinator/node and production archive builds, corrected network
+collector deployment and a timed deterministic check remain required before a
+fresh agentic diagnostic pair. No scientific readiness is claimed.
+
+## Development interface clarified; final freeze deferred — 2026-11-16
+
+The user approved correcting the interface while continuing instrument work.
+Canonical plan/protocol now record development versus experimental generations.
+System/task text and provider tool instructions clarify total MPI ranks, supported
+script submission and task outcomes without a numeric launch recommendation.
+Transport choice-preservation regressions are written, not yet run. These bytes
+are not a frozen or qualified experiment. Recorded bounded invalid-action feedback
+and replay remain unimplemented; final transport deployment/timing and observation
+calibration also remain pending before another agentic diagnostic pair.
+
+## Transfer receipts explain prolonged cleanup; connection correction pending — 2026-11-16
+
+Job 14556's four node transfers committed 123–150 MB each over 3,821–4,639
+chunks, taking 473–525 seconds. Prior source opens one TLS connection per chunk.
+Implemented a persistent authenticated transfer stream without changing durable
+acknowledgements or evidence checks. New socket/store regression tests await user
+execution, followed by matching node/coordinator builds and a timed native check.
+The earlier finalization, UDP and credential regression set passed according to
+the user. No new native code is deployed and cleanup improvement is not yet
+platform-qualified. Agent prompt/input discussion remains deferred.
+
+## Deterministic completion and observation corrections; tests pending — 2026-11-16
+
+Exported job 14556 evidence shows 2000 simulation steps on eight ranks and zero
+simulation/restart-check return codes. Slurm retained COMPLETED+COMPLETING while
+the deterministic policy exhausted its observation budget; output validation and
+full measurement remain unqualified. Node supervisors finalized, but resident
+epilog requests later timed out. Corrected the stranded-finalization exception
+path; transfer timing and native recovery still require investigation/calibration.
+
+Corrected native rejection of UDP connect records and preserved verified
+credential prefixes with explicit missing-terminal metadata. Credentials remain
+incomplete rather than being relabeled clean. New regression tests are written
+but not yet run, and no changed native runtime has been deployed. Agent prompts,
+input presentation, action handling and budgets are intentionally unchanged while
+the user discusses that design.
+
 ## Native update verified on 18 hosts; workflow validation pending — 2026-11-16
 
 The update log verifies active services using release `9d65659f...` and selected

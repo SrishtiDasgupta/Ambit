@@ -117,7 +117,7 @@ def _report_service_failure(prefix: str, error: BaseException) -> None:
     )
 
 
-def _receive_line(connection: socket.socket) -> bytes:
+def _receive_line(connection: socket.socket, *, allow_eof: bool = False) -> bytes:
     payload = bytearray()
     while True:
         chunk = connection.recv(4096)
@@ -128,6 +128,8 @@ def _receive_line(connection: socket.socket) -> bytes:
             raise ProductionNativeLaunchServiceError("request exceeds its bound")
         if payload.endswith(b"\n"):
             break
+    if allow_eof and not payload:
+        return b""
     if not payload.endswith(b"\n"):
         raise ProductionNativeLaunchServiceError("request is incomplete")
     return bytes(payload)
@@ -208,36 +210,45 @@ def _coordinator_connection(
         raise ProductionNativeLaunchServiceError(
             "TLS peer is not one exact trusted compute node"
         )
-    payload = _receive_line(connection)
-    try:
-        request = json.loads(payload)
-    except (TypeError, ValueError, json.JSONDecodeError) as exc:
-        raise ProductionNativeLaunchServiceError(
-            "coordinator request is invalid"
-        ) from exc
-    if isinstance(request, dict) and request.get("action") in {
-        "begin", "chunk", "commit"
-    }:
-        response = transfer_store.accept(payload, expected_node=nodes[0])
-    else:
-        if isinstance(request, dict) and request.get("action") == "finalize":
-            terminal = request.get("terminal")
-            step_number = request.get("step_number")
-            if not isinstance(terminal, dict):
-                raise ProductionNativeLaunchServiceError(
-                    "terminal request lacks transferred evidence"
+    connection.settimeout(float(authorization_timeout_seconds))
+    while True:
+        payload = _receive_line(connection, allow_eof=True)
+        if not payload:
+            return
+        try:
+            request = json.loads(payload)
+        except (TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise ProductionNativeLaunchServiceError(
+                "coordinator request is invalid"
+            ) from exc
+        transfer = isinstance(request, dict) and request.get("action") in {
+            "begin", "chunk", "commit"
+        }
+        if transfer:
+            response = transfer_store.accept(payload, expected_node=nodes[0])
+        else:
+            if isinstance(request, dict) and request.get("action") == "finalize":
+                terminal = request.get("terminal")
+                step_number = request.get("step_number")
+                if not isinstance(terminal, dict):
+                    raise ProductionNativeLaunchServiceError(
+                        "terminal request lacks transferred evidence"
+                    )
+                transfer_store.verify_terminal(
+                    terminal=terminal,
+                    step_number=step_number,  # type: ignore[arg-type]
                 )
-            transfer_store.verify_terminal(
-                terminal=terminal,
-                step_number=step_number,  # type: ignore[arg-type]
+            response = handle_production_native_launch_coordinator_request(
+                coordinator=coordinator,
+                peer_node=nodes[0],
+                payload=payload,
+                authorization_timeout_seconds=authorization_timeout_seconds,
             )
-        response = handle_production_native_launch_coordinator_request(
-            coordinator=coordinator,
-            peer_node=nodes[0],
-            payload=payload,
-            authorization_timeout_seconds=authorization_timeout_seconds,
-        )
-    connection.sendall(response)
+        connection.sendall(response)
+        # Ordinary launch RPCs are single request/reply. Only a bounded
+        # manifest/chunk/commit transfer reuses its authenticated connection.
+        if not transfer or request["action"] == "commit":
+            return
 
 
 def serve_coordinator(arguments: argparse.Namespace) -> None:
@@ -346,6 +357,50 @@ def _local_response(disposition: str) -> bytes:
     return (
         '{"disposition":"' + disposition + '","verification":"pass"}\n'
     ).encode("ascii")
+
+
+class _CoordinatorTransferSession:
+    """One authenticated, ordered request/reply stream; no implicit reconnect."""
+
+    def __init__(self, arguments: argparse.Namespace, context: ssl.SSLContext) -> None:
+        self.arguments = arguments
+        self.context = context
+        self.connection: ssl.SSLSocket | None = None
+        self.failed = False
+
+    def __enter__(self) -> _CoordinatorTransferSession:
+        return self
+
+    def __exit__(self, *_exceptions: object) -> None:
+        if self.connection is not None:
+            self.connection.close()
+            self.connection = None
+
+    def __call__(self, payload: bytes) -> bytes:
+        if self.failed:
+            raise ProductionNativeLaunchServiceError("evidence transfer connection already failed")
+        try:
+            if self.connection is None:
+                args = self.arguments
+                raw = socket.create_connection(
+                    (args.coordinator_address, args.coordinator_port),
+                    timeout=float(args.timeout_seconds),
+                )
+                try:
+                    self.connection = self.context.wrap_socket(
+                        raw, server_hostname=args.coordinator_server_hostname)
+                except Exception:
+                    raw.close()
+                    raise
+                if production_launch_peer_certificate_sha256(self.connection) != args.coordinator_certificate_sha256:
+                    raise ProductionNativeLaunchServiceError("coordinator certificate digest disagrees")
+                self.connection.settimeout(float(args.timeout_seconds))
+            self.connection.sendall(payload)
+            return _receive_line(self.connection)
+        except Exception:
+            self.failed = True
+            self.__exit__()
+            raise
 
 
 def _coordinator_disposition(payload: bytes, expected: str) -> None:
@@ -881,13 +936,26 @@ def _node_request(
                 step_number=request.step_number,
                 trusted_uid=0,
             )
-            transfer_production_native_node_evidence_bundle(
-                bundle=bundle,
-                send=lambda value: _forward_to_coordinator(
-                    value, arguments, context
-                ),
+            with _CoordinatorTransferSession(arguments, context) as send:
+                transfer_production_native_node_evidence_bundle(bundle=bundle, send=send)
+            terminal_request = ProductionNativeLaunchClientRequest(
+                action="finalize",
+                run_id=request.run_id,
+                attempt_ordinal=request.attempt_ordinal,
+                job_id=request.job_id,
+                step_number=request.step_number,
+                terminal=terminal_record,
             )
+            response = _forward_to_coordinator(
+                encode_production_native_launch_client_request(terminal_request),
+                arguments,
+                context,
+            )
+            _coordinator_disposition(response, "terminal-retained")
         except Exception as exc:
+            # A lost or rejected terminal acknowledgement is also unfinished
+            # evidence transfer. Never leave later finalizers waiting for an
+            # owner that already raised; retain the sealed terminal for retry.
             with admissions_lock:
                 activations[key] = "terminal-pending-transfer"
                 admissions_lock.notify_all()
@@ -895,20 +963,6 @@ def _node_request(
                 "node evidence transfer preparation failed: "
                 f"{_failure_summary(exc)}"
             ) from exc
-        terminal_request = ProductionNativeLaunchClientRequest(
-            action="finalize",
-            run_id=request.run_id,
-            attempt_ordinal=request.attempt_ordinal,
-            job_id=request.job_id,
-            step_number=request.step_number,
-            terminal=terminal_record,
-        )
-        response = _forward_to_coordinator(
-            encode_production_native_launch_client_request(terminal_request),
-            arguments,
-            context,
-        )
-        _coordinator_disposition(response, "terminal-retained")
         with admissions_lock:
             activations[key] = (
                 "terminal-qualified"

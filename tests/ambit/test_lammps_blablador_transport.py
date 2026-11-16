@@ -145,6 +145,40 @@ def test_transport_calls_only_frozen_endpoint_and_preserves_raw_response() -> No
     assert "constrained" not in payload.decode("utf-8")
 
 
+@pytest.mark.parametrize("nodes,total_ranks", [(2, 8), (4, 8)])
+def test_agent_selected_topology_is_preserved_without_rewriting(nodes, total_ranks):
+    content = json.loads(provider_body())["choices"][0]["message"]["content"]
+    action = json.loads(content)
+    action.update(tool="submit_attempt", operation_id="lammps-attempt",
+                  launch={"nodes": nodes, "tasks": total_ranks})
+    raw = provider_body(content=json.dumps(action))
+    post = Post(BlabladorHttpResponse(status=200, body=raw))
+    decision = CanonicalLammpsAgentModel(LammpsBlabladorTransport(
+        api_key="secret-test-key", post=post,
+    )).decide(model_request())
+    assert decision.action.launch.nodes == nodes
+    assert decision.action.launch.tasks == total_ranks
+    assert len(post.calls) == 1
+    wire = json.loads(decision.response_payload)
+    assert base64.b64decode(wire["provider_response_base64"]) == raw
+
+
+def test_per_node_count_is_not_silently_converted_into_total_ranks():
+    from src.ambit.lammps_agent_model_adapter import LammpsAgentModelAdapterError
+
+    action = json.loads(json.loads(provider_body())["choices"][0]["message"]["content"])
+    action.update(tool="submit_attempt", operation_id="lammps-attempt",
+                  launch={"nodes": 4, "tasks": 2})
+    raw = provider_body(content=json.dumps(action))
+    post = Post(BlabladorHttpResponse(status=200, body=raw))
+    with pytest.raises(LammpsAgentModelAdapterError) as failure:
+        CanonicalLammpsAgentModel(LammpsBlabladorTransport(
+            api_key="secret-test-key", post=post,
+        )).decide(model_request())
+    assert failure.value.provider_response == raw
+    assert len(post.calls) == 1
+
+
 @pytest.mark.parametrize(
     ("body", "message"),
     (

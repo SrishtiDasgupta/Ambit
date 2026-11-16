@@ -1,5 +1,50 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Implement recorded invalid-action feedback within existing limits
+
+Added separate rejection checkpoints and model-visible validation feedback for
+typed invalid actions, with no silent repair or tool dispatch. Rejections consume
+model decision/time budgets and retain source bytes and usage. Restart and sealed
+replay preserve their history and limits. Added correction/repeated-rejection,
+deadline, foreign-identity, restart and tampering regressions. The user reports
+the nine-file agent/controller regression set passing, following the earlier
+targeted transfer, UDP, credential and prompt checks. The assistant did not run
+these tests; earlier pending portable-test checkpoints are superseded.
+The next deployment must combine these changes with the already written native
+transfer, finalization and network corrections. Native verification and experiment
+freeze remain outstanding.
+
+## 2026-11-16 — Record prompt design now, freeze experiments after feasibility
+
+Updated the canonical plan and existing prompt protocol with the approved
+development/freeze distinction, instruction disclosure and conditional study
+claims. Simplified task/system prose and clarified total ranks versus ranks per
+node in provider tool documentation. Added tests that preserve different selected
+topologies and reject an invalid count without silent correction. Tests are
+pending; typed validation feedback and its accounting/replay still need completion.
+Native transfer and observation corrections remain in progress. No experimental
+generation, new agentic run or numerical result is admitted by these edits.
+
+## 2026-11-16 — Transfer bottleneck confirmed; remove per-chunk TLS setup
+
+The user reported all eight targeted regression files passing. Read retained job
+14556 transfer receipts: four concurrent 123–150 MB packages needed 473–525 seconds
+and approximately 4,000 chunks each. Source opened a connection per chunk.
+Implemented one authenticated stream per package with unchanged durable chunk and
+commit validation, plus socket/store recovery regressions. These new tests await
+execution; native build/deployment and timed verification remain pending. No agent
+prompt or input-interface changes were made.
+
+## 2026-11-16 — Correct finalization recovery and observation diagnostics
+
+At the user's direction, deferred agent prompt/input changes. Job 14556 ran the
+simulation/restart check successfully but Slurm cleanup outlasted the status
+budget. Added terminal-acknowledgement failure recovery, UDP connect validator
+correction, and retained verified credential prefix diagnostics for controllers
+without terminal proposals. Wrote focused rejection/recovery/replay regressions;
+user test execution and native verification are pending. Prepared a read-only
+job 14556 transfer timing query to investigate remaining cleanup delay.
+
 ## 2026-11-16 — Native service update completed; preserve rejected model replies
 
 Verified all 18 native update host recaps and active generation checks. Installed

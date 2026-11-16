@@ -106,6 +106,21 @@ def test_missing_boundary_cannot_be_synthesized_after_exit(tmp_path, monkeypatch
     assert not (output / "credential-capture/SHA256SUMS").exists()
 
 
+def test_incomplete_workflow_retains_verified_snapshots_without_claiming_terminal_coverage(tmp_path, monkeypatch):
+    captured, frozen, output, args = fixture(tmp_path, monkeypatch)
+    record(captured, frozen, args)
+    with pytest.raises(lifecycle.ControllerCredentialLifecycleIncompleteError) as failure:
+        finish(captured, frozen, output, args)
+    prefix = failure.value.prefix
+    assert prefix["snapshot_count"] == 1
+    assert prefix["annotation_count"] == 1
+    assert prefix["complete"] is False
+    assert prefix["continuous_coverage"] is False
+    assert prefix["reason"] == "controller-terminal-proposal-missing"
+    assert not (output / "credential-capture/SHA256SUMS").exists()
+    assert lifecycle.verify_controller_credential_prefix(**args)["snapshot_count"] == 1
+
+
 def test_invalid_peer_does_not_trigger_sampling(tmp_path, monkeypatch):
     captured, frozen, _output, _args = fixture(tmp_path, monkeypatch)
     payload = _canonical({"schema_version": "ambit.controller-capture-request/v0.1", "action": "record", "run_id": frozen.run_id,

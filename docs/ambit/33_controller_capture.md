@@ -1,5 +1,23 @@
 # Generic controller enrollment, launch and phase capture
 
+## Credential prefixes for incomplete controllers — 2026-11-16
+
+Both wfdiag-20261116-001 controllers exited without a terminal proposal. Every
+exported credential snapshot ended before the next recorded boundary or observed
+process exit. Thus missing terminal metadata, rather than a demonstrated timing
+overlap, explains rejection at the lifecycle completeness gate.
+
+Finalization now independently replays the retained prefix when the terminal
+proposal is absent and raises `ControllerCredentialLifecycleIncompleteError`
+carrying `ambit.controller-credential-prefix/v0.1`. The launcher retains this
+receipt in `credential-prefix.json` and its incomplete report. It identifies the
+missing terminal proposal and counts verified snapshots, with `complete=false`,
+`continuous_coverage=false`, and no full workflow qualification. The error remains
+an explicit incomplete lifecycle; neither the credential lifecycle nor the outer
+capture receives a successful complete seal. Invalid snapshots still fail replay.
+Native process exit does not manufacture controller intent. Regression tests
+cover real snapshot replay and launcher failure isolation; execution is pending.
+
 ## Native passive launch exposed the remaining credential timing dependency — 2026-11-14
 
 Native run `controller-capture-qualification-20261114-passive-launch-001` did not

@@ -1,5 +1,49 @@
 # Slurm-native distributed capture
 
+## Reuse authenticated connections for evidence transfer — 2026-11-16
+
+Retained job 14556 receipts show 123,444,064–150,221,371 bytes per node,
+3,821–4,639 chunks per package and 472.7–525.2 seconds to commit each package.
+The four transfers overlapped. Source inspection shows the previous sender opened
+a fresh TCP/TLS connection for every begin, chunk and commit. This establishes
+connection churn as an implementation cost, without attributing all measured
+time to it or excluding disk/fsync and replay costs.
+
+The native transfer sender now reuses one authenticated connection per bundle.
+The coordinator retains authenticated peer-node binding across its ordered
+begin/chunk/commit exchanges; ordinary launch RPCs remain single exchanges.
+Frame bounds, per-chunk durable acknowledgement, manifest/file hashes, committed
+evidence checks and terminal acknowledgement remain unchanged. Clean EOF between
+frames ends a stream; EOF within a frame remains an error. An idle stream has a
+timeout. Failed sends close the connection without implicit reconnect/retry;
+existing explicit transfer recovery remains responsible for retained chunks.
+
+The user reported the preceding finalization, UDP and credential regression set
+passing. New connection tests transfer a real evidence bundle over socket pairs
+through the actual receiver/store and verify byte equality, one connection,
+certificate rejection, truncated frames and no hidden reconnect. TLS identities
+are controlled in these portable fixtures; tests have not yet been run and they
+do not establish encrypted platform transport performance. Native deployment and
+timed verification are pending. Agent prompts and input presentation are unchanged.
+
+## Terminal acknowledgement recovery — 2026-11-16
+
+Job 14556 completed its simulation and restart check. Node supervisor journals
+show finalization at 09:45:34–36 UTC, while later resident-service epilog requests
+timed out waiting for a finalization owner. Source review found that the final
+coordinator acknowledgement lay outside the exception handler that releases the
+`finalizing` state. An exception there could strand later finalizers indefinitely.
+That acknowledgement and its validation now share the transfer failure handler:
+failure retains the sealed terminal, sets `terminal-pending-transfer`, and notifies
+waiters. A later explicit finalization retries transfer/acknowledgement without
+re-finalizing sensors. It never claims success without coordinator confirmation.
+
+New regressions inject transport failure and an invalid acknowledgement, then
+check recovery with the same retained terminal. Tests are written, not yet run.
+The retained journal does not prove this path was the only source of job 14556's
+delay. Transfer timing inspection and native verification remain required; no
+polling budget, Slurm terminal semantics or scientific task requirements changed.
+
 ## Purpose
 
 This profile removes controller-selected compute hosts, per-job Ansible

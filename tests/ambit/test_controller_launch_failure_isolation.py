@@ -83,6 +83,26 @@ def test_failed_source_finalization_does_not_skip_remaining_sources(tmp_path, mo
     assert 'terminate-child' not in events and 'terminate-scope' not in events
 
 
+def test_incomplete_credential_prefix_is_retained_without_promoting_capture(tmp_path, monkeypatch):
+    events, options = setup_launch(tmp_path, monkeypatch, returncode=7)
+    error = module.ControllerCredentialLifecycleIncompleteError({
+        'snapshot_count': 2, 'annotation_count': 0,
+        'complete': False, 'continuous_coverage': False,
+    })
+    def incomplete(**_):
+        raise error
+    monkeypatch.setattr(module, 'finalize_controller_credentials', incomplete)
+    report = module.launch_controller(**options)['launch_result']
+    assert report['process_returncode'] == 7
+    assert report['observation_complete'] is False
+    assert report['credential_capture'] is None
+    assert report['credential_prefix_capture'] == error.prefix
+    assert report['observation_failures']['credentials/finalize']['error_type'] == 'ControllerCredentialLifecycleIncompleteError'
+    assert json.loads((tmp_path / 'output/credential-prefix.json').read_text()) == error.prefix
+    assert not (tmp_path / 'output/SHA256SUMS').exists()
+    assert 'terminate-child' not in events and 'terminate-scope' not in events
+
+
 def test_cleanup_failure_cannot_hide_earlier_task_outcome(tmp_path, monkeypatch):
     events, options = setup_launch(tmp_path, monkeypatch, network_finalization_failure=True)
     activate = module.activate_controller_network_capture

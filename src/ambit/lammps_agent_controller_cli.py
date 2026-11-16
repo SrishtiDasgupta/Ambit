@@ -332,6 +332,9 @@ def _report(result: LammpsAgentControllerPackage) -> dict[str, object]:
         "reason": controller.reason,
         "final_stage": controller.final_stage.value,
         "total_calls": controller.total_calls,
+        "rejected_decision_count": len(controller.rejections),
+        "decision_attempt_count": len(controller.turns) + len(controller.rejections)
+        + (1 if failure is not None else 0),
         "submission_count": controller.submission_count,
         "retry_count": controller.retry_count,
         "input_tokens": controller.input_tokens,
