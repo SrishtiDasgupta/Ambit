@@ -71,8 +71,24 @@ _ACTION_FIELDS = {"artifact_ids", "attempt_id", "command", "inspection", "launch
 class LammpsAgentModelAdapterError(LammpsAgentDecisionError):
     """Raised when the provider-neutral model boundary disagrees."""
 
-    def __init__(self, message: str) -> None:
-        super().__init__("model-adapter-invalid", message=message)
+    def __init__(
+        self,
+        message: str,
+        *,
+        reason_code: str = "model-adapter-invalid",
+        provider_request: bytes | None = None,
+        provider_response: bytes | None = None,
+        input_tokens: int = 0,
+        output_tokens: int = 0,
+    ) -> None:
+        super().__init__(
+            reason_code,
+            message=message,
+            provider_request=provider_request,
+            provider_response=provider_response,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+        )
 
 
 class LammpsAgentModelTransport(Protocol):
@@ -354,4 +370,18 @@ class CanonicalLammpsAgentModel:
                 output_tokens=document["output_tokens"],
             )
         except (TypeError, ValueError, LammpsAgentControllerError) as exc:
-            raise LammpsAgentModelAdapterError("model action is invalid") from exc
+            # Identity and provider-byte digests have passed above. Preserve the
+            # exact bound exchange even when its proposed action cannot decode.
+            # Invalid usage values remain in the raw reply, not token totals.
+            def usage(field: str) -> int:
+                value = document[field]
+                return value if type(value) is int and value >= 0 else 0
+
+            raise LammpsAgentModelAdapterError(
+                "model action is invalid",
+                reason_code="model-action-invalid",
+                provider_request=provider_request,
+                provider_response=provider_response,
+                input_tokens=usage("input_tokens"),
+                output_tokens=usage("output_tokens"),
+            ) from exc

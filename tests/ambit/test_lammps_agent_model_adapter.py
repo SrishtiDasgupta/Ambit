@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -151,6 +152,68 @@ def test_adapter_binds_identity_action_usage_and_raw_provider_bytes() -> None:
     assert transport.requests[0][0] == encode_lammps_agent_model_request(
         request()
     )
+
+
+@pytest.mark.parametrize("change", ["unknown-tool", "invalid-launch"])
+def test_rejected_action_keeps_the_bound_provider_exchange(change: str) -> None:
+    document = json.loads(response())
+    if change == "unknown-tool":
+        document["action"]["tool"] = "invented_tool"
+    else:
+        document["action"]["launch"] = {"nodes": -1}
+    transport = Transport(canonical(document))
+
+    with pytest.raises(LammpsAgentModelAdapterError) as failure:
+        CanonicalLammpsAgentModel(transport).decide(request())
+
+    error = failure.value
+    assert error.reason_code == "model-action-invalid"
+    assert error.provider_request == base64.b64decode(document["provider_request_base64"])
+    assert error.provider_response == base64.b64decode(document["provider_response_base64"])
+    assert (error.input_tokens, error.output_tokens) == (123, 17)
+    assert len(transport.requests) == 1  # A rejected action must not trigger another model call.
+
+
+def test_foreign_response_is_not_retained_as_this_runs_provider_exchange() -> None:
+    with pytest.raises(LammpsAgentModelAdapterError) as failure:
+        CanonicalLammpsAgentModel(Transport(response(run_id="foreign-run"))).decide(request())
+    assert failure.value.provider_request is None
+    assert failure.value.provider_response is None
+
+
+def test_rejected_action_provider_bytes_survive_sealing_and_independent_replay(
+    tmp_path: Path,
+) -> None:
+    from src.ambit.lammps_agent_controller_package import (
+        run_lammps_agent_controller_package,
+        verify_lammps_agent_controller_package,
+    )
+
+    document = json.loads(response())
+    document["action"]["tool"] = "invented_tool"
+    transport = Transport(canonical(document))
+    backend = Backend()
+    result = run_lammps_agent_controller_package(
+        harness=LammpsWorkflowHarness(facts=runtime_facts(), backend=backend),
+        model=CanonicalLammpsAgentModel(transport),
+        model_configuration=configuration(),
+        system_prompt=SYSTEM_PROMPT,
+        task_prompt=TASK_PROMPT,
+        destination=tmp_path / "rejected-action",
+    )
+
+    replayed = verify_lammps_agent_controller_package(result.destination)
+    assert replayed == result
+    failure = replayed.controller.model_failure
+    assert failure is not None
+    assert failure.reason_code == "model-action-invalid"
+    assert failure.provider_request == base64.b64decode(document["provider_request_base64"])
+    assert failure.provider_response == base64.b64decode(document["provider_response_base64"])
+    assert replayed.controller.input_tokens == 123
+    assert replayed.controller.output_tokens == 17
+    assert replayed.controller.total_calls == 0
+    assert backend.launches == []
+    assert len(transport.requests) == 1
 
 
 @pytest.mark.parametrize(

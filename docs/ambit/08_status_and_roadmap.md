@@ -1,5 +1,36 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Native service update completed; preserve rejected model replies
+
+Verified all 18 native update host recaps and active generation checks. Installed
+release `9d65659f...` selects the newly qualified executable collectors. Workflow
+qualification is still pending. Corrected the model adapter's action rejection
+path to retain the validated provider exchange and valid usage in existing failure
+packages. Regression tests include independent sealed replay and no tool/model
+retry; the user reported the three relevant regression files passing. Pair 005's discarded fifth
+reply remains unavailable; credential/network capture failures remain open.
+
+## 2026-11-16 — Replacement executable collectors passed node4 calibration
+
+Read all four job 14555 handoff stderr files: the installed collector rejected
+`--mark-scope mount`. Fresh qualification 20261116-001 passed live cells and
+independent local/shared-copy semantic replay. Collected 18 current unit snapshots
+and prepared a guarded immutable collector/profile/native runtime update using
+the exact passing receipt. Static checks passed; deployment and full workflow
+validation are pending. Model failure evidence, credential finalization and agent
+network capture remain open. No full workflow or scientific result is claimed.
+
+## 2026-11-15 — Pair 005 ran both programs and exposed task/capture failures
+
+Read both zero-exit program outputs rather than equating pair_rc=0 with utility.
+Both packages report incomplete: deterministic diagnostic evidence unavailable
+after one reported submission; agent model-adapter-invalid at turn 5 after four
+tool calls and no reported submission. Process/filesystem receipts are clean and
+passive joins match supplied occurrences, while both credential finalizations and
+agent network capture failed. Prepared a bounded read-only evidence export before
+changing behavior or repeating workflows. No scientific result or complete job
+graph qualification is claimed.
+
 ## 2026-11-15 — Confirmed pair 004 control mode blockers without another launch
 
 Read the successful audit: the actual protected reader rejected the two 0444

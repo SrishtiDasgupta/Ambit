@@ -1,5 +1,21 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Rejected model action evidence — 2026-11-16
+
+The canonical model adapter now preserves the bounded provider request and reply
+after their digests and run/turn/provider/model identity have passed validation,
+when decoding the proposed action fails. The existing model-failure v0.3 record
+can carry these bytes and valid nonnegative token counts with reason
+`model-action-invalid`; no field or wire schema changes. Invalid token counts
+remain excluded from totals. Foreign responses and responses whose provider-byte
+digests disagree are rejected before attaching their exchange as this run's
+failure evidence. No new provider call or tool execution is introduced. The
+previous run's discarded reply cannot be recovered by this change.
+
+Regression tests cover rejected tool/launch inputs, foreign identity rejection,
+and sealed package replay retaining provider bytes and usage without submitting
+a tool call. The user reported the adapter, controller and controller-package regression files passing on 2026-11-16.
+
 ## Private launch exception diagnostics — 2026-11-15
 
 `ambit.controller-launch-diagnostic/v0.1` is a private receiver stderr record,

@@ -1,5 +1,40 @@
 # AMBIT Production Readiness and Release Gates
 
+## Native update verified on 18 hosts; workflow validation pending — 2026-11-16
+
+The update log verifies active services using release `9d65659f...` and selected
+profile SHA256 `3bbd85a8...` on the expected hosts; all 18 recaps report zero
+failures and no unreachable hosts. Matching executable collectors and native
+helper are installed. Full workflow execution remains unqualified. A separate
+model adapter correction now retains validated provider bytes on action decode
+failure; the user reported the adapter, controller and controller-package regression files passing. Credential
+finalization and agent network capture remain open, preventing a clean paired
+measurement claim.
+
+## Replacement executable collectors qualified on node4; update pending — 2026-11-16
+
+Qualification `trusted-executable-authority-qualification-20261116-001` passed
+all live cells plus independent local and copied-package replay. Job 14555's
+handoff failed because the installed collector rejected `--mark-scope mount`.
+The replacement supports that option; the rebuilt native archive also accepts
+rank-registration help. Prepared an immutable collector/profile/native service
+update bound to the exact passing receipt and 18 current unit snapshots. Static
+checks passed; the update has not yet run. Node4 calibration does not establish
+cluster-wide workflow readiness. Both incomplete controller tasks and remaining
+credential/network/model diagnostic failures still prevent scientific measurement.
+
+## Pair 005 reached controller execution; task/instrument blockers remain — 2026-11-15
+
+Both policy programs executed and returned 0; their task dispositions are both
+incomplete. Deterministic reports one submission then unavailable diagnostic
+evidence; agentic reports a model-adapter error on turn 5 before any reported
+submission. Both root process/filesystem receipts are clean within their stated
+coverage, and passive joins matched all supplied successful-exec occurrences.
+Credential finalization failed for both; agent network health/finalization failed.
+Neither capture is complete. Worker coverage and actual scheduler/utility results
+are not established by these summaries. Retained journal/collector export and
+investigation are next; do not rerun or score R/G/A/E/U from this checkpoint.
+
 ## Retained control-file blockers confirmed; corrections passed portable tests — 2026-11-15
 
 The read-only pair 004 audit reproduced rejection of classification/network

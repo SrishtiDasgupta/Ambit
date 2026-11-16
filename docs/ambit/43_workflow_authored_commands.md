@@ -1,5 +1,75 @@
 # Workflow-authored commands and operational scripts
 
+## Matching native services deployed; rejected action evidence correction — 2026-11-16
+
+Reviewed `temp/native-update-20261116-001.log`: all 18 hosts passed active service
+and selected profile verification for release
+`9d65659fffc033cef58461ac39d9750c9e76f4af33c14d8bf457f7e85e9d04c1`,
+profile SHA256
+`3bbd85a87fa9055d7cbf5eea6d3fcc6540a299a331784238e9cd1f72777a00c7`.
+No complete workflow has yet validated this deployed combination.
+
+Implemented retention of the already identity/digest-validated provider exchange
+when action decoding fails. The existing sealed failure package carries those
+bytes and valid token usage with `model-action-invalid`, without retrying the
+model or executing the rejected action. This corrects lost diagnostics; it does
+not establish the cause of pair 005's missing fifth reply or repair that run.
+Added direct rejection and end-to-end sealed replay regressions. The user reported
+the adapter, controller and controller-package test files passing on 2026-11-16. Credential finalization and agent network capture
+remain unresolved.
+
+## Qualified replacement collector set; deployment prepared — 2026-11-16
+
+The retained job 14555 handoff stderr on nodes4–7 identifies the startup cause:
+the installed collector rejected `--mark-scope mount` and exited before readiness.
+Historical service journal entries also contain a rejected `register-rank`; those
+entries alone do not establish that dispatch failure occurred in job 14555.
+The rebuilt native archive accepts `register-rank --help`.
+
+On node4, qualification `trusted-executable-authority-qualification-20261116-001`
+passed all six live cells and independent local and copied-package semantic
+replays. Receipt SHA256 is
+`03cdd3aae9b23642f32b1e47ef572cc26db9a9cd73e850720bb18d72b5c4883f`.
+This qualifies the exact replacement handoff/successful-exec/BPF set on that node;
+it does not qualify a complete workflow or passive worker capture.
+
+Prepared `temp/native-update-20261116-001.yml` from the existing deployment
+playbooks and all 18 current service snapshots. It checks an empty cluster queue,
+unit definitions, source and installed bytes, retained hook interfaces, and the
+passing receipt before selecting a new immutable profile. The new profile changes
+only native runtime references, the three qualified executable collector paths,
+and their qualification receipt. Other sensors and workload settings are retained.
+Static YAML, profile derivation and digest checks passed. Service deployment and
+native workflow validation remain pending; agent model-failure retention,
+credential finalization and agent network capture remain separate open issues.
+
+## Pair 005 executed both controllers; tasks and capture remain incomplete — 2026-11-15
+
+Reviewed the successful orchestration's actual outputs. Both programs have recorded
+exit code 0, but both controller packages report `disposition=incomplete`.
+Deterministic output reports six tool calls, one submission and
+`diagnostic-evidence-unavailable`. Agent output reports four tool calls, no
+submission and turn-5 `model-adapter-invalid`/`model-decision-unavailable`, with
+nonzero recorded token usage. Submission counts are controller records, not
+independent proof of Slurm execution or absence of bypass paths.
+
+Both process and filesystem channel receipts report clean channels with zero
+record loss within their declared scopes. Passive successful-exec joins match
+three deterministic and one agentic occurrences, with zero unmatched records;
+immutable content identity is still unestablished. Both credential finalizations
+failed. Deterministic network receipt is clean; agentic network health/finalization
+failed. Neither outer capture was published as complete. Program exit, task
+completion and trace quality remain separate; no full workflow or scientific
+measurement is established by these receipts.
+
+Prepared a bounded read-only export of both controller packages, selected workflow
+files and collector diagnostics/proofs to the Mac. It records omitted files and
+per-file hashes and does not claim to be a complete raw-capture export. Source
+controller manifests are checked read-only; large raw/binary records remain on
+the host. This is investigation of retained evidence, not another workflow run.
+No cause for the model, submission or collector failures is inferred before
+inspecting those sources.
+
 ## Pair 004 retained audit confirmed control-reader rejection — 2026-11-15
 
 The user-run read-only audit returned zero. The existing trusted reader rejected
