@@ -81,6 +81,16 @@ for iteration in range(30 if len(sys.argv)>1 and sys.argv[1]=='unrelated' else 1
 '''
 
 
+def stage_network_worker(path: Path) -> None:
+    """Create the exact read-only control script despite the private umask."""
+    descriptor=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
+    with os.fdopen(descriptor,'wb') as target:
+        target.write(NETWORK_WORKER.encode())
+        target.flush()
+        os.fchmod(target.fileno(),0o444)
+        os.fsync(target.fileno())
+
+
 def read_network_witnesses(output: str, *, repeated: bool = False) -> list[dict]:
     """Read control outputs as resource witnesses, never as actor authority."""
     rows = []
@@ -288,7 +298,15 @@ def replace_stack(path: Path, expected: bytes, replacement: bytes, *, owner: int
             os.unlink(name)
 
 
-def check_work(output: str, job: int, host: str) -> set[tuple[int, int]]:
+def check_work(output: str, job: int, host: str, *, network_actors: bool = False) -> set[tuple[int, int]]:
+    if network_actors:
+        # Both frames are produced by this opt-in control. Validate the closed
+        # network witness format before separating it from rank markers. Do not
+        # ignore arbitrary stdout or treat printed PIDs as platform attribution.
+        if len(read_network_witnesses(output))!=2:
+            raise ValueError('two distinct network rank reports are required')
+        output='\n'.join(line for line in output.splitlines()
+                         if not line.startswith('AMBIT_OBSERVER_NETWORK|'))
     rows = []
     for line in output.splitlines():
         match = re.fullmatch(r'AMBIT_OBSERVER_WORK\|(\d+)\|(\d+)\|([01])\|([A-Za-z0-9-]+)', line)
@@ -878,9 +896,7 @@ def main() -> int:
                 + '; if true < ' + filesystem_witness['missing']['path'] + '; then exit 42; fi')
             if args.network_actors:
                 worker = assets / 'network-worker.py'
-                descriptor = os.open(worker,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o444)
-                with os.fdopen(descriptor,'wb') as target:
-                    target.write(NETWORK_WORKER.encode()); target.flush(); os.fsync(target.fileno())
+                stage_network_worker(worker)
                 save(root / 'network-worker-source.json',dict(path=str(worker),
                     sha256=hashlib.sha256(NETWORK_WORKER.encode()).hexdigest()))
                 work_command += '; exec /usr/bin/python3.10 -I -S ' + shlex.quote(str(worker))
@@ -993,12 +1009,19 @@ def main() -> int:
                     unrelated_launch=dict(pid=unrelated.pid,parent_pid=os.getpid(),uid=account.pw_uid,
                                           before_boot_ns=before,argv=argv)
                     save(root / 'unrelated-network.request.json',unrelated_launch)
-                rc, output, _ = command(case, ['/usr/bin/srun', '--jobid=' + str(job), '--nodes=1',
+                rc, output, work_error = command(case, ['/usr/bin/srun', '--jobid=' + str(job), '--nodes=1',
                     '--ntasks=2', '--mpi=none', '--time=00:00:30', '--chdir=/',
                     '/bin/sh', '-c', work_command], user=True, timeout=45)
-                rows = check_work(output, job, host)
                 if rc:
+                    result['work_failure']=dict(case=case,returncode=rc,
+                        stdout_tail=output[-4096:],stderr_tail=work_error[-4096:])
                     raise ValueError('native work failed; observer continuation not qualified')
+                try:
+                    rows = check_work(output, job, host, network_actors=args.network_actors)
+                except ValueError:
+                    result['work_validation_failure']=dict(case=case,returncode=rc,
+                        stdout_tail=output[-4096:],stderr_tail=work_error[-4096:])
+                    raise
                 if args.network_actors and case in ('healthy','paused'):
                     seen=read_network_witnesses(output)
                     if len(seen)!=2:

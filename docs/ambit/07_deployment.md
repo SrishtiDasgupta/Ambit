@@ -2,6 +2,42 @@
 
 ## Controlled network actors, same-user unrelated activity — candidate 2026-11-16
 
+The user reports both updated network actor and native-driver modules passing,
+including actual shell/exec/staged-worker framing. Prepared fresh
+`temp/slurm-observer-network-actors-003-inputs.json` with ID
+`obsh-20261116-neta-003`; artifact pins and selected controls are unchanged from002.
+Run the Mac wrapper with this003 input and `temp/obsh-20261116-neta-003.log`.
+Only the corrected administrative driver is copied; no artifact rebuild or White
+Lion repository pull is needed. Native result is pending.
+
+Neta-002 reaches rank-output validation but fails because the original parser
+allows only rank markers, rejecting the new declared network witness records.
+All recorder/cleanup/rollback checks pass. The corrected opt-in parser validates
+both closed frame types; tests now execute actual local shell/exec/staged-script
+composition as well as hostile frame substitutions. Updated portable verification
+is pending; do not reuse neta-002. No native rebuild is needed for this driver fix.
+
+The user reports the corrected staged-file regression module passing. Fresh
+`temp/slurm-observer-network-actors-002-inputs.json` selects ID
+`obsh-20261116-neta-002`, retaining all neta-001 artifact hashes and actor-control
+selection. The Mac stages the corrected driver and explicitly0444 worker source;
+no rebuild or White Lion pull is required. Use the wrapper procedure below with
+the new002 input/log names. Native outcome remains pending.
+
+The read-only work audit now confirms the staging cause on every host: root-owned
+worker0400, Python EACCES on script open, and baseline return code2. Earlier file
+denied/missing diagnostics are deliberate file-control outcomes. No retained
+permissions were changed. Await the new staged-file regression result before a
+fresh native ID; do not reuse neta-001.
+
+Neta-001 failed before baseline completion on all four nodes; collectors,
+observer cleanup and original plugstack restoration passed. Read-only diagnostic
+`temp/slurm-observer-network-actor-audit-001.yml` reads only retained bounded
+baseline logs (checking their manifest hashes) and worker metadata. It submits
+no work and changes no target files. Source staging is corrected to set0444
+explicitly despite private umask0077; portable verification and native cause
+confirmation are pending. Fresh native ID is required after those checks.
+
 The user reports the updated network-controls, native-driver and passive-capture
 test modules passing on the Mac, with the Linux refusal test explicitly gated.
 Prepared `temp/slurm-observer-network-actors-001-inputs.json`: fresh ID

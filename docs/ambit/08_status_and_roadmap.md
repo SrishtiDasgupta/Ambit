@@ -1,5 +1,47 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Combined-output regressions pass; neta-003 prepared
+
+User reports network actor and native-driver portable modules passing after the
+closed two-frame parsing correction, including the actual shell/staged-worker
+test. Prepared fresh neta-003 inputs with unchanged sensor/runtime hashes and
+the corrected Mac-staged administrative driver. Native verification is pending.
+
+## 2026-11-16 — Neta-002 exposes output parser integration defect
+
+All four native runs stop at strict marker parsing; recorders, cleanup and exact
+rollback pass. The new worker's network witness records were fed to a parser that
+only accepts rank markers. Corrected explicitly selected parsing to validate both
+closed types, preserving rejection of unknown/duplicate/foreign output. Added
+actual shell/exec/staged-worker regression rather than only separate helper tests.
+Return codes are checked first and validation failures retain bounded diagnostics.
+Portable rerun and fresh native qualification are pending; actor checks are open.
+
+## 2026-11-16 — Staged-worker regression passes; fresh actor run prepared
+
+User reports the network-control module passing after explicit0444 creation,
+including the staged-file execution test under private umask. Prepared neta-002
+inputs using unchanged sensor/runtime hashes and the corrected Mac-staged driver.
+Failed neta-001 is retained. Native actor qualification remains pending.
+
+## 2026-11-16 — Neta-001 retained work audit confirms script EACCES
+
+All four protected baseline logs report Python unable to open the root-owned0400
+worker script, returning2. This confirms the umask/staging defect rather than a
+sensor failure; preceding denied/missing file messages are intentional controls.
+Explicit0444 staging and a real staged-file regression are prepared. Updated
+portable verification remains awaited before a fresh native actor-control run.
+
+## 2026-11-16 — Diagnose neta-001 first-case failure and correct script staging
+
+All four first work cases failed while collectors exited cleanly and cleanup/
+rollback passed. Source creation used0444 under umask0077, yielding0400 instead
+of the intended rank-readable script. Added regression for actual file staging,
+mode/content/reuse and execution; creation now explicitly sets0444. Retained
+baseline logs/metadata are requested read-only before asserting the native cause.
+Future failed receipts include bounded work stderr/stdout to avoid another remote
+diagnostic cycle. Portable rerun and fresh native gate remain pending.
+
 ## 2026-11-16 — Network actor regressions pass; native inputs prepared
 
 User reports the network actor, native-driver and passive-capture portable

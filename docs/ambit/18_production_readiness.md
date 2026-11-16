@@ -1,5 +1,59 @@
 # AMBIT Production Readiness and Release Gates
 
+## Neta-002 rejects mixed declared stdout; parser correction pending — 2026-11-16
+
+Updated portable result: user reports both network-control and native-driver
+modules passing, including actual shell/exec/staged-worker integration. Fresh
+native ID `obsh-20261116-neta-003` is prepared with unchanged artifact hashes.
+Native actor qualification remains pending; earlier failed IDs stay immutable.
+
+Reviewed all four receipts: jobs14612/14610/14611/14613 on nodes4/5/6/7 stop at
+`native task output identity disagrees`, before any case is admitted. All six
+recorders exit0, cleanup passes and original plugstack hash is restored. Source
+review reproduces a deterministic test-driver defect: the unchanged strict rank
+parser rejects the new network witness frames. Native actor qualification remains
+unreached; current receipts alone do not establish work return codes because the
+old parser ran before their check.
+
+Opt-in parsing now validates exactly two distinct closed-schema network witness
+frames before separating them from the two exact job/step/rank/host markers.
+Unexpected text, missing/duplicate/malformed witnesses and foreign markers still
+fail; historical marker-only mode stays strict. Added regressions for those cases
+and actual local shell/exec/staged-worker output from two processes. Work return
+codes are now checked before output parsing, and failed validation exports bounded
+stdout/stderr tails for diagnosis. Updated portable verification is pending.
+No source-health, actor identity or native outcome criterion is weakened.
+
+## Neta-001 fails first work case; staging correction pending — 2026-11-16
+
+Latest portable result: user reports the network-control module passing,
+including actual staged-file mode/content/execution under umask0077. Prepared
+fresh native ID `obsh-20261116-neta-002` with unchanged sensor/runtime artifacts.
+Native verification is pending; this portable pass does not close actor controls.
+
+Native cause now confirmed from all four read-only fetched reports: worker source
+is root-owned0400 and Python reports EACCES opening `network-worker.py`; baseline
+work returns2. The filesystem denied/missing messages preceding it are intended
+negative controls, not this work failure. The explicit0444 creation correction is
+implemented and staged; its updated portable result is still awaited. Retained
+neta-001 files were not modified and no replacement job was submitted by diagnosis.
+
+Reviewed all four receipts: jobs14608/14609/14606/14607 on nodes4/5/6/7 fail
+before completing baseline work. All six recorders exit0, owned observer cleanup
+passes and original plugstack checksum2394e611… is restored. The later missing
+rank-notice error is a consequence of not reaching the healthy/paused cases;
+network actor checks were not reached. Do not reuse the failed ID.
+
+Source review finds script creation requested0444 under driver umask0077, which
+produces0400 and prevents ordinary ranks reading the root-owned script. Worker
+creation now sets0444 explicitly on its owned descriptor after writing. Added a
+regression staging under0077, asserting exact permissions/content, refusing reuse
+and executing that actual file. Read-only retained baseline logs and worker mode
+are requested to confirm the native cause. Portable rerun remains pending.
+Future workload failures also export bounded stdout/stderr tails in the native
+receipt; immutable full logs remain unchanged. No sensor or production workflow
+behavior changes, no loss check relaxation, no native pass claimed.
+
 ## Controlled native network actor gate implemented, verification pending — 2026-11-16
 
 Latest verification: user reports the three requested updated portable modules

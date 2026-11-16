@@ -67,6 +67,35 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Parser integration regressions pass; neta-003 prepared.** User reports both
+requested modules passing, including actual combined shell/worker output.
+Fresh003 retains the artifact pins and selected actor controls. Next is native
+receipt review; actor coverage remains open until that gate passes.
+
+**Neta-002 parser integration failure, candidate corrected:** all recorders and
+cleanup/rollback pass, but original rank-only parser rejects new network report
+frames. Explicit actor mode now validates both closed frame types, with actual
+shell/exec/staged-worker and hostile-output regressions. Await portable results
+before a fresh native ID. Actor qualification has not been reached or closed;
+source health and native identity criteria remain unchanged.
+
+**Staged-file regression passes; neta-002 prepared.** User reports the module
+passing, including actual staged worker execution under umask0077. Fresh002
+input keeps artifact pins unchanged and stages the corrected administrative
+driver from the Mac. Await native receipts before closing selected actor controls.
+
+**Neta-001 cause confirmed read-only:** all four worker scripts are root0400 and
+baseline stderr reports Python EACCES on script open, exit2. The source staging
+fix sets0444 explicitly; no retained evidence or permissions were changed.
+Await the staged-file regression result, then use a fresh actor-control ID.
+
+**Neta-001 actor gate not reached:** baseline work failed on every host, while
+all recorders, observer cleanup and exact rollback passed. Corrected source
+staging under private umask (explicit0444 instead of masked0400), with actual
+staged-file execution regression. Read-only baseline log/mode confirmation and
+portable rerun are pending before a fresh actor-control ID. No further sensor
+change or broad native rerun is justified by the current work failure.
+
 **TCP/UDP actor portable checks pass; native gate prepared.** User reports all
 three requested modules passing, with Linux refusal explicitly gated on the Mac.
 Fresh ID `obsh-20261116-neta-001` uses the existing net-004 artifacts and revised

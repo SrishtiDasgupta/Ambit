@@ -2,6 +2,21 @@
 
 ## Administrative network actor control receipt — 2026-11-16
 
+Actor-control stdout admits two declared frame types only when explicitly enabled:
+exact rank markers and exactly two distinct network witness records with the
+closed field set. Unknown lines and malformed/duplicate frames remain invalid;
+default marker-only mode does not accept network frames. This parsing is not
+platform attribution. Failed output checks now retain optional
+`work_validation_failure` with case, actual return code and bounded output tails.
+Return-code failure takes precedence over output validation; no unknown outcome
+is promoted to success from printed markers.
+
+Failed work cases now retain optional `work_failure` with case, return code and
+bounded4096-character stdout/stderr tails. These describe administrative test
+work only, not source completeness or workflow outcome inference. Full logs stay
+immutable. The staged control script explicitly receives0444 permissions on its
+new owned descriptor; no retained artifact is chmodded in place or replaced.
+
 The portable test-only traffic mode prints the same port-witness shape but does
 not establish refusal. Raw admission continues to require the actual failed
 connect for that port. It is not selected by the native driver. Timeouts keep

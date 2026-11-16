@@ -1,5 +1,9 @@
 """Known socket calls, native identities and deliberately unrelated activity."""
 from dataclasses import replace
+import os
+import stat
+import json
+import shlex
 import subprocess
 import sys
 
@@ -9,6 +13,40 @@ from tests.ambit.test_slurm_observer_native_qualification import controls
 from tests.ambit.test_network_socket_operation_v03 import record, ipv4
 from src.ambit.network_socket_operation_v03 import encode_network_socket_operation_record_v03 as encode
 from src.ambit.schemas.network_sensor_records import NetworkOperation as Op, NetworkTransport as Transport
+
+
+def test_staged_worker_is_readable_under_the_actual_private_driver_umask(tmp_path):
+    path=tmp_path/'network-worker.py'
+    original=os.umask(0o077)
+    try:
+        controls.stage_network_worker(path)
+    finally:
+        os.umask(original)
+    assert stat.S_IMODE(path.stat().st_mode)==0o444
+    assert path.read_text()==controls.NETWORK_WORKER
+    with pytest.raises(FileExistsError):
+        controls.stage_network_worker(path)
+    # Exercise the staged file, not only the embedded -c string. The Linux
+    # refusal gate remains separate from portable traffic verification.
+    result=subprocess.run([sys.executable,'-I','-S',str(path),'traffic-only'],
+                          capture_output=True,text=True,timeout=10)
+    assert result.returncode==0,result.stderr
+    assert len(controls.read_network_witnesses(result.stdout))==1
+
+
+def test_work_parser_accepts_two_declared_report_types_only_when_selected():
+    markers='AMBIT_OBSERVER_WORK|812|3|0|node4\nAMBIT_OBSERVER_WORK|812|3|1|node4\n'
+    reports=''.join('AMBIT_OBSERVER_NETWORK|'+json.dumps(witness(pid))+'\n' for pid in (100,200))
+    output=markers+reports
+    assert controls.check_work(output,812,'node4',network_actors=True)=={(3,0),(3,1)}
+    with pytest.raises(ValueError):
+        controls.check_work(output,812,'node4')
+    for invalid in (markers,output+'unrecognized output\n',output+reports,
+                    output.replace('|812|','|813|'),output.replace('"pid": 200','"pid": 100'),
+                    output.replace('"tcp_server": 41001','"tcp_server": 0'),
+                    output+'AMBIT_OBSERVER_NETWORK|not-json\n'):
+        with pytest.raises(ValueError):
+            controls.check_work(invalid,812,'node4',network_actors=True)
 
 
 def subject(pid):
@@ -172,6 +210,24 @@ def run_real_worker(*arguments):
     assert 'AMBIT_OBSERVER_NETWORK|' in result.stdout
     with pytest.raises(ValueError):
         controls.read_network_witnesses(result.stdout+result.stdout)
+    return result.stdout
+
+
+def test_complete_real_worker_output_reaches_rank_validation(tmp_path):
+    worker=tmp_path/'network-worker.py'
+    controls.stage_network_worker(worker)
+    command=controls.WORK+'; exec '+shlex.quote(sys.executable)+' -I -S '+shlex.quote(str(worker))+' traffic-only'
+    output=''
+    for rank in (0,1):
+        # Execute the actual shell/exec/staged-worker composition. These local
+        # environment values test framing; they do not pretend Slurm ran here.
+        env=dict(PATH='/usr/bin:/bin',LC_ALL='C',SLURM_JOB_ID='812',SLURM_STEP_ID='3',
+                 SLURM_PROCID=str(rank),SLURMD_NODENAME='node4')
+        result=subprocess.run(['/bin/sh','-c',command],env=env,cwd=tmp_path,
+                              capture_output=True,text=True,timeout=10)
+        assert result.returncode==0,result.stderr
+        output+=result.stdout
+    assert controls.check_work(output,812,'node4',network_actors=True)=={(3,0),(3,1)}
 
 
 def test_real_worker_exercises_tcp_udp_and_finishes_without_observer():
