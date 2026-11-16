@@ -1,0 +1,322 @@
+---
+- name: Qualify the observation-only hook inside real Slurm with exact rollback
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_control_id: obsh-20261116-002
+    observer_control_nodes: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    observer_control_parent: /opt/ambit-slurm-observer
+    observer_control_assets: '{{ observer_control_parent }}/{{ observer_control_id }}'
+    observer_control_source: /nfshome/user_srishti/Ambit/Ambit/build/slurm-observer-20261116-independent-001
+    observer_control_plugin_sha256: 2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8
+    observer_control_runtime_sha256: 1e04cd538081e3d17d55afc414737108ab66ac712a307490ffb1e91bce67b95d
+    observer_control_legacy_sha256: 2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57
+    observer_control_slurm_config_uid: 128
+    observer_control_slurm_config_gid: 128
+    observer_control_report: '{{ playbook_dir }}/../../temp/{{ observer_control_id }}-{{ inventory_hostname }}.json'
+    observer_control_cases: [baseline, healthy, missing, paused, crashed, budget-exhausted]
+    observer_control_artifacts:
+      - source: ambit-slurm-observer-v01.so
+        destination: observer.so
+        sha256: '{{ observer_control_plugin_sha256 }}'
+      - source: ambit-slurm-observer-v01.pyz
+        destination: receiver.pyz
+        sha256: '{{ observer_control_runtime_sha256 }}'
+  tasks:
+    - name: Require the reviewed host set and explicit native configuration test selection
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == observer_control_nodes | sort
+          - observer_native_controls_approved | default(false) | bool
+          - observer_control_id is match('^obsh-[a-z0-9-]{1,32}$')
+        fail_msg: This test temporarily replaces the exact AMBIT-only plugstack on exclusively allocated nodes and restores it afterward.
+
+    - name: Refuse remote and local qualification ID reuse
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop:
+        - '{{ observer_control_assets }}'
+        - '/run/ambit-observer-q/{{ observer_control_id }}'
+        - '/var/lib/ambit/qualification-evidence/{{ observer_control_id }}'
+      register: observer_old
+
+    - name: Require fresh remote evidence
+      ansible.builtin.assert:
+        that: [not item.stat.exists]
+      loop: '{{ observer_old.results }}'
+
+    - name: Inspect the Mac report destination
+      ansible.builtin.stat:
+        path: '{{ observer_control_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: observer_old_report
+
+    - name: Require a fresh Mac report
+      ansible.builtin.assert:
+        that: [not observer_old_report.stat.exists]
+
+    - name: Inspect existing staging parents without following links
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop:
+        - '{{ observer_control_parent }}'
+        - /run/ambit-observer-q
+        - /var/lib/ambit/qualification-evidence
+      register: observer_parents
+
+    - name: Require protected root-owned existing staging parents
+      ansible.builtin.assert:
+        that:
+          - >-
+            not item.stat.exists or
+            (item.stat.isdir | default(false) and not item.stat.islnk | default(true) and
+             item.stat.uid | default(-1) == 0 and not item.stat.wgrp and not item.stat.woth)
+          - item.item != observer_control_parent or not item.stat.exists or item.stat.xoth
+      loop: '{{ observer_parents.results }}'
+
+    - name: Create only absent staging parents
+      ansible.builtin.file:
+        path: '{{ item.item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      when: not item.stat.exists
+      loop: '{{ observer_parents.results }}'
+
+    - name: Inspect the exact installed managed plugstack
+      ansible.builtin.stat:
+        path: /etc/slurm/plugstack.conf
+        follow: false
+        checksum_algorithm: sha256
+      register: observer_stack
+
+    - name: Inspect the reviewed service-owned Slurm configuration directory
+      ansible.builtin.stat:
+        path: /etc/slurm
+        follow: false
+        get_checksum: false
+      register: observer_slurm_directory
+
+    - name: Require the exact native layout established by the read-only diagnostic
+      ansible.builtin.assert:
+        that:
+          - observer_slurm_directory.stat.isdir and not observer_slurm_directory.stat.islnk
+          - observer_slurm_directory.stat.uid == observer_control_slurm_config_uid
+          - observer_slurm_directory.stat.gid == observer_control_slurm_config_gid
+          - observer_slurm_directory.stat.pw_name == 'slurm'
+          - observer_slurm_directory.stat.mode == '0755'
+
+    - name: Require the reviewed AMBIT-only configuration before any Slurm mutation
+      ansible.builtin.assert:
+        that:
+          - observer_stack.stat.isreg | default(false)
+          - not observer_stack.stat.islnk | default(true)
+          - observer_stack.stat.uid == 0 and observer_stack.stat.gid == 0
+          - observer_stack.stat.nlink == 1 and observer_stack.stat.mode == '0444'
+          - observer_stack.stat.checksum == observer_control_legacy_sha256
+
+    - name: Preserve exact original bytes for independent Ansible rollback
+      ansible.builtin.slurp:
+        src: /etc/slurm/plugstack.conf
+      register: observer_original
+
+    - name: Create a fresh protected candidate directory readable for Slurm plugin loading
+      ansible.builtin.file:
+        path: '{{ observer_control_assets }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Stream candidate source bytes as their owner into fresh root-local artifacts
+      ansible.builtin.shell: |
+        set -euo pipefail
+        set -o noclobber
+        umask 077
+        /usr/sbin/runuser -u user_srishti -- /bin/cat -- {{ (observer_control_source + '/' + item.source) | quote }} > {{ (observer_control_assets + '/' + item.destination) | quote }}
+      args:
+        executable: /bin/bash
+      loop: '{{ observer_control_artifacts }}'
+
+    - name: Protect staged executable artifacts
+      ansible.builtin.file:
+        path: '{{ observer_control_assets }}/{{ item.destination }}'
+        owner: root
+        group: root
+        mode: '0555'
+      loop: '{{ observer_control_artifacts }}'
+
+    - name: Hash candidate bytes before root execution
+      ansible.builtin.stat:
+        path: '{{ observer_control_assets }}/{{ item.destination }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: '{{ observer_control_artifacts }}'
+      register: observer_artifacts
+
+    - name: Require exact protected native artifacts
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg and not item.stat.islnk
+          - item.stat.uid == 0 and item.stat.gid == 0 and item.stat.nlink == 1
+          - item.stat.mode == '0555'
+          - item.stat.checksum == item.item.sha256
+      loop: '{{ observer_artifacts.results }}'
+
+    - name: Stage the reviewed bounded administrative driver
+      ansible.builtin.copy:
+        src: files/slurm_observer_native_qualification_v01.py
+        dest: '{{ observer_control_assets }}/qualification.py'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Hash the root-local qualification driver
+      ansible.builtin.stat:
+        path: '{{ observer_control_assets }}/qualification.py'
+        follow: false
+        checksum_algorithm: sha256
+      register: observer_driver
+
+    - name: Require the exact reviewed driver before execution
+      ansible.builtin.assert:
+        that:
+          - observer_driver.stat.isreg and not observer_driver.stat.islnk
+          - observer_driver.stat.uid == 0 and observer_driver.stat.nlink == 1
+          - observer_driver.stat.mode == '0444'
+          - observer_driver.stat.checksum == lookup('file', playbook_dir + '/files/slurm_observer_native_qualification_v01.py', rstrip=False) | hash('sha256')
+
+    - name: Run the bounded actual Slurm controls and always inspect rollback
+      block:
+        - name: Reserve one exclusive bounded allocation and exercise the real callbacks
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/python3.10
+              - -I
+              - -S
+              - '{{ observer_control_assets }}/qualification.py'
+              - --id
+              - '{{ observer_control_id }}'
+              - --plugin
+              - '{{ observer_control_assets }}/observer.so'
+              - --plugin-sha256
+              - '{{ observer_control_plugin_sha256 }}'
+              - --runtime
+              - '{{ observer_control_assets }}/receiver.pyz'
+              - --runtime-sha256
+              - '{{ observer_control_runtime_sha256 }}'
+              - --slurm-config-uid
+              - '{{ observer_control_slurm_config_uid | string }}'
+              - --slurm-config-gid
+              - '{{ observer_control_slurm_config_gid | string }}'
+          async: 420
+          poll: 2
+          failed_when: false
+          register: observer_execution
+      always:
+        - name: Reinspect configuration ancestors before any fallback rollback
+          ansible.builtin.stat:
+            path: '{{ item }}'
+            follow: false
+            get_checksum: false
+          loop: ['/', /etc, /etc/slurm]
+          register: observer_rollback_ancestors
+
+        - name: Require unchanged root and reviewed Slurm administration boundaries
+          ansible.builtin.assert:
+            that:
+              - item.stat.isdir and not item.stat.islnk
+              - item.stat.mode == '0755'
+              - item.stat.uid == (observer_control_slurm_config_uid if item.item == '/etc/slurm' else 0)
+              - item.stat.gid == (observer_control_slurm_config_gid if item.item == '/etc/slurm' else 0)
+          loop: '{{ observer_rollback_ancestors.results }}'
+
+        - name: Read the current plugstack without following a changed link
+          ansible.builtin.stat:
+            path: /etc/slurm/plugstack.conf
+            follow: false
+          register: observer_current_stat
+
+        - name: Refuse rollback through a replaced or writable file
+          ansible.builtin.assert:
+            that:
+              - observer_current_stat.stat.isreg | default(false)
+              - not observer_current_stat.stat.islnk | default(true)
+              - observer_current_stat.stat.uid == 0 and observer_current_stat.stat.gid == 0
+              - observer_current_stat.stat.nlink == 1 and observer_current_stat.stat.mode == '0444'
+
+        - name: Read exact current configuration bytes
+          ansible.builtin.slurp:
+            src: /etc/slurm/plugstack.conf
+          register: observer_current
+
+        - name: Start the closed rollback byte inventory
+          ansible.builtin.set_fact:
+            observer_allowed_stacks:
+              - '{{ observer_original.content | b64decode }}'
+              - "# AMBIT observer qualification baseline: no observer hook\n"
+
+        - name: Add only the exact qualification configurations to the rollback inventory
+          ansible.builtin.set_fact:
+            observer_allowed_stacks: '{{ observer_allowed_stacks + ["optional " + observer_control_assets + "/observer.so notice-socket=/run/ambit-observer-q/" + observer_control_id + "/" + item + "/s\n"] }}'
+          loop: '{{ observer_control_cases | reject("equalto", "baseline") | list }}'
+
+        - name: Refuse overwriting any unrelated administrative configuration change
+          ansible.builtin.assert:
+            that: [(observer_current.content | b64decode) in observer_allowed_stacks]
+            fail_msg: Unexpected plugstack bytes; preserve evidence and repair manually rather than overwrite another administrator's change.
+
+        - name: Restore only the exact original managed configuration when needed
+          ansible.builtin.copy:
+            content: '{{ observer_original.content | b64decode }}'
+            dest: /etc/slurm/plugstack.conf
+            owner: root
+            group: root
+            mode: '0444'
+          when: observer_current.content != observer_original.content
+
+        - name: Verify restored original configuration
+          ansible.builtin.stat:
+            path: /etc/slurm/plugstack.conf
+            follow: false
+            checksum_algorithm: sha256
+          register: observer_restored
+
+        - name: Retain the execution and rollback receipt on the Mac
+          ansible.builtin.copy:
+            dest: '{{ observer_control_report }}'
+            content: '{{ {"execution": observer_execution | default({}), "restored": observer_restored.stat, "driver_sha256": lookup("file", playbook_dir + "/files/slurm_observer_native_qualification_v01.py", rstrip=False) | hash("sha256")} | to_nice_json }}'
+            mode: '0600'
+            force: false
+          delegate_to: localhost
+          become: false
+
+    - name: Require native hook controls and verified rollback without claiming full observation
+      ansible.builtin.assert:
+        that:
+          - observer_restored.stat.checksum == observer_control_legacy_sha256
+          - observer_execution.rc | default(-1) == 0
+          - (observer_execution.stdout | from_json).verification == 'pass'
+          - (observer_execution.stdout | from_json).hook_loaded_in_slurm
+          - (observer_execution.stdout | from_json).explicit_harness_cancellation_confirmed
+        fail_msg: 'Inspect {{ observer_control_report }} and the retained allocation receipt. Never repeat this ID or resubmit an uncertain allocation.'
+
+    - name: Report scoped native qualification
+      ansible.builtin.debug:
+        msg:
+          host: '{{ inventory_hostname }}'
+          job_id: '{{ (observer_execution.stdout | from_json).job_id }}'
+          verification: pass
+          scope: native-single-node-two-rank-shell-and-child-hook-controls
+          full_workflow_qualified: false
+          kernel_collectors_armed: false
+          report: '{{ observer_control_report }}'

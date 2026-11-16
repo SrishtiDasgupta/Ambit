@@ -1,5 +1,86 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Implement observer-owned pre-arming of existing passive collectors
+
+The user subsequently reports the requested capture, archive, notice service and
+shared readiness-reader modules passing. Native collector/hook execution for this
+source generation remains pending; a fresh White Lion archive is next.
+
+Added the standalone operator-configured owner for existing process and successful
+exec producers, with readiness before trial release, no rank-notice startup race,
+separate owned-process shutdown and explicit capture-scope context. Added actual
+subprocess/pipe/file regression controls before implementation, plus an isolated
+complete-archive import test. User test execution is pending. Fixture producers
+establish lifecycle behavior only, not native BPF capture. The implementation
+does not change installed services or launch chains and does not close P0-A.
+Native collector/hook integration, semantic loss accounting and the remaining
+channel lifecycle work still precede paired full-workflow admission.
+
+## 2026-11-16 — Qualify the actual native Slurm hook across receiver faults
+
+All four saved `obsh-20261116-002` reports pass: allocations14572/node4,
+14570/node5, 14571/node6 and14573/node7 each ran six successful two-rank steps
+across baseline/healthy/missing/paused/crashed/budget-exhausted cases. Audited
+sixteen healthy/resumed rank-entry notices with exact native identities and argv.
+Scheduler accounting confirms those successes and each deliberate step6 exit7;
+explicit cancellation and original configuration restoration are confirmed.
+No workload launch chain was rewritten. This closes the scoped native hook test,
+not P0-A: existing kernel collectors were not armed and the legacy configuration
+was restored. Integrate passive collector lifecycle before native work starts,
+then qualify the complete selected observation path and whole-workflow joins.
+
+## 2026-11-16 — Correct administrative checks for the demonstrated Slurm directory owner
+
+The read-only diagnostic proves the same non-symlink `slurm:slurm`128:1280755
+configuration directory on nodes4–7; the configuration file remains root-owned
+and unchanged. Corrected the native test's overly strict all-root ancestor
+assumption with a single explicit reviewed service-directory binding. Unrelated
+ancestors, binaries, evidence and the configuration file retain their checks;
+no cluster ownership/permission change is required. Added metadata/alias/write
+regressions and prepared fresh test002. Tests await user execution; no native
+hook pass is claimed and existing built artifacts need no rebuild.
+
+## 2026-11-16 — Diagnose refused native hook setup and move checks before allocation
+
+All four `obsh-20261116-001` receipts fail at configuration ancestry validation
+before any hook case or configuration replacement. The owned allocations were
+cancelled and original configuration hashes verified. Portable test passes did
+not establish compatibility with native configuration ancestry. Corrected the
+qualification ordering to inspect it before allocation, retained strict checks,
+added actionable path metadata and writable-parent/alias regressions, and prepared
+a read-only native layout report. The actual rejected ancestor is still unknown;
+do not guess or weaken accepted paths. P0-A remains open.
+
+## 2026-11-16 — Implement the bounded real Slurm hook continuation test
+
+After reviewing the twenty passing root-receiver component cases, added the
+native hook qualification procedure with exact temporary plugstack replacement
+and rollback, exclusive short allocations, unchanged work, real callback audits,
+independent scheduler accounting and preserved command failure/cancellation.
+Added regressions before the driver implementation for real file transitions and
+hostile receipt substitutions; extended them for accounting and partial evidence.
+Portable and native execution await the user. This is a test procedure for P0-A,
+not activation of the production observer or an additional scientific workflow.
+The original configuration is restored; existing collector integration remains.
+
+## 2026-11-16 — Review receiver controls and clarify existing TODO acceptance
+
+Saved root-local receiver reports `obsq-20261116-001` confirm five passing controls
+on each of nodes4–7. Independent work completed despite absent, paused, killed or
+budget-exhausted receivers. Notices were synthetic; no Slurm jobs were submitted,
+the new hook was not loaded, kernel collectors were not armed and managed
+plugstack bytes were unchanged. This is a receiver component qualification only.
+Actual Slurm integration and removal of legacy observer execution dependencies
+remain the next P0-A gate.
+
+Recorded the user-approved responsibilities and interfaces as acceptance checks
+under existing P0–P4/C0–C8 obligations: experiment controls versus observation,
+explicit adapter assistance, whole-trial separation, distinct evidence sources,
+complete graph accounting and separate task/coverage/measurement outputs.
+Clarified that the contained worker route is a candidate experimental environment,
+not a required launch chain for observation. No new top-level TODOs or sensor
+families were added; no workload code or deployment changed in this update.
+
 ## 2026-11-16 — Implement bounded observer-owned receipt service and packaging
 
 Following user-reported transport/hook/receiver test passes, implemented a private

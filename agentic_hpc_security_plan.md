@@ -2,7 +2,42 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Initial matched workflow tests use exclusive nodes — 2026-11-16
+
+The user selected exclusive Slurm allocations for the first deterministic and
+agentic workflow tests. Both policies must use the same allocation/resource rules,
+and reports must disclose exclusivity as an experimental condition. This does
+not require ordinary observed workflows to use exclusive nodes or establish
+shared-node attribution. Shared-node controls remain within the existing native
+attribution/admission obligations; any later shared-node scientific runs must
+declare their scheduling condition and retain resource contention context.
+
 ### Observer independence and trial separation are the first priorities — 2026-11-16
+
+The next P0-A implementation uses an operator-owned passive capture session over
+an explicitly declared existing cgroup subtree, armed before the trial starts.
+It reuses the existing process and successful-exec collectors; asynchronous rank
+notice delivery is not a trigger for catching the first native event. Readiness
+belongs to pre-trial setup, not job/step/exec authorization. A collector failure
+does not cancel work; surviving sources continue until the independent observer
+session stops. An observer storage limit may stop its collectors only.
+
+The capture scope and any unrelated activity it includes must be retained in the
+source binding. A raw producer's run_id may identify the capture session; this
+does not establish membership in any workflow. Native attribution and loss-aware
+semantic replay remain separate required gates. Neither raw capture nor an exit0
+producer establishes complete workflow coverage, file content identity or G.
+No new sensor family or workload cgroup/launcher rewrite is introduced.
+
+The [current responsibilities and acceptance checks](docs/ambit/41_instrument_correction_plan_20261113.md#agreed-responsibilities-and-acceptance-checks--2026-11-16)
+define component ownership within the existing P0–P4/C0–C8 TODOs. AMBIT owns
+observation, evidence, reconstruction and offline measurement. The experiment
+runner, policy and shared execution adapter are distinct supporting roles;
+the adapter is not the whole harness or a required observation gateway.
+Disclose shared automatic support separately from policy-chosen actions, retain
+both in the complete graph, and report task outcome, observer coverage and
+measurement completeness separately. Scientific evaluation has no execution
+control path. These clarify the existing scope, not additional sensor projects.
 
 The active order is the [Nov 16 priority reset](docs/ambit/41_instrument_correction_plan_20261113.md#active-priorities-reset--2026-11-16).
 AMBIT must observe the ordinary site-supported Slurm/MPI/Apptainer chain without
@@ -25,7 +60,11 @@ first, then whole-workflow attribution, justified evaluation/G/oracle, operation
 and integrated scientific admission. Required existing scientific obligations are
 retained; no scope narrowing or new sensor family is introduced.
 
-### One declared worker boundary for fixed and authored execution — 2026-11-16
+### Candidate worker environment: fixed and authored execution — 2026-11-16
+
+This checkpoint describes the implemented candidate experimental environment.
+It does not require ordinary observed workflows to adopt this launch route;
+the observer-independence requirements above govern the instrument.
 
 The native fixed-worker visibility probe (job14561) demonstrated reads of foreign
 trial fixtures through the older default Apptainer launch. Fixed executable

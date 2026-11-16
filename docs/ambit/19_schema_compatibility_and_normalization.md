@@ -1,5 +1,40 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Pre-armed observer capture session — 2026-11-16
+
+`ambit.slurm-observer-capture-profile/v0.1` is a closed operator configuration:
+cluster, existing capture cgroup, pinned process/successful-exec/probe artifacts,
+readiness/stop/duration bounds and output allowance. It has no measured workflow
+identity, task contract, rank selector or permission-producer field. It selects
+the existing descendant-scope producer CLIs; those raw schemas do not change.
+
+`ambit.slurm-observer-capture-session/v0.1` binds session/host/boot, actual scope
+ID/path, producer/collector identities and the instant both collectors are ready.
+The successful-exec raw run_id denotes this capture session, explicitly not a
+workflow. Terminal fields distinguish process lifecycle completion, collector
+failures, actual storage size/overshoot, semantic verification pending, attribution
+not-established and measurement_complete=false. Closed raw files or a valid hash
+manifest are insufficient to admit source semantics or workflow membership.
+Unrelated subtree activity and startup-prefix events cannot be silently relabeled
+as workflow observations. File content/image identity is not established here.
+
+## Native hook qualification receipts — 2026-11-16
+
+The administrative report additionally records the reviewed Slurm configuration
+directory path, UID/GID and mode. This binds native deployment facts, not workflow
+identity. The test accepts the explicitly reviewed service-owned0755 parent only;
+receiver peer policy, candidate file ownership and raw notice schemas are unchanged.
+
+`ambit.slurm-observer-native-qualification/v0.1` is an administrative test report,
+not an authority observation or scientific measurement input. It binds a fresh
+qualification ID, native host, candidate plugin/runtime hashes, original managed
+configuration hash, owned allocation ID, per-case work/notice checks, scheduler
+accounting corroboration and rollback/cancellation outcomes. Even a passing report
+keeps kernel-collector, production-independence and full-workflow qualification
+flags false. Existing callback and receiver raw schemas are unchanged; root peer
+checks alone do not establish complete run attribution. No normalizer implicitly
+admits qualification work as workflow evidence.
+
 ## Notice-service session publication and candidate build — 2026-11-16
 
 `ambit.slurm-observer-service-terminal/v0.1` binds retained record/byte counts,

@@ -1,5 +1,115 @@
 # AMBIT Deployment Design
 
+## Pre-armed passive collector owner: source verification — 2026-11-16
+
+The complete observer archive now includes `src.ambit.slurm_observer_capture`.
+It is an independent operator CLI, separate from the notice receiver. It uses
+the existing native process/successful-exec binaries, not new kernel probes.
+First run on the Mac:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_slurm_observer_capture.py \
+  tests/ambit/test_slurm_observer_zipapp.py \
+  tests/ambit/test_slurm_observer_service.py \
+  tests/ambit/test_process_channel_runtime_linux.py
+```
+
+The source-complete archive test executes this module's help through an isolated
+interpreter with the archive on its import path. Existing archive invocation for
+the notice service remains unchanged. A newly built archive is required to use
+the new capture module; previously qualified archive bytes remain unchanged.
+The native build now also checks the packaged capture CLI before publication.
+After source tests, commit/push the reviewed change and pull it on White Lion
+before preparing a new observer archive. Do not reuse the earlier service hash
+as if it contained this new source module.
+
+Root deployment must supply a protected canonical capture profile and its hash,
+a fresh output boundary/session ID and optionally an owned readiness pipe. Both
+existing collectors must be ready before the operator admits the trial. The
+profile's existing subtree is an explicit capture scope, not workflow identity;
+there is no job/rank input or runtime invocation requirement. Native directory
+identity, observed collector exits, partial files and actual output allowance
+overshoot are retained. A source error never issues a job or worker signal.
+Session stop affects only owned collectors. A polled byte allowance is a soft
+limit, not a promise of zero overshoot or a replacement for storage capacity.
+
+The observer CLI is Linux/root only. Portable controls use actual subprocesses
+implementing readiness and output behavior, explicitly not BPF fixtures claiming
+native events. The native procedure must still establish the chosen existing
+scope, source context/counters and exact event relationships across actual Slurm
+steps before production selection. Do not infer a full seven-channel observation
+path or workflow attribution from lifecycle completion. No new native rollout
+or paired workflow rerun is authorized by portable test success alone.
+
+## Observation-only Slurm hook native controls — 2026-11-16
+
+`slurm_observer_native_qualification_v01.yml` is an administrative engineering
+test, not the experiment runner or a scientific workflow. It uses the existing
+`slurm-observer-20261116-independent-001` plugin/service byte pins. The Mac stages
+the qualification driver directly; no White Lion rebuild is needed for this test.
+
+After the portable checks pass, run from the Mac repository:
+
+```bash
+python -m pytest -q tests/ambit/test_slurm_observer_native_qualification.py
+
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e observer_native_controls_approved=true \
+  > temp/obsh-20261116-002.log 2>&1
+echo "qualification_rc=$?"
+```
+
+The approval variable explicitly selects temporary configuration replacement.
+Each host must be idle and have the exact reviewed AMBIT-only plugstack SHA256
+`2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57`.
+Other configuration bytes, included site plugins, reused IDs or busy nodes are
+refused. Read-only layout reports established that `/etc/slurm` is the actual
+non-symlink Slurm-administration directory: owner/group `slurm` UID/GID128, mode
+0755 on all four hosts. The driver explicitly binds that one parent path to the
+reviewed service-account UID/GID and requires the installed `slurm` account to
+match. Other ancestors, artifacts, configuration file and private evidence keep
+their original ownership checks. No directory ownership or permissions are
+changed. The ancestry checks run before allocation and before each replacement;
+Ansible checks the same declared layout before fallback restoration.
+
+The default fresh ID is now `obsh-20261116-002`. Preserve failed test001: it
+refused directory ownership before changing the configuration, and its four
+allocations were cancelled. Do not reuse that ID.
+
+The driver requests one exclusive, five-minute, single-node/two-rank
+allocation as `user_srishti`, with one submission only and a durable receipt.
+Exclusive allocation prevents unrelated work from using the node during this
+configuration test; it is not an AMBIT requirement on ordinary measured jobs.
+
+Within that allocation, the test temporarily removes the legacy AMBIT gating
+line and selects an optional notice-only hook. It compares the same shell/child
+command with no hook, a healthy receiver, missing receiver, confirmed receiver
+SIGSTOP, confirmed receiver SIGKILL and byte-budget exhaustion. It pauses only
+the test receiver, never a worker. Actual task output must corroborate both rank
+identities; healthy/paused raw notices must join exact job/step/rank/host/boot and
+unmodified argv. Retained `sacct` records independently corroborate six successful
+steps and the separate deliberate exit7 step. Polling reads are retained; no job
+mutation is retried after an uncertain response.
+
+The driver restores the exact original configuration before explicitly cancelling
+its own allocation. Ansible separately inspects/restores only reviewed test bytes
+in an `always` block; unexpected administrator changes are not overwritten.
+No slurmd restart, MPI/Apptainer option change, global promotion or new collector
+family is part of this test. The original configuration, raw command outputs,
+receiver records, outcome checks and SHA256 manifest remain in root-private
+`/var/lib/ambit/qualification-evidence/obsh-20261116-002` on each host. Mac receipts
+are `temp/obsh-20261116-002-white-lion-node{4,5,6,7}.json`. Never rerun this ID;
+inspect saved allocation receipts after failure and use a reviewed fresh ID only
+after confirming no uncertain mutation remains.
+
+A pass qualifies only these real hook/receiver controls. Existing kernel
+collectors are not armed, the legacy configuration is restored, whole-workflow
+attribution is not qualified, and P0-A remains open pending production collector
+integration and the remaining native workload/overhead gates.
+
 ## C1 two-source native controls — 2026-11-14
 
 `native_execution_qualification_v01.yml` is a temporary qualification runner on

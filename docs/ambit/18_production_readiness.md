@@ -1,5 +1,174 @@
 # AMBIT Production Readiness and Release Gates
 
+## Pre-armed passive collector owner implemented; qualification pending — 2026-11-16
+
+The user now reports all four requested portable modules passing: capture-session
+process/pipe/file controls, complete archive packaging/import, notice-service
+controls and the shared process runtime's readiness reader. This does not establish
+Linux-gated execution on the Mac or native BPF capture. Next is a fresh source-bound
+White Lion observer archive, then real collector-plus-hook qualification. Earlier
+archive hashes remain valid only for their earlier source generation.
+
+Added `slurm_observer_capture.py` to own the existing process and successful-exec
+collector processes over a declared existing cgroup subtree. Both native readiness
+tokens precede session readiness. No asynchronous rank notice, workflow selector,
+permission event or launch transformation is an input. A dead collector is recorded
+without stopping its surviving peer early or taking any workload-control action.
+Session deadline or the polled storage allowance stops owned collectors only;
+overshoot is explicit. Pinned inputs are checked before startup and after closure.
+Raw prefixes and empty diagnostic files are retained and manifest-bound.
+
+Added real subprocess/pipe/file portable controls before behavior implementation:
+readiness ordering, independent subject completion across collector failure and
+storage exhaustion, readiness failure cleanup, changed artifacts before/after
+release, existing-output refusal, closed profile validation and actual packaged
+archive import. Fixture collectors deliberately do not emit native sensor records;
+these tests cannot establish Linux/BPF or semantic source coverage. The capture
+reports separate lifecycle completion from semantic replay,
+workflow attribution and measurement completeness. Existing source raw schemas are
+unchanged. No installed service, plugstack or workload launch is changed by this
+increment; native pre-arming plus hook/source joins and remaining channels are open.
+
+## Real Slurm hook controls pass on four native hosts — 2026-11-16
+
+Reviewed all saved `obsh-20261116-002` receipts after the user's
+`qualification_rc=0`. Actual native allocations were14572/node4, 14570/node5,
+14571/node6 and14573/node7. Each host passed six two-rank work cases: hook-disabled
+baseline, healthy receiver, missing receiver, confirmed receiver pause, confirmed
+receiver crash and byte-budget exhaustion. Every work return code was zero.
+Healthy and resumed captures audited two exact job/step/rank/argv entries each,
+sixteen entries total. The native scheduler accounting checks confirm successful
+steps0–5 and the independent deliberate exit7 failure in step6 on each allocation.
+Explicit harness cancellation was confirmed; original managed configuration bytes
+were restored on all four hosts, hash
+`2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57`.
+
+This qualifies the declared single-node/two-rank shell-and-child hook controls
+on these hosts using plugin `2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8`
+and service `1e04cd538081e3d17d55afc414737108ab66ac712a307490ffb1e91bce67b95d`.
+It does not qualify multi-node MPI/runtime execution, observer overhead, kernel
+collector coverage or a complete workflow. Test002 deliberately armed no kernel
+collectors and restored the selected legacy configuration. Next is integrating
+the existing passive collectors before workload execution and qualifying native
+joins/coverage without callback-delivery races or worker gating. P0-A remains
+open; this pass is not a scientific result or production promotion.
+
+## Native configuration ownership established; scoped correction implemented — 2026-11-16
+
+Reviewed all four saved read-only layout reports after `diagnostic_rc=0`.
+`/` and `/etc` are root-owned0755; `/etc/slurm` is a real directory owned by
+`slurm:slurm` UID/GID128 with mode0755; `plugstack.conf` remains root-owned0444
+with the reviewed hash. No aliases or queued jobs were reported. The root-only
+ancestor assumption in the administrative test was incompatible with this
+installed service-owned configuration directory; no native hook ran in test001.
+
+The revised driver accepts an explicit exact parent path/UID/GID/0755 binding
+and verifies the installed Slurm service account against it. It does not accept
+arbitrary service-owned ancestors, group/other-writable directories, aliases or
+non-root plugin/configuration/evidence files. Layout checks precede allocation,
+each replacement and fallback Ansible restoration. No site permission change or
+collector authentication relaxation is made. Added actual-file regressions for
+reviewed metadata, mismatched ownership, writable directories and aliases.
+User execution of these changes is pending; YAML and whitespace checks pass.
+Fresh native ID002 is prepared with unchanged existing plugin/service byte pins.
+P0-A and the actual native hook qualification remain open.
+
+## Native hook test001 refused its configuration ancestry — 2026-11-16
+
+The user reports portable tests passing, then `qualification_rc=2` for
+`obsh-20261116-001`. Reviewed all four saved host receipts: the driver returned65
+with `unsafe plugstack ancestry`, no work cases and no hook loaded. Allocations
+14569/node4, 14567/node5, 14566/node6 and 14568/node7 were explicitly cancelled
+and their disappearance confirmed. Every original plugstack hash matches
+`2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57`.
+No native hook continuation claim follows from this run.
+
+The ancestry check was incorrectly delayed until after allocation. Moved it before
+allocation, retained it before every configuration write, and added the rejected
+path/ownership/mode/link details to errors. Added actual-file regressions for
+writable and symlinked parents; their user execution is pending. Prepared a
+read-only layout diagnostic to establish the actual native cause before changing
+accepted layouts. No permission relaxation, guessed alias resolution, node
+permission change or repeat submission is introduced. Preserve test001 receipts.
+
+## Real Slurm hook continuation procedure implemented; execution pending — 2026-11-16
+
+Added the documented native hook qualification playbook and administrative driver.
+It requests one bounded exclusive allocation per selected idle host, replaces only
+the exact pinned legacy AMBIT-only configuration during the test, and restores it
+with driver and Ansible checks. It tests identical shell/child commands with the
+hook disabled and receiver healthy/missing/paused/crashed/budget-exhausted, audits
+actual callback job/step/rank/argv against task output, and requires independent
+Slurm accounting plus preservation of deliberate exit7 and explicit cancellation.
+Qualification uses existing built plugin/service bytes, not a workload rewrite.
+
+New portable regressions cover actual configuration files, refused aliases and
+concurrent changes, exact native receipt substitutions, accounting disagreement
+and retained partial-file hashing. User test execution is pending. YAML parsing
+and whitespace checks pass locally; neither establishes native Slurm behavior.
+No configuration has been changed by the assistant. Kernel collector lifecycle,
+production selection, full workflow coverage and P0-A closure remain open.
+
+## Root receiver controls passed; production integration remains open — 2026-11-16
+
+Reviewed saved `obsq-20261116-001` reports from nodes4–7 after the user reported
+`qualification_rc=0`. All twenty case results pass: healthy, missing, paused,
+crashed and byte-budget-exhausted receiver controls on each host. Every independent
+work process returned zero with `actual-work-result`. Pause and kill controls
+confirm their actual faults; budget exhaustion retains partial evidence and an
+observer failure without changing work results. Healthy/paused journals close
+normally but explicitly do not establish delivery completeness.
+
+These are root-local receiver/service controls with synthetic notice identities,
+zero Slurm jobs, no hook loaded inside Slurm and no kernel collectors armed.
+Managed plugstack bytes remained unchanged on every host, SHA256
+`2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57`.
+P0-A remains open: replace the selected legacy execution dependencies and qualify
+ordinary Slurm work with the actual hook and collector lifecycle under faults.
+The [existing TODO acceptance checks](41_instrument_correction_plan_20261113.md#agreed-responsibilities-and-acceptance-checks--2026-11-16)
+now explicitly cover agreed ownership, shared assistance, source distinctions,
+trial boundaries and separate task/coverage/measurement outputs. No new top-level
+TODO or full-workflow/scientific qualification is introduced.
+
+## Native preflight reviewed; root receiver fault controls prepared — 2026-11-16
+
+The user ran the read-only preflight. Saved reports confirm candidate byte pins,
+Linux credential socket support, Slurm25.05.3, active slurmd, idle nodes4–7 and
+roughly4.5–9GiB local free space. `PlugStackConfig` is unset in the reported
+configuration; that alone does not prove the managed default file is absent or
+that AMBIT execution dependencies are removed. Do not activate by guessing from it.
+
+Prepared `temp/slurm-observer-native-controls-20261116.yml` and its bounded driver.
+It stages only the pinned receiver archive in a fresh root-local directory, starts
+the real candidate with its root-only defaults, and tests healthy/missing/paused/
+SIGKILL/budget-exhausted receiver cases while real independent processes finish
+their unchanged work. Notice identifiers are explicitly synthetic and the hook
+is not loaded into Slurm. Root-private raw/terminal evidence is retained, including
+missing terminal after crash; the managed plugstack is read and checked unchanged.
+No jobs are submitted and no services/configuration are changed outside these owned
+qualification processes/files. The result can qualify receiver lifecycle only,
+not native SPANK callbacks, existing collectors or full observer independence.
+Native Slurm callback/legacy-dependency replacement tests remain mandatory next.
+
+## Independent-observer candidate built against White Lion headers — 2026-11-16
+
+The user built `slurm-observer-20261116-independent-001`. Both complete service
+archive builds matched; captured C sources and installed Slurm header checks passed.
+Candidate hook SHA256 is `2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8`,
+service archive `1e04cd538081e3d17d55afc414737108ab66ac712a307490ffb1e91bce67b95d`,
+provenance `624b6d1a6a6977b436f7a9fae5ac41b517335fb0f455abf090b513ddf512d4c4`.
+This establishes the reproducible candidate build, not execution inside Slurm,
+root service qualification, or collector coverage. Corrected the build script's
+interactive duplicate-file cleanup for future builds; existing artifacts remain
+usable because this does not change either candidate payload.
+
+Prepared a read-only preflight for nodes4–7 to verify candidate source bytes,
+effective Slurm/plugstack settings, Linux credential support, active jobs and space.
+It installs/activates nothing. Review those facts before preparing isolated native
+hook tests; do not guess plugstack paths or upgrade the installed hook merely
+because candidate compilation succeeded. Existing collector pre-arming and native
+failure/overhead checks remain open P0-A obligations.
+
 ## Observer-owned notice service and candidate packaging implemented — 2026-11-16
 
 The user reports the three transport/hook/receiver test modules passing; that

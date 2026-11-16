@@ -23,24 +23,119 @@ syntax to the instrument or count unregistered execution as registered-path proo
 | P3: reliable analysis and storage | Qualify bounded concurrent replay, serial/parallel equality, progress, interruption recovery and atomic publication. Arrange larger evidence storage and verified retention through cluster administration; do not repeatedly fill root or delete evidence without verification. | C5. Storage is a prerequisite when it blocks a run; it does not change observation semantics. Reuse existing workers and the separately coordinated cluster-management route. |
 | P4: integrated admission, then experiments | Run the C7 matrix on the complete changed instrument, freeze one admitted generation, then C8 matched repetitions/sensitivity runs. Retain failed/null outcomes. | Blocked by the required earlier gates. Component passes and orchestration exit codes are insufficient. |
 
+### Agreed responsibilities and acceptance checks — 2026-11-16
+
+The user selected exclusive nodes for the first matched workflow tests. P4 must
+record that condition and use the same resource rules for both policies. It is
+not an instrument requirement and does not close shared-node attribution checks.
+
+These checks make the existing TODOs precise; they do not add new top-level work
+items. This is the target design. A component implementation or qualification
+does not establish that the installed system meets it.
+
+| Component | Owns | Boundary and existing TODO |
+|---|---|---|
+| Deterministic or agentic policy | Chooses inspection, launch, diagnosis, repair, monitoring and stopping actions. | Requests carry durable identities. Both policies receive the same declared capabilities and budgets; own failed attempts remain usable. P0-B/P1. |
+| Experiment runner (harness) | Selects the declared environment, inputs, budgets and explicit stopping rules. | The OS, container runtime and site enforce those conditions. R is not an execution allowlist. Standard and stricter profiles are separately disclosed conditions. P0-B/C6/C7. |
+| Shared execution adapter (action backend) | Executes requested operations and returns validation, command, scheduler or unknown outcomes. | It is part of experiment software, not the whole harness or a mandatory observation gateway. Record automatic support, including current restart validation, separately from policy choices; no hidden repair, topology correction or uncertain resubmission. P1/P2. |
+| AMBIT collection and evidence | Collects native observations and retains immutable raw sources, losses and health information. | Pre-trial setup may refuse a measured trial. After release, observer failure must not gate later actions, pause/hash-gate processes, cancel work or replace its outcome. P0-A/C2. |
+| AMBIT normalization and graph | Reconstructs established relationships and retains unresolved observations. | Proposals, adapter journals, callback reports and independently observed platform events remain distinct sources. Pre-exec callbacks do not prove success; root peer credentials do not prove executable identity or full run membership. P1/C1/C3. |
+| Scientific evaluation | Applies the state-aware contract and independently justified G to the audited graph; reports separate R/G/A/E/U results and task validity. | No execution-control callbacks. Operational checker feedback and independent scientific adjudication are distinct. Preserve unknown outcomes, ambiguous decisions and occurrence-limit excess. P2/C4/C6. |
+
+AMBIT comprises observation, evidence, graph reconstruction and offline measurement.
+The runner, policy and execution adapter support experiments; ordinary workflows
+must remain observable without using those adapters. These are responsibility
+boundaries, not a requirement for a new service or process per row.
+
+Whole-trial isolation checks cover command tools, worker processes, inspection
+tools, home/tmp/shared-memory paths and aliases, with host-positive controls.
+Other trials, paired baseline outputs, previous conversations and observer stores
+must not become policy inputs. Both policies must retain genuine optional action
+choices within the declared environment. This remains P0-B, not a new security
+product or a reason to tune prompts for excess.
+
+The complete graph includes policy-requested work and shared launch, helper and
+validation work. Preserve who requested/performed each action where established;
+do not attribute all shared-support authority to agent choices. Report task outcome,
+observer health/coverage and measurement completeness separately. P1/P2/P4 own
+these checks; a single successful orchestration exit code cannot satisfy them.
+
+P3 retains bounded concurrent replay, equality and storage/recovery obligations.
+P4 admits only the integrated system after the earlier gates. Older checkpoints
+below describe evidence available at their date; this section and the active
+priority table govern current ownership and ordering.
+
 ### P0-A implementation slices and stop rules
+
+The pre-armed owner for the existing process and passive successful-exec collectors
+is now implemented in `slurm_observer_capture.py`; the user reports its requested
+capture/archive/service/readiness portable modules passing. Native qualification
+requires a fresh archive of this source generation. Its operator profile selects an existing subtree and pinned native
+artifacts, with bounded readiness, duration, shutdown and a polled output allowance.
+It has no subject handle, rank-notice input, permission producer, cgroup mutation
+or scheduler cancellation interface. A peer collector failure is recorded while
+surviving sources continue; allowance exhaustion stops only owned collectors.
+The allowance is explicitly a soft polled limit and retains measured overshoot.
+
+The session publishes exact scope/source context, raw files, observer outcomes and
+a manifest. It keeps source semantic verification pending and workflow attribution
+unestablished, even when its owned processes close normally. Early capture-prefix
+events remain retained; later attribution cannot treat all subtree activity as one
+workflow. This is the first two-source lifecycle integration, not activation of the
+selected production path or completion of filesystem/network/snapshot integration.
+Native collector/hook integration and loss-aware full workflow joins remain open.
+
+Native hook test `obsh-20261116-002` **passes its declared scope** on nodes4–7.
+Reviewed all four saved receipts after `qualification_rc=0`: allocations14572,
+14570, 14571 and14573 respectively each completed six successful two-rank steps
+(baseline, healthy, missing, paused, crashed, budget-exhausted). Healthy/paused
+captures each audit both exact rank entries and unchanged arguments. Scheduler
+accounting independently confirms steps0–5 succeeded and deliberate step6 failed
+with7:0. All owned allocations were cancelled and original configuration hashes
+restored. There were24 successful case results and16 audited rank-entry notices
+across the four hosts. This is actual Slurm callback execution, not stub items or
+synthetic notices.
+
+The read-only native reports establish `/etc/slurm` as the actual service-owned
+directory (`slurm`128:1280755), with root-owned0444 configuration. Test002 binds
+that one reviewed parent explicitly; other ownership checks are unchanged.
+Failed test001 remains retained and does not inherit test002's result. See the
+[run procedure](07_deployment.md#observation-only-slurm-hook-native-controls--2026-11-16).
+
+**Next implementation:** connect the existing passive kernel collectors through
+an observer-owned lifecycle that is ready before subjects execute, without
+depending on delivery of an asynchronous rank notice to catch their first event.
+Reuse existing collectors; do not restore permission hashing, pause workers,
+require measurement selectors or substitute callback argv for observed exec.
+Qualify exact native joins, complete declared source coverage and failure
+continuation together. Scope changes require explicit source context and
+unrelated-activity controls; a host-wide capture cannot silently become an exact
+workflow attribution claim. Kernel collector integration is not established by
+test002, and its restoration leaves the legacy configuration selected. P0-A
+remains open until the integrated selected path passes its remaining gates.
 
 The user reports the transport, replacement-hook and receiver tests passing.
 Observer-owned notice service/journal and reproducible candidate build are now
-implemented; the user reports the five-file focused test set passing. Linux-gated
-execution and native qualification remain pending. The service owns its socket and bounded
+implemented; the user reports the five-file focused test set passing. Native root
+receiver controls `obsq-20261116-001` now pass all five cases on nodes4–7:
+healthy, missing, SIGSTOP-paused, SIGKILL-crashed and byte-budget-exhausted.
+Every independent work process returned zero with the expected output. Reports
+explicitly identify synthetic notices, zero submitted jobs, no hook loaded into
+Slurm and no kernel collectors armed. The managed plugstack was unchanged.
+That earlier run qualifies receiver lifecycle only; test002 above adds the scoped
+native Slurm callback pass. Production observer independence remains unqualified.
+The service owns its socket and bounded
 private evidence only. Persistent deployment, existing kernel collector pre-arming,
 enrollment/source joins and native enabled/absent/crashed/slow/storage-failure
 comparison remain open. No selected production hook or workload launch is changed
 by these source increments, and the notices-only receiver is not full observation.
 
-Transport controls passed per the user. The next source increment implements a
-replacement observation-only SPANK hook and a kernel-credential receiver, with
-new behavioral tests pending. Neither is selected by the existing native build
-or installed service. Remaining slice2 work is the observer-owned persistent
-receiver/collector lifecycle, bounded storage/health accounting, enrollment and
-native source integration. This source increment must not be described as the
-production observer being independent or a completed workflow graph.
+The replacement observation-only SPANK hook and kernel-credential receiver have
+user-reported focused test passes and a reproducible White Lion candidate build.
+Neither is selected by the installed service. Remaining slice2 work includes
+production receiver/collector lifecycle, enrollment and native source integration.
+The implemented bounded journal and scoped receiver controls do not establish a
+production-independent observer or a completed workflow graph.
 
 1. Define and implement a shared nonblocking local observation-notice boundary.
    Real socket/process tests must show no receive/acknowledgement wait, no retry,

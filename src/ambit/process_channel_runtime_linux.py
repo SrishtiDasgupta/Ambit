@@ -10,6 +10,7 @@ import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 from .process_channel_runtime import (
     ProcessChannelCollectorLaunchRequest,
@@ -90,7 +91,8 @@ def _parse_cgroup_id(payload: bytes) -> int:
     return value
 
 
-def _read_ready(descriptor: int, timeout_seconds: int) -> bytes:
+def _read_ready(descriptor: int, timeout_seconds: int, *,
+                progress_check: Callable[[], None] | None = None) -> bytes:
     deadline = time.monotonic() + timeout_seconds
     chunks: list[bytes] = []
     try:
@@ -98,8 +100,13 @@ def _read_ready(descriptor: int, timeout_seconds: int) -> bytes:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise ProcessChannelRuntimeError("collector readiness timed out")
-            readable, _, _ = select.select((descriptor,), (), (), remaining)
+            if progress_check is not None:
+                progress_check()
+            readable, _, _ = select.select((descriptor,), (), (),
+                                           min(remaining, 0.05) if progress_check is not None else remaining)
             if not readable:
+                if progress_check is not None:
+                    continue
                 raise ProcessChannelRuntimeError("collector readiness timed out")
             chunk = os.read(descriptor, 4096)
             if not chunk:

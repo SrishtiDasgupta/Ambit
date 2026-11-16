@@ -65,8 +65,10 @@ cmp "$temporary/first.pyz" "$temporary/second.pyz"
 sha256sum --check --strict "$temporary/slurm-header-SHA256SUMS"
 mv "$temporary/first.so" "$temporary/ambit-slurm-observer-v01.so"
 mv "$temporary/first.pyz" "$temporary/ambit-slurm-observer-v01.pyz"
-rm -- "$temporary/second.so" "$temporary/second.pyz"
+rm -f -- "$temporary/second.so" "$temporary/second.pyz"
 "$temporary/ambit-slurm-observer-v01.pyz" --help >/dev/null
+"$python" -I -S -c 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("src.ambit.slurm_observer_capture",run_name="__main__")' \
+    "$temporary/ambit-slurm-observer-v01.pyz" --help >/dev/null
 {
     echo 'schema=ambit.slurm-observer-build/v0.1'
     echo "build_label=$label"
