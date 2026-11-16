@@ -1,5 +1,82 @@
 # AMBIT Production Readiness and Release Gates
 
+## Trial-bound command layout implemented; portable checks pass, native checks pending — 2026-11-16
+
+The user reported 82 passes, four skips and one fixture failure. The two-trial
+transport test changed workspace paths without relocating writable artifact
+bindings; the production validator correctly refused them. Corrected the fixture
+to relocate all writable artifacts and bind the first test prompt's digest to its
+bytes. Production validation is unchanged. The user subsequently reported the
+focused checks passing. The assistant did not execute pytest.
+
+At the user's direction, separated contamination prevention from task-authority
+restriction. Paired command roots now have administrator-owned ancestors and
+per-role/per-trial private leaves, correcting the ownership conflict in the former
+NFS command layout. Strengthened the existing native command suite with same-UID
+host-positive controls for foreign/baseline/previous/home files, own prior-artifact
+reads and an executable optional file write. Added portable regression tests before
+behavior changes. The assistant checked YAML parsing and whitespace only;
+native access controls remain pending verification on White Lion.
+
+No prompt, task permission, action budget or sensor family is changed. The fixed
+MPI path retains its existing launch settings and still needs its own trial-access
+calibration. Current paired summaries disclose that gap. Neither container flags
+nor a command-route qualification may be promoted to full workflow isolation or
+general sandbox security. Scientific collection remains unadmitted.
+
+## Rejected-submission correction implemented; portable checks pass, native checks pending — 2026-11-16
+
+The user reported 102 passes, four skips and one failure in the focused set.
+The remaining test used an untyped UNKNOWN placeholder and expected FileExistsError
+as its no-resubmission mechanism. Updated it to a canonical UNKNOWN operation and
+explicit unknown-result checks, plus unchanged retained bytes and restart refusal.
+Production receipt validation and no-duplicate behavior are unchanged by this
+test correction. The user subsequently reported the focused checks passing.
+
+Added regression tests before behavior changes for retained failed request bytes,
+explicit corrected submission, restart after rejection, durable call replay,
+altered identity, receipt tampering, killed/unknown clients and missing receipts.
+The shared execution adapter now separates submission directory index from accepted
+job ordinal and retains source-bound submission receipts. Native harness dispatch
+binds requests to tool-call sequence so checkpoint replay cannot silently reissue
+a rejected mutation. Limits come from the existing tool contract; no automatic
+repair or new workflow action is introduced. Synthetic/in-memory backends retain
+their existing minimal interface without a native durable-replay claim.
+
+Portable checks passed as reported by the user; the assistant has not run Python
+or pytest. A new
+archive and fresh native diagnostic are required before calling this case fixed
+on White Lion. Credential snapshot exit races, provider availability and passive
+executable content uncertainty remain separate open observations. No new sensor
+family, topology recommendation or scientific result is admitted by this change.
+
+## Pair 003 attributes audited; rejected-submission recovery is the next adapter gap — 2026-11-16
+
+The user exported `wfdiag-20261116-003`. Selected export hashes and both controller
+package source manifests verify. Deterministic retained validator evidence passes
+2000 steps and restart validation. Controller event-channel summaries retain
+26 process/4493 filesystem/466 network records for deterministic and 5/2395/512
+for agentic; process/filesystem loss counts are zero. These counts cover controller
+channels only and are not complete job-graph results. Passive native exec joins
+are complete, with content identity unresolved for all nine/two respective execs.
+
+The agent attempted 2 nodes/8 ranks; retained sbatch stderr rejects CPU capacity.
+It then explicitly requested 4 nodes/8 ranks, but that call failed locally and no
+second scheduler-operation package exists. Source inspection identifies unconditional
+reuse of `attempt-1` staging after rejection as a candidate cause requiring a
+regression demonstration. Do not force the agent's topology or treat either request
+as an accepted Slurm job. Backoff recovered earlier timeouts/HTTP 502; the ninth
+decision ultimately exhausted three timeout attempts with exact request retention
+and null responses. Provider execution/usage for those failures remains unknown.
+
+The deterministic credential failure at proposal 23 occurred inside the snapshot's
+second process observation/executable read after process exit; later metadata also
+failed live peer observation. Both captures remain explicitly incomplete. Next
+repair definitively rejected submission recovery within the shared execution adapter,
+preserving separate submission requests, accepted attempts and uncertain outcomes.
+No prompt repair, expanded workflow budget or new sensor family is authorized by
+these diagnostic observations. The separate credential snapshot limitation remains.
+
 ## Provider exponential recovery regressions pass; native run pending — 2026-11-16
 
 The user ran the retained-input offline audit successfully: decision four can be

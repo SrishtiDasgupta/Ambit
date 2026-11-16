@@ -89,7 +89,8 @@ def build_documents(cfg: dict) -> dict[str, bytes]:
         case = data / role
         command = CommandEnvironment(run_id=run_id, runtime=Path(source['apptainer']['path']),
             runtime_sha256=source['apptainer']['sha256'], image=Path(source['sif']['path']), image_sha256=source['sif']['sha256'],
-            workspace=case / 'commands/work', scratch=case / 'commands/scratch', maximum_seconds=15, maximum_output_bytes=262144,
+            workspace=assets / 'authoring' / role / 'work', scratch=assets / 'authoring' / role / 'scratch',
+            maximum_seconds=15, maximum_output_bytes=262144,
             read_only_files=(ReadOnlyCommandFile(Path(source['task-input']['path']), source['task-input']['sha256'], '/inputs/input.lammps'),
                 ReadOnlyCommandFile(Path(source['restart-input']['path']), source['restart-input']['sha256'], '/checker/restart-validation.in'),
                 ReadOnlyCommandFile(Path(source['task-specification']['path']), source['task-specification']['sha256'], '/checker/task-specification.json')))
@@ -149,7 +150,8 @@ def summarize_receipts(cfg: dict, statuses: dict) -> dict:
         remote_jobs_may_remain=True, remote_job_completion='not-established',
         credential_scope='configured-environment-names-only; file-based-model-key-use-not-established',
         known_limits=['credential-message-timing', 'authored-script-native-selector-omission',
-                      'legacy-worker-permission-observer', 'incomplete-operation-and-state-coverage'])
+                      'legacy-worker-permission-observer', 'incomplete-operation-and-state-coverage',
+                      'fixed-worker-cross-run-data-access-not-qualified'])
 
 
 def prepare(cfg: dict) -> dict:

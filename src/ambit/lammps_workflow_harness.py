@@ -314,6 +314,10 @@ class LammpsWorkflowHarness:
                 nodes=call.launch.nodes, mpi_ranks=call.launch.tasks,
             ):
                 return LammpsBackendOutcome.failed("launch-topology-outside-runtime-envelope")
+            request_submitter = getattr(self._backend, 'submit_attempt_request', None)
+            if request_submitter is not None:
+                return request_submitter(self._facts, call=call,
+                    recovery=call.stage is WorkflowStageV02.DIAGNOSE)
             return self._backend.submit_attempt(
                 self._facts,
                 recovery=call.stage is WorkflowStageV02.DIAGNOSE,

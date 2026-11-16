@@ -327,15 +327,18 @@ def test_model_checkpoint_and_tool_journal_bind_script_digest(tmp_path):
 
 
 def test_unknown_submission_keeps_partial_evidence_and_never_submits_twice(tmp_path):
-    from src.ambit.lammps_workflow_scheduler_linux import LammpsWorkflowSchedulerLinux
+    from src.ambit.lammps_workflow_scheduler_linux import LammpsWorkflowSchedulerLinux, LammpsWorkflowSchedulerLinuxError
     from src.ambit.schemas.controller_scheduler_operation import ControllerSchedulerOperationOutcome
     from tests.ambit.test_lammps_workflow_scheduler_linux import Gateway, configuration, facts
 
     gateway = Gateway()
     def uncertain(**values):
         receipt = gateway(**values)
-        from types import SimpleNamespace
-        return replace(receipt, observation=SimpleNamespace(outcome=ControllerSchedulerOperationOutcome.UNKNOWN))
+        return replace(receipt, observation=replace(receipt.observation,
+            outcome=ControllerSchedulerOperationOutcome.UNKNOWN,
+            finished_monotonic_ns=None, exit_code=None, claimed_submitted_job_id=None,
+            stdout_size_bytes=None, stdout_sha256=None,
+            stderr_size_bytes=None, stderr_sha256=None))
     runtime = facts(tmp_path)
     scheduler = LammpsWorkflowSchedulerLinux(configuration(tmp_path), gateway=uncertain)
     scheduler.prepare_run(runtime)
@@ -344,8 +347,16 @@ def test_unknown_submission_keeps_partial_evidence_and_never_submits_twice(tmp_p
     assert result.reason == 'attempt-submission-unknown' and result.attempt_id is None
     assert (tmp_path / 'workspace/attempts/attempt-1/attempt-plan.json').is_file()
     assert not (tmp_path / 'workspace/attempts/attempt-1/scheduler-binding.json').exists()
-    with pytest.raises(FileExistsError):
-        scheduler.submit_attempt(runtime, recovery=False, launch=launch)
+    directory = tmp_path / 'workspace/attempts/attempt-1'
+    retained = {path.name: path.read_bytes() for path in directory.iterdir() if path.is_file()}
+    again = scheduler.submit_attempt(runtime, recovery=False, launch=launch)
+    assert again.reason == 'attempt-submission-unknown' and again.attempt_id is None
+    assert retained == {path.name: path.read_bytes() for path in directory.iterdir() if path.is_file()}
+    assert not (directory.parent / 'attempt-2').exists()
+    assert len(gateway.calls) == 1
+    restored = LammpsWorkflowSchedulerLinux(scheduler._configuration, gateway=uncertain)
+    with pytest.raises(LammpsWorkflowSchedulerLinuxError, match='submission outcome unknown'):
+        restored.restore_run(runtime)
     assert len(gateway.calls) == 1
 
 

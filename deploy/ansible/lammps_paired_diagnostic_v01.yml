@@ -359,13 +359,31 @@
         that: [not item.stat.exists]
       loop: '{{ pair_destinations.results }}'
 
-    - name: Create separate private command workspaces under the workflow identity
+    - name: Create separate private workflow result directories
       ansible.builtin.file:
         path: '{{ pair_data }}/{{ item }}'
         state: directory
         mode: '0700'
       become_user: user_srishti
-      loop: ['', deterministic, agentic, deterministic/commands, agentic/commands, deterministic/commands/work, deterministic/commands/scratch, agentic/commands/work, agentic/commands/scratch]
+      loop: ['', deterministic, agentic]
+
+    - name: Create administrator-owned authoring parents
+      ansible.builtin.file:
+        path: '{{ pair_assets }}/authoring/{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: ['', deterministic, agentic]
+
+    - name: Create private authoring leaves for the workflow identity
+      ansible.builtin.file:
+        path: '{{ pair_assets }}/authoring/{{ item }}'
+        state: directory
+        owner: user_srishti
+        group: user_srishti
+        mode: '0700'
+      loop: [deterministic/work, deterministic/scratch, agentic/work, agentic/scratch]
 
     - name: Freeze the paired launch configuration
       ansible.builtin.copy:

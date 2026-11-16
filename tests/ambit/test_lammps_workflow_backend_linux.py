@@ -67,7 +67,8 @@ class Scheduler:
     def restore_run(self, facts) -> None:
         self.calls.append(("restore", facts.run_id))
 
-    def submit_attempt(self, facts, *, recovery: bool, launch: WorkflowLaunchRequest):
+    def submit_attempt(self, facts, *, recovery: bool, launch: WorkflowLaunchRequest,
+                       request_sequence: int | None = None):
         self.calls.append(("submit", recovery))
         return LammpsBackendOutcome.succeeded(
             "attempt-created",

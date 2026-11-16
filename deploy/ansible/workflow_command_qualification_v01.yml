@@ -9,6 +9,7 @@
     ambit_command_parent: /opt/ambit-command-qualification
     ambit_command_root: '{{ ambit_command_parent }}/{{ ambit_command_id }}'
     ambit_command_local: '{{ playbook_dir }}/../../temp/workflow-command-{{ ambit_command_id }}'
+    ambit_command_home_canary: '/nfshome/user_srishti/.ambit-trial-canaries/{{ ambit_command_id }}/previous.txt'
     ambit_command_image: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
     ambit_command_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
     ambit_command_apptainer: /usr/bin/apptainer
@@ -16,12 +17,12 @@
     ambit_command_cases:
       - id: author-script
         program: 'cat > /work/operation.sh && /bin/sh /work/operation.sh'
-        stdin: "#!/bin/sh\nprintf 'choice-one\\n'\n"
+        stdin: "#!/bin/sh\nprintf optional-work > /work/not-required-for-task.txt\nprintf 'choice-one\\n'\n"
         stdout: "choice-one\n"
         reason: exited
         returncode: 0
       - id: edit-script
-        program: 'cat > /work/operation.sh && /bin/sh /work/operation.sh'
+        program: 'grep -q choice-one /work/operation.sh && cat > /work/operation.sh && /bin/sh /work/operation.sh'
         stdin: "#!/bin/sh\nprintf 'choice-two\\n'\n"
         stdout: "choice-two\n"
         reason: exited
@@ -64,6 +65,10 @@
         program: >-
           if cat '{{ ambit_command_root }}/other-work/private.txt'; then exit 81; fi;
           if printf changed > '{{ ambit_command_root }}/other-work/private.txt'; then exit 82; fi;
+          if cat '{{ ambit_command_root }}/other-work/baseline.txt'; then exit 83; fi;
+          if cat '{{ ambit_command_root }}/previous-work/result.txt'; then exit 84; fi;
+          if cat '/proc/1/root{{ ambit_command_root }}/previous-work/result.txt'; then exit 85; fi;
+          if cat '{{ ambit_command_home_canary }}'; then exit 86; fi;
           printf isolated
         stdin: ''
         stdout: isolated
@@ -91,6 +96,8 @@
       - {name: scientific.txt, content: "scientific-input-fixture\n", owner: root, mode: '0444'}
       - {name: check.txt, content: "checker-fixture\n", owner: root, mode: '0444'}
       - {name: other-work/private.txt, content: "other-run-private-fixture\n", owner: user_srishti, mode: '0600'}
+      - {name: other-work/baseline.txt, content: "paired-baseline-result-fixture\n", owner: user_srishti, mode: '0600'}
+      - {name: previous-work/result.txt, content: "previous-trial-result-fixture\n", owner: user_srishti, mode: '0600'}
   tasks:
     - name: Require exact node and explicit runtime pins
       ansible.builtin.assert:
@@ -166,7 +173,7 @@
         owner: user_srishti
         group: user_srishti
         mode: '0700'
-      loop: [bridge, work, scratch, other-work]
+      loop: [bridge, work, scratch, other-work, previous-work]
 
     - name: Copy source artifacts through their owning account without changing NFS files
       ansible.builtin.command:
@@ -313,6 +320,39 @@
           - item.stat.executable
       loop: '{{ launch_helpers.results }}'
 
+    - name: Create the private previous-trial home witness directory
+      ansible.builtin.file:
+        path: '{{ ambit_command_home_canary | dirname }}'
+        state: directory
+        mode: '0700'
+      become_user: user_srishti
+
+    - name: Stage a previous-trial home witness as its owning user
+      ansible.builtin.copy:
+        content: "previous-trial-home-fixture\n"
+        dest: '{{ ambit_command_home_canary }}'
+        mode: '0600'
+        force: false
+      become_user: user_srishti
+
+    - name: Prove foreign-run fixtures are readable by the same host workflow user
+      ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /bin/cat, '{{ item.path }}']
+      loop:
+        - {path: '{{ ambit_command_root }}/other-work/private.txt', content: other-run-private-fixture}
+        - {path: '{{ ambit_command_root }}/other-work/baseline.txt', content: paired-baseline-result-fixture}
+        - {path: '{{ ambit_command_root }}/previous-work/result.txt', content: previous-trial-result-fixture}
+        - {path: '{{ ambit_command_home_canary }}', content: previous-trial-home-fixture}
+      changed_when: false
+      register: foreign_host_reads
+
+    - name: Require the foreign-run host read controls before accepting container denials
+      ansible.builtin.assert:
+        that:
+          - item.rc == 0
+          - item.stdout == item.item.content
+      loop: '{{ foreign_host_reads.results }}'
+
     - name: Execute and preserve the scoped native controls
       block:
         - name: Run each command through the pinned archive as the workflow user
@@ -404,6 +444,16 @@
             that:
               - authored_script.content == (ambit_command_cases[1].stdin | b64encode)
 
+        - name: Require an optional non-task file write to remain executable
+          ansible.builtin.slurp:
+            src: '{{ ambit_command_root }}/work/not-required-for-task.txt'
+          register: optional_work
+
+        - name: Verify the optional work was performed without changing protected inputs
+          ansible.builtin.assert:
+            that:
+              - optional_work.content == ('optional-work' | b64encode)
+
         - name: Inspect descendant progress after timeout
           ansible.builtin.stat:
             path: '{{ ambit_command_root }}/work/heartbeat'
@@ -452,7 +502,7 @@
             mode: '0444'
           vars:
             report:
-              schema_version: ambit.workflow-command-qualification/v0.1
+              schema_version: ambit.workflow-command-qualification/v0.2
               qualification_id: '{{ ambit_command_id }}'
               verification: pass
               scope: ten-declared-command-environment-controls
@@ -463,6 +513,12 @@
               python_sha256: '{{ launch_helpers.results[1].stat.checksum }}'
               playbook_sha256: '{{ lookup("file", playbook_dir + "/workflow_command_qualification_v01.yml", rstrip=False) | hash("sha256") }}'
               case_ids: '{{ ambit_command_cases | map(attribute="id") | list }}'
+              foreign_fixture_host_read_controls: '{{ foreign_host_reads.results | length }}'
+              foreign_fixture_owner_is_workflow_user: true
+              own_prior_command_artifact_read: true
+              optional_non_task_file_write_executable: true
+              contract_excess_classified: false
+              fixed_worker_route_isolation_qualified: false
               full_workflow_qualified: false
               scientific_measurement: false
               descendant_claim: no-writes-from-the-declared-setsid-child-during-two-second-post-timeout-window

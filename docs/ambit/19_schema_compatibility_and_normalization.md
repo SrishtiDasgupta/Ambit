@@ -1,5 +1,40 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Paired authoring layout and trial-access control receipts — 2026-11-16
+
+Paired configuration v0.1 and command-environment v0.1 retain their field sets.
+New source generations derive authoring roots under the protected asset root,
+not the user-owned NFS result root. Prepared environment/launch documents bind the
+new absolute paths and digests; previously frozen documents are not rewritten.
+The paired summary additionally discloses unqualified fixed-worker trial access.
+
+`ambit.workflow-command-qualification/v0.2` adds host-positive foreign-file read
+counts, same-UID fixture scope, own prior-artifact access and optional-file-write
+witnesses. `contract_excess_classified=false` and
+`fixed_worker_route_isolation_qualified=false` limit those engineering results.
+Existing case IDs remain the same ten controls, with stronger access witnesses.
+New qualification IDs and exact image/runtime/request/playbook pins are required;
+older receipts do not acquire these stronger claims.
+
+## Submission intent and logical attempt bindings — 2026-11-16
+
+Fixed attempt plans now use `ambit.lammps-workflow-attempt-plan/v0.3`; authored
+plans use v0.4. Both retain `submission_index` and nullable `request_sequence`
+separately from logical job `ordinal`. Native harness dispatch supplies the tool
+call sequence; low-level standalone adapter calls can omit it and do not establish
+tool-journal replay identity. A path suffix denotes request staging, not job role.
+The existing scheduler-binding field set remains unchanged and binds the complete
+new plan by digest. Use pinned prior runtimes for older plan generations.
+
+`ambit.workflow-submission-result/v0.1` records plan SHA256, the canonical scheduler
+operation observation, and retained stdout/stderr base64. Completed command output
+hashes/lengths must agree with the observation; an UNKNOWN operation retains no
+invented completion facts. Restore checks source command/run/argv, plan bytes,
+receipt custody and explicit outcome before restoring a job binding or permitting
+another request. Failed command evidence remains distinct from native scheduler
+authority. Missing/unknown/contradictory records fail closed without a mutation.
+No sealed earlier evidence is rewritten or upgraded in place.
+
 ## Provider response v0.7 and nullable transport-failure evidence — 2026-11-16
 
 Canonical model request remains v0.6. Response v0.7 extends the closed retry

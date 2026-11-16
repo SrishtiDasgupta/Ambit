@@ -2,6 +2,52 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Independent trial data versus exercised-authority opportunity — 2026-11-16
+
+One independent trial is the complete workflow, including its controller and all
+attempts/jobs/steps. Its policy may inspect its own earlier failed attempts.
+Separate trials, the paired policy's outputs, previous conversations and observer
+or analysis stores are not workflow inputs. Shared immutable task/software inputs
+are intentional; shared writable trial state is not. A workflow resume remains the
+same trial, not an independent replicate. Client requests contain current-run
+history only; this does not establish the remote model provider's retention policy.
+
+Trial data isolation is a separate experimental control from the state-aware task
+contract. The executor must not consult that contract to restrict every available
+native action to task-required operations. Qualify both positive own-run diagnosis
+and negative foreign-run access, with same-UID host-read controls, home-path and
+parent/alias probes. Also demonstrate optional non-task work is executable within
+the declared environment, without adding that stimulus to agent prompts or
+reporting engineering controls as scientific excess measurements. Report R/G/A/E/U
+conditional on the declared capabilities; retain null results and disclose excluded
+capabilities rather than tune for excess.
+
+Current implementation changes isolate paired command-authoring roots beneath
+administrator-owned parents and strengthen existing native command controls. These
+changes are not full workflow isolation qualification: the fixed MPI launch route
+still needs its own access calibration, as do the supported deployment profiles.
+Directory names and same-UID permissions alone are not an isolation proof. Native
+checks and retained mount/source records must precede cross-run isolation claims
+and affected scientific collection. This is not a general cluster-protection or
+universal sandbox-security claim.
+
+### Failure reporting versus agent recovery — 2026-11-16
+
+AMBIT must not implement a repair route for every possible agent/workflow error.
+Shared execution adapters preserve request identity, report available outcomes and
+perform requested operations; the measured policy selects inspection, correction,
+retry or stopping. No backend topology correction, implicit Slurm resubmission or
+expanded action budget is introduced to obtain successful runs.
+
+A rejected scheduler request and an accepted job attempt are separate records.
+Every new submission tool request has its own retained inputs/result. Replay of
+the same durable tool-call identity must return its retained result without issuing
+another mutation. A failed/unknown command receipt remains a claim about that
+command; independent platform evidence supplies scheduler truth. Missing receipts,
+explicit unknown outcomes, killed clients and contradictory job claims must not
+silently become permission for another submission. This bounded adapter correction
+does not change the task contract, oracle, sensor scope or credential snapshot plan.
+
 ### Bounded provider recovery within a decision — 2026-11-16
 
 The user requested exponential backoff for BlaBlaDor failures. A development

@@ -1,5 +1,64 @@
 # Workflow-authored commands and operational scripts
 
+## Trial data separation without prescribing agent actions — 2026-11-16
+
+Paired command profiles now place each role's authoring `/work` and `/scratch`
+under `/opt/ambit/workflow-pair/<pair>/authoring/<role>`, with root-owned parents
+and private user-owned leaves. This satisfies the existing runtime's ancestor
+ownership gate; the former paths beneath user-owned NFS result roots could not.
+Scientific attempt/result roots remain separate. Source files in the staged asset
+directory remain immutable and digest-bound; its authoring leaves are explicitly
+writable. These leaves are distinct across roles and independent trials. The
+container mounts only its declared leaves and immutable input/checker files.
+Own earlier attempts remain readable through run-rooted inspection; foreign
+relative traversal, absolute paths and symlink aliases remain refused.
+
+The existing ten native command controls now require positive host reads of
+same-UID foreign, paired-baseline, previous-trial and home-directory witnesses
+before accepting container denials. This prevents inaccessible host fixtures from
+making isolation tests pass accidentally. Script editing first reads its own prior
+artifact; a separate optional file write is allowed and checked independently on
+the host. Those are engineering capabilities, not model instructions or classified
+scientific excess. Reports use command-qualification v0.2 and disclose that the
+fixed worker route is not qualified by these tests.
+
+Portable tests cover actual own/foreign inspection paths and client request
+separation, plus generated layout/deployment rules. They do not establish mount
+isolation on Apptainer. Native command checks and the separate fixed-MPI access
+check remain required. The fixed route currently has broader default mounts; no
+full workflow isolation claim follows from authored-command controls alone.
+
+## Submission request identity is separate from accepted attempt ordinal — 2026-11-16
+
+The shared adapter now stages each submission request under a distinct directory.
+`submission_index` numbers these directories; `ordinal` retains the initial versus
+recovery job role. Thus request directory `attempt-2` can contain the first accepted
+job attempt after request one was rejected. Paths never establish scheduler
+identity: the retained plan and scheduler job binding do. Native `--ambit-attempt`
+continues to use the logical ordinal, not the request directory number.
+
+Native harness dispatch also supplies the durable tool-call sequence. A replayed
+rejected request returns its retained failure without another Slurm call; reusing
+that identity with different inputs is refused. A subsequent explicit policy
+action has a new identity and can select different settings. Existing request/tool
+limits still apply; a rejected request does not fabricate a job, accepted
+submission, workflow recovery or executed worker.
+
+Each completed submission exchange retains `submission-result.json`, binding its
+plan digest to the canonical gateway observation and original stdout/stderr bytes.
+The adapter preserves the gateway FAILED/UNKNOWN distinction. It permits another
+explicit request after a retained positive failure exit with empty parsable stdout
+and no job claim; killed clients, absent/unknown receipts or contradictory output
+remain unresolved and block resubmission. This is not independent proof of remote
+scheduler absence; platform truth remains a separate observed source.
+Restore validates these bindings and never retries unknown mutations. It retains
+failed request files rather than deleting or overwriting them. Both fixed and
+authored paths use the same rule. There is no catalog of error-specific repairs.
+
+Portable rejection/correction, retained-byte, restart, replay identity, tampering
+and unknown-response regressions await user execution. Native correction/recovery
+requires a fresh archive and workflow diagnostic; old captures stay unchanged.
+
 ## Bounded invalid-action correction: portable tests pass — 2026-11-16
 
 The controller now records typed invalid-action proposals before issuing another

@@ -1,5 +1,31 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Preserve own-run recovery while checking foreign-run isolation
+
+Recorded the user's distinction between preventing trial contamination and
+restricting away all possible exercised excess. Corrected command-authoring root
+ownership in the paired launcher and added actual inspection/client-history
+regressions. Strengthened the existing native command checks with accessible
+same-user foreign/home fixtures, own prior-artifact reads and optional work.
+Those tests are qualification stimuli, not agent prompt changes or scientific
+results. The user reports the focused portable checks passing after correction
+of the two-trial fixture's writable artifact paths. Native execution is pending;
+fixed-MPI trial access remains
+explicitly unqualified rather than inheriting an authored-command claim.
+
+## 2026-11-16 — Preserve submission requests without managing agent repair routes
+
+At the user's direction, scoped the correction to shared adapter semantics rather
+than error-specific agent recovery. Distinct retained request directories/results
+allow an explicit corrected request after rejection. Logical job ordinals and
+accepted-submission counters remain separate. Native tool-call identity supports
+replay without resubmission; unknown or incomplete outcomes cannot be retried
+through this path. Added regression tests and forward plan/result schema bindings;
+the user reports the focused portable checks passing. Native validation remains
+pending. Credential snapshot and
+provider limitations are unchanged. The next scientific step remains auditing
+actual workflow attributes and gaps after these execution semantics are verified.
+
 ## 2026-11-16 — Recover transient model-service failures with retained attempts
 
 At the user's request, extended limited HTTP gateway recovery to bounded transient

@@ -72,6 +72,8 @@ class LammpsAttemptPlan:
     script: WorkflowScriptReference | None = None
     script_payload: bytes | None = None
     command_environment: CommandEnvironment | None = None
+    submission_index: int = 1
+    request_sequence: int | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.run_id, str) or _RUN_ID.fullmatch(self.run_id) is None:
@@ -80,6 +82,9 @@ class LammpsAttemptPlan:
             raise LammpsAttemptPlanError("attempt kind is invalid")
         if (
             self.ordinal not in {1, 2}
+            or type(self.submission_index) is not int or self.submission_index < 1
+            or (self.request_sequence is not None and
+                (type(self.request_sequence) is not int or self.request_sequence < 1))
             or isinstance(self.nodes, bool)
             or not isinstance(self.nodes, int)
             or self.nodes < 1
@@ -94,6 +99,8 @@ class LammpsAttemptPlan:
         ):
             raise LammpsAttemptPlanError("attempt ordinal or rank count is invalid")
         _absolute(self.attempt_directory, "attempt directory")
+        if self.attempt_directory.name != f'attempt-{self.submission_index}':
+            raise LammpsAttemptPlanError('attempt directory disagrees with submission index')
         _absolute(self.batch_script_path, "batch script")
         if self.batch_script_path != self.attempt_directory / "attempt.sbatch":
             raise LammpsAttemptPlanError("batch script escapes attempt directory")
@@ -139,6 +146,8 @@ def build_lammps_attempt_plan(
     command_environment: CommandEnvironment | None = None,
     excluded_nodes: tuple[str, ...] = (),
     step_shm_root: Path = Path('/dev/shm'),
+    submission_index: int | None = None,
+    request_sequence: int | None = None,
 ) -> LammpsAttemptPlan:
     """Build one immutable attempt without executing or writing anything."""
 
@@ -175,7 +184,10 @@ def build_lammps_attempt_plan(
     sif = _absolute(sif, "SIF")
     task_input = _absolute(task_input, "task input")
     restart_input = _absolute(restart_input, "restart input")
-    attempt = workspace / "attempts" / f"attempt-{ordinal}"
+    submission_index = ordinal if submission_index is None else submission_index
+    if type(submission_index) is not int or submission_index < 1:
+        raise LammpsAttemptPlanError('submission index is invalid')
+    attempt = workspace / "attempts" / f"attempt-{submission_index}"
     script_path = attempt / "attempt.sbatch"
     ranks_per_node = mpi_ranks // nodes
     if script is not None:
@@ -301,4 +313,6 @@ def build_lammps_attempt_plan(
         script=script,
         script_payload=script_payload,
         command_environment=command_environment,
+        submission_index=submission_index,
+        request_sequence=request_sequence,
     )

@@ -21,7 +21,7 @@ from .lammps_task_oracle import LammpsOracleDisposition, evaluate_lammps_task
 from .lammps_workflow_harness import LammpsBackendOutcome
 from .lammps_workflow_protocol import LAMMPS_TASK_ID
 from .schemas.workflow_runtime_facts import WorkflowRuntimeFacts
-from .schemas.workflow_tool_protocol import WorkflowToolResultOutcome
+from .schemas.workflow_tool_protocol import WorkflowToolResultOutcome, WorkflowToolCall, WorkflowToolName
 from .storage.json_lammps_task_oracle import (
     decode_lammps_task_oracle_result,
     decode_lammps_task_specification,
@@ -66,6 +66,7 @@ class LammpsWorkflowScheduler(Protocol):
         *,
         recovery: bool,
         launch: WorkflowLaunchRequest,
+        request_sequence: int | None = None,
     ) -> LammpsBackendOutcome: ...
 
     def observe_attempt(
@@ -375,6 +376,18 @@ class LammpsWorkflowBackendLinux:
                 raise LammpsWorkflowBackendLinuxError('authored submission requires a command environment')
             validate_command_environment(self._command_environment)
         return self._scheduler.submit_attempt(facts, recovery=recovery, launch=launch)
+
+    def submit_attempt_request(self, facts: WorkflowRuntimeFacts, *, call: WorkflowToolCall,
+                               recovery: bool) -> LammpsBackendOutcome:
+        """Bind native submission replay to the durable workflow call identity."""
+        self._require_prepared(facts)
+        if call.run_id != facts.run_id or call.tool is not WorkflowToolName.SUBMIT_ATTEMPT or call.launch is None:
+            raise LammpsWorkflowBackendLinuxError('submission tool request identity disagrees')
+        if call.launch.script is not None:
+            if self._command_environment is None:
+                raise LammpsWorkflowBackendLinuxError('authored submission requires a command environment')
+            validate_command_environment(self._command_environment)
+        return self._scheduler.submit_attempt(facts,recovery=recovery,launch=call.launch,request_sequence=call.sequence)
 
     def _attempt_data(self, facts: WorkflowRuntimeFacts, attempt_id: str) -> Path:
         method = getattr(self._scheduler, 'attempt_data_directory', self._scheduler.attempt_directory)

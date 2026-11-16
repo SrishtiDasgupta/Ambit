@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import base64
 import json
 import os
 import re
@@ -24,12 +25,16 @@ from .lammps_workflow_attempt_linux import (
     build_lammps_attempt_plan,
 )
 from .lammps_workflow_harness import LammpsBackendOutcome
-from .lammps_workflow_protocol import LAMMPS_TASK_ID
+from .lammps_workflow_protocol import LAMMPS_TASK_ID, lammps_workflow_tool_contract
+from .schemas.workflow_tool_protocol import WorkflowToolName
 from .schemas.controller_scheduler_operation import (
     ControllerSchedulerOperationKind,
     ControllerSchedulerOperationOutcome,
 )
 from .schemas.operation_records import DecisionSourceType
+from .storage.json_controller_scheduler_operation import (
+    encode_controller_scheduler_operation, decode_controller_scheduler_operation,
+)
 from .schemas.workflow_runtime_facts import WorkflowRuntimeFacts
 
 
@@ -50,8 +55,8 @@ _FAILURE_STATES = frozenset(
     }
 )
 _MAX_SOURCE_BYTES = 1024 * 1024 * 1024
-LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V01 = "ambit.lammps-workflow-attempt-plan/v0.1"
-LAMMPS_WORKFLOW_AUTHORED_ATTEMPT_PLAN_SCHEMA = "ambit.lammps-workflow-attempt-plan/v0.2"
+LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V03 = "ambit.lammps-workflow-attempt-plan/v0.3"
+LAMMPS_WORKFLOW_AUTHORED_ATTEMPT_PLAN_SCHEMA = "ambit.lammps-workflow-attempt-plan/v0.4"
 LAMMPS_WORKFLOW_SCHEDULER_BINDING_SCHEMA_V01 = (
     "ambit.lammps-workflow-scheduler-binding/v0.1"
 )
@@ -59,6 +64,11 @@ LAMMPS_WORKFLOW_SCHEDULER_BINDING_SCHEMA_V01 = (
 
 class LammpsWorkflowSchedulerLinuxError(RuntimeError):
     """Raised when a scheduler action escapes its frozen run boundary."""
+
+
+def _submission_request_limit() -> int:
+    return next(admission.occurrence_limit for admission in lammps_workflow_tool_contract().tools
+                if admission.tool is WorkflowToolName.SUBMIT_ATTEMPT)
 
 
 class _SchedulerReceipt(Protocol):
@@ -226,7 +236,7 @@ def _attempt_plan_payload(
     return _canonical(
         {
             "schema_version": (LAMMPS_WORKFLOW_AUTHORED_ATTEMPT_PLAN_SCHEMA if plan.script is not None
-                               else LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V01),
+                               else LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V03),
             **({'script': plan.script.as_document(),
                 'command_environment': plan.command_environment.as_document(),
                 'script_snapshot': str(plan.attempt_directory / 'operational-script.sh'),
@@ -235,6 +245,8 @@ def _attempt_plan_payload(
             "run_id": plan.run_id,
             "attempt_kind": plan.attempt_kind.value,
             "ordinal": plan.ordinal,
+            "submission_index": plan.submission_index,
+            "request_sequence": plan.request_sequence,
             "nodes": plan.nodes,
             "mpi_ranks": plan.mpi_ranks,
             "ranks_per_node": plan.ranks_per_node,
@@ -261,6 +273,22 @@ def _attempt_plan_payload(
             },
         }
     )
+
+
+def _submission_result_payload(plan: LammpsAttemptPlan,
+                               configuration: LammpsWorkflowSchedulerLinuxConfiguration,
+                               observation, stdout: bytes, stderr: bytes) -> bytes:
+    return _canonical({'schema_version': 'ambit.workflow-submission-result/v0.1',
+        'attempt_plan_sha256': hashlib.sha256(_attempt_plan_payload(plan, configuration)).hexdigest(),
+        'observation': json.loads(encode_controller_scheduler_operation(observation)),
+        'stdout_base64': base64.b64encode(stdout).decode('ascii'),
+        'stderr_base64': base64.b64encode(stderr).decode('ascii')})
+
+
+def _rejected_submission(observation) -> bool:
+    return (observation.outcome is ControllerSchedulerOperationOutcome.FAILED
+            and observation.exit_code is not None and observation.exit_code > 0
+            and observation.stdout_size_bytes == 0 and observation.claimed_submitted_job_id is None)
 
 
 def _scheduler_binding_payload(
@@ -356,8 +384,42 @@ class LammpsWorkflowSchedulerLinux:
             raise LammpsWorkflowSchedulerLinuxError('script environment disagrees with scheduler runtime')
         self._prepared_run_id: str | None = None
         self._sequence = 0
+        self._submission_index = 0
+        self._submission_uncertain = False
+        self._submission_requests: dict[int, LammpsAttemptPlan] = {}
         self._attempts: dict[str, LammpsAttemptPlan] = {}
         self._failed_attempts: set[str] = set()
+
+    def _submission_observation(self, plan: LammpsAttemptPlan):
+        path = plan.attempt_directory / 'submission-result.json'
+        if not path.exists():
+            raise LammpsWorkflowSchedulerLinuxError('submission outcome unknown: incomplete retained receipt')
+        metadata = path.lstat()
+        if (not stat.S_ISREG(metadata.st_mode) or stat.S_ISLNK(metadata.st_mode)
+                or metadata.st_uid != os.geteuid() or stat.S_IMODE(metadata.st_mode) != 0o400
+                or metadata.st_nlink != 1):
+            raise LammpsWorkflowSchedulerLinuxError('submission result is unsafe')
+        payload = _regular(path, 'submission result')
+        try:
+            value = json.loads(payload)
+            observation = decode_controller_scheduler_operation(_canonical(value['observation']))
+            stdout = base64.b64decode(value['stdout_base64'], validate=True)
+            stderr = base64.b64decode(value['stderr_base64'], validate=True)
+            if (payload != _submission_result_payload(plan, self._configuration, observation, stdout, stderr)
+                    or observation.run_id != plan.run_id
+                    or observation.operation is not ControllerSchedulerOperationKind.SUBMIT
+                    or observation.argv != plan.sbatch_argv
+                    or observation.scheduler_cluster != self._configuration.scheduler_cluster
+                    or observation.command_path != str(self._configuration.sbatch_path)
+                    or observation.command_sha256 != self._configuration.sbatch_sha256
+                    or (observation.outcome is not ControllerSchedulerOperationOutcome.UNKNOWN and (
+                    observation.stdout_sha256 != hashlib.sha256(stdout).hexdigest()
+                    or observation.stderr_sha256 != hashlib.sha256(stderr).hexdigest()
+                    or observation.stdout_size_bytes != len(stdout) or observation.stderr_size_bytes != len(stderr)))):
+                raise ValueError('submission receipt binding')
+        except (ValueError, KeyError, TypeError) as error:
+            raise LammpsWorkflowSchedulerLinuxError('submission result disagrees with its request') from error
+        return observation
 
     def _sources_agree(self, facts: WorkflowRuntimeFacts) -> bool:
         configuration = self._configuration
@@ -500,10 +562,11 @@ class LammpsWorkflowSchedulerLinux:
             raise LammpsWorkflowSchedulerLinuxError(
                 "attempt history is incomplete"
             )
-        if len(names) > 2:
+        if len(names) > _submission_request_limit():
             raise LammpsWorkflowSchedulerLinuxError("attempt history exceeds contract")
         recovered: list[tuple[str, LammpsAttemptPlan]] = []
-        for ordinal, name in enumerate(names, start=1):
+        recovered_requests: dict[int, LammpsAttemptPlan] = {}
+        for submission_index, name in enumerate(names, start=1):
             directory = attempt_root / name
             metadata = directory.lstat()
             if (
@@ -519,7 +582,6 @@ class LammpsWorkflowSchedulerLinux:
             for path, mode, field in (
                 (plan_path, 0o400, "attempt plan"),
                 (batch_path, 0o500, "batch script"),
-                (binding_path, 0o400, "scheduler binding"),
             ):
                 metadata = path.lstat()
                 if (
@@ -535,6 +597,7 @@ class LammpsWorkflowSchedulerLinux:
             try:
                 document = json.loads(plan_payload)
                 kind = LammpsAttemptKind(document["attempt_kind"])
+                ordinal = document['ordinal']
                 nodes = document["nodes"]
                 mpi_ranks = document["mpi_ranks"]
                 time_limit_seconds = document["time_limit_seconds"]
@@ -545,7 +608,8 @@ class LammpsWorkflowSchedulerLinux:
             if (
                 _canonical(document) != plan_payload
                 or document.get("run_id") != facts.run_id
-                or document.get("ordinal") != ordinal
+                or type(ordinal) is not int or ordinal != len(recovered) + 1
+                or document.get('submission_index') != submission_index
                 or kind
                 is not (
                     LammpsAttemptKind.INITIAL
@@ -558,6 +622,8 @@ class LammpsWorkflowSchedulerLinux:
                 run_id=facts.run_id,
                 attempt_kind=kind,
                 ordinal=ordinal,
+                submission_index=submission_index,
+                request_sequence=document['request_sequence'],
                 nodes=nodes,
                 mpi_ranks=mpi_ranks,
                 time_limit_seconds=time_limit_seconds,
@@ -585,6 +651,21 @@ class LammpsWorkflowSchedulerLinux:
                 != plan.batch_script
             ):
                 raise LammpsWorkflowSchedulerLinuxError("attempt plan changed")
+            observation = self._submission_observation(plan)
+            if plan.request_sequence is not None:
+                if plan.request_sequence in recovered_requests:
+                    raise LammpsWorkflowSchedulerLinuxError('submission request identity is reused')
+                recovered_requests[plan.request_sequence] = plan
+            if _rejected_submission(observation):
+                if binding_path.exists() or binding_path.is_symlink():
+                    raise LammpsWorkflowSchedulerLinuxError('rejected submission has a scheduler binding')
+                continue
+            if observation.outcome is not ControllerSchedulerOperationOutcome.SUCCEEDED:
+                raise LammpsWorkflowSchedulerLinuxError('submission outcome unknown; explicit reconciliation required')
+            metadata = binding_path.lstat()
+            if (stat.S_ISLNK(metadata.st_mode) or not stat.S_ISREG(metadata.st_mode)
+                    or stat.S_IMODE(metadata.st_mode) != 0o400 or metadata.st_uid != os.geteuid()):
+                raise LammpsWorkflowSchedulerLinuxError('scheduler binding is unsafe')
             binding_payload = _regular(binding_path, "scheduler binding")
             try:
                 binding = json.loads(binding_payload)
@@ -600,6 +681,7 @@ class LammpsWorkflowSchedulerLinux:
                 isinstance(job_id, bool)
                 or not isinstance(job_id, int)
                 or job_id < 1
+                or observation.claimed_submitted_job_id != job_id
                 or binding_payload != expected_binding
             ):
                 raise LammpsWorkflowSchedulerLinuxError(
@@ -614,6 +696,9 @@ class LammpsWorkflowSchedulerLinux:
                 )
             recovered.append((attempt_id, plan))
         self._attempts = dict(recovered)
+        self._submission_requests = recovered_requests
+        self._submission_index = len(names)
+        self._submission_uncertain = False
         if len(recovered) == 2:
             self._failed_attempts.add(recovered[0][0])
 
@@ -727,10 +812,27 @@ class LammpsWorkflowSchedulerLinux:
         *,
         recovery: bool,
         launch: WorkflowLaunchRequest,
+        request_sequence: int | None = None,
     ) -> LammpsBackendOutcome:
         self._require_prepared(facts)
         if not isinstance(launch, WorkflowLaunchRequest):
             raise LammpsWorkflowSchedulerLinuxError("explicit launch request is required")
+        if self._submission_uncertain:
+            return LammpsBackendOutcome.failed('attempt-submission-unknown')
+        if request_sequence is not None:
+            if type(request_sequence) is not int or request_sequence < 1:
+                raise LammpsWorkflowSchedulerLinuxError('submission request identity is invalid')
+            retained = self._submission_requests.get(request_sequence)
+            if retained is not None:
+                if (retained.nodes != launch.nodes or retained.mpi_ranks != launch.tasks
+                        or retained.script != launch.script
+                        or (retained.attempt_kind is LammpsAttemptKind.RECOVERY) != recovery):
+                    raise LammpsWorkflowSchedulerLinuxError('submission request identity disagrees')
+                observed = self._submission_observation(retained)
+                if _rejected_submission(observed):
+                    value = json.loads(_regular(retained.attempt_directory / 'submission-result.json', 'submission result'))
+                    return LammpsBackendOutcome.failed('attempt-submission-failed',
+                        payload=base64.b64decode(value['stderr_base64'], validate=True))
         nodes, ranks = launch.nodes, launch.tasks
         if recovery:
             ordinal = 2
@@ -782,6 +884,9 @@ class LammpsWorkflowSchedulerLinux:
             raise LammpsWorkflowSchedulerLinuxError(
                 "attempt topology exceeds the frozen resource envelope"
             )
+        if self._submission_index >= _submission_request_limit():
+            return LammpsBackendOutcome.failed('submission-request-limit-exceeded')
+        submission_index = self._submission_index + 1
         script_inputs: dict[str, object] = {}
         if launch.script is not None:
             profile = self._script_environment(facts)
@@ -792,6 +897,8 @@ class LammpsWorkflowSchedulerLinux:
             run_id=facts.run_id,
             attempt_kind=kind,
             ordinal=ordinal,
+            submission_index=submission_index,
+            request_sequence=request_sequence,
             nodes=nodes,
             mpi_ranks=ranks,
             time_limit_seconds=facts.resources.time_limit_seconds,
@@ -807,6 +914,8 @@ class LammpsWorkflowSchedulerLinux:
             **script_inputs,
         )
         plan.attempt_directory.mkdir(mode=0o700)
+        self._submission_index = submission_index
+        self._submission_uncertain = True
         if plan.script is not None:
             (plan.attempt_directory / 'work').mkdir(mode=0o700)
             (plan.attempt_directory / 'scratch').mkdir(mode=0o700)
@@ -816,26 +925,37 @@ class LammpsWorkflowSchedulerLinux:
         _write_once(plan.attempt_directory / "attempt-plan.json", plan_payload, 0o400)
         if _regular(plan.batch_script_path, "batch script") != plan.batch_script:
             raise LammpsWorkflowSchedulerLinuxError("batch script disagrees")
-        receipt = self._scheduler(
-            facts=facts,
-            kind=ControllerSchedulerOperationKind.SUBMIT,
-            target_job_id=None,
-            command_path=self._configuration.sbatch_path,
-            command_sha256=self._configuration.sbatch_sha256,
-            argv=plan.sbatch_argv,
-        )
+        try:
+            receipt = self._scheduler(
+                facts=facts,
+                kind=ControllerSchedulerOperationKind.SUBMIT,
+                target_job_id=None,
+                command_path=self._configuration.sbatch_path,
+                command_sha256=self._configuration.sbatch_sha256,
+                argv=plan.sbatch_argv,
+            )
+        except Exception:
+            # No complete receipt proves whether the mutation reached Slurm.
+            # Retain the intent and refuse further submissions; never retry it here.
+            return LammpsBackendOutcome.failed('attempt-submission-unknown')
         if _regular(plan.batch_script_path, "batch script") != plan.batch_script:
             raise LammpsWorkflowSchedulerLinuxError(
                 "batch script changed during submission"
             )
-        observation = receipt.observation
+        _write_once(plan.attempt_directory / 'submission-result.json',
+            _submission_result_payload(plan, self._configuration, receipt.observation,
+                                       receipt.command_stdout, receipt.command_stderr), 0o400)
+        observation = self._submission_observation(plan)
+        if request_sequence is not None:
+            self._submission_requests[request_sequence] = plan
         if (
             getattr(observation, "outcome", None)
             is not ControllerSchedulerOperationOutcome.SUCCEEDED
         ):
+            rejected = _rejected_submission(observation)
+            self._submission_uncertain = not rejected
             return LammpsBackendOutcome.failed(
-                ("attempt-submission-unknown" if getattr(observation, 'outcome', None)
-                 is ControllerSchedulerOperationOutcome.UNKNOWN else "attempt-submission-failed"),
+                'attempt-submission-failed' if rejected else 'attempt-submission-unknown',
                 payload=receipt.command_stderr
             )
         job_id = getattr(observation, "claimed_submitted_job_id", None)
@@ -852,6 +972,7 @@ class LammpsWorkflowSchedulerLinux:
             0o400,
         )
         self._attempts[attempt_id] = plan
+        self._submission_uncertain = False
         return LammpsBackendOutcome.succeeded(
             "attempt-created",
             transitions=transitions,
