@@ -1,5 +1,124 @@
 # AMBIT Production Readiness and Release Gates
 
+## Independent network recording wired; native gates pending — 2026-11-16
+
+The v0.3 owner now pre-arms the existing dynamic DNS, subtree connect/shutdown
+and subtree lifecycle/transfer producers in addition to the three tested sources.
+It reuses native producer command builders, readiness bytes, context schema and
+semantic/loss decoders, without activating the older workflow-bound runtime or
+requiring an empty subtree. Exact contexts/PIDs/source instances and a final
+boot-clock bound are retained. Network producers stop before process/executable
+recording; each failing source is explicit while independent work and surviving
+recorders continue. Raw lifecycle closure is still not semantic source admission.
+
+Added per-producer real subprocess crash/readiness/storage controls and semantic
+replay tests rejecting wrong host/boot/PID/artifact/scope, test-only platform facts,
+out-of-interval records and owner errors. Native pending DNS/loss remains dirty
+despite clean peers. The user reports all seven requested portable modules passing. No network native
+qualification is claimed: fresh v0.3 inputs, real platform startup/attribution and
+failure controls remain required. The earlier v0.2 filesystem passes stand only
+for their original artifacts and scope; no installed service is promoted.
+
+## Native filesystem recorder-death independence passes — 2026-11-16
+
+Reviewed all four `obsh-20261116-fsf-001` reports after `qualification_rc=0`.
+Jobs14587/node4, 14586/node5, 14589/node6 and14588/node7 each corroborate the
+two-rank fault step6 as COMPLETED/0:0 after the verified owned filesystem
+recorder receives SIGKILL. All eight work ranks finish normally. Observer exit65,
+`filesystem_source_complete=false`, retained raw prefix and exact expected
+incomplete-source/peer-survival checks qualify this failure control. The driver
+SHA256 is `62151d70c87373ba3711a335a92c00a3d5f71599c776ffdba44b10185c642566`.
+The ordinary controls, deliberate step7 exit7, owned allocation cancellation,
+observer cleanup and original plugstack restoration pass on all hosts.
+
+Retained filesystem prefix bytes are9569280/10410624/10694208/10570560 by host;
+they remain incomplete evidence, not a clean source. Surviving native streams
+contain584 paired execs, zero unmatched successful-exec records and one unresolved
+process-exec per host, retained explicitly without a new origin claim. All
+sixteen previously selected rank execs/arguments remain corroborated.
+
+This closes the scoped native filesystem-recorder crash independence gate.
+It does not qualify other recorder failures, storage failure, omitted channels,
+whole-workflow attribution or production promotion. Next P0-A slice is the
+existing network recorders in the same independent owner; context and integrated
+workflow gates remain open.
+
+## Native filesystem failure control prepared; result pending — 2026-11-16
+
+Added an explicit administrative fault mode: after two independently running
+ranks report startup, verify the owned observer unit and filesystem child through
+parent PID, UID, executable, command and pidfd, then kill only that recorder.
+Success requires both ranks to finish with exit0 and independent Slurm accounting
+to corroborate the step. Observer exit65 and exact filesystem-9/peer0 outcomes
+are required; incomplete evidence cannot be labelled a clean capture. Preserve
+the raw prefix and absent native filesystem terminal without reconstruction.
+Existing matched controls, declared exit7, cleanup and exact rollback remain.
+
+Added regression checks for incomplete-source outcome semantics and actual Linux
+pidfd child signalling/refusal of foreign parent, UID or command. Portable runs
+and native `obsh-20261116-fsf-001` are pending. No workload signal is introduced
+into product observation; this fault mode is limited to the administrative test.
+
+## Native three-source file controls pass their declared scope — 2026-11-16
+
+Reviewed all four saved `obsh-20261116-fs-002` receipts after `qualification_rc=0`.
+Allocations14582/node4, 14585/node5, 14583/node6 and14584/node7 pass with the exact
+candidate BPF `d38592ef93bdde6ade8e4341b9b8dad64ba05ff169f204efa196249a64fed706`
+and runtime `d749ce2f8f31161a5cb2027d0cbb35a1d770434f34b13aca35d4faf8443db6d1`.
+The directly staged driver SHA256 is
+`105e8c16088fa9a3abf39e593b68f16467c9d1f0e8e9d56116c647bb5d9af4b9`.
+
+All sixteen selected rank executions/arguments are corroborated inside native
+fork/exit lifetimes. Each has one successful open with held device/inode identity,
+one EACCES attempt and one ENOENT attempt: sixteen of each outcome, forty-eight
+file operations total. UID, cgroup and actor-lifetime checks pass. Failed attempts
+retain requested paths/outcomes without fabricated object identity. All six
+receiver/work cases pass per host, deliberate exit7 remains exit7, observer
+capture exits0, owned allocation cancellation and observer cleanup are confirmed,
+and original plugstack hash
+`2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57`
+is restored on every host. The installed sensor profile is not promoted.
+
+The native inventories contain416 paired execs, zero unmatched successful-exec
+records and unresolved process-exec counts1/1/1/3 on nodes4/5/6/7. These remain
+explicit; the extra node7 records are not assigned an origin by this control.
+Selected test subjects are corroborated, not every event in the node subtree.
+
+This closes the successful/denied/missing-file attribution control with the
+candidate artifact. Native filesystem-recorder interruption while work continues
+is next. Remaining channels/context, whole-workflow attribution, production
+promotion and scientific measurement are still unqualified; P0-A remains open.
+
+## Corrected filesystem BPF candidate built; explicit selection implemented — 2026-11-16
+
+The user reports candidate BPF SHA256
+`d38592ef93bdde6ade8e4341b9b8dad64ba05ff169f204efa196249a64fed706`
+from `filesystem-sensor-20261116-device-identity-204846`. Added a qualification-only
+path/pin pair to test that artifact without modifying the installed profile or
+services. The driver requires the exact fresh root-local BPF path and protected
+hash; the playbook stages/hashes it before root execution. A receipt preserves
+the previous installed selection and candidate selection. Added actual-file
+regressions rejecting wrong hashes, incomplete pairs, foreign paths, unsafe modes
+and aliases; tests await the user's run. Native fs-002 remains pending. No raw
+record correction or relaxed device comparison is permitted.
+
+## Native filesystem control exposes device identity mismatch — 2026-11-16
+
+Test `obsh-20261116-fs-001` fails its file-object identity gate on all four hosts.
+Allocations14580/node4, 14581/node5, 14578/node6 and14579/node7 completed the six
+work cases and exit7 control; observer cleanup and original plugstack restoration
+are confirmed. Independent read-only diagnostics verify capture manifests and
+clean reported source counters: 16672/17374/16745/17418 filesystem operations
+respectively. All sixteen selected actors have the three expected open outcomes,
+with matching PID/TGID, UID, cgroup and observed process lifetime. Successful-open
+inodes match the held witness, but device pairs do not: raw `0:64513` versus held
+`252:1`. This is consistent with the old kernel/userspace device-number decoding
+error. The source already uses the corrected internal-kernel decoder; the native
+test obtains its BPF artifact from the installed profile, not the new Python
+archive. A fresh filesystem sensor build and pinned candidate qualification are
+required. Do not repair sealed records or accept inode/path equality in place of
+the device check. Native filesystem qualification remains failed/pending.
+
 ## Filesystem integration candidate; native gate pending — 2026-11-16
 
 The independent capture owner now starts the existing filesystem recorder before

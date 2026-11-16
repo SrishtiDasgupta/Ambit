@@ -1,5 +1,83 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Wire existing network sources into independent recording
+
+Added three existing network producers to the pre-armed owner and introduced a
+closed v0.3 operator profile/session with exact native pins and DNS port. Reused
+the native command/context builders and raw semantic/loss decoders. No workload
+PID configuration, gateway, launch-plan binding or empty-subtree rule enters the
+new owner. Separate source health, pending DNS and incomplete recording remain
+explicit, and no workflow-membership/non-applicability claim is inferred.
+
+Added actual subprocess controls for every network producer's post-ready failure
+and setup readiness/storage faults, alongside independent work completion. Added
+semantic substitution/loss/interval replay tests and shared context construction
+checks. The user reports all seven requested portable modules passing; native startup/actor/fault qualification needs
+a fresh archive and new operator inputs. Existing filesystem native passes remain
+historical v0.2 evidence; installed services are not changed.
+
+## 2026-11-16 — Filesystem recorder can fail without failing independent work
+
+Reviewed all four passing fsf-001 reports. Jobs14587/node4, 14586/node5,
+14589/node6 and14588/node7 confirm all eight fault-step ranks finishing with
+exit0 after the owned filesystem recorder is killed. AMBIT exits65 and retains
+incomplete filesystem evidence; surviving sources, deliberate exit7, owned job
+cancellation, observer cleanup and exact original configuration restoration pass.
+This is a failure-independence result, not a clean trace or scientific result.
+Next is integrating existing network recording into the independent owner,
+followed by remaining context and whole-workflow gates. No new sensor family.
+
+## 2026-11-16 — Prepare actual filesystem recorder-death independence control
+
+Added a bounded administrative test that kills the verified owned filesystem
+child after both independent work ranks have started. The test requires work
+exit0 plus Slurm accounting, exact incomplete-source outcomes, surviving process/
+successful-exec streams, deliberate exit7, cleanup and rollback. Pidfd signalling
+prevents PID-reuse retargeting; ownership/command checks reject foreign targets.
+Added regression tests before behavior changes, including actual Linux child
+signalling. Prepared fresh fsf-001 inputs using the already built runtime/BPF;
+portable and native test results remain pending. Product launch behavior and
+installed services are unchanged.
+
+## 2026-11-16 — Corrected filesystem candidate passes native attribution controls
+
+Reviewed four passing fs-002 receipts: jobs14582/node4, 14585/node5,
+14583/node6 and14584/node7. Sixteen selected rank execs and post-exec arguments
+are corroborated; sixteen successful opens match held file device/inode identities,
+sixteen access denials and sixteen missing-file attempts retain their real
+outcomes. All receiver/work cases, declared exit7, observer cleanup, owned job
+cancellation and exact plugstack restoration pass. Candidate BPF d38592ef and
+runtime d749ce2f are qualified for this bounded control, not promoted into the
+installed profile. Native inventories retain416 exec pairs, zero unmatched
+successful-execs and six unresolved process-execs (1/1/1/3 by host); their full
+origins are not established here. Old failed fs-001 records remain unchanged.
+Next is native filesystem-recorder failure independence; full workflow coverage
+and other existing channels remain open. No scientific result is claimed.
+
+## 2026-11-16 — Bind the corrected native filesystem candidate without service changes
+
+The user supplied a fresh filesystem build with BPF
+`d38592ef93bdde6ade8e4341b9b8dad64ba05ff169f204efa196249a64fed706`.
+Implemented explicit pinned qualification-only BPF selection through the existing
+native driver/playbook, preserving the installed profile and old/new artifact
+bindings. Added real-file protection/hash/substitution regression tests before the
+selection behavior. Prepared fresh fs-002 inputs using the existing d749 runtime;
+no archive rebuild is needed for the directly staged administrative driver.
+Portable regressions and native candidate results are pending.
+
+## 2026-11-16 — Retained filesystem events present; installed device identity fails
+
+Reviewed all four failed `obsh-20261116-fs-001` receipts and subsequent passing
+read-only diagnostic executions. All sixteen selected actors retain successful,
+denied and missing-file attempts with correct actor/lifetime context. The gate
+correctly rejects successful-open device `0:64513` against held file `252:1`,
+despite matching inode. Current filesystem source already contains the corrected
+kernel device decoder; rebuilding the observer archive does not replace an
+installed native BPF artifact. Next is a fresh filesystem sensor candidate build
+and explicit pinned qualification. Added a nonzero-major replay fixture and
+same-inode/wrong-device rejection regression, awaiting execution. No sealed
+evidence, source identity requirement or workflow launch behavior was changed.
+
 ## 2026-11-16 — Connect the existing filesystem recorder to independent capture
 
 Implemented the third pre-armed source using the existing filesystem CLI,

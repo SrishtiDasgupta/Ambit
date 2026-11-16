@@ -8,6 +8,9 @@
   vars:
     observer_control_id: obsh-20261116-003
     observer_capture_passive: false
+    observer_filesystem_failure: false
+    observer_control_filesystem_bpf_source: ''
+    observer_control_filesystem_bpf_sha256: ''
     observer_control_nodes: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
     observer_control_parent: /opt/ambit-slurm-observer
     observer_control_assets: '{{ observer_control_parent }}/{{ observer_control_id }}'
@@ -33,7 +36,23 @@
           - ansible_play_hosts_all | sort == observer_control_nodes | sort
           - observer_native_controls_approved | default(false) | bool
           - observer_control_id is match('^obsh-[a-z0-9-]{1,32}$')
+          - not (observer_filesystem_failure | bool) or (observer_capture_passive | bool)
+          - >-
+            (observer_control_filesystem_bpf_source == '' and observer_control_filesystem_bpf_sha256 == '') or
+            (observer_capture_passive | bool and
+             observer_control_filesystem_bpf_source is match('^/nfshome/user_srishti/Ambit/Ambit/build/filesystem-sensor-[A-Za-z0-9._-]+/filesystem_open_v01.bpf.o$') and
+             observer_control_filesystem_bpf_sha256 is match('^[0-9a-f]{64}$'))
         fail_msg: This test temporarily replaces the exact AMBIT-only plugstack on exclusively allocated nodes and restores it afterward.
+
+    - name: Bind the optional qualification-only filesystem candidate inventory
+      ansible.builtin.set_fact:
+        observer_effective_artifacts: >-
+          {{ observer_control_artifacts +
+             ([{'source': 'filesystem_open_v01.bpf.o',
+                'source_path': observer_control_filesystem_bpf_source,
+                'destination': 'filesystem_open_v01.bpf.o',
+                'sha256': observer_control_filesystem_bpf_sha256, 'mode': '0444'}]
+              if observer_control_filesystem_bpf_source != '' else []) }}
 
     - name: Refuse remote and local qualification ID reuse
       ansible.builtin.stat:
@@ -142,25 +161,25 @@
         set -euo pipefail
         set -o noclobber
         umask 077
-        /usr/sbin/runuser -u user_srishti -- /bin/cat -- {{ (observer_control_source + '/' + item.source) | quote }} > {{ (observer_control_assets + '/' + item.destination) | quote }}
+        /usr/sbin/runuser -u user_srishti -- /bin/cat -- {{ (item.source_path | default(observer_control_source + '/' + item.source)) | quote }} > {{ (observer_control_assets + '/' + item.destination) | quote }}
       args:
         executable: /bin/bash
-      loop: '{{ observer_control_artifacts }}'
+      loop: '{{ observer_effective_artifacts }}'
 
     - name: Protect staged executable artifacts
       ansible.builtin.file:
         path: '{{ observer_control_assets }}/{{ item.destination }}'
         owner: root
         group: root
-        mode: '0555'
-      loop: '{{ observer_control_artifacts }}'
+        mode: '{{ item.mode | default("0555") }}'
+      loop: '{{ observer_effective_artifacts }}'
 
     - name: Hash candidate bytes before root execution
       ansible.builtin.stat:
         path: '{{ observer_control_assets }}/{{ item.destination }}'
         follow: false
         checksum_algorithm: sha256
-      loop: '{{ observer_control_artifacts }}'
+      loop: '{{ observer_effective_artifacts }}'
       register: observer_artifacts
 
     - name: Require exact protected native artifacts
@@ -168,7 +187,7 @@
         that:
           - item.stat.isreg and not item.stat.islnk
           - item.stat.uid == 0 and item.stat.gid == 0 and item.stat.nlink == 1
-          - item.stat.mode == '0555'
+          - item.stat.mode == (item.item.mode | default('0555'))
           - item.stat.checksum == item.item.sha256
       loop: '{{ observer_artifacts.results }}'
 
@@ -183,7 +202,12 @@
 
     - name: Select the explicit passive-capture test mode
       ansible.builtin.set_fact:
-        observer_capture_arguments: '{{ ["--capture-passive"] if observer_capture_passive | bool else [] }}'
+        observer_capture_arguments: >-
+          {{ (["--capture-passive"] if observer_capture_passive | bool else []) +
+             (["--filesystem-failure"] if observer_filesystem_failure | bool else []) +
+             (["--filesystem-bpf", observer_control_assets + "/filesystem_open_v01.bpf.o",
+               "--filesystem-bpf-sha256", observer_control_filesystem_bpf_sha256]
+              if observer_control_filesystem_bpf_source != '' else []) }}
 
     - name: Hash the root-local qualification driver
       ansible.builtin.stat:
@@ -315,7 +339,11 @@
           - (observer_execution.stdout | from_json).verification == 'pass'
           - (observer_execution.stdout | from_json).hook_loaded_in_slurm
           - (observer_execution.stdout | from_json).explicit_harness_cancellation_confirmed
-          - not (observer_capture_passive | bool) or (observer_execution.stdout | from_json).passive_prearming_qualified | default(false)
+          - >-
+            not (observer_capture_passive | bool) or
+            ((observer_execution.stdout | from_json).filesystem_failure_qualified | default(false)
+             if observer_filesystem_failure | bool else
+             (observer_execution.stdout | from_json).passive_prearming_qualified | default(false))
           - not (observer_capture_passive | bool) or (observer_execution.stdout | from_json).passive_observer_cleanup_confirmed | default(false)
         fail_msg: 'Inspect {{ observer_control_report }} and the retained allocation receipt. Never repeat this ID or resubmit an uncertain allocation.'
 

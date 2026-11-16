@@ -1,4 +1,4 @@
-"""Pre-armed observer-owned process, successful-exec and filesystem collectors.
+"""Pre-armed observer-owned process, executable, filesystem and network recording.
 
 The capture scope is an explicit existing cgroup subtree, not an inferred job.
 This owner has no workload handle, launch callback, rank-notice dependency,
@@ -34,15 +34,27 @@ from .filesystem_channel_runtime_linux import (
     FilesystemChannelLinuxSystem, FilesystemChannelLinuxSystemConfiguration,
 )
 from .storage.jsonl_filesystem_sensor_records import encode_filesystem_sensor_record
+from .network_dynamic_runtime_linux import (
+    collector_command as network_collector_command, collector_context as network_collector_context,
+    DynamicNetworkLinuxSystem, Handle as NetworkHandle,
+)
+from .storage.jsonl_network_sensor_records import encode_network_sensor_record
+from .network_channel_dynamic_capture import DynamicNetworkComponent, build_dynamic_network_capture
+from .network_dynamic_runtime import _context_matches as network_context_matches
 
 
-PROFILE = 'ambit.slurm-observer-capture-profile/v0.2'
-SCHEMA = 'ambit.slurm-observer-capture-session/v0.2'
-READY = b'ambit-slurm-observer-capture-ready-v0.2\n'
+PROFILE = 'ambit.slurm-observer-capture-profile/v0.3'
+SCHEMA = 'ambit.slurm-observer-capture-session/v0.3'
+READY = b'ambit-slurm-observer-capture-ready-v0.3\n'
+_NETWORK = {'network-dns':('dns', 'network_dns'),
+            'network-connect':('socket-connect-shutdown', 'network_connect_shutdown'),
+            'network-transfer':('socket-lifecycle-transfer', 'network_lifecycle_transfer')}
 _ROLES = ('process_collector', 'process_bpf', 'successful_exec_collector',
-          'successful_exec_bpf', 'filesystem_collector', 'filesystem_bpf', 'cgroup_probe')
-_CHANNELS = ('process', 'success', 'filesystem')
-_READY_TOKENS = {'process': _READY_TOKEN, 'success': b'ready\n', 'filesystem': b'1'}
+          'successful_exec_bpf', 'filesystem_collector', 'filesystem_bpf', 'cgroup_probe',
+          *(prefix + suffix for _,prefix in _NETWORK.values() for suffix in ('_collector', '_bpf')))
+_CHANNELS = ('process', 'success', 'filesystem', *_NETWORK)
+_READY_TOKENS = {'process': _READY_TOKEN, 'success': b'ready\n', 'filesystem': b'1',
+                 **dict.fromkeys(_NETWORK, b'1')}
 _BOUNDS = {'maximum_seconds': (1, 86400), 'maximum_output_bytes': (1, 268435456),
            'readiness_timeout_seconds': (1, 60), 'stop_timeout_seconds': (1, 60)}
 
@@ -53,7 +65,7 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
         value = json.loads(payload)
     except (ValueError, UnicodeError) as error:
         raise ValueError('invalid passive capture profile') from error
-    keys = {'schema_version', 'cluster_name', 'capture_cgroup', *_BOUNDS, *_ROLES,
+    keys = {'schema_version', 'cluster_name', 'capture_cgroup', 'dns_server_port', *_BOUNDS, *_ROLES,
             *(role + '_sha256' for role in _ROLES)}
     if (not isinstance(value, dict) or set(value) != keys or _canonical(value) != payload
             or value['schema_version'] != PROFILE):
@@ -71,7 +83,63 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
     for name, (minimum, maximum) in _BOUNDS.items():
         if type(value[name]) is not int or not minimum <= value[name] <= maximum:
             raise ValueError('invalid passive capture operating bound')
+    if type(value['dns_server_port']) is not int or not 1 <= value['dns_server_port'] <= 65535:
+        raise ValueError('invalid passive capture DNS port')
     return value
+
+
+def network_configuration(profile: dict, binding: dict) -> dict:
+    """Build producer command/context inputs without a workflow launch contract."""
+    return dict(cluster_name=profile['cluster_name'], target_cgroup=profile['capture_cgroup'],
+        target_cgroup_id=binding['target_cgroup_id'], dns_server_port=profile['dns_server_port'],
+        producers={role:dict(collector=profile[prefix + '_collector'],
+            collector_sha256=profile[prefix + '_collector_sha256'],
+            bpf_object=profile[prefix + '_bpf'], bpf_object_sha256=profile[prefix + '_bpf_sha256'])
+            for role,prefix in _NETWORK.values()})
+
+
+def replay_network_capture(profile: dict, binding: dict, terminal: dict,
+                           components: tuple[DynamicNetworkComponent, ...]) -> dict:
+    """Replay already custody-verified native inputs; never infer workflow membership.
+
+    The caller must first verify the retained inventory and exact manifest pins.
+    Lifecycle closure alone does not establish source health or attribution.
+    """
+    profile = decode_capture_profile(_canonical(profile))
+    if (binding.get('schema_version') != SCHEMA or binding.get('network_platform_source') != 'live-linux'
+            or binding.get('capture_cgroup') != profile['capture_cgroup']
+            or terminal.get('schema_version') != SCHEMA or terminal.get('session_id') != binding.get('session_id')
+            or terminal.get('source_host') != binding.get('source_host') or terminal.get('boot_id') != binding.get('boot_id')
+            or terminal.get('setup_ready') is not True or terminal.get('measurement_complete') is not False
+            or terminal.get('errors') != [] or terminal.get('budget_exceeded') is not False):
+        raise ValueError('observer network capture binding disagrees')
+    config = network_configuration(profile, binding)
+    capture = build_dynamic_network_capture(components)
+    by_role = {source.role.value:source for source in capture.sources}
+    pids = []
+    for channel,(role,_) in _NETWORK.items():
+        context = by_role[role].context
+        network_context_matches(context, config, role, binding['collectors_ready_boottime_ns'])
+        if (context.node_name != binding['source_host'] or context.boot_id != binding['boot_id']
+                or context.collector_pid != binding['collector_pids'][channel]
+                or context.sensor_instance_id != binding['network_sensor_instances'][channel]
+                or terminal['collector_exit_codes'].get(channel) not in (0,1)
+                or channel in terminal['collector_failures']):
+            raise ValueError('observer network producer identity or lifecycle disagrees')
+        pids.append(context.collector_pid)
+    if len(set(pids)) != len(pids):
+        raise ValueError('observer network collector PID roles overlap')
+    stopped = terminal['capture_stopped_boottime_ns']
+    if (type(stopped) is not int or stopped < binding['collectors_ready_boottime_ns']
+            or any(item.event.common.boot_ns > stopped for item in capture.events)
+            or any(item.response_boot_ns > stopped for item in capture.dns.records)):
+        raise ValueError('observer network event exceeds capture interval')
+    failed = sorted(set(role.value for role in capture.failed_roles) |
+        {role for channel,(role,_) in _NETWORK.items() if terminal['collector_exit_codes'][channel] != 0})
+    return dict(network_channel_clean=not failed, failed_roles=failed, event_count=len(capture.events),
+        dns_wire_query_count=len(capture.dns.query_attempts), source_semantic_verification='replayed',
+        workflow_attribution='not-established', measurement_complete=False,
+        full_workflow_qualified=False, not_applicable_established=False, verification='pass')
 
 
 def _file(path: Path, uid: int, *, maximum: int = 67108864, read: bool = False,
@@ -134,6 +202,8 @@ def collector_commands(profile: dict[str, object], binding: dict[str, object], r
             raw_output=root / 'filesystem/filesystem.raw',
             terminal_output=root / 'filesystem/collector-terminal.json',
             stderr_output=root / 'filesystem/collector.stderr'), ready_fd)),
+        **{channel:list(network_collector_command(role, network_configuration(profile, binding), root / channel, ready_fd))
+           for channel,(role,_) in _NETWORK.items()},
     }
 
 
@@ -161,7 +231,7 @@ def run_passive_node_capture(
     profile: dict[str, object], destination: Path, *, session_id: str, trusted_uid: int = 0,
     stop_requested: Callable[[], bool] = lambda: False,
     on_ready: Callable[[dict[str, object]], None] = lambda _binding: None,
-    filesystem_platform: FilesystemChannelPlatformIdentity | None = None,
+    platform_fixture: FilesystemChannelPlatformIdentity | None = None,
 ) -> dict[str, object]:
     """Run a bounded observer session; control only owned collector processes.
 
@@ -169,6 +239,8 @@ def run_passive_node_capture(
     recorded, while its surviving peer continues to the independent session stop.
     Byte-budget polling is a soft limit; overshoot is measured, never hidden.
     A closed capture is not semantic source validation or workflow attribution.
+    platform_fixture supplies explicit test-only host facts for subprocess tests;
+    the production CLI always obtains live Linux facts and producer identity.
     """
     if (type(trusted_uid) is not int or trusted_uid != os.geteuid()
             or not isinstance(session_id, str)
@@ -230,7 +302,7 @@ def run_passive_node_capture(
             directory = destination / name
             directory.mkdir(mode=0o700)
             if name == 'filesystem':
-                platform = filesystem_platform
+                platform = platform_fixture
                 if platform is None:
                     platform = FilesystemChannelLinuxSystem(FilesystemChannelLinuxSystemConfiguration(
                         Path(profile['cgroup_probe']))).platform_identity()
@@ -247,6 +319,8 @@ def run_passive_node_capture(
                 fs_started_boot_ns = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
                     if sys.platform == 'linux' else time.monotonic_ns())
             read_fd, write_fd = os.pipe()
+            producer_started = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+                if sys.platform == 'linux' else time.monotonic_ns())
             try:
                 with (directory / 'collector.stderr').open('xb') as stderr:
                     handles[name] = subprocess.Popen(collector_commands(profile, binding, destination, write_fd)[name],
@@ -263,8 +337,29 @@ def run_passive_node_capture(
                         fs_started_at, fs_started_boot_ns, platform)
                     publish_filesystem_metadata(directory / 'context.jsonl', encode_filesystem_sensor_record(context))
                     binding['filesystem_sensor_instance_id'] = context.sensor_instance_id
-                    binding['filesystem_platform_source'] = ('live-linux' if filesystem_platform is None
+                    binding['filesystem_platform_source'] = ('live-linux' if platform_fixture is None
                                                               else 'explicit-test-context')
+                except BaseException:
+                    os.close(read_fd)
+                    raise
+            if name in _NETWORK:
+                try:
+                    role, prefix = _NETWORK[name]
+                    config = network_configuration(profile, binding)
+                    if platform_fixture is None:
+                        context = DynamicNetworkLinuxSystem(cluster_name=profile['cluster_name']).context(
+                            NetworkHandle(role, handles[name], None, profile[prefix + '_collector_sha256']), config, producer_started)
+                    else:
+                        context = network_collector_context(role, config, pid=handles[name].pid,
+                            uid=platform_fixture.effective_user_id, node_name=platform_fixture.node_name,
+                            boot_id=platform_fixture.boot_id, kernel_release=platform_fixture.kernel_release,
+                            btf_sha256=platform_fixture.btf_sha256, started=producer_started)
+                    if (context.node_name != host or context.collector_euid != trusted_uid
+                            or (sys.platform == 'linux' and context.boot_id != boot)):
+                        raise ValueError('network platform context disagrees with capture owner')
+                    publish_filesystem_metadata(directory / 'context.jsonl', encode_network_sensor_record(context))
+                    binding.setdefault('network_sensor_instances', {})[name] = context.sensor_instance_id
+                    binding['network_platform_source'] = ('live-linux' if platform_fixture is None else 'explicit-test-context')
                 except BaseException:
                     os.close(read_fd)
                     raise
@@ -303,9 +398,9 @@ def run_passive_node_capture(
         reason = 'observer-failed' if ready else 'setup-failed'
         errors.append({'error_type': type(error).__name__, 'detail': str(error)[:512]})
     finally:
-        # Filesystem/success stop before process so their final events remain
+        # Network/filesystem/success stop before process so final events remain
         # within process capture. Never signal a group, cgroup, workload or Slurm.
-        for name in ('filesystem', 'success', 'process'):
+        for name in (*reversed(_NETWORK), 'filesystem', 'success', 'process'):
             handle = handles.get(name)
             if handle is None:
                 continue
@@ -342,6 +437,10 @@ def run_passive_node_capture(
         and all((destination / 'filesystem' / name).is_file()
                 and (destination / 'filesystem' / name).stat().st_size > 0
                 for name in ('collector-terminal.json', 'context.jsonl', 'runtime-provenance.json')))
+    raw_sources_finalized = bool(raw_sources_finalized and all(
+        (destination / channel / 'events.raw').is_file()
+        and all((destination / channel / name).is_file() and (destination / channel / name).stat().st_size > 0
+                for name in ('terminal.json', 'context.jsonl')) for channel in _NETWORK))
     terminal = dict(schema_version=SCHEMA, session_id=session_id, source_host=binding['source_host'],
         boot_id=binding['boot_id'], stop_reason=reason, capture_scope='target_and_descendants',
         capture_cgroup=str(target), collector_exit_codes=codes, collector_failures=failures,
@@ -354,6 +453,8 @@ def run_passive_node_capture(
             and reason in ('requested', 'observer-duration-limit')),
         measurement_complete=False, source_semantic_verification='pending-independent-replay',
         workflow_attribution='not-established', permission_stream_required=False)
+    terminal['capture_stopped_boottime_ns'] = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+        if sys.platform == 'linux' else time.monotonic_ns())
     _write(destination / 'terminal.json', terminal)
     members = _members(destination, trusted_uid)
     manifest = []

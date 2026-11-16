@@ -1,8 +1,9 @@
 """White Lion native hook controls, with exact temporary configuration rollback.
 
 This is an administrative qualification driver, never a workload launcher API.
-It owns one exclusive bounded allocation and receiver children. It does not arm
-kernel collectors, change worker environments or establish full graph coverage.
+It owns one exclusive bounded allocation and receiver children. Optional passive
+capture pre-arms existing kernel collectors in an observer-only unit. This does
+not change ordinary worker environments or establish full graph coverage.
 """
 from __future__ import annotations
 
@@ -316,7 +317,7 @@ def audit_filesystem_capture(profile: dict, binding: dict, context_payload: byte
         workflow_attribution='not-established', measurement_complete=False)
 
 
-def verify_capture_files(root: Path) -> None:
+def verify_capture_files(root: Path, *, filesystem_terminal_required: bool = True) -> None:
     """Verify the closed raw session inventory before decoding native sources."""
     from src.ambit.slurm_observer_capture import _file
     manifest = _file(root / 'SHA256SUMS', 0, read=True, maximum=65536).decode()
@@ -332,10 +333,13 @@ def verify_capture_files(root: Path) -> None:
             raise ValueError('native capture manifest digest disagrees')
     actual = {path.relative_to(root).as_posix() for path in root.rglob('*')
               if not stat.S_ISDIR(path.lstat().st_mode) and path != root / 'SHA256SUMS'}
-    if seen != actual or not {'profile.json', 'binding.json', 'terminal.json',
+    required = {'profile.json', 'binding.json', 'terminal.json',
                               'process/events.jsonl', 'success/events.jsonl',
                               'filesystem/context.jsonl', 'filesystem/filesystem.raw',
-                              'filesystem/collector-terminal.json', 'filesystem/runtime-provenance.json'} <= seen:
+                              'filesystem/runtime-provenance.json'}
+    if filesystem_terminal_required:
+        required.add('filesystem/collector-terminal.json')
+    if seen != actual or not required <= seen:
         raise ValueError('native capture manifest inventory disagrees')
 
 
@@ -387,6 +391,58 @@ def wait_for(predicate, timeout: float = 5) -> None:
         time.sleep(0.02)
 
 
+def bind_filesystem_candidate(profile: dict, *, candidate: Path | None, pin: str | None,
+                              assets: Path, trusted_uid: int = 0) -> tuple[dict, dict | None]:
+    """Select a protected qualification-only BPF object; preserve installed inputs."""
+    selected = dict(profile)
+    if candidate is None and pin is None:
+        return selected, None
+    if (candidate != assets / 'filesystem_open_v01.bpf.o' or not isinstance(pin, str)
+            or re.fullmatch('[0-9a-f]{64}', pin) is None):
+        raise ValueError('filesystem candidate path and pin must be bound together')
+    from src.ambit.slurm_observer_capture import _file
+    if (_file(candidate, trusted_uid) != pin
+            or stat.S_IMODE(candidate.lstat().st_mode) != 0o444):
+        raise ValueError('filesystem candidate artifact hash disagrees')
+    receipt = dict(installed_path=profile['filesystem_bpf'], installed_sha256=profile['filesystem_bpf_sha256'],
+        candidate_path=str(candidate), candidate_sha256=pin, installed_profile_changed=False)
+    selected.update(filesystem_bpf=str(candidate), filesystem_bpf_sha256=pin)
+    return selected, receipt
+
+
+def kill_owned_filesystem_collector(pid: int, *, owner_pid: int, expected_prefix: list[str],
+                                    trusted_uid: int = 0) -> dict:
+    """Fault only a verified child through a Linux process handle, never PID alone."""
+    descriptor = os.pidfd_open(pid)
+    try:
+        directory = Path('/proc') / str(pid)
+        status = dict(line.split(':', 1) for line in (directory / 'status').read_text().splitlines() if ':' in line)
+        argv = (directory / 'cmdline').read_bytes().rstrip(b'\0').split(b'\0')
+        actual = [os.fsdecode(value) for value in argv]
+        fdinfo = dict(line.split(':', 1) for line in Path('/proc/self/fdinfo', str(descriptor)).read_text().splitlines() if ':' in line)
+        if (int(status['PPid']) != owner_pid or any(int(value) != trusted_uid for value in status['Uid'].split())
+                or actual[:-1] != expected_prefix or not actual[-1].isdigit() or int(actual[-1]) < 3
+                or os.readlink(directory / 'exe') != expected_prefix[0] or int(fdinfo['Pid']) != pid):
+            raise ValueError('filesystem fault target ownership disagrees')
+        signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+        return dict(pid=pid, owner_pid=owner_pid, pidfd_target_verified=True,
+                    signal='SIGKILL', command_sha256=hashlib.sha256(b'\0'.join(argv)).hexdigest())
+    finally:
+        os.close(descriptor)
+
+
+def audit_filesystem_failure(terminal: dict) -> None:
+    """An expected recorder failure never becomes a clean measurement."""
+    if (terminal.get('setup_ready') is not True or terminal.get('capture_lifecycle_complete') is not False
+            or terminal.get('measurement_complete') is not False or terminal.get('errors') != []
+            or terminal.get('budget_exceeded') is not False or terminal.get('stop_reason') != 'requested'
+            or terminal.get('collector_exit_codes') != {'process':0, 'success':0, 'filesystem':-signal.SIGKILL}
+            or terminal.get('collector_failures') != {'filesystem':{
+                'returncode':-signal.SIGKILL, 'reason':'collector-exited-before-session-stop'}}
+            or terminal.get('source_semantic_verification') != 'pending-independent-replay'):
+        raise ValueError('filesystem interruption did not retain the exact incomplete-source outcome')
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--id', required=True)
@@ -397,7 +453,14 @@ def main() -> int:
     parser.add_argument('--slurm-config-uid', required=True, type=int)
     parser.add_argument('--slurm-config-gid', required=True, type=int)
     parser.add_argument('--capture-passive', action='store_true')
+    parser.add_argument('--filesystem-bpf', type=Path)
+    parser.add_argument('--filesystem-bpf-sha256')
+    parser.add_argument('--filesystem-failure', action='store_true')
     args = parser.parse_args()
+    if args.filesystem_failure and not args.capture_passive:
+        raise ValueError('filesystem failure control requires passive capture')
+    if (args.filesystem_bpf is not None or args.filesystem_bpf_sha256 is not None) and not args.capture_passive:
+        raise ValueError('filesystem candidate requires passive capture mode')
     if os.geteuid() != 0 or not re.fullmatch(r'obsh-[a-z0-9-]{1,32}', args.id):
         raise ValueError('reviewed root qualification identity required')
     assets = Path('/opt/ambit-slurm-observer') / args.id
@@ -445,10 +508,14 @@ def main() -> int:
     kernel_notices = []
     filesystem_witness = None
     witness_descriptors = []
+    fault_work = None
+    fault_step = None
     work_command = WORK
     result['passive_capture_requested'] = args.capture_passive
     if args.capture_passive:
         result['scope'] = 'prearmed-process-successful-exec-and-native-slurm-hook-controls'
+    if args.filesystem_failure:
+        result['scope'] = 'native-filesystem-recorder-failure-independence'
 
     def command(label, argv, *, user=False, timeout=30):
         save(root / (label + '.request.json'), {'argv': argv, 'as_user': user})
@@ -487,7 +554,7 @@ def main() -> int:
             # Administrative profile discovery is not workflow identity inference.
             # Read the effective root-installed unit and its pinned profile; keep
             # those exact source bytes in the qualification receipt.
-            from src.ambit.slurm_observer_capture import decode_capture_profile, _file
+            from src.ambit.slurm_observer_capture import decode_capture_profile, _file, collector_commands
             rc, unit, _ = command('installed-launch-unit', ['/usr/bin/systemctl', 'show',
                 'ambit-native-launch-node.service', '--property=ExecStart', '--value'])
             paths = re.findall(r'--sensor-lifecycle-profile (/[^ ;]+)', unit)
@@ -509,6 +576,10 @@ def main() -> int:
                          'successful_exec_bpf', 'filesystem_collector', 'filesystem_bpf', 'cgroup_probe'):
                 passive_profile[role] = source_profile[role]
                 passive_profile[role + '_sha256'] = _file(Path(source_profile[role]), 0)
+            passive_profile, candidate_receipt = bind_filesystem_candidate(passive_profile,
+                candidate=args.filesystem_bpf, pin=args.filesystem_bpf_sha256, assets=assets)
+            if candidate_receipt is not None:
+                save(root / 'filesystem-candidate.json', candidate_receipt)
             payload = (json.dumps(passive_profile, sort_keys=True, separators=(',', ':')) + '\n').encode()
             decode_capture_profile(payload)
             profile_path = root / 'capture-profile.json'
@@ -690,6 +761,46 @@ def main() -> int:
                     except subprocess.TimeoutExpired:
                         receiver.kill()
                         receiver.wait(timeout=5)
+        if args.filesystem_failure:
+            # A fixed-duration engineering subject, not a pause inserted into a
+            # measured workflow. It progresses independently of recorder state.
+            body = ('printf "AMBIT_FS_STARTED|%s|%s|%s\\n" "$SLURM_JOB_ID" "$SLURM_STEP_ID" "$SLURM_PROCID"; '
+                '/bin/sleep 10; true < ' + filesystem_witness['allowed']['path'] + ' || exit 43; '
+                'printf "AMBIT_FS_FINISHED|%s|%s|%s\\n" "$SLURM_JOB_ID" "$SLURM_STEP_ID" "$SLURM_PROCID"')
+            argv = ['/usr/sbin/runuser', '-u', 'user_srishti', '--', '/usr/bin/srun', '--jobid=' + str(job),
+                '--nodes=1', '--ntasks=2', '--mpi=none', '--time=00:00:30', '--chdir=/', '/bin/sh', '-c', body]
+            save(root / 'filesystem-fault-work.request.json', {'argv':argv})
+            def markers(label):
+                return {(int(step), int(rank)) for step, rank in re.findall(
+                    r'^AMBIT_FS_' + label + r'\|' + str(job) + r'\|([0-9]+)\|([01])$',
+                    (root / 'filesystem-fault-work.stdout').read_text(), re.MULTILINE)}
+            with (root / 'filesystem-fault-work.stdout').open('xb') as out, (root / 'filesystem-fault-work.stderr').open('xb') as err:
+                fault_work = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=out, stderr=err, env=env, cwd='/')
+                wait_for(lambda: len(markers('STARTED')) == 2 or fault_work.poll() is not None, timeout=10)
+                started_rows = markers('STARTED')
+                if (fault_work.poll() is not None or len(started_rows) != 2
+                        or {rank for _,rank in started_rows} != {0,1}
+                        or len({step for step,_ in started_rows}) != 1 or passive.poll() is not None):
+                    raise ValueError('filesystem fault requires independently running two-rank work')
+                fault_step = next(iter(started_rows))[0]
+                rc, properties, _ = command('observer-unit-before-filesystem-fault', ['/usr/bin/systemctl', 'show', passive_unit,
+                    '--property=ExecStart', '--property=User', '--property=KillMode', '--property=MainPID'])
+                if rc:
+                    raise ValueError('observer fault ownership unavailable')
+                check_owned_capture_unit(properties, runtime=args.runtime, profile=root / 'capture-profile.json', pin=passive_profile_pin)
+                owner_pid = int(dict(line.split('=',1) for line in properties.splitlines() if '=' in line)['MainPID'])
+                if fault_work.poll() is not None or markers('FINISHED'):
+                    raise ValueError('work already completed before recorder fault')
+                receipt = kill_owned_filesystem_collector(passive_binding['collector_pids']['filesystem'], owner_pid=owner_pid,
+                    expected_prefix=collector_commands(passive_profile, passive_binding, root / 'passive', 3)['filesystem'][:-1])
+                receipt.update(work_running_before_signal=True, signal_boottime_ns=time.clock_gettime_ns(time.CLOCK_BOOTTIME),
+                    work_step=fault_step)
+                save(root / 'filesystem-fault-injection.json', receipt)
+                work_code = fault_work.wait(timeout=35)
+            save(root / 'filesystem-fault-work.result.json', {'returncode':work_code, 'finished_boottime_ns':time.clock_gettime_ns(time.CLOCK_BOOTTIME)})
+            if work_code != 0 or markers('FINISHED') != started_rows:
+                raise ValueError('independent work did not finish normally after filesystem recorder failure')
+            result['filesystem_failure_work'] = {'step_id':fault_step, 'ranks_finished':2, 'returncode':work_code}
         rc, _, _ = command('declared-work-failure', ['/usr/bin/srun', '--jobid=' + str(job), '--nodes=1',
             '--ntasks=2', '--mpi=none', '--time=00:00:30', '--chdir=/', '/bin/sh', '-c', 'exit 7'], user=True, timeout=45)
         if rc != 7:
@@ -698,6 +809,10 @@ def main() -> int:
         successful_steps = {case['step_id'] for case in result['cases']}
         if len(successful_steps) != 6:
             raise ValueError('native control step identities were reused')
+        if fault_step is not None:
+            if fault_step in successful_steps:
+                raise ValueError('filesystem fault work reused a step identity')
+            successful_steps.add(fault_step)
         for attempt in range(1, 11):
             rc, output, _ = command('accounting-' + str(attempt), ['/usr/bin/sacct', '--noheader',
                 '--parsable2', '--jobs=' + str(job), '--format=JobIDRaw,State%30,ExitCode,NodeList%100,NTasks'])
@@ -738,6 +853,12 @@ def main() -> int:
             except Exception as error:
                 result['verification'] = 'failed'
                 result['cancellation_error'] = str(error)
+        if fault_work is not None:
+            try:
+                fault_work.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                result['verification'] = 'failed'
+                result['fault_work_cleanup_error'] = 'Slurm client remains after owned allocation cleanup'
         if passive is not None:
             # The subject controls and explicit allocation cleanup have already
             # finished. Only the observer is stopped/finalized here.
@@ -762,13 +883,15 @@ def main() -> int:
                     passive.wait(timeout=5)
                     raise ValueError('owned observer service waiter did not finish')
                 result['passive_capture_exit_code'] = passive_code
-                if passive_code != 0:
+                if passive_code != (65 if args.filesystem_failure else 0):
                     raise ValueError('native passive capture failed; inspect its retained terminal and stderr')
-                verify_capture_files(root / 'passive')
+                verify_capture_files(root / 'passive', filesystem_terminal_required=not args.filesystem_failure)
                 from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor_stream
                 from src.ambit.storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
                 terminal = json.loads((root / 'passive/terminal.json').read_bytes())
-                if not terminal['capture_lifecycle_complete'] or terminal['budget_exceeded']:
+                if args.filesystem_failure:
+                    audit_filesystem_failure(terminal)
+                elif not terminal['capture_lifecycle_complete'] or terminal['budget_exceeded']:
                     raise ValueError('native passive lifecycle was incomplete')
                 if job is None or len(kernel_notices) != 4:
                     raise ValueError('native control notice inventory is incomplete')
@@ -785,12 +908,23 @@ def main() -> int:
                                 (expected['device_major'], expected['device_minor'], expected['inode'])
                             or _file(Path(expected['path']), 0) != expected['sha256']):
                         raise ValueError('held filesystem witness identity changed')
-                result['native_filesystem_audit'] = audit_filesystem_capture(passive_profile, passive_binding,
-                    (root / 'passive/filesystem/context.jsonl').read_bytes(),
-                    (root / 'passive/filesystem/filesystem.raw').read_bytes(),
-                    (root / 'passive/filesystem/collector-terminal.json').read_bytes(),
-                    result['native_kernel_audit'], filesystem_witness)
-                result['passive_prearming_qualified'] = result['verification'] == 'pass'
+                if args.filesystem_failure:
+                    if (root / 'passive/filesystem/collector-terminal.json').exists():
+                        raise ValueError('killed filesystem recorder unexpectedly published a terminal')
+                    raw_size = (root / 'passive/filesystem/filesystem.raw').stat().st_size
+                    if raw_size == 0 or 'filesystem_failure_work' not in result:
+                        raise ValueError('filesystem failure has no retained prefix or work completion')
+                    result['filesystem_failure_qualified'] = result['verification'] == 'pass'
+                    result['filesystem_raw_prefix_bytes'] = raw_size
+                    result['filesystem_source_complete'] = False
+                    result['passive_prearming_qualified'] = False
+                else:
+                    result['native_filesystem_audit'] = audit_filesystem_capture(passive_profile, passive_binding,
+                        (root / 'passive/filesystem/context.jsonl').read_bytes(),
+                        (root / 'passive/filesystem/filesystem.raw').read_bytes(),
+                        (root / 'passive/filesystem/collector-terminal.json').read_bytes(),
+                        result['native_kernel_audit'], filesystem_witness)
+                    result['passive_prearming_qualified'] = result['verification'] == 'pass'
             except Exception as error:
                 result['verification'] = 'failed'
                 result['passive_capture_error'] = f'{type(error).__name__}: {error}'

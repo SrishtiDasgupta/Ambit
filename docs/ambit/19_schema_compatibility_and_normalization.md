@@ -1,6 +1,74 @@
 # AMBIT Schema Compatibility and Normalization
 
-## Active three-source capture contract — 2026-11-16
+## Active six-source capture contract — 2026-11-16
+
+Active live profile/session contracts are
+`ambit.slurm-observer-capture-profile/v0.3` and
+`ambit.slurm-observer-capture-session/v0.3`; readiness is
+`ambit-slurm-observer-capture-ready-v0.3`. A complete profile requires all six
+producer pairs plus the cgroup probe and explicit DNS port. The added roles are
+`network_dns`, `network_connect_shutdown` and `network_lifecycle_transfer`, each
+with collector/BPF paths and exact SHA256s. Live profiles omitting network roles
+are rejected. Historical v0.1/v0.2 captures retain their original archive/pins;
+there is no live-profile compatibility fallback in the new owner.
+
+New source directories are `network-dns`, `network-connect`, `network-transfer`,
+each retaining `context.jsonl`, `events.raw`, `terminal.json`, `collector.stderr`.
+Existing network v0.2 context, socket v0.3 ABI and dynamic-DNS v0.2 ABI/terminal
+formats remain unchanged. Ring capacity is4194304 bytes per producer; drain
+interval is25000 microseconds for DNS and100000 for sockets. Bindings retain
+actual collector PIDs, distinct source instances, live versus explicit test-only
+platform origin, pre-trial readiness and final capture-stop boot time.
+
+`replay_network_capture` consumes already manifest/custody-verified bytes and
+reuses existing decoders and loss accounting. It checks exact scope, host/boot,
+source binary/PID/instance, operating point and capture interval. Its semantic
+replay pass can accompany `network_channel_clean=false`; failed roles stay
+explicit. `workflow_attribution=not-established`, `measurement_complete=false`,
+`full_workflow_qualified=false` and `not_applicable_established=false` remain
+mandatory conclusions here. Empty or clean streams never establish coverage by
+themselves. Finalizing the owner does not rewrite raw source health or perform
+classification/G.
+
+## Administrative filesystem-failure qualification — 2026-11-16
+
+Native fsf-001 passes the scoped failure contract on four hosts: overall
+qualification exit0 accompanies expected observer exit65 and
+`filesystem_source_complete=false`. Both work ranks per host finish normally.
+Qualification success must never be interpreted as successful source capture;
+the intentionally interrupted filesystem prefix remains incomplete.
+
+`--filesystem-failure` is an explicit passive-capture qualification mode, not a
+live product profile field. It expects recorder SIGKILL/owner exit65, peer exits0,
+`capture_lifecycle_complete=false`, `measurement_complete=false`, semantic replay
+pending and the exact source failure. The qualification can pass its independence
+test with `filesystem_failure_qualified=true` while
+`filesystem_source_complete=false` and `passive_prearming_qualified=false`.
+No raw sensor schema or clean-source admission rule changes. Only this expected
+failure mode permits the manifest inventory to lack the killed filesystem
+recorder's native terminal; its retained prefix is never relabelled a clean
+source. Process/successful-exec source decoding and corroboration remain required.
+
+## Qualification-only filesystem BPF selection — 2026-11-16
+
+Native fs-002 passes the bounded candidate control: sixteen corroborated actors,
+sixteen held-object successful opens, sixteen access denials and sixteen absent
+file attempts. Failed attempts remain object-unresolved. This validates the
+selected BPF generation for those controls, not all historical raw device fields,
+whole-subtree membership or scientific measurement. The installed profile is not
+changed; the six unresolved process-execs in this capture remain explicit.
+
+The administrative native qualification driver optionally accepts
+`--filesystem-bpf` and `--filesystem-bpf-sha256` together, only in passive capture
+mode. The path must be the fresh qualification asset
+`filesystem_open_v01.bpf.o`; root ownership, ancestry, regular single-link file,
+write protection and SHA256 checks remain enforced. The active v0.2 capture
+profile records the selected artifact normally. A separate qualification receipt
+retains installed/candidate paths and hashes and `installed_profile_changed=false`.
+This changes neither raw ABI nor installed service configuration. Candidate
+selection itself makes no platform qualification claim.
+
+## Historical three-source capture contract — 2026-11-16
 
 The active operator profile and capture-session contracts are
 `ambit.slurm-observer-capture-profile/v0.2` and

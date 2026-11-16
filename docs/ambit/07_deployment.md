@@ -1,5 +1,161 @@
 # AMBIT Deployment Design
 
+## Six-recorder observer source candidate — 2026-11-16
+
+The user reports all seven requested portable modules below passing. Next is a
+fresh observer archive built from the committed source, followed by explicit
+native input preparation. Previously built network native artifacts may be used
+only with their exact retained paths/hashes; no installed-role substitution is
+permitted. No six-source native pass has yet been established.
+
+The new capture owner requires operator profile/session v0.3. It pre-arms process,
+successful-exec, filesystem and the three existing network producers. New pinned
+roles are `network_dns_collector`/`network_dns_bpf`,
+`network_connect_shutdown_collector`/`network_connect_shutdown_bpf` and
+`network_lifecycle_transfer_collector`/`network_lifecycle_transfer_bpf`, each with
+a matching `_sha256` field, plus bounded `dns_server_port`. The socket producers
+must be the existing subtree builds, not the older exact-cgroup collectors.
+
+On the Mac, run:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_slurm_observer_capture.py \
+  tests/ambit/test_slurm_observer_zipapp.py \
+  tests/ambit/test_network_dynamic_runtime_linux.py \
+  tests/ambit/test_network_dynamic_runtime.py \
+  tests/ambit/test_network_channel_dynamic_capture.py \
+  tests/ambit/test_network_dns_dynamic_capture.py \
+  tests/ambit/test_slurm_observer_native_qualification.py
+```
+
+These tests include actual subprocess readiness/failure/continuation controls
+with deliberately invalid sensor payloads, plus separate semantic replay fixtures
+using the existing native decoders. Their passes cannot qualify Linux attachment
+or network attribution. The explicit platform fixture is test-only and rejected
+by native-source replay. Network context construction is shared with the existing
+Linux backend; raw formats and operating points do not change.
+
+Next, prepare a fresh observer archive and explicitly pinned native network
+inputs/control procedure. The fs-002/fsf-001 procedures below are retained v0.2
+history; do not substitute a v0.3 archive into those three-source inputs. A v0.2
+profile is rejected by the new live owner. Historical source packages retain
+their original archives for replay. Installed services are unchanged. Native
+six-source qualification, controlled network actor attribution and recorder
+failure remain pending.
+
+## Filesystem failure test fsf-001 completed — 2026-11-16
+
+The user reports `qualification_rc=0`; four saved reports confirm the expected
+recorder failure with successful work on jobs14587/node4, 14586/node5,
+14589/node6 and14588/node7. Step6 completes with two ranks/exit0 per host;
+AMBIT exits65 and retains incomplete evidence. Step7 preserves deliberate exit7,
+cleanup is confirmed and original Slurm configuration restored on all four hosts.
+The procedure below describes this completed test. Do not reuse fsf-001 or its
+output destinations. This pass does not admit the raw filesystem prefix as a
+clean capture or establish full workflow observation.
+
+## Native filesystem-recorder interruption control — prepared 2026-11-16
+
+The administrative driver supports explicit `observer_filesystem_failure=true`
+only with passive capture enabled. It runs the existing six bounded controls,
+then starts a separate two-rank shell step with a declared ten-second sleep.
+After both ranks emit start markers, it checks the observer unit configuration,
+actual filesystem child parent/UID/executable/full command and Linux pidfd target.
+Only that owned recorder receives SIGKILL. No workload PID, process group or
+cgroup is signalled. Both ranks must finish normally afterward and independent
+Slurm accounting must confirm that step's success. Deliberate exit7 and original
+configuration restoration remain required. The sleep belongs to the fixed
+engineering test program, not an observation pause added to ordinary workflows.
+
+Expected observer outcome is exit65, filesystem returncode-9 and explicit
+incomplete recording, with process/successful-exec peers closing normally. The
+filesystem raw prefix stays retained and hashed; no missing native terminal or
+trailing record bytes are reconstructed. This is an independence/failure test,
+not a clean filesystem capture or a complete measurement.
+
+Run the following portable tests first on the Mac. The actual pidfd signal tests
+run only on Linux; a Mac skip does not qualify that operation.
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_slurm_observer_native_qualification.py \
+  tests/ambit/test_slurm_observer_capture.py
+```
+
+After passing, use the prepared fresh-ID inputs on the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @/Users/di54nuv/CodeBase/Container_Vulner/temp/slurm-observer-filesystem-failure-inputs.json \
+  > temp/obsh-20261116-fsf-001.log 2>&1
+echo "qualification_rc=$?"
+```
+
+Inputs retain the fs-002 candidate runtime/BPF pins and select new ID
+`obsh-20261116-fsf-001`. Only the directly staged driver/playbook changes;
+no archive rebuild, source pull or installed-service promotion is required.
+The scoped results have been reviewed and pass as recorded above.
+
+## Native fs-002 completed; do not repeat its ID — 2026-11-16
+
+The user reports `qualification_rc=0`; all four saved receipts were reviewed.
+Jobs14582/node4, 14585/node5, 14583/node6 and14584/node7 verify sixteen selected
+actors with one successful, denied and missing-file operation each. Corrected
+candidate device/inode identity checks pass, as do receiver/work controls, exit7,
+observer cleanup, owned allocation cancellation and exact plugstack restoration.
+The commands below describe that completed run; neither its ID nor its output
+paths may be reused. The installed profile remains unchanged. Next qualification
+is interruption of the actual filesystem recorder while independent work runs.
+
+## Filesystem candidate selection for native test fs-002 — 2026-11-16
+
+The user rebuilt `filesystem-sensor-20261116-device-identity-204846`:
+BPF `d38592ef93bdde6ade8e4341b9b8dad64ba05ff169f204efa196249a64fed706`,
+collector `2e14278242d37125e25d48c19add5aa512051f68fcd2cfeb484767bf067358e3`,
+provenance `d25cd8d04aa4ae289897f2e0cde1750cc83a0ab28c931401ac6f95e1540e5764`.
+Build completion is not native qualification. The native driver now accepts an
+optional qualification-only filesystem BPF candidate and SHA256 together. The
+playbook stages it as root-owned0444 under the fresh qualification assets,
+checks its hash before execution, and passes the exact protected path/pin.
+Other installed sensor inputs remain selected. The resulting capture profile
+and `filesystem-candidate.json` retain both old and new selections; neither the
+installed profile nor cluster services are updated by this selection.
+
+First run on the Mac:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_filesystem_kernel_device_identity.py \
+  tests/ambit/test_slurm_observer_native_qualification.py
+```
+
+After passing, the same Mac can stage the reviewed updated driver directly;
+no Python archive rebuild or White Lion source pull is needed for this driver
+change. Test inputs are runtime build
+`slurm-observer-20261116-filesystem-202515` (runtime SHA256
+`d749ce2f8f31161a5cb2027d0cbb35a1d770434f34b13aca35d4faf8443db6d1`,
+hook `2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8`),
+the candidate BPF above, passive capture enabled and fresh ID
+`obsh-20261116-fs-002`. The prepared local extra-vars file is
+`temp/slurm-observer-filesystem-002-inputs.json`; its `observer_control_filesystem_bpf_source`
+and `observer_control_filesystem_bpf_sha256` select the candidate explicitly.
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @/Users/di54nuv/CodeBase/Container_Vulner/temp/slurm-observer-filesystem-002-inputs.json \
+  > temp/obsh-20261116-fs-002.log 2>&1
+echo "qualification_rc=$?"
+```
+
+The acceptance check remains device/inode plus independently verified actor
+lifetime/UID/cgroup and distinct success/denial/missing outcomes. This candidate
+run passes its declared scope as recorded above; failed fs-001 raw records remain unchanged.
+
 ## Three-source observer candidate: filesystem integration — 2026-11-16
 
 The current capture owner and native driver require capture profile/session

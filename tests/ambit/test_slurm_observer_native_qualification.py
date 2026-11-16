@@ -19,6 +19,114 @@ controls = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(controls)
 
 
+def test_candidate_filesystem_bpf_is_pinned_without_changing_installed_profile(tmp_path):
+    candidate = tmp_path / 'filesystem_open_v01.bpf.o'
+    payload = b'candidate BPF fixture, not a qualified kernel object'
+    candidate.write_bytes(payload)
+    candidate.chmod(0o444)
+    pin = hashlib.sha256(payload).hexdigest()
+    installed = {'filesystem_bpf': '/opt/installed/filesystem.bpf.o', 'filesystem_bpf_sha256': 'a'*64}
+    selected, receipt = controls.bind_filesystem_candidate(installed, candidate=candidate,
+        pin=pin, assets=tmp_path, trusted_uid=os.geteuid())
+    assert installed['filesystem_bpf'] == '/opt/installed/filesystem.bpf.o'
+    assert selected == {'filesystem_bpf': str(candidate), 'filesystem_bpf_sha256': pin}
+    assert receipt['installed_sha256'] == 'a'*64
+    assert receipt['candidate_sha256'] == pin
+    assert receipt['installed_profile_changed'] is False
+
+
+@pytest.mark.parametrize('fault', ['wrong-hash', 'missing-hash', 'missing-path', 'wrong-path',
+                                  'writable', 'owner-writable', 'symlink', 'hardlink'])
+def test_candidate_filesystem_bpf_rejects_unbound_or_unsafe_inputs(tmp_path, fault):
+    candidate = tmp_path / 'filesystem_open_v01.bpf.o'
+    payload = b'candidate fixture'
+    candidate.write_bytes(payload)
+    candidate.chmod(0o444)
+    pin = hashlib.sha256(payload).hexdigest()
+    if fault == 'wrong-hash':
+        pin = 'f'*64
+    elif fault == 'missing-hash':
+        pin = None
+    elif fault == 'missing-path':
+        candidate = None
+    elif fault == 'wrong-path':
+        other = tmp_path / 'other.bpf.o'
+        candidate.rename(other)
+        candidate = other
+    elif fault == 'writable':
+        candidate.chmod(0o666)
+    elif fault == 'owner-writable':
+        candidate.chmod(0o644)
+    elif fault == 'symlink':
+        actual = tmp_path / 'actual'
+        candidate.rename(actual)
+        candidate.symlink_to(actual)
+    else:
+        os.link(candidate, tmp_path / 'alias')
+    with pytest.raises((ValueError, OSError)):
+        controls.bind_filesystem_candidate({'filesystem_bpf': '/old', 'filesystem_bpf_sha256': 'a'*64},
+            candidate=candidate, pin=pin, assets=tmp_path, trusted_uid=os.geteuid())
+
+
+def test_no_filesystem_candidate_preserves_installed_selection():
+    installed = {'filesystem_bpf': '/old', 'filesystem_bpf_sha256': 'a'*64}
+    selected, receipt = controls.bind_filesystem_candidate(installed, candidate=None, pin=None, assets=Path('/opt/test'))
+    assert selected == installed
+    assert selected is not installed
+    assert receipt is None
+
+
+def test_filesystem_failure_receipt_requires_failed_source_and_surviving_peers():
+    terminal = dict(setup_ready=True, capture_lifecycle_complete=False, measurement_complete=False,
+        collector_exit_codes={'process':0, 'success':0, 'filesystem':-9},
+        collector_failures={'filesystem':{'returncode':-9, 'reason':'collector-exited-before-session-stop'}},
+        errors=[], budget_exceeded=False, stop_reason='requested',
+        source_semantic_verification='pending-independent-replay')
+    controls.audit_filesystem_failure(terminal)
+    for key, value in [('measurement_complete', True), ('capture_lifecycle_complete', True),
+                       ('collector_exit_codes', {'process':-9, 'success':0, 'filesystem':-9}),
+                       ('collector_failures', {}), ('budget_exceeded', True), ('errors', [{'detail':'other failure'}])]:
+        with pytest.raises(ValueError):
+            controls.audit_filesystem_failure(dict(terminal, **{key:value}))
+
+
+@pytest.mark.skipif(not hasattr(os, 'pidfd_open'), reason='actual Linux pidfd signalling required')
+@pytest.mark.parametrize('target_case', ['owned', 'foreign-parent', 'wrong-command', 'wrong-uid'])
+def test_filesystem_fault_targets_a_verified_owned_process_only(tmp_path, target_case):
+    import shutil
+    import subprocess
+    import signal
+    compiler = shutil.which('cc')
+    if compiler is None or not hasattr(signal, 'pidfd_send_signal'):
+        pytest.skip('Linux compiler and pidfd_send_signal required')
+    source = tmp_path / 'collector.c'
+    source.write_text('#include <unistd.h>\n#include <stdio.h>\nint main(void) { puts("ready"); fflush(stdout); for (;;) pause(); }\n')
+    executable = tmp_path / 'collector'
+    subprocess.run([compiler, '-std=c11', '-Wall', '-Wextra', '-Werror', '-pedantic',
+                    str(source), '-o', str(executable)], check=True)
+    executable.chmod(0o555)
+    prefix = [str(executable), 'bounded-producer-fixture']
+    child = subprocess.Popen(prefix + ['3'], stdout=subprocess.PIPE)
+    try:
+        assert child.stdout.readline() == b'ready\n'
+        if target_case != 'owned':
+            with pytest.raises(ValueError, match='ownership'):
+                controls.kill_owned_filesystem_collector(child.pid,
+                    owner_pid=os.getpid() + (1 if target_case == 'foreign-parent' else 0),
+                    expected_prefix=prefix + (['foreign-argument'] if target_case == 'wrong-command' else []),
+                    trusted_uid=os.geteuid() + (1 if target_case == 'wrong-uid' else 0))
+            assert child.poll() is None
+        else:
+            receipt = controls.kill_owned_filesystem_collector(child.pid, owner_pid=os.getpid(),
+                expected_prefix=prefix, trusted_uid=os.geteuid())
+            assert child.wait(timeout=3) == -signal.SIGKILL
+            assert receipt['pidfd_target_verified'] is True
+    finally:
+        if child.poll() is None:
+            child.terminate()
+        child.wait(timeout=3)
+
+
 def test_exact_stack_transition_and_restore_uses_real_files(tmp_path):
     target = tmp_path / 'plugstack.conf'
     target.write_bytes(controls.LEGACY_STACK)
@@ -333,7 +441,8 @@ def filesystem_sources():
         capture_cgroup=context.target_cgroup_path, filesystem_sensor_instance_id=context.sensor_instance_id,
         filesystem_platform_source='live-linux', collectors_ready_boottime_ns=4)
     original = raw_record()
-    allowed = replace(original, cgroup_id=context.target_cgroup_id)
+    # A zero-major fixture cannot expose the old kernel/userspace dev_t mix-up.
+    allowed = replace(original, cgroup_id=context.target_cgroup_id, device_major=252, device_minor=1)
     denied_path, missing_path = b'/tmp/ambit-denied', b'/tmp/ambit-missing'
     denied = replace(raw_record(result=-errno.EACCES, enriched=False), entry_boot_ns=14, exit_boot_ns=16,
         cgroup_id=context.target_cgroup_id, input_path=denied_path, input_path_status=len(denied_path)+1)
@@ -344,8 +453,8 @@ def filesystem_sources():
     end['objects_enriched'] = 1
     kernel = {'subjects':[dict(task_pid=44, native_cgroup_id=context.target_cgroup_id, uid=1000,
         birth_boot_ns=5, exec_boot_ns=7, death_boot_ns=30)]}
-    witness = dict(allowed=dict(path=original.input_path.decode(), device_major=original.device_major,
-                               device_minor=original.device_minor, inode=original.inode),
+    witness = dict(allowed=dict(path=allowed.input_path.decode(), device_major=allowed.device_major,
+                               device_minor=allowed.device_minor, inode=allowed.inode),
                    denied=dict(path=denied_path.decode()), missing=dict(path=missing_path.decode()))
     return profile, binding, encode_filesystem_sensor_record(context), raw, end, kernel, witness
 
@@ -361,7 +470,7 @@ def test_native_filesystem_audit_preserves_success_denial_and_missing_file_as_di
     assert result['workflow_attribution'] == 'not-established'
 
 
-@pytest.mark.parametrize('mutation', ['wrong-pid', 'wrong-cgroup', 'outside-lifetime', 'wrong-object',
+@pytest.mark.parametrize('mutation', ['wrong-pid', 'wrong-cgroup', 'outside-lifetime', 'wrong-object', 'wrong-device',
                                      'wrong-boot', 'wrong-binary', 'unqualified-platform', 'source-loss'])
 def test_native_filesystem_audit_refuses_unproven_actor_resource_or_cleanliness(mutation):
     p,b,c,raw,end,k,w = filesystem_sources()
@@ -373,6 +482,9 @@ def test_native_filesystem_audit_refuses_unproven_actor_resource_or_cleanliness(
         k['subjects'][0]['death_boot_ns'] = 9
     elif mutation == 'wrong-object':
         w['allowed']['inode'] += 1
+    elif mutation == 'wrong-device':
+        # Same inode, distinct device: never weaken object identity to pass replay.
+        w['allowed'].update(device_major=0, device_minor=64513)
     elif mutation == 'wrong-boot':
         b['boot_id'] = '11111111-1111-4111-8111-111111111111'
     elif mutation == 'wrong-binary':

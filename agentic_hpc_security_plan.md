@@ -2,6 +2,20 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Existing network sources join independent pre-armed recording — 2026-11-16
+
+The next P0-A integration reuses the already implemented socket-subtree
+connect/shutdown and lifecycle/transfer producers and dynamic DNS producer.
+Operator-owned capture selects explicit artifact pins, an existing subtree and
+DNS port; there is no configured workload PID, launch-plan hash, measured policy
+input, empty-subtree requirement or callback-triggered attachment. Each producer
+keeps its own native context, raw bytes, terminal and loss counters. A clean
+source or an empty capture cannot establish workflow membership or scheduler
+non-applicability. Existing source semantic replay is reused independently of
+contract classification and G. Source implementation/portable verification must
+be followed by native startup, actor/operation and recorder-failure controls
+before claiming integrated network coverage.
+
 ### Existing filesystem source joins the independent observer — 2026-11-16
 
 The next P0-A slice pre-arms the existing filesystem collector alongside process

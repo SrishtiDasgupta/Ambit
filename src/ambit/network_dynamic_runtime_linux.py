@@ -31,6 +31,24 @@ def collector_command(role: str, config: dict, directory: Path, ready_fd: int) -
     return prefix + (str(directory / "events.raw"), str(directory / "terminal.json"), str(ready_fd))
 
 
+def collector_context(role: str, config: dict, *, pid: int, uid: int, node_name: str,
+                      boot_id: str, kernel_release: str, btf_sha256: str, started: int) -> NetworkSensorContext:
+    """Represent already established host/producer facts using the existing schema.
+
+    This pure constructor does not establish process custody or platform truth.
+    The native caller must independently verify those facts before using it.
+    """
+    if role not in ('dns', 'socket-connect-shutdown', 'socket-lifecycle-transfer'):
+        raise ValueError('dynamic network producer role is invalid')
+    return NetworkSensorContext('dynamic-network:' + str(uuid.uuid4()), config['cluster_name'],
+        node_name, pid, uid, boot_id, 'ambit-network-' + role, 'dynamic-v1',
+        config['producers'][role]['collector_sha256'], kernel_release, btf_sha256,
+        'ambit.network-capture/v0.2', NetworkSensorScopeType.CGROUP_V2,
+        NetworkSensorScopeMatch.TARGET_AND_DESCENDANTS, 4194304,
+        25000 if role == 'dns' else 100000, 253, 108, config['target_cgroup_id'],
+        config['target_cgroup'], datetime.now(timezone.utc), started)
+
+
 @dataclass
 class Handle:
     role: str
@@ -112,13 +130,9 @@ class DynamicNetworkLinuxSystem:
         subject = observe_controller_process(pid=handle.process.pid)
         if subject.uid != 0 or subject.executable_sha256 != handle.expected_executable:
             raise ValueError("dynamic network collector executable or credential disagrees")
-        return NetworkSensorContext("dynamic-network:" + str(uuid.uuid4()), self.cluster_name,
-            subject.source_host, subject.pid, 0, subject.boot_id, "ambit-network-" + handle.role,
-            "dynamic-v1", handle.expected_executable, os.uname().release, _file(Path("/sys/kernel/btf/vmlinux")),
-            "ambit.network-capture/v0.2", NetworkSensorScopeType.CGROUP_V2,
-            NetworkSensorScopeMatch.TARGET_AND_DESCENDANTS, 4194304,
-            25000 if handle.role == "dns" else 100000, 253, 108, config["target_cgroup_id"],
-            config["target_cgroup"], datetime.now(timezone.utc), started)
+        return collector_context(handle.role, {**config, 'cluster_name':self.cluster_name},
+            pid=subject.pid, uid=0, node_name=subject.source_host, boot_id=subject.boot_id,
+            kernel_release=os.uname().release, btf_sha256=_file(Path('/sys/kernel/btf/vmlinux')), started=started)
 
     def request_stop(self, handle: Handle) -> None:
         if handle.process.poll() is None:

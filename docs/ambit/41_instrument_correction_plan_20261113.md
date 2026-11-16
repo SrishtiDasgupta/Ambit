@@ -67,6 +67,51 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Current source slice: existing network producers wired, verification pending.**
+The independent v0.3 owner pre-arms dynamic DNS and both qualified subtree socket
+interfaces with the existing process/executable/filesystem sources. Each keeps
+separate native context/raw/terminal/loss semantics. No configured workload PID,
+launch authorization, callback-triggered readiness or empty-subtree condition is
+added. The user reports all seven requested portable modules passing. Next gates are
+fresh native inputs, six-source startup, controlled network actor attribution and
+recorder failure. Earlier filesystem passes do not close these new network gates.
+
+**Latest gate: filesystem recorder-death independence passes.** All four reviewed
+fsf-001 reports corroborate two work ranks per host finishing with exit0 after
+the verified owned recorder is killed. Observer exit65, explicit incomplete
+filesystem evidence, surviving process/successful-exec recording, exit7,
+allocation/observer cleanup and exact rollback all pass their scoped checks.
+Do not promote the retained raw prefix to a clean trace. Next is the existing
+network recorders in the same independent owner, then context and integrated
+workflow gates. P0-A remains open; installed production services are unchanged.
+
+**Prepared next gate: filesystem recorder failure independence.** Administrative
+fsf-001 will SIGKILL only a verified owned filesystem child through a pidfd after
+two work ranks start. Both must complete successfully in independent accounting;
+the observer must retain an explicitly incomplete filesystem source while other
+recorders close normally. Portable/native results are pending. This is not
+another sensor family, a product workflow pause or a clean trace claim.
+
+**Latest gate: native filesystem attribution control passes.** Reviewed all four
+fs-002 receipts: sixteen selected rank executions and forty-eight file operations
+(sixteen successful, sixteen denied, sixteen missing) satisfy actor/lifetime,
+UID/cgroup and applicable file-object checks. Corrected candidate device identity
+now matches held objects. Work/fault cases, exit7, observer cleanup, owned job
+cancellation and original configuration restoration pass. Installed services
+remain unchanged. Six unresolved process-execs in the broad source inventories
+remain explicit, including three on node7; this control does not establish their
+full origins or whole-subtree workflow membership. Next is native filesystem
+recorder failure while work continues, then remaining existing channels/context
+and integrated workflow attribution. P0-A is not closed by this scoped pass.
+
+**Historical failed candidate test fs-001.** Its retained
+records contain all three expected outcomes for sixteen selected actors, but
+successful-open device numbers disagree with held file objects (`0:64513` versus
+`252:1`, same inode). Work, cleanup and restoration pass; source-reported loss is
+zero. Rebuild the already-corrected filesystem kernel source and explicitly pin
+that candidate before requalification. Do not weaken identity or reinterpret old
+raw numbers silently. This is the next existing P0-A gate, not a new sensor task.
+
 **Current candidate: existing filesystem source added, qualification pending.**
 The owner now pre-arms three pinned sources using the existing filesystem CLI,
 context, provenance, raw format and loss accounting. Portable subprocess tests
