@@ -1,5 +1,39 @@
 # Generic controller enrollment, launch and phase capture
 
+## Receiver rejection diagnostics; credential collection unchanged — 2026-11-16
+
+The receiver now writes `ambit.controller-capture-rejection/v0.1` to its private
+stderr when an existing handled exception rejects or interrupts request handling.
+The record contains the dispatch phase, kernel socket peer PID/UID/GID, received
+payload digest/length, a digest of a bounded claimed run selector, and closed
+event-kind/sequence fields. Up to four exception causes retain error numbers and
+up to eight source module/function/line locations each. Request bodies, exception
+messages, filenames, frame locals, environment and secret values are omitted.
+Records are serialized under a diagnostic-only lock. Diagnostic write failure
+leaves the existing rejection response and single dispatch unchanged.
+
+This is an observer diagnostic, not accepted phase evidence or task failure.
+`accepted_observation=false` describes the diagnostic itself; it does not prove
+that no journal prefix was written before a later snapshot failure. Selectors
+remain controller claims, and socket credentials alone do not establish a process
+lifetime or run binding. No request retry, acknowledgement wait, process pause,
+synthetic terminal event or credential snapshot is introduced.
+
+Credential collection remains opportunistic snapshots at handled proposal
+boundaries, with configured environment-name scope and explicit incomplete
+prefixes. It is not continuous credential-change or credential-use coverage.
+Run deterministic and agentic workflows with the same configured collectors and
+audit actual attributes and missingness before deciding whether a narrowly scoped
+event-based credential capability is required. More frequent snapshots alone
+cannot establish complete coverage. Rejection details from old runs cannot be
+reconstructed by this change; a fresh pinned runtime is required.
+
+Portable regressions exercise real socket framing/closed peers, the actual
+missing-process procfs reader and transport guard, redaction, malformed requests,
+bounded cause chains and diagnostic-output failure. The user reports the four
+targeted portable regression files passing. Native failure cause and
+paired-workflow observation remain pending user execution and evidence review.
+
 ## Credential prefixes for incomplete controllers — 2026-11-16
 
 Both wfdiag-20261116-001 controllers exited without a terminal proposal. Every

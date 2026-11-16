@@ -1,5 +1,22 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Receiver rejection diagnostic contract — 2026-11-16
+
+`ambit.controller-capture-rejection/v0.1` is a private receiver stderr record,
+separate from accepted capture records and scientific operations. It binds a
+received frame by SHA256 and byte length when frame reception completed, and
+records the receiver runtime, handling phase, available socket peer credentials,
+claimed selector digest and closed event kind/sequence. A bounded exception chain
+retains type, errno and source locations without values/messages/filenames.
+Unavailable fields are null; claimed selectors never become authenticated run
+attribution. A failure after journal writing can retain a valid prefix, so this
+record does not assert that the complete request was never recorded.
+
+Wire request/response, credential snapshot, prefix and launch schemas are unchanged.
+Diagnostic publication is best effort; its own failure does not change rejection,
+retry dispatch or convert missing evidence into accepted capture. Existing exports
+that retain receiver stderr can carry these records without a schema change.
+
 ## Recorded model validation feedback — 2026-11-16
 
 Model request v0.6 adds `validation_feedback` and `decision_budget`; provider

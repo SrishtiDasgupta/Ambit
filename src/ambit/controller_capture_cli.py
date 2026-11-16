@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import signal
 import socket
 import stat
@@ -49,6 +50,58 @@ from .production_native_run_registry import ProductionNativeRunRegistry, Product
 from .storage.jsonl_canonical_records import encode_canonical_record
 
 
+_REJECTION_DIAGNOSTIC_LOCK = threading.Lock()
+
+
+def _report_request_rejection(*, store: ControllerCaptureStore, phase: str,
+                              peer: tuple[int, int, int] | None, payload: bytes | None,
+                              value: object, error: Exception) -> None:
+    """Report bounded failure locations without accepting evidence or echoing data.
+
+    Peer credentials come from the local socket; selectors remain untrusted claims.
+    Exception messages, filenames, locals and arbitrary request values are omitted.
+    """
+    request = value if isinstance(value, dict) else {}
+    event = request.get('event')
+    claimed_event = None
+    if (isinstance(event, dict) and isinstance(event.get('kind'), str)
+            and event['kind'] in {'begin-tool', 'end-tool', 'terminal'}
+            and type(event.get('sequence')) is int and 0 < event['sequence'] < 2**63):
+        claimed_event = {'kind': event['kind'], 'sequence': event['sequence']}
+    run_id = request.get('run_id')
+    run_digest = (hashlib.sha256(run_id.encode('utf-8')).hexdigest()
+                  if isinstance(run_id, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}', run_id)
+                  else None)
+    failures, seen = [], set()
+    current: BaseException | None = error
+    while current is not None and len(failures) < 4 and id(current) not in seen:
+        seen.add(id(current))
+        frames = []
+        trace = current.__traceback__
+        while trace is not None:
+            frame = trace.tb_frame
+            frames.append({'module': str(frame.f_globals.get('__name__', 'unknown'))[:80],
+                           'function': frame.f_code.co_name[:80], 'line': trace.tb_lineno})
+            frames = frames[-8:]
+            trace = trace.tb_next
+        number = getattr(current, 'errno', None)
+        failures.append({'exception_type': type(current).__name__[:80],
+                         'errno': number if type(number) is int else None, 'frames': frames})
+        current = (current.__cause__ if current.__cause__ is not None else
+                   None if current.__suppress_context__ else current.__context__)
+    report = {'schema_version': 'ambit.controller-capture-rejection/v0.1',
+              'collector_runtime_sha256': store.runtime_sha256, 'phase': phase,
+              'peer': None if peer is None else dict(zip(('pid', 'uid', 'gid'), peer)),
+              'received_payload_sha256': None if payload is None else hashlib.sha256(payload).hexdigest(),
+              'received_payload_bytes': None if payload is None else len(payload),
+              'claimed_run_id_sha256': run_digest, 'claimed_event': claimed_event,
+              'exceptions': failures, 'accepted_observation': False,
+              'request_completion': 'failed-or-incomplete', 'workload_outcome': 'not-established'}
+    with _REJECTION_DIAGNOSTIC_LOCK:
+        sys.stderr.write(_canonical(report).decode('utf-8'))
+        sys.stderr.flush()
+
+
 def _configuration(arguments: argparse.Namespace) -> ControllerCaptureStore:
     if sys.platform != "linux" or os.geteuid() != 0:
         raise ValueError("controller capture administration requires Linux root")
@@ -68,17 +121,30 @@ def _configuration(arguments: argparse.Namespace) -> ControllerCaptureStore:
 def _connection(connection: socket.socket, store: ControllerCaptureStore, launches: ControllerLaunchService) -> None:
     with connection:
         connection.settimeout(10)
+        phase, peer, payload, value = 'peer-authentication', None, None, None
         try:
-            pid, uid, _gid = peer_identity(connection)
+            peer = peer_identity(connection)
+            pid, uid, _gid = peer
+            phase = 'receive-frame'
             payload = receive_line(connection)
+            phase = 'decode-request'
             value = json.loads(payload)
             if isinstance(value, dict) and value.get('schema_version') == INVENTORY_REQUEST:
+                phase = 'inventory-request'
                 result = launches.inventory_request(payload=payload, peer_pid=pid, peer_uid=uid)
             elif isinstance(value, dict) and value.get("schema_version") == "ambit.controller-launch-request/v0.1":
+                phase = 'launch-request'
                 result = launches.handle(payload=payload, peer_uid=uid)
             else:
+                phase = 'proposal-record'
                 result = launches.record(peer_pid=pid, peer_uid=uid, payload=payload)
-        except (OSError, TypeError, ValueError, RuntimeError):
+        except (OSError, TypeError, ValueError, RuntimeError) as error:
+            try:
+                _report_request_rejection(store=store, phase=phase, peer=peer, payload=payload,
+                                          value=value, error=error)
+            except Exception:
+                # Diagnostic I/O cannot replace the original rejection or retry work.
+                pass
             result = _canonical({"verification": "fail", "reason": "controller-capture-rejected"})
         try:
             connection.sendall(result)

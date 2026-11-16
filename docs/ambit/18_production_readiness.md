@@ -1,5 +1,117 @@
 # AMBIT Production Readiness and Release Gates
 
+## Receiver rejection regressions pass; live attribution pending — 2026-11-16
+
+Added bounded, redacted request-rejection stderr records to the existing receiver
+exception path. Added portable socket/closed-peer, actual absent-procfs transport,
+secret-redaction, malformed-request, bounded-chain and broken-diagnostic-sink
+regressions before changing receiver behavior. The user reports the four-file
+targeted regression set passing; the assistant has not run Python or pytest.
+Credential collection remains snapshots,
+and the missing terminal cause in job 14557 is still unproven. A new production
+archive and fresh deterministic/agentic diagnostics are required to observe any
+new rejection records. No resident-service or sensor rebuild is required for this
+receiver-only change. Next review actual workflow attributes and missingness;
+further instrumentation is contingent on demonstrated gaps within the research
+scope, rather than a claim of continuous or universal credential visibility.
+
+## Retained deterministic task checks pass; final metadata loss remains open — 2026-11-16
+
+Read-only export for job 14557 verifies every selected exported file digest and
+the controller package's source checksum manifest. Retained task and restart
+validation return codes are both zero; the validator records 2000 steps, 256 atoms,
+readable restart and relative energy drift 0.0012253436189527634. This is inspection
+of retained validator evidence, not a new independent execution of the validator.
+Four node transfer receipts commit 123–225 MB per node in 143–193 seconds, compared
+with 473–525 seconds in the earlier job; package sizes differ, so this is a
+diagnostic timing comparison rather than a controlled performance result. The
+export-time user queue is empty. Credential evidence ends at proposal 25
+(`begin-tool`, terminal-success stage), while the sender reports 27 locally sent
+messages with no receipt acknowledgement. Exact rejection causes are not logged
+by the current receiver; final-message loss and possible process-exit timing need
+resolution without adding workflow waits or fabricating credential snapshots.
+Complete observation and an agentic workflow check remain pending.
+
+## Deterministic policy reports success; credential terminal evidence missing — 2026-11-16
+
+The user reported deterministic diagnostic `run_rc=0`. Retained controller stdout
+reports `succeeded`, terminal success, one submission, no retries and 13 tool calls.
+The launcher reports clean process, filesystem and network channels, including
+zero process/filesystem loss counters, but incomplete publication because credential
+finalization lacks a terminal proposal. Delivery diagnostics report 27 locally
+submitted messages, no local delivery failures and no requested receiver
+acknowledgement; these do not establish receipt. Prepared a read-only selected-file
+export and retained native transfer timing check before judging independent task
+validation, timing improvement or the cause of the missing terminal evidence.
+No full workflow or scientific measurement is admitted by this checkpoint.
+
+## Native UDP-connect retained evidence and independent replay pass — 2026-11-16
+
+The user reported recovery `diagnostic_rc=0`. The saved receipt confirms one
+successful native IPv4 UDP-connect record with the expected actor/cgroup/endpoint,
+clean collector terminal accounting and independent replay. Derived controller
+network profile SHA256 is `685f783aba9ca70a0c6891ca2b9fc250a7d676a309ee587946b39bd7c4cdf894`.
+The original failed diagnostic outputs remain unchanged. Prepared a deterministic-only
+diagnostic using the existing pair staging/preparation and ordinary launcher, the
+new runtime/services and this network profile. Its driver starts only the
+deterministic run; preparation also registers an unused agent plan but issues no
+agent start or model request. Workload, validator and policy budgets are unchanged.
+Timed workflow completion and complete observation remain pending native execution.
+
+## UDP attempt 002 reached replay; diagnostic output sealing was omitted — 2026-11-16
+
+The readiness correction allowed the probe and collector to finish, but the
+temporary runner omitted the existing qualification procedure's post-exit output
+sealing. Replay correctly rejected the collector-created writable files. Prepared
+a recovery-only script that checks the original diagnostic source digest, copies
+stable retained bytes into a fresh read-only boundary, and runs actor/endpoint/loss
+checks and independent replay. It neither changes original outputs nor repeats
+the socket operation. Successful UDP capture remains unclaimed pending this check.
+
+## UDP diagnostic attempt rejected an unstable probe identity — 2026-11-16
+
+The temporary UDP diagnostic attempt 001 failed before executing its socket
+operation: parent observation overlapped the forked probe's credential changes.
+The existing identity guard correctly refused the changing process. Prepared fresh
+attempt 002 with an explicit child readiness pipe after credential changes and
+before the parent's observation/release. Production observation and sensor checks
+are unchanged; attempt 001 is retained, and UDP capture remains unqualified pending
+the corrected native test. No collector defect is established by this failure.
+
+## Rebuilt socket collectors pass native scope replay; UDP check pending — 2026-11-16
+
+The user reported `qualification_rc=0`; the retained log confirms native subtree
+and descriptor-I/O checks plus independent replay, with 27 transfer records and
+six connect/shutdown records, both sources clean. Installed source-bound release
+`04fc8253...` contains the corrected collectors. Prepared a temporary, bounded
+IPv4 UDP-connect probe using this installed runtime and collector, retaining raw
+records and checking actor, cgroup, endpoint, interval and terminal counters through
+the existing decoder. It sends no UDP payload and makes no scheduler or workflow
+claim. Independent replay and derivation of a new controller network profile are
+pending user execution; prior frozen profiles and raw evidence remain unchanged.
+
+## Matching native services activated on 18 hosts — 2026-11-16
+
+The user reported `update_rc=0`. The saved update log records zero failed or
+unreachable hosts across all 18 hosts, active matching release `f54ad8db...`, the
+derived worker profile, and retained plugstack checks. This establishes service
+deployment only. Prepared exact inputs for the existing native socket-subtree
+qualification using the new network collectors and workflow runtime. That suite
+checks socket/descriptor capture and descendant/sibling scope; it does not itself
+qualify the UDP-connect correction or full workflow. Controller network-profile
+selection, UDP validation and timed deterministic completion remain outstanding.
+
+## Matching native service update prepared; activation pending — 2026-11-16
+
+The user reported successful fresh builds and snapshot execution. Inspection of
+the 18 saved host reports found active services, no queued jobs, matching worker
+profile `3bbd85a8...` and exact reported native bundle hashes. Prepared the existing
+runtime-update procedure for release `f54ad8db...`, deriving profile `44d2c15d...`
+with only the five runtime identity/supervisor fields changed. Existing sensor
+controls, executable qualification and plugstack remain selected. Runtime activation,
+new controller network collector deployment, and timed native workflow verification
+remain pending; the snapshot and local preparation establish no new platform claim.
+
 ## Validation feedback regressions pass; build/deployment pending — 2026-11-16
 
 Implemented durable feedback for identity-bound proposals rejected by typed action

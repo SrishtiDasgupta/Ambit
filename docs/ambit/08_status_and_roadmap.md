@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Expose rejected controller metadata before another paired check
+
+The deterministic diagnostic reports task/validator success, a completed Slurm
+job and clean controller event channels; retained node transfers took 143–193
+seconds. Credential finalization lacks its terminal boundary. Added redacted
+receiver failure locations/errno and source-frame correlation without changing
+live identity checks, wire replies, snapshot policy or workflow execution.
+The user reports all four targeted regression files passing. The immediate next run is a
+fresh matched deterministic/agentic diagnostic with the corrected network profile
+and new archive; inspect required attributes and explicit gaps before further
+implementation. This records no scientific collection or complete observation.
+
 ## 2026-11-16 — Implement recorded invalid-action feedback within existing limits
 
 Added separate rejection checkpoints and model-visible validation feedback for
