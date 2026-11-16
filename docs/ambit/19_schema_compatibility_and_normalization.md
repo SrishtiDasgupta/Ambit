@@ -1,5 +1,22 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Collector shutdown order and synchronous calibration — 2026-11-17
+
+Wire ABI, raw errno, normalized outcome mappings and canonical identity are
+unchanged. Linux EINPROGRESS115 remains a pending connection outcome; printed
+worker results do not promote it to success/refusal. The administrative control
+now requests blocking connects to calibrate immediate kernel returns; that is a
+declared test condition, not a requirement for observed workflows or proof of
+eventual asynchronous connection outcome coverage.
+
+The shared native socket collector detaches owned links before draining the ring
+and sampling counters, keeping object/maps alive through finalization. Detach
+failure runtime status78 and final drain failure79 retain an incomplete terminal;
+earlier errors take precedence. Binary hashes must be repinned for the corrected
+collector. Historical terminals and raw bytes remain immutable; no loss counter
+is reset or omitted and node5's old mismatch remains incomplete. Portable tests
+pass by user report; native shutdown and actor controls are pending.
+
 ## Administrative network actor control receipt — 2026-11-16
 
 Actor-control stdout admits two declared frame types only when explicitly enabled:

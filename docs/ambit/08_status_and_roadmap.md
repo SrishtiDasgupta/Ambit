@@ -1,5 +1,25 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-17 — Correct asynchronous calibration assumption and collector closure
+
+Retained records show32 selected connects returned115; the timeout-enabled Python
+control was nonblocking. Keep those raw facts and pending semantics. Corrected
+only the calibration to use blocking connects, with real-socket regression.
+Moved collector-owned hook detachment before final drain/counter snapshot;
+detach/drain errors remain explicit failures. Eight standalone strict-warning C
+cleanup regressions pass; user reports the four focused pytest modules passing.
+Next is a fresh native collector build and exact hash binding, then actor and
+shutdown qualification. No production workflow changes or expanded sensor scope.
+
+## 2026-11-17 — Neta-003 work passes; actor match and transfer shutdown remain open
+
+Reviewed all four reports: all six work cases pass; exact restoration and observer
+cleanup pass. Three hosts reach unique socket actor matching after clean network
+replay and fail there. Node5 transfer counters separately retain two submitted
+records not received/written. Prepared a read-only retained-source audit to expose
+exact per-actor operation facts before changing matching or shutdown behavior.
+No new submission, source-loss relaxation or scientific measurement claim.
+
 ## 2026-11-16 — Combined-output regressions pass; neta-003 prepared
 
 User reports network actor and native-driver portable modules passing after the

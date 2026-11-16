@@ -250,6 +250,36 @@ def test_traffic_without_refusal_cannot_pass_the_native_control():
         audit(rows)
 
 
+def test_pending_connect_is_not_relabelled_as_success_or_refusal():
+    for index in (0,4):
+        rows=records(100)+records(200)
+        rows[index]=replace(rows[index],result_errno=115)
+        with pytest.raises(ValueError,match='native actor/resource/outcome'):
+            audit(rows)
+
+
+def test_calibration_connect_is_blocking_at_the_actual_socket_call():
+    import ast
+    import socket
+    program=ast.parse(controls.NETWORK_WORKER)
+    node=next(n for n in program.body if isinstance(n,ast.FunctionDef) and n.name=='connect_control_socket')
+    namespace={}
+    exec(compile(ast.Module(body=[node],type_ignores=[]),'<actual-control-connect>','exec'),namespace)
+    with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as server:
+        server.bind(('127.0.0.1',0)); server.listen(1)
+        with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as client:
+            client.settimeout(2)
+            class CheckedSocket:
+                def settimeout(self,value): client.settimeout(value)
+                def connect(self,address):
+                    assert client.gettimeout() is None
+                    return client.connect(address)
+            namespace['connect_control_socket'](CheckedSocket(),server.getsockname())
+            assert client.gettimeout()==2
+            accepted,_=server.accept()
+            accepted.close()
+
+
 def test_driver_uses_opt_in_controls_and_preserves_original_work_and_failures():
     source=controls.__file__
     from pathlib import Path

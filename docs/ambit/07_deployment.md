@@ -1,5 +1,49 @@
 # AMBIT Deployment Design
 
+## Blocking calibration and collector shutdown correction — 2026-11-17
+
+User reports the four requested focused modules passing. Real native diagnostics
+show selected connect returns115: Python timeout sockets made the control
+asynchronous, so the original immediate-outcome test was inappropriate. Only the
+calibration now uses blocking connects; production workflows and115 pending
+semantics are unchanged. Collector cleanup detaches observation hooks before its
+last drain and counter read. It retains all counts and refuses detach/drain errors.
+Standalone strict-warning C cleanup cases also pass; native result remains open.
+
+After committing/pushing the staged source and pulling it on White Lion, build:
+
+```bash
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_network_socket_subtree_v01.sh 20261117-shutdown-drain-001
+```
+
+Only the collector C implementation and Mac-staged administrative workload have
+changed. Native collector hashes and the source manifest should change; the BPF
+objects may remain identical to receive-accept-002. Reuse the existing
+relative-peer-001 Python runtime. Record the actual output hashes before preparing
+a fresh actor-control ID. Do not reuse neta-003 or reinterpret its incomplete data.
+
+## Neta-003 retained actor diagnosis — 2026-11-17
+
+All work cases and exact rollback now pass. Nodes4/6/7 fail unique socket actor
+control matching after clean network replay. Node5 additionally reports two
+submitted transfer records not received/written; keep that source incomplete.
+Use the fresh read-only diagnostic; do not repeat neta-003 or submit another job:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/slurm-observer-network-actor-audit-003.yml \
+  > temp/obsh-20261116-neta-003-actor-details.log 2>&1
+echo "diagnostic_rc=$?"
+```
+
+The diagnostic verifies original driver/runtime and retained member hashes, then
+exports selected native process lifetimes, worker port witnesses and corresponding
+raw socket actor/resource/outcome details. It does not infer workflow membership
+from host/UID/paths, change files or relax source health. The outcome remains
+diagnostic only and both native issues remain unresolved.
+
 ## Controlled network actors, same-user unrelated activity — candidate 2026-11-16
 
 The user reports both updated network actor and native-driver modules passing,

@@ -949,6 +949,23 @@ int main(int argc, char **argv)
 cleanup:
     if (ready_fd >= 0)
         close(ready_fd);
+    /* Stop this observer's producers before the last drain and counter read.
+     * Otherwise unrelated host activity can submit after consume returns empty
+     * but before counters are sampled. Keep the object/maps alive through drain;
+     * detaching observation hooks never stops or waits for workload syscalls. */
+#if defined(AMBIT_COLLECTOR_ATTACH_ALL)
+    while (link_count > 0U) {
+        if (bpf_link__destroy(links[--link_count]) != 0 && runtime_status == 0)
+            runtime_status = 78;
+    }
+#else
+    if (entry_link != NULL && bpf_link__destroy(entry_link) != 0 && runtime_status == 0)
+        runtime_status = 78;
+    if (fentry_link != NULL && bpf_link__destroy(fentry_link) != 0 && runtime_status == 0)
+        runtime_status = 78;
+    if (exit_link != NULL && bpf_link__destroy(exit_link) != 0 && runtime_status == 0)
+        runtime_status = 78;
+#endif
     if (ring != NULL) {
         int consumed;
 
@@ -957,6 +974,8 @@ cleanup:
             if (consumed > 0)
                 received += (ambit_collector_u64)consumed;
         } while (consumed > 0);
+        if (consumed < 0 && runtime_status == 0)
+            runtime_status = 79;
     }
     if (object != NULL && map_fd(object, AMBIT_COUNTS_MAP) >= 0
         && aggregate_counters(map_fd(object, AMBIT_COUNTS_MAP), &counts) != 0)
@@ -1000,14 +1019,6 @@ cleanup:
     if (write_terminal(terminal_path, runtime_status, &counts, &output, received, clean) == 0
         && clean)
         status = 0;
-#if defined(AMBIT_COLLECTOR_ATTACH_ALL)
-    while (link_count > 0U)
-        bpf_link__destroy(links[--link_count]);
-#else
-    bpf_link__destroy(exit_link);
-    bpf_link__destroy(fentry_link);
-    bpf_link__destroy(entry_link);
-#endif
     ring_buffer__free(ring);
     bpf_object__close(object);
 #if defined(AMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR)

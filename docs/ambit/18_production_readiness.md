@@ -1,5 +1,54 @@
 # AMBIT Production Readiness and Release Gates
 
+## Neta-003 findings resolved locally; native requalification pending — 2026-11-17
+
+Read-only actor diagnostics show all32 selected connect returns across nodes4–7
+carry Linux EINPROGRESS115, including ports the Python program ultimately uses
+successfully and those it reports refused. Python positive socket timeouts made
+the actual connects nonblocking. The sensor's initial syscall result is correct;
+the calibration's immediate-outcome expectation was wrong. Calibration connects
+now explicitly block at the syscall boundary, restoring the2-second timeout for
+subsequent I/O. The enclosing30-second Slurm step and portable subprocess bounds
+limit control runtime. Real workflows, raw records and asynchronous outcome
+interpretation do not change:115 remains pending, not success or refusal.
+
+Collector cleanup now detaches its owned producer links before the final drain
+and stable counter snapshot, retaining maps until both finish. Detach and drain
+errors make the terminal incomplete; prior runtime failures and all loss counts
+are preserved. A C regression executes the production cleanup with a final event
+arriving during detach, plus detach/drain/prior-error cases, for both attach modes.
+All eight standalone strict-warning C cases passed locally. User reports all four
+requested pytest modules passing (actor controls, shutdown, outcome semantics,
+native driver), including real blocking-socket and pending-not-success tests.
+
+This fixes a source lifecycle race that can produce the observed submitted/read
+gap; the exact retrospective origin of node5's two missing records is not proven.
+Its old evidence remains incomplete. Fresh native collector build and native
+actor/shutdown qualification are required. No full workflow, DNS or recorder-death
+gate is closed by these portable results.
+
+## Neta-003 reaches actor checks; retained record diagnosis required — 2026-11-17
+
+Reviewed all four receipts. Jobs14617/14616/14614/14615 on nodes4/5/6/7 complete
+all six work/receiver cases with return0. Collector cleanup and original plugstack
+restoration pass everywhere. Nodes4/6/7 have all recorder exit codes0, exact rank
+execution joins, and clean network replay, but fail the actor control's unique
+native actor/resource/outcome check. The current generic error does not identify
+which operation is missing or duplicated; no matching criterion is relaxed.
+
+Node5 separately has transfer exit1:3543 submitted versus3541 received/written,
+with zero reported pending/ABI/reservation/write loss. This remains incomplete
+evidence. The collector source drains and reads counters before detaching its
+producers, which is a shutdown race candidate to investigate, not an established
+native cause or an excuse to waive the count mismatch.
+
+Prepared read-only diagnostic
+`temp/slurm-observer-network-actor-audit-003.yml`. It binds the original driver
+hash and runtime, checks retained file hashes, replays exact selected/unrelated
+process identities, and exports bounded selected socket facts and port witnesses.
+It neither submits work nor rewrites evidence. Both failures remain open pending
+those facts; no new native submission, production promotion or actor pass.
+
 ## Neta-002 rejects mixed declared stdout; parser correction pending — 2026-11-16
 
 Updated portable result: user reports both network-control and native-driver

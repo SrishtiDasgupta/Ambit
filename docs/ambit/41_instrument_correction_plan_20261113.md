@@ -67,6 +67,22 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Neta-003 corrections pass portable checks (2026-11-17):** retained connects
+are115 because the Python control used timeout/nonblocking sockets. Corrected
+the calibration to blocking connects without changing real workflows or pending
+outcome semantics. Collector hooks now detach before final drain/counter snapshot;
+errors and loss remain strict. Eight standalone C cases and the four requested
+pytest modules pass (latter by user report). Next: build shutdown-drain-001 on
+White Lion, bind actual collector hashes, then fresh native actor/shutdown gate.
+No async-final-outcome, DNS, recorder-death or whole-workflow gate is closed.
+
+**Neta-003 reaches actual actor evidence; two open failures (2026-11-17).** All
+work cases, cleanup and rollback pass. Nodes4/6/7 fail unique operation matching
+after clean network replay; node5 reports two submitted transfer records not
+received/written. Read-only retained socket/identity/witness audit is prepared.
+Investigate those facts and the collector drain-before-detach shutdown order;
+do not waive loss, relax identity matching or submit another run before diagnosis.
+
 **Parser integration regressions pass; neta-003 prepared.** User reports both
 requested modules passing, including actual combined shell/worker output.
 Fresh003 retains the artifact pins and selected actor controls. Next is native

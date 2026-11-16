@@ -38,13 +38,20 @@ WORK = ('printf "AMBIT_OBSERVER_WORK|%s|%s|%s|%s\\n" '
 # corresponding checks finish; a bound non-listening TCP socket proves refusal.
 NETWORK_WORKER = r'''
 import errno,json,os,socket,sys,time
+def connect_control_socket(item,address):
+    # Positive Python timeouts make connect nonblocking at the syscall boundary.
+    # This calibration deliberately checks synchronous kernel return values.
+    # The enclosing native Slurm step and local test subprocess bound runtime.
+    item.settimeout(None)
+    try: item.connect(address)
+    finally: item.settimeout(2)
 for iteration in range(30 if len(sys.argv)>1 and sys.argv[1]=='unrelated' else 1):
     sockets=[]
     def new(kind):
         item=socket.socket(socket.AF_INET,kind); item.settimeout(2); sockets.append(item); return item
     try:
         listener=new(socket.SOCK_STREAM); listener.bind(('127.0.0.1',0)); listener.listen(1)
-        client=new(socket.SOCK_STREAM); client.connect(listener.getsockname())
+        client=new(socket.SOCK_STREAM); connect_control_socket(client,listener.getsockname())
         accepted,_=listener.accept(); accepted.settimeout(2); sockets.append(accepted)
         message=b'AMBITnet'
         client.sendall(message)
@@ -62,7 +69,7 @@ for iteration in range(30 if len(sys.argv)>1 and sys.argv[1]=='unrelated' else 1
         # ECONNREFUSED record; timeout is not a refused or denied operation.
         if len(sys.argv)<2 or sys.argv[1]!='traffic-only':
             failed=new(socket.SOCK_STREAM)
-            try: failed.connect(refused.getsockname())
+            try: connect_control_socket(failed,refused.getsockname())
             except OSError as error:
                 if error.errno!=errno.ECONNREFUSED: raise
             else: raise ValueError('non-listening socket unexpectedly accepted')
