@@ -1,5 +1,99 @@
 # AMBIT Production Readiness and Release Gates
 
+## Filesystem integration candidate; native gate pending — 2026-11-16
+
+The independent capture owner now starts the existing filesystem recorder before
+announcing pre-trial readiness, alongside the process and successful-exec
+recorders. It reuses the existing positional CLI, single-byte readiness token,
+262144-byte ring, 1000-microsecond drain, native context/provenance and raw/terminal
+formats. The observer stops only its owned recording processes. Its closed
+manifest remains insufficient to establish valid source semantics or complete
+workflow attribution.
+
+Added portable subprocess controls for a filesystem recorder exit after work
+starts, wrong readiness and storage exhaustion during setup. Added replay controls
+for successful/denied/missing-file operations and rejection of wrong actors,
+lifetimes, cgroups, boot/binary identities, file objects and source loss. These
+tests pass according to the user's report. Native qualification
+now checks known file controls against independently corroborated process lives;
+it requires a fresh v0.2 archive/profile and unused qualification ID. The earlier
+test003/audit passes below cover only the original two-source generation.
+
+Pending: native three-source controls, native filesystem recorder failure,
+remaining channel/context integration and whole-workflow attribution for both
+policies. P0-A remains open; no scientific measurement is admitted here.
+
+## Four unmatched records identified as pre-ready observer startup — 2026-11-16
+
+Reviewed all four `slurm-observer-capture-audit-20261116-<host>.json` reports after
+`diagnostic_rc=0`. The replay verifies original runtime/helper pins and capture
+manifests, reproduces413 kernel exec pairs and zero unmatched successful-exec
+records, and identifies each unpaired process-exec as the recorded successful-exec
+collector itself, before the session readiness point. This is supported by the
+protected Popen PID-role binding, declared artifact path, native fork and exit
+records and pre-ready timing together, not filename or timestamp proximity alone.
+
+| Host | Collector PID | Exec sequence | Fork sequence | Exit sequence |
+|---|---|---|---|---|
+| node4 | 460287 | 2 | 1 | 537 |
+| node5 | 438398 | 4 | 3 | 547 |
+| node6 | 439542 | 2 | 1 | 538 |
+| node7 | 439188 | 2 | 1 | 537 |
+
+The verified startup order explains why the process collector observes the second
+collector's exec before that second process can attach its own successful-exec
+probe. Keep all four raw occurrences and unpaired counts unchanged; no successful
+exec object record is invented. Their established role is pre-ready observer
+infrastructure, not an unmatched selected Slurm rank. The sixteen selected rank
+execs/arguments remain fully corroborated in this control. This does not establish
+whole-workflow coverage or justify treating every node-scope event as workflow
+activity. Next is the existing filesystem collector in the same pre-armed lifecycle;
+remaining network/context and production-integration gates remain open.
+
+## Combined real-collector and Slurm controls pass — 2026-11-16
+
+Reviewed all four saved `obsh-20261116-003` reports after `qualification_rc=0`.
+Allocations14576/node4, 14574/node5, 14577/node6 and14575/node7 each passed the six
+receiver/work cases and independently accounted exit7 step. Both real kernel
+collectors were armed before allocation. Sixteen selected rank executions and
+their post-exec argument vectors were corroborated by both sources inside native
+fork/exit lifetimes. Both source streams passed the existing recorded-loss checks.
+There were413 paired kernel exec occurrences across the four declared node scopes,
+zero unmatched successful-exec records and one unresolved process-exec record per
+node. Those four extra unresolved records remain retained and unclassified;
+their origin has not yet been established from the saved summary alone.
+
+Every passive observer exited0, its unit cleanup was confirmed, each owned
+allocation was cancelled and all original plugstack hashes were restored.
+This qualifies the declared two-source pre-arming and selected rank/hook controls
+for runtimef7f7d167... and hook2f497288.... It does not qualify all captured events
+as workflow members, the remaining channels, multi-node MPI/container execution,
+owner-crash/overhead controls or the selected production path. Legacy configuration
+was restored. Prepared a read-only retained-evidence replay to identify the four
+unresolved records without another allocation or source rewrite. P0-A remains open.
+
+## Fresh capture archive built; combined native test003 prepared — 2026-11-16
+
+The user built `slurm-observer-20261116-passive-capture-001`. Both complete archives
+matched `f7f7d167ff65cb9f97ccf9cc7e498814aabcca4976c1ddd046a09d8b44111203`;
+hook `2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8`
+is unchanged and provenance is
+`e7e994c86240179988501098f5b52bbda03846dd1f8990abd7e029fd3b952795`.
+This verifies the fresh native build, not kernel capture.
+
+Extended the administrative qualification procedure to explicitly select passive
+capture before allocation, derive/retain installed collector inputs from the
+effective root-managed service's pinned profile, and use a bounded observer-only
+unit for cleanup of its own collector children. It retains the same work commands,
+receiver faults, independent scheduler outcomes and original configuration rollback.
+Added regressions before changes for source context, observed fork/exit lifetimes,
+foreign notices and cleanup ownership. Native loss-aware two-source joins must
+corroborate callback-selected executions; background/startup uncertainty remains
+explicit. The fresh profile declares the whole-node raw subtree and does not turn
+that scope into workflow membership. No extra White Lion rebuild is needed for
+the Mac-staged driver. New regression execution and native test003 are pending;
+there is no production promotion or P0-A closure in this update.
+
 ## Pre-armed passive collector owner implemented; qualification pending — 2026-11-16
 
 The user now reports all four requested portable modules passing: capture-session

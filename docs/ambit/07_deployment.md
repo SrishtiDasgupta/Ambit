@@ -1,5 +1,121 @@
 # AMBIT Deployment Design
 
+## Three-source observer candidate: filesystem integration — 2026-11-16
+
+The current capture owner and native driver require capture profile/session
+v0.2, including pinned filesystem collector/BPF artifacts. The existing archive
+`f7f7d167ff65cb9f97ccf9cc7e498814aabcca4976c1ddd046a09d8b44111203`
+implements the earlier two-source v0.1 control. Do not run the updated driver
+with that archive or reuse test003's output destination. The procedure below
+records the completed historical test003, not a command for this candidate.
+
+First run the focused portable regressions on the Mac:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_slurm_observer_capture.py \
+  tests/ambit/test_slurm_observer_native_qualification.py \
+  tests/ambit/test_slurm_observer_zipapp.py \
+  tests/ambit/test_filesystem_channel_runtime_linux.py \
+  tests/ambit/test_filesystem_sensor_capture.py \
+  tests/ambit/test_filesystem_process_binding.py
+```
+
+After these pass and the source is committed/transferred, prepare a fresh
+`scripts/prepare_slurm_observer_v01.sh` build on White Lion. Record its actual
+artifact hashes before setting new playbook inputs and a fresh qualification ID.
+The native control adds three declared shell file-open operations to the test
+program, identically across receiver cases. Root-created allowed/denied witness
+objects remain held open through replay; a third path is absent. Successful
+opens require matching device/inode plus independently verified actor lifetime,
+UID and cgroup. Denied/missing attempts retain their actual errno and requested
+path, without claiming a file-object identity. These are engineering controls;
+ordinary workflow commands and the scheduler/container launch chain are not
+rewritten. Native filesystem recorder-crash and full-workflow coverage remain
+separate pending gates. No new native pass is claimed by this source change.
+
+## Historical two-source native test003 — 2026-11-16
+
+The user built `slurm-observer-20261116-passive-capture-001`; both archives matched
+SHA256 `f7f7d167ff65cb9f97ccf9cc7e498814aabcca4976c1ddd046a09d8b44111203`.
+The hook remains `2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8`;
+build provenance is `e7e994c86240179988501098f5b52bbda03846dd1f8990abd7e029fd3b952795`.
+The Mac stages the updated qualification driver directly; this procedure requires
+no additional White Lion rebuild. First run the changed driver's regressions:
+
+```bash
+python -m pytest -q tests/ambit/test_slurm_observer_native_qualification.py
+```
+
+If they pass, run on the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e observer_native_controls_approved=true \
+  -e observer_capture_passive=true \
+  > temp/obsh-20261116-003.log 2>&1
+echo "qualification_rc=$?"
+```
+
+The explicit passive flag selects the existing whole-node cgroup subtree as this
+engineering control's raw scope. Before allocation, the driver reads the effective
+installed launch service's profile path and hash, verifies that protected source,
+retains it, and constructs a fresh closed operator profile from the actual pinned
+collector/probe bytes. No stale installation path or workflow name selects them.
+It checks space, native scope probing, unit freshness and collector readiness
+before requesting the one exclusive allocation. No task cgroup is created or
+changed by AMBIT; unrelated subtree events remain separate raw observations.
+
+The observer and its collector children run in one temporary observer-only
+systemd service with a six-minute limit, no restart, and `KillMode=mixed`:
+the owner normally stops its collectors in order; the service manager cleans up
+remaining observer processes after failure/timeout. Its unit command, profile pin,
+root identity and stop policy are checked before cleanup. Slurm work is outside
+this service. Existing cluster services are read, not restarted or reconfigured.
+See the [systemd-run lifecycle](https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html)
+and [unit cleanup semantics](https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html).
+
+The same six Slurm command/receiver cases and explicit exit7/cancellation checks
+remain. Recording begins before allocation, not in response to rank notices.
+After the work and owned allocation finish, the driver stops its observer unit,
+verifies the session manifest, decodes both native streams and requires their
+existing clean-source/loss checks. Healthy/resumed callback-selected ranks must
+join unique corroborated kernel execs inside observed fork/exit lifetimes on the
+same host/boot. Timestamp proximity or PID/path resemblance alone cannot pass.
+Available post-exec arguments must agree; unavailable arguments stay unestablished.
+Startup/background unmatched observations remain counted. This does not establish
+complete workflow membership or content/image identity.
+
+Native reports go to `temp/obsh-20261116-003-white-lion-node{4,5,6,7}.json`.
+Raw evidence remains root-private under the corresponding qualification ID,
+including the operator profile, source discovery, preallocation readiness,
+temporary unit receipts and `passive/` native streams. Original plugstack bytes
+are restored. No raw files are sealed if observer shutdown cannot be established.
+Do not rerun this ID after any failure or uncertain allocation response.
+
+Test003 passed on all four hosts: sixteen selected rank execs and argument vectors
+were verified; observer and allocation cleanup and original configuration
+restoration were confirmed. The broad source inventories also contain one
+unresolved process-exec record per host; do not silently discard or attribute
+them. A read-only audit of those existing records is prepared in
+`temp/slurm-observer-capture-audit-20261116.yml`, with reports saved per host
+under the same `temp/slurm-observer-capture-audit-20261116-` prefix. It verifies
+the original runtime/helper pins and manifests, replays both sources and reports
+actual event metadata and recorded collector-PID relationships without rerunning
+work or changing source files.
+
+The read-only audit passed on all four hosts and identifies the four records as
+the recorded successful-exec collector's own startup before readiness, with native
+fork/exit and protected PID-role support. Preserve these records as unpaired
+pre-ready observer infrastructure; they are not missing selected rank executions
+and are not converted into invented successful-exec object observations.
+
+This pass is limited to these process/successful-exec
+and hook controls; remaining channels, owner-crash/fault coverage, multi-node
+MPI/container workflows and full attribution remain open P0/P1 obligations.
+
 ## Pre-armed passive collector owner: source verification — 2026-11-16
 
 The complete observer archive now includes `src.ambit.slurm_observer_capture`.
@@ -49,18 +165,10 @@ test, not the experiment runner or a scientific workflow. It uses the existing
 `slurm-observer-20261116-independent-001` plugin/service byte pins. The Mac stages
 the qualification driver directly; no White Lion rebuild is needed for this test.
 
-After the portable checks pass, run from the Mac repository:
-
-```bash
-python -m pytest -q tests/ambit/test_slurm_observer_native_qualification.py
-
-AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
-  ./deploy/ansible/run_white_lion_ansible.sh \
-  deploy/ansible/slurm_observer_native_qualification_v01.yml \
-  -e observer_native_controls_approved=true \
-  > temp/obsh-20261116-002.log 2>&1
-echo "qualification_rc=$?"
-```
+The hook-only procedure passed as test002. Preserve that result and ID; the
+current combined collector procedure is test003 above. Hook-only mode remains
+available by explicitly selecting `observer_capture_passive=false` with a reviewed
+fresh ID and artifact pins, not by rerunning completed test002.
 
 The approval variable explicitly selects temporary configuration replacement.
 Each host must be idle and have the exact reviewed AMBIT-only plugstack SHA256
@@ -75,7 +183,7 @@ their original ownership checks. No directory ownership or permissions are
 changed. The ancestry checks run before allocation and before each replacement;
 Ansible checks the same declared layout before fallback restoration.
 
-The default fresh ID is now `obsh-20261116-002`. Preserve failed test001: it
+The default fresh ID is now `obsh-20261116-003`. Preserve failed test001: it
 refused directory ownership before changing the configuration, and its four
 allocations were cancelled. Do not reuse that ID.
 

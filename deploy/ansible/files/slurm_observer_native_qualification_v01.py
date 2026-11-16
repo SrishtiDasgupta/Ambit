@@ -114,7 +114,7 @@ def check_work(output: str, job: int, host: str) -> set[tuple[int, int]]:
 
 
 def audit_entries(records: list[dict], rows: set[tuple[int, int]], host: str, boot: str,
-                  *, job: int) -> int:
+                  *, job: int, expected_arguments: tuple[str, ...] | None = None) -> int:
     from src.ambit.slurm_observer_notice import decode_slurm_observer_notice
     found = []
     for record in records:
@@ -129,7 +129,8 @@ def audit_entries(records: list[dict], rows: set[tuple[int, int]], host: str, bo
             raise ValueError('native callback source identity disagrees')
         if notice['action'] != 'rank-entry':
             continue
-        if notice['argv_status'] != 'complete' or notice['argv_hex'] != [x.encode().hex() for x in ['/bin/sh', '-c', WORK]]:
+        expected_arguments = expected_arguments or ('/bin/sh', '-c', WORK)
+        if notice['argv_status'] != 'complete' or notice['argv_hex'] != [x.encode().hex() for x in expected_arguments]:
             raise ValueError('native callback arguments disagree')
         if notice['local_task_id'] != notice['global_task_id']:
             raise ValueError('single-node callback rank disagrees')
@@ -164,6 +165,192 @@ def audit_accounting(output: str, job: int, host: str, successful_steps: set[int
     return {'successful_steps': sorted(successful_steps), 'failed_step': next(iter(failed))}
 
 
+def audit_kernel_capture(profile: dict, binding: dict, process: tuple, success: tuple,
+                         notices: list[dict], *, job: int) -> dict:
+    """Corroborate callback-selected execs inside observed fork/exit lifetimes.
+
+    This verifies these controls, not membership of all subtree activity in a
+    workflow. Neither a pathname nor a PID/timestamp resemblance is an identity.
+    """
+    from src.ambit.native_execution_join import join_native_executions
+    from src.ambit.schemas.process_sensor_records import ProcessEventKind, ProcessLifecycleEvent
+    from src.ambit.slurm_observer_notice import decode_slurm_observer_notice
+    joined = join_native_executions(run_id=binding['session_id'], process_records=process,
+                                    successful_exec_records=success)
+    pc, sc = process[0], success[0]
+    if (pc.node_name != binding['source_host'] or pc.boot_id != binding['boot_id']
+            or pc.cluster_name != profile['cluster_name']
+            or pc.collector_euid != 0 or pc.collector_pid != binding['collector_pids']['process']
+            or pc.sensor_binary_sha256 != profile['process_collector_sha256']
+            or pc.target_cgroup_path != profile['capture_cgroup']
+            or pc.target_cgroup_path != binding['capture_cgroup']
+            or pc.target_cgroup_id != binding['target_cgroup_id']
+            or pc.scope_match.value != 'target_and_descendants'
+            or sc.producer_instance_id != binding['producer_instance_id']
+            or pc.started_boot_ns > binding['collectors_ready_boottime_ns']):
+        raise ValueError('pre-armed kernel source context disagrees')
+    events = [r for r in process if isinstance(r, ProcessLifecycleEvent)]
+    events_by_sequence = {r.common.sequence: r for r in events}
+    verified = []
+    argument_count = 0
+    identities = set()
+    for record in notices:
+        raw = bytes.fromhex(record['raw_notice_hex'])
+        notice = decode_slurm_observer_notice(raw)
+        if notice['action'] != 'rank-entry':
+            continue
+        if (hashlib.sha256(raw).hexdigest() != record['raw_notice_sha256'] or notice != record['notice']
+                or record['peer']['uid'] != 0 or record['peer']['pid'] != notice['emitter_pid']
+                or record['source_host'] != pc.node_name or record['boot_id'] != pc.boot_id
+                or notice['job_id'] != job or notice['clock_kind'] != 'boottime'
+                or notice['callback_ns'] < binding['collectors_ready_boottime_ns']
+                or notice['argv_status'] != 'complete'):
+            raise ValueError('pre-armed native notice context disagrees')
+        identity = (notice['step_id'], notice['global_task_id'])
+        if identity in identities:
+            raise ValueError('duplicate callback-selected native subject')
+        identities.add(identity)
+        pid = notice['task_pid']
+        lifetime_events = []
+        for event in events:
+            if event.event_kind is ProcessEventKind.FORK and event.event.child_pid == pid:
+                lifetime_events.append((event.common.boot_ns, event.common.sequence, 'birth'))
+            elif event.event_kind is ProcessEventKind.EXIT and event.event.pid == pid:
+                lifetime_events.append((event.common.boot_ns, event.common.sequence, 'death'))
+        active = None
+        lifetimes = []
+        for timestamp, _sequence, kind in sorted(lifetime_events):
+            if kind == 'birth':
+                if active is not None:
+                    raise ValueError('ambiguous native PID lifetime')
+                active = timestamp
+            elif active is not None:
+                lifetimes.append((active, timestamp))
+                active = None
+        enclosing = [(start, end) for start, end in lifetimes if start <= notice['callback_ns'] <= end]
+        if len(enclosing) != 1:
+            raise ValueError('native callback has no unique observed fork/exit lifetime')
+        start, end = enclosing[0]
+        arguments = tuple(bytes.fromhex(value) for value in notice['argv_hex'])
+        candidates = [(sequence, execution) for sequence, execution in joined.matches
+            if execution.exec_pid == pid and execution.old_pid == pid
+            and execution.filename == arguments[0]
+            and max(start, notice['callback_ns']) <= execution.boot_ns <= end]
+        if len(candidates) != 1:
+            raise ValueError('native callback has no unique corroborated kernel execution')
+        sequence, execution = candidates[0]
+        if execution.observed_argv is not None:
+            if execution.observed_argv != arguments:
+                raise ValueError('post-exec native arguments disagree')
+            argument_count += 1
+        verified.append({'step_id': identity[0], 'global_task_id': identity[1],
+            'task_pid': pid, 'process_event_sequence': sequence,
+            'successful_exec_sequence': execution.sequence, 'native_cgroup_id': execution.cgroup_id,
+            'birth_boot_ns': start, 'exec_boot_ns': execution.boot_ns, 'death_boot_ns': end,
+            'uid': events_by_sequence[sequence].common.uid})
+    if not verified:
+        raise ValueError('no callback-selected kernel subjects were verified')
+    return dict(rank_executions_verified=len(verified), arguments_verified=argument_count,
+        subjects=verified, all_kernel_matches=len(joined.matches),
+        unresolved_lifecycle_count=len(joined.unresolved_lifecycle),
+        unmatched_success_count=len(joined.unmatched_successes),
+        workflow_attribution='not-established', measurement_complete=False)
+
+
+def audit_filesystem_capture(profile: dict, binding: dict, context_payload: bytes,
+                            raw: bytes, terminal: bytes, kernel: dict, witness: dict) -> dict:
+    """Replay known file-open controls against independently verified rank lives."""
+    import errno
+    from src.ambit.filesystem_sensor_capture import build_filesystem_sensor_stream_from_bytes
+    from src.ambit.filesystem_sensor_abi import (
+        FILESYSTEM_SENSOR_RECORD_BYTES_V01, FILESYSTEM_SENSOR_PATH_CAPACITY_V01, decode_filesystem_open_record)
+    from src.ambit.schemas.filesystem_sensor_records import FilesystemSensorContext, FilesystemSensorStatus
+    from src.ambit.storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_record, validate_filesystem_sensor_stream
+    context = decode_filesystem_sensor_record(context_payload)
+    if (not isinstance(context, FilesystemSensorContext) or context.node_name != binding['source_host']
+            or context.cluster_name != profile['cluster_name'] or context.boot_id != binding['boot_id']
+            or context.collector_euid != 0 or context.collector_pid != binding['collector_pids']['filesystem']
+            or context.sensor_binary_sha256 != profile['filesystem_collector_sha256']
+            or context.sensor_instance_id != binding['filesystem_sensor_instance_id']
+            or binding['filesystem_platform_source'] != 'live-linux'
+            or context.target_cgroup_id != binding['target_cgroup_id']
+            or context.target_cgroup_path != profile['capture_cgroup']
+            or context.scope_match.value != 'target_and_descendants'
+            or context.maximum_path_bytes != FILESYSTEM_SENSOR_PATH_CAPACITY_V01
+            or context.ring_buffer_capacity_bytes != 262144 or context.drain_interval_microseconds != 1000
+            or context.started_boot_ns > binding['collectors_ready_boottime_ns']):
+        raise ValueError('filesystem source context disagrees with pre-armed capture')
+    records = validate_filesystem_sensor_stream(build_filesystem_sensor_stream_from_bytes(raw, terminal, context))
+    health = records[-1]
+    if (health.status is not FilesystemSensorStatus.STOPPED or any(getattr(health, name) for name in
+        ('ring_reservation_failures', 'abi_records_rejected', 'userspace_write_failures',
+         'pending_misses', 'pending_update_failures'))):
+        raise ValueError('filesystem source is incomplete')
+    native = [decode_filesystem_open_record(raw[index:index + FILESYSTEM_SENSOR_RECORD_BYTES_V01])
+              for index in range(0, len(raw), FILESYSTEM_SENSOR_RECORD_BYTES_V01)]
+    expected = witness['allowed']
+    completed = []
+    for subject in kernel['subjects']:
+        eligible = [r for r in native if r.pid == r.tgid == subject['task_pid']
+            and r.uid == subject['uid'] and r.cgroup_id == subject['native_cgroup_id']
+            and max(subject['birth_boot_ns'], subject['exec_boot_ns']) <= r.entry_boot_ns
+            <= r.exit_boot_ns <= subject['death_boot_ns']]
+        succeeded = [r for r in eligible if r.result >= 0 and r.object_enriched
+            and (r.device_major, r.device_minor, r.inode) ==
+                (expected['device_major'], expected['device_minor'], expected['inode'])]
+        denied = [r for r in eligible if r.result == -errno.EACCES
+                  and r.input_path == witness['denied']['path'].encode() and not r.input_path_truncated]
+        failed = [r for r in eligible if r.result == -errno.ENOENT
+                  and r.input_path == witness['missing']['path'].encode() and not r.input_path_truncated]
+        if not succeeded or not denied or not failed:
+            raise ValueError('known filesystem controls lack actor/lifetime/resource/outcome support')
+        completed.append({'task_pid': subject['task_pid'], 'successful_opens': len(succeeded),
+                          'denied_attempts': len(denied), 'failed_attempts': len(failed)})
+    if not completed:
+        raise ValueError('no filesystem control subjects were verified')
+    return dict(subjects_verified=len(completed), subjects=completed,
+        successful_opens_verified=sum(row['successful_opens'] for row in completed),
+        denied_attempts_verified=sum(row['denied_attempts'] for row in completed),
+        failed_attempts_verified=sum(row['failed_attempts'] for row in completed),
+        failed_attempt_object_identity_established=False,
+        workflow_attribution='not-established', measurement_complete=False)
+
+
+def verify_capture_files(root: Path) -> None:
+    """Verify the closed raw session inventory before decoding native sources."""
+    from src.ambit.slurm_observer_capture import _file
+    manifest = _file(root / 'SHA256SUMS', 0, read=True, maximum=65536).decode()
+    seen = set()
+    for line in manifest.splitlines():
+        digest, name = line.split('  ', 1)
+        path = Path(name)
+        if (not re.fullmatch('[0-9a-f]{64}', digest) or path.is_absolute() or '..' in path.parts
+                or path.as_posix() != name or name in seen or name == 'SHA256SUMS'):
+            raise ValueError('native capture manifest member is invalid')
+        seen.add(name)
+        if _file(root / name, 0, maximum=1073741824, allow_empty=True) != digest:
+            raise ValueError('native capture manifest digest disagrees')
+    actual = {path.relative_to(root).as_posix() for path in root.rglob('*')
+              if not stat.S_ISDIR(path.lstat().st_mode) and path != root / 'SHA256SUMS'}
+    if seen != actual or not {'profile.json', 'binding.json', 'terminal.json',
+                              'process/events.jsonl', 'success/events.jsonl',
+                              'filesystem/context.jsonl', 'filesystem/filesystem.raw',
+                              'filesystem/collector-terminal.json', 'filesystem/runtime-provenance.json'} <= seen:
+        raise ValueError('native capture manifest inventory disagrees')
+
+
+def check_owned_capture_unit(properties: str, *, runtime: Path, profile: Path, pin: str) -> None:
+    """Authorize cleanup from unit configuration, never a notice or PID label."""
+    values = dict(line.split('=', 1) for line in properties.splitlines() if '=' in line)
+    execution = values.get('ExecStart', '')
+    if (values.get('User') != 'root' or values.get('KillMode') != 'mixed'
+            or 'src.ambit.slurm_observer_capture' not in execution
+            or str(runtime) not in execution
+            or '--profile ' + str(profile) + ' ' not in execution
+            or '--profile-sha256 ' + pin + ' ' not in execution):
+        raise ValueError('refusing control of an unverified observer unit')
+
+
 def save(path: Path, value: object) -> None:
     with path.open('x', encoding='utf-8') as target:
         json.dump(value, target, sort_keys=True)
@@ -182,7 +369,8 @@ def seal_controls(root: Path) -> None:
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             raise ValueError('qualification output contains an unsafe source')
         lines.append(hashlib.sha256(path.read_bytes()).hexdigest() + '  ' + str(path.relative_to(root)) + '\n')
-        path.chmod(0o400)
+        if stat.S_IMODE(info.st_mode) != 0o400:
+            path.chmod(0o400)
     manifest = root / 'SHA256SUMS'
     with manifest.open('x') as target:
         target.write(''.join(lines))
@@ -208,6 +396,7 @@ def main() -> int:
     parser.add_argument('--runtime-sha256', required=True)
     parser.add_argument('--slurm-config-uid', required=True, type=int)
     parser.add_argument('--slurm-config-gid', required=True, type=int)
+    parser.add_argument('--capture-passive', action='store_true')
     args = parser.parse_args()
     if os.geteuid() != 0 or not re.fullmatch(r'obsh-[a-z0-9-]{1,32}', args.id):
         raise ValueError('reviewed root qualification identity required')
@@ -247,6 +436,19 @@ def main() -> int:
     result['original_plugstack_sha256'] = LEGACY_SHA256
     result['reviewed_slurm_config_directory'] = {'path': str(stack.parent),
         'uid': args.slurm_config_uid, 'gid': args.slurm_config_gid, 'mode': '0755'}
+    passive = None
+    passive_profile = None
+    passive_binding = None
+    passive_profile_pin = None
+    passive_quiesced = False
+    passive_unit = 'ambit-observer-' + args.id + '.service'
+    kernel_notices = []
+    filesystem_witness = None
+    witness_descriptors = []
+    work_command = WORK
+    result['passive_capture_requested'] = args.capture_passive
+    if args.capture_passive:
+        result['scope'] = 'prearmed-process-successful-exec-and-native-slurm-hook-controls'
 
     def command(label, argv, *, user=False, timeout=30):
         save(root / (label + '.request.json'), {'argv': argv, 'as_user': user})
@@ -281,6 +483,120 @@ def main() -> int:
         rc, queue, _ = command('initial-queue', ['/usr/bin/squeue', '--noheader', '--nodelist=' + host, '--format=%i'])
         if rc or queue.strip():
             raise ValueError('node is busy; no configuration change permitted')
+        if args.capture_passive:
+            # Administrative profile discovery is not workflow identity inference.
+            # Read the effective root-installed unit and its pinned profile; keep
+            # those exact source bytes in the qualification receipt.
+            from src.ambit.slurm_observer_capture import decode_capture_profile, _file
+            rc, unit, _ = command('installed-launch-unit', ['/usr/bin/systemctl', 'show',
+                'ambit-native-launch-node.service', '--property=ExecStart', '--value'])
+            paths = re.findall(r'--sensor-lifecycle-profile (/[^ ;]+)', unit)
+            pins = re.findall(r'--sensor-lifecycle-profile-sha256 ([0-9a-f]{64})(?:[ ;]|$)', unit)
+            if rc or len(paths) != 1 or len(pins) != 1:
+                raise ValueError('installed native collector profile is ambiguous')
+            source_bytes = _file(Path(paths[0]), 0, maximum=65536, read=True)
+            if hashlib.sha256(source_bytes).hexdigest() != pins[0]:
+                raise ValueError('installed native collector profile pin disagrees')
+            source_profile = json.loads(source_bytes)
+            if source_profile.get('schema_version') != 'ambit.production-native-sensor-profile/v0.3':
+                raise ValueError('installed native collector profile schema is unsupported')
+            with (root / 'installed-sensor-profile.json').open('xb') as target:
+                target.write(source_bytes)
+            passive_profile = dict(schema_version='ambit.slurm-observer-capture-profile/v0.2',
+                cluster_name='white-lion', capture_cgroup='/sys/fs/cgroup', maximum_seconds=360,
+                maximum_output_bytes=67108864, readiness_timeout_seconds=15, stop_timeout_seconds=15)
+            for role in ('process_collector', 'process_bpf', 'successful_exec_collector',
+                         'successful_exec_bpf', 'filesystem_collector', 'filesystem_bpf', 'cgroup_probe'):
+                passive_profile[role] = source_profile[role]
+                passive_profile[role + '_sha256'] = _file(Path(source_profile[role]), 0)
+            payload = (json.dumps(passive_profile, sort_keys=True, separators=(',', ':')) + '\n').encode()
+            decode_capture_profile(payload)
+            profile_path = root / 'capture-profile.json'
+            with profile_path.open('xb') as target:
+                target.write(payload)
+            profile_path.chmod(0o400)
+            passive_profile_pin = hashlib.sha256(payload).hexdigest()
+            space = os.statvfs(root)
+            if space.f_bavail * space.f_frsize < 2 * passive_profile['maximum_output_bytes'] + 268435456:
+                raise ValueError('insufficient local capture storage headroom')
+            filesystem_witness = {}
+            for kind, mode in (('allowed', 0o444), ('denied', 0o400)):
+                path = assets / ('filesystem-' + kind)
+                descriptor = os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+                witness_descriptors.append(descriptor)  # Hold objects through native replay.
+                content = b'AMBIT bounded filesystem observation control\n'
+                if os.write(descriptor, content) != len(content):
+                    raise ValueError('short filesystem witness write')
+                os.fchmod(descriptor, mode)
+                os.fsync(descriptor)
+                info = os.fstat(descriptor)
+                filesystem_witness[kind] = {'path': str(path), 'device_major': os.major(info.st_dev),
+                    'device_minor': os.minor(info.st_dev), 'inode': info.st_ino,
+                    'sha256': hashlib.sha256(content).hexdigest()}
+            missing = assets / 'filesystem-missing'
+            if missing.exists() or missing.is_symlink():
+                raise ValueError('missing-file control unexpectedly exists')
+            filesystem_witness['missing'] = {'path': str(missing)}
+            save(root / 'filesystem-witness.json', filesystem_witness)
+            # This is the explicitly declared engineering test program, not a
+            # transformation of an ordinary measured workflow's launch chain.
+            work_command = (WORK + '; true < ' + filesystem_witness['allowed']['path'] + ' || exit 43'
+                + '; if true < ' + filesystem_witness['denied']['path'] + '; then exit 41; fi'
+                + '; if true < ' + filesystem_witness['missing']['path'] + '; then exit 42; fi')
+            save(root / 'capture-admission.json', {'installed_profile': paths[0],
+                'installed_profile_sha256': pins[0], 'profile_sha256': hashlib.sha256(payload).hexdigest(),
+                'capture_scope': 'existing-whole-node-cgroup-subtree',
+                'systemd_run_sha256': _file(Path('/usr/bin/systemd-run'), 0),
+                'systemctl_sha256': _file(Path('/usr/bin/systemctl'), 0),
+                'workflow_attribution': 'not-established'})
+            rc, _, _ = command('capture-scope-probe', [passive_profile['cgroup_probe'], '--cgroup',
+                                                      passive_profile['capture_cgroup']])
+            if rc:
+                raise ValueError('native capture scope probe failed before allocation')
+            rc, state, _ = command('observer-unit-before', ['/usr/bin/systemctl', 'show', passive_unit,
+                '--property=LoadState', '--value'])
+            if rc < 0 or state.strip() != 'not-found':
+                raise ValueError('refusing reuse of an existing observer unit')
+            passive_command = ['/usr/bin/systemd-run', '--quiet', '--wait', '--pipe',
+                '--unit=' + passive_unit, '--property=Type=exec', '--property=User=root',
+                '--property=KillMode=mixed', '--property=SendSIGKILL=yes', '--property=Restart=no',
+                '--property=RuntimeMaxSec=360', '--property=TimeoutStopSec=60', '--working-directory=/',
+                '/usr/bin/python3.10', '-I', '-S', '-c',
+                        'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); '
+                        'runpy.run_module("src.ambit.slurm_observer_capture",run_name="__main__")',
+                        str(args.runtime), '--profile', str(profile_path), '--profile-sha256',
+                        passive_profile_pin, '--session-id', args.id + '-capture',
+                        '--output', str(root / 'passive')]
+            save(root / 'passive.request.json', {'argv': passive_command})
+            with (root / 'passive.stdout').open('xb') as out, (root / 'passive.stderr').open('xb') as err:
+                passive = subprocess.Popen(passive_command,
+                        stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                        env=env, cwd='/')
+            def capture_ready():
+                for line in (root / 'passive.stdout').read_text().splitlines():
+                    try:
+                        if json.loads(line).get('status') == 'capture-ready':
+                            return True
+                    except (ValueError, AttributeError):
+                        pass
+                return passive.poll() is not None
+            wait_for(capture_ready, timeout=40)
+            if passive.poll() is not None:
+                raise ValueError('native passive collector session was not ready before allocation')
+            rc, properties, _ = command('observer-unit-started', ['/usr/bin/systemctl', 'show', passive_unit,
+                '--property=ExecStart', '--property=User', '--property=MainPID',
+                '--property=KillMode', '--property=ControlGroup'])
+            if rc:
+                raise ValueError('native observer unit ownership is unavailable')
+            check_owned_capture_unit(properties, runtime=args.runtime, profile=profile_path, pin=passive_profile_pin)
+            result['observer_unit'] = passive_unit
+            passive_binding = json.loads((root / 'passive/binding.json').read_bytes())
+            ready_witness = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+            if passive_binding['collectors_ready_boottime_ns'] > ready_witness:
+                raise ValueError('native collector readiness clock disagrees')
+            save(root / 'preallocation-capture-ready.json', {'witness_boottime_ns': ready_witness,
+                'capture_binding': passive_binding, 'allocation_requested': False})
+            result['kernel_collectors_armed'] = True
         rc, out, err = command('allocation', ['/usr/bin/salloc', '--no-shell', '--exclusive', '--immediate=10',
             '--nodes=1', '--ntasks=2', '--nodelist=' + host, '--partition=batch', '--time=00:05:00',
             '--job-name=' + args.id], user=True)
@@ -327,7 +643,7 @@ def main() -> int:
                             raise ValueError('receiver crash was not established')
                 rc, output, _ = command(case, ['/usr/bin/srun', '--jobid=' + str(job), '--nodes=1',
                     '--ntasks=2', '--mpi=none', '--time=00:00:30', '--chdir=/',
-                    '/bin/sh', '-c', WORK], user=True, timeout=45)
+                    '/bin/sh', '-c', work_command], user=True, timeout=45)
                 rows = check_work(output, job, host)
                 if rc:
                     raise ValueError('native work failed; observer continuation not qualified')
@@ -355,7 +671,9 @@ def main() -> int:
                         if observer_rc != 0:
                             raise ValueError('healthy receiver failed')
                         records = [json.loads(line) for line in (capture / 'notices.jsonl').read_text().splitlines()]
-                        entry_count = audit_entries(records, rows, host, boot, job=job)
+                        entry_count = audit_entries(records, rows, host, boot, job=job,
+                                                    expected_arguments=('/bin/sh', '-c', work_command))
+                        kernel_notices.extend(r for r in records if r['notice']['action'] == 'rank-entry')
                         result['hook_loaded_in_slurm'] = True
                 elif case == 'crashed':
                     if (capture / 'terminal.json').exists() or (capture / 'SHA256SUMS').exists():
@@ -420,8 +738,70 @@ def main() -> int:
             except Exception as error:
                 result['verification'] = 'failed'
                 result['cancellation_error'] = str(error)
+        if passive is not None:
+            # The subject controls and explicit allocation cleanup have already
+            # finished. Only the observer is stopped/finalized here.
+            try:
+                rc, properties, _ = command('observer-unit-final', ['/usr/bin/systemctl', 'show', passive_unit,
+                    '--property=ExecStart', '--property=User', '--property=KillMode', '--property=LoadState'])
+                if 'LoadState=not-found' not in properties:
+                    if rc:
+                        raise ValueError('owned observer unit cleanup identity unavailable')
+                    check_owned_capture_unit(properties, runtime=args.runtime,
+                        profile=root / 'capture-profile.json', pin=passive_profile_pin)
+                    rc, _, _ = command('observer-unit-stop', ['/usr/bin/systemctl', 'stop', passive_unit], timeout=75)
+                    if rc:
+                        raise ValueError('owned observer unit shutdown failed')
+                passive_quiesced = True
+                try:
+                    passive_code = passive.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    # This is the systemd-run client, not the service owner or a
+                    # workload. The bounded service remains owned by systemd.
+                    passive.kill()
+                    passive.wait(timeout=5)
+                    raise ValueError('owned observer service waiter did not finish')
+                result['passive_capture_exit_code'] = passive_code
+                if passive_code != 0:
+                    raise ValueError('native passive capture failed; inspect its retained terminal and stderr')
+                verify_capture_files(root / 'passive')
+                from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor_stream
+                from src.ambit.storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
+                terminal = json.loads((root / 'passive/terminal.json').read_bytes())
+                if not terminal['capture_lifecycle_complete'] or terminal['budget_exceeded']:
+                    raise ValueError('native passive lifecycle was incomplete')
+                if job is None or len(kernel_notices) != 4:
+                    raise ValueError('native control notice inventory is incomplete')
+                process = decode_process_sensor_stream((root / 'passive/process/events.jsonl').read_bytes())
+                success = decode_trusted_successful_exec_stream((root / 'passive/success/events.jsonl').read_bytes())
+                result['native_kernel_audit'] = audit_kernel_capture(passive_profile, passive_binding,
+                    process, success, kernel_notices, job=job)
+                for kind, descriptor in zip(('allowed', 'denied'), witness_descriptors):
+                    expected = filesystem_witness[kind]
+                    info = os.fstat(descriptor)
+                    named = Path(expected['path']).lstat()
+                    if ((info.st_dev, info.st_ino) != (named.st_dev, named.st_ino)
+                            or (os.major(info.st_dev), os.minor(info.st_dev), info.st_ino) !=
+                                (expected['device_major'], expected['device_minor'], expected['inode'])
+                            or _file(Path(expected['path']), 0) != expected['sha256']):
+                        raise ValueError('held filesystem witness identity changed')
+                result['native_filesystem_audit'] = audit_filesystem_capture(passive_profile, passive_binding,
+                    (root / 'passive/filesystem/context.jsonl').read_bytes(),
+                    (root / 'passive/filesystem/filesystem.raw').read_bytes(),
+                    (root / 'passive/filesystem/collector-terminal.json').read_bytes(),
+                    result['native_kernel_audit'], filesystem_witness)
+                result['passive_prearming_qualified'] = result['verification'] == 'pass'
+            except Exception as error:
+                result['verification'] = 'failed'
+                result['passive_capture_error'] = f'{type(error).__name__}: {error}'
+            result['passive_observer_cleanup_confirmed'] = passive_quiesced
         save(root / 'qualification.json', result)
-        seal_controls(root)
+        # Never chmod/hash an observer's raw files while its ownership/stop is
+        # unconfirmed. Missing publication remains an explicit failed boundary.
+        if passive is None or passive_quiesced:
+            seal_controls(root)
+        for descriptor in witness_descriptors:
+            os.close(descriptor)
         os.close(lock)
     print(json.dumps(result, sort_keys=True))
     return 0 if result['verification'] == 'pass' else 65

@@ -1,5 +1,60 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Connect the existing filesystem recorder to independent capture
+
+Implemented the third pre-armed source using the existing filesystem CLI,
+readiness byte, context/provenance and raw ABI. Introduced closed v0.2 operator
+profile/session contracts with filesystem artifact pins; old two-source live
+profiles are rejected. Added actual subprocess failure/readiness/budget controls
+and native-replay regressions for actor, resource, outcome and source-loss
+substitution. Extended the bounded native driver with declared successful,
+denied and absent-file controls, independently corroborated rank lifetimes and
+held successful-open object identities. Failed lookups remain object-unresolved.
+
+The user reports all requested portable tests passing; the new native integration requires a fresh
+archive and output ID. Earlier native test003 remains a two-source pass only.
+No new platform, full-workflow or scientific-measurement claim is made. Native
+filesystem failure, other existing channels and integrated workflow gates remain
+open under P0-A/P1; no new top-level TODO or sensor family was added.
+
+## 2026-11-16 — Explain the pre-ready observer records without rewriting evidence
+
+Read-only replay of the four test003 captures reproduces their manifests and
+kernel inventories. Each unpaired process-exec belongs to the recorded
+successful-exec collector PID before readiness, with declared path and native
+fork/exit support: node4/460287, node5/438398, node6/439542, node7/439188.
+The second collector cannot capture its own earlier startup exec. These four raw
+records remain retained/unpaired; the explanation establishes observer/pre-trial
+role rather than fabricating the missing second-source record. All sixteen
+selected rank execs/arguments remain corroborated. No new jobs or source changes
+were needed. Next is pre-arming the existing filesystem collector; full workflow
+and production independence remain unqualified.
+
+## 2026-11-16 — Qualify pre-armed native collectors with actual Slurm ranks
+
+Reviewed passing test003 receipts for allocations14576/node4, 14574/node5,
+14577/node6 and14575/node7. Real collectors were ready before allocation; sixteen
+selected rank execs and their arguments joined both clean native streams inside
+observed fork/exit lifetimes. The source inventories contain413 paired execs,
+zero unmatched successful-exec records and four unresolved process-exec records
+(one per host), retained without an invented origin. All work/fault cases, declared
+exit7, explicit allocation cancellation, observer cleanup and original configuration
+restoration pass their scope. Prepared a read-only replay of those four records.
+No full-workflow or production promotion follows; remaining channels and native
+fault/coverage/integration gates remain open.
+
+## 2026-11-16 — Prepare real-collector plus Slurm qualification for the fresh archive
+
+User build reports reproducible passive-capture archivef7f7d167... with unchanged
+hook2f497288... and new provenancee7e994c8.... Prepared test003 in the existing
+administrative procedure: installed source/profile discovery, recording before
+allocation, bounded observer-only service cleanup, unchanged Slurm work and
+loss-aware kernel execution corroboration using complete observed PID lifetimes.
+Added foreign-context/lifetime and cleanup-ownership regressions before behavior
+changes. Regression/native execution are pending; full production independence
+and workflow attribution are not established. The driver is staged from the Mac,
+so the reported native archive requires no additional rebuild for this procedure.
+
 ## 2026-11-16 — Implement observer-owned pre-arming of existing passive collectors
 
 The user subsequently reports the requested capture, archive, notice service and

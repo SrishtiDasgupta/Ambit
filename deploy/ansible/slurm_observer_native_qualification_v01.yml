@@ -6,13 +6,14 @@
   become_user: root
   any_errors_fatal: true
   vars:
-    observer_control_id: obsh-20261116-002
+    observer_control_id: obsh-20261116-003
+    observer_capture_passive: false
     observer_control_nodes: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
     observer_control_parent: /opt/ambit-slurm-observer
     observer_control_assets: '{{ observer_control_parent }}/{{ observer_control_id }}'
-    observer_control_source: /nfshome/user_srishti/Ambit/Ambit/build/slurm-observer-20261116-independent-001
+    observer_control_source: /nfshome/user_srishti/Ambit/Ambit/build/slurm-observer-20261116-passive-capture-001
     observer_control_plugin_sha256: 2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8
-    observer_control_runtime_sha256: 1e04cd538081e3d17d55afc414737108ab66ac712a307490ffb1e91bce67b95d
+    observer_control_runtime_sha256: f7f7d167ff65cb9f97ccf9cc7e498814aabcca4976c1ddd046a09d8b44111203
     observer_control_legacy_sha256: 2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57
     observer_control_slurm_config_uid: 128
     observer_control_slurm_config_gid: 128
@@ -180,6 +181,10 @@
         mode: '0444'
         force: false
 
+    - name: Select the explicit passive-capture test mode
+      ansible.builtin.set_fact:
+        observer_capture_arguments: '{{ ["--capture-passive"] if observer_capture_passive | bool else [] }}'
+
     - name: Hash the root-local qualification driver
       ansible.builtin.stat:
         path: '{{ observer_control_assets }}/qualification.py'
@@ -199,7 +204,9 @@
       block:
         - name: Reserve one exclusive bounded allocation and exercise the real callbacks
           ansible.builtin.command:
-            argv:
+            argv: '{{ observer_driver_arguments + observer_capture_arguments }}'
+          vars:
+            observer_driver_arguments:
               - /usr/bin/python3.10
               - -I
               - -S
@@ -218,7 +225,7 @@
               - '{{ observer_control_slurm_config_uid | string }}'
               - --slurm-config-gid
               - '{{ observer_control_slurm_config_gid | string }}'
-          async: 420
+          async: 600
           poll: 2
           failed_when: false
           register: observer_execution
@@ -308,6 +315,8 @@
           - (observer_execution.stdout | from_json).verification == 'pass'
           - (observer_execution.stdout | from_json).hook_loaded_in_slurm
           - (observer_execution.stdout | from_json).explicit_harness_cancellation_confirmed
+          - not (observer_capture_passive | bool) or (observer_execution.stdout | from_json).passive_prearming_qualified | default(false)
+          - not (observer_capture_passive | bool) or (observer_execution.stdout | from_json).passive_observer_cleanup_confirmed | default(false)
         fail_msg: 'Inspect {{ observer_control_report }} and the retained allocation receipt. Never repeat this ID or resubmit an uncertain allocation.'
 
     - name: Report scoped native qualification
@@ -316,7 +325,7 @@
           host: '{{ inventory_hostname }}'
           job_id: '{{ (observer_execution.stdout | from_json).job_id }}'
           verification: pass
-          scope: native-single-node-two-rank-shell-and-child-hook-controls
+          scope: '{{ (observer_execution.stdout | from_json).scope }}'
           full_workflow_qualified: false
-          kernel_collectors_armed: false
+          kernel_collectors_armed: '{{ (observer_execution.stdout | from_json).kernel_collectors_armed }}'
           report: '{{ observer_control_report }}'

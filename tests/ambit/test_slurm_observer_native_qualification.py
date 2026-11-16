@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from dataclasses import replace
 
 import pytest
 
@@ -226,3 +227,160 @@ def test_scheduler_accounting_corroborates_success_and_preserves_deliberate_fail
 def test_incomplete_or_contradictory_accounting_cannot_qualify_continuation(output):
     with pytest.raises(ValueError):
         controls.audit_accounting(output, 812, 'node4', {3})
+
+
+def kernel_sources():
+    from tests.ambit.test_production_operation_normalizer import process_stream
+    from tests.ambit.test_successful_exec_arguments import stream
+    from src.ambit.schemas.process_sensor_records import ProcessEventKind, ForkEvent, ExitEvent
+    p = process_stream()
+    execution = replace(p[2], common=replace(p[2].common, sequence=2))
+    birth = replace(execution, common=replace(execution.common, sequence=1, boot_ns=1200,
+        pid=100, tgid=100), event_kind=ProcessEventKind.FORK,
+        event=ForkEvent(parent_pid=100, child_pid=200, parent_comm=b'parent', child_comm=b'child'))
+    death = replace(execution, common=replace(execution.common, sequence=3, boot_ns=2200),
+        event_kind=ProcessEventKind.EXIT, event=ExitEvent(pid=200, comm=b'worker', priority=120))
+    terminal = replace(p[-1], boot_ns=2300, kernel_events_observed=3, ring_events_submitted=3,
+        userspace_events_received=3, events_written=3)
+    process = (p[0], p[1], birth, execution, death, terminal)
+    success = stream(b'/bin/worker\0')
+    context = process[0]
+    binding = dict(session_id=success[0].run_id, source_host=context.node_name,
+        boot_id=context.boot_id, target_cgroup_id=context.target_cgroup_id,
+        capture_cgroup=context.target_cgroup_path, producer_instance_id=success[0].producer_instance_id,
+        collector_pids={'process': context.collector_pid}, collectors_ready_boottime_ns=1100)
+    profile = dict(cluster_name=context.cluster_name, process_collector_sha256=context.sensor_binary_sha256,
+                   capture_cgroup=context.target_cgroup_path)
+    record = receipt(0)
+    record['notice'].update(task_pid=200, emitter_pid=200, callback_ns=1500,
+                           argv_hex=[b'/bin/worker'.hex()])
+    record['peer']['pid'] = 200
+    record['source_host'], record['boot_id'] = context.node_name, context.boot_id
+    reseal_notice(record)
+    return profile, binding, process, success, record
+
+
+def reseal_notice(record):
+    raw = (json.dumps(record['notice']) + '\n').encode()
+    record['raw_notice_hex'] = raw.hex()
+    record['raw_notice_sha256'] = hashlib.sha256(raw).hexdigest()
+
+
+def test_prearmed_native_audit_requires_correlated_sources_and_an_observed_pid_lifetime():
+    profile, binding, process, success, record = kernel_sources()
+    report = controls.audit_kernel_capture(profile, binding, process, success, [record], job=812)
+    assert report['rank_executions_verified'] == 1
+    assert report['arguments_verified'] == 1
+    assert report['workflow_attribution'] == 'not-established'
+
+
+@pytest.mark.parametrize('mutation', ['missing-birth', 'missing-death', 'foreign-peer',
+                                     'foreign-job', 'before-ready', 'wrong-clock', 'wrong-artifact'])
+def test_prearmed_native_audit_refuses_pid_only_or_foreign_source_matches(mutation):
+    profile, binding, process, success, record = kernel_sources()
+    if mutation in ('missing-birth', 'missing-death'):
+        removed = 2 if mutation == 'missing-birth' else 4
+        process = tuple(r for index, r in enumerate(process) if index != removed)
+        process = (*process[:-1], replace(process[-1], kernel_events_observed=2,
+            ring_events_submitted=2, userspace_events_received=2, events_written=2))
+    elif mutation == 'foreign-peer':
+        record['peer']['uid'] = 1001
+    elif mutation == 'foreign-job':
+        record['notice']['job_id'] = 999
+    elif mutation == 'before-ready':
+        record['notice']['callback_ns'] = 1099
+    elif mutation == 'wrong-clock':
+        record['notice']['clock_kind'] = 'monotonic'
+    else:
+        profile['process_collector_sha256'] = 'f' * 64
+    reseal_notice(record)
+    with pytest.raises(ValueError):
+        controls.audit_kernel_capture(profile, binding, process, success, [record], job=812)
+
+
+@pytest.mark.parametrize('mutation', [None, 'user', 'kill-mode', 'runtime', 'profile', 'pin'])
+def test_observer_cleanup_requires_the_reviewed_unit_command_not_just_its_name(mutation):
+    runtime, profile, pin = Path('/opt/observer/receiver.pyz'), Path('/var/lib/observer/profile.json'), 'a' * 64
+    properties = ('User=root\nKillMode=mixed\nExecStart={ path=/usr/bin/python3.10 ; argv[]='
+                  '/usr/bin/python3.10 -c src.ambit.slurm_observer_capture '
+                  f'{runtime} --profile {profile} --profile-sha256 {pin} --session-id test ; }}\n')
+    substitutions = {'user': ('User=root', 'User=somebody'),
+                     'kill-mode': ('KillMode=mixed', 'KillMode=process'),
+                     'runtime': (str(runtime), '/opt/foreign/receiver.pyz'),
+                     'profile': (str(profile), '/var/lib/foreign/profile.json'),
+                     'pin': (pin, 'b' * 64)}
+    if mutation is None:
+        controls.check_owned_capture_unit(properties, runtime=runtime, profile=profile, pin=pin)
+    else:
+        old, new = substitutions[mutation]
+        with pytest.raises(ValueError):
+            controls.check_owned_capture_unit(properties.replace(old, new), runtime=runtime, profile=profile, pin=pin)
+
+
+def filesystem_sources():
+    import errno
+    from tests.ambit.test_filesystem_sensor_capture import capture_context, terminal
+    from tests.ambit.test_filesystem_sensor_abi import raw_record
+    from src.ambit.filesystem_sensor_abi import encode_filesystem_open_record
+    from src.ambit.filesystem_sensor_abi import FILESYSTEM_SENSOR_PATH_CAPACITY_V01
+    from src.ambit.storage.jsonl_filesystem_sensor_records import encode_filesystem_sensor_record
+    context = replace(capture_context(), maximum_path_bytes=FILESYSTEM_SENSOR_PATH_CAPACITY_V01,
+                      drain_interval_microseconds=1000)
+    profile = dict(cluster_name=context.cluster_name, capture_cgroup=context.target_cgroup_path,
+                   filesystem_collector_sha256=context.sensor_binary_sha256)
+    binding = dict(source_host=context.node_name, boot_id=context.boot_id,
+        collector_pids={'filesystem':context.collector_pid}, target_cgroup_id=context.target_cgroup_id,
+        capture_cgroup=context.target_cgroup_path, filesystem_sensor_instance_id=context.sensor_instance_id,
+        filesystem_platform_source='live-linux', collectors_ready_boottime_ns=4)
+    original = raw_record()
+    allowed = replace(original, cgroup_id=context.target_cgroup_id)
+    denied_path, missing_path = b'/tmp/ambit-denied', b'/tmp/ambit-missing'
+    denied = replace(raw_record(result=-errno.EACCES, enriched=False), entry_boot_ns=14, exit_boot_ns=16,
+        cgroup_id=context.target_cgroup_id, input_path=denied_path, input_path_status=len(denied_path)+1)
+    missing = replace(raw_record(result=-errno.ENOENT, enriched=False), entry_boot_ns=18, exit_boot_ns=20,
+        cgroup_id=context.target_cgroup_id, input_path=missing_path, input_path_status=len(missing_path)+1)
+    raw = b''.join(encode_filesystem_open_record(r) for r in (allowed, denied, missing))
+    end = terminal(count=3)
+    end['objects_enriched'] = 1
+    kernel = {'subjects':[dict(task_pid=44, native_cgroup_id=context.target_cgroup_id, uid=1000,
+        birth_boot_ns=5, exec_boot_ns=7, death_boot_ns=30)]}
+    witness = dict(allowed=dict(path=original.input_path.decode(), device_major=original.device_major,
+                               device_minor=original.device_minor, inode=original.inode),
+                   denied=dict(path=denied_path.decode()), missing=dict(path=missing_path.decode()))
+    return profile, binding, encode_filesystem_sensor_record(context), raw, end, kernel, witness
+
+
+def test_native_filesystem_audit_preserves_success_denial_and_missing_file_as_distinct_outcomes():
+    p,b,c,raw,end,k,w = filesystem_sources()
+    result = controls.audit_filesystem_capture(p,b,c,raw,json.dumps(end).encode(),k,w)
+    assert result['subjects_verified'] == 1
+    assert result['successful_opens_verified'] == 1
+    assert result['denied_attempts_verified'] == 1
+    assert result['failed_attempts_verified'] == 1
+    assert result['failed_attempt_object_identity_established'] is False
+    assert result['workflow_attribution'] == 'not-established'
+
+
+@pytest.mark.parametrize('mutation', ['wrong-pid', 'wrong-cgroup', 'outside-lifetime', 'wrong-object',
+                                     'wrong-boot', 'wrong-binary', 'unqualified-platform', 'source-loss'])
+def test_native_filesystem_audit_refuses_unproven_actor_resource_or_cleanliness(mutation):
+    p,b,c,raw,end,k,w = filesystem_sources()
+    if mutation == 'wrong-pid':
+        k['subjects'][0]['task_pid'] = 45
+    elif mutation == 'wrong-cgroup':
+        k['subjects'][0]['native_cgroup_id'] += 1
+    elif mutation == 'outside-lifetime':
+        k['subjects'][0]['death_boot_ns'] = 9
+    elif mutation == 'wrong-object':
+        w['allowed']['inode'] += 1
+    elif mutation == 'wrong-boot':
+        b['boot_id'] = '11111111-1111-4111-8111-111111111111'
+    elif mutation == 'wrong-binary':
+        p['filesystem_collector_sha256'] = 'f'*64
+    elif mutation == 'unqualified-platform':
+        b['filesystem_platform_source'] = 'explicit-test-context'
+    else:
+        end.update(disposition='detected-incomplete', kernel_operations_observed=4,
+                   syscall_entries_observed=4, syscall_exits_observed=4, ring_reservation_failures=1)
+    with pytest.raises(ValueError):
+        controls.audit_filesystem_capture(p,b,c,raw,json.dumps(end).encode(),k,w)

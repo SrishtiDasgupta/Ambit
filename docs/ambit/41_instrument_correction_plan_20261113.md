@@ -67,6 +67,42 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Current candidate: existing filesystem source added, qualification pending.**
+The owner now pre-arms three pinned sources using the existing filesystem CLI,
+context, provenance, raw format and loss accounting. Portable subprocess tests
+cover filesystem recorder death after independent work starts and readiness/
+storage failure; replay tests reject actor, lifetime, cgroup, boot/binary, object
+and loss substitution. The updated native driver checks three declared file-open
+outcomes for independently corroborated rank lifetimes. Successful file identity
+uses held device/inode evidence; failed path selectors remain object-unresolved.
+The user reports the requested portable tests passing. A fresh v0.2 archive/profile and unused native ID are
+required; the test003 archive below cannot run this driver generation. Native
+filesystem crash, remaining channel/context and whole-workflow gates remain open.
+
+**Combined native test003 passes its declared scope.** Saved reports confirm
+preallocation kernel collector readiness on nodes4–7, sixteen selected rank execs
+with verified post-exec arguments and observed fork/exit lifetimes, clean recorded
+source-loss checks, all receiver/work controls, exit7 preservation, owned unit/job
+cleanup and exact configuration restoration. The inventories contain413 native
+exec pairs and four unpaired process-exec records (one per host), with no
+unmatched successful-exec records. Subsequent read-only replay identifies all four
+as the recorded successful-exec collector's own pre-ready startup, supported by
+Popen PID-role bindings and native fork/exit records, not their count or filename
+alone. Keep the raw records and unpaired counts; do not invent a second-source
+match. The selected sixteen rank executions remain fully corroborated. This
+closes the scoped two-source pre-arming control and its prefix-record audit, not
+P0-A. Next is pre-arming the existing filesystem collector, followed by the
+remaining channel/context and integrated production/fault gates.
+
+The fresh passive-capture archive is built reproducibly (runtime hash
+`f7f7d167ff65cb9f97ccf9cc7e498814aabcca4976c1ddd046a09d8b44111203`).
+Combined native test003 uses an explicit operator-approved node subtree,
+installed pinned input discovery, preallocation readiness, a bounded observer-only
+unit, unchanged Slurm controls, clean-source/loss validation and callback-selected
+exec joins inside native fork/exit lifetimes. Native execution passed as recorded
+above. Full workflow attribution, remaining channels and integrated owner
+fault/overhead controls remain open; this is the next existing P0-A gate.
+
 The pre-armed owner for the existing process and passive successful-exec collectors
 is now implemented in `slurm_observer_capture.py`; the user reports its requested
 capture/archive/service/readiness portable modules passing. Native qualification

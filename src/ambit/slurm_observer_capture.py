@@ -1,4 +1,4 @@
-"""Pre-armed observer-owned process and passive successful-exec collectors.
+"""Pre-armed observer-owned process, successful-exec and filesystem collectors.
 
 The capture scope is an explicit existing cgroup subtree, not an inferred job.
 This owner has no workload handle, launch callback, rank-notice dependency,
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -23,13 +24,25 @@ import uuid
 
 from .process_channel_runtime_linux import _read_ready, _READY_TOKEN
 from .slurm_observer_service import ObserverNoticeStorageError, _directory, _canonical
+from .filesystem_channel_runtime import (
+    FilesystemChannelCollectorLaunchRequest, FilesystemChannelRuntimeConfiguration,
+    FilesystemChannelPlatformIdentity, _context as filesystem_context,
+    _runtime_provenance as filesystem_provenance, _publish as publish_filesystem_metadata,
+)
+from .filesystem_channel_runtime_linux import (
+    collector_command as filesystem_collector_command,
+    FilesystemChannelLinuxSystem, FilesystemChannelLinuxSystemConfiguration,
+)
+from .storage.jsonl_filesystem_sensor_records import encode_filesystem_sensor_record
 
 
-PROFILE = 'ambit.slurm-observer-capture-profile/v0.1'
-SCHEMA = 'ambit.slurm-observer-capture-session/v0.1'
-READY = b'ambit-slurm-observer-capture-ready-v0.1\n'
+PROFILE = 'ambit.slurm-observer-capture-profile/v0.2'
+SCHEMA = 'ambit.slurm-observer-capture-session/v0.2'
+READY = b'ambit-slurm-observer-capture-ready-v0.2\n'
 _ROLES = ('process_collector', 'process_bpf', 'successful_exec_collector',
-          'successful_exec_bpf', 'cgroup_probe')
+          'successful_exec_bpf', 'filesystem_collector', 'filesystem_bpf', 'cgroup_probe')
+_CHANNELS = ('process', 'success', 'filesystem')
+_READY_TOKENS = {'process': _READY_TOKEN, 'success': b'ready\n', 'filesystem': b'1'}
 _BOUNDS = {'maximum_seconds': (1, 86400), 'maximum_output_bytes': (1, 268435456),
            'readiness_timeout_seconds': (1, 60), 'stop_timeout_seconds': (1, 60)}
 
@@ -114,6 +127,13 @@ def collector_commands(profile: dict[str, object], binding: dict[str, object], r
             '--run-id', str(binding['session_id']), '--source-host', str(binding['source_host']),
             '--boot-id', str(binding['boot_id']), '--producer-instance-id', str(binding['producer_instance_id']),
             '--poll-ms', '10', '--output-directory', str(root / 'success'), *common],
+        'filesystem': list(filesystem_collector_command(FilesystemChannelCollectorLaunchRequest(
+            executable=Path(profile['filesystem_collector']), bpf_object=Path(profile['filesystem_bpf']),
+            target_cgroup=Path(profile['capture_cgroup']), target_cgroup_id=binding['target_cgroup_id'],
+            ring_capacity_bytes=262144, drain_interval_microseconds=1000,
+            raw_output=root / 'filesystem/filesystem.raw',
+            terminal_output=root / 'filesystem/collector-terminal.json',
+            stderr_output=root / 'filesystem/collector.stderr'), ready_fd)),
     }
 
 
@@ -141,6 +161,7 @@ def run_passive_node_capture(
     profile: dict[str, object], destination: Path, *, session_id: str, trusted_uid: int = 0,
     stop_requested: Callable[[], bool] = lambda: False,
     on_ready: Callable[[dict[str, object]], None] = lambda _binding: None,
+    filesystem_platform: FilesystemChannelPlatformIdentity | None = None,
 ) -> dict[str, object]:
     """Run a bounded observer session; control only owned collector processes.
 
@@ -203,11 +224,28 @@ def run_passive_node_capture(
             raise ValueError('passive capture cgroup probe failed')
         binding['target_cgroup_id'] = int(match[1])
         _write(destination / 'profile.json', profile)
-        for name in ('process', 'success'):
+        for name in _CHANNELS:
             if stop_requested():
                 raise ValueError('passive capture setup was explicitly stopped')
             directory = destination / name
             directory.mkdir(mode=0o700)
+            if name == 'filesystem':
+                platform = filesystem_platform
+                if platform is None:
+                    platform = FilesystemChannelLinuxSystem(FilesystemChannelLinuxSystemConfiguration(
+                        Path(profile['cgroup_probe']))).platform_identity()
+                if (platform.node_name != host or platform.effective_user_id != trusted_uid
+                        or (sys.platform == 'linux' and platform.boot_id != boot)):
+                    raise ValueError('filesystem platform context disagrees with capture owner')
+                configuration = FilesystemChannelRuntimeConfiguration(
+                    run_id=session_id, output_directory=directory, cluster_name=profile['cluster_name'],
+                    target_cgroup=target, target_cgroup_id=binding['target_cgroup_id'],
+                    collector=Path(profile['filesystem_collector']), bpf_object=Path(profile['filesystem_bpf']))
+                configuration.validate()
+                publish_filesystem_metadata(directory / 'runtime-provenance.json', filesystem_provenance(configuration))
+                fs_started_at = datetime.now(timezone.utc)
+                fs_started_boot_ns = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+                    if sys.platform == 'linux' else time.monotonic_ns())
             read_fd, write_fd = os.pipe()
             try:
                 with (directory / 'collector.stderr').open('xb') as stderr:
@@ -219,8 +257,19 @@ def run_passive_node_capture(
                 raise
             finally:
                 os.close(write_fd)
+            if name == 'filesystem':
+                try:
+                    context = filesystem_context(configuration, handles[name].pid,
+                        fs_started_at, fs_started_boot_ns, platform)
+                    publish_filesystem_metadata(directory / 'context.jsonl', encode_filesystem_sensor_record(context))
+                    binding['filesystem_sensor_instance_id'] = context.sensor_instance_id
+                    binding['filesystem_platform_source'] = ('live-linux' if filesystem_platform is None
+                                                              else 'explicit-test-context')
+                except BaseException:
+                    os.close(read_fd)
+                    raise
             token = _read_ready(read_fd, profile['readiness_timeout_seconds'], progress_check=check_output_allowance)
-            if token != (_READY_TOKEN if name == 'process' else b'ready\n') or handles[name].poll() is not None:
+            if token != _READY_TOKENS[name] or handles[name].poll() is not None:
                 raise ValueError(name + ' passive collector readiness failed')
             binding['collector_pids'][name] = handles[name].pid
         binding['collectors_ready_boottime_ns'] = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
@@ -239,7 +288,7 @@ def run_passive_node_capture(
                 code = handle.poll()
                 if code is not None and name not in failures:
                     failures[name] = {'returncode': code, 'reason': 'collector-exited-before-session-stop'}
-            if len(failures) == 2:
+            if len(failures) == len(_CHANNELS):
                 reason = 'all-collectors-exited'
                 break
             observed_bytes = sum(path.lstat().st_size for path in _members(destination, trusted_uid))
@@ -254,9 +303,9 @@ def run_passive_node_capture(
         reason = 'observer-failed' if ready else 'setup-failed'
         errors.append({'error_type': type(error).__name__, 'detail': str(error)[:512]})
     finally:
-        # Success first, then process: keep the successful-exec interval inside
-        # the process interval. Never signal a group, cgroup, workload or Slurm.
-        for name in ('success', 'process'):
+        # Filesystem/success stop before process so their final events remain
+        # within process capture. Never signal a group, cgroup, workload or Slurm.
+        for name in ('filesystem', 'success', 'process'):
             handle = handles.get(name)
             if handle is None:
                 continue
@@ -288,6 +337,11 @@ def run_passive_node_capture(
         and (destination / name / 'events.jsonl').stat().st_size > 0
         and not (destination / name / 'events.jsonl.partial').exists()
         for name in ('process', 'success'))
+    raw_sources_finalized = bool(raw_sources_finalized
+        and (destination / 'filesystem/filesystem.raw').is_file()
+        and all((destination / 'filesystem' / name).is_file()
+                and (destination / 'filesystem' / name).stat().st_size > 0
+                for name in ('collector-terminal.json', 'context.jsonl', 'runtime-provenance.json')))
     terminal = dict(schema_version=SCHEMA, session_id=session_id, source_host=binding['source_host'],
         boot_id=binding['boot_id'], stop_reason=reason, capture_scope='target_and_descendants',
         capture_cgroup=str(target), collector_exit_codes=codes, collector_failures=failures,
@@ -296,7 +350,7 @@ def run_passive_node_capture(
         budget_enforcement='observer-polled-soft-limit',
         raw_sources_finalized=raw_sources_finalized,
         capture_lifecycle_complete=bool(ready and raw_sources_finalized and not failures and not errors and not exceeded
-            and codes == {'process': 0, 'success': 0}
+            and codes == {name: 0 for name in _CHANNELS}
             and reason in ('requested', 'observer-duration-limit')),
         measurement_complete=False, source_semantic_verification='pending-independent-replay',
         workflow_attribution='not-established', permission_stream_required=False)

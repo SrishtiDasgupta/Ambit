@@ -2,6 +2,20 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Existing filesystem source joins the independent observer — 2026-11-16
+
+The next P0-A slice pre-arms the existing filesystem collector alongside process
+and successful-exec collectors, over the same explicitly declared existing node
+subtree. It reuses the existing open-operation ABI, context and loss accounting;
+this adds neither a sensor family nor workflow authorization. Source failure
+must preserve independent work and surviving recorders. Controlled native tests
+must distinguish successful opens, access-denied attempts and missing-file
+attempts, joining actors through already corroborated native process lifetimes.
+A failed pathname lookup does not establish an underlying file object identity.
+The two-source test003 evidence remains valid only for its original scope; the
+three-source integration requires a fresh build and native qualification before
+any broader workflow coverage claim.
+
 ### Initial matched workflow tests use exclusive nodes — 2026-11-16
 
 The user selected exclusive Slurm allocations for the first deterministic and

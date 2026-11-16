@@ -1,6 +1,29 @@
 # AMBIT Schema Compatibility and Normalization
 
-## Pre-armed observer capture session — 2026-11-16
+## Active three-source capture contract — 2026-11-16
+
+The active operator profile and capture-session contracts are
+`ambit.slurm-observer-capture-profile/v0.2` and
+`ambit.slurm-observer-capture-session/v0.2`; readiness is
+`ambit-slurm-observer-capture-ready-v0.2`. The profile adds exact filesystem
+collector/BPF pins. Binding records add the actual filesystem collector PID,
+sensor-instance identity and whether platform context came from live Linux or an
+explicit portable fixture. Native replay rejects fixture platform context.
+All three sources must be ready before the administrative session notification.
+
+Filesystem inventory includes `context.jsonl`, `runtime-provenance.json`,
+`filesystem.raw`, `collector-terminal.json` and `collector.stderr`; an empty raw
+file is representable. Existing 672-byte open ABI, codecs, context, terminal and
+loss semantics are unchanged. Lifecycle closure never substitutes for independent
+semantic replay. The native control additionally checks actual actor lifetime,
+UID/cgroup, held successful-open device/inode and failed-attempt errno/selector.
+Failed attempts do not establish file-object identity.
+
+No v0.1 profile is accepted for a new live three-source session. Historical
+two-source evidence retains its original v0.1 archive and pins for replay; it is
+not rewritten or promoted to v0.2 coverage.
+
+## Historical two-source observer capture session — 2026-11-16
 
 `ambit.slurm-observer-capture-profile/v0.1` is a closed operator configuration:
 cluster, existing capture cgroup, pinned process/successful-exec/probe artifacts,
@@ -19,6 +42,16 @@ Unrelated subtree activity and startup-prefix events cannot be silently relabele
 as workflow observations. File content/image identity is not established here.
 
 ## Native hook qualification receipts — 2026-11-16
+
+Explicit passive-capture mode adds an operator profile/source discovery receipt,
+preallocation readiness witness, bounded observer-unit lifecycle and a native
+kernel audit to the administrative report. It reuses existing process/successful
+exec raw schemas and codecs. A passing audit corroborates callback-selected execs
+using clean source contexts and observed fork/exit PID lifetimes; unavailable
+post-exec arguments remain unestablished. Raw scope remains a declared subtree,
+background/startup unmatched counts remain visible, and workflow attribution and
+scientific measurement remain unqualified. A lifecycle-complete capture alone
+cannot satisfy this native audit or establish membership of all captured events.
 
 The administrative report additionally records the reviewed Slurm configuration
 directory path, UID/GID and mode. This binds native deployment facts, not workflow
