@@ -1,5 +1,45 @@
 # Workflow-authored commands and operational scripts
 
+The fixed worker planner now uses the same `step_shared_mpi_command` mechanism
+as authored scripts for both task execution and restart validation. All workers
+mount only the declared read-only sources and attempt `work`/`scratch`; the
+submission-record parent is not a writable worker mount. Fixed-only clients
+derive a minimal contained environment from pinned scheduler configuration.
+Command-enabled clients retain their shared declared run profile. The pure planner
+requires an explicit environment and has no uncontained fallback. This correction
+is locally implemented, with the user reporting the focused portable tests passing.
+Native access/MPI/task/restart qualification remains pending. The earlier failing visibility result remains evidence
+about the earlier source generation, not a claim about the new one.
+
+Fixed-worker visibility diagnostic `worker-access-20261116-002` (job14561, node4,
+two ranks) confirmed reads of all four foreign-run/home witnesses, as well as the
+own bound witness. The generated fixed-route Apptainer prefix was preserved and
+only LAMMPS was replaced with a fixed read-only checker. This route's broader
+defaults remain unqualified for trial separation; the command-control pass below
+does not apply to it. The finding establishes possible access through that route,
+not historical reading of real prior results. A correction still requires actual
+access checks and MPI/task/restart calibration.
+
+Native qualification `q20261116-run-boundaries-003` passed the ten declared command
+controls on node3, including four same-user host-positive reads, own earlier
+command-artifact access and optional non-task writing. This is evidence for those
+command-environment cases only. The report explicitly keeps fixed-worker-route
+isolation and full-workflow qualification false; those do not inherit this pass.
+
+The command qualification may explicitly reuse a previously installed immutable
+image through `ambit_command_installed_image`. It checks the exact image digest,
+root ownership, 0444 file mode and protected 0755 ancestors before staging. This
+reuses software only, not previous workspaces, scratch areas or results. Capacity
+accounts for artifacts actually copied, with one GiB headroom unchanged.
+
+The native command qualification creates its previous-trial home witness through
+the checked `runuser` helper, with the Ansible module remaining root-owned. This
+avoids temporary-file ACL sharing and creates NFS files as their owning workflow
+account. The writer checks its UID, rejects symlink/private-directory substitution
+and exclusively creates the witness. Host-positive reads must still succeed before
+container read denials count as evidence. The failed staging attempt is retained;
+this staging correction itself establishes no access-isolation claim.
+
 ## Trial data separation without prescribing agent actions — 2026-11-16
 
 Paired command profiles now place each role's authoring `/work` and `/scratch`

@@ -1,5 +1,55 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-16 — Unify fixed and authored worker execution boundaries
+
+Removed the fixed launch's direct default-Apptainer route after job14561's
+foreign-file reads. Both task/checker paths now use the existing contained MPI
+launcher and private step shared memory. All worker outputs move to attempt work
+leaves, separate from retained submission controls. Plans bind their environment
+and the output mapping for replay. Added regression checks for fixed containment,
+substituted/missing environments, resealed plan changes and actual Linux shell
+failure/environment handling. The user reports the seven-file focused set passing.
+Fresh native file-access and multi-node MPI/task/restart qualification remain
+pending; there is no native-isolation or scientific-result claim yet.
+
+## 2026-11-16 — Demonstrate fixed-worker foreign-file visibility before correction
+
+Job14561 (`worker-access-20261116-002`) ran the generated fixed worker launch
+settings on node4 with two ranks and a substituted read-only checker. Both ranks
+could read own, other-run, paired-baseline, previous-trial and home fixtures. This
+is a confirmed route-specific access gap, not evidence of historical agent
+contamination. Paired scientific admission remains blocked. The next correction
+must use the declared shared environment boundary for fixed workers and retain
+MPI-compatible private step shared memory; recheck file access and real MPI/task
+utility before promoting it. The separate command access controls passed.
+
+## 2026-11-16 — Native command access controls pass without removing optional work
+
+Read `temp/workflow-command-q20261116-run-boundaries-003/qualification.json` after
+the user's native run. All ten declared controls pass, including four positive
+same-user host reads, own-prior-command access and optional non-task writing.
+The report explicitly leaves fixed-worker/full-workflow isolation unqualified and
+scientific measurement false. Next: separately check worker-route file access and
+native rejected-submission recovery. This supersedes pending native status for
+the command-control staging corrections, not the other open workflow gates.
+
+## 2026-11-16 — Reuse checked immutable qualification software to avoid duplicate storage
+
+The native capacity gate refused another pair of large image copies. Added an
+explicit protected-image reuse option with digest, ownership, mode and ancestor
+checks. Copy-space accounting uses the selected source list and preserves one GiB
+headroom. Writable trial data remains independent; old evidence is preserved.
+Portable regression execution and the fresh native access check remain pending.
+
+## 2026-11-16 — Correct home-witness staging without changing access controls
+
+The native trial-access check failed in Ansible temporary-file sharing before
+testing workflow access. Replaced the unprivileged content upload with an explicit
+UID-checked writer invoked through the protected identity-switch helper. It creates
+private directories without following symlinks and refuses witness overwrite.
+Added real-file regression checks; portable rerun and a fresh native qualification
+remain pending. The existing runtime archive remains applicable.
+
 ## 2026-11-16 — Preserve own-run recovery while checking foreign-run isolation
 
 Recorded the user's distinction between preventing trial contamination and

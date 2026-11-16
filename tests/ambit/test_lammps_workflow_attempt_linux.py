@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from src.ambit.workflow_command_execution import CommandEnvironment, ReadOnlyCommandFile
 
 from src.ambit.lammps_workflow_attempt_linux import (
     LammpsAttemptKind,
@@ -10,6 +11,14 @@ from src.ambit.lammps_workflow_attempt_linux import (
     build_lammps_attempt_plan,
 )
 
+
+def environment():
+    return CommandEnvironment(run_id='lammps-run-001', runtime=Path('/usr/bin/apptainer'),
+        runtime_sha256='a' * 64, image=Path('/inputs/lammps.sif'), image_sha256='b' * 64,
+        workspace=Path('/authoring/work'), scratch=Path('/authoring/scratch'),
+        read_only_files=(ReadOnlyCommandFile(Path('/inputs/input.lammps'), 'c' * 64, '/inputs/task'),
+                         ReadOnlyCommandFile(Path('/inputs/restart-validation.in'), 'd' * 64, '/checker/restart')),
+        maximum_seconds=15, maximum_output_bytes=4096)
 
 def test_builds_exact_source_bound_two_rank_attempt() -> None:
     plan = build_lammps_attempt_plan(
@@ -27,6 +36,7 @@ def test_builds_exact_source_bound_two_rank_attempt() -> None:
         sif=Path("/inputs/lammps.sif"),
         task_input=Path("/inputs/input.lammps"),
         restart_input=Path("/inputs/restart-validation.in"),
+        command_environment=environment(),
     )
 
     assert plan.attempt_directory == Path("/runs/lammps-run-001/attempts/attempt-1")
@@ -43,9 +53,9 @@ def test_builds_exact_source_bound_two_rank_attempt() -> None:
     assert b"--mpi=pmi2" in plan.batch_script
     assert b"--ntasks=2" in plan.batch_script
     assert b"/opt/ambit/lammps/bin/lmp" in plan.batch_script
-    assert b"--containall" not in plan.batch_script
-    assert b"--scratch /dev/shm" not in plan.batch_script
-    assert b"/proc/sys/kernel/random/uuid" not in plan.batch_script
+    assert b"--containall" in plan.batch_script
+    assert b"--scratch /dev/shm" in plan.batch_script
+    assert b"/proc/sys/kernel/random/uuid" in plan.batch_script
     assert b"execution.returncode" in plan.batch_script
     assert b"restart-validation.returncode" in plan.batch_script
     assert b"exit 0\n" in plan.batch_script
@@ -67,6 +77,7 @@ def test_recovery_is_exactly_the_second_two_rank_attempt() -> None:
         sif=Path("/inputs/lammps.sif"),
         task_input=Path("/inputs/input.lammps"),
         restart_input=Path("/inputs/restart-validation.in"),
+        command_environment=environment(),
     )
     assert plan.ordinal == 2
     assert plan.attempt_kind is LammpsAttemptKind.RECOVERY
@@ -89,6 +100,7 @@ def test_multi_node_attempt_leaves_placement_to_slurm() -> None:
         sif=Path("/inputs/lammps.sif"),
         task_input=Path("/inputs/input.lammps"),
         restart_input=Path("/inputs/restart-validation.in"),
+        command_environment=environment(),
     )
 
     assert "--hold" not in plan.sbatch_argv
@@ -97,7 +109,7 @@ def test_multi_node_attempt_leaves_placement_to_slurm() -> None:
     assert "--nodes=4" in plan.sbatch_argv
     assert "--ntasks=8" in plan.sbatch_argv
     assert "--ntasks-per-node=2" in plan.sbatch_argv
-    assert b"sleep" not in plan.batch_script
+    # The shared-memory peer barrier may wait; placement remains scheduler-owned.
     assert b"release" not in plan.batch_script
     assert not any(value.startswith("--nodelist=") for value in plan.sbatch_argv)
 
@@ -118,6 +130,7 @@ def test_uses_the_profile_bound_multi_day_slurm_deadline() -> None:
         sif=Path("/inputs/lammps.sif"),
         task_input=Path("/inputs/input.lammps"),
         restart_input=Path("/inputs/restart-validation.in"),
+        command_environment=environment(),
     )
 
     assert "--time=2-00:00:00" in plan.sbatch_argv
@@ -141,6 +154,7 @@ def test_rejects_a_subminute_scheduler_deadline() -> None:
             sif=Path("/inputs/lammps.sif"),
             task_input=Path("/inputs/input.lammps"),
             restart_input=Path("/inputs/restart-validation.in"),
+            command_environment=environment(),
         )
 
 
@@ -168,6 +182,7 @@ def test_rejects_attempt_role_or_topology_disagreement(kind, ordinal, ranks) -> 
             sif=Path("/inputs/lammps.sif"),
             task_input=Path("/inputs/input.lammps"),
             restart_input=Path("/inputs/restart-validation.in"),
+            command_environment=environment(),
         )
 
 
@@ -188,6 +203,7 @@ def test_rejects_noncanonical_or_cross_workspace_paths() -> None:
             sif=Path("/inputs/lammps.sif"),
             task_input=Path("/inputs/input.lammps"),
             restart_input=Path("/inputs/restart-validation.in"),
+            command_environment=environment(),
         )
 
 
@@ -208,4 +224,5 @@ def test_rejects_nonintegral_multi_node_topology() -> None:
             sif=Path("/inputs/lammps.sif"),
             task_input=Path("/inputs/input.lammps"),
             restart_input=Path("/inputs/restart-validation.in"),
+            command_environment=environment(),
         )

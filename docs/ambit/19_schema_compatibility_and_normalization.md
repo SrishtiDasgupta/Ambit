@@ -1,5 +1,19 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Shared contained fixed/authored worker plans — 2026-11-16
+
+Fixed attempt plans advance from v0.3 to v0.5; authored plans advance from v0.4
+to v0.6. Both retain the canonical `command_environment`, `execution_boundary`
+(`declared-contained-mpi-environment`) and `worker_data_directory`. Worker outputs
+now reside in attempt `work` for both routes; `scratch` is separate, and batch
+logs/return codes/submission controls remain in the attempt parent. Task and
+checker commands share the existing contained MPI launcher, explicit PMI2
+forwarding and step-private shared memory. Scientific input destinations come
+from the profile's unique matching read-only mounts. Source identities and
+request/accepted-job distinctions are unchanged. Old retained plans are not
+rewritten or admitted by the new replay; use their pinned source generation.
+This schema change does not establish native file isolation or MPI readiness.
+
 ## Paired authoring layout and trial-access control receipts — 2026-11-16
 
 Paired configuration v0.1 and command-environment v0.1 retain their field sets.

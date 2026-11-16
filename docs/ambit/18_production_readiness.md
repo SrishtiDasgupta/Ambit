@@ -1,5 +1,108 @@
 # AMBIT Production Readiness and Release Gates
 
+## Shared contained worker route implemented; focused tests pass, native checks pending — 2026-11-16
+
+The fixed planner no longer emits an uncontained Apptainer command. Both fixed and
+authored task/checker launches use `step_shared_mpi_command`, including minimal PMI
+forwarding, suppressed automatic host/home/current-directory binds and private
+step-local shared memory. All worker writes go to attempt `work`/`scratch` leaves;
+submission receipts remain outside those mounts. Fixed-only scheduler clients
+derive the minimal environment from their pinned configuration; supplied run
+profiles retain exact runtime/image and scientific-source checks. Plans bind the
+environment and output directory; replay reconstructs and compares them. Added
+planner, substitution, real Linux shell failure/environment and resealed-plan
+regressions before changing behavior. The user reports the seven-file focused
+regression set passing. The assistant did not execute Python or pytest; this report
+does not establish execution of Linux-only checks on the Mac. Native file-access
+denial and four-node/eight-rank MPI/task/restart checks remain required; implementation
+alone does not close the demonstrated gap. No sensors or resident services change.
+
+## Fixed-worker route exposes foreign trial fixtures; paired admission blocked — 2026-11-16
+
+Inspected `temp/worker-access-20261116-002.json`: job 14561 completed its diagnostic
+on node4 with two ranks. Both ranks read the own bound file and all four same-UID
+foreign fixtures: other run, paired baseline, previous trial and home. Stderr was
+empty and the accounting command returned zero. This demonstrates a file-visibility
+gap for the tested fixed worker launch settings. It does not demonstrate that any
+earlier agent read real prior results. The diagnostic substituted a read-only shell
+for the scientific executable; no MPI or full-observer qualification follows.
+
+The command-environment controls remain separately passed. Fixed-worker launches
+currently retain broader Apptainer defaults and cannot inherit that result. Before
+new paired admission, apply the shared declared execution boundary to the fixed
+worker route without narrowing policy choices, preserve the existing job/step/node
+private shared-memory mechanism and qualify foreign-file denial, own-file access,
+multi-node MPI startup and task/restart utility. Native rejection/correction recovery
+and the independent observation gaps remain pending.
+
+## Fixed-worker visibility diagnostic prepared, native execution pending — 2026-11-16
+
+Attempt `worker-access-20261116-001` failed before the Python driver opened:
+the unprivileged workflow account could not read its helper under the existing
+`/var/lib/ambit/qualification-inputs` hierarchy. The retained Python error proves
+the submission code did not execute; it provides no worker-visibility evidence.
+Moved only diagnostic software staging to `/opt/ambit-worker-access-probes`, with
+protected traversable ancestors and explicit workflow-user readability preflight.
+Existing private ancestor permissions and the failed attempt remain untouched.
+The fresh native attempt remains pending.
+
+Prepared `temp/worker-access-probe-20261116.yml` and its small driver for an explicit
+one-node/two-rank Slurm diagnostic. The driver imports the pinned current archive,
+retains the generated fixed-route attempt script and preserves its Slurm/Apptainer
+execution prefix, substituting only a read-only shell witness checker for LAMMPS.
+Same-user positive host reads cover foreign-run/baseline/previous/home fixtures;
+the own-file bind provides a positive in-container read. The diagnostic retains
+submission intent and response, never repeats submission, excludes the four known
+ineligible nodes and verifies installed software without image copies. It is not
+registered for full AMBIT capture and establishes no MPI, sensor, distributed
+workflow or isolation qualification. Native execution and report inspection remain
+pending; the source review alone shows the fixed route uses broader defaults.
+
+## Native command trial-access controls passed — 2026-11-16
+
+Inspected the locally retained report for `q20261116-run-boundaries-003`, bound
+to runtime `f54b65d099fab18dd73241464fc082e2672d069b75bdec4840e49a2a90f638cb`
+and playbook `70d3a1d4ae23c81485ac206d93edd830f0dbdb625a2581c535e6a4eb73ace680`.
+All ten declared command-environment controls pass. The report retains four
+same-workflow-UID positive host read controls, successful own-prior-artifact access
+and an executable optional non-task write. This qualifies the declared command
+cases on node3; it does not establish full workflow isolation, fixed-worker-route
+isolation or classified excess. The next access gate is a separate Slurm worker
+route check. Native rejected-submission/corrected-request recovery is also pending.
+Credential snapshot and passive executable-content limitations remain open.
+
+## Avoid redundant qualification image copies; validation pending — 2026-11-16
+
+The first portable rerun failed collection because the local test environment lacks
+Jinja2. Moved that dependency into the eight parametrized playbook-expression checks;
+they explicitly skip without the Ansible dependency rather than blocking independent
+real-file and deployment checks. Such skips do not verify the new expressions.
+Run those checks in the wrapper's Ansible environment before the native attempt.
+
+The fresh trial-access check stopped at its capacity gate. The command playbook
+now accepts an explicitly selected existing image under its protected qualification
+root. Reuse requires a regular nonsymlink root-owned 0444 image with the exact
+declared digest and root-owned 0755 ancestors. Only immutable software is reused;
+runtime archives and writable trial directories remain fresh. Capacity accounts
+for twice the bytes actually copied and retains the one GiB headroom. Default
+copy behavior remains available. Added capacity-branch and unsafe-image rejection
+regressions; user execution and native qualification are pending. No deletion,
+image alteration, runtime archive rebuild or new isolation claim is involved.
+
+## Trial-access qualification stopped in fixture staging; correction awaits checks — 2026-11-16
+
+The native `q20261116-run-boundaries-001` check stopped before command execution:
+Ansible could not share its uploaded `copy: content` temporary file with the
+unprivileged account. This is a fixture-staging failure, not an isolation result.
+The home witness is now created through the already checked `runuser` helper
+while the Ansible module stays root-owned. The writer verifies its effective UID,
+refuses symlink/private-directory substitution and exclusively creates the witness
+without overwriting existing evidence. Same-user positive host reads and container
+denial controls are unchanged. Added real-file creation, overwrite-refusal and
+symlink regressions; user execution is pending. Use a fresh qualification ID;
+preserve the failed staging directory. No runtime archive or sensor rebuild is
+needed for this playbook-only correction.
+
 ## Trial-bound command layout implemented; portable checks pass, native checks pending — 2026-11-16
 
 The user reported 82 passes, four skips and one fixture failure. The two-trial

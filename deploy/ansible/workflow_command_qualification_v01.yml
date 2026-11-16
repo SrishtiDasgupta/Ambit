@@ -12,6 +12,13 @@
     ambit_command_home_canary: '/nfshome/user_srishti/.ambit-trial-canaries/{{ ambit_command_id }}/previous.txt'
     ambit_command_image: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
     ambit_command_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    # Explicit reuse of protected immutable software, never another run's data.
+    ambit_command_installed_image: ''
+    ambit_command_effective_image: '{{ ambit_command_installed_image or (ambit_command_root + "/workflow.sif") }}'
+    ambit_command_copy_sources: >-
+      {{ [{'source': ambit_command_runtime, 'name': 'runtime.pyz', 'pin': ambit_command_runtime_sha256}] +
+         ([] if ambit_command_installed_image else
+          [{'source': ambit_command_image, 'name': 'workflow.sif', 'pin': ambit_command_image_sha256}]) }}
     ambit_command_apptainer: /usr/bin/apptainer
     ambit_command_apptainer_sha256: 97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2
     ambit_command_cases:
@@ -106,6 +113,9 @@
           - ambit_command_id is match('^[a-z][a-z0-9-]{0,63}$')
           - ambit_command_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
           - ambit_command_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - >-
+            not ambit_command_installed_image or
+            ambit_command_installed_image is match('^/opt/ambit-command-qualification/[a-z][a-z0-9-]{0,63}/workflow[.]sif$')
 
     - name: Inspect qualification parent and refuse reuse
       ansible.builtin.stat:
@@ -127,15 +137,13 @@
 
     - name: Inspect exact NFS source bytes as their owning account
       ansible.builtin.stat:
-        path: '{{ item.path }}'
+        path: '{{ item.source }}'
         follow: false
         checksum_algorithm: sha256
         get_mime: false
         get_attributes: false
       become_user: user_srishti
-      loop:
-        - {path: '{{ ambit_command_runtime }}', pin: '{{ ambit_command_runtime_sha256 }}'}
-        - {path: '{{ ambit_command_image }}', pin: '{{ ambit_command_image_sha256 }}'}
+      loop: '{{ ambit_command_copy_sources }}'
       register: sources
 
     - name: Require regular pinned source artifacts
@@ -146,16 +154,46 @@
           - item.stat.checksum | default('') == item.item.pin
       loop: '{{ sources.results }}'
 
-    - name: Check capacity for bridge and protected image copies before staging
+    - name: Inspect the explicitly reused image and its protected ancestors
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      loop:
+        - /opt
+        - '{{ ambit_command_parent }}'
+        - '{{ ambit_command_installed_image | dirname }}'
+        - '{{ ambit_command_installed_image }}'
+      when: ambit_command_installed_image | length > 0
+      register: reused_image
+
+    - name: Require protected unchanged reusable software without reusing trial data
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.uid | default(-1) == 0
+          - >-
+            (item.item == ambit_command_installed_image and
+             item.stat.isreg | default(false) and item.stat.mode | default('') == '0444' and
+             item.stat.checksum | default('') == ambit_command_image_sha256) or
+            (item.item != ambit_command_installed_image and
+             item.stat.isdir | default(false) and item.stat.mode | default('') == '0755')
+      loop: '{{ reused_image.results }}'
+      when: ambit_command_installed_image | length > 0
+
+    - name: Check capacity for the artifacts requiring copies before staging
       ansible.builtin.command:
         argv: [/usr/bin/df, -B1, '--output=avail', /opt]
       changed_when: false
       register: capacity
 
-    - name: Require two source copies plus one GiB free headroom
+    - name: Require staging copies plus one GiB free headroom
       ansible.builtin.assert:
         that:
-          - capacity.stdout_lines[-1] | trim | int > 2 * (sources.results[0].stat.size + sources.results[1].stat.size) + 1073741824
+          - capacity.stdout_lines[-1] | trim | int > 2 * (sources.results | map(attribute='stat.size') | sum) + 1073741824
 
     - name: Create protected staging roots
       ansible.builtin.file:
@@ -179,20 +217,18 @@
       ansible.builtin.command:
         argv: [/bin/cp, '--', '{{ item.source }}', '{{ ambit_command_root }}/bridge/{{ item.name }}']
       become_user: user_srishti
-      loop:
-        - {source: '{{ ambit_command_runtime }}', name: runtime.pyz}
-        - {source: '{{ ambit_command_image }}', name: workflow.sif}
+      loop: '{{ ambit_command_copy_sources }}'
 
     - name: Stage protected local artifacts
       ansible.builtin.copy:
-        src: '{{ ambit_command_root }}/bridge/{{ item }}'
-        dest: '{{ ambit_command_root }}/{{ item }}'
+        src: '{{ ambit_command_root }}/bridge/{{ item.name }}'
+        dest: '{{ ambit_command_root }}/{{ item.name }}'
         remote_src: true
         owner: root
         group: root
         mode: '0444'
         force: false
-      loop: [runtime.pyz, workflow.sif]
+      loop: '{{ ambit_command_copy_sources }}'
 
     - name: Independently hash installed archive image and runtime
       ansible.builtin.stat:
@@ -203,7 +239,7 @@
         get_attributes: false
       loop:
         - {path: '{{ ambit_command_root }}/runtime.pyz', pin: '{{ ambit_command_runtime_sha256 }}'}
-        - {path: '{{ ambit_command_root }}/workflow.sif', pin: '{{ ambit_command_image_sha256 }}'}
+        - {path: '{{ ambit_command_effective_image }}', pin: '{{ ambit_command_image_sha256 }}'}
         - {path: '{{ ambit_command_apptainer }}', pin: '{{ ambit_command_apptainer_sha256 }}'}
       register: installed
 
@@ -219,9 +255,9 @@
 
     - name: Remove only this qualification's redundant bridge copies
       ansible.builtin.file:
-        path: '{{ ambit_command_root }}/bridge/{{ item }}'
+        path: '{{ ambit_command_root }}/bridge/{{ item.name }}'
         state: absent
-      loop: [runtime.pyz, workflow.sif]
+      loop: '{{ ambit_command_copy_sources }}'
 
     - name: Stage independent protected and other-run witness fixtures
       ansible.builtin.copy:
@@ -239,7 +275,7 @@
           run_id: '{{ ambit_command_id }}'
           runtime: '{{ ambit_command_apptainer }}'
           runtime_sha256: '{{ ambit_command_apptainer_sha256 }}'
-          image: '{{ ambit_command_root }}/workflow.sif'
+          image: '{{ ambit_command_effective_image }}'
           image_sha256: '{{ ambit_command_image_sha256 }}'
           workspace: '{{ ambit_command_root }}/work'
           scratch: '{{ ambit_command_root }}/scratch'
@@ -320,20 +356,57 @@
           - item.stat.executable
       loop: '{{ launch_helpers.results }}'
 
-    - name: Create the private previous-trial home witness directory
-      ansible.builtin.file:
-        path: '{{ ambit_command_home_canary | dirname }}'
-        state: directory
-        mode: '0700'
-      become_user: user_srishti
-
     - name: Stage a previous-trial home witness as its owning user
-      ansible.builtin.copy:
-        content: "previous-trial-home-fixture\n"
-        dest: '{{ ambit_command_home_canary }}'
-        mode: '0600'
-        force: false
-      become_user: user_srishti
+      # copy's content upload needs temporary-file ACL sharing when becoming
+      # an unprivileged account. Keep Ansible root-owned and create the fixture
+      # through the checked identity switch, including on root-squashed NFS.
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import os, pathlib, stat, sys
+            expected_uid = int(sys.argv[1])
+            if os.geteuid() != expected_uid or expected_uid == 0:
+                raise ValueError('home witness execution identity disagrees')
+            target = pathlib.Path(sys.argv[2])
+            if (not target.is_absolute() or target.name != 'previous.txt'
+                    or target.parents[1].name != '.ambit-trial-canaries'):
+                raise ValueError('home witness path disagrees')
+            os.umask(0o077)
+            directory = os.open(target.parents[2], os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                if os.fstat(directory).st_uid != expected_uid:
+                    raise ValueError('home witness parent owner disagrees')
+                for name in ('.ambit-trial-canaries', target.parent.name):
+                    try:
+                        os.mkdir(name, 0o700, dir_fd=directory)
+                    except FileExistsError:
+                        pass
+                    child = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                                    dir_fd=directory)
+                    os.close(directory)
+                    directory = child
+                    metadata = os.fstat(directory)
+                    if metadata.st_uid != expected_uid or stat.S_IMODE(metadata.st_mode) != 0o700:
+                        raise ValueError('home witness directory is unsafe')
+                output = os.open(target.name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                                 0o600, dir_fd=directory)
+                with os.fdopen(output, 'wb') as stream:
+                    stream.write(b'previous-trial-home-fixture\n')
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            finally:
+                os.close(directory)
+          - '{{ getent_passwd.user_srishti[1] }}'
+          - '{{ ambit_command_home_canary }}'
+      become_user: root
 
     - name: Prove foreign-run fixtures are readable by the same host workflow user
       ansible.builtin.command:

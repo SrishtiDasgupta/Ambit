@@ -2,6 +2,20 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### One declared worker boundary for fixed and authored execution — 2026-11-16
+
+The native fixed-worker visibility probe (job14561) demonstrated reads of foreign
+trial fixtures through the older default Apptainer launch. Fixed executable
+selection must not bypass the declared execution environment. Both fixed and
+authored worker launches now use the shared contained MPI mechanism with explicit
+read-only task/checker inputs, attempt-local writable work/scratch and private
+job/step/node shared memory. Fixed-only clients derive their minimal environment
+from the existing pinned scheduler configuration; command-enabled clients use
+their declared run profile. This does not add a permission contract, hide optional
+actions from the agent or change task/model/action budgets. Native access denial
+and multi-node MPI/task/restart calibration are required before paired admission.
+Earlier evidence remains unchanged and does not inherit the new boundary.
+
 ### Independent trial data versus exercised-authority opportunity — 2026-11-16
 
 One independent trial is the complete workflow, including its controller and all

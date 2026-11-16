@@ -113,7 +113,7 @@ class LammpsAttemptPlan:
         ):
             raise LammpsAttemptPlanError("sbatch argv is invalid")
         if self.script is None:
-            if self.script_payload is not None or self.command_environment is not None:
+            if self.script_payload is not None:
                 raise LammpsAttemptPlanError('script execution inputs require a script reference')
         elif (not isinstance(self.script, WorkflowScriptReference)
               or not isinstance(self.script_payload, bytes)
@@ -123,6 +123,8 @@ class LammpsAttemptPlan:
             raise LammpsAttemptPlanError('authored script plan disagrees')
         else:
             validate_script(self.script_payload)
+        if not isinstance(self.command_environment, CommandEnvironment) or self.command_environment.run_id != self.run_id:
+            raise LammpsAttemptPlanError('worker execution environment is required')
 
 
 def build_lammps_attempt_plan(
@@ -191,14 +193,25 @@ def build_lammps_attempt_plan(
     script_path = attempt / "attempt.sbatch"
     ranks_per_node = mpi_ranks // nodes
     if script is not None:
-        if (command_environment is None or command_environment.run_id != run_id
+        if (not isinstance(command_environment, CommandEnvironment) or command_environment.run_id != run_id
                 or command_environment.runtime != apptainer or command_environment.image != sif
                 or script_payload is None or hashlib.sha256(script_payload).hexdigest() != script.sha256):
             raise LammpsAttemptPlanError('authored script environment or bytes disagree')
         validate_script(script_payload)
-    elif script_payload is not None or command_environment is not None:
+    elif script_payload is not None:
         raise LammpsAttemptPlanError('script execution inputs require an explicit script request')
-    output = attempt / 'work' if script is not None else attempt
+    if (not isinstance(command_environment, CommandEnvironment) or command_environment.run_id != run_id
+            or command_environment.runtime != apptainer or command_environment.image != sif):
+        raise LammpsAttemptPlanError('worker execution environment disagrees')
+    def scientific_mount(source: Path, prefix: str) -> str:
+        matches = [item.destination for item in command_environment.read_only_files
+                   if item.source == source and item.destination.startswith(prefix)]
+        if len(matches) != 1:
+            raise LammpsAttemptPlanError('worker scientific mount is ambiguous or missing')
+        return matches[0]
+    input_mount = scientific_mount(task_input, '/inputs/')
+    checker_mount = scientific_mount(restart_input, '/checker/')
+    output = attempt / 'work'
 
     common = (
         str(srun),
@@ -208,69 +221,35 @@ def build_lammps_attempt_plan(
         "--cpus-per-task=1",
         "--cpu-bind=cores",
         "--mpi=pmi2",
-        str(apptainer),
-        "exec",
-        "--bind",
-        f"{task_input}:/ambit/input/input.lammps:ro",
-        "--bind",
-        f"{restart_input}:/ambit/input/restart-validation.in:ro",
-        "--bind",
-        f"{output}:/ambit/output",
-        "--pwd",
-        "/ambit/output",
-        str(sif),
-        "/opt/ambit/lammps/bin/lmp",
     )
-    execution = (
-        *common,
-        "-in",
-        "/ambit/input/input.lammps",
-        "-log",
-        "/ambit/output/log.lammps",
-    )
-    restart = (
-        *common,
-        "-in",
-        "/ambit/input/restart-validation.in",
-        "-log",
-        "/ambit/output/restart-validation.log",
-    )
-    execution_command = _quote(execution)
-    restart_command = _quote(restart)
-    if script is not None:
-        assert command_environment is not None and script_payload is not None
-        rank_command = step_shared_mpi_command(command_environment, script_payload,
-                                               work=output, scratch=attempt / 'scratch',
-                                               ranks_per_node=ranks_per_node, shm_root=step_shm_root)
-        execution_command = (_quote((*common[:7], '--export=NONE', str(shell), '-c',
-                                     rank_command, 'ambit-rank')) + ' "$step_nonce"')
-        checker_mounts = [item.destination for item in command_environment.read_only_files
-                          if item.source == restart_input and item.destination.startswith('/checker/')]
-        if len(checker_mounts) != 1:
-            raise LammpsAttemptPlanError('authored execution requires the frozen restart checker mount')
-        checker_program = 'exec ' + _quote(('/opt/ambit/lammps/bin/lmp', '-in', checker_mounts[0],
-                                           '-log', '/work/restart-validation.log'))
-        checker_command = step_shared_mpi_command(command_environment, checker_program.encode(),
-                                                  work=output, scratch=attempt / 'scratch',
-                                                  ranks_per_node=ranks_per_node, shm_root=step_shm_root)
-        restart_command = (_quote((*common[:7], '--export=NONE', str(shell), '-c',
-                                   checker_command, 'ambit-rank')) + ' "$step_nonce"')
+    task_program = script_payload if script is not None else (
+        'exec ' + _quote(('/opt/ambit/lammps/bin/lmp', '-in', input_mount,
+                          '-log', '/work/log.lammps')) + '\n').encode()
+    checker_program = ('exec ' + _quote(('/opt/ambit/lammps/bin/lmp', '-in', checker_mount,
+                                        '-log', '/work/restart-validation.log')) + '\n').encode()
+    def contained_launch(payload: bytes) -> str:
+        rank_command = step_shared_mpi_command(command_environment, payload,
+            work=output, scratch=attempt / 'scratch', ranks_per_node=ranks_per_node,
+            shm_root=step_shm_root)
+        return _quote((*common, '--export=NONE', str(shell), '-c', rank_command, 'ambit-rank')) + ' "$step_nonce"'
+    execution_command = contained_launch(task_program)
+    restart_command = contained_launch(checker_program)
     def output_path(name: str) -> str:
-        return shlex.quote(str(output / name)) if script is not None else name
+        return shlex.quote(str(output / name))
     lines = (
         f"#!{shell}",
         "set -u",
         f"cd {shlex.quote(str(attempt))}",
         "set +e",
-        *(("IFS= read -r step_nonce < /proc/sys/kernel/random/uuid || exit 71",
-           "[ \"${#step_nonce}\" -eq 36 ] || exit 71") if script is not None else ()),
+        "IFS= read -r step_nonce < /proc/sys/kernel/random/uuid || exit 71",
+        "[ \"${#step_nonce}\" -eq 36 ] || exit 71",
         f"{execution_command} > {output_path('task.stdout')} 2> {output_path('task.stderr')}",
         "execution_rc=$?",
         "printf '%s\\n' \"$execution_rc\" > execution.returncode",
         "restart_rc=125",
         "if [ \"$execution_rc\" -eq 0 ]; then",
-        *(("  IFS= read -r step_nonce < /proc/sys/kernel/random/uuid || exit 71",
-           "  [ \"${#step_nonce}\" -eq 36 ] || exit 71") if script is not None else ()),
+        "  IFS= read -r step_nonce < /proc/sys/kernel/random/uuid || exit 71",
+        "  [ \"${#step_nonce}\" -eq 36 ] || exit 71",
         f"  {restart_command} > {output_path('restart-validation.stdout')} 2> {output_path('restart-validation.stderr')}",
         "  restart_rc=$?",
         "else",
