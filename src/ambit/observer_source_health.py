@@ -98,6 +98,9 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
                 if not isinstance(context, FilesystemSensorContext):
                     raise ValueError('missing native filesystem context')
                 _context(context, profile, binding, channel)
+                from .slurm_observer_capture import filesystem_ring_capacity
+                if context.ring_buffer_capacity_bytes != filesystem_ring_capacity(profile):
+                    raise ValueError('native filesystem ring capacity disagrees with selected profile')
                 if context.sensor_instance_id != binding['filesystem_sensor_instance_id']:
                     raise ValueError('native filesystem producer identity disagrees')
                 records = build_filesystem_sensor_stream_from_bytes(

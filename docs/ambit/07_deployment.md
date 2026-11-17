@@ -1,5 +1,34 @@
 # AMBIT Deployment Design
 
+## Filesystem buffer candidate calibration — 2026-11-18
+
+Continuous native qualification may explicitly set
+`observer_control_continuous_profile.filesystem_ring_capacity_bytes=4194304`.
+Without the field the existing256KiB setting remains selected. Use a fresh
+qualification/spool/archive ID. The collector command, context and provenance
+must agree, and every loss counter must still be checked. This requires a fresh
+`prepare_slurm_observer_v01.sh` runtime build after transferring the Python
+changes; all current native C/BPF builds remain usable, including the corrected
+successful-exec collector. This candidate does not change installed selection.
+The existing release recipe still emits the original absent-field operating
+point; any later production admission must explicitly bind the calibrated choice.
+
+Before a new native attempt, run:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_observer_filesystem_buffer.py \
+  tests/ambit/test_slurm_observer_continuous_capture.py \
+  tests/ambit/test_slurm_observer_capture.py \
+  tests/ambit/test_filesystem_channel_runtime.py \
+  tests/ambit/test_observer_source_health.py \
+  tests/ambit/test_observer_archived_native_calibration.py
+```
+
+The user reports these six test modules pass. The larger capacity remains a hypothesis to test, not
+proof that the downstream drain rate is sufficient or that all loss was startup
+loss. No activity is filtered and no workload launch/readiness gate is added.
+
 Native attempt `obsh-20261117-cont-002` is retained after successful-exec
 startup failure before allocation. After the context pipe-sync regressions pass,
 transfer the corrected source and rebuild only `prepare_trusted_successful_exec_v01.sh`

@@ -1,5 +1,19 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Explicit continuous filesystem buffer candidate — 2026-11-18
+
+Capture profile v0.4 admits optional `filesystem_ring_capacity_bytes`, restricted
+to integer262144 or4194304. Absence retains262144 and preserves historical
+canonical profile bytes; v0.3 rejects the field. No native record ABI, capture
+session schema or loss-counter meaning changes. The selected size is used in
+the collector command, filesystem context and runtime provenance. Native source
+health replay refuses a context capacity different from the selected profile.
+Standalone filesystem production configuration still admits only its qualified
+256KiB point; a separate observer-candidate validator permits the4MiB trial
+without claiming native qualification. Candidate publication/activation and
+clean native qualification have not occurred. This is an additive profile input,
+not permission to reinterpret old captures as having a larger buffer.
+
 ## Archived native calibration inputs — 2026-11-17
 
 The administrative native driver adds paired --continuous-profile and

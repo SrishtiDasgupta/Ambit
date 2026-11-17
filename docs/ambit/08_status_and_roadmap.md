@@ -1,5 +1,28 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Explicit4MiB filesystem buffer trial prepared
+
+Retained native archive diagnostics passed; observed bursts and small ring
+capacity justify testing a larger buffer, but do not locate missing events in
+time. Added optional continuous-profile buffer selection, defaulting to the
+historical256KiB point, with candidate-only4MiB validation and exact command,
+context, provenance and source-replay agreement. Existing loss accounting is
+unchanged. Regression tests were added before the implementation; the user
+reports all six requested local test modules pass. A new Python observer runtime build is needed, not new native sensor
+builds. No new jobs or production activation have been performed.
+
+## 2026-11-18 — Six native streams archived; filesystem overflow remains
+
+Successful-exec startup is fixed in the rebuilt collector. In
+`obsh-20261118-cont-001`, all four hosts passed all six work/hook controls;
+all six streams reached archive with zero backlog/storage errors and exact
+plugstack restoration. Filesystem ring reservation losses of1736/3181/1447/3397
+on nodes4/5/6/7 prevented clean admission. The observed loss precedes userspace
+storage; its timing and performance cause still need diagnosis. A read-only
+retained-archive diagnostic is prepared on the Mac, not yet run. It submits no
+work and does not rewrite evidence. No new workflow pair or scientific result
+has been claimed.
+
 ## 2026-11-18 — Native continuous setup reaches successful-exec pipe defect
 
 Attempt `obsh-20261117-cont-002` accepted the corrected profile on nodes4–7.

@@ -1,5 +1,34 @@
 # AMBIT Production Readiness and Release Gates
 
+## Filesystem buffer candidate passes local checks — 2026-11-18
+
+Read-only retained-archive diagnosis passed on nodes4–7. The observed busiest
+one-second buckets contained2767–2952 filesystem events; the256KiB ring holds
+roughly385 records including ring headers. Missing-event timing remains unknown.
+An explicit optional v0.4 profile setting now selects a4MiB candidate without
+changing older profiles or standalone qualified filesystem settings. It is bound
+through command/context/provenance and checked by source replay. Tests cover
+legacy compatibility, invalid settings, real-pipe metadata, mismatched context
+and retention of native loss as incomplete. The user reports all six requested
+test modules pass. A new observer
+runtime archive build and fresh native clean-cell check are required; no native
+collector/BPF rebuild is needed. Production admission remains pending.
+
+## Continuous capture reaches native filesystem loss gate — 2026-11-18
+
+Attempt `obsh-20261118-cont-001` armed all six sources on nodes4–7. All
+six hook/work-control cases passed per host (jobs14654,14657,14655,14656), and
+all six streams closed, archived and reclaimed with no storage errors or pending
+bytes. Every inspected original plugstack checksum matched after restoration.
+The filesystem source reported ring reservation loss: node4=1736, node5=3181,
+node6=1447, node7=3397. Its userspace writes and ABI rejection counts were zero;
+all other collectors exited0. Capture admission correctly remains incomplete.
+The filesystem ring is fixed at256KiB, versus4MiB for process/success. These
+totals do not establish whether overflow occurred at startup or later. A fresh
+read-only archive diagnostic is prepared to inspect observed event timing and
+process comm distributions; missing-event timing remains unknown. No buffer,
+workload, filtering or readiness policy has been changed to force a pass.
+
 ## Successful-exec pipe startup correction pending verification — 2026-11-18
 
 `obsh-20261117-cont-002` passed profile decoding on nodes4–7 but stopped

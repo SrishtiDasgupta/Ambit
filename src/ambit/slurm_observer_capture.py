@@ -74,6 +74,9 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
             *(role + '_sha256' for role in _ROLES)}
     if continuous:
         keys.add('storage')
+        # Absent means the historical 256KiB setting. Never rewrite old profiles.
+        if 'filesystem_ring_capacity_bytes' in value:
+            keys.add('filesystem_ring_capacity_bytes')
     if (not isinstance(value, dict) or set(value) != keys or _canonical(value) != payload
             or value['schema_version'] != (CONTINUOUS_PROFILE if continuous else PROFILE)):
         raise ValueError('invalid passive capture profile schema or encoding')
@@ -95,7 +98,18 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
     if continuous:
         from .observer_capture_storage import decode_storage_policy
         value['storage'] = decode_storage_policy(value['storage'])
+        filesystem_ring_capacity(value)
     return value
+
+
+def filesystem_ring_capacity(profile: dict[str, object]) -> int:
+    """Return the declared legacy or candidate ring size without claiming qualification."""
+    capacity = profile.get('filesystem_ring_capacity_bytes', 262144)
+    if (type(capacity) is not int or capacity not in (262144, 4194304)
+            or ('filesystem_ring_capacity_bytes' in profile
+                and profile.get('schema_version') != CONTINUOUS_PROFILE)):
+        raise ValueError('invalid observer filesystem ring capacity')
+    return capacity
 
 
 def network_configuration(profile: dict, binding: dict) -> dict:
@@ -216,7 +230,7 @@ def collector_commands(profile: dict[str, object], binding: dict[str, object], r
         'filesystem': list(filesystem_collector_command(FilesystemChannelCollectorLaunchRequest(
             executable=Path(profile['filesystem_collector']), bpf_object=Path(profile['filesystem_bpf']),
             target_cgroup=Path(profile['capture_cgroup']), target_cgroup_id=binding['target_cgroup_id'],
-            ring_capacity_bytes=262144, drain_interval_microseconds=1000,
+            ring_capacity_bytes=filesystem_ring_capacity(profile), drain_interval_microseconds=1000,
             raw_output=root / 'filesystem/filesystem.raw',
             terminal_output=root / 'filesystem/collector-terminal.json',
             stderr_output=root / 'filesystem/collector.stderr'), ready_fd)),
@@ -340,8 +354,12 @@ def run_passive_node_capture(
                 configuration = FilesystemChannelRuntimeConfiguration(
                     run_id=session_id, output_directory=directory, cluster_name=profile['cluster_name'],
                     target_cgroup=target, target_cgroup_id=binding['target_cgroup_id'],
-                    collector=Path(profile['filesystem_collector']), bpf_object=Path(profile['filesystem_bpf']))
-                configuration.validate()
+                    collector=Path(profile['filesystem_collector']), bpf_object=Path(profile['filesystem_bpf']),
+                    ring_capacity_bytes=filesystem_ring_capacity(profile))
+                if continuous:
+                    configuration.validate_observer_candidate()
+                else:
+                    configuration.validate()
                 publish_filesystem_metadata(directory / 'runtime-provenance.json', filesystem_provenance(configuration))
                 fs_started_at = datetime.now(timezone.utc)
                 fs_started_boot_ns = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)

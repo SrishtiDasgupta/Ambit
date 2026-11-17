@@ -2,6 +2,19 @@
 
 Date: 2026-11-17.
 
+The retained-event diagnostic completed on nodes4–7. Each used a256KiB
+filesystem ring; the busiest observed one-second buckets contained2767–2952
+events, and10280–13722 retained events preceded whole-capture readiness.
+The final loss counters cannot timestamp missing events, and process comm names
+do not establish actor identity or observer self-load. The evidence supports a
+bounded capacity trial, not a proven drain-rate diagnosis. New continuous
+profiles can explicitly select4MiB through `filesystem_ring_capacity_bytes`;
+absent-field profiles retain256KiB. Command/context/provenance use the selected
+size and replay rejects disagreement. File/pipe durability, all loss counters
+and workload behavior are unchanged. The user reports all six requested local
+test modules pass; the native capacity trial remains pending. No production
+operating point is promoted by this code.
+
 Attempt `obsh-20261117-cont-002` accepted the profile but stopped during
 successful-exec startup on all four hosts, before test allocation. Process
 records were archived and reclaimed; that partial result does not qualify the

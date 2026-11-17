@@ -65,6 +65,13 @@ class FilesystemChannelRuntimeConfiguration:
     stop_timeout_seconds: int = 15
 
     def validate(self) -> None:
+        self._validate_operating_point((FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01,))
+
+    def validate_observer_candidate(self) -> None:
+        """Validate the explicit observer trial; this establishes no platform claim."""
+        self._validate_operating_point((FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01, 4_194_304))
+
+    def _validate_operating_point(self, ring_capacities: tuple[int, ...]) -> None:
         if (
             not isinstance(self.run_id, str)
             or _SAFE_RUN_ID.fullmatch(self.run_id) is None
@@ -93,7 +100,8 @@ class FilesystemChannelRuntimeConfiguration:
         ):
             raise FilesystemChannelRuntimeError("target cgroup ID is invalid")
         if (
-            self.ring_capacity_bytes != FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01
+            type(self.ring_capacity_bytes) is not int
+            or self.ring_capacity_bytes not in ring_capacities
             or self.drain_interval_microseconds
             != FILESYSTEM_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01
         ):
