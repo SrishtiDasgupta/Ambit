@@ -1,0 +1,155 @@
+---
+- name: Exercise isolated synthetic storage and worker restart without starting jobs
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_storage_probe_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
+    observer_storage_probe_local_parent: /var/lib/ambit/storage-qualification
+    observer_storage_probe_runtime_destination: '{{ observer_storage_probe_local_parent }}/{{ observer_storage_probe_id }}-runtime.pyz'
+    observer_storage_probe_mac_report: '{{ playbook_dir }}/../../temp/{{ observer_storage_probe_id }}-{{ inventory_hostname }}.json'
+  tasks:
+    - name: Require explicit source pins fresh ID and reviewed host scope
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == observer_storage_probe_hosts | sort
+          - observer_storage_probe_id is match('^obs-store-[a-z0-9-]{1,48}$')
+          - observer_storage_probe_local_parent == '/var/lib/ambit/storage-qualification'
+          - observer_storage_probe_runtime is match('^/[A-Za-z0-9._/-]+$')
+          - observer_storage_probe_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - observer_storage_probe_archive_parent is match('^/[A-Za-z0-9._/-]+$')
+          - "'..' not in observer_storage_probe_archive_parent.split('/')"
+
+    - name: Inspect Mac runtime and previous report without following aliases
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: ['{{ observer_storage_probe_runtime }}', '{{ observer_storage_probe_mac_report }}']
+      delegate_to: localhost
+      become: false
+      register: observer_storage_probe_mac_stats
+
+    - name: Require exact runtime bytes and preserve previous report
+      ansible.builtin.assert:
+        that:
+          - observer_storage_probe_mac_stats.results[0].stat.isreg | default(false)
+          - not observer_storage_probe_mac_stats.results[0].stat.islnk | default(true)
+          - observer_storage_probe_mac_stats.results[0].stat.checksum == observer_storage_probe_runtime_sha256
+          - not observer_storage_probe_mac_stats.results[1].stat.exists
+
+    - name: Inspect fixed local qualification ancestors
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: [/var, /var/lib, /var/lib/ambit, /var/lib/ambit/storage-qualification]
+      register: observer_storage_probe_parent_stats
+
+    - name: Require protected existing local ancestors
+      ansible.builtin.assert:
+        that:
+          - >-
+            not item.stat.exists or
+            (item.stat.isdir | default(false) and not item.stat.islnk | default(true) and
+             item.stat.uid | default(-1) == 0 and not item.stat.wgrp and not item.stat.woth)
+      loop: '{{ observer_storage_probe_parent_stats.results }}'
+
+    - name: Create only absent local qualification ancestors
+      ansible.builtin.file:
+        path: '{{ item.item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+      when: not item.stat.exists
+      loop: '{{ observer_storage_probe_parent_stats.results }}'
+
+    - name: Inspect exact fresh runtime and probe namespaces
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop:
+        - '{{ observer_storage_probe_runtime_destination }}'
+        - '{{ observer_storage_probe_local_parent }}/{{ observer_storage_probe_id }}'
+        - '{{ observer_storage_probe_archive_parent }}/{{ observer_storage_probe_id }}/{{ inventory_hostname }}'
+      register: observer_storage_probe_old
+
+    - name: Refuse namespace or artifact reuse
+      ansible.builtin.assert:
+        that: [not item.stat.exists]
+      loop: '{{ observer_storage_probe_old.results }}'
+
+    - name: Copy pinned Mac runtime into a fresh root-owned qualification file
+      ansible.builtin.copy:
+        src: '{{ observer_storage_probe_runtime }}'
+        dest: '{{ observer_storage_probe_runtime_destination }}'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Verify root runtime before executing the isolated storage probe
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,os,runpy,stat,sys
+            from pathlib import Path
+            runtime,pin,local,archive,label,host=sys.argv[1:]
+            if os.uname().nodename!=host: raise ValueError('actual host and inventory disagree')
+            path=Path(runtime)
+            parent=os.open('/',os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+            try:
+                for part in path.parts[1:-1]:
+                    child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=parent)
+                    os.close(parent);parent=child;info=os.fstat(parent)
+                    if info.st_uid!=0 or info.st_mode&0o022: raise ValueError('unsafe runtime ancestry')
+                fd=os.open(path.name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=parent)
+                try:
+                    info=os.fstat(fd)
+                    if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1 or info.st_mode&0o022:
+                        raise ValueError('unsafe runtime custody')
+                    digest=hashlib.sha256()
+                    with os.fdopen(os.dup(fd),'rb') as stream:
+                        for block in iter(lambda:stream.read(1048576),b''): digest.update(block)
+                    after=os.fstat(fd)
+                    if (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns)!=(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns):
+                        raise ValueError('runtime changed during verification')
+                    if digest.hexdigest()!=pin: raise ValueError('runtime digest disagrees')
+                finally: os.close(fd)
+            finally: os.close(parent)
+            sys.path.insert(0,runtime)
+            sys.argv=['ambit-observer-storage-probe','--local-parent',local,'--archive-parent',archive,'--probe-id',label]
+            runpy.run_module('src.ambit.observer_storage_probe',run_name='__main__')
+          - '{{ observer_storage_probe_runtime_destination }}'
+          - '{{ observer_storage_probe_runtime_sha256 }}'
+          - '{{ observer_storage_probe_local_parent }}'
+          - '{{ observer_storage_probe_archive_parent }}'
+          - '{{ observer_storage_probe_id }}'
+          - '{{ inventory_hostname }}'
+        chdir: /
+      async: 240
+      poll: 2
+      failed_when: false
+      register: observer_storage_probe_execution
+
+    - name: Preserve probe outcome including access or runtime failures on the Mac
+      ansible.builtin.copy:
+        content: '{{ {"probe_id": observer_storage_probe_id, "host": inventory_hostname, "runtime_sha256": observer_storage_probe_runtime_sha256, "archive_parent": observer_storage_probe_archive_parent, "execution": observer_storage_probe_execution, "scientific_measurement": false} | to_nice_json }}'
+        dest: '{{ observer_storage_probe_mac_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require scoped probe completion without claiming native capture admission
+      ansible.builtin.assert:
+        that:
+          - observer_storage_probe_execution.rc | default(-1) == 0
+          - (observer_storage_probe_execution.stdout | from_json).verification == 'scoped-storage-probe-pass'
+        fail_msg: 'Inspect {{ observer_storage_probe_mac_report }}; retain this ID and its test files. No workload or installed service was changed.'

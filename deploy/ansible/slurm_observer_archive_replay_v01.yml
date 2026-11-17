@@ -1,0 +1,143 @@
+---
+- name: Restore archived sensor bytes and audit native health without starting work
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_archive_replay_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
+    observer_archive_capture: '/var/lib/ambit/observer-sessions/{{ observer_archive_session_id }}/capture'
+    observer_archive_mac_report: '{{ playbook_dir }}/../../temp/{{ observer_archive_replay_id }}-{{ inventory_hostname }}.json'
+  tasks:
+    - name: Require exact reviewed scope and explicit fresh analysis location
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == observer_archive_replay_hosts | sort
+          - observer_archive_session_id is match('^obs-live-[a-z0-9-]{1,36}$')
+          - observer_archive_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - observer_archive_replay_id is match('^obs-replay-[a-z0-9-]{1,36}$')
+          - observer_archive_analysis_parent is match('^/[A-Za-z0-9._/-]+$')
+          - "'..' not in observer_archive_analysis_parent.split('/')"
+
+    - name: Load the exact staged release receipt for this host
+      ansible.builtin.set_fact:
+        observer_archive_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_archive_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+
+    - name: Require an explicitly continuous candidate and immutable runtime pin
+      ansible.builtin.assert:
+        that:
+          - observer_archive_release.schema_version == 'ambit.slurm-observer-release/v0.2'
+          - observer_archive_release.capture_profile.schema_version == 'ambit.slurm-observer-capture-profile/v0.4'
+          - observer_archive_release.release_id is match('^[0-9a-f]{64}$')
+          - observer_archive_release.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
+
+    - name: Inspect the fresh Mac result destination
+      ansible.builtin.stat:
+        path: '{{ observer_archive_mac_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: observer_archive_previous
+
+    - name: Refuse result receipt overwrite
+      ansible.builtin.assert:
+        that: [not observer_archive_previous.stat.exists]
+
+    - name: Pin the stopped capture manifest before reconstruction
+      ansible.builtin.stat:
+        path: '{{ observer_archive_capture }}/SHA256SUMS'
+        follow: false
+        checksum_algorithm: sha256
+      register: observer_archive_manifest
+
+    - name: Require sealed root-owned capture input
+      ansible.builtin.assert:
+        that:
+          - observer_archive_manifest.stat.isreg and not observer_archive_manifest.stat.islnk
+          - observer_archive_manifest.stat.uid == 0 and observer_archive_manifest.stat.nlink == 1
+          - observer_archive_manifest.stat.mode == '0400'
+
+    - name: Verify runtime custody then reconstruct and audit archived sources under new names
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,json,os,stat,sys
+            from pathlib import Path
+            release,runtime_pin,capture,manifest_pin,parent,label,host,expected_profile=sys.argv[1:]
+            if os.uname().nodename!=host:
+                raise ValueError('inventory host and actual host disagree')
+            runtime=Path('/opt/ambit/slurm-observer')/release/'runtime.pyz'
+            fd=os.open('/',os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+            try:
+                for part in runtime.parts[1:-1]:
+                    child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=fd)
+                    os.close(fd);fd=child;info=os.fstat(fd)
+                    if info.st_uid!=0 or info.st_mode&0o022: raise ValueError('unsafe runtime ancestry')
+                data=os.open(runtime.name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=fd)
+                try:
+                    info=os.fstat(data)
+                    if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1 or info.st_mode&0o022:
+                        raise ValueError('unsafe runtime bytes')
+                    digest=hashlib.sha256()
+                    with os.fdopen(os.dup(data),'rb') as stream:
+                        for block in iter(lambda:stream.read(1048576),b''): digest.update(block)
+                    after=os.fstat(data)
+                    if (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns)!=(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns):
+                        raise ValueError('runtime changed during verification')
+                    if digest.hexdigest()!=runtime_pin: raise ValueError('runtime pin disagrees')
+                finally: os.close(data)
+            finally: os.close(fd)
+            sys.path.insert(0,str(runtime))
+            from src.ambit.observer_capture_replay import materialize_capture
+            from src.ambit.observer_reconstructed_audit import audit_reconstructed_capture
+            from src.ambit.observer_segment_storage import FilesystemArchive
+            from src.ambit.observer_storage_io import read_bytes
+            from src.ambit.slurm_observer_release import verify_release
+            selected=verify_release(runtime.parent)
+            profile=json.loads(expected_profile)
+            if selected['capture_profile']!=profile:
+                raise ValueError('stage receipt and installed release disagree')
+            source=Path(capture)
+            if json.loads(read_bytes(source/'profile.json',0))!=profile or json.loads(read_bytes(source/'binding.json',0))['source_host']!=host:
+                raise ValueError('capture is not from the selected host/release')
+            output=Path(parent)/label
+            health_output=Path(parent)/(label+'-source-health.json')
+            if os.path.lexists(health_output): raise FileExistsError('refusing existing source health report')
+            result=materialize_capture(source,FilesystemArchive(Path(profile['storage']['archive']),create=False),output,
+                expected_manifest_sha256=manifest_pin)
+            result['output']=str(output)
+            result['output_manifest_sha256']=hashlib.sha256(read_bytes(output/'SHA256SUMS',0)).hexdigest()
+            result['native_source_audit']=audit_reconstructed_capture(output,health_output,
+                replay_manifest_sha256=result['output_manifest_sha256'],capture_manifest_sha256=manifest_pin)
+            result['source_health_report']=str(health_output)
+            print(json.dumps(result,sort_keys=True))
+          - '{{ observer_archive_release.release_id }}'
+          - '{{ observer_archive_release.artifacts["runtime.pyz"] }}'
+          - '{{ observer_archive_capture }}'
+          - '{{ observer_archive_manifest.stat.checksum }}'
+          - '{{ observer_archive_analysis_parent }}'
+          - '{{ observer_archive_replay_id }}'
+          - '{{ inventory_hostname }}'
+          - '{{ observer_archive_release.capture_profile | to_json }}'
+        chdir: /
+      async: 1800
+      poll: 2
+      register: observer_archive_result
+
+    - name: Save byte replay and separate source health without declaring workflow attribution or task utility
+      ansible.builtin.copy:
+        content: '{{ observer_archive_result.stdout | from_json | to_nice_json }}'
+        dest: '{{ observer_archive_mac_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report reconstruction and source health scope only
+      ansible.builtin.debug:
+        msg: 'Saved {{ observer_archive_mac_report }}; inspect native_source_audit.all_sources_clean separately from transfer completion; workflow attribution and task utility remain unestablished.'

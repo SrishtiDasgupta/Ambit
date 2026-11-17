@@ -43,6 +43,12 @@ def session_plan(session_id: str, release: dict) -> dict:
     # Each of the six existing sources has its own graceful wait and, on
     # timeout, a bounded final reap. Preserve room for final evidence closure.
     stop_grace = 6 * (release['capture_profile']['stop_timeout_seconds'] + 5) + 30
+    runtime_max = 7500
+    if release['capture_profile']['schema_version'] == 'ambit.slurm-observer-capture-profile/v0.4':
+        policy = release['capture_profile']['storage']
+        stop_grace += (6 * (release['capture_profile']['stop_timeout_seconds'] + policy['worker_stop_seconds'] + 5)
+            + policy['delivery_grace_seconds'] + policy['workers'] * (policy['worker_stop_seconds'] + 5))
+        runtime_max = release['capture_profile']['maximum_seconds'] + stop_grace + 60
     bootstrap = 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__")'
     prefix = ['/usr/bin/python3.10', '-I', '-S', '-c', bootstrap, str(installed / 'runtime.pyz')]
     commands = {
@@ -62,13 +68,16 @@ def session_plan(session_id: str, release: dict) -> dict:
             # TERM goes only to the owner, which closes its six children in
             # order. Systemd may KILL remaining observer children after the
             # complete bounded owner cleanup allowance; work is in other units.
-            'Restart=no\nKillMode=mixed\nTimeoutStopSec=' + str(stop_grace) + '\nRuntimeMaxSec=7500\n'
+            'Restart=no\nKillMode=mixed\nTimeoutStopSec=' + str(stop_grace) + '\nRuntimeMaxSec=' + str(runtime_max) + '\n'
             'StandardOutput=append:' + str(root / (role + '-owner.log')) + '\n'
             'StandardError=append:' + str(root / (role + '-owner.stderr')) + '\n'
             'ExecStart=' + ' '.join(quote(item) for item in command) + '\n')
-    return dict(session_id=session_id, release_id=release_id, root=str(root), commands=commands,
+    result = dict(session_id=session_id, release_id=release_id, root=str(root), commands=commands,
         units=units, unit_names={role: 'ambit-' + session_id + '-' + role + '.service' for role in units},
         candidate=release['plugstack'], stop_timeout_seconds=stop_grace, scientific_measurement=False)
+    if release['capture_profile']['schema_version'] == 'ambit.slurm-observer-capture-profile/v0.4':
+        result['setup_timeout_seconds'] = 12 * release['capture_profile']['readiness_timeout_seconds'] + 30
+    return result
 
 
 def safe_read(path: Path, *, maximum: int = 67108864) -> bytes:
@@ -171,6 +180,11 @@ def owner_pid(plan: dict, role: str) -> int:
 def check_ready(plan: dict, release: dict) -> dict:
     root = Path(plan['root'])
     owners = {role: owner_pid(plan, role) for role in plan['units']}
+    continuous = release['capture_profile']['schema_version'] == 'ambit.slurm-observer-capture-profile/v0.4'
+    # The atomic v0.4 ready checkpoint follows all startup checks. Binding-file
+    # publication alone is an earlier checkpoint and must never release work.
+    storage_ready = (json.loads(safe_read(root / 'capture/capture-ready.json', maximum=65536))
+        if continuous else None)
     binding = json.loads(safe_read(root / 'capture/binding.json', maximum=65536))
     roles = {'process': 'process_collector', 'success': 'successful_exec_collector',
              'filesystem': 'filesystem_collector', 'network-dns': 'network_dns_collector',
@@ -202,9 +216,59 @@ def check_ready(plan: dict, release: dict) -> dict:
     endpoint = (SOCKET_PARENT / 's').lstat()
     if not stat.S_ISSOCK(endpoint.st_mode) or endpoint.st_uid != 0 or stat.S_IMODE(endpoint.st_mode) != 0o600:
         raise ValueError('observer notice endpoint is unavailable')
+    if continuous:
+        verify_storage_ready(plan, release, binding, storage_ready, owners['capture'])
     return dict(session_id=plan['session_id'], owners=owners, collectors=children,
                 verification='setup-ready-not-source-semantic-qualification',
                 scientific_measurement=False)
+
+
+def verify_storage_ready(plan: dict, release: dict, binding: dict, checkpoint: dict, owner: int) -> None:
+    """Recheck only owned observer actors, never a Slurm job or workflow."""
+    profile = release['capture_profile']
+    if (checkpoint.get('schema_version') != 'ambit.slurm-observer-capture-ready/v0.1'
+            or binding.get('schema_version') != 'ambit.slurm-observer-capture-session/v0.4'
+            or checkpoint.get('capture_owner_pid') != owner
+            or checkpoint.get('binding_sha256') != hashlib.sha256(canonical(binding)).hexdigest()
+            or checkpoint.get('profile_sha256') != hashlib.sha256(canonical(profile)).hexdigest()
+            or checkpoint.get('measurement_complete') is not False
+            or set(checkpoint.get('recording_readers', {})) != set(binding['collector_pids'])
+            or len(checkpoint.get('delivery_workers', [])) != profile['storage']['workers']):
+        raise ValueError('continuous storage readiness binding disagrees')
+    root = Path(plan['root']) / 'capture'
+    actors = [(actor, 'src.ambit.observer_recording_worker', root / channel / 'recording-configuration.json')
+        for channel, actor in checkpoint['recording_readers'].items()]
+    actors += [(actor, 'src.ambit.observer_delivery_worker', root / 'storage-delivery-configuration.json')
+        for actor in checkpoint['delivery_workers']]
+    seen = set(binding['collector_pids'].values()) | {owner}
+    for actor, module, configuration in actors:
+        pid, argv = actor['pid'], actor['command']
+        if (type(pid) is not int or pid <= 1 or pid in seen or not isinstance(argv, list)
+                or argv[:6] != plan['commands']['capture'][:6] or argv[6:7] != [module]):
+            raise ValueError('invalid storage actor identity or command')
+        seen.add(pid)
+        tail = argv[7:]
+        if len(tail) % 2 or len(set(tail[::2])) != len(tail[::2]):
+            raise ValueError('invalid storage actor arguments')
+        options = dict(zip(tail[::2], tail[1::2]))
+        expected = {'--configuration', '--configuration-sha256', '--trusted-uid'}
+        expected |= {'--record-fd', '--ready-fd'} if 'recording_worker' in module else {'--report'}
+        if (set(options) != expected or options['--configuration'] != str(configuration)
+                or options['--configuration-sha256'] != hashlib.sha256(safe_read(configuration)).hexdigest()
+                or options['--trusted-uid'] != '0'):
+            raise ValueError('storage actor configuration disagrees')
+        proc = Path('/proc') / str(pid)
+        before = (proc / 'stat').read_text()
+        fields = before[before.rindex(')') + 2:].split()
+        actual = (proc / 'exe').stat()
+        python = Path(plan['commands']['capture'][0]).stat()
+        command_line = (proc / 'cmdline').read_bytes().rstrip(b'\0').split(b'\0')
+        if (int(fields[1]) != owner or fields[0] in ('Z', 'X')
+                or (actual.st_dev, actual.st_ino) != (python.st_dev, python.st_ino)
+                or command_line != [os.fsencode(value) for value in argv]
+                or before.rsplit(') ', 1)[1].split()[19] !=
+                    (proc / 'stat').read_text().rsplit(') ', 1)[1].split()[19]):
+            raise ValueError('storage actor is not the live owned process')
 
 
 def require_reviewed_stack(original: bytes, plan: dict, *, previous_release: dict | None = None) -> None:
@@ -213,7 +277,8 @@ def require_reviewed_stack(original: bytes, plan: dict, *, previous_release: dic
     if previous_release is not None:
         previous_id=previous_release.get('release_id')
         if (not isinstance(previous_id,str) or re.fullmatch('[0-9a-f]{64}',previous_id) is None
-                or previous_release.get('schema_version')!='ambit.slurm-observer-release/v0.1'):
+                or previous_release.get('schema_version') not in
+                    ('ambit.slurm-observer-release/v0.1', 'ambit.slurm-observer-release/v0.2')):
             raise ValueError('invalid reviewed previous release')
         expected=optional_stack(Path('/opt/ambit/slurm-observer')/previous_id/'observer.so')
         if previous_release.get('plugstack')!=expected.decode() or original!=expected:
@@ -330,7 +395,7 @@ def main(argv: list[str] | None = None) -> int:
                     raise ValueError('optional hook is not the selected installed configuration')
                 result = check_ready(plan, release)
             elif args.action == 'ready':
-                deadline = time.monotonic() + 225
+                deadline = time.monotonic() + plan.get('setup_timeout_seconds', 225)
                 while True:
                     try:
                         result = check_ready(plan, release)

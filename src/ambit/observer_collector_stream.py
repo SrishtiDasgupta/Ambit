@@ -1,0 +1,148 @@
+"""Bounded, record-aligned ingestion from an observer-owned collector pipe.
+
+This adapter knows transport framing, not event semantics or workflow identity.
+The capture owner must authenticate the source context and choose a supported
+native ABI before constructing it. EOF is transport closure, never proof that
+the native channel was clean. No archive access occurs on this input path.
+"""
+from __future__ import annotations
+
+import fcntl
+import os
+import stat
+
+from .observer_segment_storage import MAX_RECORD, SegmentWriter
+from .observer_storage_io import write_new
+from .slurm_observer_service import _canonical
+
+
+class CollectorStream:
+    """Drain bounded batches; call poll from the owner's readiness/idle loop.
+
+    Only a nonblocking read pipe is accepted. The caller retains ownership of
+    its descriptor; this object owns a duplicate. Each poll reads at most 64KiB,
+    so an active channel cannot indefinitely monopolize the polling loop.
+    A production owner must schedule channels independently when disk stalls
+    are possible. This class does not launch, signal or wait for workloads.
+    """
+
+    def __init__(self, descriptor: int, writer: SegmentWriter, *, encoding: str,
+                 record_bytes: int | None = None, initial_bytes: bytes = b'') -> None:
+        if (encoding not in ('jsonl', 'fixed')
+                or (encoding == 'jsonl' and record_bytes is not None)
+                or (encoding == 'fixed' and (type(record_bytes) is not int
+                    or not 1 <= record_bytes <= MAX_RECORD))):
+            raise ValueError('unsupported native record framing')
+        if not isinstance(initial_bytes, bytes) or len(initial_bytes) > MAX_RECORD + 65536:
+            raise ValueError('invalid bounded collector context prefix')
+        info = os.fstat(descriptor)
+        flags = fcntl.fcntl(descriptor, fcntl.F_GETFL)
+        if (not stat.S_ISFIFO(info.st_mode) or info.st_uid != writer.store.uid
+                or flags & os.O_ACCMODE != os.O_RDONLY or not flags & os.O_NONBLOCK):
+            raise ValueError('collector transport requires an owned nonblocking read pipe')
+        if writer.closed or writer.failed:
+            raise ValueError('storage writer is closed or failed')
+        self.fd = os.dup(descriptor)
+        os.set_inheritable(self.fd, False)
+        self.writer = writer
+        self.encoding = encoding
+        self.record_bytes = record_bytes
+        self.pending = bytearray()
+        self.bytes_read = 0
+        self.records_written = 0
+        self.closed = False
+        # The owner may have read the first context before constructing its
+        # authenticated source bundle. Preserve every consumed byte exactly once.
+        try:
+            for offset in range(0, len(initial_bytes), 65536):
+                block = initial_bytes[offset:offset + 65536]
+                self.bytes_read += len(block)
+                self.pending.extend(block)
+                self._consume()
+        except Exception as error:
+            self._fail(type(error).__name__ + ': ' + str(error)[:512])
+            raise
+
+    def _report(self, status: str) -> dict:
+        return dict(schema_version='ambit.observer-collector-transport/v0.1',
+            stream_id=self.writer.stream_id, encoding=self.encoding,
+            record_bytes=self.record_bytes, status=status, bytes_read=self.bytes_read,
+            records_written=self.records_written, pending_bytes=len(self.pending),
+            native_channel_clean=None, measurement_complete=False)
+
+    def _release(self) -> None:
+        self.closed = True
+        os.close(self.fd)
+        self.fd = -1
+
+    def _fail(self, reason: str) -> None:
+        # Preserve only the bounded, unadmitted transport tail. A failed append
+        # may already have written part of its storage frame; abort preserves
+        # that active segment too. Recovery must not concatenate these blindly.
+        try:
+            if self.pending:
+                write_new(self.writer.directory / 'transport-tail.bin', bytes(self.pending))
+            report = self._report('incomplete')
+            report['reason'] = reason
+            write_new(self.writer.directory / 'transport-failure.json', _canonical(report))
+        finally:
+            try:
+                self.writer.abort()
+            finally:
+                self._release()
+
+    def _consume(self) -> None:
+        offset = 0
+        try:
+            while offset < len(self.pending):
+                if self.encoding == 'jsonl':
+                    end = self.pending.find(b'\n', offset)
+                    if end < 0:
+                        if len(self.pending) - offset >= MAX_RECORD:
+                            raise ValueError('native record exceeds framing bound')
+                        break
+                    end += 1
+                else:
+                    end = offset + self.record_bytes
+                    if end > len(self.pending):
+                        break
+                if end - offset > MAX_RECORD:
+                    raise ValueError('native record exceeds framing bound')
+                self.writer.append(bytes(self.pending[offset:end]))
+                self.records_written += 1
+                offset = end
+        finally:
+            # Consume only fully admitted records, including when a later
+            # record fails. Exact pending bytes remain for the failure report.
+            del self.pending[:offset]
+
+    def poll(self, *, now: float | None = None) -> dict:
+        """Read one batch and rotate on idle; never wait for archive delivery."""
+        if self.closed:
+            raise ValueError('collector transport is closed')
+        try:
+            self.writer.rotate_if_due(now=now)
+            try:
+                chunk = os.read(self.fd, 64 * 1024)
+            except (BlockingIOError, InterruptedError):
+                return self._report('idle')
+            if chunk:
+                self.bytes_read += len(chunk)
+                self.pending.extend(chunk)
+                self._consume()
+                return self._report('active')
+            if self.pending:
+                raise ValueError('collector EOF contains an incomplete native record')
+            self.writer.close()
+            report = self._report('eof')
+            write_new(self.writer.directory / 'transport-terminal.json', _canonical(report))
+            self._release()
+            return report
+        except Exception as error:
+            self._fail(type(error).__name__ + ': ' + str(error)[:512])
+            raise
+
+    def abort(self) -> None:
+        """Stop this storage adapter; never signal its producer or workload."""
+        if not self.closed:
+            self._fail('capture owner aborted transport before observed EOF')

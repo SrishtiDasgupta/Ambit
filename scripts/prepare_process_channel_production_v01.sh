@@ -96,6 +96,7 @@ done
 
 (
     cd "$project_root"
+    sha256sum src/ambit/sensors/collector_record_output_v01.h
     find src/ambit/sensors/process_lifecycle -type f -print0 \
         | sort -z \
         | xargs -0 sha256sum
@@ -103,6 +104,7 @@ done
 
 {
     echo "schema=ambit.process-channel-production-build/v0.1"
+    echo "collector_record_output_v01.h_sha256=$(sha256sum "$project_root/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     echo "build_label=$build_label"
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
     echo "runtime_source_manifest_sha256=$(sha256sum "$source_manifest" | cut -d ' ' -f 1)"

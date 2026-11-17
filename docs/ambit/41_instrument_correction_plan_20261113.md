@@ -7,6 +7,75 @@ the recent launch-specific repair sequence; C0–C8 identifiers below remain as
 the obligation ledger, not a second competing queue. The user explicitly put
 observer independence and prevention of cross-run contamination first.
 
+Storage implementation now follows
+[continuous observation storage and concurrent transfer](44_continuous_observation_storage.md).
+This is the agreed P3/C5 design supporting P0-A/P1: writer-controlled rollover,
+independent source streams, concurrent idempotent transfer, durable acknowledgement
+before local removal, archived replay and explicit loss. It is not a new top-level
+TODO, a database commitment or a completed implementation. Evaluate existing
+components before integrating storage. The sealed-tree-only archive draft was
+removed in favor of the shared segmented pipeline.
+
+Storage checkpoint — 2026-11-17: user reports foundation/zipapp, pipe ingestion
+and earlier source/archive checks passed. The first worker-kill probe exposed a
+crash-left hard-link metadata publication bug, independently confirmed from retained
+inodes and queue state. Exclusive atomic metadata rename and two actual process
+death regressions are now added; their verification precedes any native probe.
+The unrelated unsafe-parent test exception expectation is also corrected.
+The user now reports the publication/probe and all requested affected storage
+checks pass. Next run the isolated native backend probe from document07; backend
+admission and selected-release qualification are still pending.
+
+Native follow-up: probe001 failed before any acknowledgement on all14 hosts.
+Diagnostic001 establishes local success and errno22 on the archive's exclusive
+rename operation. Archive-only conditional publication with verified interrupted
+alias recovery is now implemented; local publication is unchanged. New regression
+checks and a fresh native probe precede backend admission. This remains P3/C5
+storage work, not a new sensor family or workflow-control change.
+The user now reports archive/segment and corrected delivery/probe/bootstrap checks
+pass. Run a fresh runtime002/native probe002 next. Backend and capture admission
+remain pending until actual reports are inspected; retain failed001 unchanged.
+
+Native probe002 is now inspected and passes on all14 hosts:84 unique synthetic
+streams,5376 exact replayed records, empty queues and successful owned-worker
+interruption/replacement/clean shutdown. The scoped per-host NFS storage exercise
+is complete. Cross-client same-object locking, capacity/overhead, actual native
+collector calibration and selected continuous-capture admission remain open.
+The next same-object login/node4 gate is now implemented using runtime002,
+without a new runtime build. Its actual-program portable regressions and native
+execution are pending; document07 contains the commands. Capture capacity/overhead
+is checked under representative capture/workflow conditions rather than expanding
+this into a general storage benchmark.
+Cross-client001 is now inspected and passes all phases on login/node4, closing
+that scoped lock/duplicate/conflict/readback gate. Next connect real-sensor
+calibration to v0.4 reconstructed inputs; the legacy driver still reads raw local
+paths and generates v0.3. Preserve the existing independent actor/resource
+controls rather than substituting a file-transfer or source-health-only pass.
+The explicit v0.4 candidate-profile/reconstruction route is now implemented in
+the existing native calibration driver/play, with independent controls retained.
+New tests are pending. After they pass, build/stage the six pipe-capable native
+collectors and complete runtime, then run clean native cells through the archive.
+Continuous native fault/survivor cells remain unqualified; legacy fault results
+must not be presented as proof of that new transport path.
+
+Earlier storage checkpoint — 2026-11-17: user reports foundation/zipapp, pipe ingestion
+and C output/process serialization/cleanup tests passed;
+read-only capacity inspection001 passed on all14 hosts. Optional native output,
+independent delivery process tests passed. V0.4 capture now connects source-bound
+reader subprocesses and concurrent workers locally; user reports corrected
+integration tests pass. Archive byte reconstruction and versioned release/session
+deployment wiring tests pass according to the user. Native semantic source checks
+also pass. A pinned reconstructed-file audit and separate report are now connected
+to the archive replay play; new file/CLI/bootstrap regressions await execution.
+The user now reports reconstructed-file/CLI/bootstrap checks pass. An isolated
+actual-backend probe with two workers, owned interruption/restart and exact replay
+is prepared; its portable tests and native run remain pending. Next run this
+scoped test, finish native calibration through reconstructed paths and qualify actual archive
+access/durability/concurrency and live
+capture. The existing installed cap is not removed by library tests. Roughly
+42.72 GiB shared free space cannot sustain indefinite recording at observed
+pool rates; capacity/retention remains an explicit admission requirement.
+
 Job14561 demonstrated foreign-file access in the former fixed worker environment.
 Jobs14562–14563 demonstrated scoped read isolation and task/restart success in a
 changed contained environment. Pair005 then showed the AMBIT rank hook denying
@@ -66,6 +135,18 @@ below describe evidence available at their date; this section and the active
 priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
+
+**Storage foundation under P3 implemented; native output integration next.**
+Document44 now has a shared segmented writer, per-host durable SQLite metadata
+queue, concurrent idempotent filesystem transfers, verified retention and archived
+record iteration. Real-file/process failure regressions are written; execution
+is pending. The old sealed-tree-only draft was removed. Run these tests and the
+read-only storage preflight; next connect the existing collectors, a bounded
+delivery service and explicit storage policy through a new live profile. The
+installed cap is unchanged until that path is qualified. Afterward return to both
+workflow audits: capture-window completeness, truncated arguments, deterministic
+credential finalization, and source losses/unsupported events. Do not equate any
+of these with measured zero excess or recover old absent records by relabelling.
 
 **Next actionable gate: passive pair preparation and run, not socket expansion.**
 User explicitly prioritizes ordinary deterministic and genuine model-driven

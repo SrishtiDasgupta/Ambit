@@ -11,10 +11,17 @@
     observer_release_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
     observer_release_incoming: '/var/lib/ambit/deployment/slurm-observer/{{ observer_release_stage_id }}'
     observer_release_report: '{{ playbook_dir }}/../../temp/{{ observer_release_stage_id }}-{{ inventory_hostname }}.json'
-    observer_release_retained_roles: [process_collector, process_bpf, successful_exec_collector, successful_exec_bpf, cgroup_probe]
+    observer_release_retained_roles: >-
+      {{ ['process_bpf', 'successful_exec_bpf', 'cgroup_probe']
+         if observer_release_storage_policy is defined else
+         ['process_collector', 'process_bpf', 'successful_exec_collector', 'successful_exec_bpf', 'cgroup_probe'] }}
     # New filesystem/network pairs must be supplied together. Never reuse the
     # older production pairs discovered in the read-only preflight.
-    observer_release_override_roles: [filesystem_collector, filesystem_bpf, network_dns_collector, network_dns_bpf, network_connect_shutdown_collector, network_connect_shutdown_bpf, network_lifecycle_transfer_collector, network_lifecycle_transfer_bpf, observer.so, runtime.pyz]
+    observer_release_override_roles: >-
+      {{ ['filesystem_collector', 'filesystem_bpf', 'network_dns_collector', 'network_dns_bpf',
+          'network_connect_shutdown_collector', 'network_connect_shutdown_bpf',
+          'network_lifecycle_transfer_collector', 'network_lifecycle_transfer_bpf', 'observer.so', 'runtime.pyz']
+         + (['process_collector', 'successful_exec_collector'] if observer_release_storage_policy is defined else []) }}
     observer_release_parents:
       - /opt
       - /opt/ambit
@@ -34,6 +41,7 @@
           - observer_release_preflight_id is match('^obs-path-preflight-[a-z0-9-]{1,48}$')
           - observer_release_overrides is mapping
           - observer_release_overrides.keys() | list | sort == observer_release_override_roles | sort
+          - observer_release_storage_policy is not defined or observer_release_storage_policy is mapping
 
     - name: Load this host's saved read-only inventory
       ansible.builtin.set_fact:
@@ -60,7 +68,7 @@
               'cgroup_probe': observer_release_preflight.controller_profiles.process.artifacts.cgroup_probe} }}
         observer_release_sources: '{{ observer_release_overrides }}'
 
-    - name: Bind only the five retained roles with exact observed byte pins
+    - name: Bind only retained roles with exact observed byte pins
       ansible.builtin.set_fact:
         observer_release_sources: '{{ observer_release_sources | combine({item: {"path": observer_release_retained[item].path, "sha256": observer_release_retained[item].sha256}}) }}'
       loop: '{{ observer_release_retained_roles }}'
@@ -193,19 +201,34 @@
         mode: '0400'
         force: false
 
+    - name: Stage the explicit operator storage policy for a continuous candidate only
+      ansible.builtin.copy:
+        content: '{{ observer_release_storage_policy | to_json }}'
+        dest: '{{ observer_release_incoming }}/storage-policy.json'
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+      when: observer_release_storage_policy is defined
+
+    - name: Pin actual protected storage policy bytes
+      ansible.builtin.stat:
+        path: '{{ observer_release_incoming }}/storage-policy.json'
+        follow: false
+        checksum_algorithm: sha256
+      when: observer_release_storage_policy is defined
+      register: observer_release_policy_stat
+
     - name: Stage and independently reread the immutable candidate without activation
       ansible.builtin.command:
-        argv:
-          - /usr/bin/python3.10
-          - -I
-          - -S
-          - -c
-          - 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("src.ambit.slurm_observer_release",run_name="__main__")'
-          - '{{ observer_release_incoming }}/runtime.pyz'
-          - --incoming
-          - '{{ observer_release_incoming }}'
-          - --pins
-          - '{{ observer_release_incoming }}/pins.json'
+        argv: >-
+          {{ ['/usr/bin/python3.10', '-I', '-S', '-c',
+              'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("src.ambit.slurm_observer_release",run_name="__main__")',
+              observer_release_incoming + '/runtime.pyz', '--incoming', observer_release_incoming,
+              '--pins', observer_release_incoming + '/pins.json']
+             + (['--storage-policy', observer_release_incoming + '/storage-policy.json',
+                 '--storage-policy-sha256', observer_release_policy_stat.stat.checksum]
+                if observer_release_storage_policy is defined else []) }}
         chdir: /
       register: observer_release_staged
 

@@ -1,5 +1,415 @@
 # AMBIT Production Readiness and Release Gates
 
+## Corrected archive-native calibration regression passes — 2026-11-17
+
+User reports the affected archived-native calibration module passes after the
+fixture timestamp correction. The prior broader run had113 passing checks and
+four skips; production code was unchanged by that fixture fix. Next checkpoint
+is source commit/transfer, fresh reproducible Linux builds of all six pipe-capable
+collectors, explicit candidate staging and native clean-cell archive calibration.
+Those native source gates remain pending; scoped NFS storage and two-client
+publication passes do not establish them.
+
+## Archive calibration fixture timestamp correction — 2026-11-17
+
+User reports113 passes,4 skips and two failures while constructing the new wire
+fixture. Its filesystem open entry/exit times were moved into the controlled
+process lifetime, but the successful open's object_boot_ns stayed at the old
+time. Existing ABI validation correctly refused that contradictory record before
+archive/control replay ran. The fixture now shifts all related timestamps by one
+offset and leaves the absent-enrichment sentinel zero for failed opens. Production
+decoders and qualification behavior are unchanged. Corrected tests await rerun.
+
+## Native calibration archive route implemented; tests pending — 2026-11-17
+
+The existing qualification driver now accepts an explicit pinned complete v0.4
+candidate profile. Artifacts require canonical immutable modes and exact hashes;
+global capture scope, lifecycle bounds and fresh per-test spool/archive paths are
+checked. The installed sensor profile is not edited or silently rediscovered for
+this mode. After capture closure the driver reconstructs the archive, requires
+valid clean native sources, then runs its unchanged independent process/exec,
+file-object/outcome, socket and DNS controls on those verified original bytes.
+Transfer/source-health success alone cannot produce control qualification.
+
+The harness also accepts an explicitly pinned original notice-only AMBIT stack
+for exact temporary rollback, while preserving legacy input compatibility. Added
+site plugins, unknown stack shapes and wrong hashes remain refused. Optional
+continuous mode rejects mixed producer overrides and native failure-cell modes
+before any native action; legacy fault paths are unchanged. Observer-only unit
+budgets account for six readers/native producers and delivery shutdown. The
+longer outer async bound applies only to the new mode, not workflow jobs.
+
+New tests use valid native wire fixtures and demonstrate that missing actor or
+foreign file witnesses still fail after clean archive replay; they also cover
+invalid wire data, profile pins/scope, unsupported input combinations, exact
+notice-only rollback admission and actual rendered legacy/new Ansible arguments.
+These tests await execution. Native pipe-capable collector builds/staging,
+clean-cell archive calibration and later archive-fault admission remain pending.
+No source, selected service, Slurm configuration or workflow was changed by this
+local implementation.
+
+## Cross-client shared-object gate001 verified — 2026-11-17
+
+Inspected `temp/obs-cross-20261117-001.json`: all four phase outcomes have rc0.
+Actual login holder observes release; node4 observes the busy lock; subsequent
+identical publication succeeds and conflicting publication is refused. Login's
+independent readback confirms unchanged original hashes and final single-link,
+read-only, owned files. Both hosts use runtime pin
+db0bb92939f74849db8c891920371207716d49adfa73a20f7e34335f1d7fe7dc;
+calibration program pin is
+3fc1ec7126ac517bc71c592910781ec58bdad44437be0a9a6818b541a6201d49.
+
+This closes the exercised login/node4 same-object NFS lock/idempotence/conflict
+and readback gate. It does not establish all-client-pair behavior, power-loss
+durability, sustained capacity or native sensor visibility. The next implementation
+gap is connecting real-sensor calibration to verified v0.4 reconstructed archive
+inputs; its current driver still selects legacy v0.3 profiles/raw file paths.
+Independent process/filesystem/network controls must be preserved. No selected
+service or workflow result changed.
+
+## Same-object cross-client calibration prepared — 2026-11-17
+
+Added a login/node4 native procedure using the already retained runtime002 pins.
+Its actual-object lock barrier must exclude the second client, then identical
+publication must succeed and conflicting publication must leave originals intact.
+Final readback checks owner/mode/single-link custody on login. Fresh test files
+and only owned calibration helpers are used; no workload or service is controlled.
+Phase results and calibration-program/runtime pins are retained before assertions.
+
+Portable regressions execute the actual program with real processes and include
+a disabled-lock false-pass rejection, wrong runtime pin and ID-reuse refusal.
+Those tests and native execution remain pending. The14-host synthetic storage
+pass remains valid at its stated scope; no wider backend admission is inferred.
+
+## Native synthetic storage probe002 passes on all14 hosts — 2026-11-17
+
+Inspected every `temp/obs-store-20261117-002-<host>.json` receipt: execution rc0
+and scoped-storage-probe-pass on login/nodes4–16. All84 stream IDs are distinct;
+each stream replays64 records and has no remaining acknowledged local raw files.
+Total replay is5376 records, all queues are empty, every deliberate owned worker
+kill/replacement is observed, and surviving workers close with rc0/unforced.
+Per-host finite-batch elapsed time is17.99–22.16 seconds. Retained last-error
+entries are busy-lock BlockingIOError retries; all streams ultimately complete.
+
+This qualifies the exercised synthetic per-host storage/restart/replay path on
+the actual NFS mount. It does not qualify cross-client same-object locking,
+sustained rates, power-loss durability, native sensor loss/coverage or ordinary
+workflow independence. New native collector builds/calibration and selected v0.4
+capture admission remain pending; no workflow results or release promotion follow
+from this storage-only pass.
+
+## Corrected delivery lifecycle checks pass; fresh native probe002 next — 2026-11-17
+
+User reports delivery-worker, synthetic-probe and complete-archive checks pass
+after readiness confirmation was added. The preceding archive/segment checks
+also pass according to the user. The next action is a fresh Mac runtime002 and
+native probe002; runtime001 does not contain the archive correction/readiness
+changes. Original probe001 and diagnostic001 remain immutable retained results.
+No native backend, capture generation or full workflow is admitted by local tests.
+
+## Probe reaches replay completion; delivery startup handshake added — 2026-11-17
+
+User reports35 passes and one unclean-helper-stop failure. Retained pytest989
+worker2 reports all30 segments reclaimed, zero pending bytes and zero transfer
+errors. The probe raised only after archive occurrence replay, so that path
+completed. Replacement worker3 has empty stderr and no final report; the old
+failure record did not retain stop return codes, so its exact exit is unproved.
+
+The probe could stop a replacement during Python bootstrap before signal handlers
+were installed. Delivery CLI now optionally confirms readiness through an owned
+pipe after handlers, recovery and worker initialization. The probe waits for this
+confirmation for each owned worker before proceeding. New regression holds real
+initialization behind a barrier, requires no premature token, then confirms an
+immediate stop yields a clean report. Failure diagnostics now retain worker stop
+results. These corrections await tests; no workload wait or collector gate is added.
+
+## Saved publisher traceback identifies lock open failure — 2026-11-17
+
+User reports27 passes and one competing-identical-publisher failure. Retained
+pytest988 child stderr identifies FileNotFoundError/ENOENT at the combined
+O_CREAT/nonexclusive lock-open operation. The peer completed publication and
+the retained final file and lock are singly linked; this traceback does not
+establish loss or conflicting replacement.
+
+Lock acquisition now explicitly creates with O_CREAT|O_EXCL, then opens without
+O_CREAT only when the name already exists. Both paths retain no-follow,
+nonblocking open, owner/mode/link validation and the actual writer lock. No general
+ENOENT suppression or safety fallback is added. New regressions cover the observed
+call failure and symlink lock refusal; real competing-process tests remain the
+behavioral gate. Corrected tests await execution; native admission remains open.
+
+## Archive regressions: contention contract corrected; traceback pending — 2026-11-17
+
+User reports63 passes and two failures. The multi-stream transfer test still
+assumed every low-level attempt acknowledges immediately. Nonblocking archive
+metadata contention now legitimately retains a pending item with durable backoff;
+the test now requires eventual complete drainage and exact replay, and rejects
+other retry error types. A separate real-process barrier holds publication at its
+actual lock and checks no acknowledgement/reclamation before a successful retry.
+
+The identical competing-process failure is not diagnosed from the truncated
+summary. Full traceback was requested; the regression now preserves subprocess
+stdout/stderr files for inspection. No production change is made on an unproved
+cause. Corrected/new tests remain unrun; native qualification remains blocked.
+
+## Backend diagnostic identifies unsupported NFS rename flag — 2026-11-17
+
+Diagnostic001 passes metadata publication locally and returns errno22 from the
+exclusive rename operation on `/nfshome`. Retained workers show zero acknowledgements
+and all24 closed segments still pending on login. The failed operation therefore
+did not establish remote acceptance or permit local removal. This is a backend
+primitive incompatibility, not evidence of disk exhaustion or workload failure.
+
+Archive metadata now uses an explicit conditional-link publication protocol with
+per-object writer locks and exact-inode staging-alias recovery. It never replaces
+an existing destination and never admits arbitrary hard links. Local control
+publication retains exclusive atomic rename. New tests cover real process death,
+competing equal/conflicting writers, wrong recovery bytes, unsafe aliases/locks,
+and archive delivery with the exclusive rename primitive unavailable. Delivery
+reports now retain bounded original error detail and errno. These new tests have
+not run; a fresh native probe and cross-client locking/cache/durability admission
+remain required. No failed native archive is repaired or selected in place.
+
+## Native storage probe001 fails before any acknowledgement — 2026-11-17
+
+All14 retained Mac execution receipts report rc65 and a120-second timeout waiting
+for the first actual acknowledgement. No deliberate worker interruption or
+archive-only replay gate was reached. The pinned runtime matches the corrected
+exclusive-rename build. The root cause is not yet established from these receipts;
+do not label this a capacity problem or increase timeouts without diagnosis.
+
+A login-only diagnostic now reads failed worker/queue details and exercises the
+same pinned runtime's metadata publication on fresh local and archive paths. It
+writes only small new diagnostic files and preserves the failed probe. YAML
+parsing/diff checks pass; native diagnostic execution remains pending. No backend
+or selected capture generation is admitted.
+
+## Crash-safe publication and affected storage checks pass — 2026-11-17
+
+User reports all requested publication/probe/segment/delivery/capture/archive/
+reconstructed-audit/bootstrap tests pass after the exclusive-rename correction.
+The next action is the documented isolated White Lion backend probe using a fresh
+Mac-built runtime and synthetic test namespace. No native backend admission,
+capture qualification or selected-release change is established by this local pass.
+
+## Worker-kill probe exposed metadata publication failure — 2026-11-17
+
+User reports16 checks pass and two fail. Inspection of retained pytest985 files
+and the read-only SQLite ledger shows25 reclaimed segments and five pending
+segments, all belonging to one source. Its remote source-context.bin has two
+links: the final name and a crash-left .partial-index name point to the same inode.
+The killed uploader interrupted metadata's former link/unlink publication window.
+Readers correctly refuse that unsafe state; increasing timeouts cannot fix it.
+
+Metadata publication now uses the existing Linux/Darwin exclusive atomic rename
+primitive, keeping the final file singly linked. New real child-process death
+tests cut execution immediately before and after that rename. Existing unexplained
+hard links remain refused; retained failed evidence is unchanged. The second
+failure was a test expecting ValueError/OSError instead of the actual custody
+RuntimeError subclass; its exact expected exception is corrected.
+
+These corrections await tests. Native backend support for exclusive rename is
+still part of admission; there is no unsafe link/unlink fallback.
+
+## File checks pass; isolated backend probe prepared — 2026-11-17
+
+User reports reconstructed audit/replay/bootstrap tests pass. A synthetic storage
+probe now uses actual delivery processes, interrupts one after an acknowledgement,
+continues input and requires exact archive-only replay after local reclamation.
+Six source identities and test namespaces remain distinct; only owned helpers
+receive signals. The wrapper-only White Lion procedure is prepared but not run.
+
+New portable probe regressions await execution. Neither a backend nor a release
+is admitted. A finite synthetic pass cannot establish native visibility, every
+crash window, cross-client lock contention, sustained throughput, power-loss
+durability or workload independence. Those gates remain explicit.
+
+## Native source checks pass; reconstructed-file connection added — 2026-11-17
+
+User reports the source-health and existing capture tests pass. The new file/CLI
+adapter verifies a pinned sealed replay, original capture-pin provenance, exact
+transport counts and all member bytes before publishing a separate native-health
+report. Lazy source reads avoid keeping all six raw inputs together; existing
+semantic validators still require per-source analysis memory. The archive replay
+play now includes this audit, keeping its findings separate from transfer success.
+
+New file/CLI/bootstrap regressions await execution. Native backend custody,
+concurrent delivery performance and failure tests, new collector builds, and
+native qualification through reconstructed files remain open. No platform gate
+or full workflow coverage is claimed by these portable tests.
+
+## Archived native health adapter added; qualification remains pending — 2026-11-17
+
+The user reports the archive/release tests now pass, including the corrected
+archive CLI contract test. A separate source-health adapter now reuses existing
+process, successful-exec, filesystem and network decoders on custody-verified
+reconstructed bytes. It distinguishes valid incomplete sources from malformed
+sources and keeps native loss counters and collector exit statuses. Stopped
+process output with ring loss is incomplete; legacy executable schemas do not
+establish argument completeness. No workflow attribution or platform claim follows.
+
+New semantic regression tests are written and await execution. This adapter is
+currently an in-memory API, not yet a custody-verifying file CLI or native
+qualification integration. Those connections and real archive backend admission
+remain required before workflow reuse. No White Lion release has changed.
+
+## Capture tests pass; archive reconstruction and release wiring added — 2026-11-17
+
+User reports the corrected capture tests pass. Added archive-only reconstruction
+with manifest/source/payload validation, exact original bytes/counter sidecars and
+exclusive new output publication. Recording report v0.2 pins closure before remote
+delivery, allowing delayed completion without rewriting stopped capture evidence.
+Release v0.2 binds explicit policy and requires new native pipe-capable collectors;
+legacy release recipes remain unchanged. V0.4 readiness now has an atomic final
+checkpoint plus operator verification of live reader/transfer actors. Unit setup/
+shutdown budgets include those owned actors and bounded transfer grace. A new
+replay play writes only fresh, explicitly located derived files, without services
+or jobs. Native semantic health is not inferred from reconstructed bytes.
+
+New archive/release/staging/session/bootstrap tests are written but not run.
+Staging YAML parses with one action and unique names per task; diff checks pass.
+Native archived semantic-audit integration and real backend custody/locking/fsync/
+throughput/loss/overhead admission still precede workflow reuse. No selected
+White Lion release or original source evidence changed.
+
+## Integration test stop timing diagnosed from retained files — 2026-11-17
+
+User reports79 passing tests and one healthy-capture assertion failure. Retained
+pytest979 metadata independently shows all six collectors/readers exit0, all48
+segments reclaimed, archive publication complete and no storage errors/backlog.
+The positive test stopped on binding.json publication before final setup checks;
+the actual failure is the explicit setup-stop error, not transfer/reader failure.
+Corrected the positive test to use on_ready and added a distinct early-stop test
+that must remain incomplete despite successful storage closure. No production
+capture checks were weakened or changed. Corrected tests remain pending.
+
+## Continuous capture owner connected locally; new integration tests pending — 2026-11-17
+
+User reports independent worker/storage/observer zipapp tests passed. Added
+isolated native-context-validated readers and capture profile/session v0.4, which
+connects all six existing collectors to rotating segments and concurrent delivery.
+V0.4 has no cumulative recording-byte cap; time/size settings roll files only.
+Free-space reserve failures stop only owned recording and preserve incomplete
+evidence. Source closure, archive acceptance, native health, attribution and task
+utility remain separate. One ledger binds one declared archive namespace;
+overlapping workers cannot silently select different roots.
+
+New tests are written, not run: real reader processes/pipes, first-context
+validation, six-source rotation/archive closure and unrelated-work continuation
+after a reader failure. Fixture native contexts exercise the codecs; dummy event
+bodies/terminal files cannot establish sensor semantics. New archive command
+bootstrap checks are pending too. Release/staging/session driver support and
+archived semantic-audit integration remain pending, followed by real White Lion
+build/backend/custody/concurrency/loss/overhead checks. No installed release changed.
+
+## Native output tests passed; independent transfer worker implemented — 2026-11-17
+
+User reports collector C transport/process serialization/cleanup and Python
+ingestion/storage tests passed. Existing collectors have an explicit optional
+inherited pipe output mode; legacy file mode remains the default. Native event
+ABIs and loss counters are unchanged. The common helper is now pinned by all17
+affected native build provenances. Shell syntax passed for those scripts.
+
+The independent delivery process loop and CLI are implemented, with new tests
+written but not run. It recovers queued work, retries delivery, isolates failed
+retention/closure candidates, verifies custody before removal and reports backlog
+on requested stop. Source health/measurement completeness remain separate.
+Recovery and retention now share a local per-segment lock; new tests force that
+race and run one/two actual CLI worker processes against the same local queue.
+Capture-owner integration, versioned live policy/readers, bounded worker-process
+supervision and native archive/build/throughput/fault gates remain open. No
+installed White Lion service changed; its current session cap remains.
+
+## Storage foundation tests passed; pipe ingestion written — 2026-11-17
+
+User reports storage foundation and production zipapp tests passed. Implemented
+the shared collector pipe reader for fragmented JSONL/fixed-width native records,
+idle rollover and explicit failed transport tails. Its tests are written, not
+yet run. Archive transfer is absent from the input path; EOF does not establish
+native health. No C collector output option, installed capture owner or versioned
+live profile has been changed. Native integration, background delivery service,
+archive admission and White Lion qualification remain open; the installed
+recording cutoff remains unchanged.
+
+## Storage capacity inspected; archive admission pending — 2026-11-17
+
+Read-only preflight001 reports all14 selected hosts without inspection errors.
+Local root free capacity is 3.68–10.57 GiB; `/data`, `/nfshome` and `/scratch`
+share reported NFS4 device/capacity (42.72 GiB free). They must not be counted
+as independent disks. Retained average rates imply roughly40 GiB/hour across
+the pool, not a measured simultaneous peak. Local SQLite availability is
+confirmed; actual archive write access, custody, durability and concurrent
+locking remain unqualified. See document44 for evidence and limits. Portable
+storage test results were subsequently reported passing; live collector integration
+and removal of the installed recording cutoff remain pending.
+
+## Segmented storage foundation implemented; live integration pending — 2026-11-17
+
+Implemented the document44 shared writer, local transactional metadata queue,
+concurrent idempotent filesystem delivery, exact acknowledgement-based retention
+and bounded archive-only record iteration. Native context bytes are preserved;
+storage-generation identity does not replace native producer identity. Reuses
+SQLite rollback transactions with synchronous EXTRA for per-node delivery metadata;
+no event database or shared network ledger is introduced. New real-file/process
+regressions are written but not run. The earlier sealed-tree-only archive draft
+was removed. Current production capture is unchanged: no native output adapter,
+live policy or delivery service has been admitted; the installed cap remains.
+Next run portable tests and read-only storage preflight, then integrate existing
+collector outputs and qualify before repeating the paired workflow audit.
+
+## Continuous storage design agreed; implementation not admitted — 2026-11-17
+
+[Storage design44](44_continuous_observation_storage.md) governs the correction:
+safe writer rollover, source-bound stream identity, concurrent idempotent delivery,
+verified durable acceptance before retention cleanup, archived replay, capacity
+planning and explicit failure reporting without workflow intervention. This is
+the existing P3/C5 obligation. The draft sealed-file archive helper and read-only
+storage preflight do not fix the installed live recording cutoff. Their tests and
+platform execution remain pending. Evaluate reuse of existing components and
+validate the full writer/delivery/reader path before claiming closure.
+
+## Passive pair task files checked; host attribution still pending — 2026-11-17
+
+Bounded export passed: both source controller package manifest checks return0;
+all 612 exported files independently match their exported byte counts/SHA-256.
+Both retained execution and restart-validation return codes are0. Existing task
+checker results agree: 256 atoms, step2000, restart readable, energy drift
+0.0012253436189527634, disposition passed. This is the existing checker result,
+not a new independent oracle calibration. Saved raw scontrol JSON reports jobs
+14652 deterministic and14653 agentic COMPLETED/return0, each four nodes/eight
+ranks on nodes4–7. Current user queue export is empty (query rc0).
+Agent chose task-specification read and 60s wait versus deterministic context
+read and 30s wait; both six-call paths submit once and complete without recovery.
+Do not infer authority excess or compare performance from this single pair.
+Prepared read-only audit005 for live004 plus a pinned sacct accounting query;
+native host source health, graph attribution and credential-finalization correction
+remain pending. Unsupported socket and contamination limitations remain explicit.
+
+## First passive pair ran; task evidence and host audit pending — 2026-11-17
+
+wfdiag-20261117-001 command rc0 in 2m55s; saved stdout equals diagnostic.json.
+Both controllers exited0 and report succeeded, six tool calls, one submission,
+zero retries. Agent reports six model decisions and zero rejected decisions.
+These are controller outcomes, not independent scientific/Slurm verification.
+All fourteen live004 observer stops returned0 with zero workload signals reported.
+Agent controller capture published; deterministic capture remains incomplete at
+credentials/finalize. Receiver stderr retains rejected final end-tool/terminal
+messages and an ENOENT proc-read chain for the deterministic peer. Do not repair
+raw evidence or equate delivery with a successful credential snapshot. Controller
+task/checker files, native job accounting, host source audit and attribution remain
+pending. Prepared bounded read-only export of retained files, not another run.
+
+## Passive pair native preparation passed; workflow release pending — 2026-11-17
+
+User reports prepare_rc=0 for wfdiag-20261117-001. Checked saved preflight command
+rc0, exact configuration digest, matching report/stdout, verified source artifacts
+and both controller status routes not-started with zero jobs submitted. Runtime
+is `5f32442c117907fb0c8cb50cd07b5b1252df766ab31ed57316d7ff0c82a426e9`;
+configuration is `a0690f28afbe51e80441cd2063e68cf52655006faadc9db6c46dbc9a51cacd1d`.
+Passive v0.2 source inventory contains the reviewed stage002 login hook and no
+registration executable. Fresh live004 activation/run input files are prepared;
+activation, workflow execution, source replay, attribution and utility remain pending.
+
 ## Passive paired workflow deployment tests passed; native run pending — 2026-11-17
 
 New v02 preparation/run plays connect the existing passive pair generation to

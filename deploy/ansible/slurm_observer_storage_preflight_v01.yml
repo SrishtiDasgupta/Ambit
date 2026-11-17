@@ -1,0 +1,120 @@
+---
+- name: Inspect observer storage locations and retained recording sizes without cleanup
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_storage_check_id: obs-storage-20261117-001
+    observer_storage_session_id: obs-live-20261117-004
+    observer_storage_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
+    observer_storage_report: '{{ playbook_dir }}/../../temp/{{ observer_storage_check_id }}-{{ inventory_hostname }}.json'
+  tasks:
+    - name: Require the reviewed scope and retained session
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == observer_storage_hosts | sort
+          - observer_storage_check_id is match('^obs-storage-[a-z0-9-]{1,48}$')
+          - observer_storage_session_id is match('^obs-live-[a-z0-9-]{1,36}$')
+
+    - name: Inspect local report destination
+      ansible.builtin.stat:
+        path: '{{ observer_storage_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: observer_storage_old
+
+    - name: Preserve previous diagnostic reports
+      ansible.builtin.assert:
+        that: [not observer_storage_old.stat.exists]
+
+    - name: Read mounted capacity ownership and existing recording file sizes
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import json,os,re,stat,sys
+            from pathlib import Path
+            session,expected_host=sys.argv[1:]
+            if not re.fullmatch('obs-live-[a-z0-9-]{1,36}',session) or os.uname().nodename!=expected_host:
+                raise ValueError('storage inspection identity disagrees')
+            root_device=Path('/').stat().st_dev
+            candidates=[]
+            for name in ('/','/var/lib/ambit','/data','/nfshome','/mnt','/scratch','/var/tmp'):
+                path=Path(name)
+                row={'path':name}
+                try:
+                    info=path.lstat()
+                    row.update(exists=True,uid=info.st_uid,gid=info.st_gid,
+                        mode=format(stat.S_IMODE(info.st_mode),'04o'),symlink=stat.S_ISLNK(info.st_mode))
+                    if stat.S_ISDIR(info.st_mode):
+                        space=os.statvfs(path)
+                        row.update(device=info.st_dev,separate_from_root=info.st_dev!=root_device,
+                            available_bytes=space.f_bavail*space.f_frsize,
+                            total_bytes=space.f_blocks*space.f_frsize,
+                            available_inodes=space.f_favail,
+                            root_access_read=os.access(path,os.R_OK),root_access_write=os.access(path,os.W_OK),
+                            root_access_traverse=os.access(path,os.X_OK),
+                            admission='not-established-no-write-probe')
+                except OSError as error:
+                    row.update(exists=False,error_type=type(error).__name__,errno=error.errno)
+                candidates.append(row)
+            mounts=[]
+            for line in Path('/proc/self/mountinfo').read_text().splitlines():
+                left,right=line.split(' - ',1)
+                fields=left.split(); tail=right.split()
+                target=fields[4]
+                if target in ('/','/data','/nfshome','/scratch','/mnt'):
+                    mounts.append({'mount_id':fields[0],'device':fields[2],
+                        'target':target,'filesystem_type':tail[0]})
+            capture=Path('/var/lib/ambit/observer-sessions')/session/'capture'
+            files=[]; total=0; errors=[]
+            for parent,dirs,names in os.walk(capture,followlinks=False):
+                for name in names:
+                    path=Path(parent)/name
+                    info=path.lstat()
+                    if not stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode):
+                        errors.append({'path':str(path.relative_to(capture)),'error':'nonregular-member'})
+                        continue
+                    total+=info.st_size
+                    files.append({'path':str(path.relative_to(capture)),'bytes':info.st_size})
+            terminal=json.loads((capture/'terminal.json').read_bytes())
+            binding=json.loads((capture/'binding.json').read_bytes())
+            elapsed=terminal['capture_stopped_boottime_ns']-binding['collectors_ready_boottime_ns']
+            report={'host':expected_host,'session_id':session,'verification':'storage-diagnostic-only',
+                'scientific_measurement':False,'writes_performed':False,'cleanup_performed':False,
+                'candidates':candidates,'mounts':mounts,'retained_bytes':total,
+                'largest_files':sorted(files,key=lambda row:row['bytes'],reverse=True)[:12],
+                'recording_seconds':elapsed/1e9,'observed_average_bytes_per_second':
+                    None if elapsed<=0 else terminal['observed_output_bytes']*1e9/elapsed,
+                'rate_basis':'session-average-not-peak-or-future-guarantee',
+                'stop_reason':terminal['stop_reason'],'errors':errors}
+            try:
+                import sqlite3
+                report['sqlite']={'available':True,'version':sqlite3.sqlite_version,
+                    'filesystem_durability':'not-qualified-by-import'}
+            except ImportError:
+                report['sqlite']={'available':False}
+            print(json.dumps(report,sort_keys=True))
+          - '{{ observer_storage_session_id }}'
+          - '{{ inventory_hostname }}'
+      changed_when: false
+      register: observer_storage_inspection
+
+    - name: Save bounded private storage facts on the Mac
+      ansible.builtin.copy:
+        dest: '{{ observer_storage_report }}'
+        content: '{{ observer_storage_inspection.stdout | from_json | to_nice_json }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report diagnostic location without claiming a storage destination is qualified
+      ansible.builtin.debug:
+        msg: 'storage_report={{ observer_storage_report }}; read-only; no storage location selected'

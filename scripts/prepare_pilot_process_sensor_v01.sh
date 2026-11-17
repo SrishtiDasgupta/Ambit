@@ -97,6 +97,7 @@ file "$COLLECTOR" | grep -F "ELF 64-bit" >/dev/null
 
 {
     echo "schema=ambit.pilot-process-sensor-build-provenance/v0.1"
+    echo "collector_record_output_v01.h_sha256=$(sha256sum "$PROJECT_ROOT/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     echo "kernel_btf_header_sha256=$(sha256sum "$AMBIT_VMLINUX_H" | cut -d ' ' -f 1)"
     echo "collector_sha256=$(sha256sum "$COLLECTOR" | cut -d ' ' -f 1)"
     echo "bpf_object_sha256=$(sha256sum "$BPF_OBJECT" | cut -d ' ' -f 1)"

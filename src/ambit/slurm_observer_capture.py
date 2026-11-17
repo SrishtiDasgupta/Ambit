@@ -46,6 +46,9 @@ from .network_dynamic_runtime import _context_matches as network_context_matches
 PROFILE = 'ambit.slurm-observer-capture-profile/v0.3'
 SCHEMA = 'ambit.slurm-observer-capture-session/v0.3'
 READY = b'ambit-slurm-observer-capture-ready-v0.3\n'
+CONTINUOUS_PROFILE = 'ambit.slurm-observer-capture-profile/v0.4'
+CONTINUOUS_SCHEMA = 'ambit.slurm-observer-capture-session/v0.4'
+CONTINUOUS_READY = b'ambit-slurm-observer-capture-ready-v0.4\n'
 _NETWORK = {'network-dns':('dns', 'network_dns'),
             'network-connect':('socket-connect-shutdown', 'network_connect_shutdown'),
             'network-transfer':('socket-lifecycle-transfer', 'network_lifecycle_transfer')}
@@ -65,10 +68,14 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
         value = json.loads(payload)
     except (ValueError, UnicodeError) as error:
         raise ValueError('invalid passive capture profile') from error
-    keys = {'schema_version', 'cluster_name', 'capture_cgroup', 'dns_server_port', *_BOUNDS, *_ROLES,
+    continuous = isinstance(value, dict) and value.get('schema_version') == CONTINUOUS_PROFILE
+    bounds = {name: limits for name, limits in _BOUNDS.items() if not continuous or name != 'maximum_output_bytes'}
+    keys = {'schema_version', 'cluster_name', 'capture_cgroup', 'dns_server_port', *bounds, *_ROLES,
             *(role + '_sha256' for role in _ROLES)}
+    if continuous:
+        keys.add('storage')
     if (not isinstance(value, dict) or set(value) != keys or _canonical(value) != payload
-            or value['schema_version'] != PROFILE):
+            or value['schema_version'] != (CONTINUOUS_PROFILE if continuous else PROFILE)):
         raise ValueError('invalid passive capture profile schema or encoding')
     if not isinstance(value['cluster_name'], str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}', value['cluster_name']):
         raise ValueError('invalid passive capture cluster')
@@ -80,11 +87,14 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
     for role in _ROLES:
         if not isinstance(value[role + '_sha256'], str) or not re.fullmatch('[0-9a-f]{64}', value[role + '_sha256']):
             raise ValueError('invalid passive capture artifact pin')
-    for name, (minimum, maximum) in _BOUNDS.items():
+    for name, (minimum, maximum) in bounds.items():
         if type(value[name]) is not int or not minimum <= value[name] <= maximum:
             raise ValueError('invalid passive capture operating bound')
     if type(value['dns_server_port']) is not int or not 1 <= value['dns_server_port'] <= 65535:
         raise ValueError('invalid passive capture DNS port')
+    if continuous:
+        from .observer_capture_storage import decode_storage_policy
+        value['storage'] = decode_storage_policy(value['storage'])
     return value
 
 
@@ -106,9 +116,17 @@ def replay_network_capture(profile: dict, binding: dict, terminal: dict,
     Lifecycle closure alone does not establish source health or attribution.
     """
     profile = decode_capture_profile(_canonical(profile))
-    if (binding.get('schema_version') != SCHEMA or binding.get('network_platform_source') != 'live-linux'
+    if profile['schema_version'] == CONTINUOUS_PROFILE:
+        raise ValueError('continuous capture requires archived-source replay, not the legacy raw-file route')
+    return _replay_network_sources(profile, binding, terminal, components, session_schema=SCHEMA)
+
+
+def _replay_network_sources(profile: dict, binding: dict, terminal: dict,
+                            components: tuple[DynamicNetworkComponent, ...], *, session_schema: str) -> dict:
+    """Shared semantics after the caller has established source custody and schema."""
+    if (binding.get('schema_version') != session_schema or binding.get('network_platform_source') != 'live-linux'
             or binding.get('capture_cgroup') != profile['capture_cgroup']
-            or terminal.get('schema_version') != SCHEMA or terminal.get('session_id') != binding.get('session_id')
+            or terminal.get('schema_version') != session_schema or terminal.get('session_id') != binding.get('session_id')
             or terminal.get('source_host') != binding.get('source_host') or terminal.get('boot_id') != binding.get('boot_id')
             or terminal.get('setup_ready') is not True or terminal.get('measurement_complete') is not False
             or terminal.get('errors') != [] or terminal.get('budget_exceeded') is not False):
@@ -247,9 +265,12 @@ def run_passive_node_capture(
             or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,69}', session_id)):
         raise ValueError('invalid passive capture session identity')
     profile = decode_capture_profile(_canonical(profile))
+    continuous = profile['schema_version'] == CONTINUOUS_PROFILE
     _check_artifacts(profile, trusted_uid)
     host = os.uname().nodename
     boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip() if sys.platform == 'linux' else None
+    if continuous and sys.platform != 'linux' and platform_fixture is not None:
+        boot = platform_fixture.boot_id
     if sys.platform == 'linux' and str(uuid.UUID(boot)) != boot:
         raise ValueError('native observer boot identity is invalid')
     target = Path(profile['capture_cgroup'])
@@ -267,9 +288,13 @@ def run_passive_node_capture(
         if parent >= 0:
             os.close(parent)
     handles = {}
+    storage = None
+    storage_result = None
+    record_descriptors = []
     failures = {}
     codes = {}
-    binding = dict(schema_version=SCHEMA, session_id=session_id,
+    session_schema = CONTINUOUS_SCHEMA if continuous else SCHEMA
+    binding = dict(schema_version=session_schema, session_id=session_id,
         source_host=host, boot_id=boot,
         host_identity_kind='linux-native' if sys.platform == 'linux' else 'portable-process-control-only',
         producer_instance_id=str(uuid.uuid4()), capture_cgroup=str(target),
@@ -286,7 +311,7 @@ def run_passive_node_capture(
             raise ValueError('passive capture setup was explicitly stopped')
         if any(handle.poll() is not None for handle in handles.values()):
             raise ValueError('passive collector exited during setup')
-        if sum(path.lstat().st_size for path in _members(destination, trusted_uid)) > profile['maximum_output_bytes']:
+        if not continuous and sum(path.lstat().st_size for path in _members(destination, trusted_uid)) > profile['maximum_output_bytes']:
             raise ValueError('passive capture output allowance exhausted before readiness')
     try:
         probe = subprocess.run([str(profile['cgroup_probe']), '--cgroup', str(target)],
@@ -296,6 +321,9 @@ def run_passive_node_capture(
             raise ValueError('passive capture cgroup probe failed')
         binding['target_cgroup_id'] = int(match[1])
         _write(destination / 'profile.json', profile)
+        if continuous:
+            from .observer_capture_storage import CaptureStorage
+            storage = CaptureStorage(profile, destination, binding, trusted_uid=trusted_uid)
         for name in _CHANNELS:
             if stop_requested():
                 raise ValueError('passive capture setup was explicitly stopped')
@@ -319,18 +347,29 @@ def run_passive_node_capture(
                 fs_started_boot_ns = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
                     if sys.platform == 'linux' else time.monotonic_ns())
             read_fd, write_fd = os.pipe()
+            record_read = record_write = None
+            if continuous:
+                record_read, record_write = os.pipe()
+                os.set_blocking(record_read, False)
+                record_descriptors.append(record_read)
             producer_started = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
                 if sys.platform == 'linux' else time.monotonic_ns())
             try:
                 with (directory / 'collector.stderr').open('xb') as stderr:
-                    handles[name] = subprocess.Popen(collector_commands(profile, binding, destination, write_fd)[name],
-                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=stderr, pass_fds=(write_fd,),
+                    command = collector_commands(profile, binding, destination, write_fd)[name]
+                    if continuous:
+                        command += ['--record-output-fd', str(record_write)]
+                    handles[name] = subprocess.Popen(command,
+                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=stderr,
+                        pass_fds=(write_fd, record_write) if continuous else (write_fd,),
                         env=env, close_fds=True)
             except BaseException:
                 os.close(read_fd)
                 raise
             finally:
                 os.close(write_fd)
+                if record_write is not None:
+                    os.close(record_write)
             if name == 'filesystem':
                 try:
                     context = filesystem_context(configuration, handles[name].pid,
@@ -363,6 +402,15 @@ def run_passive_node_capture(
                 except BaseException:
                     os.close(read_fd)
                     raise
+            if continuous:
+                try:
+                    storage.start_reader(name, record_read, handles[name].pid, progress_check=check_output_allowance)
+                except BaseException:
+                    os.close(read_fd)
+                    raise
+                finally:
+                    os.close(record_read)
+                    record_descriptors.remove(record_read)
             token = _read_ready(read_fd, profile['readiness_timeout_seconds'], progress_check=check_output_allowance)
             if token != _READY_TOKENS[name] or handles[name].poll() is not None:
                 raise ValueError(name + ' passive collector readiness failed')
@@ -374,11 +422,23 @@ def run_passive_node_capture(
         if any(handle.poll() is not None for handle in handles.values()):
             raise ValueError('passive collector exited before session readiness')
         check_output_allowance()
+        if continuous:
+            progress = storage.progress()
+            if (any(code is not None for code in progress['recording_readers'].values())
+                    or not any(code is None for code in progress['delivery_workers'])):
+                raise ValueError('continuous storage owner unavailable before readiness')
+            from .trusted_control_publication import publish_trusted_control
+            publish_trusted_control(destination / 'capture-ready.json', _canonical(storage.ready_snapshot()),
+                trusted_uid=trusted_uid)
         ready = True
         reason = 'requested'
         started = time.monotonic()
         on_ready(binding)
         while not stop_requested():
+            if continuous:
+                for name, code in storage.progress()['recording_readers'].items():
+                    if code is not None and name not in failures:
+                        failures[name] = dict(returncode=code, reason='recording-reader-exited-before-session-stop')
             for name, handle in handles.items():
                 code = handle.poll()
                 if code is not None and name not in failures:
@@ -386,8 +446,8 @@ def run_passive_node_capture(
             if len(failures) == len(_CHANNELS):
                 reason = 'all-collectors-exited'
                 break
-            observed_bytes = sum(path.lstat().st_size for path in _members(destination, trusted_uid))
-            if observed_bytes > profile['maximum_output_bytes']:
+            observed_bytes = sum(path.lstat().st_size for path in _members(destination, trusted_uid)) if not continuous else 0
+            if not continuous and observed_bytes > profile['maximum_output_bytes']:
                 reason = 'capture-output-budget'
                 break
             if time.monotonic() - started >= profile['maximum_seconds']:
@@ -413,8 +473,20 @@ def run_passive_node_capture(
                 codes[name] = handle.wait(timeout=profile['stop_timeout_seconds'])
             except subprocess.TimeoutExpired:
                 handle.kill()
-                codes[name] = handle.wait(timeout=5)
+                try:
+                    codes[name] = handle.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    if not continuous:
+                        raise
+                    codes[name] = None
                 failures[name] = {'returncode': codes[name], 'reason': 'owned-collector-stop-timeout'}
+        for descriptor in record_descriptors:
+            os.close(descriptor)
+        if storage is not None:
+            try:
+                storage_result = storage.finish()
+            except Exception as error:
+                errors.append({'error_type': type(error).__name__, 'detail': str(error)[:512]})
         try:
             _check_artifacts(profile, trusted_uid)
             before = os.fstat(cgroup_fd)
@@ -425,8 +497,11 @@ def run_passive_node_capture(
             errors.append({'error_type': type(error).__name__, 'detail': str(error)[:512]})
         finally:
             os.close(cgroup_fd)
+    if continuous and (any(handle.poll() is None for handle in handles.values())
+            or (storage is not None and not storage.all_stopped())):
+        raise ValueError('owned observer process remains unreaped; capture metadata stays unpublished')
     observed_bytes = sum(path.lstat().st_size for path in _members(destination, trusted_uid))
-    exceeded = observed_bytes > profile['maximum_output_bytes']
+    exceeded = not continuous and observed_bytes > profile['maximum_output_bytes']
     raw_sources_finalized = all(
         (destination / name / 'events.jsonl').is_file()
         and (destination / name / 'events.jsonl').stat().st_size > 0
@@ -441,18 +516,29 @@ def run_passive_node_capture(
         (destination / channel / 'events.raw').is_file()
         and all((destination / channel / name).is_file() and (destination / channel / name).stat().st_size > 0
                 for name in ('terminal.json', 'context.jsonl')) for channel in _NETWORK))
-    terminal = dict(schema_version=SCHEMA, session_id=session_id, source_host=binding['source_host'],
+    if continuous:
+        raw_sources_finalized = bool(storage_result is not None
+            and not storage_result['errors'] and set(storage_result['streams']) == set(_CHANNELS)
+            and all(value['returncode'] == 0 and not value['forced']
+                for value in storage_result['recording_readers'].values())
+            and all((destination / channel / name).is_file()
+                for channel, names in {'filesystem': ('collector-terminal.json', 'context.jsonl', 'runtime-provenance.json'),
+                    **{channel: ('terminal.json', 'context.jsonl') for channel in _NETWORK}}.items() for name in names))
+    terminal = dict(schema_version=session_schema, session_id=session_id, source_host=binding['source_host'],
         boot_id=binding['boot_id'], stop_reason=reason, capture_scope='target_and_descendants',
         capture_cgroup=str(target), collector_exit_codes=codes, collector_failures=failures,
         setup_ready=ready, errors=errors, observed_output_bytes=observed_bytes,
-        maximum_output_bytes=profile['maximum_output_bytes'], budget_exceeded=exceeded,
-        budget_enforcement='observer-polled-soft-limit',
+        maximum_output_bytes=profile.get('maximum_output_bytes'), budget_exceeded=exceeded,
+        budget_enforcement='segment-rollover-no-cumulative-cutoff' if continuous else 'observer-polled-soft-limit',
         raw_sources_finalized=raw_sources_finalized,
         capture_lifecycle_complete=bool(ready and raw_sources_finalized and not failures and not errors and not exceeded
             and codes == {name: 0 for name in _CHANNELS}
             and reason in ('requested', 'observer-duration-limit')),
         measurement_complete=False, source_semantic_verification='pending-independent-replay',
         workflow_attribution='not-established', permission_stream_required=False)
+    if continuous:
+        terminal['storage'] = storage_result
+        terminal['observed_output_bytes_basis'] = 'capture-metadata-only; native-segment-counters-in-storage-report'
     terminal['capture_stopped_boottime_ns'] = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
         if sys.platform == 'linux' else time.monotonic_ns())
     _write(destination / 'terminal.json', terminal)
@@ -490,7 +576,8 @@ def main(argv: list[str] | None = None) -> int:
     def ready(binding):
         if args.ready_fd is not None:
             try:
-                if os.write(args.ready_fd, READY) != len(READY):
+                token = CONTINUOUS_READY if binding['schema_version'] == CONTINUOUS_SCHEMA else READY
+                if os.write(args.ready_fd, token) != len(token):
                     raise ValueError('short observer readiness write')
             finally:
                 os.close(args.ready_fd)

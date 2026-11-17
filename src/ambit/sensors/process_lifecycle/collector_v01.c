@@ -32,6 +32,7 @@ static int valid_config(
         && nonempty(config->output_directory)
         && nonempty(config->partial_name)
         && nonempty(config->final_name)
+        && (config->record_output_fd == 0 || config->record_output_fd > 2)
         && valid_runtime_ops(config->runtime_ops)
         && config->boot_clock != NULL;
 }
@@ -272,7 +273,9 @@ enum ambit_process_collector_status_v01 ambit_process_collector_start_v01(
         collector->phase = AMBIT_PROCESS_COLLECTOR_ABORTED;
         return AMBIT_PROCESS_COLLECTOR_METADATA;
     }
-    stream_status = ambit_process_stream_writer_open_v01(
+    stream_status = config->record_output_fd != 0
+        ? ambit_process_stream_writer_open_pipe_v01(&collector->writer, config->record_output_fd)
+        : ambit_process_stream_writer_open_v01(
         &collector->writer,
         config->output_directory,
         config->partial_name,

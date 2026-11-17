@@ -27,7 +27,7 @@ def test_collector_detaches_before_last_drain_and_counter_snapshot(tmp_path,all_
         pytest.skip('C compiler required')
     root=Path(__file__).resolve().parents[2]
     source=(root/'src/ambit/sensors/network/network_connect_qualification_collector_v01.c').read_text()
-    cleanup=source.split('\ncleanup:\n',1)[1].split('    if (fsync(output.descriptor)',1)[0]
+    cleanup=source.split('\ncleanup:\n',1)[1].split('    if (ambit_record_output_sync_v01(output.descriptor',1)[0]
     # The actual cleanup must own link destruction exactly once, before drain;
     # a second destruction after terminal publication is not an acceptable fix.
     tail=source.split('    if (write_terminal(terminal_path',1)[1]

@@ -74,6 +74,7 @@ file "$collector" | grep -F "ELF 64-bit" >/dev/null
 (
     cd "$project_root"
     sha256sum \
+        src/ambit/sensors/collector_record_output_v01.h \
         src/ambit/sensors/process_lifecycle/abi_v01.h \
         src/ambit/sensors/process_lifecycle/bpf_load_v01.c \
         src/ambit/sensors/process_lifecycle/bpf_load_v01.h \
@@ -86,6 +87,7 @@ file "$collector" | grep -F "ELF 64-bit" >/dev/null
 
 {
     echo "schema=ambit.trusted-successful-exec-build/v0.1"
+    echo "collector_record_output_v01.h_sha256=$(sha256sum "$project_root/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     echo "build_label=$build_label"
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
     echo "runtime_source_manifest_sha256=$(sha256sum "$source_manifest" | cut -d ' ' -f 1)"

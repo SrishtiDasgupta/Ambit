@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import os
+import select
 import stat
 import subprocess
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -34,6 +36,7 @@ SENSOR_ID = "process-sensor:test"
 
 HARNESS = r"""
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "stream_writer_v01.h"
@@ -141,6 +144,8 @@ static struct ambit_process_decoded_event_v01 exit_event(void)
     return event;
 }
 
+static int pipe_descriptor;
+
 static int open_writer(
     struct ambit_process_stream_writer_v01 *writer,
     const char *directory,
@@ -149,6 +154,8 @@ static int open_writer(
 )
 {
     ambit_process_stream_writer_init_v01(writer);
+    if (pipe_descriptor > 2)
+        return ambit_process_stream_writer_open_pipe_v01(writer, pipe_descriptor);
     return ambit_process_stream_writer_open_v01(
         writer, directory, partial_name, final_name
     );
@@ -300,6 +307,10 @@ static int errors(const char *directory)
 
 int main(int argc, char **argv)
 {
+    if (argc == 4 && strcmp(argv[1], "pipe") == 0) {
+        pipe_descriptor = atoi(argv[3]);
+        return clean(argv[2]);
+    }
     if (argc != 3) return 2;
     if (strcmp(argv[1], "clean") == 0) return clean(argv[2]);
     if (strcmp(argv[1], "failed") == 0) return failed(argv[2]);
@@ -428,6 +439,37 @@ def run_case(writer_harness: Path, case: str, directory: Path) -> None:
         cwd=directory,
         check=True,
     )
+
+
+def test_pipe_mode_preserves_exact_serialized_context_events_health_and_terminal(
+    writer_harness: Path, tmp_path: Path
+) -> None:
+    run_case(writer_harness, 'clean', tmp_path)
+    expected = (tmp_path / 'clean.jsonl').read_bytes()
+    isolated = tmp_path / 'pipe-only'
+    isolated.mkdir()
+    read_fd, write_fd = os.pipe()
+    child = subprocess.Popen([str(writer_harness), 'pipe', str(isolated), str(write_fd)],
+        pass_fds=(write_fd,))
+    os.close(write_fd)
+    try:
+        actual = bytearray()
+        deadline = time.monotonic() + 5
+        while True:
+            ready, _, _ = select.select([read_fd], [], [], max(0, deadline - time.monotonic()))
+            assert ready, 'native writer did not close its pipe within the fixture bound'
+            block = os.read(read_fd, 65536)
+            if not block:
+                break
+            actual.extend(block)
+        assert child.wait(timeout=5) == 0
+        assert actual == expected
+        assert list(isolated.iterdir()) == []
+    finally:
+        os.close(read_fd)
+        if child.poll() is None:
+            child.kill()
+            child.wait(timeout=5)
 
 
 def test_clean_stream_is_atomically_published_without_partial_file(

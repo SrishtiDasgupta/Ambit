@@ -1,5 +1,355 @@
 # AMBIT Deployment Design
 
+## Real-sensor archive calibration connection — 2026-11-17
+
+The existing `slurm_observer_native_qualification_v01.yml` and its administrative
+driver now have a separate explicit continuous candidate route. Before native
+build/deployment, run these new/affected portable checks:
+
+```bash
+python3 -m pytest -q --tb=long \
+  tests/ambit/test_observer_archived_native_calibration.py \
+  tests/ambit/test_slurm_observer_native_qualification.py \
+  tests/ambit/test_observer_source_health.py \
+  tests/ambit/test_observer_reconstructed_audit.py \
+  tests/ambit/test_observer_capture_replay.py
+```
+
+These tests have not run. No new source has been installed or selected. The new
+route requires a freshly built/staged complete runtime and all six pipe-capable
+collector binaries at immutable root paths; raw source build provenance and every
+actual hash remain required. Existing observation-only SPANK binary/BPF objects
+can retain their exact pins only if actual bytes are unchanged.
+
+Set `observer_control_continuous_profile` to the complete canonical v0.4 profile
+for that host. Keep `observer_capture_passive=true`; no separate filesystem or
+network producer overrides may be mixed in this mode. Declare the global existing
+capture cgroup `/sys/fs/cgroup`, White Lion cluster, maximum_seconds<=360,
+readiness/stop timeouts<=15, delivery grace<=30, worker stop<=5 and workers<=4.
+Use a fresh obsh qualification ID. Spool must be
+`/var/lib/ambit/storage-qualification/<ID>-spool`; archive must be
+`/nfshome/<ID>/<actual-host>`. The existing protected local parent must be present;
+the driver creates/verifies the shared private archive parent but refuses either
+per-host test storage leaf if it already exists. Native assets/profiles remain
+read-only and source-pinned; stage a candidate rather than selecting it globally.
+
+The exact reviewed original plugstack hash must be supplied through the existing
+`observer_control_legacy_sha256` variable. For the current optional stack this is
+the inspected activation hash, not the historical default. The driver validates
+the exact canonical AMBIT-only notice configuration and refuses additional site
+hooks even if a caller supplies their hash. The existing exclusive-node/explicit
+native-controls selection, ownership checks and exact rollback remain mandatory.
+
+Archive reconstruction uses a fresh root-local output, bound source/replay pins
+and a separate source-health report. Independent native process/exec lifetimes,
+file-open resource/outcome controls and selected network/DNS witness checks remain
+necessary. Clean transfer or source health cannot substitute for those controls.
+Observer service setup/shutdown includes declared readers and delivery actors;
+these are calibration bounds, not workflow execution limits. Unsupported v0.4
+native failure-cell combinations are refused; legacy fault paths are unchanged.
+
+No ready-to-run native extra-vars file is supplied yet: actual collector build
+hashes and reviewed current baseline are still required. After local checks,
+prepare those real inputs and run the scoped clean cells, then return to paired
+workflow observation. Do not count the implemented route as native-qualified.
+
+## Two-client shared-object archive gate — 2026-11-17
+
+The previous14-host probe gave each host distinct source objects. The new
+`slurm_observer_archive_crossclient_v01.yml` checks the same object from login
+and node4 using the already pinned runtime002 on each. It creates a fresh tiny
+private NFS namespace; no rebuild, selected release or workflow job is involved.
+
+Login holds the actual per-object publication lock and exposes a verified control
+marker. Node4 must observe BlockingIOError from the real publisher before it
+releases the holder. After collection of that owned holder process, node4 must
+publish identical bytes idempotently and refuse conflicting bytes. Login rereads
+both originals and checks final owner/mode/single-link custody. The linear play
+preserves phase outputs and source-program/runtime hashes before asserting the gate.
+It submits no job, changes no service and retains the whole test namespace.
+
+First run the portable calibration checks (new and not yet executed):
+
+```bash
+python3 -m pytest -q --tb=long \
+  tests/ambit/test_observer_crossclient_qualification.py
+```
+
+They execute the actual YAML program against the complete runtime and real
+subprocesses. A deliberately disabled-lock case must refuse qualification. Local
+processes do not establish cross-client NFS behavior.
+
+After they pass, run on the Mac:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT='white-lion-login:white-lion-node4' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_archive_crossclient_v01.yml \
+  -e observer_crossclient_id=obs-cross-20261117-001
+```
+
+Inspect `temp/obs-cross-20261117-001.json` and each phase's rc/stdout before
+advancing. Never reuse an attempted ID. This qualifies only the exercised
+login/node4 same-object lock/idempotence/conflict/cache-readback case. It is not
+a power-loss, sustained-rate, all-client-pairs or native sensor coverage claim.
+Representative capture capacity/overhead checks belong to the existing native
+capture/workflow gates, not a new general storage benchmark project.
+
+## NFS diagnostic result and archive-only correction — 2026-11-17
+
+Diagnostic001 establishes local publication succeeds but the archive operation
+returns errno22. The corrected runtime was used; this is not an old-build or
+disk-capacity diagnosis. The failed probe is retained and must not be retried.
+
+Archive metadata now has its own conditional publication protocol: no replacing
+rename, and recovery removes only a recognized same-inode staging alias after
+exact expected-byte and custody checks under its object lock. Local publication
+continues to use exclusive atomic rename. See document44 for the full contract
+and remaining NFS link/locking/cache/durability admission requirements.
+
+Before preparing a fresh native runtime/ID, run:
+
+```bash
+python3 -m pytest -q --tb=short \
+  tests/ambit/test_observer_archive_publication.py \
+  tests/ambit/test_observer_storage_probe.py \
+  tests/ambit/test_observer_segment_storage.py \
+  tests/ambit/test_observer_delivery_worker.py \
+  tests/ambit/test_slurm_observer_continuous_capture.py \
+  tests/ambit/test_observer_capture_replay.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+These new checks have not run. The previous native runtime001 does not contain
+this correction; after passing tests, build a fresh002 output and probe ID, never
+overwrite or reuse001. Worker reports now preserve original error detail and errno
+to avoid another generic timeout hiding the backend failure.
+
+## Failed backend probe001: exact diagnostic — 2026-11-17
+
+All14 receipts report a first-acknowledgement timeout; they do not expose the
+underlying archive error. Do not rerun that ID or infer the cause. The following
+login-only procedure loads its retained runtime pin, reads worker reports/queue
+state, and tests the same metadata-publication function on two fresh tiny files:
+one local and one under the actual archive parent. It changes no existing files,
+services or jobs and requires no runtime rebuild or Git push/pull.
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_storage_probe_diagnostic_v01.yml \
+  -e observer_storage_failed_probe_id=obs-store-20261117-001 \
+  -e observer_storage_diag_id=obs-store-diag-20261117-001
+```
+
+Inspect `temp/obs-store-diag-20261117-001.json`, particularly workers, queue and
+fresh_publication_tests. This diagnostic is prepared but has not run. Its result
+cannot by itself qualify storage throughput, durability or native sensor coverage.
+
+## Isolated native storage probe prepared — 2026-11-17
+
+The user reports reconstructed-file, source-health, archive replay and bootstrap
+tests pass. `slurm_observer_storage_probe_v01.yml` prepares the next scoped test
+using a fresh complete Python archive copied from the Mac. It needs no new native
+collectors, selected release or workflow job.
+
+The probe creates fresh host-scoped namespaces under an explicitly selected
+archive parent and `/var/lib/ambit/storage-qualification`. It uses the actual
+queue/archive code, two delivery workers and six synthetic streams. After a real
+acknowledgement it kills one owned worker, starts a replacement and continues
+writing. It requires exact archive-only bytes/count/order after acknowledged local
+raw removal. Equal payloads and repeated occurrences must remain distinct.
+Local and archive test evidence is retained.
+
+Run portable checks first; these new probe tests have not run:
+
+```bash
+python3 -m pytest -q --tb=short \
+  tests/ambit/test_observer_storage_probe.py \
+  tests/ambit/test_observer_delivery_worker.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+After those pass, build the test runtime **on the Mac** with a fresh output:
+
+```bash
+cd /Users/di54nuv/CodeBase/Container_Vulner
+python3 -m src.ambit.slurm_observer_zipapp \
+  --repository-root /Users/di54nuv/CodeBase/Container_Vulner \
+  --output /Users/di54nuv/CodeBase/Container_Vulner/temp/observer-storage-probe-20261117-001.pyz
+```
+
+Example actual-backend probe, also **on the Mac**, using `/nfshome` as an explicit
+candidate parent, not an admitted archive. Its protected parent must exist.
+No export, mount or existing permission is changed. Root-mapping/access failures
+are failed admission results, not reasons to fall back to unsafe ancestry.
+
+```bash
+probe_runtime=/Users/di54nuv/CodeBase/Container_Vulner/temp/observer-storage-probe-20261117-001.pyz
+probe_runtime_sha256=$(shasum -a 256 "$probe_runtime" | awk '{print $1}')
+AMBIT_ANSIBLE_LIMIT='white-lion-login:white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7:white-lion-node8:white-lion-node9:white-lion-node10:white-lion-node11:white-lion-node12:white-lion-node13:white-lion-node14:white-lion-node15:white-lion-node16' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_storage_probe_v01.yml \
+  -e observer_storage_probe_id=obs-store-20261117-001 \
+  -e "observer_storage_probe_runtime=$probe_runtime" \
+  -e "observer_storage_probe_runtime_sha256=$probe_runtime_sha256" \
+  -e observer_storage_probe_archive_parent=/nfshome
+```
+
+Mac receipts retain runtime pins, stdout/stderr and return codes, including
+execution/access failures. Never reuse an attempted ID. Inspect reports before
+advancing. A pass establishes only this finite synthetic storage exercise, not
+cross-client lock contention, sustained delivery, power-loss durability, native
+source coverage or ordinary workload independence. The worker kill occurs after
+an observed acknowledgement; it does not prove every crash window.
+
+## Archived source audit connection — 2026-11-17
+
+The user reports the native source-health regressions pass. The reconstructed-file
+audit now verifies sealed inventory, manifest pins, member hashes and transport
+counts, then reuses those native semantic checks. It writes one fresh immutable
+JSON report outside the input tree. A report can describe incomplete or invalid
+sources; command completion is not a clean-source or workflow-quality claim.
+
+`slurm_observer_archive_replay_v01.yml` now runs this separate audit after byte
+reconstruction, using the same verified staged runtime and capture pin. Its Mac
+receipt includes native_source_audit and source_health_report. Inspect
+native_source_audit.all_sources_replayed and all_sources_clean independently from
+the byte replay's verification. The runtime must contain the new audit module;
+no installed White Lion generation has changed yet.
+
+Run the new/affected portable checks:
+
+```bash
+python3 -m pytest -q --tb=short \
+  tests/ambit/test_observer_reconstructed_audit.py \
+  tests/ambit/test_observer_source_health.py \
+  tests/ambit/test_observer_capture_replay.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+These new file/CLI checks have not run. The native validators still materialize
+individual source streams in memory; plan analysis memory separately from storage
+capacity. Verification hashes files in chunks and does not impose a cumulative
+recording cutoff. See document44's qualification sequence before selecting v0.4.
+
+## Archived byte replay and continuous release wiring: local checks — 2026-11-17
+
+User reports the corrected capture tests pass. Archive reconstruction, policy-bound
+release v0.2 and session-driver wiring are implemented locally. The operator now
+requires the atomic final-ready checkpoint for v0.4, validates live helper actors
+and budgets their shutdown. Legacy release v0.1 generation remains unchanged.
+New source closure pins permit delayed archive completion without raw edits.
+Run these new/affected tests before preparing another selected generation:
+
+```bash
+python3 -m pytest -q --tb=short \
+  tests/ambit/test_observer_capture_replay.py \
+  tests/ambit/test_slurm_observer_continuous_release.py \
+  tests/ambit/test_slurm_observer_continuous_stage_ansible.py \
+  tests/ambit/test_slurm_observer_release.py \
+  tests/ambit/test_slurm_observer_session.py \
+  tests/ambit/test_slurm_observer_continuous_capture.py \
+  tests/ambit/test_observer_recording_worker.py \
+  tests/ambit/test_observer_segment_storage.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+These tests have not run. YAML parsing/action checks and diff checks pass. No
+White Lion service, selected stack or original evidence changed. Archived native
+semantic-audit/qualification integration and actual backend admission remain open.
+The storage preflight establishes capacity/access observations only, not write,
+locking, fsync, throughput or trusted backend custody.
+
+To stage a continuous candidate, supply `observer_release_storage_policy` as the
+closed document44 storage object in the operator's extra-vars file. The existing
+staging play then requires process/success collectors in the explicit overrides,
+in addition to all filesystem/network pairs and complete runtime. Only unchanged
+process/success BPFs and cgroup probe retain their exact inventoried source pins.
+The root-local policy file is hashed before runtime execution; it changes release
+identity. Omit the policy only when intentionally staging legacy v0.3 behavior.
+Staging alone never selects a release or starts collection/work.
+
+`slurm_observer_archive_replay_v01.yml` is a separate derived-output operation,
+not the read-only session diagnostic. It requires explicit fresh session, staged
+release and replay IDs (`observer_archive_session_id`, `observer_archive_stage_id`,
+`observer_archive_replay_id`) plus a pre-provisioned, protected
+`observer_archive_analysis_parent` with planned capacity. Run through the documented
+White Lion wrapper with the explicit login/nodes4–16 limit. It verifies the pinned
+runtime/staged profile, source host and sealed source manifest, reconstructs bytes
+under a new private name and saves Mac receipts. Missing archive directories are
+refused rather than created by the replay reader. It never edits source data,
+restarts services, submits jobs or declares sensor/native/task quality.
+
+## Continuous capture integration: local checks before deployment — 2026-11-17
+
+The v0.4 capture owner connects the existing optional native output mode to
+isolated readers and background transfer processes. Old v0.3 remains selected
+on White Lion; no installed service or workflow changed. Storage/worker tests
+passed according to the user. New source-binding/lifecycle tests are pending:
+
+```bash
+python3 -m pytest -q --tb=short \
+  tests/ambit/test_observer_recording_worker.py \
+  tests/ambit/test_slurm_observer_continuous_capture.py \
+  tests/ambit/test_slurm_observer_capture.py \
+  tests/ambit/test_observer_delivery_worker.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+These tests use real subprocesses/pipes/files and explicitly synthetic sensor
+fixtures. They do not qualify kernel evidence or White Lion filesystem durability.
+Do not build/deploy v0.4 solely from a local pass: release/session driver and
+archived semantic replay integration remain to be completed. Operator archive
+provisioning/custody/native write/locking/fsync admission precedes any new selected
+capture generation. The capacity preflight was read-only and establishes none of
+those backend guarantees. Pending data survive bounded worker shutdown; no
+workload, job, step or cgroup is signalled by this storage path.
+
+## Segmented storage foundation: portable and capacity checks — 2026-11-17
+
+Follow [document44](44_continuous_observation_storage.md). The shared Python
+writer/delivery/retention/replay foundation is implemented; the user reports its
+tests and the production zipapp tests passed. The read-only storage preflight001
+also passed; its14 reports have been inspected. Do not rerun that diagnostic ID.
+It is not connected to the installed collectors and does not remove their cap.
+The user reports pipe-ingestion and C transport/process/cleanup tests passed.
+The independent delivery worker is now implemented, with tests not yet run.
+Run on the Mac:
+
+```bash
+python3 -m pytest -q --tb=short \
+  tests/ambit/test_observer_delivery_worker.py \
+  tests/ambit/test_observer_collector_stream.py \
+  tests/ambit/test_observer_segment_storage.py \
+  tests/ambit/test_production_seven_channel_zipapp.py
+```
+
+Actual storage must be inspected before selecting spool/archive locations. This
+read-only play reads mounts, available space, ownership and closed live004 source
+sizes. It performs no cleanup, service change, new capture or workflow submission:
+
+```bash
+observer_hosts=$(printf 'white-lion-node%s,' {4..16})
+AMBIT_ANSIBLE_LIMIT="white-lion-login,${observer_hosts%,}" \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_storage_preflight_v01.yml \
+  > temp/obs-storage-20261117-001.log 2>&1
+storage_rc=$?
+printf 'storage_rc=%s\n' "$storage_rc"
+```
+
+Use the fresh diagnostic ID once. The source data remain unmodified. Access and
+space observations alone do not qualify a writable/durable archive destination.
+The per-host SQLite ledger stays on a protected local filesystem; it is not a
+shared MPI/job database. Capture-owner wiring of the native output/readers and
+timer ticks, supervised delivery-worker units and storage-policy/profile
+compatibility are the next implementation.
+Do not rebuild/select an observer generation or repeat paired workflows solely
+because these library tests pass.
+
 ## Passive paired workflow preparation and once-only release — 2026-11-17
 
 The retired `lammps_paired_diagnostic_v01.yml` remains disabled. Its replacement

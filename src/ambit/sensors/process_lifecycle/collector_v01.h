@@ -33,6 +33,8 @@ struct ambit_process_collector_config_v01 {
     const char *output_directory;
     const char *partial_name;
     const char *final_name;
+    /* Zero preserves legacy files; an inherited FD >2 selects pipe output. */
+    int record_output_fd;
     const struct ambit_process_collector_runtime_ops_v01 *runtime_ops;
     ambit_process_collector_boot_clock_fn_v01 boot_clock;
     void *boot_clock_context;

@@ -1,5 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
+#include "../collector_record_output_v01.h"
+
 #include "filesystem_runtime_v01.h"
 
 #include <errno.h>
@@ -280,7 +282,7 @@ static void usage(FILE *stream)
     fprintf(stream,
         "usage: ambit-filesystem-collector-v01 BPF_OBJECT TARGET_CGROUP_PATH "
         "TARGET_CGROUP_ID exact|target-and-descendants RING_BYTES DRAIN_US "
-        "RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n"
+        "RAW_OUTPUT TERMINAL_OUTPUT READY_FD [--record-output-fd FD]\n"
     );
 }
 
@@ -296,8 +298,11 @@ int main(int argc, char **argv)
     int ready_fd;
     int poll_ms;
     int clean;
+    int record_output_fd;
     enum ambit_filesystem_runtime_status_v01 runtime_status;
 
+    if (ambit_record_output_option_v01(&argc, argv, &record_output_fd) != 0)
+        return 64;
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         usage(stdout);
         return 0;
@@ -319,7 +324,8 @@ int main(int argc, char **argv)
         return 64;
     }
     memset(&output, 0, sizeof(output));
-    output.descriptor = open(
+    output.descriptor = record_output_fd != 0
+        ? ambit_record_output_pipe_v01(record_output_fd, ready_fd) : open(
         argv[7], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600
     );
     if (output.descriptor < 0 || install_signals() != 0)
@@ -352,7 +358,8 @@ int main(int argc, char **argv)
         if (runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK)
             runtime_status = stop_status;
     }
-    if (fsync(output.descriptor) != 0 || close(output.descriptor) != 0)
+    if (ambit_record_output_sync_v01(output.descriptor, record_output_fd != 0) != 0
+        || close(output.descriptor) != 0)
         output.write_failures++;
     clean = clean_result(runtime_status, &result, &output);
     if (write_terminal(argv[8], runtime_status, &result, &output, clean) != 0)

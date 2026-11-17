@@ -22,6 +22,11 @@ Current interface correction: [workflow-authored commands](43_workflow_authored_
 Shared execution capability is locally implemented; native isolation and complete
 distributed-workflow integration are not yet qualified.
 
+Current storage design: [continuous recording and concurrent transfer](44_continuous_observation_storage.md).
+Defines MPI/multi-node source identity, safe rollover, durable delivery and
+retention, crash recovery, trial separation and required acceptance tests.
+The design is agreed; continuous storage implementation is not yet qualified.
+
 ## Recommended reading order
 
 1. [Overview and scope](01_overview_and_scope.md)

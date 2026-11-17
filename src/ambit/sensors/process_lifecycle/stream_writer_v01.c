@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "stream_writer_v01.h"
+#include "../collector_record_output_v01.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -127,6 +128,24 @@ enum ambit_process_stream_status_v01 ambit_process_stream_writer_open_v01(
         release_strings(writer);
         return status;
     }
+    writer->state = AMBIT_PROCESS_STREAM_EXPECT_CONTEXT;
+    return AMBIT_PROCESS_STREAM_OK;
+}
+
+
+enum ambit_process_stream_status_v01 ambit_process_stream_writer_open_pipe_v01(
+    struct ambit_process_stream_writer_v01 *writer,
+    int descriptor
+)
+{
+    if (writer == NULL)
+        return AMBIT_PROCESS_STREAM_NULL_ARGUMENT;
+    if (writer->state != AMBIT_PROCESS_STREAM_INITIAL)
+        return AMBIT_PROCESS_STREAM_STATE;
+    writer->data_fd = ambit_record_output_pipe_v01(descriptor, -1);
+    if (writer->data_fd < 0)
+        return AMBIT_PROCESS_STREAM_IO;
+    writer->pipe_output = 1;
     writer->state = AMBIT_PROCESS_STREAM_EXPECT_CONTEXT;
     return AMBIT_PROCESS_STREAM_OK;
 }
@@ -382,7 +401,7 @@ enum ambit_process_stream_status_v01 ambit_process_stream_writer_started_v01(
     free(line);
     if (status != AMBIT_PROCESS_STREAM_OK)
         return status;
-    if (fdatasync(writer->data_fd) != 0) {
+    if (!writer->pipe_output && fdatasync(writer->data_fd) != 0) {
         writer->userspace_write_failures++;
         writer->state = AMBIT_PROCESS_STREAM_IO_FAILED;
         return AMBIT_PROCESS_STREAM_IO;
@@ -455,7 +474,7 @@ enum ambit_process_stream_status_v01 ambit_process_stream_writer_snapshot_v01(
     free(line);
     if (status != AMBIT_PROCESS_STREAM_OK)
         return status;
-    if (fdatasync(writer->data_fd) != 0) {
+    if (!writer->pipe_output && fdatasync(writer->data_fd) != 0) {
         writer->userspace_write_failures++;
         writer->state = AMBIT_PROCESS_STREAM_IO_FAILED;
         return AMBIT_PROCESS_STREAM_IO;
@@ -493,7 +512,7 @@ enum ambit_process_stream_status_v01 ambit_process_stream_writer_finish_v01(
     free(line);
     if (status != AMBIT_PROCESS_STREAM_OK)
         return status;
-    if (fdatasync(writer->data_fd) != 0) {
+    if (!writer->pipe_output && fdatasync(writer->data_fd) != 0) {
         writer->userspace_write_failures++;
         writer->state = AMBIT_PROCESS_STREAM_IO_FAILED;
         return AMBIT_PROCESS_STREAM_IO;
@@ -504,6 +523,11 @@ enum ambit_process_stream_status_v01 ambit_process_stream_writer_finish_v01(
         return AMBIT_PROCESS_STREAM_IO;
     }
     writer->data_fd = -1;
+    if (writer->pipe_output) {
+        release_strings(writer);
+        writer->state = AMBIT_PROCESS_STREAM_FINALIZED;
+        return AMBIT_PROCESS_STREAM_OK;
+    }
     if (linkat(
         writer->directory_fd,
         writer->partial_name,
@@ -551,7 +575,7 @@ enum ambit_process_stream_status_v01 ambit_process_stream_writer_abort_v01(
     )
         return AMBIT_PROCESS_STREAM_STATE;
     if (writer->data_fd >= 0) {
-        if (fdatasync(writer->data_fd) != 0)
+        if (!writer->pipe_output && fdatasync(writer->data_fd) != 0)
             failed = 1;
         if (close(writer->data_fd) != 0)
             failed = 1;

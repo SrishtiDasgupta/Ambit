@@ -20,6 +20,10 @@ def test_service_archive_is_reproducible_complete_and_importable(tmp_path):
         assert 'src/ambit/slurm_observer_notice.py' in archive.namelist()
         assert 'src/ambit/slurm_observer_service.py' in archive.namelist()
         assert 'src/ambit/slurm_observer_capture.py' in archive.namelist()
+        for name in ('observer_capture_storage', 'observer_recording_worker', 'observer_delivery_worker',
+                     'observer_capture_replay', 'observer_source_health', 'observer_reconstructed_audit',
+                     'observer_storage_probe', 'observer_archive_publication'):
+            assert 'src/ambit/' + name + '.py' in archive.namelist()
     result = subprocess.run([sys.executable, '-I', '-S', str(first), '--help'],
                             cwd=tmp_path, capture_output=True, text=True, timeout=15)
     assert result.returncode == 0, result.stderr
@@ -30,6 +34,28 @@ def test_service_archive_is_reproducible_complete_and_importable(tmp_path):
         str(first), '--help'], cwd=tmp_path, capture_output=True, text=True, timeout=15)
     assert capture.returncode == 0, capture.stderr
     assert '--profile-sha256' in capture.stdout and '--ready-fd' in capture.stdout
+    interfaces = {
+        'src.ambit.observer_recording_worker': ('--configuration', '--configuration-sha256', '--record-fd', '--ready-fd'),
+        'src.ambit.observer_delivery_worker': ('--configuration', '--configuration-sha256', '--report'),
+        'src.ambit.observer_capture_replay': ('--capture', '--capture-manifest-sha256', '--archive', '--output'),
+        'src.ambit.observer_reconstructed_audit': ('--replay', '--replay-manifest-sha256', '--capture-manifest-sha256', '--output'),
+        'src.ambit.observer_storage_probe': ('--local-parent', '--archive-parent', '--probe-id'),
+    }
+    for module, required_options in interfaces.items():
+        # Execute the same subprocess command factory from inside the .pyz,
+        # with the source checkout absent from the isolated child's path.
+        result = subprocess.run([sys.executable, '-I', '-S', '-c',
+            'import os,sys; sys.path.insert(0,sys.argv.pop(1)); '
+            'from src.ambit.observer_capture_storage import module_command; '
+            'command=module_command(sys.argv.pop(1)); os.execv(command[0],command+sys.argv[1:])',
+            str(first), module, '--help'], cwd=tmp_path, capture_output=True, text=True, timeout=15)
+        assert result.returncode == 0, result.stderr
+        assert all(option in result.stdout for option in required_options)
+        if module == 'src.ambit.observer_delivery_worker':
+            assert '--ready-fd' in result.stdout
+        missing = subprocess.run(result.args[:-1], cwd=tmp_path, capture_output=True, text=True, timeout=15)
+        assert missing.returncode == 2, missing.stderr
+        assert all(option in missing.stderr for option in required_options)
     before = first.read_bytes()
     with pytest.raises((FileExistsError, RuntimeError)):
         build_slurm_observer_zipapp(ROOT, first)

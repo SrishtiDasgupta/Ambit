@@ -1,0 +1,248 @@
+"""Observer-owned isolated recording readers and bounded transfer supervision."""
+from __future__ import annotations
+
+from collections.abc import Callable
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+from .observer_segment_storage import SegmentStore, FilesystemArchive
+from .observer_delivery_worker import bind_delivery_destination
+from .observer_recording_worker import READY
+from .observer_storage_io import read_bytes, write_new
+from .slurm_observer_service import _canonical
+from .process_channel_runtime_linux import _read_ready
+
+def decode_storage_policy(value: dict) -> dict:
+    keys = {'spool', 'archive', 'workers', 'segment_bytes', 'segment_seconds',
+        'minimum_free_bytes', 'delivery_grace_seconds', 'worker_stop_seconds'}
+    if not isinstance(value, dict) or set(value) != keys:
+        raise ValueError('invalid continuous observer storage policy')
+    for name in ('spool', 'archive'):
+        path = value[name]
+        if (not isinstance(path, str) or not path.startswith('/') or path == '/'
+                or str(Path(path)) != path or '..' in Path(path).parts or '\0' in path):
+            raise ValueError('invalid observer storage path')
+    spool, archive = Path(value['spool']), Path(value['archive'])
+    if spool == archive or spool in archive.parents or archive in spool.parents:
+        raise ValueError('spool and archive directory trees overlap')
+    for name, lower, upper in (('workers', 1, 8), ('segment_bytes', 32, 2**30),
+            ('minimum_free_bytes', 0, 2**63-1), ('worker_stop_seconds', 1, 60)):
+        if type(value[name]) is not int or not lower <= value[name] <= upper:
+            raise ValueError('invalid observer storage bound')
+    for name, lower, upper in (('segment_seconds', .001, 3600), ('delivery_grace_seconds', 0, 300)):
+        setting = value[name]
+        if type(setting) not in (int, float) or not math.isfinite(setting) or not lower <= setting <= upper:
+            raise ValueError('invalid observer storage timing')
+    return dict(value)
+
+
+def module_command(module: str) -> list[str]:
+    # Works from both a source checkout and the complete immutable .pyz.
+    root = str(Path(__file__).parents[2])
+    bootstrap = 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__")'
+    return [sys.executable, '-I', '-S', '-c', bootstrap, root, module]
+
+
+def _spawn(command: list[str], directory: Path, name: str, *, pass_fds: tuple[int, ...] = ()) -> subprocess.Popen:
+    with (directory / (name + '.stdout')).open('xb') as out, (directory / (name + '.stderr')).open('xb') as err:
+        return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+            pass_fds=pass_fds, close_fds=True, env={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'})
+
+
+def _stop_owned(handle: subprocess.Popen, seconds: float) -> dict:
+    forced = False
+    if handle.poll() is None:
+        handle.terminate()
+    try:
+        code = handle.wait(timeout=seconds)
+    except subprocess.TimeoutExpired:
+        forced = True
+        handle.kill()
+        try:
+            code = handle.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            return dict(returncode=None, forced=True, reap_timeout=True)
+    return dict(returncode=code, forced=forced)
+
+
+class CaptureStorage:
+    """Only observer subprocess handles; no job, rank or workload control."""
+
+    def __init__(self, profile: dict, destination: Path, binding: dict, *, trusted_uid: int) -> None:
+        self.profile, self.destination, self.binding, self.uid = profile, destination, binding, trusted_uid
+        self.policy = decode_storage_policy(profile['storage'])
+        for path in (Path(self.policy['spool']), Path(self.policy['archive'])):
+            if path == destination or path in destination.parents or destination in path.parents:
+                raise ValueError('capture metadata and storage directory trees overlap')
+        self.store = SegmentStore(Path(self.policy['spool']), trusted_uid=trusted_uid)
+        # Establish private custody/access before capture readiness. This is not
+        # native NFS durability or throughput qualification.
+        archive = FilesystemArchive(Path(self.policy['archive']), trusted_uid=trusted_uid)
+        bind_delivery_destination(self.store, archive)
+        self.workers = []
+        self.readers = {}
+        self.worker_commands = []
+        self.reader_commands = {}
+        self.reader_configurations = {}
+        delivery = dict(schema_version='ambit.observer-delivery-configuration/v0.1',
+            spool=self.policy['spool'], archive=self.policy['archive'], lease_seconds=60, poll_seconds=.05)
+        raw = _canonical(delivery)
+        path = destination / 'storage-delivery-configuration.json'
+        write_new(path, raw)
+        try:
+            for index in range(self.policy['workers']):
+                report = destination / f'delivery-{index}-report.json'
+                command = module_command('src.ambit.observer_delivery_worker') + [
+                    '--configuration', str(path), '--configuration-sha256', hashlib.sha256(raw).hexdigest(),
+                    '--report', str(report), '--trusted-uid', str(trusted_uid)]
+                self.workers.append(_spawn(command, destination, f'delivery-{index}'))
+                self.worker_commands.append(command)
+        except BaseException:
+            for handle in self.workers:
+                _stop_owned(handle, self.policy['worker_stop_seconds'])
+            raise
+
+    def start_reader(self, channel: str, descriptor: int, collector_pid: int,
+                     *, progress_check: Callable[[], None]) -> None:
+        from .slurm_observer_capture import _NETWORK
+        profile, binding = self.profile, self.binding
+        directory = self.destination / channel
+        role = {'process': 'process_collector', 'success': 'successful_exec_collector',
+            'filesystem': 'filesystem_collector'}.get(channel)
+        if role is None:
+            role = _NETWORK[channel][1] + '_collector'
+        names = [] if channel in ('process', 'success') else ['context.jsonl']
+        if channel == 'filesystem':
+            names.append('runtime-provenance.json')
+        metadata = {name: hashlib.sha256(read_bytes(directory / name, self.uid)).hexdigest() for name in names}
+        expectation = dict(source_host=binding['source_host'], boot_id=binding['boot_id'],
+            cluster_name=profile['cluster_name'], collector_pid=collector_pid,
+            collector_sha256=profile[role + '_sha256'], target_cgroup_id=binding['target_cgroup_id'],
+            bpf_sha256=profile[role.removesuffix('_collector') + '_bpf_sha256'],
+            capture_profile_sha256=hashlib.sha256(_canonical(profile)).hexdigest(),
+            target_cgroup_path=profile['capture_cgroup'],
+            producer_instance_id=binding['producer_instance_id'] if channel == 'success' else None)
+        config = dict(schema_version='ambit.observer-recording-configuration/v0.1', channel=channel,
+            session_id=binding['session_id'], expectation=expectation, metadata=metadata,
+            source_directory=str(directory), spool=self.policy['spool'],
+            segment_bytes=self.policy['segment_bytes'], segment_seconds=self.policy['segment_seconds'],
+            minimum_free_bytes=self.policy['minimum_free_bytes'],
+            readiness_seconds=profile['readiness_timeout_seconds'])
+        raw = _canonical(config)
+        path = directory / 'recording-configuration.json'
+        write_new(path, raw)
+        read_ready, write_ready = os.pipe()
+        try:
+            command = module_command('src.ambit.observer_recording_worker') + [
+                '--configuration', str(path), '--configuration-sha256', hashlib.sha256(raw).hexdigest(),
+                '--record-fd', str(descriptor), '--ready-fd', str(write_ready), '--trusted-uid', str(self.uid)]
+            self.readers[channel] = _spawn(command, directory, 'recording-owner', pass_fds=(descriptor, write_ready))
+            self.reader_commands[channel] = command
+            self.reader_configurations[channel] = hashlib.sha256(raw).hexdigest()
+        except BaseException:
+            os.close(read_ready)
+            raise
+        finally:
+            os.close(write_ready)
+        token = _read_ready(read_ready, profile['readiness_timeout_seconds'], progress_check=progress_check)
+        if token != READY or self.readers[channel].poll() is not None:
+            raise ValueError(channel + ' segmented recording readiness failed')
+
+    def progress(self) -> dict:
+        return dict(recording_readers={name: handle.poll() for name, handle in self.readers.items()},
+            delivery_workers=[handle.poll() for handle in self.workers])
+
+    def all_stopped(self) -> bool:
+        return all(handle.poll() is not None for handle in (*self.workers, *self.readers.values()))
+
+    def ready_snapshot(self) -> dict:
+        """Trusted-owner launch facts; the operator rechecks live process ownership."""
+        return dict(schema_version='ambit.slurm-observer-capture-ready/v0.1',
+            capture_owner_pid=os.getpid(), binding_sha256=hashlib.sha256(_canonical(self.binding)).hexdigest(),
+            profile_sha256=hashlib.sha256(_canonical(self.profile)).hexdigest(),
+            recording_readers={channel: dict(pid=handle.pid, command=self.reader_commands[channel])
+                for channel, handle in self.readers.items()},
+            delivery_workers=[dict(pid=handle.pid, command=command)
+                for handle, command in zip(self.workers, self.worker_commands)], measurement_complete=False)
+
+    def finish(self) -> dict:
+        """After owned collectors stop, drain readers, then bound transfer grace."""
+        readers = {}
+        streams = {}
+        worker_results = []
+        errors = []
+        try:
+            for name, handle in self.readers.items():
+                try:
+                    code = handle.wait(timeout=self.profile['stop_timeout_seconds'])
+                    result = dict(returncode=code, forced=False)
+                except subprocess.TimeoutExpired:
+                    result = _stop_owned(handle, self.policy['worker_stop_seconds'])
+                    result['eof_timeout'] = True
+                readers[name] = result
+                directory = self.destination / name
+                try:
+                    source = json.loads(read_bytes(directory / 'recording-source.json', self.uid))
+                    report = json.loads(read_bytes(directory / 'recording-report.json', self.uid))
+                    if (source['schema_version'] != 'ambit.observer-recording-source/v0.1'
+                            or report['schema_version'] != 'ambit.observer-recording-report/v0.2'
+                            or source['configuration_sha256'] != self.reader_configurations[name]
+                            or report['source_context'] != source['source_context']
+                            or report['stream_id'] != hashlib.sha256(_canonical(report['source_context'])).hexdigest()
+                            or report['status'] != 'eof' or report['measurement_complete'] is not False):
+                        raise ValueError('segmented recording report/source binding disagrees')
+                    rows = self.store.segments(report['stream_id'])
+                    if report['storage_terminal_sha256'] != hashlib.sha256(read_bytes(
+                            self.store.root / 'streams' / report['stream_id'] / 'terminal.json', self.uid)).hexdigest():
+                        raise ValueError('segmented source closure pin disagrees')
+                    if (sum(row['descriptor']['record_count'] for row in rows) != report['records_written']
+                            or sum(row['descriptor']['bytes'] - 8 * row['descriptor']['record_count']
+                                for row in rows) != report['bytes_read']
+                            or report['pending_bytes'] != 0 or report['native_channel_clean'] is not None):
+                        raise ValueError('segmented recording transport counts disagree')
+                    streams[name] = report
+                except Exception as error:
+                    errors.append(dict(channel=name, error_type=type(error).__name__, detail=str(error)[:512]))
+            deadline = time.monotonic() + self.policy['delivery_grace_seconds']
+            while streams and time.monotonic() < deadline:
+                if all((self.store.root / 'streams' / report['stream_id'] / 'archive-terminal-receipt.json').is_file()
+                        for report in streams.values()):
+                    break
+                if not any(handle.poll() is None for handle in self.workers):
+                    break
+                time.sleep(.02)
+        finally:
+            for handle in self.readers.values():
+                if handle.poll() is None:
+                    _stop_owned(handle, self.policy['worker_stop_seconds'])
+            for handle in self.workers:
+                worker_results.append(_stop_owned(handle, self.policy['worker_stop_seconds']))
+        receipts = {}
+        for name, report in streams.items():
+            marker = self.store.root / 'streams' / report['stream_id'] / 'archive-terminal-receipt.json'
+            if os.path.lexists(marker):
+                try:
+                    pin = hashlib.sha256(read_bytes(marker.parent / 'terminal.json', self.uid)).hexdigest()
+                    expected = dict(schema_version='ambit.observer-archive-terminal-receipt/v0.1',
+                        stream_id=report['stream_id'], archive_root=self.policy['archive'],
+                        terminal_sha256=pin, measurement_complete=False)
+                    if read_bytes(marker, self.uid) != _canonical(expected):
+                        raise ValueError('archive terminal receipt disagrees with closed source')
+                    receipts[name] = expected
+                except Exception as error:
+                    errors.append(dict(channel=name, error_type=type(error).__name__, detail=str(error)[:512]))
+        if not self.all_stopped():
+            raise ValueError('owned storage process could not be reaped; capture metadata stays unpublished')
+        result = dict(schema_version='ambit.observer-capture-storage/v0.1',
+            recording_readers=readers, delivery_workers=worker_results, streams=streams,
+            archive_terminal_receipts=receipts, backlog=self.store.status(), backlog_scope='entire-local-ledger', errors=errors,
+            archive_publication_complete_for_closed_streams=bool(streams and len(receipts) == len(streams)),
+            measurement_complete=False)
+        write_new(self.destination / 'storage-report.json', _canonical(result))
+        return result

@@ -3,6 +3,7 @@
 #include "collector_v01.h"
 #include "linux_metadata_system_provider_v01.h"
 #include "readiness_v01.h"
+#include "../collector_record_output_v01.h"
 
 #include <errno.h>
 #include <limits.h>
@@ -61,7 +62,7 @@ static void usage(FILE *stream, const char *program)
         "--ring-capacity-bytes BYTES --drain-interval-us MICROSECONDS "
         "--ready-fd FD "
         "--output-directory ABSOLUTE_PATH "
-        "--partial-name NAME --final-name NAME\n",
+        "--partial-name NAME --final-name NAME [--record-output-fd FD]\n",
         program
     );
 }
@@ -342,7 +343,10 @@ int main(int argc, char **argv)
     struct ambit_process_collector_config_v01 config;
     struct ambit_process_collector_v01 collector;
     enum ambit_process_collector_status_v01 status;
+    int record_output_fd;
 
+    if (ambit_record_output_option_v01(&argc, argv, &record_output_fd) != 0)
+        return AMBIT_PROCESS_COLLECTOR_EXIT_USAGE;
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         usage(stdout, argv[0]);
         return AMBIT_PROCESS_COLLECTOR_EXIT_CLEAN;
@@ -350,6 +354,12 @@ int main(int argc, char **argv)
     if (parse_options(argc, argv, &options) != 0) {
         usage(stderr, argv[0]);
         return AMBIT_PROCESS_COLLECTOR_EXIT_USAGE;
+    }
+    if (record_output_fd != 0) {
+        int checked = ambit_record_output_pipe_v01(record_output_fd, options.ready_fd);
+        if (checked < 0)
+            return AMBIT_PROCESS_COLLECTOR_EXIT_USAGE;
+        (void)close(checked);
     }
     poll_interval.tv_sec =
         (time_t)(options.drain_interval_microseconds / 1000000U);
@@ -382,6 +392,7 @@ int main(int argc, char **argv)
     config.output_directory = options.output_directory;
     config.partial_name = options.partial_name;
     config.final_name = options.final_name;
+    config.record_output_fd = record_output_fd;
     config.runtime_ops = &runtime_ops;
     config.boot_clock = boot_clock;
 

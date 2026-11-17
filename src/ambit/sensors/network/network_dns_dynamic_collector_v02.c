@@ -1,5 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
+#include "../collector_record_output_v01.h"
+
 #include <bpf/bpf.h>
 #include <bpf/libbpf.h>
 #include <errno.h>
@@ -195,14 +197,17 @@ int main(int argc, char **argv)
     uint64_t cgroup_id, port, ready, queries, callers, calls;
     uint32_t zero = 0;
     int group = -1, config_fd, scope_fd, counters_fd, status = 65;
+    int record_output_fd;
     size_t index;
     bool clean;
+    if (ambit_record_output_option_v01(&argc, argv, &record_output_fd) != 0)
+        return 64;
     if (argc != 9 || geteuid() != 0U || argv[1][0] != '/' || argv[2][0] != '/'
         || argv[6][0] != '/' || argv[7][0] != '/'
         || number(argv[3], UINT64_MAX, &cgroup_id) != 0
         || number(argv[5], 65535, &port) != 0 || number(argv[8], INT32_MAX, &ready) != 0 || ready < 3U
         || (strcmp(argv[4], "exact") != 0 && strcmp(argv[4], "target-and-descendants") != 0)) {
-        fputs("usage: collector BPF CGROUP CGROUP_ID SCOPE PORT RAW TERMINAL READY_FD\n", stderr);
+        fputs("usage: collector BPF CGROUP CGROUP_ID SCOPE PORT RAW TERMINAL READY_FD [--record-output-fd FD]\n", stderr);
         return 64;
     }
     config.abi_version = 2;
@@ -212,7 +217,9 @@ int main(int argc, char **argv)
     group = open(argv[2], O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (group < 0 || fstat(group, &metadata) != 0 || (uint64_t)metadata.st_ino != cgroup_id)
         goto cleanup;
-    capture.descriptor = open(argv[6], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0400);
+    capture.descriptor = record_output_fd != 0
+        ? ambit_record_output_pipe_v01(record_output_fd, (int)ready)
+        : open(argv[6], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0400);
     if (capture.descriptor < 0)
         goto cleanup;
     object = bpf_object__open_file(argv[1], NULL);
@@ -267,7 +274,8 @@ int main(int argc, char **argv)
         if (result == 0)
             break;
     }
-    if (fsync(capture.descriptor) != 0 || sum_counts(counters_fd, &counter) != 0
+    if (ambit_record_output_sync_v01(capture.descriptor, record_output_fd != 0) != 0
+        || sum_counts(counters_fd, &counter) != 0
         || pending_count(bpf_object__find_map_fd_by_name(object, "dns2_pending"), &queries) != 0
         || pending_count(bpf_object__find_map_fd_by_name(object, "dns2_callers"), &callers) != 0
         || pending_count(bpf_object__find_map_fd_by_name(object, "dns2_calls"), &calls) != 0)

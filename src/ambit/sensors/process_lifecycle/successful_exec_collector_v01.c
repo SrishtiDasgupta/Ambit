@@ -1,5 +1,7 @@
 #define _GNU_SOURCE
 
+#include "../collector_record_output_v01.h"
+
 #include "bpf_load_v01.h"
 #include "json_writer_v01.h"
 #include "successful_exec_abi_v01.h"
@@ -45,6 +47,7 @@ struct options {
     ambit_success_u32 ring_capacity_bytes;
     ambit_success_u32 poll_milliseconds;
     int ready_fd;
+    int record_output_fd;
     const char *output_directory;
     const char *partial_name;
     const char *final_name;
@@ -84,7 +87,7 @@ static void usage(FILE *stream, const char *program)
         "--target-cgroup ABSOLUTE_PATH --scope exact|descendants "
         "--ring-capacity-bytes BYTES --poll-ms MILLISECONDS --ready-fd FD "
         "--output-directory ABSOLUTE_PATH --partial-name NAME "
-        "--final-name NAME\n",
+        "--final-name NAME [--record-output-fd FD]\n",
         program
     );
 }
@@ -788,13 +791,14 @@ static int append_terminal(
     if (
         builder.overflow
         || write_all(collector->stream_fd, line, builder.length) != 0
-        || fsync(collector->stream_fd) != 0
-        || publish_noreplace(
+        || ambit_record_output_sync_v01(collector->stream_fd,
+            collector->options->record_output_fd != 0) != 0
+        || (collector->options->record_output_fd == 0 && (publish_noreplace(
             collector->directory_fd,
             collector->options->partial_name,
             collector->options->final_name
         ) != 0
-        || fsync(collector->directory_fd) != 0
+        || fsync(collector->directory_fd) != 0))
     )
         return -1;
     return 0;
@@ -857,7 +861,9 @@ static int open_sources(struct collector *collector)
         || errno != ENOENT
     )
         return -1;
-    collector->stream_fd = openat(
+    collector->stream_fd = collector->options->record_output_fd != 0
+        ? ambit_record_output_pipe_v01(collector->options->record_output_fd,
+            collector->options->ready_fd) : openat(
         collector->directory_fd,
         collector->options->partial_name,
         O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW,
@@ -910,11 +916,14 @@ int main(int argc, char **argv)
     int poll_result;
     int consumed;
     int exit_code = COLLECTOR_EXIT_STARTUP;
+    int record_output_fd;
 
-    if (parse_options(argc, argv, &options) != 0) {
+    if (ambit_record_output_option_v01(&argc, argv, &record_output_fd) != 0
+        || parse_options(argc, argv, &options) != 0) {
         usage(stderr, argv[0]);
         return COLLECTOR_EXIT_USAGE;
     }
+    options.record_output_fd = record_output_fd;
     if (geteuid() != 0U || install_signals() != 0)
         return COLLECTOR_EXIT_STARTUP;
     memset(&collector, 0, sizeof(collector));

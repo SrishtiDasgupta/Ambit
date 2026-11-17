@@ -1,5 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
+#include "../collector_record_output_v01.h"
+
 #if defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03) \
@@ -822,15 +824,15 @@ static void usage(FILE *stream)
 #if defined(AMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR)
     fprintf(stream,
         "usage: " AMBIT_COLLECTOR_NAME " BPF_OBJECT CGROUP_DIRECTORY "
-        "TARGET_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n");
+        "TARGET_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD [--record-output-fd FD]\n");
 #elif defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
     fprintf(stream,
         "usage: " AMBIT_COLLECTOR_NAME " BPF_OBJECT exact|target-and-descendants "
-        "TARGET_CGROUP_ID WORKLOAD_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n");
+        "TARGET_CGROUP_ID WORKLOAD_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD [--record-output-fd FD]\n");
 #else
     fprintf(stream,
         "usage: " AMBIT_COLLECTOR_NAME " BPF_OBJECT "
-        "TARGET_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD\n");
+        "TARGET_CGROUP_ID RAW_OUTPUT TERMINAL_OUTPUT READY_FD [--record-output-fd FD]\n");
 #endif
 }
 
@@ -886,7 +888,10 @@ int main(int argc, char **argv)
     int runtime_status = 0;
     int clean;
     int status = 1;
+    int record_output_fd;
 
+    if (ambit_record_output_option_v01(&argc, argv, &record_output_fd) != 0)
+        return 64;
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
         usage(stdout);
         return 0;
@@ -930,7 +935,9 @@ int main(int argc, char **argv)
     const char *raw_path = argv[3];
     const char *terminal_path = argv[4];
 #endif
-    output.descriptor = open(raw_path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
+    output.descriptor = record_output_fd != 0
+        ? ambit_record_output_pipe_v01(record_output_fd, ready_fd)
+        : open(raw_path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
     if (output.descriptor < 0 || install_signals() != 0) {
         if (output.descriptor >= 0)
             close(output.descriptor);
@@ -1121,7 +1128,8 @@ cleanup:
     if (object != NULL && map_fd(object, AMBIT_COUNTS_MAP) >= 0
         && aggregate_counters(map_fd(object, AMBIT_COUNTS_MAP), &counts) != 0)
         runtime_status = runtime_status == 0 ? 77 : runtime_status;
-    if (fsync(output.descriptor) != 0 || close(output.descriptor) != 0)
+    if (ambit_record_output_sync_v01(output.descriptor, record_output_fd != 0) != 0
+        || close(output.descriptor) != 0)
         output.write_failures++;
     clean = clean_result(runtime_status, &counts, &output, received);
 #if defined(AMBIT_COLLECTOR_HAS_V03_LOSS_DETAILS)

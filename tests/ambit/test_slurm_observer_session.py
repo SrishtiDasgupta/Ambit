@@ -44,6 +44,23 @@ def test_services_own_only_recorders_and_cannot_depend_on_or_cancel_work():
     assert plan['commands']['notices'][-1] == '7200'
 
 
+def test_continuous_session_budget_includes_reader_and_transfer_shutdown(tmp_path):
+    from tests.ambit.test_slurm_observer_continuous_release import policy
+    selected = build_release({role: hashlib.sha256(role.encode()).hexdigest() for role in ARTIFACTS},
+        storage_policy=policy(tmp_path))
+    plan = driver.session_plan('obs-live-continuous-control', selected)
+    storage = selected['capture_profile']['storage']
+    minimum = (6 * (30 + 5) + 6 * (30 + storage['worker_stop_seconds'] + 5)
+        + storage['delivery_grace_seconds'] + storage['workers'] * (storage['worker_stop_seconds'] + 5))
+    assert plan['stop_timeout_seconds'] >= minimum
+    assert plan['setup_timeout_seconds'] >= 12 * selected['capture_profile']['readiness_timeout_seconds']
+    for unit in plan['units'].values():
+        assert 'KillMode=mixed\n' in unit and 'Requires=' not in unit and 'BindsTo=' not in unit
+        maximum = int(next(line.split('=')[1] for line in unit.splitlines() if line.startswith('RuntimeMaxSec=')))
+        assert maximum >= 7200 + plan['stop_timeout_seconds']
+    assert set(plan['units']) == {'capture', 'notices'}
+
+
 @pytest.mark.parametrize('name', ['', '../other', 'a/b', 'x\nExecStart=bad', 'x%H', 'x'*50])
 def test_session_identity_cannot_escape_storage_or_inject_systemd_directives(name):
     with pytest.raises(ValueError):

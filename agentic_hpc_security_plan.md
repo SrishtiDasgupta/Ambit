@@ -2,6 +2,25 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Continuous evidence storage preserves observation boundaries — 2026-11-17
+
+The agreed storage design is
+[continuous observation storage and concurrent transfer](docs/ambit/44_continuous_observation_storage.md).
+Recording streams remain bound to native host/boot/producer context, separately
+from workflow membership. Writer-controlled segment rollover, concurrent delivery,
+durable acknowledgement and verified retention must preserve raw occurrences,
+uncertainty and replay across MPI ranks/nodes. Storage failures must not stop or
+gate workflow execution. This is existing P3/C5 engineering, not a new measurement
+claim or a commitment to a database. The design and draft archive helper do not
+establish implemented continuous storage or platform qualification.
+
+Current engineering checkpoint — 2026-11-17: implementation and portable checks
+now include continuous storage, archive replay and independent native-control
+calibration wiring. Scoped native synthetic storage passes on14 hosts, and
+login/node4 same-object publication checks pass. Actual sensor transport/capture
+calibration and full workflow observation remain separate pending obligations;
+these storage results do not establish scientific measurement or complete coverage.
+
 ### Passive workflow launch generation has no native authorization selectors — 2026-11-17
 
 Fresh fixed-workflow submissions use ordinary Slurm options, matching the existing

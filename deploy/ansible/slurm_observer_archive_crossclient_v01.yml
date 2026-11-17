@@ -1,0 +1,247 @@
+---
+- name: Qualify scoped shared-object archive locking on two actual NFS clients
+  hosts: login:compute
+  gather_facts: false
+  strategy: linear
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_crossclient_mac_report: '{{ playbook_dir }}/../../temp/{{ observer_crossclient_id }}.json'
+    observer_crossclient_code: |
+      import fcntl
+      import hashlib,json,os,stat,sys,time
+      from pathlib import Path
+      runtime,pin,archive,label,host,action,uid=sys.argv[1:]
+      uid=int(uid)
+      import re
+      if (os.geteuid()!=uid or os.uname().nodename!=host
+          or not re.fullmatch('obs-cross-[a-z0-9-]{1,40}',label)
+          or not re.fullmatch('[0-9a-f]{64}',pin)):
+          raise ValueError('cross-client probe owner, host, ID or pin disagrees')
+      path=Path(runtime)
+      if not path.is_absolute() or '..' in path.parts: raise ValueError('invalid runtime path')
+      parent=os.open('/',os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+      try:
+          for part in path.parts[1:-1]:
+              child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=parent)
+              os.close(parent);parent=child;info=os.fstat(parent)
+              if (info.st_uid not in (0,uid) or
+                  (info.st_mode&0o022 and not (info.st_uid==0 and info.st_mode&stat.S_ISVTX))):
+                  raise ValueError('unsafe runtime ancestry')
+          fd=os.open(path.name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=parent)
+          try:
+              before=os.fstat(fd)
+              if not stat.S_ISREG(before.st_mode) or before.st_uid!=uid or before.st_nlink!=1 or before.st_mode&0o022:
+                  raise ValueError('unsafe runtime file')
+              digest=hashlib.sha256()
+              with os.fdopen(os.dup(fd),'rb') as stream:
+                  for block in iter(lambda:stream.read(1048576),b''): digest.update(block)
+              after=os.fstat(fd)
+              def identity(info):
+                  return (info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_nlink,info.st_size,info.st_mtime_ns,info.st_ctime_ns)
+              if identity(before)!=identity(after) or digest.hexdigest()!=pin:
+                  raise ValueError('runtime bytes changed or pin disagrees')
+          finally: os.close(fd)
+      finally: os.close(parent)
+      sys.path.insert(0,runtime)
+      from src.ambit.observer_archive_publication import publish_archive_metadata
+      from src.ambit.observer_storage_io import read_bytes
+      from src.ambit.slurm_observer_service import _canonical,_directory
+      checked=_directory(Path(archive),uid);os.close(checked)
+      root=Path(archive)/label
+      payload=b'original-same-object'
+      original=b'original-conflict-object'
+      result={'probe_id':label,'host':host,'phase':action,'runtime_sha256':pin,
+          'scientific_measurement':False,'full_workflow_qualified':False,'verification':'phase-pass'}
+      def publish(name,value):
+          publish_archive_metadata(root/name,value,trusted_uid=uid)
+      def read(name):
+          return read_bytes(root/name,uid)
+      def wait_for(name,seconds):
+          deadline=time.monotonic()+seconds
+          last_error='not-yet-published'
+          while time.monotonic()<=deadline:
+              try:
+                  value=json.loads(read(name))
+              except (FileNotFoundError,ValueError) as error:
+                  # A new control file can be visible during its publisher's
+                  # link/unlink window. Never use it until strict custody reads
+                  # succeed; persistent bad state fails the bounded wait.
+                  last_error=str(error)
+              else:
+                  if not isinstance(value,dict) or value.get('probe_id')!=label:
+                      raise ValueError('foreign probe control')
+                  return value
+              time.sleep(.05)
+          raise TimeoutError('probe control unavailable: '+name+': '+last_error)
+      if action=='prepare':
+          root.mkdir(mode=0o700)
+          checked=_directory(root,uid);os.close(checked)
+          publish('same.json',payload)
+          publish('conflict.json',original)
+      elif action=='hold':
+          key=hashlib.sha256(b'same.json').hexdigest()
+          lock=os.open(root/('.archive-publish-'+key+'.lock'),os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK)
+          try:
+              info=os.fstat(lock)
+              if not stat.S_ISREG(info.st_mode) or info.st_uid!=uid or info.st_nlink!=1 or stat.S_IMODE(info.st_mode)!=0o600:
+                  raise ValueError('unsafe existing shared-object lock')
+              fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+              publish('holder-ready.json',_canonical({'probe_id':label,'host':host,'pid':os.getpid()}))
+              release=wait_for('release.json',60)
+              result['release_observed']=True
+          finally: os.close(lock)
+      elif action=='contend':
+          ready=wait_for('holder-ready.json',20)
+          result['holder_host']=ready['host']
+          result['busy_lock_observed']=False
+          try:
+              publish('same.json',payload)
+          except BlockingIOError:
+              result['busy_lock_observed']=True
+          finally:
+              publish('release.json',_canonical({'probe_id':label,'host':host}))
+          if not result['busy_lock_observed']: result['verification']='phase-failed'
+      elif action=='publish':
+          if read('same.json')!=payload or read('conflict.json')!=original:
+              raise ValueError('initial immutable object bytes disagree')
+          publish('same.json',payload)
+          result['identical_publication_pass']=True
+          try:
+              publish('conflict.json',b'X'*len(original))
+          except ValueError as error:
+              if 'conflicting' not in str(error): raise
+              result['conflicting_publication_refused']=True
+          else: raise ValueError('conflicting object publication was accepted')
+          if read('conflict.json')!=original: raise ValueError('original immutable bytes changed')
+      elif action=='verify':
+          if read('same.json')!=payload or read('conflict.json')!=original:
+              raise ValueError('final immutable object bytes disagree')
+          for name in ('same.json','conflict.json'):
+              info=(root/name).lstat()
+              if info.st_nlink!=1 or info.st_uid!=uid or stat.S_IMODE(info.st_mode)!=0o400:
+                  raise ValueError('final object has unsafe aliases, mode or ownership')
+          result['single_link_final_files']=True
+          result['same_sha256']=hashlib.sha256(payload).hexdigest()
+          result['conflict_sha256']=hashlib.sha256(original).hexdigest()
+      else: raise ValueError('unknown probe phase')
+      print(json.dumps(result,sort_keys=True))
+      raise SystemExit(0 if result['verification']=='phase-pass' else 65)
+  tasks:
+    - name: Require exactly the reviewed two clients and a fresh test ID
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-login', 'white-lion-node4'] | sort
+          - observer_crossclient_id is match('^obs-cross-[a-z0-9-]{1,40}$')
+
+    - name: Load this host's retained successful storage receipt
+      ansible.builtin.set_fact:
+        observer_crossclient_receipt: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/obs-store-20261117-002-" + inventory_hostname + ".json") | from_json }}'
+
+    - name: Require the exact already qualified runtime and archive parent
+      ansible.builtin.assert:
+        that:
+          - observer_crossclient_receipt.host == inventory_hostname
+          - observer_crossclient_receipt.execution.rc == 0
+          - (observer_crossclient_receipt.execution.stdout | from_json).verification == 'scoped-storage-probe-pass'
+          - observer_crossclient_receipt.runtime_sha256 is match('^[0-9a-f]{64}$')
+          - observer_crossclient_receipt.archive_parent == '/nfshome'
+          - observer_crossclient_receipt.runtime_sha256 == hostvars['white-lion-login'].observer_crossclient_receipt.runtime_sha256
+
+    - name: Assemble arguments for the same pinned program on both hosts
+      ansible.builtin.set_fact:
+        observer_crossclient_command:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - '{{ observer_crossclient_code }}'
+          - /var/lib/ambit/storage-qualification/obs-store-20261117-002-runtime.pyz
+          - '{{ observer_crossclient_receipt.runtime_sha256 }}'
+          - '{{ observer_crossclient_receipt.archive_parent }}'
+          - '{{ observer_crossclient_id }}'
+          - '{{ inventory_hostname }}'
+
+    - name: Inspect the fresh Mac result path
+      ansible.builtin.stat:
+        path: '{{ observer_crossclient_mac_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      run_once: true
+      register: observer_crossclient_old
+
+    - name: Preserve previous result receipts
+      ansible.builtin.assert:
+        that: [not observer_crossclient_old.stat.exists]
+      run_once: true
+
+    - name: Create only a fresh shared test namespace on the holder
+      ansible.builtin.command:
+        argv: '{{ observer_crossclient_command + ["prepare", "0"] }}'
+        chdir: /
+      when: inventory_hostname == 'white-lion-login'
+
+    - name: Hold the actual shared-object publication lock asynchronously
+      ansible.builtin.command:
+        argv: '{{ observer_crossclient_command + ["hold", "0"] }}'
+        chdir: /
+      async: 90
+      poll: 0
+      register: observer_crossclient_holder
+      when: inventory_hostname == 'white-lion-login'
+
+    - name: Require the second client to observe the busy lock and release the holder
+      ansible.builtin.command:
+        argv: '{{ observer_crossclient_command + ["contend", "0"] }}'
+        chdir: /
+      register: observer_crossclient_contention
+      failed_when: false
+      when: inventory_hostname == 'white-lion-node4'
+
+    - name: Collect the owned holder outcome before publishing again
+      ansible.builtin.async_status:
+        jid: '{{ observer_crossclient_holder.ansible_job_id }}'
+      register: observer_crossclient_holder_result
+      until: observer_crossclient_holder_result.finished | default(false)
+      retries: 35
+      delay: 2
+      failed_when: false
+      when: inventory_hostname == 'white-lion-login'
+
+    - name: Check identical and conflicting publication from the second client
+      ansible.builtin.command:
+        argv: '{{ observer_crossclient_command + ["publish", "0"] }}'
+        chdir: /
+      register: observer_crossclient_publication
+      failed_when: false
+      when: inventory_hostname == 'white-lion-node4'
+
+    - name: Independently verify unchanged final files from the first client
+      ansible.builtin.command:
+        argv: '{{ observer_crossclient_command + ["verify", "0"] }}'
+        chdir: /
+      register: observer_crossclient_verification
+      failed_when: false
+      when: inventory_hostname == 'white-lion-login'
+
+    - name: Preserve all phase outcomes before asserting a gate result
+      ansible.builtin.copy:
+        content: '{{ {"probe_id": observer_crossclient_id, "scope": "login-node4-same-object-nfs-publication", "program_sha256": observer_crossclient_code | hash("sha256"), "runtime_sha256": observer_crossclient_receipt.runtime_sha256, "holder": hostvars["white-lion-login"].observer_crossclient_holder_result, "contention": hostvars["white-lion-node4"].observer_crossclient_contention, "publication": hostvars["white-lion-node4"].observer_crossclient_publication, "verification": hostvars["white-lion-login"].observer_crossclient_verification, "scientific_measurement": false} | to_nice_json }}'
+        dest: '{{ observer_crossclient_mac_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Require actual cross-client contention and preserved immutable objects
+      ansible.builtin.assert:
+        that:
+          - hostvars['white-lion-login'].observer_crossclient_holder_result.rc | default(-1) == 0
+          - hostvars['white-lion-node4'].observer_crossclient_contention.rc | default(-1) == 0
+          - hostvars['white-lion-node4'].observer_crossclient_publication.rc | default(-1) == 0
+          - hostvars['white-lion-login'].observer_crossclient_verification.rc | default(-1) == 0
+        fail_msg: 'Inspect {{ observer_crossclient_mac_report }}. Do not reuse this test ID. No job, collector or service was changed.'
+      run_once: true

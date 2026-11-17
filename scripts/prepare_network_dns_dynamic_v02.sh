@@ -48,13 +48,15 @@ file "$temporary/network_dns_dynamic_v02.bpf.o" | grep -F eBPF >/dev/null
 file "$temporary/ambit-network-dns-dynamic-v02" | grep -F 'ELF 64-bit' >/dev/null
 (
     cd "$project_root"
-    sha256sum src/ambit/sensors/network/network_dns_dynamic_abi_v02.h \
+    sha256sum src/ambit/sensors/collector_record_output_v01.h \
+        src/ambit/sensors/network/network_dns_dynamic_abi_v02.h \
         src/ambit/sensors/network/network_dns_dynamic_v02.bpf.c \
         src/ambit/sensors/network/network_dns_dynamic_collector_v02.c \
         src/ambit/network_dns_dynamic_capture.py
 ) > "$temporary/runtime-source-SHA256SUMS"
 {
     echo "schema=ambit.network-dns-dynamic-build/v0.2"
+    echo "collector_record_output_v01.h_sha256=$(sha256sum "$project_root/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     echo "build_label=$build_label"
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
     echo "collector_sha256=$(sha256sum "$temporary/ambit-network-dns-dynamic-v02" | cut -d ' ' -f 1)"

@@ -41,6 +41,7 @@ struct ambit_process_stream_writer_v01 {
     ambit_u64 userspace_write_failures;
     ambit_u64 previous_counters[7];
     int has_health;
+    int pipe_output;
 };
 
 void ambit_process_stream_writer_init_v01(
@@ -52,6 +53,13 @@ enum ambit_process_stream_status_v01 ambit_process_stream_writer_open_v01(
     const char *directory,
     const char *partial_name,
     const char *final_name
+);
+
+/* Explicit inherited pipe mode; no native partial/final output file is made.
+ * The caller must separately validate readiness/data-pipe separation. */
+enum ambit_process_stream_status_v01 ambit_process_stream_writer_open_pipe_v01(
+    struct ambit_process_stream_writer_v01 *writer,
+    int descriptor
 );
 
 enum ambit_process_stream_status_v01 ambit_process_stream_writer_context_v01(

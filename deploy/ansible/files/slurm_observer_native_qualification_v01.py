@@ -506,6 +506,66 @@ def audit_accounting(output: str, job: int, host: str, successful_steps: set[int
     return {'successful_steps': sorted(successful_steps), 'failed_step': next(iter(failed))}
 
 
+def verify_reviewed_baseline(payload: bytes, pin: str) -> bytes:
+    """Admit only a pinned AMBIT-only original; never remove site enforcement."""
+    if not re.fullmatch('[0-9a-f]{64}',pin) or hashlib.sha256(payload).hexdigest()!=pin:
+        raise ValueError('reviewed original plugstack pin disagrees')
+    if payload==LEGACY_STACK and pin==LEGACY_SHA256:
+        return payload
+    from src.ambit.slurm_observer_deployment import require_optional_stack
+    match=re.fullmatch(rb'optional (/opt/ambit/slurm-observer/[0-9a-f]{64}/observer[.]so) notice-socket=[^\n]+\n',payload)
+    if match is None:
+        raise ValueError('original plugstack is not a reviewed AMBIT-only configuration')
+    require_optional_stack(payload,Path(match[1].decode('ascii')))
+    return payload
+
+
+def load_continuous_calibration_profile(path: Path, pin: str, *, assets: Path,
+                                        trusted_uid: int = 0) -> dict:
+    """Admit a complete pinned candidate; installed production selection is untouched."""
+    from src.ambit.slurm_observer_capture import _file,decode_capture_profile,CONTINUOUS_PROFILE,_check_artifacts,_ROLES
+    if path!=assets/'continuous-profile.json' or not re.fullmatch('[0-9a-f]{64}',pin):
+        raise ValueError('continuous calibration profile path or pin disagrees')
+    payload=_file(path,trusted_uid,read=True,maximum=65536)
+    if hashlib.sha256(payload).hexdigest()!=pin or stat.S_IMODE(path.lstat().st_mode)!=0o444:
+        raise ValueError('continuous calibration profile is unsafe or changed')
+    profile=decode_capture_profile(payload)
+    if (profile['schema_version']!=CONTINUOUS_PROFILE or profile['capture_cgroup']!='/sys/fs/cgroup'
+            or profile['cluster_name']!='white-lion' or profile['maximum_seconds']>360
+            or profile['stop_timeout_seconds']>15 or profile['readiness_timeout_seconds']>15
+            or profile['storage']['delivery_grace_seconds']>30
+            or profile['storage']['worker_stop_seconds']>5 or profile['storage']['workers']>4):
+        raise ValueError('unsupported continuous calibration scope or lifecycle bounds')
+    _check_artifacts(profile,trusted_uid)
+    for role in _ROLES:
+        expected=0o444 if role.endswith('_bpf') else 0o555
+        if stat.S_IMODE(Path(profile[role]).lstat().st_mode)!=expected:
+            raise ValueError('continuous calibration artifacts must be immutable')
+    return profile
+
+
+def load_archived_calibration_inputs(root: Path, *, replay_pin: str, capture_pin: str,
+                                     health_output: Path, trusted_uid: int = 0) -> dict:
+    """Verify archive reconstruction, then expose the same native control inputs.
+
+    Clean source health is necessary, never sufficient for control qualification.
+    The unchanged independent actor/resource audits must still pass afterward.
+    """
+    from src.ambit.observer_reconstructed_audit import audit_reconstructed_capture,_VerifiedPayloads
+    from src.ambit.observer_capture_replay import _manifest_members
+    from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor_stream
+    from src.ambit.storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
+    health=audit_reconstructed_capture(root,health_output,replay_manifest_sha256=replay_pin,
+        capture_manifest_sha256=capture_pin,trusted_uid=trusted_uid)
+    if not health['all_sources_replayed'] or not health['all_sources_clean']:
+        raise ValueError('archived native sources are not clean; preserve source-health report')
+    payloads=_VerifiedPayloads(root,_manifest_members(root,replay_pin,trusted_uid),trusted_uid)
+    return dict(root=root,payloads=payloads,source_health=health,
+        profile=json.loads(payloads['capture-profile.json']),binding=json.loads(payloads['capture-binding.json']),
+        process=decode_process_sensor_stream(payloads['process/events.jsonl']),
+        success=decode_trusted_successful_exec_stream(payloads['success/events.jsonl']))
+
+
 def audit_kernel_capture(profile: dict, binding: dict, process: tuple, success: tuple,
                          notices: list[dict], *, job: int) -> dict:
     """Corroborate callback-selected execs inside observed fork/exit lifetimes.
@@ -995,7 +1055,17 @@ def main() -> int:
     parser.add_argument('--network-failure-role', choices=tuple(NETWORK_CHANNEL_ROLES))
     parser.add_argument('--network-inputs', type=Path)
     parser.add_argument('--network-inputs-sha256')
+    parser.add_argument('--continuous-profile',type=Path)
+    parser.add_argument('--continuous-profile-sha256')
+    parser.add_argument('--original-plugstack-sha256',default=LEGACY_SHA256)
     args = parser.parse_args()
+    continuous=args.continuous_profile is not None
+    if continuous != (args.continuous_profile_sha256 is not None):
+        raise ValueError('continuous calibration requires both profile and pin')
+    if continuous and (not args.capture_passive or args.filesystem_failure or args.network_failure_role
+            or any(value is not None for value in (args.filesystem_collector,args.filesystem_collector_sha256,
+                args.filesystem_bpf,args.filesystem_bpf_sha256,args.network_inputs,args.network_inputs_sha256))):
+        raise ValueError('continuous calibration requires its own clean complete profile without mixed overrides')
     if args.dns_actors and (not args.capture_passive or args.filesystem_failure or args.network_actors or args.network_failure_role):
         raise ValueError('DNS actor controls require separate clean passive capture')
     if args.network_actors and (not args.capture_passive or args.filesystem_failure):
@@ -1007,7 +1077,7 @@ def main() -> int:
     selected_filesystem=(args.filesystem_collector,args.filesystem_collector_sha256,args.filesystem_bpf,args.filesystem_bpf_sha256)
     if any(v is not None for v in selected_filesystem) and (not args.capture_passive or any(v is None for v in selected_filesystem)):
         raise ValueError('passive filesystem override requires both pinned collector and BPF inputs')
-    if args.capture_passive != (args.network_inputs is not None and args.network_inputs_sha256 is not None):
+    if not continuous and args.capture_passive != (args.network_inputs is not None and args.network_inputs_sha256 is not None):
         raise ValueError('passive capture requires explicit pinned network inputs')
     if (args.network_inputs is not None or args.network_inputs_sha256 is not None) and not args.capture_passive:
         raise ValueError('network candidate requires passive capture')
@@ -1036,7 +1106,7 @@ def main() -> int:
     env = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C', 'HOME': pwd.getpwnam('user_srishti').pw_dir,
            'USER': 'user_srishti', 'LOGNAME': 'user_srishti'}
     job = None
-    current = LEGACY_STACK
+    current = baseline = None
     stack = Path('/etc/slurm/plugstack.conf')
     service_account = pwd.getpwnam('slurm')
     if (args.slurm_config_uid, args.slurm_config_gid) != (service_account.pw_uid, service_account.pw_gid):
@@ -1048,7 +1118,7 @@ def main() -> int:
                   production_observer_independence_qualified=False, scientific_measurement=False,
                   scope='native-single-node-two-rank-shell-and-child-hook-controls')
     result['candidate_sha256'] = {'plugin': args.plugin_sha256, 'runtime': args.runtime_sha256}
-    result['original_plugstack_sha256'] = LEGACY_SHA256
+    result['original_plugstack_sha256'] = args.original_plugstack_sha256
     result['reviewed_slurm_config_directory'] = {'path': str(stack.parent),
         'uid': args.slurm_config_uid, 'gid': args.slurm_config_gid, 'mode': '0755'}
     passive = None
@@ -1057,6 +1127,9 @@ def main() -> int:
     passive_profile_pin = None
     passive_quiesced = False
     passive_unit = 'ambit-observer-' + args.id + '.service'
+    passive_stop_grace=60
+    passive_runtime_max=360
+    passive_setup_timeout=40
     kernel_notices = []
     filesystem_witness = None
     witness_descriptors = []
@@ -1102,9 +1175,9 @@ def main() -> int:
             raise ValueError('unsafe qualification lock')
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         check_stack_ancestry(stack, trusted_parents=trusted_parents)
-        if read_stack(stack) != LEGACY_STACK or hashlib.sha256(LEGACY_STACK).hexdigest() != LEGACY_SHA256:
-            raise ValueError('installed plugstack is not the exact reviewed AMBIT-only file')
-        (root / 'plugstack.before').write_bytes(LEGACY_STACK)
+        baseline=verify_reviewed_baseline(read_stack(stack),args.original_plugstack_sha256)
+        current=baseline
+        (root / 'plugstack.before').write_bytes(baseline)
         rc, _, _ = command('slurm-version', ['/usr/bin/srun', '--version'])
         if rc:
             raise ValueError('installed Slurm version is unavailable')
@@ -1119,42 +1192,62 @@ def main() -> int:
             # Read the effective root-installed unit and its pinned profile; keep
             # those exact source bytes in the qualification receipt.
             from src.ambit.slurm_observer_capture import decode_capture_profile, _file, collector_commands, PROFILE
-            rc, unit, _ = command('installed-launch-unit', ['/usr/bin/systemctl', 'show',
-                'ambit-native-launch-node.service', '--property=ExecStart', '--value'])
-            paths = re.findall(r'--sensor-lifecycle-profile (/[^ ;]+)', unit)
-            pins = re.findall(r'--sensor-lifecycle-profile-sha256 ([0-9a-f]{64})(?:[ ;]|$)', unit)
-            if rc or len(paths) != 1 or len(pins) != 1:
-                raise ValueError('installed native collector profile is ambiguous')
-            source_bytes = _file(Path(paths[0]), 0, maximum=65536, read=True)
-            if hashlib.sha256(source_bytes).hexdigest() != pins[0]:
-                raise ValueError('installed native collector profile pin disagrees')
-            source_profile = json.loads(source_bytes)
-            if source_profile.get('schema_version') != 'ambit.production-native-sensor-profile/v0.3':
-                raise ValueError('installed native collector profile schema is unsupported')
-            with (root / 'installed-sensor-profile.json').open('xb') as target:
-                target.write(source_bytes)
-            passive_profile = dict(schema_version=PROFILE,
-                cluster_name='white-lion', capture_cgroup='/sys/fs/cgroup', maximum_seconds=360,
-                maximum_output_bytes=67108864, readiness_timeout_seconds=15, stop_timeout_seconds=15)
-            for role in ('process_collector', 'process_bpf', 'successful_exec_collector',
-                         'successful_exec_bpf', 'filesystem_collector', 'filesystem_bpf', 'cgroup_probe'):
-                passive_profile[role] = source_profile[role]
-                passive_profile[role + '_sha256'] = _file(Path(source_profile[role]), 0)
-            passive_profile, candidate_receipt = bind_filesystem_pair_candidate(passive_profile,
-                candidate=args.filesystem_bpf, pin=args.filesystem_bpf_sha256,
-                collector=args.filesystem_collector,collector_pin=args.filesystem_collector_sha256,assets=assets)
-            if candidate_receipt is not None:
-                save(root / 'filesystem-candidate.json', candidate_receipt)
-            if (args.network_inputs != assets / 'network-inputs.json'
-                    or not re.fullmatch('[0-9a-f]{64}', args.network_inputs_sha256)
-                    or _file(args.network_inputs, 0) != args.network_inputs_sha256):
-                raise ValueError('native network input binding disagrees')
-            network_inputs = json.loads(_file(args.network_inputs, 0, maximum=65536, read=True))
-            passive_profile = bind_network_candidates(passive_profile, network_inputs, assets=assets)
+            if continuous:
+                passive_profile=load_continuous_calibration_profile(args.continuous_profile,
+                    args.continuous_profile_sha256,assets=assets)
+                policy=passive_profile['storage']
+                if (Path(policy['spool'])!=Path('/var/lib/ambit/storage-qualification')/(args.id+'-spool')
+                        or Path(policy['archive'])!=Path('/nfshome')/args.id/host):
+                    raise ValueError('continuous qualification requires fresh explicit per-test storage paths')
+                if any(os.path.lexists(Path(policy[key])) for key in ('spool','archive')):
+                    raise FileExistsError('refusing qualification storage namespace reuse')
+                from src.ambit.observer_segment_storage import _private
+                _private(Path(policy['archive']).parent,0)
+                result['continuous_capture_requested']=True
+                result['capture_transport']='segmented-archive'
+                result['capture_profile_source_sha256']=args.continuous_profile_sha256
+                stop=passive_profile['stop_timeout_seconds']
+                passive_stop_grace=(6*(stop+5)+30+6*(stop+policy['worker_stop_seconds']+5)
+                    +policy['delivery_grace_seconds']+policy['workers']*(policy['worker_stop_seconds']+5))
+                passive_setup_timeout=12*passive_profile['readiness_timeout_seconds']+30
+                passive_runtime_max=passive_setup_timeout+passive_profile['maximum_seconds']+passive_stop_grace+30
+            else:
+                rc, unit, _ = command('installed-launch-unit', ['/usr/bin/systemctl', 'show',
+                    'ambit-native-launch-node.service', '--property=ExecStart', '--value'])
+                paths = re.findall(r'--sensor-lifecycle-profile (/[^ ;]+)', unit)
+                pins = re.findall(r'--sensor-lifecycle-profile-sha256 ([0-9a-f]{64})(?:[ ;]|$)', unit)
+                if rc or len(paths) != 1 or len(pins) != 1:
+                    raise ValueError('installed native collector profile is ambiguous')
+                source_bytes = _file(Path(paths[0]), 0, maximum=65536, read=True)
+                if hashlib.sha256(source_bytes).hexdigest() != pins[0]:
+                    raise ValueError('installed native collector profile pin disagrees')
+                source_profile = json.loads(source_bytes)
+                if source_profile.get('schema_version') != 'ambit.production-native-sensor-profile/v0.3':
+                    raise ValueError('installed native collector profile schema is unsupported')
+                with (root / 'installed-sensor-profile.json').open('xb') as target:
+                    target.write(source_bytes)
+                passive_profile = dict(schema_version=PROFILE,
+                    cluster_name='white-lion', capture_cgroup='/sys/fs/cgroup', maximum_seconds=360,
+                    maximum_output_bytes=67108864, readiness_timeout_seconds=15, stop_timeout_seconds=15)
+                for role in ('process_collector', 'process_bpf', 'successful_exec_collector',
+                             'successful_exec_bpf', 'filesystem_collector', 'filesystem_bpf', 'cgroup_probe'):
+                    passive_profile[role] = source_profile[role]
+                    passive_profile[role + '_sha256'] = _file(Path(source_profile[role]), 0)
+                passive_profile, candidate_receipt = bind_filesystem_pair_candidate(passive_profile,
+                    candidate=args.filesystem_bpf, pin=args.filesystem_bpf_sha256,
+                    collector=args.filesystem_collector,collector_pin=args.filesystem_collector_sha256,assets=assets)
+                if candidate_receipt is not None:
+                    save(root / 'filesystem-candidate.json', candidate_receipt)
+                if (args.network_inputs != assets / 'network-inputs.json'
+                        or not re.fullmatch('[0-9a-f]{64}', args.network_inputs_sha256)
+                        or _file(args.network_inputs, 0) != args.network_inputs_sha256):
+                    raise ValueError('native network input binding disagrees')
+                network_inputs = json.loads(_file(args.network_inputs, 0, maximum=65536, read=True))
+                passive_profile = bind_network_candidates(passive_profile, network_inputs, assets=assets)
+                save(root / 'network-candidates.json', {'inputs':network_inputs, 'sha256':args.network_inputs_sha256,
+                                                     'installed_profile_changed':False})
             if args.dns_actors and passive_profile['dns_server_port']<1024:
                 raise ValueError('DNS engineering control requires an explicit unprivileged test port')
-            save(root / 'network-candidates.json', {'inputs':network_inputs, 'sha256':args.network_inputs_sha256,
-                                                 'installed_profile_changed':False})
             payload = (json.dumps(passive_profile, sort_keys=True, separators=(',', ':')) + '\n').encode()
             decode_capture_profile(payload)
             profile_path = root / 'capture-profile.json'
@@ -1163,7 +1256,9 @@ def main() -> int:
             profile_path.chmod(0o400)
             passive_profile_pin = hashlib.sha256(payload).hexdigest()
             space = os.statvfs(root)
-            if space.f_bavail * space.f_frsize < 2 * passive_profile['maximum_output_bytes'] + 268435456:
+            headroom=(passive_profile['storage']['minimum_free_bytes']+268435456 if continuous else
+                      2*passive_profile['maximum_output_bytes']+268435456)
+            if space.f_bavail * space.f_frsize < headroom:
                 raise ValueError('insufficient local capture storage headroom')
             filesystem_witness = {}
             for kind, mode in (('allowed', 0o444), ('denied', 0o400)):
@@ -1202,8 +1297,11 @@ def main() -> int:
                 save(root / 'dns-worker-source.json',dict(path=str(worker),
                     sha256=hashlib.sha256(DNS_WORKER.encode()).hexdigest()))
                 work_command+='; exec /usr/bin/python3.10 -I -S '+shlex.quote(str(worker))+' '+str(passive_profile['dns_server_port'])
-            save(root / 'capture-admission.json', {'installed_profile': paths[0],
-                'installed_profile_sha256': pins[0], 'profile_sha256': hashlib.sha256(payload).hexdigest(),
+            save(root / 'capture-admission.json', {'installed_profile': None if continuous else paths[0],
+                'installed_profile_sha256': None if continuous else pins[0],
+                'candidate_profile':str(args.continuous_profile) if continuous else None,
+                'candidate_profile_sha256':args.continuous_profile_sha256 if continuous else None,
+                'profile_sha256': hashlib.sha256(payload).hexdigest(),
                 'capture_scope': 'existing-whole-node-cgroup-subtree',
                 'systemd_run_sha256': _file(Path('/usr/bin/systemd-run'), 0),
                 'systemctl_sha256': _file(Path('/usr/bin/systemctl'), 0),
@@ -1219,7 +1317,8 @@ def main() -> int:
             passive_command = ['/usr/bin/systemd-run', '--quiet', '--wait', '--pipe',
                 '--unit=' + passive_unit, '--property=Type=exec', '--property=User=root',
                 '--property=KillMode=mixed', '--property=SendSIGKILL=yes', '--property=Restart=no',
-                '--property=RuntimeMaxSec=360', '--property=TimeoutStopSec=60', '--working-directory=/',
+                '--property=RuntimeMaxSec='+str(passive_runtime_max),
+                '--property=TimeoutStopSec='+str(passive_stop_grace), '--working-directory=/',
                 '/usr/bin/python3.10', '-I', '-S', '-c',
                         'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); '
                         'runpy.run_module("src.ambit.slurm_observer_capture",run_name="__main__")',
@@ -1239,7 +1338,7 @@ def main() -> int:
                     except (ValueError, AttributeError):
                         pass
                 return passive.poll() is not None
-            wait_for(capture_ready, timeout=40)
+            wait_for(capture_ready, timeout=passive_setup_timeout)
             if passive.poll() is not None:
                 raise ValueError('native passive collector session was not ready before allocation')
             rc, properties, _ = command('observer-unit-started', ['/usr/bin/systemctl', 'show', passive_unit,
@@ -1478,9 +1577,9 @@ def main() -> int:
                 result['verification']='failed'
                 result['unrelated_cleanup_error']=f'{type(error).__name__}: {error}'
         try:
-            if current != LEGACY_STACK:
-                replace_stack(stack, current, LEGACY_STACK, trusted_parents=trusted_parents)
-            result['plugstack_restored'] = read_stack(stack) == LEGACY_STACK
+            if baseline is not None and current is not None and current != baseline:
+                replace_stack(stack, current, baseline, trusted_parents=trusted_parents)
+            result['plugstack_restored'] = baseline is not None and read_stack(stack) == baseline
         except Exception as error:
             result['verification'] = 'failed'
             result['rollback_error'] = str(error)
@@ -1524,7 +1623,7 @@ def main() -> int:
                         raise ValueError('owned observer unit cleanup identity unavailable')
                     check_owned_capture_unit(properties, runtime=args.runtime,
                         profile=root / 'capture-profile.json', pin=passive_profile_pin)
-                    rc, _, _ = command('observer-unit-stop', ['/usr/bin/systemctl', 'stop', passive_unit], timeout=75)
+                    rc, _, _ = command('observer-unit-stop', ['/usr/bin/systemctl', 'stop', passive_unit], timeout=passive_stop_grace+15)
                     if rc:
                         raise ValueError('owned observer unit shutdown failed')
                 passive_quiesced = True
@@ -1539,19 +1638,36 @@ def main() -> int:
                 result['passive_capture_exit_code'] = passive_code
                 if passive_code != (65 if args.filesystem_failure or args.network_failure_role else 0):
                     raise ValueError('native passive capture failed; inspect its retained terminal and stderr')
-                verify_capture_files(root / 'passive', filesystem_terminal_required=not args.filesystem_failure,
-                                     failed_network_channel=args.network_failure_role)
+                native_root=root/'passive'
+                if continuous:
+                    from src.ambit.observer_capture_replay import materialize_capture
+                    from src.ambit.observer_segment_storage import FilesystemArchive
+                    capture_pin=_file(native_root/'SHA256SUMS',0)
+                    replay=materialize_capture(native_root,FilesystemArchive(Path(passive_profile['storage']['archive']),create=False),
+                        root/'archived-native-replay',expected_manifest_sha256=capture_pin)
+                    native_root=root/'archived-native-replay'
+                    inputs=load_archived_calibration_inputs(native_root,
+                        replay_pin=_file(native_root/'SHA256SUMS',0),capture_pin=capture_pin,
+                        health_output=root/'archived-source-health.json')
+                    if inputs['profile']!=passive_profile or inputs['binding']!=passive_binding:
+                        raise ValueError('archived calibration profile or native producer binding changed')
+                    result['archived_capture_replay']=replay
+                    result['archived_source_health']=inputs['source_health']
+                else:
+                    verify_capture_files(native_root, filesystem_terminal_required=not args.filesystem_failure,
+                                         failed_network_channel=args.network_failure_role)
+                def native_bytes(name):
+                    return inputs['payloads'][name] if continuous else (native_root/name).read_bytes()
                 from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor_stream
                 from src.ambit.storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
                 terminal = json.loads((root / 'passive/terminal.json').read_bytes())
-                from src.ambit.slurm_observer_capture import replay_network_capture
+                from src.ambit.slurm_observer_capture import replay_network_capture,_replay_network_sources,CONTINUOUS_SCHEMA
                 from src.ambit.network_channel_dynamic_capture import DynamicNetworkComponent
                 from src.ambit.network_channel_capture import NetworkChannelComponentRole
                 from src.ambit.storage.jsonl_network_sensor_records import decode_network_sensor_record
                 network_sources = tuple(DynamicNetworkComponent(NetworkChannelComponentRole(role),
-                    decode_network_sensor_record((root / 'passive' / channel / 'context.jsonl').read_bytes()),
-                    (root / 'passive' / channel / 'events.raw').read_bytes(),
-                    (root / 'passive' / channel / 'terminal.json').read_bytes())
+                    decode_network_sensor_record(native_bytes(channel+'/context.jsonl')),
+                    native_bytes(channel+'/events.raw'),native_bytes(channel+'/terminal.json'))
                     for channel, role in (('network-dns','dns'), ('network-connect','socket-connect-shutdown'),
                                           ('network-transfer','socket-lifecycle-transfer'))
                     if channel!=args.network_failure_role)
@@ -1561,7 +1677,9 @@ def main() -> int:
                         killed_context=decode_network_sensor_record((root / 'passive' / args.network_failure_role / 'context.jsonl').read_bytes()),
                         signal_boot_ns=fault_receipt['signal_boottime_ns'])
                 else:
-                    result['native_network_audit'] = replay_network_capture(passive_profile, passive_binding, terminal, network_sources)
+                    result['native_network_audit'] = (_replay_network_sources(passive_profile,passive_binding,terminal,
+                        network_sources,session_schema=CONTINUOUS_SCHEMA) if continuous else
+                        replay_network_capture(passive_profile, passive_binding, terminal, network_sources))
                     if not result['native_network_audit']['network_channel_clean']:
                         raise ValueError('native network recording is incomplete; retain source loss counters')
                 if args.filesystem_failure:
@@ -1572,8 +1690,8 @@ def main() -> int:
                     raise ValueError('native passive lifecycle was incomplete')
                 if job is None or len(kernel_notices) != 4:
                     raise ValueError('native control notice inventory is incomplete')
-                process = decode_process_sensor_stream((root / 'passive/process/events.jsonl').read_bytes())
-                success = decode_trusted_successful_exec_stream((root / 'passive/success/events.jsonl').read_bytes())
+                process = inputs['process'] if continuous else decode_process_sensor_stream((native_root/'process/events.jsonl').read_bytes())
+                success = inputs['success'] if continuous else decode_trusted_successful_exec_stream((native_root/'success/events.jsonl').read_bytes())
                 result['native_kernel_audit'] = audit_kernel_capture(passive_profile, passive_binding,
                     process, success, kernel_notices, job=job)
                 if args.network_actors or args.network_failure_role:
@@ -1593,7 +1711,7 @@ def main() -> int:
                 if args.network_actors:
                     other=audit_unrelated_network_process(process,success,binding=passive_binding,launched=unrelated_launch)
                     result['native_network_actor_audit'] = audit_network_controls(
-                        {role:(root / 'passive' / channel / 'events.raw').read_bytes()
+                        {role:native_bytes(channel+'/events.raw')
                          for role,channel in (('socket-connect-shutdown','network-connect'),
                                               ('socket-lifecycle-transfer','network-transfer'))},
                         subjects=result['native_kernel_audit']['subjects'],witnesses=network_witnesses,
@@ -1621,9 +1739,8 @@ def main() -> int:
                     result['passive_prearming_qualified'] = False
                 else:
                     result['native_filesystem_audit'] = audit_filesystem_capture(passive_profile, passive_binding,
-                        (root / 'passive/filesystem/context.jsonl').read_bytes(),
-                        (root / 'passive/filesystem/filesystem.raw').read_bytes(),
-                        (root / 'passive/filesystem/collector-terminal.json').read_bytes(),
+                        native_bytes('filesystem/context.jsonl'),native_bytes('filesystem/filesystem.raw'),
+                        native_bytes('filesystem/collector-terminal.json'),
                         result['native_kernel_audit'], filesystem_witness)
                     result['passive_prearming_qualified'] = not args.network_failure_role and result['verification'] == 'pass'
                     if args.network_failure_role:

@@ -96,6 +96,7 @@ file "$workload" | grep -F "statically linked" >/dev/null
 
 {
     echo "schema=ambit.network-connect-qualification-build/v0.2"
+    echo "collector_record_output_v01.h_sha256=$(sha256sum "$project_root/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     echo "build_label=$build_label"
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
     for source_name in connect_qualification_abi_v02.h \

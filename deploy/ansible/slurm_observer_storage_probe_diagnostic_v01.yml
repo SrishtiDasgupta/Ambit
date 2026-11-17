@@ -1,0 +1,137 @@
+---
+- name: Inspect failed storage probe and compare fresh local and archive metadata publication
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_storage_diag_local_parent: /var/lib/ambit/storage-qualification
+    observer_storage_diag_mac_report: '{{ playbook_dir }}/../../temp/{{ observer_storage_diag_id }}.json'
+  tasks:
+    - name: Require the exact failed probe and a fresh diagnostic ID
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - observer_storage_failed_probe_id is match('^obs-store-[a-z0-9-]{1,48}$')
+          - observer_storage_diag_id is match('^obs-store-diag-[a-z0-9-]{1,40}$')
+
+    - name: Load the retained pinned execution receipt
+      ansible.builtin.set_fact:
+        observer_storage_diag_receipt: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_storage_failed_probe_id + "-white-lion-login.json") | from_json }}'
+
+    - name: Inspect the fresh Mac report path
+      ansible.builtin.stat:
+        path: '{{ observer_storage_diag_mac_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: observer_storage_diag_old
+
+    - name: Require valid retained pins and preserve previous diagnostics
+      ansible.builtin.assert:
+        that:
+          - not observer_storage_diag_old.stat.exists
+          - observer_storage_diag_receipt.probe_id == observer_storage_failed_probe_id
+          - observer_storage_diag_receipt.host == 'white-lion-login'
+          - observer_storage_diag_receipt.runtime_sha256 is match('^[0-9a-f]{64}$')
+          - observer_storage_diag_receipt.archive_parent is match('^/[A-Za-z0-9._/-]+$')
+
+    - name: Read failed worker evidence and test only fresh metadata files on both mounts
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,json,os,sqlite3,stat,sys
+            from pathlib import Path
+            local,archive,probe,label,pin=sys.argv[1:]
+            if os.geteuid()!=0 or os.uname().nodename!='white-lion-login':
+                raise ValueError('diagnostic owner or host disagrees')
+            base=Path(local)
+            runtime=base/(probe+'-runtime.pyz')
+            parent=os.open('/',os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+            try:
+                for part in runtime.parts[1:-1]:
+                    child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=parent)
+                    os.close(parent);parent=child;info=os.fstat(parent)
+                    if info.st_uid!=0 or info.st_mode&0o022: raise ValueError('unsafe runtime ancestry')
+                fd=os.open(runtime.name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=parent)
+                try:
+                    info=os.fstat(fd)
+                    if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1 or info.st_mode&0o022:
+                        raise ValueError('unsafe runtime file')
+                    digest=hashlib.sha256()
+                    with os.fdopen(os.dup(fd),'rb') as stream:
+                        for block in iter(lambda:stream.read(1048576),b''): digest.update(block)
+                    after=os.fstat(fd)
+                    if (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns,info.st_ctime_ns)!=(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns):
+                        raise ValueError('runtime changed while verifying')
+                    if digest.hexdigest()!=pin: raise ValueError('runtime digest disagrees')
+                finally: os.close(fd)
+            finally: os.close(parent)
+            sys.path.insert(0,str(runtime))
+            from src.ambit.observer_storage_io import read_bytes,write_new
+            from src.ambit.observer_segment_storage import _private
+            from src.ambit.slurm_observer_service import _directory
+            report={'probe_id':probe,'diagnostic_id':label,'host':os.uname().nodename,
+                'runtime_sha256':pin,'verification':'diagnostic-only','scientific_measurement':False,
+                'original_evidence_changed':False,'fresh_test_writes':True,'workers':{},'queue':[],
+                'fresh_publication_tests':[]}
+            root=base/probe
+            for name in ('failure.json','worker-1-report.json','worker-2-report.json','worker-3-report.json',
+                         'worker-1.stderr','worker-2.stderr','worker-3.stderr'):
+                path=root/name
+                if path.exists(): report['workers'][name]=read_bytes(path,0,65536).decode()
+            database=root/'spool/delivery.sqlite3'
+            if database.exists():
+                db=sqlite3.connect(database.as_uri()+'?mode=ro',uri=True)
+                db.row_factory=sqlite3.Row
+                try:
+                    db.execute('PRAGMA query_only=ON')
+                    report['queue']=[dict(row) for row in db.execute(
+                        'SELECT stream,ordinal,state,attempts,last_error FROM segments ORDER BY rowid LIMIT 128')]
+                finally: db.close()
+            local_test=base/label
+            archive_namespace=Path(archive)/label
+            archive_test=archive_namespace/os.uname().nodename
+            if any(os.path.lexists(path) for path in (local_test,archive_test)):
+                raise FileExistsError('refusing diagnostic namespace reuse')
+            for role,target in (('local',local_test),('archive',archive_test)):
+                result={'role':role,'path':str(target)}
+                try:
+                    if role=='archive': _private(archive_namespace,0)
+                    target.mkdir(mode=0o700)
+                    checked=_directory(target,0);os.close(checked)
+                    write_new(target/'control.json',b'{"test":"metadata-publication-only"}\n')
+                    payload=read_bytes(target/'control.json',0)
+                    result.update(status='pass',bytes=len(payload),nlink=(target/'control.json').stat().st_nlink)
+                except Exception as error:
+                    result.update(status='failed',error_type=type(error).__name__,
+                        errno=getattr(error,'errno',None),detail=str(error)[:512])
+                report['fresh_publication_tests'].append(result)
+            print(json.dumps(report,sort_keys=True))
+          - '{{ observer_storage_diag_local_parent }}'
+          - '{{ observer_storage_diag_receipt.archive_parent }}'
+          - '{{ observer_storage_failed_probe_id }}'
+          - '{{ observer_storage_diag_id }}'
+          - '{{ observer_storage_diag_receipt.runtime_sha256 }}'
+        chdir: /
+      async: 120
+      poll: 2
+      register: observer_storage_diag_result
+
+    - name: Preserve diagnostic results without changing the failed probe
+      ansible.builtin.copy:
+        content: '{{ observer_storage_diag_result.stdout | from_json | to_nice_json }}'
+        dest: '{{ observer_storage_diag_mac_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report scope and saved diagnostic location
+      ansible.builtin.debug:
+        msg: 'Saved {{ observer_storage_diag_mac_report }}; only fresh diagnostic files were written. Do not rerun the failed probe ID.'

@@ -1,0 +1,687 @@
+# Continuous observation storage and concurrent transfer
+
+Date: 2026-11-17.
+
+Status: shared storage, isolated readers, transfer workers and the v0.4 capture
+owner are implemented locally. New integration tests, versioned deployment/replay
+and native admission remain pending; the installed path is unchanged.
+Follow this document when implementing storage.
+The governing research plan remains `../../agentic_hpc_security_plan.md`.
+This work belongs to P3/C5 and supports P0-A/P1 in
+`41_instrument_correction_plan_20261113.md`; it adds no sensor family.
+
+## 1. Problem and scope
+
+AMBIT observes ordinary workflows, including MPI jobs with multiple ranks,
+steps and nodes. Different sensors and hosts produce independent streams.
+Several streams can close files and request transfer simultaneously. Multiple
+workflows may share a host and the same trusted recording session.
+
+The current fixed 256 MiB session cap stopped recording on nodes4–7 during the
+first passive workflow pair. Reaching that cap did not stop the jobs. Audit005
+also retained command-argument truncation, unsupported socket observations and
+a filesystem ring-buffer loss. These are separate limitations: storage changes
+must not erase them or claim to resolve all of them.
+
+The goal is continuous recording with recoverable, concurrent delivery to larger
+storage. File rollover must not terminate observation. Neither workflow lifetime
+nor a fixed cumulative byte count is the normal recording-file boundary.
+
+This is storage engineering, not a database project, a scheduler gateway, cluster
+protection, workflow orchestration, classification or G implementation.
+
+### White Lion capacity inspection — 2026-11-17
+
+Read-only preflight `obs-storage-20261117-001` returned reports for login and
+nodes4–16, with no reported inspection errors. Local root free space ranges
+from 3.68 to 10.57 GiB (login 4.65 GiB). `/data`, `/nfshome` and `/scratch`
+resolve to NFS4 storage, with the same reported device and 42.72 GiB available;
+these are not three independent capacity pools. `/mnt` is on the root disk.
+SQLite 3.37.2 is available on the inspected hosts; import success does not
+qualify database durability or a destination filesystem.
+
+Retained session averages were approximately 1.61–1.62 MiB/s on nodes4–7,
+0.79 MiB/s on login and 0.44 MiB/s on the other hosts. These sessions had
+different recording durations and these are not simultaneous or peak-rate
+measurements. At those approximate rates across the selected pool, storage
+would grow by roughly 40 GiB/hour before compression or retention. The shared
+free capacity therefore cannot support indefinite recording. Rotation fixes
+the per-file/session cutoff, not physical capacity exhaustion.
+
+Use local storage for each node's transactional delivery ledger and temporary
+segments. A shared archive requires an explicitly provisioned private directory
+and native write/fsync/locking/retry qualification before admission. The preflight
+performed no write probe; `os.access` results do not establish NFS write access,
+trusted ownership, durability or root-squash behavior. No installed recording
+policy changed as a result of this inspection.
+
+## 2. Responsibilities
+
+```text
+ordinary workflow execution
+          |
+trusted sensors → collector → append-only local recording segments
+                                           |
+                                  segment-closed event
+                                           |
+                                durable delivery queue
+                                           |
+                            concurrent background transfer
+                                           |
+                            verified durable archive receipt
+                                           |
+                          local segment eligible for removal
+
+archive + source metadata → independent replay → attribution → measurement
+```
+
+| Component | Responsibility |
+|---|---|
+| Sensor and collector | Observe supported events, drain kernel buffers promptly, preserve native records and report loss. |
+| Recording writer | Append complete records, perform safe file rollover and publish immutable closed segments. |
+| Delivery queue and transfer workers | Persist pending work, retry transfers, verify archive acceptance and recover after restart. |
+| Archive | Retain exact evidence bytes, metadata and durable acceptance information under trusted custody. |
+| Replay and attribution | Reconstruct logical streams and establish workflow membership from native evidence. |
+| Experiment runner | Select the declared experiment and observe storage readiness before release; never make released work depend on recorder health. |
+
+Use a common storage contract across recorders. This does not require one global
+writer process or a central service through which every event must pass. A slow
+sensor or failed destination must not unnecessarily stall independent streams.
+Measured controllers do not configure storage, transfer workers or collectors.
+
+## 3. Source identity is not workflow identity
+
+A recording stream is bound to its authenticated source context:
+
+- Native host identity and boot identity.
+- Collector/producer instance identity and sensor channel.
+- Capture-session identity, source schema and implementation/configuration pins.
+- A new stream generation after a restart that cannot resume the original stream
+  under a proven recovery protocol.
+
+Preserve native evidence needed to validate this binding. Directory names,
+hostnames, UIDs, PIDs or timestamps alone are not sufficient proof.
+
+A sensor can observe several ranks or jobs. Do not require one file per rank or
+workflow, and do not invent a job membership label merely to choose a storage
+directory. Preserve each source stream; derive controller/job/step/rank/process
+relationships separately from scheduler and process evidence. Unknown membership
+remains unknown. Transfers and storage ownership are administrator-controlled,
+not workflow-controlled.
+
+## 4. Segment identity and ordering
+
+Each segment has a stable logical identity comprising the source stream identity,
+stream generation and monotonically increasing segment ordinal. Its sealed
+descriptor binds:
+
+- Exact payload length and cryptographic checksum.
+- Source metadata/schema references needed to decode the payload.
+- The declared logical record or byte range and its ordering convention.
+- Segment format version and closure state.
+- Recording-clock context and loss/health references where available.
+
+The same segment identity must never admit different content. A checksum is an
+integrity check; it does not independently authenticate a producer.
+
+Preserve order within each source stream. Physical file boundaries have no task
+meaning. An operation may start in one segment and finish in another. Replay must
+carry the required state across that boundary. Stream gaps, overlaps and partial
+tails must be reported, not silently joined away.
+
+Do not invent a global event order across nodes or sensors from upload order,
+wall-clock timestamps or filename sorting. File descriptors must not be confused
+with native process, socket or resource identities.
+
+## 5. Writer-controlled rollover
+
+The writer closes a segment on a configured time trigger, an optional per-segment
+size trigger, or explicit observer shutdown. Both time and size are ordinary
+rollover conditions: they mean “open the next file,” not “stop collection.”
+The initial interval is a measured configuration choice, not a frozen 30-second
+requirement.
+
+Rollover must happen at a supported complete record/frame boundary. Preserve
+native event bytes and metadata; introduce a versioned storage container if
+necessary. Define bounded handling for an individual oversized record. Do not
+silently split a record into undecodable fragments or silently discard it.
+
+The writer durably publishes the closed segment and its descriptor before a
+segment-closed event makes it transferable. New records continue in the next
+segment. Compression, remote transfer and scientific analysis are not part of
+the collector's per-event critical path.
+
+Do not implement rollover by copying and truncating a file that a collector is
+still writing. Do not delete an open file and assume its disk space is free.
+Do not restart sensors, detach hooks or pause workflow processes to rotate files.
+
+## 6. Concurrent delivery and acknowledgement
+
+Multiple nodes, channels and recording sessions may enqueue segments concurrently.
+Use a bounded pool of transfer workers with independently owned transfer attempts.
+There must be no shared mutable filename such as `current-upload` or a single
+last-completed counter that permits one stream to overwrite another's progress.
+
+Conceptual lifecycle:
+
+```text
+OPEN → SEALED → QUEUED → TRANSFERRING → ARCHIVE-CONFIRMED → LOCAL-RECLAIMABLE
+                               |
+                          retry / recovery
+```
+
+Queue progress and acknowledgements must survive process restart. Upload a closed
+segment to an uncommitted destination, check its length/checksum, then commit it
+using a backend-specific atomic/no-overwrite protocol. Acceptance must include
+the archive's declared durability semantics; successful write return, network
+send or checksum calculation alone is not durable archive acknowledgement.
+
+Persist an acknowledgement bound to the exact segment identity and checksum.
+If acknowledgement is lost, retry the same identity. If it already exists with
+the same verified content, return the existing committed result. Conflicting
+content is an error and must never overwrite the earlier object.
+
+Delivery may repeat. Replay must process a logical segment once despite repeated
+delivery, without collapsing distinct genuine events. Two separate actions with
+identical payload bytes remain two occurrences. Physical content deduplication,
+if used, must preserve all logical segment and occurrence references.
+
+No end-to-end “exactly once” claim follows merely from this design.
+
+## 7. Capacity and failure policy
+
+Local recording storage is a durable temporary queue, not the permanent archive.
+Provision appropriate storage independently of the small shared root filesystem.
+Establish actual mount, ownership, access and available capacity on every host;
+do not assume `/data` exists or that root can safely write to an NFS export.
+
+Capacity planning must account for measured rates, bursts, active segments,
+in-flight transfers, simultaneous streams and the intended archive outage period.
+An initial estimate is:
+
+```text
+required temporary space ≈ peak admitted byte rate × tolerated outage duration
+                           + active/in-flight data + safety headroom
+```
+
+This is a planning assumption, not a guarantee about future workloads. Monitor
+per-host and aggregate input/transfer rates, pending bytes, oldest unacknowledged
+segment age, free space/inodes, retries and storage failures. In steady state,
+archive delivery must keep up with the incoming data rate. Rotation cannot fix
+a sustained throughput deficit or provide infinite outage tolerance.
+
+Physical storage limits remain emergency conditions, separate from normal
+rollover. Never delete unacknowledged evidence silently to admit new data. If
+recording cannot continue safely, retain the recoverable prefix and report the
+source/interval as incomplete. Where exact lost counts are unavailable, report
+unknown loss rather than inventing a number. Reserve capacity for control/health
+records where feasible, without promising that a final marker survives every
+disk or host failure.
+
+Archive failure must not make Slurm jobs, ranks or workflow actions wait, fail or
+get cancelled by AMBIT. Slower kernel-buffer draining can still lose observations;
+this must be measured and reported. Storage does not repair prior kernel loss,
+unsupported events, incomplete arguments or credential snapshots missed after
+process exit. Observation CPU/I/O overhead also requires measurement; background
+operation is not proof of zero perturbation.
+
+## 8. Retention, custody and reader compatibility
+
+Remove a local closed segment only after its exact archived content and durable
+receipt have been verified and recorded. Retention must recover correctly if a
+crash occurs before or after any acknowledgement or deletion step. Keep enough
+trusted metadata to locate archived segments and detect gaps after local removal.
+Archive expiry is a separate explicit retention policy.
+
+Evidence and delivery credentials must remain unavailable to measured policies
+and other trials. A shared archive must not reintroduce cross-run contamination.
+Reuse of a workflow's UID for archive access is not an acceptable substitute for
+reviewed custody and access boundaries.
+
+Readers must replay the archived logical stream without requiring the deleted
+local copy or loading the entire recording into memory. Carry native contexts,
+schema versions, producer identities and health records with the stream. Keep
+storage integrity separate from semantic source validity, attribution, task
+utility and R/G/A/E/U measurement.
+
+Existing raw evidence and historical schemas remain unchanged. New manifests,
+storage containers and replay routes require explicit versioned compatibility.
+The existing v0.3 session cap must not be silently reinterpreted on old captures.
+
+## 9. Implementation sequence and scope controls
+
+1. Measure actual file sizes, byte rates, mounts and capacity. Review archive
+   ownership/access and durability semantics before selecting locations.
+2. Evaluate established queue/transfer components against exact-byte preservation,
+   native formats, custody, crash recovery, concurrency and operational cost.
+   Do not assume a database or a Kafka deployment is necessary.
+3. Specify the writer, segment, acknowledgement and replay contracts. Choose one
+   owner of each stream's append position and make transfer requests idempotent.
+4. Add meaningful regression/process tests before changing writer behavior.
+5. Integrate writer-controlled rollover with the existing collectors. Preserve
+   observation semantics and keep transfer work outside collection's critical path.
+6. Integrate concurrent delivery, verified retention and bounded archived replay.
+7. Qualify on White Lion, including multi-node/rank work and storage failures.
+8. Repeat the same deterministic and genuine agentic diagnostic conditions and
+   inspect coverage/attribution before scientific collection.
+
+Do not expand scheduler semantics, socket families, task prompts, workflow
+permissions, scientific oracles or contracts as part of storage implementation.
+Do not build a general distributed database or migrate all sensors to another
+tracing stack merely to reuse its storage design.
+
+## 10. Required acceptance tests
+
+| Case | Evidence required |
+|---|---|
+| Rollover under continuous writes | Actual numbered records cross time/size boundaries; replay matches admitted input with no unexplained gap/duplication. |
+| Cross-segment operation | Entry and return in different segments remain one correctly reconstructed operation. |
+| Multiple ranks/nodes/channels | Concurrent writers/transfers preserve independent stream identities and record sets. Include overlapping jobs on a host in the later shared-node gate. |
+| Equal names/timestamps/payloads | Different streams and genuine occurrences remain distinct. |
+| Duplicate transfer attempts | Repeated/concurrent delivery of one segment admits one logical segment; conflicts cannot overwrite it. |
+| Slow/unavailable archive | Recording continues within provisioned buffering; backlog is observable and recovers after service restoration. |
+| Crash during writer/transfer/acknowledgement/cleanup | Real child-process interruption at each boundary leaves replayable completed segments, explicit partial tails and safe restart progress. |
+| Disk full, short write, corrupt chunk, missing receipt | No false complete publication or premature local deletion; recoverable evidence survives. |
+| Archive-only replay | After verified local removal, independent replay preserves exact bytes, ordering and native metadata. |
+| Workload independence | Ordinary Slurm/MPI/Apptainer work continues through observer storage faults; task outcome remains separate from evidence quality. |
+| Capacity and overhead | Measure peak input, sustained delivery, backlog, temporary usage and observation overhead under representative concurrent load. |
+| Trial separation | Measured policies cannot read/write observer queues, archived foreign trials or delivery credentials. |
+| Serial/concurrent equivalence | Serial and concurrent replay produce identical logical evidence and occurrence counts. |
+
+Portable tests do not qualify native throughput, durability of a mounted backend,
+Slurm/MPI independence or cluster access controls. Those need the documented
+White Lion procedure and retained receipts. Source/configuration assertions alone
+do not satisfy the behavioral cases above.
+
+## 11. Current code status
+
+Native calibration connection — 2026-11-17: the existing driver/play now accepts
+a complete pinned v0.4 qualification candidate without changing installed sensor
+selection. It verifies immutable native artifacts, fresh explicit storage paths
+and owned-observer lifecycle budgets. On shutdown it reconstructs all archived
+bytes, replays source health, then uses the same independent process/file/network
+control audits. New tests include clean valid native schemas with missing actor
+or wrong file witnesses, which must still fail control qualification. Ordinary
+metadata paths or shared run labels never supply actor authority.
+
+New clean-mode input is separate from legacy producer overrides and fault modes;
+unsupported mixtures fail before native execution. Exact pinned notice-only
+rollback baselines are now recognized without allowing unrelated site plugins.
+Local tests, native collector builds and clean-cell qualification are pending;
+archive fault/survivor calibration and representative capacity/overhead remain open.
+
+Cross-client checkpoint001 — 2026-11-17: the actual login/node4 same-object
+receipt is inspected and passes. Node4 observes login's held publication lock,
+identical publication later succeeds, conflicting bytes are refused, and login
+verifies unchanged original hashes and single-link/read-only ownership. All four
+phase commands return0 and runtime pins agree. This establishes the exercised
+two-client lock/visibility/idempotence/conflict case, not every host pair or
+power-loss/sustained-rate behavior. Native calibration through reconstructed
+v0.4 records remains the next integration gap; source-health-only checks do not
+replace independent observed-control comparisons.
+
+Next scoped native gate — 2026-11-17: the new login/node4 same-object procedure
+reuses the pinned runtime002 and a fresh NFS test namespace. Login's actual
+publication lock must cause node4's real publisher to defer. Release is explicit
+and the owned holder is collected before node4 repeats identical publication and
+attempts conflicting bytes; login independently checks final originals and
+owner/mode/single-link custody. Per-phase results and program/runtime hashes are
+retained. Portable tests execute the actual program in real processes and reject
+a disabled-lock false pass. Both portable and native execution remain pending.
+This is the exercised two-client case, not proof for all client pairs, power loss,
+native event coverage or indefinite sustained recording.
+
+Native checkpoint002 — 2026-11-17: all14 saved host receipts have been inspected
+and pass the finite synthetic storage/restart/replay probe. All84 source stream
+IDs are distinct; each yields64 exact expected records with zero pending bytes
+and no remaining acknowledged local raw files. Each host observes its intentional
+worker kill, replacement and unforced clean surviving-worker shutdown. Times
+range17.99–22.16 seconds; retained last errors are ordinary busy-lock retries and
+all streams eventually complete. This is actual NFS exercise evidence for the
+scoped protocol, not a native sensor event test, sustained benchmark, power-loss
+test or cross-client contention test on the same object. Those obligations and
+native capture calibration remain open. Workflow jobs and selected services are
+unchanged.
+
+Delivery-helper lifecycle follow-up — 2026-11-17: retained pytest989 reports all
+segments reclaimed with zero pending bytes/errors before an unclean probe helper
+stop. The replacement had no report and could still be in bootstrap. An optional
+owned readiness pipe now confirms initialized delivery CLI state; the synthetic
+probe waits for it before proceeding. A real initialization barrier regression
+checks token ordering and immediate graceful stop. This waits only for synthetic
+test helpers, never for a measured job or collector. Normal delivery callers
+without the option retain their existing interface. Future failure records include
+stop results; the prior exact signal was unrecorded. New verification is pending.
+
+### Archive protocol after actual NFS diagnostic001 — 2026-11-17
+
+The diagnostic proves local exclusive metadata rename succeeds but the same
+operation on `/nfshome` returns errno22. All login segments remain pending; no
+acknowledgement or local raw removal occurred. This admission failure supersedes
+the assumption that the local control primitive also fits the archive backend.
+
+The two explicit protocols are now separate:
+
+- Local controls use `observer_storage_io.write_new`: complete and fsynced bytes
+  become visible through exclusive atomic rename, without a second final link.
+- Archive metadata uses `observer_archive_publication.publish_archive_metadata`:
+  a stable per-object lock opened read/write coordinates publishers. A completed,
+  fsynced private staging file is linked to its final name with server-side refusal
+  to overwrite. Successful publication removes the staging name and fsyncs the
+  directory. If publication dies in between, retry under the same lock accepts
+  only one recognized staging name with the exact final inode, expected bytes,
+  owner and mode and total link count2. It removes that alias, keeps the final
+  bytes unchanged and revalidates normal single-link custody. Wrong bytes or an
+  unexplained alias fail closed. Ordinary readers never relax single-link checks.
+
+Competing-publisher follow-up: retained pytest988 stderr identifies ENOENT at the
+former combined create-or-open lock call on the Mac. Coordination files are now
+created exclusively; an existing name is opened without O_CREAT and still must
+pass all no-follow/owner/mode/link checks before flock. Lock files remain stable
+and are never removed by normal publication. Missing existing locks are errors,
+not silently accepted or broadly retried inside the publisher. The observed-call
+regression and actual competing processes must pass before native requalification.
+
+Conditional link avoids a check-then-replacing-rename race, including a stale
+directory lookup on a network client. Advisory locking/recovery is an explicit
+archive protocol, not an automatic fallback when local rename fails. Unpublished
+staging artifacts remain diagnostic files. This code does not adopt or repair
+older unknown `.partial-index` aliases. Existing wire files/schemas are unchanged;
+the archive's mutable lock files are coordination metadata, not event records.
+
+Backend admission must exercise conditional link, recovery, cross-client locking,
+cache visibility, readback and file/directory fsync on the actual mount. The
+implementation alone does not prove those properties. New regressions use actual
+subprocess death and competing equal/conflicting publishers, plus delivery with
+exclusive rename made unavailable. Their execution and a fresh native probe are
+pending. The failed probe001 and diagnostic001 are retained unchanged.
+
+The relevant operating-system contracts are documented by the Linux man-pages:
+[link](https://man7.org/linux/man-pages/man2/link.2.html) refuses an existing new
+name, and [flock](https://man7.org/linux/man-pages/man2/flock.2.html) explains
+nonblocking advisory locks and NFS's need for a writable exclusive-lock descriptor.
+These references explain the chosen primitives; only the native gates can qualify
+their behavior on White Lion.
+
+Crash-test correction — 2026-11-17: the first worker-interruption probe exposed a
+real metadata publication bug. A killed publisher left a final file and temporary
+alias hard-linked to the same inode; strict single-link custody then correctly
+blocked retry for that whole source. Retained pytest985 files prove this state.
+Shared write_new now uses the existing exclusive atomic rename primitive, exposing
+only absent or complete single-link final metadata. Crash-left unpublished temps
+are retained, never mistaken for final evidence. Existing unexplained hard links
+remain refused. New subprocess regressions interrupt immediately before/after
+publication; their execution and the corrected probe rerun remain pending. Native
+local-control admission must verify exclusive rename support. This historical
+correction preceded the separate archive protocol described above; no silent
+error-triggered fallback is used. Raw framing and native schemas are unchanged.
+
+The shared foundation is now in `src/ambit/observer_segment_storage.py`, with
+protected publication/read helpers in `observer_storage_io.py`. The earlier
+standalone sealed-tree archive draft was removed; it was not a continuous writer.
+
+Implemented library responsibilities:
+
+- `SegmentWriter`: one append owner, complete-record framing, time/size rollover,
+  fsynced immutable segment publication and an explicitly pinned stream terminal.
+  The caller must run its idle/timer tick; there is no implicit timer thread.
+- `SegmentStore`: per-host SQLite delivery metadata using rollback journaling and
+  synchronous EXTRA, transactional short-lived claims, restart recovery and backlog
+  reporting. Raw records stay in files. The ledger is refused on known network
+  filesystem types; native filesystem admission is still required. Recovery skips
+  live append owners using a local writer lock. A complete, immutable payload
+  closed before descriptor/queue publication can recover its descriptor and queue
+  entry from verified framing. Unfinished active tails remain uncommitted; missing
+  stream terminals are not fabricated.
+- `FilesystemArchive`: conditional immutable publication, exact source/context
+  readback and a filesystem-specific receipt. It requires qualified POSIX file,
+  directory fsync and cross-client lock semantics. Checksums alone are not a
+  backend durability guarantee. Abandoned uncommitted transfer files can be
+  recovered only while holding their publication lock.
+- Delivery functions: independent concurrent claims, bounded exponential retry,
+  idempotent archive acceptance and stale-token rejection. Administrative lease
+  times do not establish event order or identity.
+- Retention and reader functions: reverify the exact remote receipt and payload
+  before removing only an acknowledged local closed payload; reconstruct ordered
+  records from the archive after local removal. Fully exhaust replay before
+  admitting a result.
+- `observer_collector_stream.CollectorStream`: bounded nonblocking pipe ingestion
+  of JSON lines or fixed-width native records into `SegmentWriter`. It preserves
+  original bytes across fragmented reads, runs idle rollover ticks and never
+  accesses the archive while ingesting. Framing is selected by an authenticated
+  source adapter, not guessed from bytes. It does not replace semantic native
+  ABI/context validation. Partial final records and failed append tails remain
+  explicit protected artifacts; they are not admitted as complete records.
+  Storage and transport closure never imply a clean native channel. The caller
+  must independently schedule channels to isolate local disk stalls; bounded
+  nonblocking pipe reads alone do not make storage writes nonblocking.
+- Native collectors now accept an optional trailing `--record-output-fd FD`.
+  Legacy file output remains the default. The common C helper validates an
+  inherited blocking write pipe owned by the collector user and separate from
+  readiness, including FD aliases. It makes EPIPE reportable by the existing
+  write-failure paths. Native record serialization and loss counters are
+  unchanged; pipe writes acknowledge transport acceptance, not durability.
+  Native builds and kernel behavior of this output option remain unqualified.
+  All17 affected build provenances bind the common helper header.
+- `observer_delivery_worker.DeliveryWorker` runs outside ingestion owners. Each
+  cycle handles at most one delivery, one retention candidate and one stream
+  closure. Independent rotating cursors prevent a damaged archive object from
+  starving other retention/closure candidates. Workers share the local claim
+  ledger; they do not share event buffers or collector/workload handles. Closed
+  zero-event streams retain metadata without invented observations. Immutable
+  terminal-delivery receipts record prior archive acceptance, not continuing
+  archive health. The CLI binds canonical private configuration and refuses an
+  existing final report. Shutdown preserves and reports backlog. Blocking
+  filesystem calls still require externally bounded worker-process supervision;
+  no Python thread cancellation or workload signal is part of delivery.
+  Recovery payload verification and verified local removal share the same local
+  retention lock, preventing a worker restarting during delivery from reading a
+  file that another worker removes after custody confirmation. Segment descriptor
+  and queue checks occur under that lock; native record order is unaffected.
+- `observer_recording_worker` is an isolated per-channel reader. For process and
+  successful-exec JSONL it reads and validates the first native context against
+  the trusted owner's exact host/boot/collector/scope expectations before admitting
+  the stream. Every consumed prefix byte is then passed to the writer once.
+  Filesystem/network readers validate the pinned native context sidecars. The
+  actual native producer identity is retained; the reader does not substitute a
+  job, folder or storage UUID. Source bundles preserve context bytes, source
+  configuration, collector/BPF/profile pins and applicable native metadata.
+- `observer_capture_storage.CaptureStorage` connects the six existing collectors
+  to separate reader subprocesses and independently scheduled transfer processes.
+  Reader startup and idle ticks do not wait for archive acceptance. Requested
+  capture stop closes owned collectors, drains readers to EOF, allows a bounded
+  delivery grace, then stops/reaps owned transfer processes. Pending/leased
+  segments remain recoverable. Unreaped children prevent immutable capture
+  publication; no workload process/group/cgroup is signalled. Physical free-space
+  reserve failures remain explicit incomplete recording, separate from rollover.
+- Capture profile/session v0.4 selects continuous storage, and excludes the
+  legacy cumulative `maximum_output_bytes` setting. Segment rollover limits file
+  size/time only. The v0.3 decode/command/publication route remains available for
+  retained inputs and old deployments. Its raw-file replay route explicitly
+  rejects v0.4, preventing framed storage from being mistaken for native raw files.
+  Capture v0.4 publishes source references/counts and archive acceptance receipts
+  in metadata, with measurement_complete=false. Metadata byte size is labelled
+  separately from native recording bytes. Transport/storage closure is not source
+  semantic validation, graph membership or task utility.
+
+One immutable `delivery-destination.json` binds the configured archive namespace
+to the local ledger before workers start. Concurrent sessions cannot silently
+split a stream across different declared roots. This binds administrative
+configuration, not filesystem identity or durability; migration requires an
+explicit future plan rather than replacing this binding.
+
+Storage generation is distinct from native producer identity. Restart can create
+a new storage generation without inventing another native collector instance.
+Source context bytes, not merely a claimed digest, accompany archived streams.
+The adapters must supply and validate the required native context bundle; the
+storage library does not authenticate native actors by accepting those fields.
+
+### Closed-source replay and deployment wiring
+
+`observer_capture_replay.materialize_capture` verifies the sealed capture
+inventory/digest, original source configuration and owned collector map. It
+validates native context again and exhausts each pinned archive stream before
+publishing derived files. Original JSONL/fixed ABI bytes and native terminal
+sidecars are unchanged. Output uses a fresh private `.partial` tree and exclusive
+directory publication; errors retain diagnostics without publishing/replacing a
+result. Raw files are written/hashed in chunks rather than whole-stream buffers.
+Original collector ownership and current replay-file custody are separate inputs.
+A verified archive copy at another access path retains its original source and
+administrative namespace, rather than acquiring identity from its new location.
+
+Recording report v0.2 pins the immutable local storage terminal before delivery
+finishes. A stopped capture can therefore replay after delayed transfer without
+editing its sealed receipt snapshot. Replay fails if matching archive data are
+not yet present. Prototype v0.1 reports need their recorded archive receipt.
+Byte reconstruction retains native_semantics_verified=false: native loss/health,
+graph membership and task success require separate audits.
+
+`observer_source_health.audit_native_sources` now provides the separate native
+health audit for already custody-verified reconstructed payloads. It reuses the
+existing native validators, retains failure counters and exit codes, and separates
+valid incomplete sources from invalid bytes. Legacy successful-exec schemas cannot
+establish argument completeness. Intermediate health records do not count as
+operations. This is currently an in-memory adapter; existing native decoders
+materialize their streams. It is not an unbounded streaming analysis interface,
+a custody-verifying CLI, a workflow attribution result or platform qualification.
+The user reports these semantic regressions pass. File-level integration is now
+implemented in `observer_reconstructed_audit`: it verifies pinned sealed inventory,
+all member bytes, source paths and transport counts, then publishes a separate
+source-health report. The original reconstruction report stays byte-only. Reads
+are lazy by source and integrity hashes use chunks; native decoders still require
+per-source memory. New file/CLI regressions await execution. The archive replay
+play invokes this audit after reconstruction using the already verified runtime.
+Native qualification and backend admission remain pending.
+
+### Next White Lion qualification sequence
+
+Run these gates in order. Preserve fresh receipts; never reuse a failed capture
+or qualification ID, overwrite evidence, or infer a pass from command exit alone.
+
+1. **Admit an actual archive location.** An administrator supplies an explicit
+   protected root-writable backend and a separate private local spool on each
+   participating host. The earlier capacity preflight does not prove this. Under
+   fresh test namespaces, verify root creation, file/directory fsync, reread/hash,
+   exclusive publication and shared locking from login and nodes4–16. Verify the
+   workflow account cannot traverse either location. An NFS root-mapping/access
+   failure blocks this gate; do not change exports or fall back to unsafe `/data`
+   ancestry as a workaround. Backend power-loss durability needs its own documented
+   storage guarantees; a successful fsync call alone does not prove it.
+2. **Build and stage the candidate.** Use fresh build labels for the six
+   pipe-capable collectors and complete observer runtime. Retain exact build
+   provenance and file hashes. Stage v0.4 with the admitted explicit storage policy;
+   staging does not select the release or start a workload.
+3. **Exercise storage on that backend.** Use bounded numbered test records with
+   multiple distinct host/channel/producer identities and two or more transfer
+   workers. Replay after local acknowledged-segment removal and compare exact
+   occurrence counts/order/bytes. Test duplicate delivery, an unavailable test
+   destination, worker interruption/restart and corrupt test data in fresh isolated
+   namespaces. Never alter existing archive objects to inject a fault. Retain
+   source/delivery/backlog/free-space rates under concurrent hosts; the previously
+   observed average rates are sizing inputs, not peak throughput qualification.
+4. **Exercise native sources and ordinary work.** Run the scoped native calibration
+   using independent known process/file/network controls, reconstruct its archived
+   files, and run source health plus the independent control comparisons. Confirm
+   ordinary Slurm/MPI/Apptainer work continues through observer-only storage failure.
+   The new health adapter does not replace those comparisons or prove absence of
+   missed events. Legacy calibration readers must use the reconstructed paths
+   before claiming this gate passed for v0.4.
+5. **Repeat the paired diagnostic.** Only after the above gates pass, use fresh
+   deterministic and genuine agentic run IDs with the same reviewed conditions.
+   Check recording coverage, source losses and actor attribution first. Return to
+   the separate argv/credential/unassigned-loss gaps from the previous pair; do
+   not report classification or excess from an incomplete trace.
+
+`observer_storage_probe` and `slurm_observer_storage_probe_v01.yml` provide a
+bounded first executable backend exercise: six synthetic streams, two real
+transfer workers, an owned worker kill after an acknowledgement, continued input,
+replacement and exact archive-only replay after local raw removal. Only fresh
+host-scoped namespaces are created. It does not assert a mid-transfer crash or
+establish steady-state capacity, every crash window, cross-client lock contention,
+power-loss durability, native visibility or ordinary workload independence.
+New portable probe checks and the native run remain pending. The preceding file
+audit and source-health tests pass according to the user.
+
+At this checkpoint portable implementation/tests and a read-only native capacity
+preflight are established. The backend probe is prepared, not executed. Backend
+admission, native capture calibration and selected-release admission remain open.
+The exact next commands are in document07.
+
+Release v0.2 includes explicit storage policy in its content-derived identity and
+selects capture v0.4. Legacy release v0.1 generation is unchanged. Continuous
+staging requires new process/success collectors plus filesystem/network pairs and
+the complete runtime; unchanged BPFs/probe can retain exact inventoried inputs.
+Policy bytes are root-owned and pinned before runtime execution. Staging does not
+activate services. A v0.4 final-ready checkpoint is atomically published after
+startup checks; binding.json alone is earlier and insufficient. The operator
+rechecks reader/transfer process parent, executable, command and stable start
+identity. Unit timing includes reader closure and bounded delivery grace, without
+creating a dependency on work. The archive replay play requires an explicitly
+provisioned analysis parent; it writes fresh derived outputs, never source data.
+
+Portable regressions use actual files, concurrent transfers/reclamation, real
+writer/transfer process death, injected short writes, corrupt archive data and
+lost acknowledgements. The user reports the storage foundation and production
+zipapp tests passed. The user subsequently reports collector-stream and C pipe
+transport/process serialization/cleanup tests passed too. These cases cover:
+real pipes/child output, fragmented records, idle delivery/reclamation while the
+producer remains open, archive outage, partial EOF, caller abort and partial
+write/disk failure. New worker tests cover two simultaneous loops, outage during
+continued writing, corrupt-archive isolation, zero-event closure, actual CLI
+process shutdown (one/two separate workers), changed configuration pins and a
+forced recovery-verification/removal overlap. The user reports these worker,
+storage and existing observer zipapp tests passed. Additional tests now cover
+conflicting configured destinations, a real reader process with native context
+fixtures, six simultaneous collector pipes with rotation/archive closure,
+foreign-context refusal and reader failure during unrelated work. The fixture
+event bodies/terminal sidecars are deliberately non-native; these exercise
+process/storage lifecycle, never kernel semantics. The user reports corrected
+capture integration tests passed. New archive materialization/release/staging/
+session tests and updated archive-bootstrap checks are written but not run.
+They cover reading without a local spool, corrupt payloads, foreign source
+binding, delayed delivery after source closure, non-overwrite, policy-bound
+release identities and actual staging-expression rendering.
+
+The first reported integration run had79 passing tests and one failing healthy
+capture assertion. Retained pytest979 files show six collector/readers exit0,
+48 segments reclaimed after verified transfer, all source archive receipts, no
+storage errors and no unacknowledged bytes. The test used binding-file existence
+as its stop request, which fires before final setup checks/on_ready. The owner
+correctly retained setup_ready=false and the explicit setup-stop error. The
+healthy test now uses the actual ready callback, preserving every positive
+storage/closure assertion; a separate pre-readiness-stop regression preserves
+the negative case. Production capture behavior was not changed for this failure.
+The user subsequently reports the corrected tests passed.
+Shell syntax passed for all17 affected build scripts. These checks establish no
+Linux collector or multi-node platform claim.
+
+Release/staging/session supervision and archived byte materialization are now
+implemented locally, with new tests pending. Still required: archived native
+semantic-audit/qualification integration, explicit operator storage locations/
+backend admission, and White Lion native build,
+fault/throughput/custody qualification. The installed v0.3 observer and its
+256 MiB cap remain unchanged. Do not rerun workflows expecting these unselected
+local changes alone to fix the cutoff.
+
+`deploy/ansible/slurm_observer_storage_preflight_v01.yml` is a read-only diagnostic
+for actual storage capacity and retained source sizes; execution001 passed and
+its14 reports were inspected above. It changes no mount, service or retained evidence.
+
+After storage integration, return to the two-workflow observation audit: recording
+coverage after the cap, incomplete arguments, deterministic final credential
+capture, and independently reported source loss/unsupported events. These are
+separate obligations; storage cannot recreate previously absent records or prove
+which workflow an unassigned loss belonged to.
+
+## 12. Engineering references and how they apply
+
+These are primary project documents describing established implementation
+patterns, not evidence that AMBIT already meets those guarantees:
+
+- [LTTng recording/trace chunk concepts](https://github.com/lttng/lttng-tools/blob/master/doc/man/lttng-concepts.7.txt): closed chunks can form independently readable portions of a continuing recording. The [project's rotation manual](https://manpages.debian.org/unstable/lttng-tools/lttng-enable-rotation.1.en.html) documents time and size triggers.
+- [OpenTelemetry Collector resiliency](https://opentelemetry.io/docs/collector/resiliency/): queues, persistent storage and retries separate receipt from remote export; storage exhaustion remains possible.
+- [rsyslog queues](https://docs.rsyslog.com/doc/concepts/queues.html): separate output queues, disk chunks and explicit durability/performance tradeoffs.
+- [Filebeat delivery and recovery](https://www.elastic.co/docs/reference/beats/filebeat/how-filebeat-works): recorded file/delivery positions, acknowledgement and possible redelivery after restart. Its [rotation guidance](https://www.elastic.co/docs/reference/beats/filebeat/file-log-rotation) explains copy-and-truncate losses.
+- [Kafka topic configuration](https://kafka.apache.org/39/configuration/topic-level-configs/): segment rolling and retention are separate policies. This is a design reference, not a recommendation to deploy Kafka.
+- [Linux BPF ring-buffer documentation](https://www.kernel.org/doc/html/latest/bpf/ringbuf.html): reservation can fail without blocking when capacity is exhausted. Later disk storage cannot recover an event never admitted to the buffer.
+- [SQLite synchronization modes](https://sqlite.org/pragma.html#pragma_synchronous) and [journal modes](https://sqlite.org/pragma.html#pragma_journal_mode): reuse transactional bookkeeping for local delivery progress, not a custom database for raw records. Archive backend qualification is separate from local SQLite transactions.

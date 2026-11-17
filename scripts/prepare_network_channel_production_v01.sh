@@ -119,6 +119,7 @@ done
 (
     cd "$project_root"
     sha256sum \
+        src/ambit/sensors/collector_record_output_v01.h \
         src/ambit/network_channel_capture.py \
         src/ambit/network_channel_capture_run.py \
         src/ambit/network_channel_runtime.py \
@@ -148,6 +149,7 @@ done
 
 {
     echo "schema=ambit.network-channel-production-build/v0.1"
+    echo "collector_record_output_v01.h_sha256=$(sha256sum "$project_root/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     echo "build_label=$build_label"
     echo "production_ring_buffer_capacity_bytes=$production_ring_bytes"
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"

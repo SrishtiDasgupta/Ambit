@@ -79,6 +79,7 @@ file "$cgroup_probe" | grep -F "ELF 64-bit" >/dev/null
 
 {
     echo "schema=ambit.network-connect-qualification-build/v0.1"
+    echo "collector_record_output_v01.h_sha256=$(sha256sum "$project_root/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     echo "build_label=$build_label"
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
     echo "abi_source_sha256=$(sha256sum "$source_directory/connect_qualification_abi_v01.h" | cut -d ' ' -f 1)"

@@ -53,7 +53,8 @@ for artifact in network_socket_transfer_subtree.bpf.o network_socket_shutdown_su
 done
 (
     cd "$project_root"
-    sha256sum src/ambit/sensors/network/network_socket_transfer_v03.bpf.c \
+    sha256sum src/ambit/sensors/collector_record_output_v01.h \
+        src/ambit/sensors/network/network_socket_transfer_v03.bpf.c \
         src/ambit/sensors/network/network_socket_shutdown_v03.bpf.c \
         src/ambit/sensors/network/network_socket_listen_accept_v03.bpf.c \
         src/ambit/sensors/network/network_socket_operation_abi_v03.h \
@@ -65,6 +66,7 @@ done
 (
     cd "$temporary/first"
     printf 'schema=ambit.network-socket-subtree-build/v0.1\nbuild_label=%s\n' "$build_label"
+    echo "collector_record_output_v01.h_sha256=$(sha256sum "$project_root/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     printf 'scope=kernel-cgroup-subtree\nring_capacity_bytes=4194304\n'
     sha256sum "$vmlinux_header" ./*.bpf.o ./ambit-network-*-subtree-v01 ./runtime-source-SHA256SUMS
     clang --version

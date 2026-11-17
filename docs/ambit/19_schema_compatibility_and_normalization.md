@@ -1,5 +1,208 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Archived native calibration inputs — 2026-11-17
+
+The administrative native driver adds paired --continuous-profile and
+--continuous-profile-sha256 arguments for an immutable complete v0.4 profile.
+Ansible stages canonical profile bytes and binds the actual staged checksum.
+Producer/binary/BPF pins, original capture/replay manifests and native source
+health remain separate. Optional result fields archived_capture_replay and
+archived_source_health do not replace native_kernel_audit, native_filesystem_audit
+or independent network/DNS control outcomes. No raw/native record schema changes.
+
+--original-plugstack-sha256 binds exact rollback bytes: the historical known file
+or the existing canonical optional notice-only configuration. No additional site
+plugin or arbitrary administrative baseline is admitted. The legacy Ansible
+variable observer_control_legacy_sha256 remains the input name for compatibility;
+in the optional path it must contain the explicitly reviewed current stack hash.
+New continuous calibration currently supports clean cells only; incomplete-source
+survivor calibration is not relabelled as an established v0.4 capability.
+
+## Cross-client calibration is separate from event schemas — 2026-11-17
+
+The login/node4 procedure records source program SHA256, each retained runtime
+pin, actual host/probe/phase and all command outcomes. Phase-pass refers only to
+that phase; complete calibration requires all four retained outcomes. Shared
+ready/release markers live only under a fresh private test ID. They coordinate
+owned calibration helpers, not workflows or production source identity. Archive
+publication, raw observation and capture schemas are unchanged.
+
+## Optional delivery-helper startup confirmation — 2026-11-17
+
+Delivery CLI adds optional --ready-fd with token
+`ambit-observer-delivery-ready-v0.1\n`. It is emitted on an owned blocking writer
+pipe only after stop handlers, queue recovery and worker initialization. Existing
+configuration/report/storage schemas and callers without the option are unchanged.
+The synthetic probe consumes this token to establish helper startup before stop
+testing. This is helper lifecycle coordination, not workload authorization,
+observer coverage or platform qualification.
+
+## Archive lock creation correction — 2026-11-17
+
+Stable per-object lock filenames and on-disk metadata schemas are unchanged.
+Exclusive creation followed by existing-name open replaces combined nonexclusive
+creation/access. Both paths preserve descriptor validation and locking; no
+missing-file exception is reclassified as successful publication.
+
+## Explicit POSIX archive metadata protocol — 2026-11-17
+
+Archive filenames, metadata bytes, modes, segment/terminal/receipt schemas and
+read-only validation are unchanged. The archive backend now publishes metadata
+through conditional link creation under a per-object writer lock. A recognized
+same-inode staging alias left by an interrupted publisher is removed only after
+exact byte/custody verification while holding that lock. Readers continue to
+require one final link; unknown aliases or conflicting bytes remain refused.
+This is separate from local control publication, which still uses exclusive
+atomic rename. It is not an errno-triggered downgrade or an in-place migration
+of failed archives. The existing backend qualification obligation now covers
+the actual link/lock/cache/fsync protocol. Worker last_error additionally retains
+bounded detail and errno; raw observation and evidence container schemas do not
+change.
+
+## Crash-safe single-link storage metadata publication — 2026-11-17
+
+Storage metadata bytes/modes, segment descriptors, queue schema and receipt
+schemas are unchanged. Publication now uses exclusive atomic rename rather than
+link/unlink. A final metadata file is absent or complete and singly linked even
+when its publisher dies; no overwrite is allowed. Unsupported exclusive rename
+fails closed and requires backend admission. Old unexplained multiply linked
+metadata remain unsafe; no retained source is repaired or relabelled in place.
+
+## Scoped synthetic storage probe — 2026-11-17
+
+`ambit.observer-storage-probe/v0.1` records test ID/actual host, six storage stream
+IDs, exact replayed counts, archive terminal pins, remaining local segments, owned
+worker interruption/replacement and backlog. Source bytes explicitly identify
+synthetic records. Generated boot/producer/storage identities are test namespaces,
+not claimed kernel actors. `verification=scoped-storage-probe-pass` has no native
+source, workload independence, cross-client lock, power-loss durability or
+scientific-measurement implication. Production storage schemas remain unchanged.
+
+## Source-health audit file provenance — 2026-11-17
+
+The file-backed source-health v0.1 result additionally binds replay_manifest_sha256,
+capture_manifest_sha256 and original_capture_lifecycle_complete. Source health
+cannot upgrade incomplete original capture lifecycle to complete. The reconstructed
+input remains `ambit.observer-capture-replay/v0.1` with native_semantics_verified=false;
+its immutable byte-only report is not rewritten when the separate audit finishes.
+The audit requires the declared original collector owner to be root; exported file
+custody can belong to the explicitly selected analysis account. Native schemas and
+observation semantics remain unchanged.
+
+## Reconstructed source health — 2026-11-17
+
+`ambit.observer-source-health/v0.1` is a derived audit result over already
+custody-verified continuous v0.4 capture inputs. Each source is clean, incomplete
+or invalid; all_sources_replayed and all_sources_clean are separate. Existing
+native validators retain their schemas and accounting. Native health and exit
+codes remain in the result. Successful-exec v0.1 has arguments_complete=false;
+v0.2 argument read/truncation counters are checked separately from record delivery.
+Measurement, platform qualification and workflow attribution remain unestablished.
+This in-memory API does not verify files or replace archive manifest verification.
+
+## Archived reconstruction, immutable closure pins and continuous releases — 2026-11-17
+
+`ambit.observer-recording-report/v0.2` adds storage_terminal_sha256 to the closed
+reader report. It pins the complete stream before asynchronous delivery finishes.
+Archive replay uses that pin and preserves measurement_complete=false. Earlier
+prototype v0.1 reports require their captured receipt. Capture profile/session
+v0.4 and storage payload/terminal v0.1 remain distinct from native event schemas.
+
+`ambit.observer-capture-replay/v0.1` records input capture-manifest identity,
+per-source archive-terminal/source-context pins, restored native byte/record counts
+and original collector ownership. The new output is derived, not a relabelled raw
+capture: native_semantics_verified=false and scientific_measurement=false. Actor
+context, original native byte order and terminal counters are preserved. Original
+source paths remain provenance; an archive copy's current access path is separate.
+
+`ambit.slurm-observer-release/v0.2` binds storage policy into release identity and
+selects v0.4. The legacy v0.1 recipe still hashes to its original identity. New
+`ambit.slurm-observer-capture-ready/v0.1` is the final atomic v0.4 startup checkpoint:
+binding/profile digests, owner PID and exact reader/transfer actor commands/PIDs.
+The operator validates live ownership; this is setup readiness, not trace quality.
+No new native event ABI, workflow classification rule or platform admission is
+introduced by these local implementations.
+
+## Continuous capture and recording-source formats — 2026-11-17
+
+Unadmitted profile/session `ambit.slurm-observer-capture-{profile,session}/v0.4`
+selects isolated pipe readers and segment storage for the existing six sources.
+The profile replaces cumulative maximum_output_bytes with closed `storage`
+settings: spool/archive paths, worker count, segment bytes/seconds, minimum free
+bytes, delivery grace and worker stop timing. V0.3 remains separate and unchanged.
+V0.4 session maximum_output_bytes=null is historical-summary compatibility only;
+budget_enforcement states segment rollover, with metadata byte size labelled
+separately from native record bytes. The ready token explicitly ends in v0.4.
+Legacy raw-network session replay refuses this version pending the archived route.
+
+`ambit.observer-recording-configuration/v0.1` binds channel/session, native
+host/boot/collector PID and digest, BPF/profile pins, scope, expected successful
+exec producer when applicable, native metadata digests and local writer settings.
+Actual source identity comes from strict decoding of native context. The source
+bundle `ambit.observer-storage-source/v0.1` retains those configuration bytes and
+base64 copies of native context/metadata. Its digest is the storage stream context
+pin. This does not infer workflow membership from configured names or PIDs.
+
+`ambit.observer-recording-source/v0.1`, `ambit.observer-recording-report/v0.1`
+and `ambit.observer-recording-failure/v0.1` retain setup binding, exact transport
+counts/closure or explicit failure/tail location, respectively. Native channel
+cleanliness stays null. `ambit.observer-capture-storage/v0.1` records owned
+reader/worker shutdown, source stream reports, prior archive terminal receipts
+and remaining backlog. Every completeness field concerns its own storage scope;
+measurement_complete remains false. Native JSONL/fixed record bodies and native
+event schemas are unchanged.
+
+`ambit.observer-delivery-destination/v0.1` is immutable per-ledger administrative
+destination binding. It prevents concurrent conflicting root configurations;
+it does not establish backend filesystem identity or permit automatic migration.
+No installed v0.4 release, archived semantic replay or native admission is claimed.
+
+## Observer transfer worker and optional native pipe mode — 2026-11-17
+
+New unadmitted schemas: `ambit.observer-delivery-configuration/v0.1` binds separate
+spool/archive directory trees plus lease/poll timings; the canonical configuration
+bytes require an operator-provided SHA256. `ambit.observer-delivery-worker-report/v0.1`
+retains stop reason, recovery findings, cumulative transfer/retention/error counts
+and remaining local backlog. `ambit.observer-archive-terminal-receipt/v0.1` records
+the prior accepted terminal digest and archive location for an exact source stream.
+All retain measurement_complete=false. These formats do not replace native source
+terminal records, establish workflow identity or assert ongoing backend health.
+
+Native collector CLI extension `--record-output-fd FD` is explicit and trailing;
+legacy arguments/file behavior remain the default. The pipe emits original native
+JSONL or fixed-width ABI bytes, not the eight-byte storage frame container.
+Readiness has a separate FD; pipe failure uses existing write-failure accounting.
+Updated builds must bind the common C header. Live v0.4 profile/reader/deployment
+integration has not been admitted; existing installed v0.3 remains unchanged.
+
+## Segmented observer storage formats are independent of native event schemas — 2026-11-17
+
+New, unadmitted library formats: `ambit.observer-segment/v0.1` descriptors and
+`ambit.observer-storage-terminal/v0.1` stream closure. A stream identity binds
+native host/boot/producer/channel/session and context digest plus a distinct
+storage generation UUID. Source context bytes accompany the stream. Segment
+ordinals and record ranges order that source only; transfer order is not native
+event order. Each payload record is preserved inside an unsigned eight-byte
+network-order length frame, bounded to 4 MiB per record in this format. Native
+record bodies and semantic schemas are unchanged. Legacy raw-file readers must
+not be pointed at the framed storage container.
+
+The per-host SQLite ledger uses user_version1 and rollback/EXTRA synchronization;
+unknown versions or journal modes are refused without migration/reset. It stores
+delivery metadata only. Archive receipts bind exact logical identity, descriptor
+and payload hashes and declared filesystem durability contract. Storage closure
+always retains measurement_complete=false. Native source health, authenticity,
+attribution and full-trace completeness require separate verification.
+The unadmitted pipe reader adds `ambit.observer-collector-transport/v0.1`
+closure/failure metadata, with exact byte/record counts, framing selection,
+pending tail count and native_channel_clean=null. JSONL line boundaries and
+explicit fixed-width ABI sizes are transport framing only. An incomplete tail
+is retained as `transport-tail.bin`, never silently padded or dropped. Native
+source semantics and cleanliness require their independent verifier even after
+complete pipe EOF. Collector output options/live capture profile and archived
+semantic replay integration are pending. Existing source evidence and installed v0.3 behavior
+have not been rewritten or reinterpreted.
+
 ## Passive pair deployment retains existing observation schemas — 2026-11-17
 
 The v02 pair deployment selects `ambit.lammps-paired-diagnostic-config/v0.2`:

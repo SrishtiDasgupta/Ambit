@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import stat
 
-from .slurm_observer_capture import PROFILE, _ROLES, _file, decode_capture_profile
+from .slurm_observer_capture import PROFILE, CONTINUOUS_PROFILE, _ROLES, _file, decode_capture_profile
 from .slurm_observer_deployment import optional_stack
 from .slurm_observer_service import _canonical, _directory
 
@@ -24,29 +24,42 @@ _BASE = Path('/opt/ambit/slurm-observer')
 _BOUNDS = dict(maximum_seconds=7200, maximum_output_bytes=268435456,
                readiness_timeout_seconds=30, stop_timeout_seconds=30)
 _SCHEMA = 'ambit.slurm-observer-release/v0.1'
+_CONTINUOUS_SCHEMA = 'ambit.slurm-observer-release/v0.2'
 
 
 def _mode(role: str) -> int:
     return 0o444 if role.endswith('_bpf') or role == 'observer.so' else 0o555
 
 
-def build_release(pins: dict[str, str]) -> dict:
+def build_release(pins: dict[str, str], *, storage_policy: dict | None = None) -> dict:
     """Produce the closed installation recipe; it contains no workflow selectors."""
     if (not isinstance(pins, dict) or set(pins) != set(ARTIFACTS)
             or any(not isinstance(pin, str) or re.fullmatch('[0-9a-f]{64}', pin) is None
                    for pin in pins.values())):
         raise ValueError('observer release requires every exact artifact role and pin')
-    recipe = dict(schema_version=_SCHEMA, artifacts=dict(pins), bounds=_BOUNDS,
+    bounds = dict(_BOUNDS)
+    schema = _SCHEMA
+    if storage_policy is not None:
+        from .observer_capture_storage import decode_storage_policy
+        storage_policy = decode_storage_policy(storage_policy)
+        bounds.pop('maximum_output_bytes')
+        schema = _CONTINUOUS_SCHEMA
+    recipe = dict(schema_version=schema, artifacts=dict(pins), bounds=bounds,
                   cluster_name='white-lion', capture_cgroup='/sys/fs/cgroup', dns_server_port=53)
+    if storage_policy is not None:
+        recipe['storage'] = storage_policy
     release_id = hashlib.sha256(_canonical(recipe)).hexdigest()
     root = _BASE / release_id
-    profile = dict(schema_version=PROFILE, **_BOUNDS, cluster_name='white-lion',
+    profile = dict(schema_version=CONTINUOUS_PROFILE if storage_policy is not None else PROFILE,
+                   **bounds, cluster_name='white-lion',
                    capture_cgroup='/sys/fs/cgroup', dns_server_port=53)
+    if storage_policy is not None:
+        profile['storage'] = storage_policy
     for role in _ROLES:
         profile[role] = str(root / role)
         profile[role + '_sha256'] = pins[role]
     decode_capture_profile(_canonical(profile))
-    return dict(schema_version=_SCHEMA, release_id=release_id, artifacts=dict(pins),
+    return dict(schema_version=schema, release_id=release_id, artifacts=dict(pins),
                 capture_profile=profile, plugstack=optional_stack(root / 'observer.so').decode(),
                 activation='disabled', scientific_measurement=False)
 
@@ -58,13 +71,13 @@ def _files(release: dict) -> dict[str, bytes]:
 
 
 def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
-                  trusted_uid: int = 0) -> dict:
+                  trusted_uid: int = 0, storage_policy: dict | None = None) -> dict:
     """Copy protected verified incoming files to a fresh directory, manifest last.
 
     No service, Slurm, workload or live configuration handle is accepted. Errors
     leave any partial destination in place for inspection, never reuse it.
     """
-    release = build_release(pins)
+    release = build_release(pins, storage_policy=storage_policy)
     payloads = {}
     for role in ARTIFACTS:
         payload = _file(incoming / role, trusted_uid, read=True)
@@ -98,7 +111,14 @@ def verify_release(root: Path, *, trusted_uid: int = 0) -> dict:
     """Recompute the recipe and compare each actual byte, without changing files."""
     manifest = _file(root / 'release.json', trusted_uid, maximum=65536, read=True)
     value = json.loads(manifest)
-    release = build_release(value['artifacts'])
+    if value.get('schema_version') not in (_SCHEMA, _CONTINUOUS_SCHEMA):
+        raise ValueError('unsupported observer release identity schema')
+    policy = None
+    if value['schema_version'] == _CONTINUOUS_SCHEMA:
+        policy = value.get('capture_profile', {}).get('storage')
+        if not isinstance(policy, dict):
+            raise ValueError('continuous release identity requires storage policy')
+    release = build_release(value['artifacts'], storage_policy=policy)
     if manifest != _canonical(release) or root.name != release['release_id']:
         raise ValueError('observer release identity disagrees')
     files = _files(release)
@@ -124,11 +144,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog='ambit-slurm-observer-release')
     parser.add_argument('--incoming', required=True, type=Path)
     parser.add_argument('--pins', required=True, type=Path)
+    parser.add_argument('--storage-policy', type=Path)
+    parser.add_argument('--storage-policy-sha256')
     args = parser.parse_args(argv)
     if os.geteuid() != 0:
         parser.error('root administrator required')
+    if bool(args.storage_policy) != bool(args.storage_policy_sha256):
+        parser.error('storage policy requires its exact byte pin')
     pins = json.loads(_file(args.pins, 0, maximum=65536, read=True))
-    result = stage_release(args.incoming, _BASE, pins)
+    storage_policy = None
+    if args.storage_policy is not None:
+        raw = _file(args.storage_policy, 0, maximum=65536, read=True)
+        if hashlib.sha256(raw).hexdigest() != args.storage_policy_sha256:
+            raise ValueError('storage policy pin disagrees')
+        storage_policy = json.loads(raw)
+        if not isinstance(storage_policy, dict):
+            raise ValueError('storage policy object required')
+    result = stage_release(args.incoming, _BASE, pins, storage_policy=storage_policy)
     print(json.dumps(result, sort_keys=True))
     return 0
 

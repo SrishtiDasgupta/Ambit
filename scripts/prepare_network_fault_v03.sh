@@ -51,6 +51,7 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic \
     -o "$temporary_directory/ambit-network-cgroup-id-v01"
 {
     echo "schema=ambit.network-fault-build/v0.3"
+    echo "collector_record_output_v01.h_sha256=$(sha256sum "$project_root/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     echo "build_label=$build_label"
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
     for source in \
