@@ -14,6 +14,7 @@ from typing import Union
 NETWORK_SENSOR_SCHEMA_V01 = "ambit.network-sensor/v0.1"
 NETWORK_SENSOR_SCHEMA_V02 = "ambit.network-sensor/v0.2"
 NETWORK_SENSOR_SCHEMA_V03 = "ambit.network-sensor/v0.3"
+NETWORK_SENSOR_SCHEMA_V04 = "ambit.network-sensor/v0.4"
 NETWORK_CAPTURE_CONTRACT_V01 = "ambit.network-capture/v0.1"
 NETWORK_CAPTURE_CONTRACT_V02 = "ambit.network-capture/v0.2"
 
@@ -460,13 +461,18 @@ class NetworkSocketEvent:
     transport: NetworkTransport | None = None
 
     def __post_init__(self) -> None:
-        if self.schema_version not in (NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V03):
+        if self.schema_version not in (NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V03, NETWORK_SENSOR_SCHEMA_V04):
             raise NetworkSensorRecordValidationError("unsupported schema")
         if self.schema_version == NETWORK_SENSOR_SCHEMA_V03:
             if (self.operation is not NetworkOperation.DISCONNECT
                     or not isinstance(self.transport, NetworkTransport)
                     or self.remote_endpoint is not None):
                 raise NetworkSensorRecordValidationError('v0.3 requires a disconnect with explicit transport and no peer')
+        elif self.schema_version == NETWORK_SENSOR_SCHEMA_V04:
+            if (self.operation not in (NetworkOperation.SEND, NetworkOperation.SHUTDOWN)
+                    or self.errno == 0 or self.outcome not in (NetworkOperationOutcome.FAILED,NetworkOperationOutcome.DENIED)
+                    or not isinstance(self.transport,NetworkTransport) or self.remote_endpoint is not None):
+                raise NetworkSensorRecordValidationError('v0.4 requires a failed peerless send/shutdown with explicit transport')
         elif self.operation is NetworkOperation.DISCONNECT or self.transport is not None:
             raise NetworkSensorRecordValidationError('disconnect requires v0.3; legacy transport is endpoint-derived')
         if not isinstance(self.common, NetworkEventCommon):
@@ -490,7 +496,7 @@ class NetworkSocketEvent:
                 raise NetworkSensorRecordValidationError(
                     "bind/listen requires only a local endpoint"
                 )
-        elif self.operation in (
+        elif self.schema_version != NETWORK_SENSOR_SCHEMA_V04 and self.operation in (
             NetworkOperation.CONNECT,
             NetworkOperation.ACCEPT,
             NetworkOperation.SEND,

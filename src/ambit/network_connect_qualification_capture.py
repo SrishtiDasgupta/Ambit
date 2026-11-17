@@ -20,7 +20,7 @@ from .network_socket_operation_v03 import (
     NetworkSocketOperationV03ValidationError,
     decode_network_socket_operation_record_v03,
 )
-from .network_socket_disconnect_v01 import decode_network_socket_record
+from .network_socket_record_decoder import decode_network_socket_record
 from .schemas.network_sensor_records import (
     NetworkSensorContext,
     NetworkSensorHealth,

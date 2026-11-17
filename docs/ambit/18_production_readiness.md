@@ -1,5 +1,99 @@
 # AMBIT Production Readiness and Release Gates
 
+## Remaining-recorder diagnosis establishes two controlled defects — 2026-11-17
+
+Reviewed all four net-recorder-diag-20261117-001 reports (driver
+`f72e1e99245523e23359871a3b067f1cea33bbceac065c25fb5510698337fdcc`).
+Each host reproduces the same three cases with fixture rc0 and continuation:
+
+| Controlled case | Native before-stop evidence | Recorder result |
+|---|---|---|
+| blocked pipe read | actual read fd; candidate value present, socket detail absent; 0 network entries/exits/events | rc1, runtime80: false network drain failure |
+| blocked UDP socket read | actual read fd; candidate plus socket detail present; 1 entry, 0 exits/events | rc1, runtime80: genuine open observation boundary |
+| unconnected UDP write | actual EDESTADDRREQ89; 1 verified entry/exit, 0 events, 1 peer miss | rc1: real failed attempt dropped |
+
+Manifest pins:
+node4 `7ad1f4a1d2925fb9c5b784d9863e6522a716344062a835184f249dac3cc08743`;
+node5 `6d47cc36841a952b3a82c8dfdbecc934c4330c936097c993aa7808c960d9aa04`;
+node6 `296e586d04937e7c8e70a5c7d800693b860f0d5ffafde0e23f842b046ae6dc07`;
+node7 `d5b3d083e53c4495bf4cc43ba9aa5b7614090ccb3adce42d7633be693437c2d8`.
+These controlled mechanisms do not recover the actors/outcomes of old audit003
+losses or prove which pending entry caused login's historical timeout.
+
+Corrections are locally implemented, not yet native-qualified: descriptor I/O
+candidates have separate storage and enter the drain cohort only after actual
+socket-file verification. Thread exit clears unverified scratch state only.
+Known failed send/shutdown with verified peer absence has explicit subtype3;
+success without peer proof and failed kernel peer reads still fail closed. The
+new record preserves errno, actor, socket cookie and transport without inventing
+a destination or transferred bytes. Genuine open socket calls retain runtime80.
+
+Actual production-C checks pass candidate promotion/cleanup, error preservation,
+the new record validator and verified-absence/read-failure guards. User first
+reported106 focused tests passing and one obsolete pre-disconnect source assertion.
+After updating the assertion to current helper/recovery ordering and adding the
+peer-absence read-failure guard, the user reports all requested tests pass.
+Fresh native/runtime builds and the correction-mode qualification remain pending.
+Installed passive-observer integration and complete workflow admission remain open.
+
+## Remaining peer-miss/open-call diagnosis bounded before another behavior change — 2026-11-17
+
+Re-read retained obs-audit003 sources: node8 transfer has1222 admitted completions
+but1220 events; node15 has1698/1696. Both have two connected-peer misses. Neither
+retains the lost operations' actual outcome/actor, so it is not defensible to
+invent those facts retrospectively. Login has7145 entries/exits/events and no
+reported loss counters, but runtime80 from nonempty pending maps at drain timeout.
+The maps also contain not-yet-verified descriptor candidates; equal aggregate
+counts do not prove the cause or permit ignoring the timeout.
+
+Prepared a three-case native diagnostic using the unchanged qualified
+disconnect-002 artifacts on nodes4–7. It distinguishes blocked non-socket input
+from an actual unfinished socket call and exposes a failed unconnected send in
+an otherwise empty owned target. It reads live owned-map values and actual
+fixture syscall results without mutating maps, source health or normal work.
+Portable fork/pipe/socket tests and the new native diagnostic are pending.
+Only after the evidence identifies the mechanism should behavior change, with
+regressions and a scoped native check. Do not restart broad host/workflow captures
+or add another sensor family to obtain this information.
+
+## Disconnect-002 attached gate passes on nodes4–7 — 2026-11-17
+
+Reviewed all four saved execution/replay receipts. Each run and independent
+semantic replay returns0 with identical reports, eight required shutdown-role
+occurrences, six required transfer-role occurrences and both native sources clean.
+Both AF_UNSPEC lengths, peer removal, unassociated receive, different-peer
+reconnection, failed Unix disconnect, failed zero-port send and sibling exclusion
+pass within this controlled calibration. The actual unprivileged Linux fixture
+also passed by user report before rebuilding. No loss check was relaxed.
+
+Qualification ID:
+`network-socket-subtree-qualification-disconnect-20261117-002`.
+Configuration SHA256:
+`d9c9046f0d8a5f9e7eebb6472cac09f290ced64846908b0abbc0944c1cc8fd95`.
+Runtime SHA256:
+`2072e7681c2a920a1116cdd4f744edbe4eb53e3fc854934093d8d4e394fe75ab`.
+Shutdown collector/BPF:
+`7c4efb7288ea4629c0b5661ded15bb0ef46af7616fea97a30fc7fad20b4627cc` /
+`18122710136852d93f05b1206309913f2076dd63acbc2424751cdd51df63a5de`.
+Transfer collector/BPF:
+`1124b3cf50895def54336e945bc69d03684469562d5f5d8a4bfdf26c4d76b0b1` /
+`f6c96f35344cb96a77965dbb6853c2023381a5a8ae05a9e5c24984999dc81009`.
+
+| Host | Retained manifest SHA256 |
+|---|---|
+| white-lion-node4 | f0913160482bd9d4d0c90d6d811b66102bb005166f4d6cc6be9eb32411690f76 |
+| white-lion-node5 | ea8c99774260bbec982bbe3c46dc0192682d81e85c4fe9cf25e35c3012145504 |
+| white-lion-node6 | c83373e2c74e5e449fbdd39b6edc48f0a91421055a5e7c87099ae320ee5be370 |
+| white-lion-node7 | f3035c6116b9789d435c7b372e42cccb66ecf705f78f79788cfb846cad6638b0 |
+
+Receipts: `temp/network-socket-subtree-qualification-disconnect-20261117-002-<host>.json`.
+This closes the controlled disconnect correction gate only. It does not identify
+the actors or prove the cause of historical calls, rewrite disconnect-001, qualify
+recorder interruption, deploy this generation into the installed observer, or
+establish whole-workflow/scientific measurement readiness. Older node8/node15
+peer-resolution misses and login unfinished-call accounting remain open; inspect
+their retained evidence next rather than repeat this passed gate.
+
 ## Disconnect-001 retained failure isolated; corrections not yet native-qualified — 2026-11-17
 
 All four retained diagnostics agree: each fixture child exits126 with EINVAL;

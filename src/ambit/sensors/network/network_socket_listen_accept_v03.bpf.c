@@ -65,6 +65,8 @@ struct pending_v03 {
     /* Generic descriptor I/O needs a socket file-operation witness; an LSM
      * socket hook during a regular NFS file operation is not that witness. */
     ambit_netop3_u8 descriptor_io_candidate;
+    /* Do not turn a failed kernel peer read into an apparently clean absence. */
+    ambit_netop3_u8 peer_absence_verified;
     struct endpoint_v03 local;
     struct endpoint_v03 remote;
     ambit_netop3_u8 comm[AMBIT_NETWORK_SOCKET_COMM_BYTES_V03];
@@ -864,6 +866,26 @@ static __always_inline struct pending_v03 *new_pending(
     return pending;
 }
 
+static __always_inline int known_peer_absent(struct sock *socket)
+{
+    ambit_netop3_u16 family;
+
+    if (socket == 0)
+        return 0;
+    family = socket->__sk_common.skc_family;
+    if (family == AF_INET_V03 || family == AF_INET6_V03)
+        return socket->__sk_common.skc_state == 7U /* TCP_CLOSE, also unconnected UDP */
+            && socket->__sk_common.skc_dport == 0U;
+    if (family == AF_UNIX_V03) {
+        struct unix_sock *unix_socket = (struct unix_sock *)socket;
+        struct sock *peer;
+
+        return bpf_probe_read_kernel(&peer, sizeof(peer), &unix_socket->peer) == 0
+            && peer == 0;
+    }
+    return 0; /* Unestablished topology remains a loss, not guessed absence. */
+}
+
 static __always_inline int remember_detail(struct socket *socket)
 {
     struct detail_v03 detail = {};
@@ -948,6 +970,8 @@ static __always_inline int remember_detail(struct socket *socket)
         /* Inherited descriptors can predate cgroup admission. Resolve a
          * connected peer from the kernel at this in-scope security hook. */
         (void)endpoint_from_kernel_connected_peer(&pending->remote, socket->sk);
+        if (pending->remote.family == 0U)
+            pending->peer_absence_verified = known_peer_absent(socket->sk) != 0 ? 1U : 0U;
     }
     if ((pending->operation == OP_RECEIVE_V03 || pending->operation == OP_ACCEPT_V03)
         && pending->remote.family == 0U)
@@ -964,6 +988,13 @@ static __always_inline int remember_detail(struct socket *socket)
         count->entries_observed++;
     }
     return 0;
+}
+
+static __always_inline int peerless_failure(
+    const struct pending_v03 *pending, long result)
+{
+    return result < 0 && pending->remote.family == 0U && pending->peer_absence_verified != 0U
+        && (pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03);
 }
 
 static __always_inline int emit(struct trace_event_raw_sys_exit *context)
@@ -1119,7 +1150,7 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         }
     }
     if ((pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03)
-        && pending->remote.family == 0U) {
+        && pending->remote.family == 0U && !peerless_failure(pending, context->ret)) {
         count->pending_misses++;
         count->peer_resolution_misses++;
         count->peer_connected_state_misses++;
@@ -1140,7 +1171,9 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
     __builtin_memset(output, 0, sizeof(*output));
     output->abi_version = AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03;
     output->record_type = pending->operation == OP_DISCONNECT_V01
-        ? AMBIT_NETWORK_SOCKET_DISCONNECT_RECORD_V01 : AMBIT_NETWORK_SOCKET_OPERATION_RECORD_V03;
+        ? AMBIT_NETWORK_SOCKET_DISCONNECT_RECORD_V01
+        : peerless_failure(pending, context->ret) ? AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01
+        : AMBIT_NETWORK_SOCKET_OPERATION_RECORD_V03;
     output->record_size = sizeof(*output);
     output->entry_boot_ns = pending->entry_boot_ns;
     output->exit_boot_ns = bpf_ktime_get_boot_ns();

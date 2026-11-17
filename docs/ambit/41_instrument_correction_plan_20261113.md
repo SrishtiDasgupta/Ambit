@@ -67,6 +67,37 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Remaining controlled diagnoses complete; corrective implementation pending
+qualification.** Four native three-case reports demonstrate false drain failure
+from an unverified pipe read and loss of an actual failed unconnected send. An
+actual open socket correctly remains incomplete. Candidate/admitted separation,
+verified peer-absence records and a bounded correction gate are implemented;
+strict production-C checks pass. After updating a stale source assertion and
+strengthening peer-read-failure controls, the user reports all requested tests pass.
+Next build one fresh generation and qualify both fixes,
+including genuine-open-call refusal and independent replay. Then integrate that
+generation into the passive observer and return to the paired-workflow audit.
+Do not reset counters, erase historical failures, extend drain deadlines to obtain
+green results, or turn real open-call uncertainty into a clean-completeness claim.
+
+**Next diagnosis uses the existing artifacts.** Retained peer misses lack actual
+call outcomes/identities; login's nonempty candidate maps do not prove an actual
+unfinished socket operation. Prepared only three controlled diagnostic cases:
+blocked pipe read, blocked socket read and failed unconnected send. Inspect live
+owned-map snapshots and actual syscall results using disconnect-002 artifacts;
+do not change admission/counters or launch more workflows to guess the cause.
+Portable tests and native diagnosis are pending. Then correct only mechanisms
+the evidence demonstrates, preserving incomplete historical sources.
+
+**Controlled disconnect gate complete.** Reviewed disconnect-002 receipts from
+all four nodes4–7: execution and independent replay return0 and agree; both native
+sources are clean with eight shutdown/six transfer required occurrences each.
+The actual unprivileged Linux fixture passed first. This closes the disconnect
+correction cell; do not repeat it. Next inspect retained node8/node15 peer misses
+and login unfinished-call evidence. Installed observer integration and complete
+paired-workflow admission remain required, not implied by this scoped calibration.
+Earlier pending descriptions below are historical checkpoints.
+
 **Disconnect-001 failed; do not repeat it.** Retained diagnostics show all fixture
 children failed after a send to port0, and both producers reported cache errors.
 Fixed the fixture's ephemeral-binding assumption, kept failed port0 send as an

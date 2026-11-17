@@ -295,14 +295,17 @@ static int valid_record(
     return size == sizeof(*record)
         && record->abi_version == AMBIT_COLLECTOR_ABI
         && ((record->record_type == AMBIT_COLLECTOR_RECORD_TYPE && record->operation != 8U)
-            || (record->record_type == AMBIT_NETWORK_SOCKET_DISCONNECT_RECORD_V01 && record->operation == 8U))
+            || (record->record_type == AMBIT_NETWORK_SOCKET_DISCONNECT_RECORD_V01 && record->operation == 8U)
+            || (record->record_type == AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01
+                && (record->operation == 5U || record->operation == 7U) && record->result_errno != 0U))
         && record->record_size == sizeof(*record)
         && record->entry_boot_ns != 0U && record->exit_boot_ns != 0U
         && record->entry_boot_ns <= record->exit_boot_ns
         && record->cgroup_id != 0U && record->network_namespace_inode != 0U
         && record->pid != 0U && record->tgid != 0U && record->socket_fd >= 0
         && record->result_errno <= 4095U && record->socket_cookie != 0U
-        && (record->operation != 8U || (record->remote_address_family == 0U
+        && ((record->operation != 8U && record->record_type != AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01)
+            || (record->remote_address_family == 0U
             && record->remote_endpoint_kind == 0U && record->remote_port == 0U
             && record->remote_address_length == 0U
             && zero_tail(record->remote_address, 0U, sizeof(record->remote_address))))
@@ -329,7 +332,8 @@ static int valid_record(
         && ((record->operation != 2U
                 && record->operation != 4U && record->operation != 7U)
             || record->transport_protocol == 6U
-            || record->transport_protocol == 1U)
+            || record->transport_protocol == 1U
+            || record->record_type == AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01)
         && ((record->operation == 1U || record->operation == 2U)
             ? (valid_v03_endpoint(record->local_address_family,
                     record->local_endpoint_kind, record->local_port,
@@ -347,7 +351,8 @@ static int valid_record(
                 && valid_v03_endpoint(record->remote_address_family,
                     record->remote_endpoint_kind, record->remote_port,
                     record->remote_address_length, record->remote_address,
-                    record->transport_protocol, record->operation == 6U || record->operation == 8U,
+                    record->transport_protocol, record->operation == 6U || record->operation == 8U
+                        || record->record_type == AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01,
                     /* Port zero is a captured attempted destination for a
                      * failed connect/send, not proof of a connected peer. */
                     record->result_errno != 0U

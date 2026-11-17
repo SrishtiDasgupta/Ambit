@@ -1,5 +1,45 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-17 — Controlled remaining-network diagnosis complete; corrections implemented
+
+Four native reports reproduce a false drain timeout from a blocked non-socket
+read, the correct timeout for a genuine socket read, and loss of a real failed
+unconnected send (errno89). Work continues after recorder stop in each controlled
+blocking case. Readiness retains exact driver/manifest pins. These establish
+controlled mechanisms, not reconstruction of historical missing calls.
+
+Separated unverified descriptor candidates from admitted socket state, preserved
+failed calls with explicit verified-absence records and strict compatibility,
+and added a correction-mode native gate plus independent sealed-source replay.
+Production-C semantic checks pass. After correcting an obsolete source assertion
+and adding a read-failure guard test, the user reports all requested tests pass.
+Fresh builds, the native correction gate and installed observer integration
+remain. Genuine open socket uncertainty is preserved, not waived.
+
+## 2026-11-17 — Narrow native diagnosis prepared for the two remaining network cases
+
+Retained audit003 cannot establish which two completed calls lost peer identity
+on nodes8/15, or whether login's remaining map entries were actual socket calls
+or unverified file/pipe candidates. Prepared three controlled cases using the
+existing qualified disconnect-002 recorders, with read-only map snapshots and
+actual syscall outcomes. No recorder behavior is changed and no build/service
+update or workflow submission is requested. Portable real-fork/socket/pipe tests
+and fresh native diagnostic receipts remain pending.
+
+## 2026-11-17 — Disconnect correction passes the real-recorder gate
+
+Disconnect-002 passes on nodes4–7. Reviewed four run/replay receipt pairs: rc0,
+exact report equality, clean shutdown/transfer sources, eight/six required
+occurrences respectively. Both disassociation lengths, absent peer, reconnect,
+failed Unix and zero-port calls, and sibling exclusion pass. Exact artifact,
+configuration and per-host manifest pins are recorded in readiness. Local
+regressions and the unprivileged Linux fixture passed before this native run.
+
+The controlled disconnect component gate is complete. Older peer-resolution and
+unfinished-call cases remain separate open diagnoses. Installed observer integration
+and full paired-workflow admission are not established by this calibration.
+Do not rerun disconnect-002 or reinterpret failed disconnect-001 evidence.
+
 ## 2026-11-17 — Retained disconnect failure reveals fixture and recorder defects
 
 Read-only diagnostics from all four hosts expose fixture EINVAL after a failed

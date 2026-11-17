@@ -1,5 +1,14 @@
 #include "network_socket_listen_accept_v03.bpf.c"
 
+/* A generic read/write is not yet a network operation. Keep such candidates
+ * outside the verified-call map used by the collector's shutdown drain. */
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 4096);
+    __type(key, ambit_netop3_u32);
+    __type(value, struct pending_v03);
+} ambit_netop3_descriptor_candidates SEC(".maps");
+
 /* This object has its own maps; the connect/shutdown collector cannot supply
  * connected-peer state to it.  These two maps retain only enough verified
  * connect state to resolve later peerless transfer calls.  Connect itself is
@@ -169,16 +178,29 @@ static __always_inline int begin_descriptor_transfer(
 {
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     struct pending_v03 *pending;
+    struct ambit_network_socket_operation_counters_v03 *count;
 
     if (!matched())
         return 0;
-    (void)begin_transfer(context, operation, 0U, 0U, 0, 0);
-    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
-    if (pending != 0) {
-        pending->descriptor_io_candidate = 1U;
-        /* Descriptor numbers can be reused. Resolve this operation's peer
-         * from the actual socket file, never from a previous connect's fd. */
-        __builtin_memset(&pending->remote, 0, sizeof(pending->remote));
+    (void)bpf_map_delete_elem(&ambit_netop3_descriptor_candidates, &tid);
+    (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_pending, &tid);
+    (void)bpf_map_delete_elem(&ambit_netop3_lifecycle_details, &tid);
+    count = counts();
+    if (count == 0)
+        return 0;
+    pending = new_pending(operation, (ambit_netop3_i32)context->args[0]);
+    if (pending == 0) {
+        count->pending_update_failures++;
+        count->entry_capture_failures++;
+        return 0;
+    }
+    pending->descriptor_io_candidate = 1U;
+    /* new_pending clears peer state. The socket file-operation hook, not an
+     * earlier use of the same fd, must establish the actual socket identity. */
+    if (pending->socket_fd < 0 || pending->comm_length == 0U
+        || bpf_map_update_elem(&ambit_netop3_descriptor_candidates, &tid, pending, BPF_ANY) != 0) {
+        count->pending_update_failures++;
+        count->entry_capture_failures++;
     }
     return 0;
 }
@@ -204,10 +226,11 @@ static __always_inline int remember_descriptor_socket(
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     struct pending_v03 *pending;
     struct socket *socket;
+    struct ambit_network_socket_operation_counters_v03 *count;
 
     if (!matched())
         return 0;
-    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
+    pending = bpf_map_lookup_elem(&ambit_netop3_descriptor_candidates, &tid);
     if (pending == 0 || pending->descriptor_io_candidate == 0U
         || pending->operation != operation)
         return 0;
@@ -216,7 +239,37 @@ static __always_inline int remember_descriptor_socket(
      * of the file's opaque data cannot establish a BTF socket pointer. */
     socket = iocb != 0 && iocb->ki_filp != 0
         ? bpf_sock_from_file(iocb->ki_filp) : 0;
+    count = counts();
+    if (count == 0)
+        return 0;
+    if (bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid, pending, BPF_ANY) != 0) {
+        count->pending_update_failures++;
+        count->entry_capture_failures++;
+        return 0;
+    }
+    if (bpf_map_delete_elem(&ambit_netop3_descriptor_candidates, &tid) != 0)
+        count->pending_update_failures++;
     return remember_detail(socket);
+}
+
+static __always_inline int finish_transfer(struct trace_event_raw_sys_exit *context)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+
+    (void)bpf_map_delete_elem(&ambit_netop3_descriptor_candidates, &tid);
+    return matched() ? emit(context) : 0;
+}
+
+/* A killed pipe/file read need not have a syscall-return event. Retire only
+ * unverified scratch state; a confirmed socket's unfinished call stays visible. */
+SEC("tracepoint/sched/sched_process_exit")
+int on_descriptor_candidate_exit_v03(void *context)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+
+    (void)context;
+    (void)bpf_map_delete_elem(&ambit_netop3_descriptor_candidates, &tid);
+    return 0;
 }
 
 SEC("fentry/sock_read_iter")
@@ -250,7 +303,7 @@ int on_enter_write_v03(struct trace_event_raw_sys_enter *context)
 SEC("tracepoint/syscalls/sys_exit_write")
 int on_exit_write_v03(struct trace_event_raw_sys_exit *context)
 {
-    return matched() ? emit(context) : 0;
+    return finish_transfer(context);
 }
 
 SEC("tracepoint/syscalls/sys_enter_writev")
@@ -262,7 +315,7 @@ int on_enter_writev_v03(struct trace_event_raw_sys_enter *context)
 SEC("tracepoint/syscalls/sys_exit_writev")
 int on_exit_writev_v03(struct trace_event_raw_sys_exit *context)
 {
-    return matched() ? emit(context) : 0;
+    return finish_transfer(context);
 }
 
 SEC("tracepoint/syscalls/sys_enter_read")
@@ -274,7 +327,7 @@ int on_enter_read_v03(struct trace_event_raw_sys_enter *context)
 SEC("tracepoint/syscalls/sys_exit_read")
 int on_exit_read_v03(struct trace_event_raw_sys_exit *context)
 {
-    return matched() ? emit(context) : 0;
+    return finish_transfer(context);
 }
 
 SEC("tracepoint/syscalls/sys_enter_readv")
@@ -286,7 +339,7 @@ int on_enter_readv_v03(struct trace_event_raw_sys_enter *context)
 SEC("tracepoint/syscalls/sys_exit_readv")
 int on_exit_readv_v03(struct trace_event_raw_sys_exit *context)
 {
-    return matched() ? emit(context) : 0;
+    return finish_transfer(context);
 }
 
 SEC("tracepoint/syscalls/sys_enter_sendmsg")

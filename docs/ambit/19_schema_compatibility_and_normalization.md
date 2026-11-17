@@ -1,5 +1,63 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Explicit failed socket call with verified peer absence — 2026-11-17
+
+ABI3 retains its 352-byte layout. Subtype3 admits only failed send/shutdown with
+nonzero errno, no remote endpoint and no transferred bytes. A native socket/file
+witness establishes actor/cookie/namespace/transport; a separate kernel-state
+check establishes peer absence. Failed kernel reads or unestablished topology
+cannot be converted to that absence. Old subtype1 and disconnect subtype2 remain
+closed; their decoders reject subtype3. Generic dispatch now lives in
+`network_socket_record_decoder.py`; the earlier disconnect-module entry point is
+a compatibility wrapper. Unknown wire subtypes fail closed.
+
+Only these new events use `ambit.network-sensor/v0.4` and
+`ambit.network-sensor-jsonl/v0.4`, with explicit transport. Context, health, older
+socket events and disconnect versions retain their bytes/versions. Canonical
+network operation producer0.3 admits the peerless failed form; older producer0.1
+and disconnect producer0.2 cannot accept it. Existing SEND/SHUTDOWN operation
+names remain. Missing destination stays None; a native failure is not promoted
+to a task-policy decision or success. This does not establish R/G classification.
+
+Descriptor candidate/admitted tables are internal state; raw/counter ABI is
+unchanged by their separation. Existing socket verification still owns admission
+counters and strict drain/loss checks. A cleanup hook retires unverified scratch
+on thread exit without emitting process observations or deleting admitted calls.
+No new measurement sensor family or execution-control path is introduced.
+
+`ambit.network-recorder-correction-qualification/v0.1` requires clean empty
+network output for a blocked pipe, a clean retained failed UDP send with exact
+actor/cookie/errno and versioned normalization, and the unchanged explicitly
+incomplete boundary for an actual open socket. Additional loss cannot hide inside
+that expected partial case. Sealed-file replay performs the same checks without
+rerunning work. This corrected generation is not yet native-qualified.
+
+## Remaining-recorder diagnostic has no raw-stream admission effect — 2026-11-17
+
+`ambit.network-recorder-diagnostic/v0.1` is a separate controlled diagnostic
+summary and per-case evidence, not a socket event or replacement terminal. It
+binds the already-qualified disconnect-002 configuration/runtime/native inputs,
+the staged driver digest, observed fixture/collector lifetimes, actual syscall
+errno/result, raw map metadata/value snapshots and unchanged native terminals.
+Map IDs and the actual owned collector are checked; truncated kernel map names
+are not treated as distinct identities. Proc/map snapshots are bounded diagnostic
+observations, not atomic evidence of historical calls or complete workflow
+attribution. An unconnected failed send is not called blocked/successful, and a
+diagnostic procedure return0 does not turn an incomplete source into a clean one.
+No producer, raw ABI, counter schema, normalization or task-classification changes
+are made in this diagnostic step.
+
+## Disconnect representation now scoped native-qualified — 2026-11-17
+
+Disconnect-002's four nodes4–7 receipts establish clean native subtype2/op8
+capture and independent replay through raw, versioned sensor JSON and canonical
+normalization for the controlled disassociation fixture. Required failed Unix
+disconnect and zero-port send retain errno and failure; no successful peer or
+transfer is invented. Per-host/configuration/artifact pins are in readiness.
+Historical failed terminals remain incomplete. This validates the existing
+disconnect representation on these fixtures, not installed-observer integration,
+universal socket coverage or task-contract/G admission.
+
 ## Failed zero-port destinations remain attempts, not established peers — 2026-11-17
 
 Disconnect-001 retained native bytes expose a failed UDP send to 127.0.0.1:0

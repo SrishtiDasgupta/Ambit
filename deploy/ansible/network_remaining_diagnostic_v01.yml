@@ -1,0 +1,176 @@
+---
+- name: Diagnose open candidates and peerless sends with existing pinned recorders
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    remaining_diagnostic_id: net-recorder-diag-20261117-001
+    remaining_diagnostic_expect_corrected: false
+    remaining_diagnostic_hosts: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    remaining_diagnostic_parent: /opt/ambit-network-diagnostic
+    remaining_diagnostic_assets: '{{ remaining_diagnostic_parent }}/{{ remaining_diagnostic_id }}'
+    remaining_diagnostic_root: '/var/lib/ambit/qualification-evidence/{{ remaining_diagnostic_id }}'
+    remaining_diagnostic_configuration: /opt/ambit-network-disconnect/network-socket-subtree-qualification-disconnect-20261117-002/configuration.json
+    remaining_diagnostic_configuration_sha256: d9c9046f0d8a5f9e7eebb6472cac09f290ced64846908b0abbc0944c1cc8fd95
+    remaining_diagnostic_python_sha256: a2f33a6e006989270f4340528eb61f8f97366e00a5d1b602ac8672ea44fc56ae
+    remaining_diagnostic_source: '{{ lookup("ansible.builtin.file", playbook_dir + "/files/network_remaining_diagnostic_v01.py", rstrip=False) }}'
+    remaining_diagnostic_report: '{{ playbook_dir }}/../../temp/{{ remaining_diagnostic_id }}-{{ inventory_hostname }}.json'
+    remaining_diagnostic_argv:
+      - /usr/bin/python3.10
+      - -I
+      - -S
+      - '{{ remaining_diagnostic_assets }}/diagnostic.py'
+      - --configuration
+      - '{{ remaining_diagnostic_configuration }}'
+      - --configuration-sha256
+      - '{{ remaining_diagnostic_configuration_sha256 }}'
+      - --diagnostic-id
+      - '{{ remaining_diagnostic_id }}'
+  tasks:
+    - name: Require the declared calibration scope
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == remaining_diagnostic_hosts | sort
+          - remaining_diagnostic_id is match('^net-recorder-diag-[a-z0-9-]{1,36}$')
+          - remaining_diagnostic_expect_corrected is boolean
+
+    - name: Inspect existing protected parents
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: [/opt, '{{ remaining_diagnostic_parent }}']
+      register: remaining_diagnostic_parents
+
+    - name: Require safe existing parent directories
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists or (item.stat.isdir | default(false) and not item.stat.islnk | default(true) and item.stat.uid | default(-1) == 0 and not item.stat.wgrp and not item.stat.woth)
+      loop: '{{ remaining_diagnostic_parents.results }}'
+
+    - name: Inspect fresh remote destinations
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: ['{{ remaining_diagnostic_assets }}', '{{ remaining_diagnostic_root }}']
+      register: remaining_diagnostic_existing
+
+    - name: Inspect fresh Mac receipt destination
+      ansible.builtin.stat:
+        path: '{{ remaining_diagnostic_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: remaining_diagnostic_local_existing
+
+    - name: Refuse overwriting previous attempts
+      ansible.builtin.assert:
+        that: [not item.stat.exists, not remaining_diagnostic_local_existing.stat.exists]
+      loop: '{{ remaining_diagnostic_existing.results }}'
+
+    - name: Inspect interpreter and retained configuration
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: [/usr/bin/python3.10, '{{ remaining_diagnostic_configuration }}']
+      register: remaining_diagnostic_inputs
+
+    - name: Require pinned root-owned local inputs before executing code
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.uid | default(-1) == 0
+          - not item.stat.wgrp and not item.stat.woth
+          - remaining_diagnostic_inputs.results[0].stat.checksum == remaining_diagnostic_python_sha256
+          - remaining_diagnostic_inputs.results[1].stat.checksum == remaining_diagnostic_configuration_sha256
+      loop: '{{ remaining_diagnostic_inputs.results }}'
+
+    - name: Create absent diagnostic parent
+      ansible.builtin.file:
+        path: '{{ remaining_diagnostic_parent }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      when: not remaining_diagnostic_parents.results[-1].stat.exists
+
+    - name: Create fresh protected diagnostic code directory
+      ansible.builtin.file:
+        path: '{{ remaining_diagnostic_assets }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Stage only the diagnostic driver from the Mac
+      ansible.builtin.copy:
+        content: '{{ remaining_diagnostic_source }}'
+        dest: '{{ remaining_diagnostic_assets }}/diagnostic.py'
+        owner: root
+        group: root
+        mode: '0555'
+        force: false
+
+    - name: Inspect actual staged driver bytes
+      ansible.builtin.stat:
+        path: '{{ remaining_diagnostic_assets }}/diagnostic.py'
+        follow: false
+        checksum_algorithm: sha256
+      register: remaining_diagnostic_driver
+
+    - name: Require unchanged driver and custody
+      ansible.builtin.assert:
+        that:
+          - remaining_diagnostic_driver.stat.isreg | default(false)
+          - not remaining_diagnostic_driver.stat.islnk | default(true)
+          - remaining_diagnostic_driver.stat.uid == 0
+          - remaining_diagnostic_driver.stat.nlink == 1
+          - remaining_diagnostic_driver.stat.mode == '0555'
+          - remaining_diagnostic_driver.stat.checksum == remaining_diagnostic_source | hash('sha256')
+
+    - name: Run three bounded controlled cases without changing sensors or services
+      ansible.builtin.command:
+        argv: "{{ remaining_diagnostic_argv + (['--expect-corrected'] if remaining_diagnostic_expect_corrected else []) }}"
+      async: 300
+      poll: 5
+      register: remaining_diagnostic_run
+      failed_when: false
+
+    - name: Independently replay corrected source evidence without repeating work
+      ansible.builtin.command:
+        argv: "{{ remaining_diagnostic_argv + ['--expect-corrected', '--verify-manifest-sha256', (remaining_diagnostic_run.stdout | from_json).manifest_sha256] }}"
+      when: remaining_diagnostic_expect_corrected and remaining_diagnostic_run.rc | default(-1) == 0
+      changed_when: false
+      register: remaining_diagnostic_replay
+      failed_when: false
+
+    - name: Save native diagnostic output and driver pin on the Mac before asserting
+      ansible.builtin.copy:
+        content: "{{ {'host': inventory_hostname, 'driver_sha256': remaining_diagnostic_driver.stat.checksum, 'configuration_sha256': remaining_diagnostic_configuration_sha256, 'execution': remaining_diagnostic_run, 'replay': remaining_diagnostic_replay, 'raw_evidence': remaining_diagnostic_root, 'expect_corrected': remaining_diagnostic_expect_corrected, 'scientific_measurement': false} | to_nice_json }}\n"
+        dest: '{{ remaining_diagnostic_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require diagnostic completion without claiming clean source or workflow qualification
+      ansible.builtin.assert:
+        that:
+          - remaining_diagnostic_run.rc | default(-1) == 0
+          - (remaining_diagnostic_run.stdout | from_json).source_host == inventory_hostname
+          - "(remaining_diagnostic_run.stdout | from_json).verification == ('scoped-correction-pass' if remaining_diagnostic_expect_corrected else 'diagnostic-only')"
+          - "(remaining_diagnostic_run.stdout | from_json).cases | map(attribute='case') | list == ['blocked-pipe-read', 'blocked-socket-read', 'unconnected-send']"
+          - not (remaining_diagnostic_run.stdout | from_json).scientific_measurement
+          - not (remaining_diagnostic_run.stdout | from_json).full_workflow_qualified
+        fail_msg: 'Inspect {{ remaining_diagnostic_report }} and retain this ID; do not repeat it.'
+
+    - name: Require corrected evidence replay equality
+      ansible.builtin.assert:
+        that:
+          - remaining_diagnostic_replay.rc | default(-1) == 0
+          - (remaining_diagnostic_replay.stdout | from_json) == (remaining_diagnostic_run.stdout | from_json)
+          - (remaining_diagnostic_replay.stdout | from_json).independent_semantic_replay == 'pass'
+      when: remaining_diagnostic_expect_corrected

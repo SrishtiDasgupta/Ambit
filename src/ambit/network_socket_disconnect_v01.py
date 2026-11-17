@@ -6,11 +6,10 @@ a connect(AF_UNSPEC) attempt with actual errno and no requested target peer.
 from __future__ import annotations
 
 from dataclasses import dataclass
-import struct
 
 from .network_socket_operation_v03 import (
-    NetworkSocketOperationRecordV03, NetworkSocketOperationV03ValidationError,
-    _decode_socket_record, _encode_socket_record, decode_network_socket_operation_record_v03,
+    NetworkSocketOperationRecordV03,
+    _decode_socket_record, _encode_socket_record,
 )
 from .schemas.network_sensor_records import NetworkOperation
 
@@ -33,8 +32,6 @@ def decode_network_socket_disconnect_record_v01(payload: bytes) -> NetworkSocket
 
 
 def decode_network_socket_record(payload: bytes) -> NetworkSocketOperationRecordV03:
-    if not isinstance(payload, bytes) or len(payload) != 352:
-        raise NetworkSocketOperationV03ValidationError('binary record size is invalid')
-    if struct.unpack_from('<H', payload, 2)[0] == 2:
-        return decode_network_socket_disconnect_record_v01(payload)
-    return decode_network_socket_operation_record_v03(payload)
+    # Compatibility import for existing callers; subtype ownership is generic.
+    from .network_socket_record_decoder import decode_network_socket_record as decode
+    return decode(payload)

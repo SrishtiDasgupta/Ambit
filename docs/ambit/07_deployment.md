@@ -1,5 +1,86 @@
 # AMBIT Deployment Design
 
+## Qualify candidate/failed-send corrections after the three-case diagnosis — 2026-11-17
+
+The original net-recorder-diag-20261117-001 remains a diagnostic with incomplete
+native sources. Correction mode uses fresh inputs and a fresh ID. After Python
+regressions pass, commit/push to private and pull the same source on White Lion,
+then build exactly one new generation:
+
+```bash
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_network_socket_subtree_v01.sh 20261117-network-completion-001
+./scripts/prepare_production_seven_channel_v01.sh 20261117-network-completion-001
+```
+
+Bind actual printed hashes to the existing source-staging/disconnect qualification
+play with fresh `disconnect_id=network-socket-subtree-qualification-completion-20261117-001`.
+This is a compatibility check on changed native bytes, not a repeat of the passed
+disconnect-002 evidence. Retain all prior generations. Its four Mac receipts bind
+the new root-local configuration checksum and native/runtime pins.
+
+Then use `network_remaining_diagnostic_v01.yml` on nodes4–7 with a private JSON
+variable file setting `remaining_diagnostic_expect_corrected` to boolean true,
+fresh `remaining_diagnostic_id=net-recorder-diag-20261117-002`, and the actual new
+configuration path/checksum from the preceding receipts. The driver is staged
+from the Mac; the source runtime and native recorders must be the new pinned
+generation. It requires clean source closure for the blocked pipe and failed send,
+retains the expected incomplete actual-socket boundary, and replays the sealed
+source files/normalization independently. Extra losses fail the check. The play
+also invokes `--verify-manifest-sha256` without running fixtures and requires exact
+run/replay equality. No production service or ordinary job is changed by this gate.
+Correction-mode native receipts do not exist yet; installed-observer integration
+is a subsequent required step before paired workflow tests.
+
+## Bounded remaining-recorder diagnosis using installed disconnect-002 — 2026-11-17
+
+`network_remaining_diagnostic_v01.yml` reuses the pinned runtime and transfer
+collector/BPF already installed by disconnect-002 on nodes4–7. No build, git
+push/pull, service update, Slurm submission or change to observation semantics is
+needed. The Mac stages a separately hashed root-owned diagnostic driver only.
+
+First run `tests/ambit/test_network_remaining_diagnostic.py`. Its real fork/pipe/
+socket controls check blocked-read continuation and preservation of an actual
+failed send; these portable checks do not establish native map/collector behavior.
+Then, from the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node4,white-lion-node5,white-lion-node6,white-lion-node7 \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/network_remaining_diagnostic_v01.yml \
+  > temp/net-recorder-diag-20261117-001.log 2>&1
+diagnostic_rc=$?
+printf 'diagnostic_rc=%s\n' "$diagnostic_rc"
+```
+
+Three fresh controlled cases distinguish an ordinary blocked pipe read, a blocked
+socket read, and a failed send on an unconnected UDP socket. Before stopping the
+owned recorder, the driver reads that collector's actual map IDs/metadata and
+the fixture thread's key values through read-only libbpf calls. Numeric proc
+syscall observations and before/after collector lifetime checks bind the snapshot.
+Kernel map names are truncated labels, not unique map identities. No map content,
+counter, hook, ordinary job or production service is modified by this diagnosis.
+
+Blocked fixtures receive their data after the recorder exits, proving their
+controlled calls can still finish. These are ordinary controlled test reads,
+not SIGSTOP/ptrace pauses in measured jobs. Cleanup signals only an owned fork
+fixture through its pidfd if the diagnostic itself fails. A diagnostic rc0 means
+the procedure completed; source terminals may still correctly be incomplete.
+No clean-trace or workflow qualification is claimed. Raw case evidence and a new
+manifest are kept in `/var/lib/ambit/qualification-evidence/net-recorder-diag-20261117-001`;
+Mac receipts are `temp/net-recorder-diag-20261117-001-<host>.json`. Never repeat
+this ID. This native diagnostic has not yet run.
+
+## Disconnect-002 completed; preserve its evidence — 2026-11-17
+
+All four nodes4–7 receipts pass actual recorder execution and independent replay
+with clean shutdown/transfer source reports. Required occurrence counts are eight
+and six respectively. Readiness records exact artifact/configuration/manifest
+pins. Do not rerun this ID or rebuild these destinations. The corrected binaries
+were installed for this controlled qualification; this is not an update of the
+persistent passive observer's selected release. Retain that integration obligation
+alongside the separate peer-miss and unfinished-call diagnoses before paired runs.
+
 ## Disconnect follow-up after retained diagnosis — 2026-11-17
 
 Disconnect-001 remains failed: fixture children exited126 with EINVAL after sends

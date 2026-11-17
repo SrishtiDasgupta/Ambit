@@ -120,7 +120,8 @@ def test_descriptor_io_requires_socket_hook_before_emission(call, operation):
     entry = source.split(f'int on_enter_{call}_v03(', 1)[1].split('\n}', 1)[0]
     leave = source.split(f'int on_exit_{call}_v03(', 1)[1].split('\n}', 1)[0]
     assert f'begin_descriptor_transfer(context, {operation})' in entry
-    assert 'emit(context)' in leave
+    assert 'finish_transfer(context)' in leave
+    assert 'return matched() ? emit(context) : 0;' in source
     assert f'SEC("tracepoint/syscalls/sys_enter_{call}")' in source
     assert f'SEC("tracepoint/syscalls/sys_exit_{call}")' in source
     lifecycle = (SENSOR / 'network_socket_listen_accept_v03.bpf.c').read_text()
@@ -163,8 +164,12 @@ struct pending_v03 { unsigned descriptor_io_candidate, operation; };
 struct socket { int token; };
 struct file { void *private_data; };
 struct kiocb { struct file *ki_filp; };
+struct ambit_network_socket_operation_counters_v03 { unsigned pending_update_failures,entry_capture_failures; };
+static struct ambit_network_socket_operation_counters_v03 counter;
+static struct ambit_network_socket_operation_counters_v03 *counts(void) { return &counter; }
+#define BPF_ANY 0
 static struct pending_v03 pending;
-static int ambit_netop3_lifecycle_pending, present = 1, in_scope = 1, witnessed;
+static int ambit_netop3_lifecycle_pending, ambit_netop3_descriptor_candidates, present = 1, in_scope = 1, witnessed;
 static struct socket *seen;
 static int helper_calls, no_socket;
 static struct file *helper_file;
@@ -177,6 +182,12 @@ static uint64_t bpf_get_current_pid_tgid(void) { return 9; }
 static void *bpf_map_lookup_elem(const void *map, const void *key) {
     (void)map; (void)key; return present ? &pending : 0;
 }
+/* This fixture checks hook guards; candidate/admitted map state transitions
+ * are exercised separately by test_network_descriptor_candidates.py. */
+static int bpf_map_update_elem(const void *map,const void *key,const void *value,int flags) {
+    (void)map;(void)key;(void)value;(void)flags;return 0;
+}
+static int bpf_map_delete_elem(const void *map,const void *key) { (void)map;(void)key;return 0; }
 static int remember_detail(struct socket *socket) { witnessed++; seen = socket; return 0; }
 ''' + bodies + '''
 int main(void) {
@@ -284,7 +295,9 @@ def test_connect_entry_failures_are_charged_only_after_socket_verification() -> 
     assert "ambit_netop3_u8 entry_capture_failed;" in lifecycle
     assert "if (pending->entry_capture_failed != 0U)" in lifecycle
     assert "pending->entry_capture_failed = 1U;" in shutdown
-    assert "endpoint_from_user(&pending->remote" in shutdown
+    entry = shutdown.split('int on_enter_connect_v03(', 1)[1].split('\n}', 1)[0]
+    hook = shutdown.split('int BPF_PROG(on_security_connect_v03,', 1)[1].split('\n}', 1)[0]
+    assert 'connect_address_from_user(pending,' in entry
     assert "candidate entry failure" in shutdown
     assert "endpoint_from_kernel_address" in lifecycle
     assert "bpf_probe_read_kernel(&family, sizeof(family), address)" in lifecycle
@@ -297,8 +310,12 @@ def test_connect_entry_failures_are_charged_only_after_socket_verification() -> 
     assert "bpf_probe_read_user(scratch->raw, 28U, address)" in lifecycle
     assert "bpf_probe_read_user(scratch->raw, 12U, address)" in lifecycle
     assert "bpf_probe_read_user(scratch->raw, sizeof(scratch->raw), address)" not in lifecycle
-    assert "pending->entry_capture_failed = 0U;" in shutdown
-    assert "address supplied by the LSM hook" in shutdown
+    # The dedicated connect dispatcher now distinguishes AF_UNSPEC from a
+    # target address. Kernel recovery always overrides the earlier user bytes;
+    # it must complete before socket verification charges any remaining loss.
+    assert 'pending->entry_capture_failed = (length <= 0' in hook
+    assert 'connect_address_from_kernel(pending, address, (ambit_netop3_u32)length) != 0) ? 1U : 0U;' in hook
+    assert hook.index('connect_address_from_kernel(') < hook.index('return remember_detail(socket)')
     assert "verified connect endpoint recovery" in shutdown
     assert "This diagnostic never clears the loss gate." in shutdown
     assert "note_connect_recovery_family(family);" in shutdown

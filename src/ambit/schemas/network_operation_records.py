@@ -27,6 +27,7 @@ NETWORK_OPERATION_SCHEMA_V02 = "ambit.operation/v0.2"
 NETWORK_OPERATION_NORMALIZER_ID = "network-service-normalizer"
 NETWORK_OPERATION_NORMALIZER_VERSION = "0.1"
 NETWORK_DISCONNECT_NORMALIZER_VERSION = "0.2"
+NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION = "0.3"
 _PROCESS_JOIN_KEY = re.compile(r"^linux-process-join:[0-9a-f-]{36}:[1-9][0-9]*$")
 _TASK_ID = re.compile(r"^linux-task-observation-sha256:[0-9a-f]{64}$")
 _SOCKET_ID = re.compile(r"^linux-socket-sha256:[0-9a-f]{64}$")
@@ -189,14 +190,15 @@ class NetworkResolvedAddressResource:
             )
 
 
-def _envelope(value: CanonicalRecordEnvelope, *, disconnect: bool = False) -> None:
+def _envelope(value: CanonicalRecordEnvelope, *, disconnect: bool = False, peerless_failure: bool = False) -> None:
     if not isinstance(value, CanonicalRecordEnvelope):
         raise NetworkOperationRecordValidationError("envelope is invalid")
     if (
         value.record_type is not RecordType.OPERATION
         or value.schema_version != NETWORK_OPERATION_SCHEMA_V02
         or value.producer_id != NETWORK_OPERATION_NORMALIZER_ID
-        or value.producer_version != (NETWORK_DISCONNECT_NORMALIZER_VERSION if disconnect else NETWORK_OPERATION_NORMALIZER_VERSION)
+        or value.producer_version != (NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION if peerless_failure
+            else NETWORK_DISCONNECT_NORMALIZER_VERSION if disconnect else NETWORK_OPERATION_NORMALIZER_VERSION)
         or value.observed_wall_time_utc is not None
         or value.clock_uncertainty_ns is not None
         or value.cause_record_ids
@@ -234,10 +236,15 @@ class NetworkSocketOperationRecord:
     transport: NetworkTransport | None = None
 
     def __post_init__(self) -> None:
-        _envelope(self.envelope, disconnect=self.operation is CanonicalNetworkOperation.DISCONNECT)
-        if self.operation is CanonicalNetworkOperation.DISCONNECT:
+        peerless_failure=(self.operation in (CanonicalNetworkOperation.SEND,CanonicalNetworkOperation.SHUTDOWN)
+                          and self.remote_endpoint is None and self.transport is not None)
+        _envelope(self.envelope, disconnect=self.operation is CanonicalNetworkOperation.DISCONNECT,
+                  peerless_failure=peerless_failure)
+        if peerless_failure and (self.native_errno == 0 or self.outcome not in (NetworkOperationOutcome.FAILED,NetworkOperationOutcome.DENIED)):
+            raise NetworkOperationRecordValidationError('peerless socket operation must retain failure')
+        if self.operation is CanonicalNetworkOperation.DISCONNECT or peerless_failure:
             if not isinstance(self.transport, NetworkTransport) or self.remote_endpoint is not None:
-                raise NetworkOperationRecordValidationError('disconnect requires explicit transport and no peer')
+                raise NetworkOperationRecordValidationError('extended socket operation requires explicit transport and no peer')
         elif self.transport is not None:
             raise NetworkOperationRecordValidationError('legacy transport is endpoint-derived')
         if not isinstance(self.initiator, NetworkOperationInitiator):
@@ -281,7 +288,7 @@ class NetworkSocketOperationRecord:
                 )
         elif (
             self.operation not in (CanonicalNetworkOperation.RECEIVE, CanonicalNetworkOperation.DISCONNECT)
-            and self.remote_endpoint is None
+            and self.remote_endpoint is None and not peerless_failure
         ):
             raise NetworkOperationRecordValidationError(
                 "socket operation requires a remote endpoint"
@@ -483,7 +490,7 @@ def network_socket_operation_identity_content(
         "observed_monotonic_time_ns": boot_ns, "source_host": source_host,
         "source_sequence": source_sequence,
     }
-    if operation is CanonicalNetworkOperation.DISCONNECT:
+    if transport is not None:
         result['transport'] = transport.value
     return result
 

@@ -21,6 +21,8 @@ typedef int32_t ambit_netop3_i32;
 /* Explicit extension: legacy subtype1 never represents disassociation. */
 #define AMBIT_NETWORK_SOCKET_DISCONNECT_RECORD_V01 2U
 #define AMBIT_NETWORK_SOCKET_DISCONNECT_OPERATION_V01 8U
+/* Failed send/shutdown with known socket identity but no peer; never success. */
+#define AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01 3U
 #define AMBIT_NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03 352U
 #define AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03 108U
 #define AMBIT_NETWORK_SOCKET_COMM_BYTES_V03 16U

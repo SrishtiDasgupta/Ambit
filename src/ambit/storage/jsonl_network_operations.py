@@ -15,6 +15,7 @@ from ..identifiers import RawEvidenceReference, canonical_record_id
 from ..schemas.canonical_records import CanonicalRecordEnvelope, RecordType
 from ..schemas.network_operation_records import (
     NETWORK_OPERATION_SCHEMA_V02,
+    NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION,
     CanonicalNetworkOperation,
     NetworkCanonicalOperationRecord,
     NetworkEndpointResource,
@@ -234,7 +235,7 @@ def _record_data(value: NetworkCanonicalOperationRecord) -> dict[str, object]:
             "native_errno": value.native_errno,
             "bytes_transferred": value.bytes_transferred,
         }
-        if value.operation is CanonicalNetworkOperation.DISCONNECT:
+        if value.transport is not None:
             payload['transport'] = value.transport.value
     else:
         payload = {
@@ -285,7 +286,7 @@ def _decode_socket(
         "correlation_status", "socket_fd", "socket_cookie", "socket_identity",
         "local_endpoint", "remote_endpoint", "native_errno", "bytes_transferred",
     }
-    if body.get('operation') == CanonicalNetworkOperation.DISCONNECT.value:
+    if body.get('operation') == CanonicalNetworkOperation.DISCONNECT.value or envelope.producer_version == NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION:
         expected.add('transport')
     _exact(body, expected, "socket payload")
     if body["kind"] != "socket-operation":

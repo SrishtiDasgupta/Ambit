@@ -10,6 +10,7 @@ from .schemas.network_operation_records import (
     NETWORK_OPERATION_NORMALIZER_ID,
     NETWORK_OPERATION_NORMALIZER_VERSION,
     NETWORK_DISCONNECT_NORMALIZER_VERSION,
+    NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION,
     NETWORK_OPERATION_SCHEMA_V02,
     CanonicalNetworkOperation,
     NetworkCanonicalOperationRecord,
@@ -36,6 +37,7 @@ from .schemas.network_sensor_records import (
     NetworkSensorStatus,
     NetworkSocketEndpoint,
     NetworkSocketEvent,
+    NETWORK_SENSOR_SCHEMA_V04,
 )
 from .storage.jsonl_network_sensor_records import validate_network_sensor_stream
 
@@ -84,6 +86,12 @@ def _endpoint(
     )
 
 
+def _socket_producer_version(event: NetworkSocketEvent) -> str:
+    if event.schema_version == NETWORK_SENSOR_SCHEMA_V04:
+        return NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION
+    return NETWORK_DISCONNECT_NORMALIZER_VERSION if event.operation is NetworkOperation.DISCONNECT else NETWORK_OPERATION_NORMALIZER_VERSION
+
+
 def _envelope(
     *, run_id: str, record_id: str, evidence: tuple[RawEvidenceReference, ...],
     context: NetworkSensorContext,
@@ -91,9 +99,8 @@ def _envelope(
 ) -> CanonicalRecordEnvelope:
     return CanonicalRecordEnvelope(
         NETWORK_OPERATION_SCHEMA_V02, RecordType.OPERATION, record_id, run_id,
-        NETWORK_OPERATION_NORMALIZER_ID, (NETWORK_DISCONNECT_NORMALIZER_VERSION
-            if isinstance(event, NetworkSocketEvent) and event.operation is NetworkOperation.DISCONNECT
-            else NETWORK_OPERATION_NORMALIZER_VERSION),
+        NETWORK_OPERATION_NORMALIZER_ID, (_socket_producer_version(event)
+            if isinstance(event, NetworkSocketEvent) else NETWORK_OPERATION_NORMALIZER_VERSION),
         evidence, observed_monotonic_time_ns=event.common.boot_ns,
         source_host=context.node_name, source_sequence=event.common.sequence,
     )
@@ -124,7 +131,7 @@ def _socket(
     )
     record_id = canonical_record_id(
         schema_version=NETWORK_OPERATION_SCHEMA_V02,
-        producer_version=NETWORK_DISCONNECT_NORMALIZER_VERSION if event.operation is NetworkOperation.DISCONNECT else NETWORK_OPERATION_NORMALIZER_VERSION,
+        producer_version=_socket_producer_version(event),
         content=content, evidence=evidence,
     )
     return NetworkSocketOperationRecord(

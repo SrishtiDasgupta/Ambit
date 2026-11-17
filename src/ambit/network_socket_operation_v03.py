@@ -16,7 +16,7 @@ from .schemas.network_sensor_records import (
     NetworkSocketEvent,
     NetworkTransport,
     NetworkUnixAddressType,
-    NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V03,
+    NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V03, NETWORK_SENSOR_SCHEMA_V04,
 )
 
 
@@ -101,7 +101,7 @@ class NetworkSocketOperationRecordV03:
     def __post_init__(self) -> None:
         self._validate()
 
-    def _validate(self, *, disconnect: bool = False) -> None:
+    def _validate(self, *, disconnect: bool = False, peerless_failure: bool = False) -> None:
         for field in (
             "entry_boot_ns",
             "exit_boot_ns",
@@ -123,6 +123,10 @@ class NetworkSocketOperationRecordV03:
         if disconnect:
             if self.operation is not NetworkOperation.DISCONNECT or self.remote_endpoint is not None:
                 raise NetworkSocketOperationV03ValidationError('disconnect requires its own operation and no peer')
+        elif peerless_failure:
+            if (self.operation not in (NetworkOperation.SEND, NetworkOperation.SHUTDOWN)
+                    or self.result_errno == 0 or self.remote_endpoint is not None):
+                raise NetworkSocketOperationV03ValidationError('peerless failure requires a failed send/shutdown and no peer')
         elif self.operation not in _OPERATIONS:
             raise NetworkSocketOperationV03ValidationError('operation is not admitted by the legacy subtype')
         if not isinstance(self.transport, NetworkTransport):
@@ -137,7 +141,7 @@ class NetworkSocketOperationRecordV03:
                     "bind/listen requires only a local endpoint"
                 )
         elif (
-            self.operation is not NetworkOperation.RECEIVE and not disconnect
+            self.operation is not NetworkOperation.RECEIVE and not disconnect and not peerless_failure
             and self.remote_endpoint is None
         ):
             raise NetworkSocketOperationV03ValidationError(
@@ -196,8 +200,12 @@ class NetworkSocketOperationRecordV03:
             remote_endpoint=self.remote_endpoint,
             bytes_transferred=self.bytes_transferred,
             source="kernel-socket",
-            schema_version=NETWORK_SENSOR_SCHEMA_V03 if self.operation is NetworkOperation.DISCONNECT else NETWORK_SENSOR_SCHEMA_V02,
-            transport=self.transport if self.operation is NetworkOperation.DISCONNECT else None,
+            schema_version=(NETWORK_SENSOR_SCHEMA_V03 if self.operation is NetworkOperation.DISCONNECT
+                else NETWORK_SENSOR_SCHEMA_V04 if self.remote_endpoint is None
+                    and self.operation in (NetworkOperation.SEND, NetworkOperation.SHUTDOWN)
+                else NETWORK_SENSOR_SCHEMA_V02),
+            transport=self.transport if self.operation is NetworkOperation.DISCONNECT
+                or (self.remote_endpoint is None and self.operation in (NetworkOperation.SEND, NetworkOperation.SHUTDOWN)) else None,
         )
 
 
