@@ -549,13 +549,16 @@ static __always_inline void update_connected_peer(struct pending_v03 *pending, l
 {
     struct socket_key_v03 key = {.tgid = pending->tgid, .fd = pending->socket_fd};
     struct ambit_network_socket_operation_counters_v03 *count = counts();
-    long removed;
+    ambit_netop3_i32 removed;
 
     if (pending->operation != OP_CONNECT_V03 && pending->operation != OP_DISCONNECT_V01)
         return;
     /* A disconnect has no target peer; a failed connect leaves current state
      * unestablished. Never keep a prior association as fresh evidence. */
-    removed = bpf_map_delete_elem(&ambit_netop3_lifecycle_connected, &key);
+    /* The verifier can replace the helper by the map's int-returning native
+     * operation. Read errno at its signed 32-bit width: a zero-extended
+     * -ENOENT register value is ordinary absence, not an update failure. */
+    removed = (ambit_netop3_i32)bpf_map_delete_elem(&ambit_netop3_lifecycle_connected, &key);
     if (removed != 0 && removed != -2 && count != 0) /* -ENOENT is ordinary absence. */
         count->pending_update_failures++;
     if (pending->operation == OP_CONNECT_V03 && result == 0

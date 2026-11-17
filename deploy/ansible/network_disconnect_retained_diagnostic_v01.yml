@@ -1,0 +1,102 @@
+---
+- name: Read retained disconnect qualification failure without running work
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    disconnect_diagnostic_hosts: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    disconnect_diagnostic_id: network-socket-subtree-qualification-disconnect-20261117-001
+    disconnect_diagnostic_root: '/var/lib/ambit/qualification-evidence/{{ disconnect_diagnostic_id }}'
+    disconnect_diagnostic_report: '{{ playbook_dir }}/../../temp/net-disconnect-retained-20261117-001-{{ inventory_hostname }}.json'
+    disconnect_diagnostic_members:
+      - configuration.json
+      - failure.json
+      - control.json
+      - collector-exits.json
+      - shutdown/context.jsonl
+      - shutdown/collector-subject.json
+      - shutdown/collector.stderr
+      - shutdown/terminal.json
+      - transfer/context.jsonl
+      - transfer/collector-subject.json
+      - transfer/collector.stderr
+      - transfer/terminal.json
+  tasks:
+    - name: Require exact retained scope
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == disconnect_diagnostic_hosts | sort
+          - disconnect_diagnostic_id is match('^network-socket-subtree-qualification-[A-Za-z0-9._-]{1,45}$')
+
+    - name: Inspect protected evidence ancestors and source directories
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop:
+        - /var/lib/ambit
+        - /var/lib/ambit/qualification-evidence
+        - '{{ disconnect_diagnostic_root }}'
+        - '{{ disconnect_diagnostic_root }}/shutdown'
+        - '{{ disconnect_diagnostic_root }}/transfer'
+      register: disconnect_diagnostic_directories
+
+    - name: Require safe root-owned evidence directories
+      ansible.builtin.assert:
+        that:
+          - item.stat.isdir | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.uid | default(-1) == 0
+          - not item.stat.wgrp and not item.stat.woth
+      loop: '{{ disconnect_diagnostic_directories.results }}'
+
+    - name: Inspect bounded diagnostic members and hash actual retained bytes
+      ansible.builtin.stat:
+        path: '{{ disconnect_diagnostic_root }}/{{ item }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: '{{ disconnect_diagnostic_members }}'
+      register: disconnect_diagnostic_stats
+
+    - name: Require existing members to be safe bounded regular files
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.uid | default(-1) == 0
+          - item.stat.nlink | default(0) == 1
+          - not item.stat.wgrp and not item.stat.woth
+          - item.stat.size <= 262144
+      when: item.stat.exists
+      loop: '{{ disconnect_diagnostic_stats.results }}'
+
+    - name: Read only existing diagnostic members including empty stderr
+      ansible.builtin.slurp:
+        src: '{{ item.stat.path }}'
+      when: item.stat.exists
+      loop: '{{ disconnect_diagnostic_stats.results }}'
+      register: disconnect_diagnostic_contents
+
+    - name: Inspect raw capture metadata without copying large streams
+      ansible.builtin.stat:
+        path: '{{ disconnect_diagnostic_root }}/{{ item }}/events.raw'
+        follow: false
+        get_checksum: false
+        get_mime: false
+        get_attributes: false
+      loop: [shutdown, transfer]
+      register: disconnect_diagnostic_raw
+
+    - name: Save private Mac diagnostic receipt without replacing prior results
+      ansible.builtin.copy:
+        content: "{{ {'host': inventory_hostname, 'qualification_id': disconnect_diagnostic_id, 'verification': 'diagnostic-read-only', 'member_metadata': disconnect_diagnostic_stats.results, 'contents': disconnect_diagnostic_contents.results, 'raw_metadata': disconnect_diagnostic_raw.results, 'scientific_measurement': false} | to_nice_json }}\n"
+        dest: '{{ disconnect_diagnostic_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report saved diagnostic location
+      ansible.builtin.debug:
+        msg: 'Saved {{ disconnect_diagnostic_report }}; no collectors, fixtures or jobs started and no remote evidence changed.'

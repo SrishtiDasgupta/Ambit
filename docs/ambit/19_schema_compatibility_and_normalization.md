@@ -1,5 +1,24 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Failed zero-port destinations remain attempts, not established peers — 2026-11-17
+
+Disconnect-001 retained native bytes expose a failed UDP send to 127.0.0.1:0
+with errno22. The native validator previously rejected it although the existing
+Python socket, JSON and canonical schemas already represent port0 and failed
+outcomes. Corrected native admission accepts port0 for an explicitly failed
+connect/send only. It does not admit successful transfers to port0, invent bytes
+transferred, or replace a missing endpoint with a target. No new ABI, subtype,
+JSON schema or normalizer version is introduced by this alignment. Historical
+rejected counters/terminals remain unchanged and incomplete.
+
+The peer-map error comparison now uses signed32 errno consistently across helper
+return encodings. Linux5.15's verifier can replace helpers with native int-returning
+map callbacks; see [verifier source](https://github.com/torvalds/linux/blob/v5.15/kernel/bpf/verifier.c#L12205-L12234).
+Regression checks cover both encodings and preserve real update/delete errors.
+Linux UDP can unhash an automatically allocated local port on disconnect; see
+[UDP source](https://github.com/torvalds/linux/blob/v5.15/net/ipv4/udp.c#L1840-L1863).
+Fixture rebinds are controlled calibration calls, not changes to measured jobs.
+
 ## Explicit disconnect admission; attached qualification pending — 2026-11-17
 
 The corrected socket producer retains ABI 3's 352-byte layout but introduces

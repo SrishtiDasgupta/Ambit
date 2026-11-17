@@ -1,5 +1,42 @@
 # AMBIT Production Readiness and Release Gates
 
+## Disconnect-001 retained failure isolated; corrections not yet native-qualified — 2026-11-17
+
+All four retained diagnostics agree: each fixture child exits126 with EINVAL;
+each shutdown terminal has four admitted events and two pending-update failures;
+each transfer terminal rejects two failed UDP sends to 127.0.0.1:0. Both recorders
+exit1. No claimed successful receive/reconnect sequence exists in this attempt.
+
+The fixture sent to its current local address after UDP disassociation cleared
+the automatically allocated port. Corrected the fixture to inspect that address
+and bind an actual receive port when necessary, preserving socket cookie and
+disconnection. Added an explicit failed zero-port send so this observed recorder
+defect remains a required negative control instead of disappearing from the test.
+Partial syscall witnesses now survive fixture failures.
+
+Two production-C regressions were run before and after correction. The old peer
+updater miscounts zero-extended 32-bit ENOENT; the signed32 correction passes both
+helper encodings and still counts real errors. This mechanism is consistent with
+the observed counters; the old native helper return register was not captured.
+The old native validator rejects the exact retained failed-send bytes. Corrected
+admission preserves port zero only for failed connect/send destinations; success
+to port zero and malformed encodings still fail. Existing Python/raw/canonical
+types already represent this failed attempt without schema changes. Both C
+checks now pass under strict warnings. User reports the five requested Python
+modules (disconnect, failed-port-zero, qualification, subtree qualification and
+subtree sources) pass. The real unprivileged Linux fixture, fresh builds and a
+fresh attached gate remain pending.
+Do not reinterpret disconnect-001's incomplete terminals as successful evidence.
+
+## Attached disconnect-001 did not qualify — 2026-11-17
+
+All four nodes4–7 receipts show rc65, `disconnect collector did not close cleanly`.
+Artifact staging and runtime execution succeeded; independent replay was skipped.
+This does not yet establish which producer/counter failed or whether each fixture
+passed. Do not repeat the ID, waive counters or claim the disconnect correction
+native-qualified. Next read retained exits, terminals, stderr and controls using
+`network_disconnect_retained_diagnostic_v01.yml`; it starts no work or collectors.
+
 ## Disconnect correction implemented; native attachment gate pending — 2026-11-17
 
 Implemented explicit disconnect records, errno preservation, and retirement of

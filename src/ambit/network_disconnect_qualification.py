@@ -31,12 +31,23 @@ CASES = ('disconnect-length16', 'disconnect-length2', 'outside-sibling')
 ROLES = {'shutdown': 'socket-connect-shutdown', 'transfer': 'socket-lifecycle-transfer'}
 
 
-def workload(length: int) -> dict:
+def _receive_address(sock: socket.socket) -> tuple[str, int]:
+    """Establish a real fixture receive port after Linux UDP disassociation."""
+    if sock.getsockname()[1] == 0:
+        sock.bind(('127.0.0.1', 0))
+    address = sock.getsockname()
+    if address[0] != '127.0.0.1' or not 0 < address[1] <= 65535:
+        raise ValueError('controlled receive address is unavailable')
+    return address
+
+
+def workload(length: int, *, observations: list[dict] | None = None) -> dict:
     """Ordinary unprivileged loopback calls with kernel-derived socket cookies."""
     libc = ctypes.CDLL(None, use_errno=True)
     libc.connect.argtypes = (ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32)
     libc.connect.restype = ctypes.c_int
-    observations = []
+    if observations is None:
+        observations = []
     def cookie(sock):
         return int.from_bytes(sock.getsockopt(socket.SOL_SOCKET, 57, 8), sys.byteorder)  # Linux SO_COOKIE
     def call(name, op, sock, fn, **extra):
@@ -73,9 +84,11 @@ def workload(length: int) -> dict:
                 raise
         else:
             raise ValueError('disconnected socket still reports a peer')
+        local_after_disconnect = client.getsockname()
+        receive_address = _receive_address(client)
         # Omit the source address deliberately: absence must stay absent rather
         # than reuse the first peer. The fixture independently knows sender B.
-        second.sendto(b'unassociated', client.getsockname())
+        second.sendto(b'unassociated', receive_address)
         data, code = call('unassociated-receive', 'receive', client, lambda: client.recv(64), byte_count=12)
         if code or data != b'unassociated':
             raise ValueError('unassociated receive failed')
@@ -85,11 +98,18 @@ def workload(length: int) -> dict:
         _, code = call('send-second', 'send', client, lambda: client.send(b'reconnected'), peer_port=b[1], byte_count=11)
         if code or second.recv(64) != b'reconnected':
             raise ValueError('reconnected payload disagrees')
+        # Preserve the previously exposed failed-attempt case explicitly.
+        # Repairing the receive fixture must not hide this recorder defect.
+        _, code = call('failed-zero-port-send', 'send', second,
+            lambda: second.sendto(b'invalid', ('127.0.0.1', 0)), peer_port=0, byte_count=None)
+        if code != errno.EINVAL:
+            raise ValueError('zero-port negative control did not produce EINVAL')
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as unix:
         _, code = call('failed-unix-disconnect', 'disconnect', unix, lambda: reset(unix, 16))
         if code != errno.EINVAL:
             raise ValueError('negative disconnect control did not produce EINVAL')
-    return dict(observations=observations)
+    return dict(observations=observations, local_after_disconnect=local_after_disconnect,
+                receive_address=receive_address)
 
 
 def assess(events: tuple, probes: tuple, witnesses: tuple, role: str) -> dict:
@@ -99,7 +119,7 @@ def assess(events: tuple, probes: tuple, witnesses: tuple, role: str) -> dict:
     if tuple(p['case'] for p in probes) != CASES or len(witnesses) != len(probes):
         raise ValueError('disconnect fixture inventory disagrees')
     required = ({'connect-first', 'disconnect', 'connect-second', 'failed-unix-disconnect'}
-                if role == 'shutdown' else {'unassociated-receive', 'send-second'})
+                if role == 'shutdown' else {'unassociated-receive', 'send-second', 'failed-zero-port-send'})
     matched = []
     for event in events:
         actors = [(index, p) for index, p in enumerate(probes)
@@ -165,10 +185,12 @@ def run(config: dict, root: Path) -> None:
         for case, group, length in zip(CASES, (target, target, sibling), (16, 2, 16)):
             read_fd, write_fd = os.pipe()
             def fixture():
+                observations = []
                 try:
-                    result = workload(length)
+                    result = workload(length, observations=observations)
                 except (ValueError, OSError) as error:
-                    payload = base._canonical(dict(failure=type(error).__name__+': '+str(error)))
+                    payload = base._canonical(dict(failure=type(error).__name__+': '+str(error),
+                                                   observations=observations))
                     os.write(write_fd, payload)
                     raise
                 payload = base._canonical(result)
@@ -200,7 +222,7 @@ def run(config: dict, root: Path) -> None:
         for group in (sibling, target, parent):
             if system.scope_empty(group): group.rmdir()
     if codes != {'shutdown': 0, 'transfer': 0}:
-        raise ValueError('disconnect collector did not close cleanly')
+        raise ValueError('disconnect collector did not close cleanly: '+json.dumps(codes, sort_keys=True))
 
 
 def replay(config: dict, root: Path) -> dict:

@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from src.ambit.network_disconnect_qualification import CASES, assess, workload
+from src.ambit.network_disconnect_qualification import CASES, assess, workload, _receive_address
 from src.ambit.schemas.network_sensor_records import NetworkOperation, NetworkTransport
 from tests.ambit.test_network_socket_disconnect import disconnect
 from tests.ambit.test_network_socket_operation_v03 import record, ipv4
@@ -25,10 +25,11 @@ def sources(role):
         observations = []
         names = [('connect-first', 'connect', 4000), ('disconnect', 'disconnect', None),
                  ('connect-second', 'connect', 5000), ('failed-unix-disconnect', 'disconnect', None),
-                 ('unassociated-receive', 'receive', None), ('send-second', 'send', 5000)]
+                 ('unassociated-receive', 'receive', None), ('send-second', 'send', 5000),
+                 ('failed-zero-port-send', 'send', 0)]
         for number, (name, op, port) in enumerate(names):
-            code = errno.EINVAL if name == 'failed-unix-disconnect' else 0
-            size = 12 if op == 'receive' else 11 if op == 'send' else None
+            code = errno.EINVAL if name in ('failed-unix-disconnect', 'failed-zero-port-send') else 0
+            size = None if code else 12 if op == 'receive' else 11 if op == 'send' else None
             tick = 10 + number * 10
             observations.append(dict(name=name, operation=op, cookie=50, errno=code,
                 started=tick, finished=tick+2, peer_port=port, byte_count=size))
@@ -46,7 +47,7 @@ def sources(role):
     return tuple(events), tuple(probes), tuple(witnesses)
 
 
-@pytest.mark.parametrize('role,count', [('shutdown', 8), ('transfer', 4)])
+@pytest.mark.parametrize('role,count', [('shutdown', 8), ('transfer', 6)])
 def test_calibration_matches_each_independent_syscall_witness_once(role, count):
     assert assess(*sources(role), role)['verified_occurrences'] == count
 
@@ -85,8 +86,38 @@ def test_real_unprivileged_disconnect_reconnect_fixture(length):
     calls = {item['name']: item for item in result['observations']}
     assert calls['disconnect']['errno'] == 0
     assert calls['failed-unix-disconnect']['errno'] == errno.EINVAL
+    assert calls['failed-zero-port-send']['errno'] == errno.EINVAL
+    assert calls['failed-zero-port-send']['byte_count'] is None
+    assert result['receive_address'][1] > 0
     assert calls['connect-first']['peer_port'] != calls['connect-second']['peer_port']
     assert calls['connect-first']['cookie'] == calls['disconnect']['cookie'] == calls['connect-second']['cookie']
+
+
+@pytest.mark.parametrize('initial_port', [0, 54321])
+def test_receive_setup_uses_current_kernel_address_after_disconnect(initial_port):
+    class SocketState:
+        port = initial_port
+        binds = 0
+        def getsockname(self):
+            return ('127.0.0.1', self.port)
+        def bind(self, address):
+            assert self.port == 0 and address == ('127.0.0.1', 0)
+            self.port = 12345
+            self.binds += 1
+    sock = SocketState()
+    address = _receive_address(sock)
+    assert address == ('127.0.0.1', 12345 if initial_port == 0 else initial_port)
+    assert sock.binds == (1 if initial_port == 0 else 0)
+
+
+def test_receive_setup_cannot_send_to_a_still_unbound_socket():
+    class UnboundSocket:
+        def getsockname(self):
+            return ('127.0.0.1', 0)
+        def bind(self, address):
+            pass
+    with pytest.raises(ValueError, match='receive address'):
+        _receive_address(UnboundSocket())
 
 
 def test_unknown_recorder_role_cannot_select_transfer_checks():

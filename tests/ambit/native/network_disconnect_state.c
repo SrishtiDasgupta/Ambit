@@ -48,12 +48,20 @@ static void *bpf_map_lookup_elem(const void *map, const void *key) {
     assert(map==&ambit_netop3_transfer_connect_verified);
     return have_verified ? &verified : NULL;
 }
-static int bpf_map_delete_elem(const void *map, const void *key) {
+/* Optimized native map calls can return int errno in the low 32 bits of
+ * the helper register. Exercise both encodings, unlike an int-only mock. */
+#ifndef MAP_ERROR_ZERO_EXTENDED
+#define MAP_ERROR_ZERO_EXTENDED 0
+#endif
+static long map_error(int value) {
+    return MAP_ERROR_ZERO_EXTENDED ? (long)(uint32_t)value : (long)value;
+}
+static long bpf_map_delete_elem(const void *map, const void *key) {
     if (map==&ambit_netop3_lifecycle_connected) {
         const struct socket_key_v03 *socket=key;
         assert(socket->tgid==10 && socket->fd==3);
-        if (fail_delete) return -5;
-        if (!have_cache) return -2;
+        if (fail_delete) return map_error(-5);
+        if (!have_cache) return map_error(-2);
         have_cache=0; return 0;
     }
     assert(*(const uint32_t *)key==5);

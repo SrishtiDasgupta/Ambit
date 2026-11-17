@@ -67,6 +67,16 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Disconnect-001 failed; do not repeat it.** Retained diagnostics show all fixture
+children failed after a send to port0, and both producers reported cache errors.
+Fixed the fixture's ephemeral-binding assumption, kept failed port0 send as an
+explicit required control, aligned native failed-destination admission with the
+existing Python schemas, and corrected signed32 map errno comparison. Before/after
+production-C checks reproduce and correct both recorder defects. User reports
+the five requested Python regression modules pass. Next: the actual unprivileged
+Linux fixture, then fresh builds and a
+fresh attached ID. Keep all loss checks strict and the other two diagnoses open.
+
 **Disconnect correction implemented, attached check pending.** Explicit subtype/
 operation and versioned JSON/normalization preserve disconnect outcome separately
 from connect. Both producers retire stale association; only successful understood

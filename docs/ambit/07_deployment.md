@@ -1,5 +1,40 @@
 # AMBIT Deployment Design
 
+## Disconnect follow-up after retained diagnosis — 2026-11-17
+
+Disconnect-001 remains failed: fixture children exited126 with EINVAL after sends
+to port0; native terminals preserve cache errors and rejected failed sends. The
+correction changes both the native producer and runtime. Do not reuse artifacts
+or evidence IDs from that run. New Mac regression modules include
+`test_network_failed_port_zero.py`, `test_network_socket_disconnect.py` and
+`test_network_disconnect_qualification.py`.
+
+After committing/pushing to private and pulling on White Lion, run the actual
+unprivileged Linux socket fixture before rebuilding/attaching collectors:
+
+```bash
+python3 -m pytest -q --tb=short \
+  tests/ambit/test_network_disconnect_qualification.py \
+  -k real_unprivileged_disconnect_reconnect_fixture
+```
+
+Both address lengths must pass as the normal user on Linux; a Mac skip is not
+that check. Then build with fresh labels `20261117-disconnect-002` and
+`20261117-network-disconnect-002`. Bind their actual printed artifact pins and
+set `disconnect_id=network-socket-subtree-qualification-disconnect-20261117-002`
+for the next nodes4–7 attached gate. Preserve all disconnect-001 reports.
+
+## Retained disconnect-001 failure inspection — 2026-11-17
+
+The attached run returned65 on nodes4–7 at recorder close; do not repeat the ID.
+Use `network_disconnect_retained_diagnostic_v01.yml` with the wrapper and explicit
+nodes4–7 limit. It only reads bounded root-owned configuration/control/failure,
+collector exits, contexts, subjects, stderr and terminals; raw stream metadata is
+recorded without bulk transfer. It saves private Mac receipts
+`temp/net-disconnect-retained-20261117-001-<host>.json`. No new runtime build,
+commit/pull, service operation, collector start, fixture or Slurm submission is
+needed for this inspection. The diagnostic play is run from the Mac checkout.
+
 ## Attached disconnect correction check — 2026-11-17
 
 This is a focused recorder calibration, not a workflow, Slurm change or new

@@ -1,5 +1,30 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-17 — Retained disconnect failure reveals fixture and recorder defects
+
+Read-only diagnostics from all four hosts expose fixture EINVAL after a failed
+send to local port0, two cache-update errors per producer and rejected failed-send
+records. The fixture had assumed an ephemeral UDP binding survived disconnect.
+Corrected its receive setup and retained that failed send as an explicit negative
+control. Corrected signed32 handling of native map errno and failed zero-port
+destination admission; no success or terminal loss requirement is relaxed.
+
+Actual production-C extraction reproduces the errno-width failure; the native
+validator regression uses a retained rejected record. Both fail before correction
+and pass afterwards. User reports the five requested Python regression modules
+pass. Unprivileged Linux fixture checks, new artifacts and a fresh attached
+qualification are still required.
+The older peer-miss and unfinished-call cases remain open. No workflow rerun or
+new sensor family is introduced.
+
+## 2026-11-17 — Attached disconnect check fails; retained diagnosis next
+
+Disconnect-001 runtime exits65 on all four selected nodes after recorder shutdown:
+`disconnect collector did not close cleanly`. Source staging succeeded. Receipts
+alone do not identify the failing role/counter. Added a bounded read-only retained
+diagnostic, preserving raw files and checking trusted directory/file custody.
+No new job or fixture run; no inferred cause or relaxed source-health requirement.
+
 ## 2026-11-17 — Versioned disconnect correction and attached test procedure
 
 Added a distinct disconnect record rather than misreporting it as connection to

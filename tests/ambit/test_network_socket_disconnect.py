@@ -119,7 +119,8 @@ int main(void) {
     subprocess.run([str(binary)], check=True)
 
 
-def test_actual_c_connect_handlers_retire_peer_state_and_preserve_failures(tmp_path):
+@pytest.mark.parametrize('zero_extended', [0, 1])
+def test_actual_c_connect_handlers_retire_peer_state_and_preserve_failures(tmp_path, zero_extended):
     from tests.ambit.test_network_socket_endpoint_replacement import function
     sensor = Path(__file__).resolve().parents[2] / 'src/ambit/sensors/network'
     source = (sensor / 'network_socket_listen_accept_v03.bpf.c').read_text()
@@ -144,6 +145,7 @@ def test_actual_c_connect_handlers_retire_peer_state_and_preserve_failures(tmp_p
     fixture = Path(__file__).parent / 'native/network_disconnect_state.c'
     binary = tmp_path / 'state'
     subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-pedantic',
+                    f'-DMAP_ERROR_ZERO_EXTENDED={zero_extended}',
                     '-I', str(tmp_path), '-I', str(sensor), str(fixture), '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
 
