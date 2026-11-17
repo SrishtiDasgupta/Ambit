@@ -1,5 +1,44 @@
 # AMBIT Production Readiness and Release Gates
 
+## Retained4MiB process/file controls pass; release integration pending — 2026-11-18
+
+Inspected all four Mac receipts `obs-fs4m-replay-20261118-001-<host>.json`.
+Each reports `retained-process-and-filesystem-controls-pass`, all sources clean,
+four independently verified process executions, and four successful, four denied
+and four missing-file operations. Original records remain unchanged; no jobs or
+services were started by replay. Together with the original work/hook cases,
+this closes the scoped four-host clean recording/process/file-control gate.
+It does not establish full-workflow attribution, DNS activity coverage, native
+continuous failure/survivor admission or a universal loss-free rate.
+
+Release construction/staging now optionally binds the selected filesystem ring
+size into its immutable identity and emitted profile. Absent-field historical
+recipes remain unchanged. Explicit capacity requires continuous storage and the
+same supported values as capture. Tests cover actual protected release files,
+read-only verification, changed-capacity rejection, invalid input and rendered
+staging arguments; the user reports all three requested deployment test modules
+pass. No candidate has been staged or selected. Next: build the Python bundle, stage
+the explicit4MiB continuous candidate, then return to paired workflow diagnostics.
+
+## Four-host4MiB capture clean; independent file-control verifier correction pending — 2026-11-18
+
+`obsh-20261118-fs4m-001` ran jobs14659/14660/14658/14661 on nodes4/5/6/7.
+All six hook/work cases passed per host. All24 source streams replayed clean,
+all six collectors exited0 per host, storage errors/backlog were zero and exact
+original plugstack checksums were verified. Filesystem observed/submitted/written
+counts matched at28090/38639/37402/39225, with zero reservation loss. These are
+scoped results, not a general throughput guarantee. Native process/exec control
+audits passed and basic network source replay was clean; no DNS activity control
+was selected. Overall qualification still failed because the independent known
+filesystem-control audit retained a hard-coded256KiB context check. It now
+compares against the selected profile using the shared capacity validator.
+New tests cover both capacities, mismatched context, wrong object and real loss;
+the full archived-control regression now covers4MiB too. The user reports both
+requested test modules pass.
+Existing evidence must remain unchanged. Corrected independent replay against
+those retained records is still required before claiming that gate passed; no
+new native collector/runtime build is needed for this verifier-only correction.
+
 ## Filesystem buffer candidate passes local checks — 2026-11-18
 
 Read-only retained-archive diagnosis passed on nodes4–7. The observed busiest

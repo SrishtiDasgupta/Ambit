@@ -1,5 +1,14 @@
 # Instrument correction plan — 2026-11-13
 
+Current checkpoint — 2026-11-18: the four-host4MiB continuous clean-capture
+trial and independent retained process/file control replay passed. All24 source
+streams replayed clean, file reservation loss was zero, original Slurm settings
+were restored and evidence was unchanged. This closes that scoped clean gate,
+not all storage/fault or full workflow qualification. Next remains P0-A/P1:
+finish tested inactive release wiring for the calibrated buffer choice, then
+repeat the matched deterministic/agentic workflow observation and audit actual
+coverage. No new sensor family, classification/G or oracle work is added here.
+
 ## Active priorities reset — 2026-11-16
 
 This is the active TODO order. It supersedes the earlier C1-first sequence and

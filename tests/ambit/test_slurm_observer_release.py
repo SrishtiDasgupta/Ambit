@@ -130,3 +130,4 @@ def test_release_cli_is_importable_from_actual_complete_observer_archive(tmp_pat
         str(archive), '--help'], cwd=tmp_path, capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
     assert '--incoming' in result.stdout and '--pins' in result.stdout
+    assert '--filesystem-ring-capacity-bytes' in result.stdout

@@ -1,5 +1,38 @@
 # AMBIT Deployment Design
 
+## Continuous4MiB release selection after scoped calibration — 2026-11-18
+
+All four retained `obs-fs4m-replay-20261118-001` reports passed process and
+known-file controls with clean source replay. Preserve the original failed
+qualification and these separate successful derived reports together.
+
+For candidate release staging, set both the explicit eight-field
+`observer_release_storage_policy` and
+`observer_release_filesystem_ring_capacity_bytes: 4194304`. The latter becomes
+part of the release identity and capture profile; omitting it retains256KiB.
+Staging still does not select the hook or start collectors. Run these new
+deployment checks before building the updated Python observer bundle:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_slurm_observer_continuous_release.py \
+  tests/ambit/test_slurm_observer_continuous_stage_ansible.py \
+  tests/ambit/test_slurm_observer_release.py
+```
+
+The user reports all three test modules pass. The new bundle is needed for the release command/verification
+option; no C/BPF build or new calibration job is needed for this deployment
+serialization change. Actual staging still requires fresh IDs and exact pins.
+
+For retained `obsh-20261118-fs4m-001`, all six-source capture/transport/health
+checks passed, but the independent known-file audit rejected4MiB using an old
+constant. The administrative driver now checks the explicitly selected capacity.
+Run `test_slurm_observer_native_qualification.py` and
+`test_observer_archived_native_calibration.py` before replaying the retained
+records with that corrected verifier under a new derived-output name. No native
+collector, BPF object or observer runtime rebuild is needed for this Mac-side
+driver change. Do not rerun the original qualification ID or edit its outputs.
+
 ## Filesystem buffer candidate calibration — 2026-11-18
 
 Continuous native qualification may explicitly set

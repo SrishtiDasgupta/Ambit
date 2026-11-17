@@ -1,5 +1,38 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Release deployment checks pass
+
+The user reports all three release construction, continuous staging and archive
+CLI test modules pass. The retained four-host process/file replay also passed.
+Next is transferring these tested changes, building the Python observer bundle
+and staging the explicitly pinned4MiB continuous release. No new native C/BPF
+build is needed, and production selection remains unchanged.
+
+## 2026-11-18 — Four-host retained controls pass; bind calibrated buffer into releases
+
+All `obs-fs4m-replay-20261118-001` host receipts were inspected and passed.
+Each verified four native process executions and four successful/denied/missing
+file actions with all sources clean. No new jobs or service changes occurred;
+original qualification remains intact. Added release/CLI/Ansible wiring that
+hashes the optional4MiB choice into the candidate and verifies it on reread.
+Historical recipes retain their absent-field256KiB setting. Actual release-file,
+substitution and rendered-argument tests were added before implementation and
+have not run. Next action is those deployment tests, then a Python bundle and
+inactive candidate staging for the paired workflow diagnostic.
+
+## 2026-11-18 — Larger buffer passes clean capture; final verifier used old constant
+
+Four-host4MiB attempt `obsh-20261118-fs4m-001` passed all work/hook cases,
+transport replay and all six native source-health checks per host. Filesystem
+reservation loss was zero on every host. Storage fully drained and Slurm
+configuration restoration was verified. The remaining independent filesystem
+control verifier incorrectly required256KiB despite the declared4MiB candidate.
+Updated it to use the selected-profile capacity; added direct positive/negative
+and archived-control regressions before the fix. The user reports both requested
+test modules pass; a fresh independent corrected replay play is prepared on the
+Mac but has not run. Retained qualification remains failed, with no evidence
+rewritten or scientific/full-workflow claim made.
+
 ## 2026-11-18 — Explicit4MiB filesystem buffer trial prepared
 
 Retained native archive diagnostics passed; observed bursts and small ring

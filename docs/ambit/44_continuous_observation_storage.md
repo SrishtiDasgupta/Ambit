@@ -2,6 +2,25 @@
 
 Date: 2026-11-17.
 
+All four retained4MiB control replays now pass: four native process executions
+and four each of successful/denied/missing-file actions per host were verified
+against clean reconstructed sources. No evidence was rewritten and no new work
+submitted. This closes only the scoped clean control gate. Release staging now
+has an explicit optional buffer selection bound into the immutable recipe and
+profile; historical recipes remain unchanged. The user reports all three
+release-wiring test modules pass. Native candidate staging remains pending,
+followed by the paired workflow diagnostics.
+
+The4MiB native trial `obsh-20261118-fs4m-001` produced zero filesystem
+reservation losses on nodes4–7; all24 streams passed transport and native health
+replay. This is one scoped calibration, not a guarantee for arbitrary workloads.
+The final independent known-file control verifier still used the old256KiB
+constant; it now checks the declared capacity without weakening identity,
+outcome or loss checks. Both direct and full archived-control regressions now
+cover4MiB; the user reports both requested test modules pass. Corrected
+independent native replay remains pending, under a new derived-output directory.
+Original failed qualification and raw/derived evidence remain immutable.
+
 The retained-event diagnostic completed on nodes4–7. Each used a256KiB
 filesystem ring; the busiest observed one-second buckets contained2767–2952
 events, and10280–13722 retained events preceded whole-capture readiness.

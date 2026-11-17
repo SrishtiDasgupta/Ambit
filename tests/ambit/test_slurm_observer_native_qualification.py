@@ -586,6 +586,30 @@ def test_native_filesystem_audit_preserves_success_denial_and_missing_file_as_di
     assert result['workflow_attribution'] == 'not-established'
 
 
+@pytest.mark.parametrize('capacity', [262144, 4194304])
+def test_native_filesystem_audit_uses_selected_buffer_and_retains_independent_checks(capacity):
+    from dataclasses import replace
+    from src.ambit.storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_record, encode_filesystem_sensor_record
+    p,b,c,raw,end,k,w = filesystem_sources()
+    p.update(schema_version='ambit.slurm-observer-capture-profile/v0.4',
+        filesystem_ring_capacity_bytes=capacity)
+    c = encode_filesystem_sensor_record(replace(decode_filesystem_sensor_record(c),
+        ring_buffer_capacity_bytes=capacity))
+    result = controls.audit_filesystem_capture(p,b,c,raw,json.dumps(end).encode(),k,w)
+    assert result['successful_opens_verified'] == result['denied_attempts_verified'] == result['failed_attempts_verified'] == 1
+    mismatched = encode_filesystem_sensor_record(replace(decode_filesystem_sensor_record(c),
+        ring_buffer_capacity_bytes=4194304 if capacity == 262144 else 262144))
+    with pytest.raises(ValueError, match='source context disagrees'):
+        controls.audit_filesystem_capture(p,b,mismatched,raw,json.dumps(end).encode(),k,w)
+    foreign = dict(w, allowed=dict(w['allowed'], inode=w['allowed']['inode']+1))
+    with pytest.raises(ValueError, match='known filesystem controls'):
+        controls.audit_filesystem_capture(p,b,c,raw,json.dumps(end).encode(),k,foreign)
+    failed = dict(end, disposition='detected-incomplete', kernel_operations_observed=4,
+        syscall_entries_observed=4, syscall_exits_observed=4, ring_reservation_failures=1)
+    with pytest.raises(ValueError, match='incomplete'):
+        controls.audit_filesystem_capture(p,b,c,raw,json.dumps(failed).encode(),k,w)
+
+
 @pytest.mark.parametrize('mutation', ['wrong-pid', 'wrong-cgroup', 'outside-lifetime', 'wrong-object', 'wrong-device',
                                      'wrong-boot', 'wrong-binary', 'unqualified-platform', 'source-loss'])
 def test_native_filesystem_audit_refuses_unproven_actor_resource_or_cleanliness(mutation):

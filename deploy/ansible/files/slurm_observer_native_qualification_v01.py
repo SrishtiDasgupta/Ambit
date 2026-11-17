@@ -667,6 +667,7 @@ def audit_filesystem_capture(profile: dict, binding: dict, context_payload: byte
         FILESYSTEM_SENSOR_RECORD_BYTES_V01, FILESYSTEM_SENSOR_PATH_CAPACITY_V01, decode_filesystem_open_record)
     from src.ambit.schemas.filesystem_sensor_records import FilesystemSensorContext, FilesystemSensorStatus
     from src.ambit.storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_record, validate_filesystem_sensor_stream
+    from src.ambit.slurm_observer_capture import filesystem_ring_capacity
     context = decode_filesystem_sensor_record(context_payload)
     if (not isinstance(context, FilesystemSensorContext) or context.node_name != binding['source_host']
             or context.cluster_name != profile['cluster_name'] or context.boot_id != binding['boot_id']
@@ -678,7 +679,8 @@ def audit_filesystem_capture(profile: dict, binding: dict, context_payload: byte
             or context.target_cgroup_path != profile['capture_cgroup']
             or context.scope_match.value != 'target_and_descendants'
             or context.maximum_path_bytes != FILESYSTEM_SENSOR_PATH_CAPACITY_V01
-            or context.ring_buffer_capacity_bytes != 262144 or context.drain_interval_microseconds != 1000
+            or context.ring_buffer_capacity_bytes != filesystem_ring_capacity(profile)
+            or context.drain_interval_microseconds != 1000
             or context.started_boot_ns > binding['collectors_ready_boottime_ns']):
         raise ValueError('filesystem source context disagrees with pre-armed capture')
     records = validate_filesystem_sensor_stream(build_filesystem_sensor_stream_from_bytes(raw, terminal, context))

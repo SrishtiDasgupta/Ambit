@@ -42,6 +42,12 @@
           - observer_release_overrides is mapping
           - observer_release_overrides.keys() | list | sort == observer_release_override_roles | sort
           - observer_release_storage_policy is not defined or observer_release_storage_policy is mapping
+          - >-
+            observer_release_filesystem_ring_capacity_bytes is not defined or
+            (observer_release_storage_policy is defined and
+             observer_release_filesystem_ring_capacity_bytes is integer and
+             observer_release_filesystem_ring_capacity_bytes is not boolean and
+             observer_release_filesystem_ring_capacity_bytes in [262144, 4194304])
 
     - name: Load this host's saved read-only inventory
       ansible.builtin.set_fact:
@@ -228,7 +234,9 @@
               '--pins', observer_release_incoming + '/pins.json']
              + (['--storage-policy', observer_release_incoming + '/storage-policy.json',
                  '--storage-policy-sha256', observer_release_policy_stat.stat.checksum]
-                if observer_release_storage_policy is defined else []) }}
+                if observer_release_storage_policy is defined else [])
+             + (['--filesystem-ring-capacity-bytes', observer_release_filesystem_ring_capacity_bytes | string]
+                if observer_release_filesystem_ring_capacity_bytes is defined else []) }}
         chdir: /
       register: observer_release_staged
 

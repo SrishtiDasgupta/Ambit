@@ -12,13 +12,15 @@ from tests.ambit.test_observer_reconstructed_audit import reconstructed,seal,CAP
 from tests.ambit.test_observer_source_health import encoded
 
 
-def dataset(tmp_path):
+def dataset(tmp_path, *, filesystem_capacity=262144):
     from src.ambit.storage.jsonl_process_sensor_records import encode_process_sensor_record
     from src.ambit.storage.json_trusted_successful_exec import encode_trusted_successful_exec_stream
     from src.ambit.storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_record,encode_filesystem_sensor_record
     from src.ambit.filesystem_sensor_abi import decode_filesystem_open_record,encode_filesystem_open_record,FILESYSTEM_SENSOR_RECORD_BYTES_V01
     root,_=reconstructed(tmp_path)
     profile=json.loads((root/'capture-profile.json').read_bytes())
+    if filesystem_capacity != 262144:
+        profile['filesystem_ring_capacity_bytes'] = filesystem_capacity
     binding=json.loads((root/'capture-binding.json').read_bytes())
     terminal=json.loads((root/'capture-terminal.json').read_bytes())
     _,_,process,success,notice=kernel_sources()
@@ -38,7 +40,7 @@ def dataset(tmp_path):
     fc=replace(decode_filesystem_sensor_record(fc_bytes),node_name=pc.node_name,boot_id=pc.boot_id,
         cluster_name=pc.cluster_name,collector_pid=binding['collector_pids']['filesystem'],
         sensor_binary_sha256=profile['filesystem_collector_sha256'],target_cgroup_id=pc.target_cgroup_id,
-        target_cgroup_path=pc.target_cgroup_path)
+        target_cgroup_path=pc.target_cgroup_path, ring_buffer_capacity_bytes=filesystem_capacity)
     binding['filesystem_sensor_instance_id']=fc.sensor_instance_id
     moved=[]
     for index,offset in enumerate(range(0,len(raw),FILESYSTEM_SENSOR_RECORD_BYTES_V01)):
@@ -66,8 +68,9 @@ def dataset(tmp_path):
     return root,seal(root),profile,binding,notice,witness
 
 
-def test_archived_control_replay_retains_independent_process_and_file_checks(tmp_path):
-    root,pin,profile,binding,notice,witness=dataset(tmp_path)
+@pytest.mark.parametrize('capacity', [262144, 4194304])
+def test_archived_control_replay_retains_independent_process_and_file_checks(tmp_path, capacity):
+    root,pin,profile,binding,notice,witness=dataset(tmp_path, filesystem_capacity=capacity)
     inputs=controls.load_archived_calibration_inputs(root,replay_pin=pin,capture_pin=CAPTURE_PIN,
         health_output=tmp_path/'health.json',trusted_uid=os.geteuid())
     kernel=controls.audit_kernel_capture(profile,binding,inputs['process'],inputs['success'],[notice],job=812)

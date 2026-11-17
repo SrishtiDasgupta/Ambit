@@ -44,3 +44,42 @@ def test_resealed_storage_substitution_is_not_accepted(tmp_path):
     path.chmod(0o444)
     with pytest.raises(ValueError, match='identity'):
         verify_release(root, trusted_uid=os.geteuid())
+
+
+def test_explicit_buffer_changes_release_identity_and_survives_read_only_verification(tmp_path):
+    incoming, parent, pins = inputs(tmp_path)
+    selected = policy(tmp_path)
+    old = build_release(pins, storage_policy=selected)
+    candidate = stage_release(incoming, parent, pins, storage_policy=selected,
+        filesystem_ring_capacity_bytes=4194304, trusted_uid=os.geteuid())
+    assert candidate['release_id'] != old['release_id']
+    assert candidate['capture_profile']['filesystem_ring_capacity_bytes'] == 4194304
+    root = parent / candidate['release_id']
+    before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in root.iterdir()}
+    assert verify_release(root, trusted_uid=os.geteuid()) == candidate
+    assert before == {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in root.iterdir()}
+    assert build_release(pins, storage_policy=selected) == old
+    assert 'filesystem_ring_capacity_bytes' not in old['capture_profile']
+    altered = copy.deepcopy(candidate)
+    altered['capture_profile']['filesystem_ring_capacity_bytes'] = 262144
+    manifest = root / 'release.json'
+    manifest.chmod(0o600)
+    manifest.write_text(json.dumps(altered, sort_keys=True, separators=(',', ':'))+'\n')
+    manifest.chmod(0o444)
+    with pytest.raises(ValueError, match='identity'):
+        verify_release(root, trusted_uid=os.geteuid())
+
+
+@pytest.mark.parametrize('capacity', [True, 4194304.0, '4194304', 0, 8388608])
+def test_release_refuses_unsupported_buffer_before_publication(tmp_path, capacity):
+    incoming, parent, pins = inputs(tmp_path)
+    with pytest.raises(ValueError, match='filesystem ring'):
+        stage_release(incoming, parent, pins, storage_policy=policy(tmp_path),
+            filesystem_ring_capacity_bytes=capacity, trusted_uid=os.geteuid())
+    assert list(parent.iterdir()) == []
+
+
+def test_legacy_release_cannot_select_continuous_buffer(tmp_path):
+    _, _, pins = inputs(tmp_path)
+    with pytest.raises(ValueError, match='continuous'):
+        build_release(pins, filesystem_ring_capacity_bytes=4194304)

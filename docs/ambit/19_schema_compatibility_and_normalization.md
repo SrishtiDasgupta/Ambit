@@ -1,5 +1,15 @@
 # AMBIT Schema Compatibility and Normalization
 
+Release v0.2 optionally carries the profile's explicit
+`filesystem_ring_capacity_bytes` in its hashed recipe. The release CLI accepts
+`--filesystem-ring-capacity-bytes` only with continuous storage. Staging exposes
+`observer_release_filesystem_ring_capacity_bytes`; omitted values preserve old
+v0.1/v0.2 identities and profiles. Verification rebuilds the selected recipe,
+so changing even a supported capacity in a retained manifest is refused.
+Deployment integration passed all three user-run local test modules; native
+staging remains pending. The four-host clean capture/control replay passed under
+the separate explicit qualification profile; production selection is unchanged.
+
 ## Explicit continuous filesystem buffer candidate — 2026-11-18
 
 Capture profile v0.4 admits optional `filesystem_ring_capacity_bytes`, restricted

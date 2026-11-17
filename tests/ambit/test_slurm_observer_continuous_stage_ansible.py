@@ -42,3 +42,7 @@ def test_optional_policy_argv_is_one_pinned_argument_pair_without_legacy_fallbac
         '--storage-policy-sha256', 'a' * 64]
     assert legacy[3] == '-c' and 'runpy.run_module' in legacy[4]
     assert all(isinstance(argument, str) for argument in continuous)
+    candidate = render(expression, dict(base, observer_release_storage_policy={},
+        observer_release_policy_stat={'stat': {'checksum': 'a' * 64}},
+        observer_release_filesystem_ring_capacity_bytes=4194304))
+    assert candidate == continuous + ['--filesystem-ring-capacity-bytes', '4194304']
