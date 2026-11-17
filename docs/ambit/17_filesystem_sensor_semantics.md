@@ -1,5 +1,53 @@
 # AMBIT Filesystem Sensor Semantics
 
+## Entry boundary and ordered shutdown correction — candidate 2026-11-17
+
+This candidate is **not platform-qualified** by the historical campaign below.
+Node5 dnsa-001 remains an incomplete v0.1 capture. Its aggregate pending miss
+does not establish when/why the corresponding entry was absent.
+
+The production open record remains ABI v0.1/672 bytes. Records represent calls
+admitted by the scoped syscall-entry hook. Starting observation on a live subtree
+can encounter returns without a recorded entry; stopping admission can do so too.
+The new kernel counter `unadmitted_exits` retains those returns separately without
+declaring them pre-existing, successful complete operations, or workflow members.
+Total `syscall_exits_observed` remains unchanged in meaning and is never rewritten.
+
+Terminal v0.2 declares `operation_boundary: entry-admitted-openat` and carries
+`unadmitted_exits`. Clean **entry-admitted** accounting requires:
+
+```text
+entries == completed operations == submitted == received == written
+entries == total returns - unadmitted returns
+pending/update/reservation/ABI/write/runtime errors == 0
+```
+
+Unadmitted returns cannot compensate for missing admitted operations. Pending
+entry insertion uses NOEXIST; a collision/update failure is retained and prevents
+clean admission. The counters map grows from64 to72 bytes; the new loader checks
+map kind/value size before loading. A new collector/BPF pair must be built and
+selected together; raw event layout is unchanged.
+
+Shutdown detaches entry admission first while scope, enrichment and return hooks
+remain live. It polls admitted entries for at most2 seconds, then detaches the
+remaining hooks, consumes the final ring records and reads counters. Detach,
+map, clock, poll, callback, timeout and final-drain errors stay incomplete. This
+does not pause, authorize or cancel workflow work. Native detach/drain correctness
+still needs White Lion qualification; compiled C models do not prove kernel behavior.
+
+Normalized health v0.2 retains the operation boundary, total returns and
+unadmitted count, including through canonical JSONL replay. Only health records
+extend the JSONL wrapper to v0.2; existing context/event records retain v0.1.
+Started and terminal health must use the same accounting declaration. Old v0.1
+health remains byte-compatible and cannot acquire the new fields or have its
+pending misses reinterpreted. A clean entry-admitted source is not universal
+coverage, proof of absence or complete workflow measurement. Workflow admission
+still needs independently established recording windows and native actor joins.
+
+Thirteen standalone strict-warning C regressions execute the production return
+hook, clean predicate, shutdown/drain and loader checks. They pass locally.
+Python schema/storage/qualification tests and native qualification are pending.
+
 2026-11-10 device-identity correction: `super_block.s_dev` is a kernel-internal
 `dev_t`, with 20 minor bits. The producer now emits its major/minor components
 using the kernel layout rather than decoding it as userspace `stat.st_dev`.

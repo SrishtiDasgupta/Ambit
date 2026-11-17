@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/statfs.h>
+#include <time.h>
 #include <unistd.h>
 
 #define AMBIT_FILESYSTEM_CGROUP_HANDLE_BYTES 8U
@@ -22,6 +23,7 @@ static void reset_state(struct ambit_filesystem_runtime_v01 *state)
     state->target_cgroup_fd = -1;
     state->config_map_fd = -1;
     state->counters_map_fd = -1;
+    state->pending_map_fd = -1;
 }
 
 static int canonical_nonroot_path(const char *value)
@@ -182,6 +184,8 @@ static int aggregate_counters(
                 per_cpu[index].pending_misses) != 0
             || add_counter(&result->pending_update_failures,
                 per_cpu[index].pending_update_failures) != 0
+            || add_counter(&result->unadmitted_exits,
+                per_cpu[index].unadmitted_exits) != 0
         ) {
             free(per_cpu);
             return -1;
@@ -236,11 +240,12 @@ enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_start_v01(
     object = state->load.object;
     state->config_map_fd = map_fd(object, "ambit_config");
     state->counters_map_fd = map_fd(object, "ambit_counts");
+    state->pending_map_fd = map_fd(object, "ambit_pending_entry");
     events_map_fd = map_fd(object, "ambit_events");
     scope_map_fd = map_fd(object, "ambit_scope");
     if (
         state->config_map_fd < 0 || state->counters_map_fd < 0
-        || events_map_fd < 0 || scope_map_fd < 0
+        || state->pending_map_fd < 0 || events_map_fd < 0 || scope_map_fd < 0
     ) {
         release_runtime(state);
         return AMBIT_FILESYSTEM_RUNTIME_OBJECT;
@@ -317,14 +322,50 @@ enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_poll_v01(
         : AMBIT_FILESYSTEM_RUNTIME_OK;
 }
 
+static int pending_operations(struct ambit_filesystem_runtime_v01 *state)
+{
+    ambit_fs_u32 next;
+    if (bpf_map_get_next_key(state->pending_map_fd, NULL, &next) == 0)
+        return 1;
+    return errno == ENOENT ? 0 : -1;
+}
+
+static enum ambit_filesystem_runtime_status_v01 drain_admitted_calls(
+    struct ambit_filesystem_runtime_v01 *state
+)
+{
+    struct timespec start, now;
+    int pending, polled;
+    if (state->callback_failed)
+        return AMBIT_FILESYSTEM_RUNTIME_CALLBACK;
+    if (clock_gettime(CLOCK_MONOTONIC, &start) != 0)
+        return AMBIT_FILESYSTEM_RUNTIME_CLOCK;
+    for (;;) {
+        pending = pending_operations(state);
+        if (pending < 0)
+            return AMBIT_FILESYSTEM_RUNTIME_MAP;
+        if (pending == 0)
+            return AMBIT_FILESYSTEM_RUNTIME_OK;
+        if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
+            return AMBIT_FILESYSTEM_RUNTIME_CLOCK;
+        if (now.tv_sec - start.tv_sec > 2
+            || (now.tv_sec - start.tv_sec == 2 && now.tv_nsec >= start.tv_nsec))
+            return AMBIT_FILESYSTEM_RUNTIME_PENDING;
+        polled = ring_buffer__poll(state->ring, 20);
+        if (state->callback_failed)
+            return AMBIT_FILESYSTEM_RUNTIME_CALLBACK;
+        if (polled < 0 && polled != -EINTR)
+            return AMBIT_FILESYSTEM_RUNTIME_POLL;
+    }
+}
+
 enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_stop_v01(
     struct ambit_filesystem_runtime_v01 *state,
     struct ambit_filesystem_runtime_result_v01 *result
 )
 {
-    const ambit_fs_u32 key = 0U;
-    struct ambit_filesystem_config_v01 disabled;
     enum ambit_filesystem_runtime_status_v01 status = AMBIT_FILESYSTEM_RUNTIME_OK;
+    enum ambit_filesystem_runtime_status_v01 drained;
     size_t index;
     int consumed;
 
@@ -333,14 +374,21 @@ enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_stop_v01(
     memset(result, 0, sizeof(*result));
     if (!state->active)
         return AMBIT_FILESYSTEM_RUNTIME_STATE;
-    memset(&disabled, 0, sizeof(disabled));
-    if (bpf_map_update_elem(
-        state->config_map_fd, &key, &disabled, BPF_ANY
-    ) != 0)
-        status = AMBIT_FILESYSTEM_RUNTIME_MAP;
-    for (index = 0U; index < 3U; ++index) {
+    /* Stop admission only. Scope and return/enrichment stay live for calls
+     * already in progress; no workflow task is paused or otherwise controlled. */
+    if (state->links[0] != NULL) {
+        if (bpf_link__destroy(state->links[0]) != 0)
+            status = AMBIT_FILESYSTEM_RUNTIME_DETACH;
+        state->links[0] = NULL;
+    }
+    drained = drain_admitted_calls(state);
+    if (status == AMBIT_FILESYSTEM_RUNTIME_OK)
+        status = drained;
+    for (index = 1U; index < 3U; ++index) {
         if (state->links[index] != NULL) {
-            bpf_link__destroy(state->links[index]);
+            if (bpf_link__destroy(state->links[index]) != 0
+                && status == AMBIT_FILESYSTEM_RUNTIME_OK)
+                status = AMBIT_FILESYSTEM_RUNTIME_DETACH;
             state->links[index] = NULL;
         }
     }

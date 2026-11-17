@@ -10,8 +10,12 @@
     observer_capture_passive: false
     observer_filesystem_failure: false
     observer_network_actor_controls: false
+    observer_dns_actor_controls: false
+    observer_network_failure_role: ''
     observer_control_filesystem_bpf_source: ''
     observer_control_filesystem_bpf_sha256: ''
+    observer_control_filesystem_collector_source: ''
+    observer_control_filesystem_collector_sha256: ''
     observer_network_dns_port: 53
     observer_network_producers: {}
     observer_control_nodes: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
@@ -42,18 +46,30 @@
           - not (observer_filesystem_failure | bool) or (observer_capture_passive | bool)
           - not (observer_network_actor_controls | bool) or (observer_capture_passive | bool)
           - not ((observer_network_actor_controls | bool) and (observer_filesystem_failure | bool))
+          - observer_network_failure_role in ['', 'network-dns', 'network-connect', 'network-transfer']
+          - observer_network_failure_role == '' or (observer_capture_passive | bool)
+          - observer_network_failure_role == '' or not ((observer_filesystem_failure | bool) or (observer_network_actor_controls | bool))
+          - not (observer_dns_actor_controls | bool) or (observer_capture_passive | bool)
+          - not (observer_dns_actor_controls | bool) or (not (observer_filesystem_failure | bool) and not (observer_network_actor_controls | bool) and observer_network_failure_role == '')
+          - not (observer_dns_actor_controls | bool) or observer_network_dns_port >= 1024
           - >-
             not (observer_capture_passive | bool) or
             (observer_network_producers is mapping and observer_network_producers.keys() | list | sort ==
              ['dns', 'socket-connect-shutdown', 'socket-lifecycle-transfer'])
           - observer_network_dns_port is integer and observer_network_dns_port is not boolean
           - observer_network_dns_port >= 1 and observer_network_dns_port <= 65535
+          - (observer_control_filesystem_bpf_source == '') == (observer_control_filesystem_collector_source == '')
+          - >-
+            (observer_control_filesystem_collector_source == '' and observer_control_filesystem_collector_sha256 == '') or
+            (observer_capture_passive | bool and
+             observer_control_filesystem_collector_source is match('^/nfshome/user_srishti/Ambit/Ambit/build/filesystem-sensor-[A-Za-z0-9._-]+/ambit-filesystem-collector-v01$') and
+             observer_control_filesystem_collector_sha256 is match('^[0-9a-f]{64}$'))
           - >-
             (observer_control_filesystem_bpf_source == '' and observer_control_filesystem_bpf_sha256 == '') or
             (observer_capture_passive | bool and
              observer_control_filesystem_bpf_source is match('^/nfshome/user_srishti/Ambit/Ambit/build/filesystem-sensor-[A-Za-z0-9._-]+/filesystem_open_v01.bpf.o$') and
              observer_control_filesystem_bpf_sha256 is match('^[0-9a-f]{64}$'))
-        fail_msg: This test temporarily replaces the exact AMBIT-only plugstack on exclusively allocated nodes and restores it afterward.
+        fail_msg: This test requires the reviewed exclusive-node controls and exact rollback. Filesystem overrides require both collector and BPF sources and hashes as one pair.
 
     - name: Require explicit network source roles and hashes before staging
       ansible.builtin.assert:
@@ -74,7 +90,11 @@
              ([{'source': 'filesystem_open_v01.bpf.o',
                 'source_path': observer_control_filesystem_bpf_source,
                 'destination': 'filesystem_open_v01.bpf.o',
-                'sha256': observer_control_filesystem_bpf_sha256, 'mode': '0444'}]
+                'sha256': observer_control_filesystem_bpf_sha256, 'mode': '0444'},
+               {'source': 'ambit-filesystem-collector-v01',
+                'source_path': observer_control_filesystem_collector_source,
+                'destination': 'filesystem-collector',
+                'sha256': observer_control_filesystem_collector_sha256, 'mode': '0555'}]
               if observer_control_filesystem_bpf_source != '' else []) }}
         observer_network_local_producers: {}
 
@@ -281,7 +301,10 @@
              (["--filesystem-failure"] if observer_filesystem_failure | bool else []) +
              (["--filesystem-bpf", observer_control_assets + "/filesystem_open_v01.bpf.o",
                "--filesystem-bpf-sha256", observer_control_filesystem_bpf_sha256]
-              if observer_control_filesystem_bpf_source != '' else []) }}
+              if observer_control_filesystem_bpf_source != '' else []) +
+             (["--filesystem-collector", observer_control_assets + "/filesystem-collector",
+               "--filesystem-collector-sha256", observer_control_filesystem_collector_sha256]
+              if observer_control_filesystem_collector_source | default('') != '' else []) }}
 
     - name: Hash the root-local qualification driver
       ansible.builtin.stat:
@@ -302,7 +325,7 @@
       block:
         - name: Reserve one exclusive bounded allocation and exercise the real callbacks
           ansible.builtin.command:
-            argv: '{{ observer_driver_arguments + observer_capture_arguments + (["--network-actors"] if observer_network_actor_controls | bool else []) }}'
+            argv: '{{ observer_driver_arguments + observer_capture_arguments + (["--network-actors"] if observer_network_actor_controls | bool else []) + (["--network-failure-role", observer_network_failure_role] if observer_network_failure_role | default("") | length else []) + (["--dns-actors"] if observer_dns_actor_controls | default(false) | bool else []) }}'
           vars:
             observer_driver_arguments:
               - /usr/bin/python3.10
@@ -417,8 +440,15 @@
             not (observer_capture_passive | bool) or
             ((observer_execution.stdout | from_json).filesystem_failure_qualified | default(false)
              if observer_filesystem_failure | bool else
-             (observer_execution.stdout | from_json).passive_prearming_qualified | default(false))
+             (((observer_execution.stdout | from_json).network_failure_qualified | default(false)) and
+              ((observer_execution.stdout | from_json).network_failure_role | default('') == observer_network_failure_role) and
+              ((observer_execution.stdout | from_json).network_failed_source_complete | default(true) == false)
+              if observer_network_failure_role | default('') | length else
+              (observer_execution.stdout | from_json).passive_prearming_qualified | default(false)))
           - not (observer_capture_passive | bool) or (observer_execution.stdout | from_json).passive_observer_cleanup_confirmed | default(false)
+          - >-
+            not (observer_dns_actor_controls | bool) or
+            ((observer_execution.stdout | from_json).native_dns_actor_audit | default({})).dns_activity_qualified | default(false)
         fail_msg: 'Inspect {{ observer_control_report }} and the retained allocation receipt. Never repeat this ID or resubmit an uncertain allocation.'
 
     - name: Report scoped native qualification

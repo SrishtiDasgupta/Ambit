@@ -51,7 +51,8 @@ def test_collector_is_continuous_signal_driven_and_fail_closed() -> None:
     assert "O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW" in source
     assert "fsync(output.descriptor)" in source
     assert "detected-incomplete" in source
-    assert "syscall_entries_observed == kernel->syscall_exits_observed" in source
+    assert "syscall_entries_observed == kernel->kernel_operations_observed" in source
+    assert "kernel->syscall_exits_observed - kernel->unadmitted_exits" in source
     assert "pending_update_failures == 0U" in source
     assert "READY_FD" in source
 

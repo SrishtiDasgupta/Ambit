@@ -85,7 +85,7 @@ def validate_filesystem_qualification_cell(
     elif interrupted:
         if terminal.status is not FilesystemSensorStatus.FAILED:
             failures.add("interruption-not-detected")
-        if terminal.syscall_entries_observed <= terminal.syscall_exits_observed:
+        if terminal.syscall_entries_observed <= terminal.syscall_exits_observed - terminal.unadmitted_exits:
             failures.add("inflight-operation-not-observed")
     else:
         if terminal.status is not FilesystemSensorStatus.STOPPED:

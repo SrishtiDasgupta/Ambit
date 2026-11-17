@@ -37,7 +37,7 @@ def test_production_bpf_is_job_scoped_loss_aware_and_path_agnostic() -> None:
         'SEC("tracepoint/syscalls/sys_exit_openat")', 1
     )[1]
     assert exit_handler.index("matched_scope(cgroup_id)") < exit_handler.index(
-        "pending_misses++"
+        "unadmitted_exits++"
     )
     assert "kernel_operations_observed++" in exit_handler
     assert "bpf_ringbuf_reserve" in exit_handler

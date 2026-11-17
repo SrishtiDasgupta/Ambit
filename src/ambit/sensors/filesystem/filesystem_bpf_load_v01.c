@@ -37,6 +37,7 @@ enum ambit_filesystem_bpf_load_status_v01 ambit_filesystem_bpf_load_v01(
 {
     struct bpf_object *object;
     struct bpf_map *events;
+    struct bpf_map *counts;
 
     if (state != NULL)
         memset(state, 0, sizeof(*state));
@@ -54,8 +55,11 @@ enum ambit_filesystem_bpf_load_status_v01 ambit_filesystem_bpf_load_v01(
         return AMBIT_FILESYSTEM_BPF_LOAD_OBJECT;
     }
     events = bpf_object__find_map_by_name(object, "ambit_events");
+    counts = bpf_object__find_map_by_name(object, "ambit_counts");
     if (
         events == NULL || bpf_map__type(events) != BPF_MAP_TYPE_RINGBUF
+        || counts == NULL || bpf_map__type(counts) != BPF_MAP_TYPE_PERCPU_ARRAY
+        || bpf_map__value_size(counts) != sizeof(struct ambit_filesystem_kernel_counters_v01)
         || bpf_map__set_max_entries(events, ring_buffer_capacity_bytes) != 0
     ) {
         bpf_object__close(object);

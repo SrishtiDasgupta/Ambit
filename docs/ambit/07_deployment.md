@@ -1,5 +1,254 @@
 # AMBIT Deployment Design
 
+## Filesystem lifecycle candidate requires a new pinned pair — 2026-11-17
+
+The lifecycle correction changes the filesystem counter-map layout and terminal/
+normalized-health versions. After the requested Python tests pass, commit/push
+the exact source change to private, pull that commit on White Lion, and build
+fresh destinations:
+
+```bash
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_filesystem_sensor_v01.sh 20261117-entry-boundary-001
+./scripts/prepare_slurm_observer_v01.sh 20261117-fs-entry-boundary-001
+```
+
+Bind the hashes actually printed by both builds before preparing fresh native
+inputs. Do not reuse old runtime archives or an installed filesystem collector
+with a new BPF counter layout. Temporary candidate variables now require both
+`observer_control_filesystem_collector_source`/`_sha256` and existing
+`observer_control_filesystem_bpf_source`/`_sha256`. The wrapper stages a protected
+0555 `filesystem-collector` and0444 BPF object as one pair, and passes both exact
+paths/pins to the driver. BPF-only override inputs now fail preflight. Installed
+sensor profiles and production services are not changed.
+
+First qualify the ordinary six-case passive control with those pinned artifacts,
+checking selected file-object controls, admitted-call equality, separately visible
+unadmitted returns, native shutdown/error accounting and exact rollback. Reuse
+other qualified sensor artifacts; do not repeat completed DNS/recorder-crash gates
+merely to claim a fresh pass. Python tests, builds and this native gate are pending.
+
+## Retained active DNS review complete — 2026-11-17
+
+The read-only DNS replay returns0 and all four saved reports pass exact source
+replay and selected/unrelated native actor checks. DNS-001's bounded active DNS
+control is complete; do not repeat the submitted jobs or read-only output IDs.
+Original node5 job14641 remains an overall failed qualification because its
+filesystem is incomplete. Other original outcomes and all raw files are unchanged.
+Continue with the filesystem lifecycle issue; no additional DNS sensor/build/test
+expansion follows from this pass.
+
+## dnsa-001 retained review; do not repeat submission — 2026-11-17
+
+Nodes4/6/7 pass the active DNS control. Node5's work/DNS counts/cleanup/rollback
+pass their checks but filesystem reports one unmatched return and exits1; the
+owner exits65 before DNS actor replay, so the wrapper correctly returns2.
+Prepared a read-only independent source replay from the original protected
+driver/runtime/manifests:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/slurm-observer-dns-retained-audit-20261117-001.yml \
+  > temp/obsh-20261117-dnsa-001-retained-audit.log 2>&1
+echo "diagnostic_rc=$?"
+```
+
+This submits no job, changes no retained evidence/configuration, and saves fresh
+Mac `temp/obsh-20261117-dnsa-001-dns-replay-<host>.json` reports. It may establish
+the independent DNS source/actor control but never repair node5 filesystem health
+or rewrite the original failed qualification. Result pending; investigate the
+existing filesystem lifecycle/accounting separately before broader admission.
+
+## Active DNS inside passive Slurm capture — candidate 2026-11-17
+
+The administrative driver adds opt-in `--dns-actors`, selected by
+`observer_dns_actor_controls: true`. It requires passive capture, a declared
+unprivileged `observer_network_dns_port` (for example15353), and no socket actor
+or recorder-fault mode. The normal six receiver/work cases remain in place.
+Each rank sends one UDP A query for `success.ambit.test` to a local responder it
+owns, then checks the exact answer192.0.2.10 and peer. Rank-specific loopback
+addresses127.0.0.2/3 share the declared test port without port reuse. A separate
+same-user direct child uses127.0.0.4 and the identical question/transaction.
+No host resolver, external DNS, workload environment or production service changes.
+
+The existing six sources start before the allocation. Source custody, scope,
+interval and clean query/response pairing replay remain mandatory. Rank-entry
+notices corroborated by native fork/exec/exit and successful execution select
+four controlled rank lifetimes. DNS controls require native PID/TGID, UID,
+cgroup, start/lifetime, packet pair/socket identity, resource and successful
+answer agreement. The unrelated direct child is independently corroborated and
+excluded from selected subjects. Printed PIDs/names alone never establish an
+actor; background records remain retained. The final wrapper requires active
+DNS qualification as well as normal capture/cleanup gates.
+
+Portable regressions include real UDP DNS exchange without an observer and
+negative actor/resource/outcome/inventory/mode/final-gate cases. Portable and
+native outcomes are pending. Existing binaries/runtime are reused; the Mac
+wrapper stages the changed administrative driver. No rebuild is needed for this
+control. A pass would qualify this bounded IPv4 UDP control, not universal DNS,
+DNS/TCP, resolver-cache visibility, whole-workflow attribution or measurement.
+
+## All three network-recorder interruption controls complete — 2026-11-17
+
+Reviewed all four DNS-001 reports: jobs14635/14634/14636/14637 on nodes4/5/6/7
+return0/pass. Both ranks finish after the selected DNS recorder exits-9; all five
+survivors exit0. Process/successful-exec, filesystem and both socket sources show
+post-signal recording. Output closure, observer cleanup and exact original
+plugstack restoration pass. DNS raw prefixes are empty and explicitly incomplete;
+this does not establish DNS activity or absence. Together with transfer-001 and
+connect-001 this closes the three-role interruption control. Do not repeat these
+IDs. Next is active DNS observation using the existing sensor, then remaining
+context/integrated workflow checks; no new sensor family or production promotion.
+
+## Connect interruption passes; DNS interruption prepared — 2026-11-17
+
+Reviewed all four connect-001 receipts: jobs14631/14632/14630/14633 on nodes4/5/6/7
+return0/pass. Work finishes after recorder death, the five surviving recorders
+exit0, and cleanup/output closure/exact original configuration restoration pass.
+Do not repeat connect-001. Prepared fresh
+`temp/slurm-observer-network-failure-dns-20261117-001-inputs.json`, ID
+`obsh-20261117-netf-dns-001`, with only the selected fault role changed to
+`network-dns`. All artifact pins remain unchanged; no rebuild is needed.
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @temp/slurm-observer-network-failure-dns-20261117-001-inputs.json \
+  > temp/obsh-20261117-netf-dns-001.log 2>&1
+echo "qualification_rc=$?"
+```
+
+DNS interruption's native outcome is pending. This test establishes interruption
+independence only; active DNS observation remains a separate gate.
+
+## Connect-recorder interruption prepared — 2026-11-17
+
+User reports the corrected final-gate regression module passing. Preserve the
+completed transfer-001 native receipts; do not repeat that run. Prepared fresh
+`temp/slurm-observer-network-failure-connect-20261117-001-inputs.json`, ID
+`obsh-20261117-netf-connect-001`, selecting `network-connect` with the same pinned
+artifacts, passive capture, and actor/filesystem fault modes disabled. No rebuild
+is required. Run from the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @temp/slurm-observer-network-failure-connect-20261117-001-inputs.json \
+  > temp/obsh-20261117-netf-connect-001.log 2>&1
+echo "qualification_rc=$?"
+```
+
+Native outcome is pending. Review all four receipts before selecting the remaining
+DNS interruption control. This does not establish active DNS or full workflow
+qualification.
+
+## Transfer interruption native evidence passes; wrapper correction — 2026-11-17
+
+The transfer-001 wrapper returned2 because its final assertion still selected
+`passive_prearming_qualified` for network interruption. All four retained driver
+receipts return0/pass with `network_failure_qualified: true`; jobs14626/14628/
+14627/14629 on nodes4/5/6/7 finish both work ranks after the signal. Other sources
+exit0, the selected transfer recorder exits-9, and cleanup/exact original
+plugstack restoration pass. Do not rerun transfer-001 or alter its receipts.
+
+Corrected the final wrapper assertion to select filesystem-failure,
+network-failure or healthy-prearming results explicitly. The network branch also
+requires the selected role and an incomplete killed source. Added regressions
+that evaluate the actual assertion for every mode and reject missing, false,
+wrong-mode, wrong-role and false-clean results. These new regressions are pending
+user execution. No native binary or driver change is needed for this correction.
+
+## Owned network-recorder interruption — candidate 2026-11-17
+
+User reports all four requested portable modules passing. Prepared fresh transfer
+interruption inputs at
+`temp/slurm-observer-network-failure-transfer-20261117-001-inputs.json`, ID
+`obsh-20261117-netf-transfer-001`. Actor controls are disabled; all artifact pins
+are copied from the passed neta-002 inputs. Run from the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @temp/slurm-observer-network-failure-transfer-20261117-001-inputs.json \
+  > temp/obsh-20261117-netf-transfer-001.log 2>&1
+echo "qualification_rc=$?"
+```
+
+Inspect all four retained receipts before selecting the next fresh role/ID.
+Transfer interruption's native result remains pending. Do not rerun this ID.
+
+The administrative qualification accepts `observer_network_failure_role` with
+exactly one of `network-dns`, `network-connect`, or `network-transfer`. It requires
+passive capture and cannot combine with filesystem interruption or actor controls.
+Use a fresh ID for each role. Reuse the ordered-lifecycle-001 sensor binaries and
+relative-peer-001 runtime; the wrapper copies the revised administrative driver
+from the Mac, so this control needs no archive or sensor rebuild.
+
+The driver verifies the recorder's exact owned process before sending SIGKILL
+through its process descriptor. Two ordinary Slurm ranks independently perform
+TCP/UDP traffic and child executions before and after the signal. Both must finish
+normally and agree with Slurm accounting. Surviving socket sources must contain
+post-signal events; joined process/successful-exec and filesystem sources must
+also show new activity. UID selection checks continuation only, not workflow
+membership. The control uses `/usr/bin/true` for child executions.
+
+Only the selected recorder may lack a terminal record. Its raw prefix remains
+sealed and incomplete; all other inventories, hashes, identities and source
+health checks still apply. The expected owner exit65 and selected recorder exit-9
+can establish interruption independence, never a clean overall trace. DNS may
+have zero records; this control does not qualify active DNS. Outputs are sealed
+only after their writers have stopped. Portable tests and all three fresh native
+role qualifications are pending. Do not repeat the completed neta-002 actor gate.
+
+## Nov17 neta-002 native outcome reviewed — 2026-11-17
+
+Saved receipts `temp/obsh-20261117-neta-002-white-lion-node{4,5,6,7}.json` report
+pass for jobs14622/14625/14623/14624. All six sources exit0, network replay is
+clean, entry/return/submitted/received/written socket counts agree, and selected
+actor/concurrent same-UID exclusion controls pass. Each host verifies4 selected
+actors/28 operations; all raw background activity stays retained. Work cases,
+declared exit7, owned cancellation/cleanup and exact original configuration
+restoration pass. No repeated native run is needed for this completed gate.
+
+No production service promotion follows. Active DNS has no events, broader raw
+process joins retain unresolved observations, and complete workflow measurement
+is still unqualified. Next is a distinct owned network-recorder failure control,
+then remaining DNS/context and integrated paired-workflow gates. Existing failed
+IDs remain unchanged; their incomplete evidence does not inherit this pass.
+
+## Ordered-lifecycle artifacts and fresh native actor gate — 2026-11-17
+
+User supplied `network-socket-subtree-20261117-ordered-lifecycle-001`:
+
+- Shutdown collector `5d3bf930b34f36a21967e996f706215fd9d08f101eedfa9ef0d877d5c95b7399`.
+- Transfer collector `d48589abec7d77c7505d0a1c4cab6174018201145e37b67deb593cc6571d62f8`.
+- Shutdown BPF `e3809724acca6917a715afac7bbf8d074ef8ca9ce7e6b43d5d0548bad79fd765`.
+- Transfer BPF `7de3d28f3aa4cdae4cc9feba9ca2354bef32e5192d3cf52951f3f6f2b53cdea4`.
+- Provenance `6eb66af62e376cc63786a14ed4fb498855355c0865c47acaa9403a0a57a3eaa7`.
+- Source manifest `d1ba549f65f8e9d6337306a4bd6ae00b58ed1bc4f0d8a7b0fb127c0903d38fd3`.
+
+Prepared `temp/slurm-observer-network-actors-20261117-002-inputs.json`, fresh ID
+`obsh-20261117-neta-002`. Only the native collector selections change from the
+previous input; runtime/hook/DNS/filesystem pins remain unchanged. The wrapper
+also stages the current administrative driver with the independent600-round/5ms
+stimulus and held first resource objects. On the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @temp/slurm-observer-network-actors-20261117-002-inputs.json \
+  > temp/obsh-20261117-neta-002.log 2>&1
+echo "qualification_rc=$?"
+```
+
+No further build is required before this test. Native outcome remains pending;
+do not reuse old IDs or promote diagnostic matches to source-clean measurements.
+
 ## Ordered lifecycle and independent-traffic regressions pass — 2026-11-17
 
 User reports the actor-control and native-driver modules passing after the dense

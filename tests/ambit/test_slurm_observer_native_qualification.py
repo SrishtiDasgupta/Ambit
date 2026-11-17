@@ -208,7 +208,7 @@ def test_filesystem_failure_receipt_requires_failed_source_and_surviving_peers()
 
 @pytest.mark.skipif(not hasattr(os, 'pidfd_open'), reason='actual Linux pidfd signalling required')
 @pytest.mark.parametrize('target_case', ['owned', 'foreign-parent', 'wrong-command', 'wrong-uid'])
-def test_filesystem_fault_targets_a_verified_owned_process_only(tmp_path, target_case):
+def test_recorder_fault_targets_a_verified_owned_process_only(tmp_path, target_case):
     import shutil
     import subprocess
     import signal
@@ -227,13 +227,13 @@ def test_filesystem_fault_targets_a_verified_owned_process_only(tmp_path, target
         assert child.stdout.readline() == b'ready\n'
         if target_case != 'owned':
             with pytest.raises(ValueError, match='ownership'):
-                controls.kill_owned_filesystem_collector(child.pid,
+                controls.kill_owned_collector(child.pid,
                     owner_pid=os.getpid() + (1 if target_case == 'foreign-parent' else 0),
                     expected_prefix=prefix + (['foreign-argument'] if target_case == 'wrong-command' else []),
                     trusted_uid=os.geteuid() + (1 if target_case == 'wrong-uid' else 0))
             assert child.poll() is None
         else:
-            receipt = controls.kill_owned_filesystem_collector(child.pid, owner_pid=os.getpid(),
+            receipt = controls.kill_owned_collector(child.pid, owner_pid=os.getpid(),
                 expected_prefix=prefix, trusted_uid=os.geteuid())
             assert child.wait(timeout=3) == -signal.SIGKILL
             assert receipt['pidfd_target_verified'] is True

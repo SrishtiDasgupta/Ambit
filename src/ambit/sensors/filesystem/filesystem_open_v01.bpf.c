@@ -186,7 +186,7 @@ int on_sys_enter_openat(struct trace_event_raw_sys_enter *context)
         )
             pending.input_path_truncated = input_boundary != 0U;
     }
-    if (bpf_map_update_elem(&ambit_pending_entry, &tid, &pending, BPF_ANY) != 0)
+    if (bpf_map_update_elem(&ambit_pending_entry, &tid, &pending, BPF_NOEXIST) != 0)
         count->pending_update_failures++;
     return 0;
 }
@@ -268,7 +268,10 @@ int on_sys_exit_openat(struct trace_event_raw_sys_exit *context)
     count->syscall_exits_observed++;
     entry = bpf_map_lookup_elem(&ambit_pending_entry, &tid);
     if (entry == 0) {
-        count->pending_misses++;
+        /* The entry may predate activation or follow admission shutdown.
+         * Retain this fact without guessing its cause. Admitted entry/operation
+         * equality independently detects a genuinely missing admitted call. */
+        count->unadmitted_exits++;
         return 0;
     }
     count->kernel_operations_observed++;

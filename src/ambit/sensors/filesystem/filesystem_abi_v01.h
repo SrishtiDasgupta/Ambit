@@ -31,6 +31,8 @@ struct ambit_filesystem_kernel_counters_v01 {
     ambit_fs_u64 ring_reservation_failures;
     ambit_fs_u64 pending_misses;
     ambit_fs_u64 pending_update_failures;
+    /* Terminal v0.2: observed returns with no recorded admission. Not operations. */
+    ambit_fs_u64 unadmitted_exits;
 };
 
 struct ambit_filesystem_open_record_v01 {

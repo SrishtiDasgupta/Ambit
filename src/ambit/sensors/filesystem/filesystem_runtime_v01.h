@@ -35,6 +35,7 @@ struct ambit_filesystem_runtime_v01 {
     int target_cgroup_fd;
     int config_map_fd;
     int counters_map_fd;
+    int pending_map_fd;
     ambit_filesystem_record_fn_v01 record;
     void *record_context;
     ambit_fs_u64 userspace_events_received;
@@ -56,7 +57,10 @@ enum ambit_filesystem_runtime_status_v01 {
     AMBIT_FILESYSTEM_RUNTIME_STATE = 10,
     AMBIT_FILESYSTEM_RUNTIME_POLL = 11,
     AMBIT_FILESYSTEM_RUNTIME_CALLBACK = 12,
-    AMBIT_FILESYSTEM_RUNTIME_COUNTER = 13
+    AMBIT_FILESYSTEM_RUNTIME_COUNTER = 13,
+    AMBIT_FILESYSTEM_RUNTIME_DETACH = 14,
+    AMBIT_FILESYSTEM_RUNTIME_CLOCK = 15,
+    AMBIT_FILESYSTEM_RUNTIME_PENDING = 16
 };
 
 enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_start_v01(

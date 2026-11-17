@@ -213,8 +213,10 @@ static int clean_result(
     const struct ambit_filesystem_kernel_counters_v01 *kernel = &runtime->kernel;
 
     return runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK
-        && kernel->syscall_entries_observed == kernel->syscall_exits_observed
-        && kernel->syscall_exits_observed == kernel->kernel_operations_observed
+        && kernel->unadmitted_exits <= kernel->syscall_exits_observed
+        && kernel->syscall_entries_observed == kernel->kernel_operations_observed
+        && kernel->syscall_entries_observed
+            == kernel->syscall_exits_observed - kernel->unadmitted_exits
         && kernel->ring_events_submitted == kernel->kernel_operations_observed
         && kernel->ring_reservation_failures == 0U
         && kernel->pending_misses == 0U
@@ -247,8 +249,10 @@ static int write_terminal(
         "\"objects_enriched\":%llu,\"pending_misses\":%llu,"
         "\"pending_update_failures\":%llu,\"ring_events_submitted\":%llu,"
         "\"ring_reservation_failures\":%llu,\"runtime_status\":%u,"
-        "\"schema_version\":\"ambit.filesystem-collector-terminal/v0.1\","
+        "\"schema_version\":\"ambit.filesystem-collector-terminal/v0.2\","
+        "\"operation_boundary\":\"entry-admitted-openat\","
         "\"syscall_entries_observed\":%llu,\"syscall_exits_observed\":%llu,"
+        "\"unadmitted_exits\":%llu,"
         "\"userspace_events_received\":%llu,\"userspace_write_failures\":%llu}\n",
         (unsigned long long)output->abi_records_rejected,
         clean ? "clean" : "detected-incomplete",
@@ -262,6 +266,7 @@ static int write_terminal(
         (unsigned int)runtime_status,
         (unsigned long long)kernel->syscall_entries_observed,
         (unsigned long long)kernel->syscall_exits_observed,
+        (unsigned long long)kernel->unadmitted_exits,
         (unsigned long long)runtime->userspace_events_received,
         (unsigned long long)output->write_failures
     );

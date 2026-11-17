@@ -1,5 +1,132 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-17 — Filesystem lifecycle portable regressions pass
+
+User reports all eight requested modules passing. The candidate's Python health
+compatibility, retained counts, paired staging, qualification and C lifecycle
+tests now pass locally; native kernel qualification remains pending. Proceed to
+fresh filesystem-pair/runtime builds after source commit/push/pull, using actual
+artifact hashes. Keep completed DNS/recorder-crash gates closed and old node5
+evidence unchanged; full workflow readiness is not established.
+
+## 2026-11-17 — Filesystem entry boundary and admitted-call drain corrected locally
+
+Added regression controls before changing the filesystem return/lifecycle logic.
+New v0.2 terminal and health preserve return-only counts without inventing starts
+or repairing old evidence; admitted operation/output checks remain strict. Entry
+insertion cannot overwrite pending state. Shutdown removes admission, drains
+unfinished calls for at most2s, then detaches/drains/snapshots; all failures remain
+explicit. Counter-map layout checks and paired collector/BPF staging prevent
+accidental old/new reader mixing. Thirteen standalone actual-function C controls
+pass strict compilation/execution. Python tests, fresh filesystem/runtime builds
+and native qualification remain pending. No workflow mediation, new sensor family
+or full measurement claim. The historical node5 failure stays incomplete.
+
+## 2026-11-17 — Independent active DNS replay passes all four nodes
+
+Reviewed four retained DNS replay reports after user `diagnostic_rc=0`: all pass
+source/packet/native actor checks, including node5's four selected resolutions
+and one excluded unrelated resolution. Close this bounded DNS gate without new
+work. Original node5 combined failure and one filesystem pending miss remain
+unchanged. Next: scoped filesystem lifecycle correction, then installed passive
+workflow path and whole-trial separation checks; full workflow/scientific
+measurement remains unqualified.
+
+## 2026-11-17 — DNS passes three hosts; node5 filesystem mismatch retained
+
+Portable DNS modules pass by user report. Native dnsa-001 passes nodes4/6/7,
+including selected/unrelated native actor checks. Node5 completes work and
+rollback, and records13 DNS query/response pairs without reported loss, but its
+filesystem sees21454 returns versus21453 entries with one pending miss. The
+overall admission correctly fails before node5 DNS actor replay. Prepared a
+read-only independent retained replay; no new jobs or old evidence changes.
+Filesystem startup/stop code has lifecycle exposure, but existing aggregate
+counts cannot establish the cause of this particular miss. Keep that source
+incomplete and investigate; do not repeat DNS work or waive the failure.
+
+## 2026-11-17 — Existing DNS source connected to controlled actor test
+
+Added opt-in DNS actor mode to the administrative passive Slurm test, separate
+from completed recorder-death controls. Real local DNS query/answer exchanges
+and an identical-question same-user unrelated process test native attribution
+without system resolver changes or workflow mediation. Reuses source replay and
+native process joins; empty/failed/ambiguous evidence cannot pass. Added actual
+UDP and negative identity/resource/outcome/mode/wrapper regressions. Portable
+and fresh native results pending. Existing artifacts are reusable; no new sensor
+family, production promotion or scientific result is implied.
+
+## 2026-11-17 — All three native network crash controls pass
+
+Reviewed four DNS-001 receipts, jobs14635/14634/14636/14637: independent work,
+surviving post-signal recording, explicit incomplete killed source, output closure,
+cleanup and rollback pass. Transfer, connection and DNS recorder-death controls
+are now complete for this bounded test. DNS prefixes are empty, so active DNS
+coverage remains unqualified. Next existing gaps are active DNS, remaining
+context and integrated deterministic/agentic workflow admission, not another
+recorder-crash iteration or new sensor family.
+
+## 2026-11-17 — Connect crash control passes; DNS crash control prepared
+
+Reviewed all four connect-001 reports: native work, surviving post-signal
+recording, explicit incomplete killed source, cleanup and exact rollback pass.
+Recorded jobs14631/14632/14630/14633. Prepared fresh DNS-001 inputs using the same
+artifact pins. Only DNS recorder interruption remains in this three-role gate;
+active DNS and integrated workflow coverage are not established by these tests.
+
+## 2026-11-17 — Corrected mode-gate tests pass; connect interruption prepared
+
+User reports the final-gate regression module passing. Prepared fresh connect-001
+inputs using unchanged pinned binaries and the corrected Mac-side playbook. The
+transfer native control remains completed; connect native outcome and DNS crash
+control remain pending. No rebuild or repeat of the transfer run is needed.
+
+## 2026-11-17 — Transfer crash control passes; final wrapper mode check corrected
+
+All four retained transfer-001 drivers return0/pass. Work, surviving source
+continuation, incomplete killed prefixes, cleanup and rollback pass. The Ansible
+rc2 comes from the final healthy-capture assertion, which omitted network-fault
+mode. Added regression cases evaluating the actual expression and corrected its
+mode selection with exact-role/incomplete-source requirements. New portable
+cases are pending; preserve existing receipts and do not repeat this submission.
+
+## 2026-11-17 — Network interruption portable checks pass; transfer test prepared
+
+User reports all four requested portable modules passing. Prepared fresh
+`obsh-20261117-netf-transfer-001` inputs using unchanged neta-002 artifact pins,
+passive capture and exactly the transfer interruption role. Native outcome is
+pending; connect/shutdown and DNS interruption remain separate fresh controls.
+
+## 2026-11-17 — Owned network-recorder interruption control implemented
+
+Added one explicit crash target among the three existing network recorders,
+reusing filesystem-control ownership checks. Independent two-rank network work
+and child executions continue without waiting for recorder recovery. Verification
+requires completed work, exact expected failure, clean surviving sources and
+actual post-signal recording. The killed raw prefix remains incomplete and
+manifest-covered; live outputs cannot be sealed. Added real socket/process and
+negative identity, interval, source-health and inventory regressions. Portable
+tests and three fresh native role runs remain pending. No sensor rebuild,
+production promotion, workflow mediation or scientific result is implied.
+
+## 2026-11-17 — Native ordered socket lifecycle and concurrent actor gate passes
+
+Reviewed all four Nov17 neta-002 receipts (jobs14622/14625/14623/14624). All work,
+declared exit7, allocation/observer cleanup and exact rollback pass. All six
+recorders exit0; socket entry/return/submission/receipt/write counts agree with
+no reported loss. Verified16 selected native actors,112 selected control operation
+references and actual same-UID independent traffic exclusion across51389 network
+records. Close this bounded socket lifecycle/actor/concurrency gate. DNS has no
+events and broad process joins retain7 unresolved lifecycles, so full workflow
+attribution/measurement remains open. Next is existing network-recorder failure
+independence, followed by remaining DNS/context/integrated workflow controls.
+
+## 2026-11-17 — Bind ordered-lifecycle binaries to fresh native gate
+
+Recorded user-supplied ordered-lifecycle-001 artifacts with changed native
+collectors and unchanged BPF objects. Prepared fresh Nov17 neta-002 inputs with
+exact hashes, current independent traffic stimulus and otherwise unchanged
+runtime/source selections. No additional build required; native result pending.
+
 ## 2026-11-17 — Combined lifecycle and independent-concurrency tests pass
 
 User reports both updated actor/native-driver modules passing; ordered lifecycle

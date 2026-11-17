@@ -1,5 +1,120 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Filesystem entry-boundary accounting — candidate 2026-11-17
+
+| Source | New declaration | Compatibility and admission |
+|---|---|---|
+| Raw open record | ABI v0.1/672 bytes unchanged | No old events rewritten. |
+| Kernel counter map | `unadmitted_exits`, total72 bytes | New loader requires exact PERCPU_ARRAY/value size; select collector/BPF together. |
+| Collector terminal | `ambit.filesystem-collector-terminal/v0.2` plus `operation_boundary: entry-admitted-openat`, `unadmitted_exits` | Closed fields; old v0.1 accepts neither extra field. Both schemas retain original total return counts. |
+| Normalized health | `ambit.filesystem-sensor-jsonl/v0.2` health records with both fields | Context/events retain v0.1. Both health endpoints must declare the same boundary. Total returns and uncertainty survive encode/decode. Old health round trips unchanged. |
+
+Clean v0.2 requires admitted entries == completed/submitted/received/written
+operations == total returns minus unadmitted returns, with zero real pending,
+update, reservation, ABI, write and runtime failures. This is a source-window
+declaration, not a claim that unadmitted returns are harmless or outside a workflow.
+Full coverage/absence claims still require workflow window and actor admission.
+Old node5 pending-miss evidence remains incomplete; it is not migrated into clean
+v0.2 data. Existing fixed-generation campaign gates remain separately frozen.
+
+The administrative qualification now requires explicit collector and BPF overrides
+as one pair, validates both custody/pins and leaves installed profiles untouched.
+Older BPF-only override inputs fail preflight; do not rerun old IDs. Python reader
+archives must be rebuilt for the new health/terminal versions. Portable Python
+and fresh native qualification remain pending;13 standalone C controls pass.
+
+## Independent retained DNS gate closes without source repair — 2026-11-17
+
+All four retained DNS semantic replays pass using the original protected driver,
+runtime, manifest and native source bytes. Node5's original combined qualification
+remains failed, and its filesystem terminal remains v0.1/detected-incomplete.
+Independent DNS attribution is qualified only for the declared IPv4 UDP control.
+No schema, counter, source-health or whole-workflow admission semantics change.
+
+## dnsa-001 independent-source diagnostic boundary — 2026-11-17
+
+The failed node5 filesystem terminal remains v0.1/detected-incomplete with one
+pending miss. No counter interpretation or admission rule is changed. A separate
+read-only diagnostic reuses exact retained driver/runtime bytes, custody/manifest
+checks, existing network semantic replay, native process joins and DNS actor
+checks. Independent DNS success cannot promote the combined trace or filesystem
+source to clean. Original wrapper/owner/qualification results remain retained.
+The diagnostic is pending; no new raw or scientific schema is introduced.
+
+## Administrative active DNS actor receipt — candidate 2026-11-17
+
+No raw ABI or scientific schema changes. Optional `native_dns_actor_audit` and
+`dns-actor-control.json` retain selected PID/raw record ordinal references,
+verified resolution counts, an independently corroborated unrelated subject,
+unselected resolution count, `dns_activity_qualified`, and
+`workflow_attribution: selected-native-controls-only`. `measurement_complete`
+remains false. The protected staged DNS test program is separately hash-bound.
+
+`observer_dns_actor_controls` selects `--dns-actors`, incompatible with socket
+actor or recorder interruption modes. Existing v0.2 DNS decoder/pair/outcome
+projection and whole-source replay are reused. Successful selected controls
+cannot erase raw background activity, unpaired records, failed source health or
+uncertainty. Final wrapper checks active DNS explicitly; healthy empty capture
+is insufficient. Portable/native verification is pending.
+
+## DNS interruption and three-role control contract checked — 2026-11-17
+
+DNS-001 passes all four native hosts under the same administrative interruption
+contract already checked for transfer and connection roles. An empty killed DNS
+prefix remains incomplete; absence of queries is not inferred. Both surviving
+socket roles replay clean and contain post-signal events. No raw ABI, scientific
+schema, normalization, actor membership or classification semantics change.
+
+## Connection interruption natively checked — 2026-11-17
+
+Four connect-001 reports validate the existing administrative interruption
+contract: exact killed role, incomplete raw prefix, clean surviving roles,
+post-signal recording and completed independent work. No raw ABI, scientific
+schema, normalization rule or attribution claim changes. DNS is empty; its
+interruption control and active-query coverage remain distinct open checks.
+
+## Final administrative gate selects the declared mode — 2026-11-17
+
+The wrapper's network interruption branch now requires
+`network_failure_qualified: true`, the exact requested `network_failure_role`
+and `network_failed_source_complete: false`. It no longer requires the healthy
+prearming flag for an intentionally interrupted source. Filesystem interruption
+and healthy capture retain their separate result requirements. No raw/receipt
+schema, source-health semantics or retained evidence changes. The original
+transfer-001 wrapper failure and four successful native control receipts remain
+part of the history; a corrected assertion does not rewrite that wrapper outcome.
+
+## Administrative network interruption receipt — candidate 2026-11-17
+
+No raw ABI or scientific schema changes. The administrative driver adds optional
+`network_failure_role`, `network_failure_work`, `network_failure_qualified`,
+`network_failed_source_complete`, `network_raw_prefix_bytes`,
+`post_fault_recording` and `control_outputs_quiesced` report fields. The private
+ownership-checked signal helper is shared with the existing filesystem control.
+
+Interruption replay permits the selected network source alone to have no terminal
+file; a fabricated terminal fails. All retained files remain manifest-covered.
+Both surviving network roles must replay under their exact profile, host, boot,
+collector, scope and interval. The killed role is reported in `failed_roles`,
+`network_channel_clean` and `measurement_complete` remain false, and semantic
+verification is `surviving-sources-only`. Socket survivors require post-signal
+events. DNS survival can be empty and does not establish active DNS or absence.
+Joined post-signal executions and decoded file records establish recorder
+continuation only; `workflow_membership_established` remains false. No prefix is
+repaired, no successful terminal is invented and old failed data is not admitted.
+
+## Ordered socket lifecycle and selected actors natively calibrated — 2026-11-17
+
+Nov17 neta-002 passes on nodes4–7 using the pinned ordered-lifecycle-001 collectors
+and unchanged v0.3 BPF layouts/relative-peer Python runtime. Native socket entry,
+return, submission, receipt and write counts agree without reported source loss.
+Selected native process/resource/outcome controls and actual concurrent same-UID
+exclusion pass. This qualifies those source/actor controls only; it does not widen
+the raw observation domain, resolve old incomplete data, infer whole-subtree
+workflow membership, validate DNS absence or establish eventual async outcomes.
+Scientific source/graph/context admission and network-recorder death remain
+separate gates. Source schemas and classification semantics are unchanged.
+
 ## Independent network stimulus declaration — candidate 2026-11-17
 
 The administrative unrelated-work result records `rounds` and `interval_seconds`.

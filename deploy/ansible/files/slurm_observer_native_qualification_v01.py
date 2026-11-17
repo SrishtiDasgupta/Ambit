@@ -31,16 +31,18 @@ LEGACY_STACK = (f'required {LEGACY_ROOT}/ambit-distributed-launch-spank-v03.so '
 LEGACY_SHA256 = '2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57'
 WORK = ('printf "AMBIT_OBSERVER_WORK|%s|%s|%s|%s\\n" '
         '"$SLURM_JOB_ID" "$SLURM_STEP_ID" "$SLURM_PROCID" "$SLURMD_NODENAME"; '
-        '/bin/true')
+        '/usr/bin/true')
 
 # Administrative test workload only. No sensor configuration, external service,
 # DNS lookup or workload-launch mediation. Ephemeral ports remain held until the
 # corresponding checks finish; a bound non-listening TCP socket proves refusal.
 NETWORK_BACKGROUND_ROUNDS = 600
 NETWORK_BACKGROUND_INTERVAL_SECONDS = 0.005
+NETWORK_CHANNEL_ROLES = {'network-dns':'dns', 'network-connect':'socket-connect-shutdown',
+                         'network-transfer':'socket-lifecycle-transfer'}
 NETWORK_WORKER = (f'BACKGROUND_ROUNDS = {NETWORK_BACKGROUND_ROUNDS}\n'
                   f'BACKGROUND_INTERVAL_SECONDS = {NETWORK_BACKGROUND_INTERVAL_SECONDS!r}\n' + r'''
-import errno,json,os,socket,sys,time
+import errno,json,os,socket,subprocess,sys,time
 def connect_control_socket(item,address):
     # Positive Python timeouts make connect nonblocking at the syscall boundary.
     # This calibration deliberately checks synchronous kernel return values.
@@ -48,7 +50,10 @@ def connect_control_socket(item,address):
     item.settimeout(None)
     try: item.connect(address)
     finally: item.settimeout(2)
-background=len(sys.argv)>1 and sys.argv[1]=='unrelated'
+fault_work=len(sys.argv)>1 and sys.argv[1]=='fault-work'
+background=len(sys.argv)>1 and sys.argv[1] in ('unrelated','fault-work')
+if fault_work:
+    print('AMBIT_NET_STARTED|'+os.environ['SLURM_JOB_ID']+'|'+os.environ['SLURM_STEP_ID']+'|'+os.environ['SLURM_PROCID'],flush=True)
 held=[]
 for iteration in range(BACKGROUND_ROUNDS if background else 1):
     sockets=[]
@@ -89,6 +94,8 @@ for iteration in range(BACKGROUND_ROUNDS if background else 1):
                  tcp_client=client.getsockname()[1],refused=refused.getsockname()[1],
                  udp_server=receiver.getsockname()[1],udp_client=sender.getsockname()[1])
         print('AMBIT_OBSERVER_NETWORK|'+json.dumps(row,sort_keys=True),flush=True)
+        if fault_work and iteration%100==0:
+            subprocess.run(['/usr/bin/true'],check=True,timeout=2)
         completed=True
     finally:
         if background and iteration==0 and completed:
@@ -99,14 +106,115 @@ for iteration in range(BACKGROUND_ROUNDS if background else 1):
             for item in sockets: item.close()
     if background: time.sleep(BACKGROUND_INTERVAL_SECONDS)
 for item in held: item.close()
+if fault_work:
+    print('AMBIT_NET_FINISHED|'+os.environ['SLURM_JOB_ID']+'|'+os.environ['SLURM_STEP_ID']+'|'+os.environ['SLURM_PROCID'],flush=True)
 ''')
 
 
-def stage_network_worker(path: Path) -> None:
+DNS_QUERY = b'\x12\x34\x01\0\0\1\0\0\0\0\0\0\7success\5ambit\4test\0\0\1\0\1'
+DNS_WORKER = r'''
+import json,os,socket,sys
+query=b'\x12\x34\x01\0\0\1\0\0\0\0\0\0\7success\5ambit\4test\0\0\1\0\1'
+reply=query[:2]+b'\x81\x80\0\1\0\1\0\0\0\0'+query[12:]+b'\xc0\x0c\0\1\0\1\0\0\0\x3c\0\4\xc0\0\2\x0a'
+port=int(sys.argv[1])
+# Distinct loopback addresses let independent ranks use the declared DNS port
+# without SO_REUSEPORT or an external resolver. Portable tests pass 127.0.0.1/0.
+address=sys.argv[2] if len(sys.argv)>2 else '127.0.0.'+str(2+int(os.environ['SLURM_PROCID']))
+with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as server, socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as client:
+    server.settimeout(2); client.settimeout(2)
+    server.bind((address,port)); client.bind(('127.0.0.1',0))
+    if client.sendto(query,server.getsockname())!=len(query): raise ValueError('short DNS query send')
+    request,peer=server.recvfrom(512)
+    if request!=query or peer!=client.getsockname(): raise ValueError('DNS query or sender disagrees')
+    if server.sendto(reply,peer)!=len(reply): raise ValueError('short DNS response send')
+    response,peer=client.recvfrom(512)
+    if response!=reply or peer!=server.getsockname(): raise ValueError('DNS response or peer disagrees')
+    print('AMBIT_OBSERVER_DNS|'+json.dumps(dict(pid=os.getpid(),uid=os.getuid(),
+        server_address=address,server_port=server.getsockname()[1],client_port=client.getsockname()[1],
+        query_hex=query.hex()),sort_keys=True),flush=True)
+'''
+
+
+def stage_dns_worker(path: Path) -> None:
+    stage_network_worker(path, source=DNS_WORKER)
+
+
+def read_dns_witnesses(output: str) -> list[dict]:
+    """Resource witnesses only; printed PID never establishes native membership."""
+    import ipaddress
+    rows=[]
+    for line in output.splitlines():
+        if not line.startswith('AMBIT_OBSERVER_DNS|'):
+            continue
+        row=json.loads(line.split('|',1)[1])
+        if (not isinstance(row,dict) or set(row)!={'pid','uid','server_address','server_port','client_port','query_hex'}
+                or type(row['pid']) is not int or row['pid']<=0 or type(row['uid']) is not int or row['uid']<0
+                or any(type(row[key]) is not int or not 1<=row[key]<=65535 for key in ('server_port','client_port'))
+                or not isinstance(row['server_address'],str)
+                or not ipaddress.IPv4Address(row['server_address']).is_loopback
+                or row['query_hex']!=DNS_QUERY.hex() or any(r['pid']==row['pid'] for r in rows)):
+            raise ValueError('DNS control witness is invalid or duplicated')
+        rows.append(row)
+    if not rows or len(rows)>12:
+        raise ValueError('DNS control witness inventory is empty or excessive')
+    return rows
+
+
+def audit_dns_controls(capture: object, *, subjects: list[dict], witnesses: list[dict],
+                       unrelated_subject: dict, unrelated_witnesses: list[dict]) -> dict:
+    """Require clean packet pairs and independently corroborated native actors."""
+    import ipaddress
+    from src.ambit.network_dns_dynamic_capture import parse_query, parse_response
+    from src.ambit.schemas.network_sensor_records import (
+        NetworkSensorStatus, NetworkOperationOutcome, NetworkResolvedAddress, NetworkAddressFamily)
+    pids=[s['task_pid'] for s in subjects]
+    if (capture.status is not NetworkSensorStatus.STOPPED or not subjects or len(set(pids))!=len(pids)
+            or unrelated_subject['task_pid'] in pids or len(witnesses)!=len(subjects)
+            or {w['pid'] for w in witnesses}!=set(pids) or len(unrelated_witnesses)!=1
+            or unrelated_witnesses[0]['pid']!=unrelated_subject['task_pid']
+            or any(s['uid']!=unrelated_subject['uid'] for s in subjects)):
+        raise ValueError('DNS source health or native actor inventory disagrees')
+    def verify(subject, witness):
+        if witness['uid']!=subject['uid'] or witness['query_hex']!=DNS_QUERY.hex():
+            raise ValueError('DNS control witness disagrees')
+        eligible=[(i,r) for i,r in enumerate(capture.records,1)
+            if r.pid==r.tgid==subject['task_pid'] and r.uid==subject['uid']
+            and r.cgroup_id==subject['native_cgroup_id']
+            and r.task_start_boot_ns==r.process_start_boot_ns<=subject['birth_boot_ns']
+            and max(subject['birth_boot_ns'],subject['exec_boot_ns'])<=r.query_boot_ns
+            <=r.response_boot_ns<=subject['death_boot_ns']]
+        matches=[(i,r) for i,r in eligible if r.record_type==1 and not r.result_errno
+            and r.query_payload==DNS_QUERY and r.address_family==2
+            and r.server_address[:4]==ipaddress.IPv4Address(witness['server_address']).packed
+            and r.local_address[:4]==b'\x7f\0\0\1'
+            and r.server_port==witness['server_port'] and r.local_port==witness['client_port']]
+        if len(matches)!=1:
+            raise ValueError('DNS control lacks unique native actor, resource or successful outcome')
+        ordinal,record=matches[0]
+        query=parse_query(record.query_payload); response=parse_response(query,record.response_payload)
+        if (response.outcome is not NetworkOperationOutcome.SUCCEEDED
+                or response.answers!=(NetworkResolvedAddress(NetworkAddressFamily.IPV4,b'192.0.2.10'),)
+                or record.query_truncated or record.response_truncated):
+            raise ValueError('DNS control resolution outcome disagrees')
+        paired=[r for _,r in eligible if r.record_type==3 and r.query_payload==record.query_payload
+            and (r.socket_cookie,r.network_namespace_inode,r.query_boot_ns,r.local_port,r.server_port)==
+                (record.socket_cookie,record.network_namespace_inode,record.query_boot_ns,record.local_port,record.server_port)]
+        if len(paired)!=1:
+            raise ValueError('DNS control query/response identity is missing or ambiguous')
+        return dict(task_pid=subject['task_pid'],record_ordinal=ordinal,query_name=query.query_name.decode('ascii'))
+    verified=[verify(s,next(w for w in witnesses if w['pid']==s['task_pid'])) for s in subjects]
+    other=verify(unrelated_subject,unrelated_witnesses[0])
+    return dict(subjects_verified=len(verified),subjects=verified,resolutions_verified=len(verified),
+        unrelated_resolutions_verified=1,unrelated_subject=other,unrelated_activity_excluded=True,
+        unselected_resolution_records=sum(r.record_type==1 and r.tgid not in pids for r in capture.records),
+        dns_activity_qualified=True,workflow_attribution='selected-native-controls-only',measurement_complete=False)
+
+
+def stage_network_worker(path: Path, *, source: str = NETWORK_WORKER) -> None:
     """Create the exact read-only control script despite the private umask."""
     descriptor=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
     with os.fdopen(descriptor,'wb') as target:
-        target.write(NETWORK_WORKER.encode())
+        target.write(source.encode())
         target.flush()
         os.fchmod(target.fileno(),0o444)
         os.fsync(target.fileno())
@@ -319,7 +427,14 @@ def replace_stack(path: Path, expected: bytes, replacement: bytes, *, owner: int
             os.unlink(name)
 
 
-def check_work(output: str, job: int, host: str, *, network_actors: bool = False) -> set[tuple[int, int]]:
+def check_work(output: str, job: int, host: str, *, network_actors: bool = False,
+               dns_actors: bool = False) -> set[tuple[int, int]]:
+    if network_actors and dns_actors:
+        raise ValueError('separate DNS and socket control modes required')
+    if dns_actors:
+        if len(read_dns_witnesses(output))!=2:
+            raise ValueError('two distinct DNS rank reports are required')
+        output='\n'.join(line for line in output.splitlines() if not line.startswith('AMBIT_OBSERVER_DNS|'))
     if network_actors:
         # Both frames are produced by this opt-in control. Validate the closed
         # network witness format before separating it from rank markers. Do not
@@ -535,6 +650,7 @@ def audit_filesystem_capture(profile: dict, binding: dict, context_payload: byte
     if not completed:
         raise ValueError('no filesystem control subjects were verified')
     return dict(subjects_verified=len(completed), subjects=completed,
+        operation_boundary=health.operation_boundary,unadmitted_exits=health.unadmitted_exits,
         successful_opens_verified=sum(row['successful_opens'] for row in completed),
         denied_attempts_verified=sum(row['denied_attempts'] for row in completed),
         failed_attempts_verified=sum(row['failed_attempts'] for row in completed),
@@ -542,10 +658,13 @@ def audit_filesystem_capture(profile: dict, binding: dict, context_payload: byte
         workflow_attribution='not-established', measurement_complete=False)
 
 
-def verify_capture_files(root: Path, *, filesystem_terminal_required: bool = True) -> None:
+def verify_capture_files(root: Path, *, filesystem_terminal_required: bool = True,
+                         failed_network_channel: str | None = None, trusted_uid: int = 0) -> None:
     """Verify the closed raw session inventory before decoding native sources."""
     from src.ambit.slurm_observer_capture import _file
-    manifest = _file(root / 'SHA256SUMS', 0, read=True, maximum=65536).decode()
+    if failed_network_channel is not None and failed_network_channel not in NETWORK_CHANNEL_ROLES:
+        raise ValueError('unsupported failed network source')
+    manifest = _file(root / 'SHA256SUMS', trusted_uid, read=True, maximum=65536).decode()
     seen = set()
     for line in manifest.splitlines():
         digest, name = line.split('  ', 1)
@@ -554,7 +673,7 @@ def verify_capture_files(root: Path, *, filesystem_terminal_required: bool = Tru
                 or path.as_posix() != name or name in seen or name == 'SHA256SUMS'):
             raise ValueError('native capture manifest member is invalid')
         seen.add(name)
-        if _file(root / name, 0, maximum=1073741824, allow_empty=True) != digest:
+        if _file(root / name, trusted_uid, maximum=1073741824, allow_empty=True) != digest:
             raise ValueError('native capture manifest digest disagrees')
     actual = {path.relative_to(root).as_posix() for path in root.rglob('*')
               if not stat.S_ISDIR(path.lstat().st_mode) and path != root / 'SHA256SUMS'}
@@ -564,8 +683,12 @@ def verify_capture_files(root: Path, *, filesystem_terminal_required: bool = Tru
                               'filesystem/runtime-provenance.json'}
     if filesystem_terminal_required:
         required.add('filesystem/collector-terminal.json')
-    required.update(channel + '/' + name for channel in ('network-dns', 'network-connect', 'network-transfer')
-                    for name in ('context.jsonl', 'events.raw', 'terminal.json', 'collector.stderr'))
+    required.update(channel + '/' + name for channel in NETWORK_CHANNEL_ROLES
+                    for name in ('context.jsonl', 'events.raw', 'collector.stderr'))
+    required.update(channel+'/terminal.json' for channel in NETWORK_CHANNEL_ROLES
+                    if channel!=failed_network_channel)
+    if failed_network_channel is not None and failed_network_channel+'/terminal.json' in seen:
+        raise ValueError('killed network recorder published an unexpected terminal')
     if seen != actual or not required <= seen:
         raise ValueError('native capture manifest inventory disagrees')
 
@@ -637,8 +760,28 @@ def bind_filesystem_candidate(profile: dict, *, candidate: Path | None, pin: str
     return selected, receipt
 
 
-def kill_owned_filesystem_collector(pid: int, *, owner_pid: int, expected_prefix: list[str],
-                                    trusted_uid: int = 0) -> dict:
+def bind_filesystem_pair_candidate(profile: dict, *, collector: Path | None, collector_pin: str | None,
+                                   candidate: Path | None, pin: str | None,
+                                   assets: Path, trusted_uid: int = 0) -> tuple[dict, dict | None]:
+    """Select both explicit artifacts; never mix a new BPF map with an old reader."""
+    if all(v is None for v in (collector,collector_pin,candidate,pin)):
+        return dict(profile),None
+    if (collector!=assets/'filesystem-collector' or not isinstance(collector_pin,str)
+            or re.fullmatch('[0-9a-f]{64}',collector_pin) is None or candidate is None or pin is None):
+        raise ValueError('filesystem collector and BPF candidate must be selected as one pinned pair')
+    from src.ambit.slurm_observer_capture import _file
+    if _file(collector,trusted_uid)!=collector_pin or stat.S_IMODE(collector.lstat().st_mode)!=0o555:
+        raise ValueError('filesystem collector candidate custody or pin disagrees')
+    selected,receipt=bind_filesystem_candidate(profile,candidate=candidate,pin=pin,assets=assets,trusted_uid=trusted_uid)
+    receipt.update(installed_collector_path=profile['filesystem_collector'],
+        installed_collector_sha256=profile['filesystem_collector_sha256'],
+        candidate_collector_path=str(collector),candidate_collector_sha256=collector_pin)
+    selected.update(filesystem_collector=str(collector),filesystem_collector_sha256=collector_pin)
+    return selected,receipt
+
+
+def kill_owned_collector(pid: int, *, owner_pid: int, expected_prefix: list[str],
+                         trusted_uid: int = 0) -> dict:
     """Fault only a verified child through a Linux process handle, never PID alone."""
     descriptor = os.pidfd_open(pid)
     try:
@@ -647,10 +790,11 @@ def kill_owned_filesystem_collector(pid: int, *, owner_pid: int, expected_prefix
         argv = (directory / 'cmdline').read_bytes().rstrip(b'\0').split(b'\0')
         actual = [os.fsdecode(value) for value in argv]
         fdinfo = dict(line.split(':', 1) for line in Path('/proc/self/fdinfo', str(descriptor)).read_text().splitlines() if ':' in line)
-        if (int(status['PPid']) != owner_pid or any(int(value) != trusted_uid for value in status['Uid'].split())
+        if (not actual or not expected_prefix
+                or int(status['PPid']) != owner_pid or any(int(value) != trusted_uid for value in status['Uid'].split())
                 or actual[:-1] != expected_prefix or not actual[-1].isdigit() or int(actual[-1]) < 3
                 or os.readlink(directory / 'exe') != expected_prefix[0] or int(fdinfo['Pid']) != pid):
-            raise ValueError('filesystem fault target ownership disagrees')
+            raise ValueError('collector fault target ownership disagrees')
         signal.pidfd_send_signal(descriptor, signal.SIGKILL)
         return dict(pid=pid, owner_pid=owner_pid, pidfd_target_verified=True,
                     signal='SIGKILL', command_sha256=hashlib.sha256(b'\0'.join(argv)).hexdigest())
@@ -696,6 +840,116 @@ def audit_filesystem_failure(terminal: dict) -> None:
         raise ValueError('filesystem interruption did not retain the exact incomplete-source outcome')
 
 
+def audit_network_failure(terminal: dict, channel: str) -> None:
+    """A controlled recorder death permits control success, never clean data."""
+    if channel not in NETWORK_CHANNEL_ROLES:
+        raise ValueError('unsupported network fault role')
+    expected=dict.fromkeys(('process','success','filesystem',*NETWORK_CHANNEL_ROLES),0)
+    expected[channel]=-signal.SIGKILL
+    if (terminal.get('setup_ready') is not True or terminal.get('capture_lifecycle_complete') is not False
+            or terminal.get('measurement_complete') is not False or terminal.get('errors')!=[]
+            or terminal.get('budget_exceeded') is not False or terminal.get('stop_reason')!='requested'
+            or terminal.get('collector_exit_codes')!=expected
+            or terminal.get('collector_failures')!={channel:{'returncode':-signal.SIGKILL,
+                'reason':'collector-exited-before-session-stop'}}
+            or terminal.get('source_semantic_verification')!='pending-independent-replay'):
+        raise ValueError('network interruption did not retain the exact incomplete-source outcome')
+
+
+def audit_post_fault_recording(process: tuple, success: tuple, filesystem_raw: bytes,
+                               *, binding: dict, signal_boot_ns: int, stopped_boot_ns: int,
+                               work_uid: int) -> dict:
+    """Require actual post-signal events after callers verify custody and health.
+
+    UID selects the declared control user's activity; it does not establish
+    workflow membership. Process executions still need the exact native join.
+    """
+    from src.ambit.native_execution_join import join_native_executions
+    from src.ambit.schemas.process_sensor_records import ProcessLifecycleEvent
+    from src.ambit.filesystem_sensor_abi import FILESYSTEM_SENSOR_RECORD_BYTES_V01 as size, decode_filesystem_open_record
+    if (type(signal_boot_ns) is not int or type(stopped_boot_ns) is not int or type(work_uid) is not int
+            or not 0<signal_boot_ns<stopped_boot_ns or work_uid<0 or len(filesystem_raw)%size):
+        raise ValueError('post-fault source interval or filesystem framing is invalid')
+    joined=join_native_executions(run_id=binding['session_id'],process_records=process,successful_exec_records=success)
+    by_sequence={r.common.sequence:r for r in process if isinstance(r,ProcessLifecycleEvent)}
+    executions=[(sequence,r) for sequence,r in joined.matches
+        if signal_boot_ns<r.boot_ns<=stopped_boot_ns and r.filename==b'/usr/bin/true'
+        and by_sequence[sequence].common.uid==work_uid]
+    files=[decode_filesystem_open_record(filesystem_raw[offset:offset+size])
+           for offset in range(0,len(filesystem_raw),size)]
+    opened=[r for r in files if signal_boot_ns<r.exit_boot_ns<=stopped_boot_ns and r.uid==work_uid]
+    if not executions or not opened:
+        raise ValueError('surviving process, exec or filesystem source lacks post-fault recording')
+    return dict(paired_execs_after_signal=len(executions),filesystem_records_after_signal=len(opened),
+                workflow_membership_established=False,measurement_complete=False)
+
+
+def replay_network_survivors(profile: dict, binding: dict, terminal: dict, components: tuple,
+                             *, failed_channel: str, killed_context: object, signal_boot_ns: int) -> dict:
+    """Replay surviving sources only; the killed prefix has no invented terminal."""
+    from src.ambit.slurm_observer_capture import network_configuration, decode_capture_profile, SCHEMA
+    from src.ambit.slurm_observer_service import _canonical
+    from src.ambit.network_dynamic_runtime import _context_matches
+    from src.ambit.network_channel_dynamic_capture import _scope
+    from src.ambit.network_channel_capture import _SOCKET_OPERATIONS
+    from src.ambit.network_dns_dynamic_capture import build_dynamic_dns_capture
+    from src.ambit.network_connect_qualification_capture import build_network_socket_operation_v03_stream
+    from src.ambit.schemas.network_sensor_records import NetworkSensorStatus, NetworkSensorContext
+    audit_network_failure(terminal,failed_channel)
+    profile=decode_capture_profile(_canonical(profile))
+    stopped=terminal.get('capture_stopped_boottime_ns')
+    if (binding.get('schema_version')!=SCHEMA or terminal.get('schema_version')!=SCHEMA
+            or binding.get('network_platform_source')!='live-linux'
+            or terminal.get('session_id')!=binding.get('session_id')
+            or terminal.get('source_host')!=binding.get('source_host')
+            or terminal.get('boot_id')!=binding.get('boot_id')
+            or binding.get('capture_cgroup')!=profile['capture_cgroup']
+            or type(signal_boot_ns) is not int or type(stopped) is not int
+            or not binding['collectors_ready_boottime_ns']<=signal_boot_ns<=stopped):
+        raise ValueError('network fault source binding or capture interval disagrees')
+    failed_role=NETWORK_CHANNEL_ROLES[failed_channel]
+    expected=set(NETWORK_CHANNEL_ROLES.values())-{failed_role}
+    if len(components)!=2 or {c.role.value for c in components}!=expected:
+        raise ValueError('network survivor role inventory disagrees')
+    configuration=network_configuration(profile,binding)
+    inverse={role:channel for channel,role in NETWORK_CHANNEL_ROLES.items()}
+    contexts=[(failed_channel,killed_context)]+[(inverse[c.role.value],c.context) for c in components]
+    pids=[]
+    for channel,context in contexts:
+        if not isinstance(context,NetworkSensorContext):
+            raise ValueError('network fault context type disagrees')
+        _context_matches(context,configuration,NETWORK_CHANNEL_ROLES[channel],binding['collectors_ready_boottime_ns'])
+        if (context.node_name!=binding['source_host'] or context.boot_id!=binding['boot_id']
+                or context.collector_euid!=0 or context.collector_pid!=binding['collector_pids'][channel]
+                or context.sensor_instance_id!=binding['network_sensor_instances'][channel]
+                or _scope(context)!=_scope(killed_context)):
+            raise ValueError('network fault collector identity or scope disagrees')
+        pids.append(context.collector_pid)
+    if len(set(pids))!=3:
+        raise ValueError('network collector roles share a PID')
+    verified=[]
+    for component in components:
+        if component.role.value=='dns':
+            capture=build_dynamic_dns_capture(component.context,component.raw_payload,component.terminal_payload)
+            status=capture.status; events=capture.events
+            if any(r.response_boot_ns>stopped for r in capture.records):
+                raise ValueError('surviving DNS source exceeds capture interval')
+        else:
+            stream=build_network_socket_operation_v03_stream(component.context,component.raw_payload,component.terminal_payload)
+            status=stream[-1].status; events=stream[2:-1]
+            if any(event.operation not in _SOCKET_OPERATIONS[component.role] for event in events):
+                raise ValueError('surviving network source operation disagrees with role')
+        if status is not NetworkSensorStatus.STOPPED or any(e.common.boot_ns>stopped for e in events):
+            raise ValueError('surviving network source is incomplete or outside capture interval')
+        post=sum(e.common.boot_ns>signal_boot_ns for e in events)
+        if component.role.value!='dns' and post==0:
+            raise ValueError('surviving socket source has no post-fault event')
+        verified.append(dict(role=component.role.value,status='clean',events=len(events),post_fault_events=post))
+    return dict(network_channel_clean=False,failed_roles=[failed_role],surviving_sources=verified,
+                source_semantic_verification='surviving-sources-only',measurement_complete=False,
+                full_workflow_qualified=False,dns_activity_qualified=False,workflow_attribution='not-established')
+
+
 def recorder_diagnostics(capture: Path, *, trusted_uid: int = 0) -> dict:
     """Read bounded closed recorder outcomes without repairing raw evidence."""
     from src.ambit.slurm_observer_capture import _file, ObserverNoticeStorageError
@@ -733,15 +987,26 @@ def main() -> int:
     parser.add_argument('--capture-passive', action='store_true')
     parser.add_argument('--filesystem-bpf', type=Path)
     parser.add_argument('--filesystem-bpf-sha256')
+    parser.add_argument('--filesystem-collector',type=Path)
+    parser.add_argument('--filesystem-collector-sha256')
     parser.add_argument('--filesystem-failure', action='store_true')
     parser.add_argument('--network-actors', action='store_true')
+    parser.add_argument('--dns-actors', action='store_true')
+    parser.add_argument('--network-failure-role', choices=tuple(NETWORK_CHANNEL_ROLES))
     parser.add_argument('--network-inputs', type=Path)
     parser.add_argument('--network-inputs-sha256')
     args = parser.parse_args()
+    if args.dns_actors and (not args.capture_passive or args.filesystem_failure or args.network_actors or args.network_failure_role):
+        raise ValueError('DNS actor controls require separate clean passive capture')
     if args.network_actors and (not args.capture_passive or args.filesystem_failure):
         raise ValueError('network actor controls require clean passive capture, separate from fault controls')
+    if args.network_failure_role and (not args.capture_passive or args.filesystem_failure or args.network_actors):
+        raise ValueError('network failure requires its own passive control, separate from other fault or actor modes')
     if args.filesystem_failure and not args.capture_passive:
         raise ValueError('filesystem failure control requires passive capture')
+    selected_filesystem=(args.filesystem_collector,args.filesystem_collector_sha256,args.filesystem_bpf,args.filesystem_bpf_sha256)
+    if any(v is not None for v in selected_filesystem) and (not args.capture_passive or any(v is None for v in selected_filesystem)):
+        raise ValueError('passive filesystem override requires both pinned collector and BPF inputs')
     if args.capture_passive != (args.network_inputs is not None and args.network_inputs_sha256 is not None):
         raise ValueError('passive capture requires explicit pinned network inputs')
     if (args.network_inputs is not None or args.network_inputs_sha256 is not None) and not args.capture_passive:
@@ -797,6 +1062,7 @@ def main() -> int:
     witness_descriptors = []
     fault_work = None
     fault_step = None
+    fault_receipt = None
     unrelated = None
     unrelated_launch = None
     unrelated_witnesses = []
@@ -809,6 +1075,11 @@ def main() -> int:
         result['scope'] = 'native-filesystem-recorder-failure-independence'
     if args.network_actors:
         result['scope'] = 'native-selected-network-actors-and-same-uid-unrelated-control'
+    if args.dns_actors:
+        result['scope'] = 'native-selected-dns-actors-and-same-uid-unrelated-control'
+    if args.network_failure_role:
+        result['scope'] = 'native-owned-network-recorder-failure-independence'
+        result['network_failure_role'] = args.network_failure_role
 
     def command(label, argv, *, user=False, timeout=30):
         save(root / (label + '.request.json'), {'argv': argv, 'as_user': user})
@@ -869,8 +1140,9 @@ def main() -> int:
                          'successful_exec_bpf', 'filesystem_collector', 'filesystem_bpf', 'cgroup_probe'):
                 passive_profile[role] = source_profile[role]
                 passive_profile[role + '_sha256'] = _file(Path(source_profile[role]), 0)
-            passive_profile, candidate_receipt = bind_filesystem_candidate(passive_profile,
-                candidate=args.filesystem_bpf, pin=args.filesystem_bpf_sha256, assets=assets)
+            passive_profile, candidate_receipt = bind_filesystem_pair_candidate(passive_profile,
+                candidate=args.filesystem_bpf, pin=args.filesystem_bpf_sha256,
+                collector=args.filesystem_collector,collector_pin=args.filesystem_collector_sha256,assets=assets)
             if candidate_receipt is not None:
                 save(root / 'filesystem-candidate.json', candidate_receipt)
             if (args.network_inputs != assets / 'network-inputs.json'
@@ -879,6 +1151,8 @@ def main() -> int:
                 raise ValueError('native network input binding disagrees')
             network_inputs = json.loads(_file(args.network_inputs, 0, maximum=65536, read=True))
             passive_profile = bind_network_candidates(passive_profile, network_inputs, assets=assets)
+            if args.dns_actors and passive_profile['dns_server_port']<1024:
+                raise ValueError('DNS engineering control requires an explicit unprivileged test port')
             save(root / 'network-candidates.json', {'inputs':network_inputs, 'sha256':args.network_inputs_sha256,
                                                  'installed_profile_changed':False})
             payload = (json.dumps(passive_profile, sort_keys=True, separators=(',', ':')) + '\n').encode()
@@ -915,12 +1189,19 @@ def main() -> int:
             work_command = (WORK + '; true < ' + filesystem_witness['allowed']['path'] + ' || exit 43'
                 + '; if true < ' + filesystem_witness['denied']['path'] + '; then exit 41; fi'
                 + '; if true < ' + filesystem_witness['missing']['path'] + '; then exit 42; fi')
-            if args.network_actors:
+            if args.network_actors or args.network_failure_role:
                 worker = assets / 'network-worker.py'
                 stage_network_worker(worker)
                 save(root / 'network-worker-source.json',dict(path=str(worker),
                     sha256=hashlib.sha256(NETWORK_WORKER.encode()).hexdigest()))
-                work_command += '; exec /usr/bin/python3.10 -I -S ' + shlex.quote(str(worker))
+                if args.network_actors:
+                    work_command += '; exec /usr/bin/python3.10 -I -S ' + shlex.quote(str(worker))
+            if args.dns_actors:
+                worker=assets / 'dns-worker.py'
+                stage_dns_worker(worker)
+                save(root / 'dns-worker-source.json',dict(path=str(worker),
+                    sha256=hashlib.sha256(DNS_WORKER.encode()).hexdigest()))
+                work_command+='; exec /usr/bin/python3.10 -I -S '+shlex.quote(str(worker))+' '+str(passive_profile['dns_server_port'])
             save(root / 'capture-admission.json', {'installed_profile': paths[0],
                 'installed_profile_sha256': pins[0], 'profile_sha256': hashlib.sha256(payload).hexdigest(),
                 'capture_scope': 'existing-whole-node-cgroup-subtree',
@@ -1019,9 +1300,10 @@ def main() -> int:
                         receiver.kill()
                         if receiver.wait(timeout=5) != -signal.SIGKILL:
                             raise ValueError('receiver crash was not established')
-                if args.network_actors and case == 'healthy':
+                if (args.network_actors or args.dns_actors) and case == 'healthy':
                     account=pwd.getpwnam('user_srishti')
-                    argv=['/usr/bin/python3.10','-I','-S',str(worker),'unrelated']
+                    argv=(['/usr/bin/python3.10','-I','-S',str(worker),str(passive_profile['dns_server_port']),'127.0.0.4']
+                          if args.dns_actors else ['/usr/bin/python3.10','-I','-S',str(worker),'unrelated'])
                     before=time.clock_gettime_ns(time.CLOCK_BOOTTIME)
                     with (root / 'unrelated-network.stdout').open('xb') as out, (root / 'unrelated-network.stderr').open('xb') as err:
                         unrelated=subprocess.Popen(argv,stdin=subprocess.DEVNULL,stdout=out,stderr=err,
@@ -1038,7 +1320,7 @@ def main() -> int:
                         stdout_tail=output[-4096:],stderr_tail=work_error[-4096:])
                     raise ValueError('native work failed; observer continuation not qualified')
                 try:
-                    rows = check_work(output, job, host, network_actors=args.network_actors)
+                    rows = check_work(output, job, host, network_actors=args.network_actors,dns_actors=args.dns_actors)
                 except ValueError:
                     result['work_validation_failure']=dict(case=case,returncode=rc,
                         stdout_tail=output[-4096:],stderr_tail=work_error[-4096:])
@@ -1048,15 +1330,22 @@ def main() -> int:
                     if len(seen)!=2:
                         raise ValueError('two distinct network control rank witnesses required')
                     network_witnesses.extend(seen)
-                if args.network_actors and case == 'healthy':
+                if args.dns_actors and case in ('healthy','paused'):
+                    seen=read_dns_witnesses(output)
+                    if len(seen)!=2:
+                        raise ValueError('two distinct DNS control rank witnesses required')
+                    network_witnesses.extend(seen)
+                if (args.network_actors or args.dns_actors) and case == 'healthy':
                     if unrelated.wait(timeout=10)!=0:
                         raise ValueError('unrelated same-UID network work failed')
                     unrelated_launch['after_boot_ns']=time.clock_gettime_ns(time.CLOCK_BOOTTIME)
-                    unrelated_witnesses=read_network_witnesses((root / 'unrelated-network.stdout').read_text(),repeated=True)
-                    if len(unrelated_witnesses)!=NETWORK_BACKGROUND_ROUNDS or any(r['pid']!=unrelated.pid for r in unrelated_witnesses):
+                    unrelated_witnesses=(read_dns_witnesses((root / 'unrelated-network.stdout').read_text()) if args.dns_actors else
+                        read_network_witnesses((root / 'unrelated-network.stdout').read_text(),repeated=True))
+                    if len(unrelated_witnesses)!=(1 if args.dns_actors else NETWORK_BACKGROUND_ROUNDS) or any(r['pid']!=unrelated.pid for r in unrelated_witnesses):
                         raise ValueError('unrelated direct child witness inventory disagrees')
                     save(root / 'unrelated-network.result.json',dict(unrelated_launch,returncode=0,
-                         rounds=NETWORK_BACKGROUND_ROUNDS,interval_seconds=NETWORK_BACKGROUND_INTERVAL_SECONDS,
+                         rounds=1 if args.dns_actors else NETWORK_BACKGROUND_ROUNDS,
+                         interval_seconds=0 if args.dns_actors else NETWORK_BACKGROUND_INTERVAL_SECONDS,
                          witnesses=unrelated_witnesses))
                 entry_count = None
                 if receiver is not None and case != 'crashed':
@@ -1101,29 +1390,35 @@ def main() -> int:
                     except subprocess.TimeoutExpired:
                         receiver.kill()
                         receiver.wait(timeout=5)
-        if args.filesystem_failure:
+        if args.filesystem_failure or args.network_failure_role:
             # A fixed-duration engineering subject, not a pause inserted into a
             # measured workflow. It progresses independently of recorder state.
-            body = ('printf "AMBIT_FS_STARTED|%s|%s|%s\\n" "$SLURM_JOB_ID" "$SLURM_STEP_ID" "$SLURM_PROCID"; '
-                '/bin/sleep 10; true < ' + filesystem_witness['allowed']['path'] + ' || exit 43; '
-                'printf "AMBIT_FS_FINISHED|%s|%s|%s\\n" "$SLURM_JOB_ID" "$SLURM_STEP_ID" "$SLURM_PROCID"')
+            fault_channel='filesystem' if args.filesystem_failure else args.network_failure_role
+            fault_label='filesystem-fault' if args.filesystem_failure else 'network-fault'
+            marker='AMBIT_FS_' if args.filesystem_failure else 'AMBIT_NET_'
+            if args.filesystem_failure:
+                body = ('printf "AMBIT_FS_STARTED|%s|%s|%s\\n" "$SLURM_JOB_ID" "$SLURM_STEP_ID" "$SLURM_PROCID"; '
+                    '/bin/sleep 10; true < ' + filesystem_witness['allowed']['path'] + ' || exit 43; '
+                    'printf "AMBIT_FS_FINISHED|%s|%s|%s\\n" "$SLURM_JOB_ID" "$SLURM_STEP_ID" "$SLURM_PROCID"')
+            else:
+                body='exec /usr/bin/python3.10 -I -S '+shlex.quote(str(worker))+' fault-work'
             argv = ['/usr/sbin/runuser', '-u', 'user_srishti', '--', '/usr/bin/srun', '--jobid=' + str(job),
                 '--nodes=1', '--ntasks=2', '--mpi=none', '--time=00:00:30', '--chdir=/', '/bin/sh', '-c', body]
-            save(root / 'filesystem-fault-work.request.json', {'argv':argv})
+            save(root / (fault_label+'-work.request.json'), {'argv':argv})
             def markers(label):
                 return {(int(step), int(rank)) for step, rank in re.findall(
-                    r'^AMBIT_FS_' + label + r'\|' + str(job) + r'\|([0-9]+)\|([01])$',
-                    (root / 'filesystem-fault-work.stdout').read_text(), re.MULTILINE)}
-            with (root / 'filesystem-fault-work.stdout').open('xb') as out, (root / 'filesystem-fault-work.stderr').open('xb') as err:
+                    '^'+marker+label+r'\|'+str(job)+r'\|([0-9]+)\|([01])$',
+                    (root / (fault_label+'-work.stdout')).read_text(), re.MULTILINE)}
+            with (root / (fault_label+'-work.stdout')).open('xb') as out, (root / (fault_label+'-work.stderr')).open('xb') as err:
                 fault_work = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=out, stderr=err, env=env, cwd='/')
                 wait_for(lambda: len(markers('STARTED')) == 2 or fault_work.poll() is not None, timeout=10)
                 started_rows = markers('STARTED')
                 if (fault_work.poll() is not None or len(started_rows) != 2
                         or {rank for _,rank in started_rows} != {0,1}
                         or len({step for step,_ in started_rows}) != 1 or passive.poll() is not None):
-                    raise ValueError('filesystem fault requires independently running two-rank work')
+                    raise ValueError('recorder fault requires independently running two-rank work')
                 fault_step = next(iter(started_rows))[0]
-                rc, properties, _ = command('observer-unit-before-filesystem-fault', ['/usr/bin/systemctl', 'show', passive_unit,
+                rc, properties, _ = command('observer-unit-before-'+fault_label, ['/usr/bin/systemctl', 'show', passive_unit,
                     '--property=ExecStart', '--property=User', '--property=KillMode', '--property=MainPID'])
                 if rc:
                     raise ValueError('observer fault ownership unavailable')
@@ -1131,16 +1426,20 @@ def main() -> int:
                 owner_pid = int(dict(line.split('=',1) for line in properties.splitlines() if '=' in line)['MainPID'])
                 if fault_work.poll() is not None or markers('FINISHED'):
                     raise ValueError('work already completed before recorder fault')
-                receipt = kill_owned_filesystem_collector(passive_binding['collector_pids']['filesystem'], owner_pid=owner_pid,
-                    expected_prefix=collector_commands(passive_profile, passive_binding, root / 'passive', 3)['filesystem'][:-1])
+                receipt = kill_owned_collector(passive_binding['collector_pids'][fault_channel], owner_pid=owner_pid,
+                    expected_prefix=collector_commands(passive_profile, passive_binding, root / 'passive', 3)[fault_channel][:-1])
                 receipt.update(work_running_before_signal=True, signal_boottime_ns=time.clock_gettime_ns(time.CLOCK_BOOTTIME),
-                    work_step=fault_step)
-                save(root / 'filesystem-fault-injection.json', receipt)
+                    work_step=fault_step,role=fault_channel)
+                fault_receipt=receipt
+                save(root / (fault_label+'-injection.json'), receipt)
                 work_code = fault_work.wait(timeout=35)
-            save(root / 'filesystem-fault-work.result.json', {'returncode':work_code, 'finished_boottime_ns':time.clock_gettime_ns(time.CLOCK_BOOTTIME)})
+            finished=time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+            save(root / (fault_label+'-work.result.json'), {'returncode':work_code, 'finished_boottime_ns':finished})
             if work_code != 0 or markers('FINISHED') != started_rows:
-                raise ValueError('independent work did not finish normally after filesystem recorder failure')
-            result['filesystem_failure_work'] = {'step_id':fault_step, 'ranks_finished':2, 'returncode':work_code}
+                raise ValueError('independent work did not finish normally after recorder failure')
+            result['filesystem_failure_work' if args.filesystem_failure else 'network_failure_work'] = {
+                'step_id':fault_step,'ranks_finished':2,'returncode':work_code,
+                'finished_after_signal':finished>receipt['signal_boottime_ns']}
         rc, _, _ = command('declared-work-failure', ['/usr/bin/srun', '--jobid=' + str(job), '--nodes=1',
             '--ntasks=2', '--mpi=none', '--time=00:00:30', '--chdir=/', '/bin/sh', '-c', 'exit 7'], user=True, timeout=45)
         if rc != 7:
@@ -1151,7 +1450,7 @@ def main() -> int:
             raise ValueError('native control step identities were reused')
         if fault_step is not None:
             if fault_step in successful_steps:
-                raise ValueError('filesystem fault work reused a step identity')
+                raise ValueError('recorder fault work reused a step identity')
             successful_steps.add(fault_step)
         for attempt in range(1, 11):
             rc, output, _ = command('accounting-' + str(attempt), ['/usr/bin/sacct', '--noheader',
@@ -1208,6 +1507,12 @@ def main() -> int:
             except subprocess.TimeoutExpired:
                 result['verification'] = 'failed'
                 result['fault_work_cleanup_error'] = 'Slurm client remains after owned allocation cleanup'
+            if fault_work.poll() is not None:
+                try:
+                    result['fault_work_diagnostics']={name:(root / (fault_label+'-work.'+name)).read_text()[-4096:]
+                                                      for name in ('stdout','stderr')}
+                except (OSError,UnicodeError) as error:
+                    result['fault_work_diagnostics']={'diagnostic_error':f'{type(error).__name__}: {error}'}
         if passive is not None:
             # The subject controls and explicit allocation cleanup have already
             # finished. Only the observer is stopped/finalized here.
@@ -1232,9 +1537,10 @@ def main() -> int:
                     passive.wait(timeout=5)
                     raise ValueError('owned observer service waiter did not finish')
                 result['passive_capture_exit_code'] = passive_code
-                if passive_code != (65 if args.filesystem_failure else 0):
+                if passive_code != (65 if args.filesystem_failure or args.network_failure_role else 0):
                     raise ValueError('native passive capture failed; inspect its retained terminal and stderr')
-                verify_capture_files(root / 'passive', filesystem_terminal_required=not args.filesystem_failure)
+                verify_capture_files(root / 'passive', filesystem_terminal_required=not args.filesystem_failure,
+                                     failed_network_channel=args.network_failure_role)
                 from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor_stream
                 from src.ambit.storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
                 terminal = json.loads((root / 'passive/terminal.json').read_bytes())
@@ -1247,12 +1553,21 @@ def main() -> int:
                     (root / 'passive' / channel / 'events.raw').read_bytes(),
                     (root / 'passive' / channel / 'terminal.json').read_bytes())
                     for channel, role in (('network-dns','dns'), ('network-connect','socket-connect-shutdown'),
-                                          ('network-transfer','socket-lifecycle-transfer')))
-                result['native_network_audit'] = replay_network_capture(passive_profile, passive_binding, terminal, network_sources)
-                if not result['native_network_audit']['network_channel_clean']:
-                    raise ValueError('native network recording is incomplete; retain source loss counters')
+                                          ('network-transfer','socket-lifecycle-transfer'))
+                    if channel!=args.network_failure_role)
+                if args.network_failure_role:
+                    result['native_network_audit']=replay_network_survivors(passive_profile,passive_binding,terminal,
+                        network_sources,failed_channel=args.network_failure_role,
+                        killed_context=decode_network_sensor_record((root / 'passive' / args.network_failure_role / 'context.jsonl').read_bytes()),
+                        signal_boot_ns=fault_receipt['signal_boottime_ns'])
+                else:
+                    result['native_network_audit'] = replay_network_capture(passive_profile, passive_binding, terminal, network_sources)
+                    if not result['native_network_audit']['network_channel_clean']:
+                        raise ValueError('native network recording is incomplete; retain source loss counters')
                 if args.filesystem_failure:
                     audit_filesystem_failure(terminal)
+                elif args.network_failure_role:
+                    audit_network_failure(terminal,args.network_failure_role)
                 elif not terminal['capture_lifecycle_complete'] or terminal['budget_exceeded']:
                     raise ValueError('native passive lifecycle was incomplete')
                 if job is None or len(kernel_notices) != 4:
@@ -1261,9 +1576,21 @@ def main() -> int:
                 success = decode_trusted_successful_exec_stream((root / 'passive/success/events.jsonl').read_bytes())
                 result['native_kernel_audit'] = audit_kernel_capture(passive_profile, passive_binding,
                     process, success, kernel_notices, job=job)
-                if args.network_actors:
+                if args.network_actors or args.network_failure_role:
                     if _file(worker,0)!=hashlib.sha256(NETWORK_WORKER.encode()).hexdigest():
                         raise ValueError('network worker source changed')
+                if args.dns_actors:
+                    if _file(worker,0)!=hashlib.sha256(DNS_WORKER.encode()).hexdigest():
+                        raise ValueError('DNS worker source changed')
+                    from src.ambit.network_dns_dynamic_capture import build_dynamic_dns_capture
+                    dns_source=next(c for c in network_sources if c.role.value=='dns')
+                    other=audit_unrelated_network_process(process,success,binding=passive_binding,launched=unrelated_launch)
+                    result['native_dns_actor_audit']=audit_dns_controls(
+                        build_dynamic_dns_capture(dns_source.context,dns_source.raw_payload,dns_source.terminal_payload),
+                        subjects=result['native_kernel_audit']['subjects'],witnesses=network_witnesses,
+                        unrelated_subject=other,unrelated_witnesses=unrelated_witnesses)
+                    save(root / 'dns-actor-control.json',dict(result['native_dns_actor_audit'],witnesses=network_witnesses))
+                if args.network_actors:
                     other=audit_unrelated_network_process(process,success,binding=passive_binding,launched=unrelated_launch)
                     result['native_network_actor_audit'] = audit_network_controls(
                         {role:(root / 'passive' / channel / 'events.raw').read_bytes()
@@ -1298,17 +1625,35 @@ def main() -> int:
                         (root / 'passive/filesystem/filesystem.raw').read_bytes(),
                         (root / 'passive/filesystem/collector-terminal.json').read_bytes(),
                         result['native_kernel_audit'], filesystem_witness)
-                    result['passive_prearming_qualified'] = result['verification'] == 'pass'
+                    result['passive_prearming_qualified'] = not args.network_failure_role and result['verification'] == 'pass'
+                    if args.network_failure_role:
+                        prefix=(root / 'passive' / args.network_failure_role / 'events.raw').stat().st_size
+                        if args.network_failure_role!='network-dns' and prefix==0:
+                            raise ValueError('killed socket recorder has no retained raw prefix')
+                        if not result.get('network_failure_work',{}).get('finished_after_signal'):
+                            raise ValueError('network fault lacks independently completed post-signal work')
+                        result['post_fault_recording']=audit_post_fault_recording(process,success,
+                            (root / 'passive/filesystem/filesystem.raw').read_bytes(),binding=passive_binding,
+                            signal_boot_ns=fault_receipt['signal_boottime_ns'],
+                            stopped_boot_ns=terminal['capture_stopped_boottime_ns'],
+                            work_uid=pwd.getpwnam('user_srishti').pw_uid)
+                        result['network_failure_qualified']=result['verification']=='pass'
+                        result['network_failed_source_complete']=False
+                        result['network_raw_prefix_bytes']=prefix
             except Exception as error:
                 result['verification'] = 'failed'
                 result['passive_capture_error'] = f'{type(error).__name__}: {error}'
             result['passive_observer_cleanup_confirmed'] = passive_quiesced
             if passive_quiesced:
                 result['recorder_diagnostics'] = recorder_diagnostics(root / 'passive')
+        result['control_outputs_quiesced']=(passive is None or passive_quiesced) and all(
+            child is None or child.poll() is not None for child in (fault_work,unrelated))
+        if not result['control_outputs_quiesced']:
+            result['verification']='failed'
         save(root / 'qualification.json', result)
         # Never chmod/hash an observer's raw files while its ownership/stop is
         # unconfirmed. Missing publication remains an explicit failed boundary.
-        if passive is None or passive_quiesced:
+        if result['control_outputs_quiesced']:
             seal_controls(root)
         for descriptor in witness_descriptors:
             os.close(descriptor)

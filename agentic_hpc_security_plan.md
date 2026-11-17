@@ -2,6 +2,27 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Filesystem operation recording has an explicit entry boundary — 2026-11-17
+
+Production filesystem open records describe operations admitted by the scoped
+`sys_enter_openat` hook. Enabling observation on a live subtree cannot recover
+starts that preceded attachment/activation. A new versioned terminal may record
+return-only observations separately as `unadmitted_exits`, without asserting why
+their entries are absent or inventing complete operations. Preserve total return
+counts and this coverage limitation in immutable source evidence. A scoped clean
+source requires admitted entry, matched operation, submitted/received/written
+counts to agree and all map/write/loss errors to remain zero. Additional
+unadmitted returns cannot compensate for a missing admitted operation.
+
+Shutdown removes admission first, retains return/enrichment hooks while draining
+already admitted calls for a bounded interval, and reports timeout/detach/map/drain
+failures explicitly. It neither pauses nor gates workflow execution. This is
+source-window accounting, not universal observation or permission to infer
+workflow membership/absence. Full workflow admission still requires independent
+evidence that its required operations lie within the recording window. Old v0.1
+terminals, including node5's unmatched return, retain their original incomplete
+semantics; do not reinterpret or repair them with the new declaration.
+
 ### Relative Unix socket selectors remain observations — 2026-11-16
 
 Native net-002 evidence contains successful relative Unix pathname operations

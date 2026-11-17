@@ -542,12 +542,17 @@ class FilesystemSensorHealth:
     pending_misses: int
     pending_update_failures: int
     error_code: str | None
+    # Explicit v0.2 health domain; old health retains None/zero unchanged.
+    operation_boundary: str | None = None
+    unadmitted_exits: int = 0
 
     def __post_init__(self) -> None:
         _text(self.sensor_instance_id, "sensor_instance_id")
         if not isinstance(self.status, FilesystemSensorStatus):
             raise FilesystemSensorRecordValidationError("status is invalid")
         _integer(self.boot_ns, "boot_ns", 0, _MAX_U64)
+        if self.operation_boundary not in (None, "entry-admitted-openat"):
+            raise FilesystemSensorRecordValidationError("unsupported operation boundary")
         counters = (
             "syscall_entries_observed",
             "objects_enriched",
@@ -561,9 +566,13 @@ class FilesystemSensorHealth:
             "userspace_write_failures",
             "pending_misses",
             "pending_update_failures",
+            "unadmitted_exits",
         )
         for field in counters:
             _integer(getattr(self, field), field, 0, _MAX_U64)
+        if (self.unadmitted_exits > self.syscall_exits_observed
+                or (self.operation_boundary is None and self.unadmitted_exits)):
+            raise FilesystemSensorRecordValidationError("unadmitted exits require explicit boundary accounting")
         if self.status is FilesystemSensorStatus.STARTED and any(
             getattr(self, field) for field in counters
         ):
@@ -601,7 +610,7 @@ class FilesystemSensorHealth:
         if self.status is FilesystemSensorStatus.STOPPED:
             if not (
                 self.syscall_entries_observed
-                == self.syscall_exits_observed
+                == self.syscall_exits_observed - self.unadmitted_exits
                 == self.kernel_operations_observed
             ):
                 raise FilesystemSensorRecordValidationError(

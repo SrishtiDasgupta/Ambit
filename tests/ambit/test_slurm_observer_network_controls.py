@@ -248,6 +248,7 @@ def test_complete_real_worker_output_reaches_rank_validation(tmp_path):
         result=subprocess.run(['/bin/sh','-c',command],env=env,cwd=tmp_path,
                               capture_output=True,text=True,timeout=10)
         assert result.returncode==0,result.stderr
+        assert result.stderr==''
         output+=result.stdout
     assert controls.check_work(output,812,'node4',network_actors=True)=={(3,0),(3,1)}
 

@@ -67,6 +67,71 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Filesystem lifecycle candidate implemented.** Versioned entry-boundary terminal/
+health retain unadmitted return counts and total exits explicitly. Strict admitted
+entry/operation/output equalities and all real error checks remain. Shutdown
+detaches admission, bounds unfinished-call draining, then closes return/detail
+hooks and reads final evidence. A new collector/BPF pair and Python archive are
+required; installed inputs are not silently replaced. Thirteen standalone C
+controls pass; Python tests, builds and fresh native gate remain pending. Keep
+the old node5 failure and its unresolved cause unchanged. After this finite gate,
+return to installed passive workflow path and trial-separation integration; do
+not reopen completed DNS or recorder-death controls or add sensor families.
+
+**Bounded active DNS gate complete.** Four retained read-only semantic replays
+pass exact source/pair/native actor checks, including node5. Four selected rank
+resolutions and one independently corroborated unrelated resolution are verified
+per host. Do not repeat DNS jobs or expand this sensor. The original node5 overall
+failure and filesystem pending miss remain. Immediate work is the existing file
+recorder's lifecycle/accounting investigation, with regression evidence before
+behavior changes. Do not hide the miss or relabel old evidence. Then finish the
+installed passive workflow path and whole-trial separation checks before the
+deterministic/agentic diagnostic pair; G/oracle work is not this prerequisite.
+
+**dnsa-001: three passes, node5 filesystem issue.** Portable DNS tests pass. Native
+DNS actor checks pass nodes4/6/7; node5 has complete DNS pair counters but the
+combined owner fails on one filesystem unmatched return before actor replay.
+Work/cleanup/rollback pass everywhere. Prepared read-only independent DNS/process
+replay of existing evidence; do not repeat submissions or relabel filesystem
+health. Existing filesystem activation/shutdown code has lifecycle exposure;
+aggregate counters do not prove this miss's phase/cause. Investigate that scoped
+gap within P0-A, preserving raw evidence and strict admitted-operation loss
+accounting. Remaining installed-path/context/trial-separation checks still apply.
+
+**Active DNS control implemented, verification pending.** Opt-in administrative
+mode reuses the existing DNS recorder/decoder in the six-source passive session.
+Known rank DNS exchanges and a same-user unrelated process require clean packet
+pairs and independently corroborated native actor/lifetime/resource/outcome
+support. Local `.test` answers and a private port avoid system resolver changes.
+Real UDP and negative identity/health/outcome/mode/final-gate tests are added but
+not yet run. Reuse current artifacts, then obtain one fresh scoped native DNS
+qualification. Do not reopen the completed three recorder-crash controls. Return
+to remaining context and integrated paired workflows after this finite gate.
+
+**Nov17 recorder-crash gate complete.** All four DNS-001 receipts pass, completing
+the transfer/connection/DNS interruption set. Work finishes and surviving sources
+record after the signal; incomplete killed prefixes and exact cleanup/rollback
+remain explicit. Do not repeat those controls. Next is active DNS observation
+with the existing recorder, followed by remaining context/integrated paired
+workflow admission. Empty DNS evidence does not establish absence or coverage.
+
+**Nov17 neta-002 passes the socket lifecycle/actor/concurrency gate.** Reviewed
+all four receipts: all6 recorders exit0, socket counts agree with no reported
+loss,16 selected actors/112 control operations and actual concurrent same-UID
+exclusion verify. Work, exit7, cleanup and exact rollback pass. Close this bounded
+gate; no repetition or further healthy-path socket changes are needed. Next finite
+slice: owned network-recorder failure while work/peers continue. Active DNS,
+remaining context and integrated deterministic/agentic workflow admission still
+follow. Zero DNS records and7 unresolved broad process lifecycles remain explicit;
+no full workflow, scientific measurement, async-final-outcome or production
+promotion claim is made.
+
+**Ordered-lifecycle native artifacts ready (2026-11-17):** user supplied exact
+collector hashes, now selected in fresh `obsh-20261117-neta-002` inputs with the
+current independent traffic stimulus. Existing runtime and other source pins are
+reused. Next is this native gate and receipt review; no further build is needed.
+Actor, source cleanliness and full workflow qualification remain unclaimed.
+
 **Combined portable corrections pass (2026-11-17):** user reports actor and
 native-driver modules passing; all13 ordered lifecycle cases also pass. Scoped
 changes are staged. Next: source commit/pull, ordered-lifecycle-001 native build,
@@ -762,6 +827,30 @@ cross-host state ambiguity and repeated enabled/disabled-observer comparisons.
 The four measurement regressions and serial/parallel failure checks in the audit
 must run through the chosen final package path. No single mocked test establishes
 native non-interference or complete coverage.
+
+## Nov17 next bounded gate: owned network-recorder interruption
+
+**Connection native control completed.** All four connect-001 receipts pass work,
+surviving-source continuation, incomplete-prefix, cleanup and rollback checks.
+Transfer and connection crash controls are complete. Prepared fresh DNS-001
+inputs with unchanged binaries; only this third role remains in the crash gate.
+Do not conflate that gate with active DNS coverage or whole-workflow admission.
+
+**Transfer native control completed.** All four transfer-001 driver receipts
+pass work/continuation/incomplete-prefix/cleanup/rollback checks. Wrapper rc2 is
+an omitted network-failure result branch in its final assertion. Corrected that
+branch with explicit mode/role/incomplete-source tests; new portable tests are
+pending. Keep the retained native pass and original wrapper failure distinct;
+do not repeat transfer-001. Connect/shutdown and DNS interruption remain pending.
+
+Implementation now selects exactly one existing network recorder, checks exact
+process ownership, and signals only that recorder. Independent Slurm work must
+finish and surviving sources must record new activity after the signal. Raw
+inventory exceptions apply only to the killed recorder's absent terminal; its
+prefix remains incomplete. Portable regressions and fresh native runs for each
+of the three roles are pending. This is an independence gate, not a clean trace
+or complete P0-A claim. Reuse current artifacts; do not reopen the passed actor
+gate. Then return to remaining active DNS/context and paired-workflow checks.
 
 ## Schedule and stop conditions
 

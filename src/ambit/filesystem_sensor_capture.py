@@ -20,6 +20,7 @@ from .storage.jsonl_filesystem_sensor_records import write_filesystem_sensor_str
 
 
 FILESYSTEM_COLLECTOR_TERMINAL_V01 = "ambit.filesystem-collector-terminal/v0.1"
+FILESYSTEM_COLLECTOR_TERMINAL_V02 = "ambit.filesystem-collector-terminal/v0.2"
 _TERMINAL_FIELDS = {
     "abi_records_rejected",
     "disposition",
@@ -49,16 +50,26 @@ def _terminal_payload(payload: bytes) -> dict[str, object]:
         value = json.loads(payload)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise FilesystemCaptureFinalizationError("terminal report is invalid") from exc
-    if not isinstance(value, dict) or set(value) != _TERMINAL_FIELDS:
-        raise FilesystemCaptureFinalizationError("terminal report fields are not exact")
-    if value["schema_version"] != FILESYSTEM_COLLECTOR_TERMINAL_V01:
+    if not isinstance(value, dict):
+        raise FilesystemCaptureFinalizationError("terminal report is not an object")
+    version = value.get("schema_version")
+    if version not in (FILESYSTEM_COLLECTOR_TERMINAL_V01, FILESYSTEM_COLLECTOR_TERMINAL_V02):
         raise FilesystemCaptureFinalizationError("terminal report schema is unsupported")
+    extra = {"unadmitted_exits", "operation_boundary"} if version == FILESYSTEM_COLLECTOR_TERMINAL_V02 else set()
+    if set(value) != _TERMINAL_FIELDS | extra:
+        raise FilesystemCaptureFinalizationError("terminal report fields are not exact")
     if value["disposition"] not in {"clean", "detected-incomplete"}:
         raise FilesystemCaptureFinalizationError("terminal disposition is invalid")
-    for field in _COUNTER_FIELDS:
+    for field in _COUNTER_FIELDS | (extra - {"operation_boundary"}):
         counter = value[field]
         if isinstance(counter, bool) or not isinstance(counter, int) or counter < 0:
             raise FilesystemCaptureFinalizationError(f"terminal {field} is invalid")
+    if version == FILESYSTEM_COLLECTOR_TERMINAL_V02:
+        if (value["operation_boundary"] != "entry-admitted-openat"
+                or value["unadmitted_exits"] > value["syscall_exits_observed"]):
+            raise FilesystemCaptureFinalizationError("terminal operation boundary accounting is invalid")
+        if value["disposition"] == "clean" and value["runtime_status"] != 0:
+            raise FilesystemCaptureFinalizationError("clean terminal has a runtime failure")
     return value
 
 
@@ -107,6 +118,7 @@ def build_filesystem_sensor_stream_from_bytes(
         pending_misses=0,
         pending_update_failures=0,
         error_code=None,
+        operation_boundary=terminal.get("operation_boundary"),
     )
     status = (
         FilesystemSensorStatus.STOPPED
@@ -132,6 +144,8 @@ def build_filesystem_sensor_stream_from_bytes(
         userspace_write_failures=terminal["userspace_write_failures"],
         pending_misses=terminal["pending_misses"],
         pending_update_failures=terminal["pending_update_failures"],
+        operation_boundary=terminal.get("operation_boundary"),
+        unadmitted_exits=terminal.get("unadmitted_exits", 0),
         error_code=(
             None
             if status is FilesystemSensorStatus.STOPPED

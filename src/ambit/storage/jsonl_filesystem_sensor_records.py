@@ -35,6 +35,7 @@ from ..schemas.filesystem_sensor_records import (
 
 
 FILESYSTEM_SENSOR_JSONL_SCHEMA_V01 = "ambit.filesystem-sensor-jsonl/v0.1"
+FILESYSTEM_SENSOR_JSONL_SCHEMA_V02 = "ambit.filesystem-sensor-jsonl/v0.2"
 
 
 class FilesystemSensorRecordDecodeError(ValueError):
@@ -335,7 +336,7 @@ _COUNTERS = (
     "kernel_operations_observed", "ring_events_submitted",
     "ring_reservation_failures", "userspace_events_received",
     "abi_records_rejected", "events_written", "userspace_write_failures",
-    "pending_misses", "pending_update_failures",
+    "pending_misses", "pending_update_failures", "unadmitted_exits",
 )
 
 
@@ -344,13 +345,18 @@ def _health_data(value: FilesystemSensorHealth) -> dict[str, object]:
         "sensor_instance_id": value.sensor_instance_id,
         "status": value.status.value,
         "boot_ns": value.boot_ns,
-        **{field: getattr(value, field) for field in _COUNTERS},
+        **{field: getattr(value, field) for field in _COUNTERS if field != "unadmitted_exits"},
+        **({"operation_boundary": value.operation_boundary, "unadmitted_exits": value.unadmitted_exits}
+           if value.operation_boundary is not None else {}),
         "error_code": value.error_code,
     }
 
 
-def _parse_health(value: object) -> FilesystemSensorHealth:
-    data = _exact(value, _HEALTH_FIELDS, "health payload")
+def _parse_health(value: object, *, entry_boundary: bool = False) -> FilesystemSensorHealth:
+    extra = {"operation_boundary", "unadmitted_exits"} if entry_boundary else set()
+    data = _exact(value, _HEALTH_FIELDS | extra, "health payload")
+    if entry_boundary and data["operation_boundary"] != "entry-admitted-openat":
+        raise FilesystemSensorRecordDecodeError("v0.2 health requires explicit entry boundary")
     return FilesystemSensorHealth(
         sensor_instance_id=data["sensor_instance_id"],
         status=_enum(FilesystemSensorStatus, data["status"], "status"),
@@ -368,6 +374,8 @@ def _parse_health(value: object) -> FilesystemSensorHealth:
         pending_misses=data["pending_misses"],
         pending_update_failures=data["pending_update_failures"],
         error_code=data["error_code"],
+        operation_boundary=data.get("operation_boundary"),
+        unadmitted_exits=data.get("unadmitted_exits", 0),
     )
 
 
@@ -381,7 +389,9 @@ def _record_data(record: FilesystemSensorRecord) -> dict[str, object]:
     else:
         raise FilesystemSensorStreamValidationError("unsupported record type")
     return {
-        "schema_version": FILESYSTEM_SENSOR_JSONL_SCHEMA_V01,
+        "schema_version": (FILESYSTEM_SENSOR_JSONL_SCHEMA_V02
+                           if isinstance(record, FilesystemSensorHealth) and record.operation_boundary is not None
+                           else FILESYSTEM_SENSOR_JSONL_SCHEMA_V01),
         "record_kind": kind,
         "payload": payload,
     }
@@ -411,15 +421,18 @@ def decode_filesystem_sensor_record(payload: bytes) -> FilesystemSensorRecord:
         root = _exact(
             decoded, {"schema_version", "record_kind", "payload"}, "record"
         )
-        if root["schema_version"] != FILESYSTEM_SENSOR_JSONL_SCHEMA_V01:
+        version = root["schema_version"]
+        if version not in (FILESYSTEM_SENSOR_JSONL_SCHEMA_V01, FILESYSTEM_SENSOR_JSONL_SCHEMA_V02):
             raise FilesystemSensorRecordDecodeError("unsupported schema")
         kind = root["record_kind"]
+        if version == FILESYSTEM_SENSOR_JSONL_SCHEMA_V02 and kind != "health":
+            raise FilesystemSensorRecordDecodeError("v0.2 extends health only")
         if kind == "context":
             result = _parse_context(root["payload"])
         elif kind == "event":
             result = _parse_event(root["payload"])
         elif kind == "health":
-            result = _parse_health(root["payload"])
+            result = _parse_health(root["payload"], entry_boundary=version == FILESYSTEM_SENSOR_JSONL_SCHEMA_V02)
         else:
             raise FilesystemSensorRecordDecodeError("invalid record kind")
     except FilesystemSensorRecordDecodeError:
@@ -479,6 +492,8 @@ def validate_filesystem_sensor_stream(
                     )
         elif isinstance(record, FilesystemSensorHealth):
             sensor_id, boot_ns = record.sensor_instance_id, record.boot_ns
+            if record.operation_boundary != result[1].operation_boundary:
+                raise FilesystemSensorStreamValidationError("health accounting boundary changed within source")
             if index != 1 and record.status is FilesystemSensorStatus.STARTED:
                 raise FilesystemSensorStreamValidationError("started health must be unique")
             counters = tuple(getattr(record, field) for field in _COUNTERS)
