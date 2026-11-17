@@ -67,6 +67,46 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Next actionable gate: passive pair preparation and run, not socket expansion.**
+User explicitly prioritizes ordinary deterministic and genuine model-driven
+workflows after audit004. Added v02 prepare-only/run deployment using the existing
+passive pair generation; exact release mapping, ordinary Slurm launches, unchanged
+task/prompts/capabilities and explicit observer session provenance. New targeted
+regressions precede native use; YAML parses, Python/user tests and platform use
+are pending. Build one fresh production archive after tests, prepare the pair,
+activate a fresh reviewed host session, release once and audit task outcomes and
+attribution separately. Retain node11 unsupported-type uncertainty; no universal
+socket project, oracle revision or G admission is required to begin this diagnostic.
+
+**Live003 installed upgrade and continuation passed; audit004 bounded finding.**
+All fourteen activation receipts and the eight-rank job14650/new-launch14651
+continuation control were checked. Audit004 manifests verify on all hosts;
+thirteen hosts report clean recorder counters. Node11 transfer reports exactly
+one unsupported socket type, with its actor/type/workflow membership unknown.
+Do not erase this warning or infer background ownership; no universal socket
+coverage expansion is authorized by it. Return to passive paired-workflow
+integration and attribution, retaining unsupported observations as limitations.
+Full P0-A/P0-B/P1 admission and source semantic replay remain open.
+
+**Stage002 verified; reviewed upgrade support required before activation.** All
+fourteen staged manifests match full artifact/profile/release identities. The
+operator's old initial/same-version guard would reject the selected older passive
+release. Added exact prior bundle/runtime and successful-activation bindings,
+keeping strict live-byte comparison and rollback preimage. Portable upgrade
+regressions are pending; then use fresh live003 with stage002 and reviewed prior
+stage001/live002. No recorder rebuild is required. Keep installed source and
+paired-workflow verification as the next integration obligations.
+
+**Both remaining controlled network corrections are now native-qualified.**
+Reviewed all four net-recorder-diag-20261117-002 receipts: execution and independent
+replay agree. Non-socket blocked read no longer holds the network drain; failed
+unconnected send is retained with errno/identity and no invented peer; an actual
+open socket still remains incomplete. Together with completion-001 compatibility,
+the corrected component generation passes its scoped gates. Do not repeat them.
+Next build/stage/select the matching passive observer archive and qualified native
+pairs, then return to both workflow attribution audits. Full P0-A/P1 and scientific
+admission remain open; earlier pending entries below are historical checkpoints.
+
 **Remaining controlled diagnoses complete; corrective implementation pending
 qualification.** Four native three-case reports demonstrate false drain failure
 from an unverified pipe read and loss of an actual failed unconnected send. An

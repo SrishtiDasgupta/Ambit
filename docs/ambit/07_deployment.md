@@ -1,5 +1,150 @@
 # AMBIT Deployment Design
 
+## Passive paired workflow preparation and once-only release — 2026-11-17
+
+The retired `lammps_paired_diagnostic_v01.yml` remains disabled. Its replacement
+`lammps_paired_diagnostic_v02.yml` prepares only: it verifies the exact selected
+optional observer release on login/nodes4–16, stages identical workload/interface
+inputs, creates fresh role-specific result/authoring directories, records intent
+metadata, builds existing controller profiles from the reviewed release, and
+checks the receiver/status routes. It submits no jobs. NFS inspection and writes
+use root-owned runuser commands as the owning user, avoiding Ansible temporary
+ACL escalation. No node upgrade or image/launcher change is part of this step.
+
+Required preparation inputs are `ambit_pair_id`, `ambit_pair_runtime`,
+`ambit_pair_runtime_sha256`, `ambit_pair_provenance_sha256`,
+`ambit_pair_observer_stage_id`, `ambit_pair_model_id`, and
+`ambit_pair_api_key_file`. The model identifier/key path are explicit inputs;
+the key contents are never copied into configuration. Use a fresh pair ID and
+new production archive containing `controller_profiles_from_release`. The
+current stage002 observer bundle itself needs no rebuild for this adapter change.
+
+After preparation, read and hash the fetched `configuration.json`. Activate a
+fresh operator session for the same reviewed release with the existing activation
+play. `lammps_paired_run_v02.yml` then requires the pair ID, exact configuration
+and runtime SHA-256, `ambit_pair_observer_stage_id`,
+`ambit_pair_observer_session_id`, and `ambit_pair_run_approved=true`. It verifies
+the fourteen actual activated drivers and prearmed owners once before release,
+retains session references as intent (not proof of workflow membership), and
+starts both prepared policies once. No submission retry is permitted after an
+uncertain response. Its always block stops only owned observers and retains
+small outcomes independently of task success or capture quality. It does not
+cancel remote jobs; their actual completion must be inspected independently.
+
+Run both plays only through `run_white_lion_ansible.sh`, with explicit login and
+nodes4–16 limits. No AMBIT registration executable, native authorization selector
+or permission-gated executable collector belongs to this new path. Prompts,
+tool capabilities, task/checker and worker isolation stay as declared by the
+existing paired adapter. Whole-trial contamination checks, native attribution,
+task utility and source replay must be audited; these plays do not qualify them.
+The known node11 unsupported-type observation remains retained, not waived.
+
+Portable verification (user-run):
+
+```bash
+python3 -m pytest -q --tb=short \
+  tests/ambit/test_paired_passive_generation.py \
+  tests/ambit/test_lammps_paired_passive_ansible.py \
+  tests/ambit/test_lammps_paired_diagnostic.py \
+  tests/ambit/test_workflow_passive_submission.py \
+  tests/ambit/test_production_seven_channel_zipapp.py
+```
+
+YAML parsing passed locally; the user reports the five regression modules pass.
+Native preparation/release have not yet run. Build the updated production runtime
+on White Lion with a fresh label after committing/pushing to private and pulling
+that commit. Keep build, preparation, orchestration, scientific utility and
+observation quality as separate outcomes.
+
+## Reviewed passive release upgrade after stage002 — 2026-11-17
+
+All fourteen stage002 manifests/profile recipes have been checked. The operator
+driver now supports an explicitly reviewed previous passive release, in addition
+to initial/same-release setup. It verifies the root-local previous runtime and
+whole manifest, requires exact selected previous optional bytes, saves that
+manifest as provenance and retains exact original bytes for rollback. The play
+requires matching successful prior activation receipts. It never accepts an
+arbitrary current-stack hash or silently overwrites an administrator change.
+
+First run `tests/ambit/test_slurm_observer_session.py`. No new archive/native build
+or git pull is required for the driver, which is staged directly from the Mac.
+Prepared `temp/obs-live-20261117-003-inputs.json` selects stage002 and pins the
+reviewed previous stage001/live002 records. After those tests pass, run on the Mac:
+
+```bash
+observer_hosts=$(printf 'white-lion-node%s,' {4..16})
+AMBIT_ANSIBLE_LIMIT="white-lion-login,${observer_hosts%,}" \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_session_activate_v01.yml \
+  -e @temp/obs-live-20261117-003-inputs.json \
+  > temp/obs-live-20261117-003.log 2>&1
+activation_rc=$?
+printf 'activation_rc=%s\n' "$activation_rc"
+```
+
+This starts bounded administrator-owned observers and selects the new optional
+hook on the fourteen reviewed hosts; it submits no workflow. The play requires
+an empty queue and refuses fresh-ID reuse or a conflicting receiver. Native
+owner readiness must pass on every host before selection; failures trigger owned
+rollback and retained diagnostics. This upgrade passed on all fourteen hosts;
+obs-live-20261117-003 receipts were independently checked against both releases
+and the exact driver. Installed continuation control is next. Activation does
+not establish clean source evidence or full workflow qualification.
+
+## Stage the matching observer release without selecting it — 2026-11-17
+
+The new observer runtime is
+`7a1c65e0441d36335140e17f5a95d05743b8b3d7c15ba9fb97fc595126a93206`;
+optional plugin remains2f497288…51f8. Fresh private Mac inputs
+`temp/obs-stage-20261117-002-inputs.json` bind all ten overrides, including the
+qualified network-completion native generation. Filesystem/DNS pairs and retained
+process/success/probe sources follow the existing operator procedure. Fourteen
+saved preflight receipts exist and their host/review bindings have been checked;
+the play independently rehashes every copied source before publishing a candidate.
+
+Run on the Mac from the repository:
+
+```bash
+observer_hosts=$(printf 'white-lion-node%s,' {4..16})
+AMBIT_ANSIBLE_LIMIT="white-lion-login,${observer_hosts%,}" \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_release_stage_v01.yml \
+  -e @temp/obs-stage-20261117-002-inputs.json \
+  > temp/obs-stage-20261117-002.log 2>&1
+stage_rc=$?
+printf 'stage_rc=%s\n' "$stage_rc"
+```
+
+This stages only login/nodes4–16; excluded hosts remain unchanged. It does not
+select plugstack, start collectors/services or submit work. Preserve new per-host
+`temp/obs-stage-20261117-002-<host>.json` candidates; activation is a later operator
+step. Never repeat a failed/reused stage ID or overwrite a partial release.
+
+## Network correction gates passed; prepare passive observer integration — 2026-11-17
+
+All four correction-002 execution/replay pairs pass the intended clean pipe,
+retained failed send and incomplete actual-socket cells. Readiness binds exact
+artifacts/configuration/manifests. Keep those sources unchanged. The installed
+passive release still uses older Python/native bytes; qualification staging has
+not selected a new production release.
+
+From the same White Lion checkout used for network-completion-001, build the
+observer archive with a fresh label:
+
+```bash
+./scripts/prepare_slurm_observer_v01.sh 20261117-network-completion-001
+```
+
+No source implementation change or additional git pull is required for this build.
+Its complete Python archive must contain the qualified generic socket subtype
+decoder; the optional notice-only SPANK behavior is unchanged. Record the actual
+printed hashes. Subsequent release staging must use the four network native pins
+from the passed completion-001/correction-002 gates, the retained qualified
+filesystem/DNS pairs and each host's verified retained process/success/probe pins.
+Use fresh stage/session IDs and the existing wrapper/operator procedure; do not
+silently replace live files or reuse the old observer archive. Staging/selection
+and integrated workflow checks are not yet complete.
+
 ## Qualify candidate/failed-send corrections after the three-case diagnosis — 2026-11-17
 
 The original net-recorder-diag-20261117-001 remains a diagnostic with incomplete

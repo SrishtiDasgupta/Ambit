@@ -1,5 +1,47 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Passive pair deployment retains existing observation schemas — 2026-11-17
+
+The v02 pair deployment selects `ambit.lammps-paired-diagnostic-config/v0.2`:
+registration source removed, passive-hook source required; old v01 remains
+historical and cannot start new work. A verified immutable observer release maps
+to existing controller process/filesystem/network v0.1 and passive executable
+profile v0.3. Neither source record semantics nor normalization changes here.
+The mapping rejects inconsistent release recipes and starts no collectors.
+The Mac operator receipt `ambit.paired-observation-intent/v0.1` records pair ID,
+configuration/runtime digests and per-host session/release/driver references.
+Its workflow_attribution remains not-established; it is not native job membership
+or a measurement package. Failed/unknown program outcomes, recorder stop failures
+and raw-source quality stay separate. Native deployment and pair audit are pending.
+
+## Operator upgrade provenance is separate from observation schemas — 2026-11-17
+
+The standalone administrator driver accepts paired `--previous-release-id` and
+`--previous-runtime-sha256` only for prepare. Complete previous-bundle verification
+and exact current optional-stack comparison precede session/unit publication.
+The play additionally binds the per-host prior successful activation and manifest.
+Prepared receipts add `previous_release_id`; upgraded sessions retain protected
+`previous-release.json` next to the unchanged plan and exact original stack bytes.
+Rollback still compares actual current bytes before restoring the saved preimage.
+Optional arguments preserve initial and same-release preparation without a
+previous manifest. Missing/mismatched pairs, foreign prior activation or changed
+stack bytes fail closed. No sensor, source health, workflow or normalization
+schema changes occur in this operator-only correction. Actual installed upgrade
+has not yet been qualified.
+
+## Failed-peerless-send representation scoped native-qualified — 2026-11-17
+
+Four net-recorder-diag-20261117-002 receipts validate subtype3, sensor/JSONv0.4
+and canonical producer0.3 for the controlled failed unconnected UDP send. Native
+errno89, task/socket identity and absent destination/byte count survive saved
+source replay. Positive outcome is never invented. Candidate separation also
+qualifies clean non-socket source closure and preservation of the actual open
+socket boundary. Exact pins are in readiness; peerless shutdown and other
+families/errors remain represented/C-tested, not established by these native cells.
+Installed observer archives must include the matching generic subtype dispatcher
+before these binaries are selected. Old subtype1/2 bytes and failed terminals
+are not changed or promoted by this qualification.
+
 ## Explicit failed socket call with verified peer absence — 2026-11-17
 
 ABI3 retains its 352-byte layout. Subtype3 admits only failed send/shutdown with

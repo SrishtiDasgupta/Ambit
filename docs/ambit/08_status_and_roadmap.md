@@ -1,5 +1,91 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-17 — Passive pair focused regressions passed
+
+User reports all five requested modules pass: passive pair generation, v02
+deployment, existing pair behavior, ordinary passive submissions and archive
+packaging. Next is a fresh production archive from the synchronized private
+commit, then native prepare-only staging and the once-only two-policy run.
+No native paired-workflow or scientific result is established by these tests.
+
+## 2026-11-17 — Passive pair deployment prepared without expanding sensors
+
+Following audit004, user prioritizes actual paired workflows over universal
+socket coverage. Added v02 prepare-only and once-only run plays using the existing
+passive adapter, reviewed releases and unchanged workload/prompts. Exact release
+mapping supplies controller profiles; run sessions are operator references, not
+workflow identity. Separate diagnostics retain actual outcomes and stop only
+owned observers. Both YAML files parse. Python regression execution, fresh
+production archive, native preparation and first passive pair remain pending.
+
+## 2026-11-17 — Installed audit004 isolates one unsupported socket type
+
+All fourteen retained manifests verify; thirteen hosts report clean counters.
+Node11 network-transfer correctly reports incomplete after one unsupported
+socket type (stderr detail counter), not a demonstrated map-write failure.
+Admitted operation counts agree; unsupported operation identity/membership is
+unknown. No raw evidence or counter changed. Continuation remains passed.
+Next is passive paired workflow integration/attribution, retaining the limitation
+rather than treating whole-host counter cleanliness as universal visibility.
+
+## 2026-11-17 — Updated observer continuation verified
+
+User reports continuation_rc=0. Independently checked control003: fourteen stop
+receipts, job14650 still RUNNING after stop then completing its eight-rank step
+0:0, and subsequent launch14651 returning zero with all eight ranks. Prepared
+read-only audit004 for live003/stage002. No clean trace or full workflow claim
+follows from continuation alone; observers are now stopped.
+
+## 2026-11-17 — Fourteen-host passive observer upgrade activated
+
+User reports upgrade tests passed and activation_rc=0. Checked all fourteen
+obs-live-20261117-003 receipts: exact stage002 releases, verified previous release,
+six collectors ready, optional hook selected, zero jobs submitted. Prepared fresh
+obs-cont-20261117-003 inputs to test ordinary work continuing after observer stop
+and a subsequent launch. That control and integrated source audit remain pending;
+activation alone establishes neither full workflow success nor trace quality.
+
+## 2026-11-17 — Updated observer release staged; upgrade safety checked before activation
+
+All fourteen stage002 manifests independently match exact artifact pins, release
+recipes, capture profiles and optional stack bytes. Login804c666a…17fea and
+compute28443aa9…2faad are staged candidates only. Before activation, identified
+the initial-install/same-release-only operator guard. Added explicit root-verified
+previous bundle pins and prior successful-activation checks so a normal reviewed
+upgrade is supported without permitting arbitrary configuration replacement.
+Regression tests and native activation are pending. Recorder bytes remain those
+already qualified; the changed administrator driver needs no archive rebuild.
+
+## 2026-11-17 — Updated passive observer bundle prepared for staging
+
+Reproducible observer archive7a1c65e0…93206 includes the current socket decoders;
+notice-only plugin bytes remain2f497288…51f8. Prepared fresh stage002 inputs for
+login/nodes4–16, binding the qualified network generation and retained source
+pairs. Actual root-local staging, selection and integrated workflow checks remain
+pending. This preparation starts no services, collectors or jobs.
+
+## 2026-11-17 — Both remaining controlled recorder corrections native-qualified
+
+Reviewed four correction-mode run/replay pairs: exact equality and scoped pass.
+Blocked pipe read closes cleanly without network events; failed unconnected UDP
+send retains errno89, identity and absent destination through normalization;
+actual open socket read correctly stays incomplete. Fixtures continue after
+recorder stop. Readiness records exact driver/configuration/artifact/manifest pins.
+
+The corrected component generation is ready for passive observer integration.
+Next build its observer archive, stage the new native/Python bundle and return
+to deterministic/model-driven workflow attribution checks. These component gates
+do not establish installed-release or whole-workflow admission, and historical
+failed evidence remains unchanged.
+
+## 2026-11-17 — New network generation passes prior-behavior compatibility gate
+
+All four completion-001 run/replay receipts agree and report clean sources,
+eight shutdown and six transfer occurrences. Readiness records runtime/config
+and manifest pins. Next run the three correction cells in expectation-checking
+mode using the same installed generation and a fresh evidence ID. No native
+claim for those new cells, observer deployment or complete workflow follows yet.
+
 ## 2026-11-17 — Controlled remaining-network diagnosis complete; corrections implemented
 
 Four native reports reproduce a false drain timeout from a blocked non-socket

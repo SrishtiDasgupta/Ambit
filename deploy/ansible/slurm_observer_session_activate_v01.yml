@@ -9,6 +9,8 @@
   vars:
     observer_session_id: obs-live-20261117-001
     observer_session_stage_id: obs-stage-20261117-001
+    observer_session_previous_stage_id: ''
+    observer_session_previous_session_id: ''
     observer_session_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
     observer_session_assets: '/var/lib/ambit/deployment/slurm-observer/{{ observer_session_id }}'
     observer_session_driver: '{{ observer_session_assets }}/session.py'
@@ -21,6 +23,10 @@
           - ansible_play_hosts_all | sort == observer_session_hosts | sort
           - observer_session_id is match('^obs-live-[a-z0-9-]{1,36}$')
           - observer_session_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - >-
+            (observer_session_previous_stage_id == '' and observer_session_previous_session_id == '') or
+            (observer_session_previous_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$') and
+             observer_session_previous_session_id is match('^obs-live-[a-z0-9-]{1,36}$'))
         fail_msg: This starts bounded operator-owned observers and changes the managed AMBIT hook. No workflow is submitted. Use a fresh ID and run only when the cluster queue is empty.
 
     - name: Bind this host's reviewed staged candidate
@@ -34,6 +40,39 @@
           - observer_session_release.activation == 'disabled'
           - observer_session_release.release_id is match('^[0-9a-f]{64}$')
           - observer_session_release.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
+
+    - name: Initialize initial-install or same-release preparation arguments
+      ansible.builtin.set_fact:
+        observer_session_previous_arguments: []
+
+    - name: Load explicitly reviewed previous release and successful activation
+      ansible.builtin.set_fact:
+        observer_session_previous_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_previous_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+        observer_session_previous_activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_previous_session_id + "-" + inventory_hostname + ".json") | from_json }}'
+      when: observer_session_previous_stage_id | length > 0
+
+    - name: Require the reviewed previous activation and release identity
+      ansible.builtin.assert:
+        that:
+          - observer_session_previous_activation.host == inventory_hostname
+          - observer_session_previous_activation.session_id == observer_session_previous_session_id
+          - observer_session_previous_activation.release_id == observer_session_previous_release.release_id
+          - observer_session_previous_activation.all_hosts_activated | bool
+          - observer_session_previous_activation.activation.rc == 0
+          - (observer_session_previous_activation.activation.stdout | from_json).verification == 'optional-hook-selected'
+          - observer_session_previous_release.schema_version == 'ambit.slurm-observer-release/v0.1'
+          - observer_session_previous_release.release_id is match('^[0-9a-f]{64}$')
+          - observer_session_previous_release.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
+      when: observer_session_previous_stage_id | length > 0
+
+    - name: Pin the exact previous bundle for root-local verification before any change
+      ansible.builtin.set_fact:
+        observer_session_previous_arguments:
+          - --previous-release-id
+          - '{{ observer_session_previous_release.release_id }}'
+          - --previous-runtime-sha256
+          - '{{ observer_session_previous_release.artifacts["runtime.pyz"] }}'
+      when: observer_session_previous_stage_id | length > 0
 
     - name: Inspect the fresh controller receipt path
       ansible.builtin.stat:
@@ -146,7 +185,7 @@
 
     - name: Prepare exact new units and retain the previous managed configuration
       ansible.builtin.command:
-        argv: '{{ ["/usr/bin/python3.10", "-I", "-S", observer_session_driver, "prepare"] + observer_session_arguments }}'
+        argv: '{{ ["/usr/bin/python3.10", "-I", "-S", observer_session_driver, "prepare"] + observer_session_arguments + observer_session_previous_arguments }}'
         chdir: /
       failed_when: false
       register: observer_session_prepare

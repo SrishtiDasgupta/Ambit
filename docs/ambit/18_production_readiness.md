@@ -1,5 +1,162 @@
 # AMBIT Production Readiness and Release Gates
 
+## Passive paired workflow deployment tests passed; native run pending — 2026-11-17
+
+New v02 preparation/run plays connect the existing passive pair generation to
+the reviewed observer release, without reviving the disabled v01 path. Preparation
+submits no jobs; once-only release binds fresh operator sessions separately from
+controller inputs and stops only owned observers afterward. Existing controller
+profile schemas are derived from an exact release recipe; no new sensor or
+protocol support is added. Explicit model/key-path inputs preserve existing
+prompts and capabilities. New regressions exercise real profile decoders and the
+actual Jinja configuration expression, stale release rejection, embedded Python
+compilation and no-retry/owned-stop deployment boundaries. YAML parsing passed;
+the user reports all five requested regression modules pass. Fresh archive build,
+preparation and the deterministic/real agentic pair remain pending. Do not claim
+full isolation, attribution or utility.
+
+## Installed-source audit004: thirteen clean hosts; one explicit unsupported type — 2026-11-17
+
+Independently inspected all fourteen obs-audit-20261117-004 reports, bound to
+live003 activation/release/driver receipts. Both manifests on every host report
+exact inventory/digest verification; no audit errors or capture budget overruns.
+All emitted/submitted/received/written counts agree. Thirteen hosts have clean
+reported recorder counters. Node11 network-transfer exits1/detected-incomplete:
+pending_update_failures=1; retained stderr narrows this to
+detail_capture_failures=1/detail_unsupported_socket_type=1, with zero entry,
+join, map-update and peer-resolution failures. Its 3419 admitted operations
+were written; this does not account for the unsupported operation. Capture
+manifest: `9d5e7b9d6755b00504eaa576766ca421c55a71786a7b90937f35ee47686132cf`.
+The actor, exact socket type and workflow membership are not established by
+these counters. Do not call it a map-capacity failure or assign it to background
+work. Retain this limitation; do not suppress it, exclude the node to obtain
+green counters, or expand the sensor family without scope review. Whole-source
+semantic replay remains not performed; workflow attribution remains unestablished.
+Next obligation is the passive paired-workflow path and attribution inventory,
+with this unsupported observation explicitly retained.
+
+## Updated installed observer continuation passed — 2026-11-17
+
+Checked obs-cont-20261117-003: all fourteen owned observers stopped with zero
+workload signals reported; job14650 remained RUNNING afterward and its four-node,
+eight-rank step completed 0:0. Subsequent ordinary launch14651 returned zero with
+all eight distinct rank markers. This qualifies the scoped installed-hook
+continuation control for live003/stage002, not full workflow observation.
+Observers remain stopped and the optional hook selected. Read-only retained-source
+audit obs-audit-20261117-004 is prepared but has not run; record loss, rejection
+and closure quality remain to be checked before the paired workflow test.
+
+## Updated passive observer activated on fourteen hosts — 2026-11-17
+
+User reports upgrade regressions passed and activation_rc=0. Independently checked
+all fourteen obs-live-20261117-003 receipts against stage002 and prior stage001:
+prepare, readiness and activation returned zero; each host reported all six
+collectors with process identities and the new optional hook selected. No jobs
+were submitted. Operator driver SHA-256 is
+`d9d9ba4507ed01dbfaf376ea313d978207bef4920452c59a8cbe5a6bd622aa7e`.
+Installed continuation control obs-cont-20261117-003 is prepared, not run.
+Source cleanliness, workflow attribution and full workflow qualification remain
+unestablished by activation alone.
+
+## Fourteen updated bundles staged; exact prior-release upgrade guard added — 2026-11-17
+
+Reviewed all fourteen obs-stage-20261117-002 receipts against all fifteen requested
+or per-host retained pins. Recomputed release recipe hashes and complete capture
+profiles; exact optional stack bytes agree. Login candidate:
+`804c666a7f8f220b48c289cf6e6d92a6575700a2e9ab09c91bc65250e7717fea`.
+Compute candidate (nodes4–16):
+`28443aa9abe789c69a00bf506158b0fb93de7bb153cb8c3e884b353500a2faad`.
+All candidates remain disabled; staging neither selects hooks nor starts observers.
+
+Pre-activation inspection found the operator driver accepted the legacy initial
+slot or the same release only, so it would reject the expected previous passive
+release. Added explicit previous-release/runtime pins to prepare. The play binds
+each prior successful activation to its reviewed manifest; the root driver
+rehashes that previous runtime, verifies the complete previous bundle, and requires
+the exact previous optional stack before writes. Unknown/admin-changed bytes
+remain refused. The saved original bytes remain the rollback preimage.
+Initial/same-release behavior remains supported without upgrade arguments.
+
+Upgrade regressions cover exact old/new switching and rollback on actual temporary
+files, wrong previous release/host/activation, extra stack content, and intervening
+administrator edits. User-run result is pending. The driver is staged from the
+Mac, so no recorder/runtime rebuild is needed. Fresh obs-live-20261117-003 inputs
+bind stage002 and the prior stage001/session002 activation. Native activation and
+integrated source/workflow checks remain pending; no attempt has been made yet.
+
+## Matching passive observer archive built; release staging next — 2026-11-17
+
+User's reproducible `slurm-observer-20261117-network-completion-001` build has
+matching first/second Python archive hash
+`7a1c65e0441d36335140e17f5a95d05743b8b3d7c15ba9fb97fc595126a93206`.
+Optional notice-only plugin remains
+`2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8`;
+build provenance is
+`a82c503f1e75d079a163ecb33e2d1bc50b730d0c4a2c7c97d1155f3bc47e10e7`.
+Prepared fresh obs-stage-20261117-002 inputs with these bytes, the four qualified
+network-completion native pins, retained qualified filesystem/DNS pairs and the
+five per-host process/success/probe roles from existing preflight receipts. Checked
+all ten override roles and fourteen retained inventories locally. Root-local
+copies are independently rehashed by staging; old receipts are source selectors,
+not proof of current bytes or activation. No staging/selection pass exists yet.
+
+## Both controlled remaining-network corrections pass natively — 2026-11-17
+
+Reviewed all four net-recorder-diag-20261117-002 execution and independent replay
+receipts. Both rc0, exact reports agree, verification=scoped-correction-pass and
+independent_semantic_replay=pass. Driver:
+`e84afbd248f5b3614ccfac237b84e1eb688b051eb9b986b7714a2d770bd2d19e`.
+Configuration:
+`1b8aae0d9fa686abf16033518e9fccadf611fa02952ac477433a5a422ba38700`.
+The qualified inputs are completion-001 runtime
+`735dd28304faced9ec38ba4b1b99e2cc6e1a19c621ca8cad1af06b1303243f06`,
+shutdown collector/BPF
+`d40e3d12222e35fdf593f42536071bd06aa3311be187fb66010b1afb7badcf20` /
+`05ac120773a983238155d9b3790a2880b5c6390b1b9de8106c6147a5eeb72a28`,
+and transfer collector/BPF
+`508297b911f906a28705bdee3545b3a9e4c6ac64193679fe2bd2d75e7ff5916e` /
+`59344adddea9b0686717a8eed7392375cb94383e5641c8e6e9d1c4760c01745c`.
+
+On every host the blocked pipe has clean source closure, zero network entries and
+zero events while the controlled read finishes after recorder stop. Unconnected
+UDP write has one cleanly retained failed send, actual errno89, matching native
+actor/cgroup/namespace/fd/cookie and explicit absent peer/byte count. Producer0.3
+normalization and sealed-file replay agree. Genuine blocked socket read remains
+explicitly incomplete (runtime80, one entry/no exit) and finishes after recorder
+stop. No other loss is admitted as part of that expected incomplete boundary.
+
+| Host | Retained manifest SHA256 |
+|---|---|
+| white-lion-node4 | 23f65cd30b69d51dbbf463ff53f03b15eb949b5ca4b6199ddcd5a2022e46002e |
+| white-lion-node5 | 43c93edb0fa615bfbb683dd41b205025ebd259f2bd2b6419fd38be2c0358165b |
+| white-lion-node6 | 92e5fe7fa084fc2970dd9959eda9dba803c9e536f005e4815d9c7180b65c19fe |
+| white-lion-node7 | 0be5508156c8ad90c668319c7fb0b0a5265492ba2ea97f2638e3bc5ad9548715 |
+
+This closes the two controlled correction cells. It does not reconstruct old
+audit003 actors, qualify all socket families/errors or peerless shutdown on Linux,
+or claim all observations finish within a finite capture window. Historical
+incomplete sources are unchanged. Next package the matching Python decoder into
+a new passive observer release, bind these exact native pairs, stage and select
+the release through the operator procedure, then audit paired ordinary workflows.
+Installed observer integration and complete workflow/scientific admission remain open.
+
+## Completion-001 compatibility check passes; correction cells next — 2026-11-17
+
+Reviewed the four nodes4–7 completion-001 execution/replay receipts: both rc0,
+exact reports agree, shutdown/transfer sources clean with eight/six required
+occurrences. This checks previous disconnect/reconnect behavior on the changed
+generation; it does not yet exercise the new blocked-pipe/peerless-failure cells.
+Qualification: `network-socket-subtree-qualification-completion-20261117-001`.
+Configuration: `1b8aae0d9fa686abf16033518e9fccadf611fa02952ac477433a5a422ba38700`.
+Runtime: `735dd28304faced9ec38ba4b1b99e2cc6e1a19c621ca8cad1af06b1303243f06`.
+Manifests: node4 `ebc2f5eb927366f4ff9fc9b228f1a75f1ba061d80793468eae002991cc4ab6ba`;
+node5 `8d436f3007ac1a2c13521a57fd729031ad16669590044a5dc60402b26c3bacec`;
+node6 `b33e0b862210d4d93166bfd35ebba1ed2f5e4d2b4f9f08d5abcd6dd61e091771`;
+node7 `d72b8e30f2201c3726131ad7ef2219f43e78c1abbbd8a7868385818c3ba46afb`.
+Next correction-mode gate uses these exact installed sources and fresh ID
+`net-recorder-diag-20261117-002`; no rebuild is required. Observer integration
+and complete workflow admission remain open.
+
 ## Remaining-recorder diagnosis establishes two controlled defects — 2026-11-17
 
 Reviewed all four net-recorder-diag-20261117-001 reports (driver

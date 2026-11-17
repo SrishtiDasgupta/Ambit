@@ -109,6 +109,47 @@ def receiver_configuration(cfg: dict) -> dict:
                 execution_uid=cfg['execution_uid'], execution_gid=cfg['execution_gid'])
 
 
+def controller_profiles_from_release(release: dict) -> dict[str, dict]:
+    """Map an operator-verified immutable bundle into existing controller profiles.
+
+    This pure mapping starts no collectors and accepts no policy inputs. The
+    caller must verify the installed bundle bytes with verify_release first.
+    Rebuilding its recipe here also refuses inconsistent retained manifests.
+    """
+    from .slurm_observer_release import build_release
+    from .slurm_observer_capture import network_configuration
+    from .process_channel_runtime import (
+        PROCESS_CHANNEL_RING_CAPACITY_BYTES_V01, PROCESS_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01,
+    )
+    from .filesystem_channel_runtime import (
+        FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01, FILESYSTEM_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01,
+    )
+    if not isinstance(release, dict) or release != build_release(release.get('artifacts')):
+        raise ValueError('controller profiles require an exact observer release recipe')
+    source = release['capture_profile']
+    bounds = {key: source[key] for key in ('readiness_timeout_seconds', 'stop_timeout_seconds')}
+    profiles = {}
+    for role, ring, drain in (
+        ('process', PROCESS_CHANNEL_RING_CAPACITY_BYTES_V01, PROCESS_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01),
+        ('filesystem', FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01, FILESYSTEM_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01),
+    ):
+        profile = dict(schema_version=f'ambit.controller-{role}-capture-profile/v0.1',
+            ring_capacity_bytes=ring, drain_interval_microseconds=drain, **bounds)
+        for target, native in (('collector', role+'_collector'), ('bpf_object', role+'_bpf'),
+                               ('cgroup_probe', 'cgroup_probe')):
+            profile[target], profile[target+'_sha256'] = source[native], source[native+'_sha256']
+        profiles[role] = profile
+    executable = dict(schema_version='ambit.controller-executable-capture-profile/v0.3',
+        ring_capacity_bytes=4194304, poll_milliseconds=10, **bounds)
+    for name in ('successful_exec_collector', 'successful_exec_bpf', 'cgroup_probe'):
+        executable[name], executable[name+'_sha256'] = source[name], source[name+'_sha256']
+    profiles['executable'] = executable
+    profiles['network'] = dict(schema_version='ambit.controller-network-capture-profile/v0.1',
+        producers=network_configuration(source, {'target_cgroup_id': 1})['producers'],
+        dns_server_port=source['dns_server_port'], **bounds)
+    return profiles
+
+
 def evidence_root(cfg: dict) -> Path:
     return Path('/var/lib/ambit/qualification-evidence') / cfg['pair_id']
 

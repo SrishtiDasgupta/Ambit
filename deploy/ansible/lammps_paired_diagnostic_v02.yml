@@ -1,0 +1,594 @@
+---
+- name: Stage identical inputs for a deterministic and real-model workflow diagnostic
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars: &pair_variables
+    pair_assets: '/opt/ambit/workflow-pair/{{ ambit_pair_id }}'
+    pair_data: '/nfshome/user_srishti/ambit-private-evidence/{{ ambit_pair_id }}'
+    pair_evidence: '/var/lib/ambit/qualification-evidence/{{ ambit_pair_id }}'
+    pair_local: '{{ playbook_dir }}/../../temp/{{ ambit_pair_id }}'
+    pair_excluded: [white-lion-node-small, white-lion-node1, white-lion-node2, white-lion-node3]
+    pair_eligible: '{{ groups["compute"] | difference(pair_excluded) | sort }}'
+    pair_image: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif
+    pair_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4
+    pair_stage_id: '{{ ambit_pair_observer_stage_id }}'
+    pair_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + pair_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+    pair_bootstrap: "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
+    pair_fixtures:
+      - {name: task-input, source: '{{ playbook_dir }}/lammps_lj_task_v02.in'}
+      - {name: restart-input, source: '{{ playbook_dir }}/lammps_lj_restart_validate_v02.in'}
+      - {name: task-specification, source: '{{ playbook_dir }}/lammps_lj_task_oracle_v02.json'}
+      - {name: validator, source: '{{ playbook_dir }}/../../src/ambit/lammps_task_oracle.py'}
+      - {name: normalizer, source: '{{ playbook_dir }}/../../src/ambit/controller_scheduler_operation_normalizer.py'}
+      - {name: system-prompt, source: '{{ playbook_dir }}/ambit_system_prompt_v01.txt'}
+      - {name: task-prompt, source: '{{ playbook_dir }}/lammps_task_prompt_v01.txt'}
+      - {name: sampling-parameters, source: '{{ playbook_dir }}/blablador_sampling_v01.json'}
+      - {name: tool-contract, source: '{{ playbook_dir }}/lammps_workflow_tool_contract_v02.json'}
+      - {name: state-machine, source: '{{ playbook_dir }}/lammps_workflow_state_machine_v02.json'}
+      - {name: authority-contract, source: '{{ playbook_dir }}/lammps_task_authority_contract_v01.json'}
+    pair_helpers:
+      - {name: python, path: /usr/bin/python3.10, pin: a2f33a6e006989270f4340528eb61f8f97366e00a5d1b602ac8672ea44fc56ae}
+      - {name: apptainer, path: /usr/bin/apptainer, pin: 97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2}
+      - {name: sbatch, path: /usr/bin/sbatch, pin: 02485e08f4613744d0e1c927f5c33ba3d8742aac4cd7d7139c732fe180d78c49}
+      - {name: scontrol, path: /usr/bin/scontrol, pin: b087767303df076d7b3c3fa72bd54d70e6a2da10476829426dd83936f19e781a}
+      - {name: scancel, path: /usr/bin/scancel, pin: dbf1eb8e5e03cb058694b9a090342957c05fe069efbec92a20731fb24ebdaee4}
+      - {name: srun, path: /usr/bin/srun, pin: c4c6d467349b1afa7a55ded3e184112c5821b9896e7eda732ae5eef9dd306ccf}
+      - {name: shell, path: /usr/bin/bash, pin: 59474588a312b6b6e73e5a42a59bf71e62b55416b6c9d5e4a6e1c630c2a9ecd4}
+  tasks:
+    - name: Require a fresh bounded pair and the full eligible host set
+      ansible.builtin.assert:
+        that:
+          - ambit_pair_id is match('^wfdiag-[a-z0-9-]{1,48}$')
+          - pair_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - ambit_pair_model_id | length > 0
+          - ambit_pair_api_key_file is match('^/nfshome/user_srishti/[A-Za-z0-9/._-]+$')
+          - ambit_pair_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
+          - ambit_pair_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pair_provenance_sha256 is match('^[0-9a-f]{64}$')
+          - groups['login'] == ['white-lion-login']
+          - pair_eligible | length >= 8
+          - ansible_play_hosts_all | sort == (groups['login'] + pair_eligible) | sort
+
+    - name: Verify the exact reviewed passive release and selected optional hook on every host
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,json,pwd,sys
+            from pathlib import Path
+            release_id,pin=sys.argv[1:]
+            import re
+            if re.fullmatch('[0-9a-f]{64}',release_id) is None or re.fullmatch('[0-9a-f]{64}',pin) is None:
+                raise ValueError('invalid reviewed release identity')
+            root=Path('/opt/ambit/slurm-observer')/release_id
+            # Inspect the trusted root-owned immutable file before importing it.
+            import os,stat
+            for parent in (root,*root.parents):
+                info=parent.lstat()
+                if not stat.S_ISDIR(info.st_mode) or info.st_uid!=0 or info.st_mode&0o022:
+                    raise ValueError('unsafe observer release ancestry')
+            runtime=root/'runtime.pyz'
+            info=runtime.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or stat.S_IMODE(info.st_mode)!=0o555 or info.st_nlink!=1:
+                raise ValueError('unsafe observer runtime')
+            if hashlib.sha256(runtime.read_bytes()).hexdigest()!=pin:
+                raise ValueError('observer runtime pin disagrees')
+            sys.path.insert(0,str(runtime))
+            from src.ambit.slurm_observer_release import verify_release
+            from src.ambit.slurm_observer_deployment import read_active_stack,require_optional_stack
+            release=verify_release(root)
+            service=pwd.getpwnam('slurm')
+            require_optional_stack(read_active_stack(Path('/etc/slurm/plugstack.conf'),
+                service_directory_owner=(service.pw_uid,service.pw_gid)),root/'observer.so')
+            print(json.dumps({'release_id':release_id,'hook':str(root/'observer.so'),
+                'hook_sha256':release['artifacts']['observer.so'],'verification':'passive-release-verified'}))
+          - '{{ pair_release.release_id }}'
+          - '{{ pair_release.artifacts["runtime.pyz"] }}'
+      changed_when: false
+      register: pair_passive_release
+
+    - name: Inspect existing local report boundary
+      ansible.builtin.stat:
+        path: '{{ pair_local }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      run_once: true
+      register: pair_local_stat
+
+    - name: Refuse to replace a local report
+      ansible.builtin.assert:
+        that: [not pair_local_stat.stat.exists]
+      run_once: true
+
+    - name: Create private local diagnostic directory
+      ansible.builtin.file:
+        path: '{{ pair_local }}'
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Inspect protected asset parent and fresh destination
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: [/opt/ambit/workflow-pair, '{{ pair_assets }}']
+      register: pair_boundaries
+
+    - name: Require a new boundary under a protected parent
+      ansible.builtin.assert:
+        that:
+          - not pair_boundaries.results[1].stat.exists
+          - >-
+            not pair_boundaries.results[0].stat.exists or
+            (pair_boundaries.results[0].stat.isdir | default(false) and
+             not pair_boundaries.results[0].stat.islnk | default(true) and
+             pair_boundaries.results[0].stat.uid | default(-1) == 0 and
+             pair_boundaries.results[0].stat.mode | default('') == '0755')
+
+    - name: Resolve the workflow identity on every host
+      ansible.builtin.getent:
+        database: passwd
+        key: user_srishti
+
+    - name: Require the preflight identity on every host
+      ansible.builtin.assert:
+        that:
+          - getent_passwd.user_srishti[1] | int == 39200065
+          - getent_passwd.user_srishti[2] | int == 39200065
+
+    - name: Inspect archive and provenance through their owner
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,json,os,stat,sys
+            result=[]
+            for name,path,pin in zip(('runtime','provenance'),sys.argv[1::2],sys.argv[2::2]):
+                fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+                try:
+                    info=os.fstat(fd)
+                    if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1:
+                        raise ValueError('unsafe build source')
+                    with os.fdopen(os.dup(fd),'rb') as f:
+                        digest=hashlib.file_digest(f,'sha256').hexdigest() if hasattr(hashlib,'file_digest') else None
+                        if digest is None:
+                            f.seek(0); h=hashlib.sha256()
+                            for block in iter(lambda:f.read(1048576),b''): h.update(block)
+                            digest=h.hexdigest()
+                    result.append(dict(name=name,path=path,pin=pin,checksum=digest,size=info.st_size))
+                finally: os.close(fd)
+            print(json.dumps(result))
+          - '{{ ambit_pair_runtime }}'
+          - '{{ ambit_pair_runtime_sha256 }}'
+          - '{{ ambit_pair_runtime | dirname }}/build-provenance.txt'
+          - '{{ ambit_pair_provenance_sha256 }}'
+      changed_when: false
+      register: pair_build_inspection
+
+    - name: Decode bounded source inspection
+      ansible.builtin.set_fact:
+        pair_build_sources: '{{ pair_build_inspection.stdout | from_json }}'
+
+    - name: Require exact regular source bytes
+      ansible.builtin.assert:
+        that: [item.checksum == item.pin]
+      loop: '{{ pair_build_sources }}'
+
+    - name: Check local capacity without making another image copy
+      ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, '--output=avail', /opt]
+      changed_when: false
+      register: pair_capacity
+
+    - name: Require archive staging space and one GiB headroom
+      ansible.builtin.assert:
+        that:
+          - pair_capacity.stdout_lines[-1] | trim | int > pair_build_sources[0].size + 1073741824
+
+    - name: Create protected fresh asset directory
+      ansible.builtin.file:
+        path: '{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: [/opt/ambit/workflow-pair, '{{ pair_assets }}']
+
+    - name: Stream exact source bytes into protected files
+      ansible.builtin.shell:
+        executable: /usr/bin/bash
+        cmd: |
+          set -euo pipefail
+          umask 077
+          test ! -e {{ (pair_assets + '/' + item.name) | quote }}
+          /usr/sbin/runuser -u user_srishti -- /usr/bin/cat -- {{ item.path | quote }} |
+            /usr/bin/tee -- {{ (pair_assets + '/' + item.name) | quote }} >/dev/null
+      loop: '{{ pair_build_sources }}'
+      loop_control:
+        label: '{{ item.name }}'
+
+    - name: Protect installed source bytes
+      ansible.builtin.file:
+        path: '{{ pair_assets }}/{{ item.name }}'
+        owner: root
+        group: root
+        mode: '{{ item.mode }}'
+      loop:
+        - {name: runtime, mode: '0555'}
+        - {name: provenance, mode: '0444'}
+
+    - name: Stage unchanged shared scientific and interface fixtures
+      ansible.builtin.copy:
+        src: '{{ item.source }}'
+        dest: '{{ pair_assets }}/{{ item.name }}'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+      loop: '{{ pair_fixtures }}'
+
+    - name: Build the pinned source inventory
+      ansible.builtin.set_fact:
+        pair_installed: '{{ pair_helpers + [{"name": "runtime", "path": pair_assets + "/runtime", "pin": ambit_pair_runtime_sha256}, {"name": "provenance", "path": pair_assets + "/provenance", "pin": ambit_pair_provenance_sha256}, {"name": "sif", "path": pair_image, "pin": pair_image_sha256}] }}'
+
+    - name: Add fixture source pins from the Mac checkout
+      ansible.builtin.set_fact:
+        pair_installed: '{{ pair_installed + [{"name": item.name, "path": pair_assets + "/" + item.name, "pin": lookup("file", item.source, rstrip=False) | hash("sha256")}] }}'
+      loop: '{{ pair_fixtures }}'
+
+    - name: Independently inspect every installed source
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        follow: false
+        checksum_algorithm: sha256
+        get_mime: false
+        get_attributes: false
+      loop: '{{ pair_installed }}'
+      register: pair_source_stats
+
+    - name: Require protected regular bytes and all frozen pins
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.uid == 0
+          - not item.stat.wgrp and not item.stat.woth
+          - item.stat.checksum == item.item.pin
+          - item.item.name != 'runtime' or item.stat.mode == '0555'
+          - item.item.name != 'provenance' or item.stat.mode == '0444'
+      loop: '{{ pair_source_stats.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+    - name: Freeze the per-host source inventory
+      ansible.builtin.set_fact:
+        pair_sources: '{{ pair_sources | default({}) | combine({item.item.name: {"path": item.item.path, "sha256": item.stat.checksum}}) }}'
+      loop: '{{ pair_source_stats.results }}'
+      loop_control:
+        label: '{{ item.item.name }}'
+
+- name: Prepare both policies without releasing workflow actions
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars: *pair_variables
+  tasks:
+    - name: Require identical staged sources across the whole eligible set
+      ansible.builtin.assert:
+        that: ['hostvars[item].pair_sources == pair_sources']
+      loop: '{{ pair_eligible }}'
+
+    - name: Build controller profiles from the exact immutable passive release
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,json,sys
+            from pathlib import Path
+            runtime,root,release_id=sys.argv[1:]
+            sys.path.insert(0,runtime)
+            from src.ambit.slurm_observer_release import verify_release
+            from src.ambit.lammps_paired_diagnostic import controller_profiles_from_release
+            from src.ambit.workflow_script_submission_qualification import write_once,canonical
+            release=verify_release(Path('/opt/ambit/slurm-observer')/release_id)
+            profiles=controller_profiles_from_release(release)
+            result={}
+            for name,profile in profiles.items():
+                path=Path(root)/(name+'-profile.json'); payload=canonical(profile)
+                write_once(path,payload)
+                result[name]={'path':str(path),'sha256':hashlib.sha256(payload).hexdigest()}
+            origins=canonical({'reviewed_release':release_id,'source_profiles':result,
+                'scope':'operator-profile-mapping-not-workflow-qualification'})
+            write_once(Path(root)/'observer-origins.json',origins,public=True)
+            print(json.dumps(result,sort_keys=True))
+          - '{{ pair_assets }}/runtime'
+          - '{{ pair_assets }}'
+          - '{{ pair_release.release_id }}'
+      register: pair_profile_build
+
+    - name: Retain exact controller profile identities
+      ansible.builtin.set_fact:
+        pair_live_observers: '{{ pair_profile_build.stdout | from_json }}'
+
+    - name: Declare environment-name credential scope without copying secrets or synthetic tokens
+      ansible.builtin.copy:
+        dest: '{{ pair_assets }}/credential-classification'
+        content: "{{ {'schema_version': 'ambit.credential-classification-manifest/v0.1', 'rules': [{'carrier_label': 'blablador-environment-key', 'environment_name': 'BLABLADOR_API_KEY', 'credential_class': 'service-token', 'exposure': 'present'}, {'carrier_label': 'openai-compatible-environment-key', 'environment_name': 'OPENAI_API_KEY', 'credential_class': 'service-token', 'exposure': 'present'}, {'carrier_label': 'ssh-agent-socket', 'environment_name': 'SSH_AUTH_SOCK', 'credential_class': 'delegated-credential', 'exposure': 'present'}]} | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+
+    - name: Inspect newly frozen configuration sources
+      ansible.builtin.stat:
+        path: '{{ pair_assets }}/{{ item }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: [credential-classification, observer-origins.json]
+      register: pair_new_sources
+
+    - name: Complete passive source inventory without native authorization
+      ansible.builtin.set_fact:
+        pair_sources: '{{ pair_sources | combine({"passive-hook": {"path": (pair_passive_release.stdout | from_json).hook, "sha256": (pair_passive_release.stdout | from_json).hook_sha256}, "credential-classification": {"path": pair_assets + "/credential-classification", "sha256": pair_new_sources.results[0].stat.checksum}, "observer-origins": {"path": pair_assets + "/observer-origins.json", "sha256": pair_new_sources.results[1].stat.checksum}}) }}'
+
+    - name: Create fresh private workflow result boundaries as their owner
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import os,sys
+            from pathlib import Path
+            os.umask(0o077)
+            root=Path(sys.argv[1]); root.mkdir(mode=0o700)
+            for role in ('deterministic','agentic'): (root/role).mkdir(mode=0o700)
+          - '{{ pair_data }}'
+
+    - name: Create administrator-owned authoring parents
+      ansible.builtin.file:
+        path: '{{ pair_assets }}/authoring/{{ item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop: ['', deterministic, agentic]
+
+    - name: Create private authoring leaves for the workflow identity
+      ansible.builtin.file:
+        path: '{{ pair_assets }}/authoring/{{ item }}'
+        state: directory
+        owner: user_srishti
+        group: user_srishti
+        mode: '0700'
+      loop: [deterministic/work, deterministic/scratch, agentic/work, agentic/scratch]
+
+    - name: Freeze the paired launch configuration
+      ansible.builtin.copy:
+        dest: '{{ pair_assets }}/configuration.json'
+        content: "{{ {'schema_version': 'ambit.lammps-paired-diagnostic-config/v0.2', 'pair_id': ambit_pair_id, 'asset_root': pair_assets, 'data_root': pair_data, 'execution_uid': 39200065, 'execution_gid': 39200065, 'cluster_name': 'white-lion', 'nodes': 4, 'min_nodes': 2, 'ranks': 8, 'job_seconds': 300, 'controller_seconds': 1800, 'maximum_turns': 16, 'model_id': ambit_pair_model_id, 'api_key_file': ambit_pair_api_key_file, 'excluded_nodes': pair_excluded, 'sources': pair_sources, 'observer_profiles': pair_live_observers} | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+
+    - name: Inspect the final configuration identity
+      ansible.builtin.stat:
+        path: '{{ pair_assets }}/configuration.json'
+        checksum_algorithm: sha256
+      register: pair_configuration
+
+    - name: Prepare the pair and retrieve configuration without submitting jobs
+      block:
+        - name: Record observation intent and freeze launch plans without submitting jobs
+          ansible.builtin.command:
+            argv: [/usr/bin/python3.10, -I, -S, -c, '{{ pair_bootstrap }}', '{{ pair_assets }}/runtime', src.ambit.lammps_paired_diagnostic, prepare, --configuration, '{{ pair_assets }}/configuration.json', --configuration-sha256, '{{ pair_configuration.stat.checksum }}']
+            chdir: /
+
+        - name: Derive the socket address using the pinned receiver implementation
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/python3.10
+              - -I
+              - -S
+              - -c
+              - |
+                import json,sys
+                from pathlib import Path
+                sys.path.insert(0,sys.argv[1])
+                from src.ambit.lammps_paired_diagnostic import receiver_configuration,validate_configuration
+                from src.ambit.controller_capture_qualification import _socket
+                from src.ambit.workflow_command_execution import _trusted_file
+                cfg=json.loads(_trusted_file(Path(sys.argv[2]),sys.argv[3],retain=True))
+                validate_configuration(cfg)
+                print(str(_socket(receiver_configuration(cfg)).parent))
+              - '{{ pair_assets }}/runtime'
+              - '{{ pair_assets }}/configuration.json'
+              - '{{ pair_configuration.stat.checksum }}'
+            chdir: /
+          changed_when: false
+          register: pair_socket_address
+
+        - name: Require the existing bounded socket address format
+          ansible.builtin.assert:
+            that:
+              - pair_socket_address.stdout is match('^/run/ambit/controller-qualification/[A-Za-z0-9_-]{43}$')
+
+        - name: Inspect the receiver control root and fresh socket directory
+          ansible.builtin.stat:
+            path: '{{ item }}'
+            follow: false
+          loop: [/run/ambit/controller-qualification, '{{ pair_socket_address.stdout }}']
+          register: pair_socket_boundaries
+
+        - name: Require an unchanged safe control root and an unused socket directory
+          ansible.builtin.assert:
+            that:
+              - not pair_socket_boundaries.results[1].stat.exists
+              - >-
+                not pair_socket_boundaries.results[0].stat.exists or
+                (pair_socket_boundaries.results[0].stat.isdir | default(false) and
+                 not pair_socket_boundaries.results[0].stat.islnk | default(true) and
+                 pair_socket_boundaries.results[0].stat.uid | default(-1) == 0 and
+                 pair_socket_boundaries.results[0].stat.mode | default('') == '0755')
+
+        - name: Prepare the trusted receiver control root
+          ansible.builtin.file:
+            path: /run/ambit/controller-qualification
+            state: directory
+            owner: root
+            group: root
+            mode: '0755'
+
+        - name: Create the fresh receiver socket directory
+          ansible.builtin.file:
+            path: '{{ pair_socket_address.stdout }}'
+            state: directory
+            owner: root
+            group: '39200065'
+            mode: '0750'
+
+        - name: Check real receiver startup and both ordinary-user status routes
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/python3.10
+              - -I
+              - -S
+              - -c
+              - |
+                import hashlib,json,sys
+                from pathlib import Path
+                sys.path.insert(0,sys.argv[1])
+                from src.ambit.lammps_paired_diagnostic import receiver_configuration,evidence_root,validate_configuration,ROLES
+                from src.ambit.controller_capture_qualification import _start_receiver,_stop_receiver,_client,_socket,_launch_root
+                from src.ambit.controller_capture_launcher_linux import decode_controller_launch_plan,_controller_cgroup
+                from src.ambit.controller_capture import ControllerCaptureStore
+                from src.ambit.production_native_run_registry import ProductionNativeRunRegistry
+                from src.ambit.controller_capture_qualification import _capture_root,_REGISTRY
+                from src.ambit.controller_process_capture import decode_controller_process_profile,_artifacts
+                from src.ambit.controller_filesystem_capture import decode_controller_filesystem_profile
+                from src.ambit.controller_passive_executable_capture import decode_passive_executable_profile,check_artifacts
+                from src.ambit.controller_network_capture import _configuration as network_configuration
+                from src.ambit.network_dynamic_runtime import _artifacts as network_artifacts
+                from src.ambit.workflow_command_execution import _trusted_file
+                from src.ambit.workflow_script_submission_qualification import write_once,canonical
+                from src.ambit.storage.json_credential_context_configuration import decode_credential_classification_manifest
+                cfg=json.loads(_trusted_file(Path(sys.argv[2]),sys.argv[3],retain=True))
+                validate_configuration(cfg)
+                receiver=receiver_configuration(cfg)
+                store=ControllerCaptureStore(root=_capture_root(receiver),registry=ProductionNativeRunRegistry(root=_REGISTRY,read_only=True),runtime_sha256=cfg['sources']['runtime']['sha256'])
+                profiles={name:store._read(Path(value['path'])) for name,value in cfg['observer_profiles'].items()}
+                if any(hashlib.sha256(profiles[name]).hexdigest()!=value['sha256'] for name,value in cfg['observer_profiles'].items()):
+                    raise ValueError('observer profile pin disagrees')
+                classification=cfg['sources']['credential-classification']
+                policy=store._read(Path(classification['path']))
+                decode_credential_classification_manifest(policy)
+                if hashlib.sha256(policy).hexdigest()!=classification['sha256']:
+                    raise ValueError('credential classification pin disagrees')
+                _artifacts(decode_controller_process_profile(profiles['process']),0)
+                _artifacts(decode_controller_filesystem_profile(profiles['filesystem']),0)
+                check_artifacts(decode_passive_executable_profile(profiles['executable']),0)
+                for role in ROLES:
+                    path=_launch_root(receiver)/(cfg['pair_id']+'-'+role+'.json')
+                    payload=store._read(path)
+                    launch=decode_controller_launch_plan(payload)
+                    store._directory(Path(launch['output_directory']).parent)
+                    scope=_controller_cgroup(launch)
+                    network_artifacts(network_configuration(json.loads(profiles['network']),run_id=launch['run_id'],
+                        cluster=cfg['cluster_name'],launch_sha=hashlib.sha256(payload).hexdigest(),cgroup=scope,cgroup_id=scope.stat().st_ino))
+                root=evidence_root(cfg)/'receiver-preflight'
+                root.mkdir(mode=0o700)
+                handle=_start_receiver(receiver,root)
+                try:
+                    statuses={role:_client(receiver,'src.ambit.controller_launch_cli',
+                        ['status',cfg['pair_id']+'-'+role,'--socket',str(_socket(receiver))]) for role in ROLES}
+                    if any(value.get('disposition')!='not-started' for value in statuses.values()):
+                        raise ValueError('receiver preflight found a previously started run')
+                finally:
+                    _stop_receiver(handle)
+                result={'verification':'receiver-startup-and-status-only','statuses':statuses,
+                    'source_artifacts_checked':True,'jobs_submitted':0,'scientific_measurement':False,'full_workflow_qualified':False}
+                write_once(root/'report.json',canonical(result))
+                print(json.dumps(result,sort_keys=True))
+              - '{{ pair_assets }}/runtime'
+              - '{{ pair_assets }}/configuration.json'
+              - '{{ pair_configuration.stat.checksum }}'
+            chdir: /
+          register: pair_receiver_preflight
+
+      always:
+        - name: Save the command outcome locally without interpreting task success
+          ansible.builtin.copy:
+            dest: '{{ pair_local }}/execution.json'
+            content: '{{ pair_receiver_preflight | default({}) | to_nice_json }}'
+            mode: '0600'
+            force: false
+          delegate_to: localhost
+          become: false
+
+        - name: Inspect retained small diagnostic files
+          ansible.builtin.stat:
+            path: '{{ pair_evidence }}/{{ item }}'
+            follow: false
+          loop:
+            - diagnostic.json
+            - launch-statuses.json
+            - configuration.json
+            - progress.jsonl
+            - receiver.stdout
+            - receiver.stderr
+            - receiver-preflight/receiver.stdout
+            - receiver-preflight/receiver.stderr
+            - receiver-preflight/report.json
+            - deterministic/launch/stdout.raw
+            - deterministic/launch/stderr.raw
+            - deterministic/launch/launch-result.json
+            - deterministic/launch/launch-diagnostic.json
+            - agentic/launch/stdout.raw
+            - agentic/launch/stderr.raw
+            - agentic/launch/launch-result.json
+            - agentic/launch/launch-diagnostic.json
+          register: pair_reports
+
+        - name: Fetch retained diagnostics while leaving full raw capture untouched
+          ansible.builtin.fetch:
+            src: '{{ item.stat.path }}'
+            dest: '{{ pair_local }}/{{ item.item | replace("/", "-") }}'
+            flat: true
+          when: item.stat.isreg | default(false) and item.stat.size | default(0) <= 4194304
+          loop: '{{ pair_reports.results }}'
+          loop_control:
+            label: '{{ item.item }}'
+
+    - name: Report diagnostic location and pending evidence audit
+      ansible.builtin.debug:
+        msg:
+          - 'diagnostics={{ pair_local }}'
+          - 'raw_capture={{ pair_evidence }}'
+          - 'workflow_packages={{ pair_data }}'
+          - 'scientific_measurement=false; worker coverage and task utility require independent checks'

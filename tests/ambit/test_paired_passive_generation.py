@@ -51,3 +51,39 @@ def test_legacy_pair_cannot_be_started_or_prepared_with_the_new_live_path(monkey
 def test_new_pair_cannot_silently_reintroduce_registration_source():
     cfg=passive_configuration(); cfg['sources']['registration']={'path':'/old/service','sha256':'a'*64}
     with pytest.raises(ValueError): pair.validate_configuration(cfg)
+
+
+def test_controller_profiles_use_exact_reviewed_release_and_real_decoders():
+    import json
+    from src.ambit.slurm_observer_release import ARTIFACTS, build_release
+    from src.ambit.controller_process_capture import decode_controller_process_profile
+    from src.ambit.controller_filesystem_capture import decode_controller_filesystem_profile
+    from src.ambit.controller_passive_executable_capture import decode_passive_executable_profile
+    from src.ambit.controller_network_capture import _configuration
+    from src.ambit.controller_capture import _canonical
+    release = build_release({role: f'{i:064x}' for i, role in enumerate(ARTIFACTS, 1)})
+    profiles = pair.controller_profiles_from_release(release)
+    assert set(profiles) == {'process', 'filesystem', 'executable', 'network'}
+    for role, decoder in [('process', decode_controller_process_profile),
+                          ('filesystem', decode_controller_filesystem_profile),
+                          ('executable', decode_passive_executable_profile)]:
+        assert decoder(_canonical(profiles[role])) == profiles[role]
+    network = _configuration(profiles['network'], run_id='trial-one', cluster='white-lion',
+        launch_sha='a'*64, cgroup=Path('/sys/fs/cgroup/test'), cgroup_id=42)
+    assert network['target_cgroup_id'] == 42
+    native = release['capture_profile']
+    assert profiles['process']['collector'] == native['process_collector']
+    assert profiles['filesystem']['bpf_object_sha256'] == native['filesystem_bpf_sha256']
+    assert profiles['executable']['successful_exec_collector_sha256'] == native['successful_exec_collector_sha256']
+    for profile in profiles.values():
+        text = json.dumps(profile)
+        assert 'handoff' not in text and 'fanotify' not in text and 'register-run' not in text
+
+
+@pytest.mark.parametrize('field', ['release_id', 'plugstack', 'capture_profile'])
+def test_controller_profiles_refuse_resealed_inconsistent_release_recipe(field):
+    from src.ambit.slurm_observer_release import ARTIFACTS, build_release
+    release = build_release(dict.fromkeys(ARTIFACTS, 'a'*64))
+    release[field] = {} if field == 'capture_profile' else 'changed'
+    with pytest.raises(ValueError, match='release'):
+        pair.controller_profiles_from_release(release)

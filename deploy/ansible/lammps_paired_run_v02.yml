@@ -1,0 +1,200 @@
+---
+- name: Check operator-owned observation before releasing a prepared workflow pair
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars: &run_variables
+    pair_assets: '/opt/ambit/workflow-pair/{{ ambit_pair_id }}'
+    pair_evidence: '/var/lib/ambit/qualification-evidence/{{ ambit_pair_id }}'
+    pair_local: '{{ playbook_dir }}/../../temp/{{ ambit_pair_id }}'
+    pair_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
+    pair_activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + ambit_pair_observer_session_id + "-" + inventory_hostname + ".json") | from_json }}'
+    pair_driver: '/var/lib/ambit/deployment/slurm-observer/{{ ambit_pair_observer_session_id }}/session.py'
+    pair_driver_args:
+      - --session-id
+      - '{{ ambit_pair_observer_session_id }}'
+      - --release-id
+      - '{{ pair_activation.release_id }}'
+      - --runtime-sha256
+      - '{{ pair_activation.prepare.cmd[pair_activation.prepare.cmd.index("--runtime-sha256") + 1] }}'
+  tasks:
+    - name: Require exact reviewed scope and explicit once-only release
+      ansible.builtin.assert:
+        that:
+          - ambit_pair_run_approved | default(false) | bool
+          - ansible_play_hosts_all | sort == pair_hosts | sort
+          - ambit_pair_id is match('^wfdiag-[a-z0-9-]{1,48}$')
+          - ambit_pair_observer_session_id is match('^obs-live-[a-z0-9-]{1,36}$')
+          - ambit_pair_observer_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - ambit_pair_configuration_sha256 is match('^[0-9a-f]{64}$')
+          - ambit_pair_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - pair_activation.host == inventory_hostname
+          - pair_activation.session_id == ambit_pair_observer_session_id
+          - pair_activation.all_hosts_activated | bool
+          - pair_activation.activation.rc == 0
+          - pair_activation.release_id == (lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + ambit_pair_observer_stage_id + "-" + inventory_hostname + ".json") | from_json).release_id
+
+    - name: Pin the operator driver actually activated
+      ansible.builtin.stat:
+        path: '{{ pair_driver }}'
+        follow: false
+        checksum_algorithm: sha256
+      register: pair_driver_stat
+
+    - name: Require unchanged administrator-owned driver
+      ansible.builtin.assert:
+        that:
+          - pair_driver_stat.stat.isreg | default(false)
+          - not pair_driver_stat.stat.islnk | default(true)
+          - pair_driver_stat.stat.uid == 0
+          - not pair_driver_stat.stat.wgrp and not pair_driver_stat.stat.woth
+          - pair_driver_stat.stat.checksum == (pair_activation.prepare.stdout | from_json).operator_driver_sha256
+
+    - name: Check prearmed observers once without making workload health dependent on them
+      ansible.builtin.command:
+        argv: '{{ ["/usr/bin/python3.10", "-I", "-S", pair_driver, "check"] + pair_driver_args }}'
+      changed_when: false
+
+    - name: Retain resolved operator stop command across plays
+      ansible.builtin.set_fact:
+        pair_observer_stop_argv: '{{ ["/usr/bin/python3.10", "-I", "-S", pair_driver, "stop"] + pair_driver_args }}'
+        pair_observer_reference:
+          host: '{{ inventory_hostname }}'
+          session_id: '{{ ambit_pair_observer_session_id }}'
+          release_id: '{{ pair_activation.release_id }}'
+          operator_driver_sha256: '{{ pair_driver_stat.stat.checksum }}'
+
+- name: Run the two prepared policies once and retain results before stopping observation
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars: *run_variables
+  tasks:
+    - name: Refuse a repeated local execution receipt
+      ansible.builtin.stat:
+        path: '{{ pair_local }}/run-execution.json'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: pair_run_old
+
+    - name: Require a fresh run receipt
+      ansible.builtin.assert:
+        that: [not pair_run_old.stat.exists]
+
+    - name: Verify runtime and frozen configuration before any workflow release
+      ansible.builtin.stat:
+        path: '{{ item.path }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop:
+        - {path: '{{ pair_assets }}/runtime', pin: '{{ ambit_pair_runtime_sha256 }}'}
+        - {path: '{{ pair_assets }}/configuration.json', pin: '{{ ambit_pair_configuration_sha256 }}'}
+      register: pair_run_sources
+
+    - name: Require exact protected execution inputs
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.uid == 0
+          - not item.stat.wgrp and not item.stat.woth
+          - item.stat.checksum == item.item.pin
+      loop: '{{ pair_run_sources.results }}'
+
+    - name: Retain operator observation references without claiming workflow membership
+      ansible.builtin.copy:
+        dest: '{{ pair_local }}/run-observer-binding.json'
+        content: '{{ {"schema_version": "ambit.paired-observation-intent/v0.1", "pair_id": ambit_pair_id, "configuration_sha256": ambit_pair_configuration_sha256, "runtime_sha256": ambit_pair_runtime_sha256, "observers": pair_hosts | map("extract", hostvars, "pair_observer_reference") | list, "workflow_attribution": "not-established", "scientific_measurement": false} | to_nice_json }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Release once and retain evidence even if an outcome is unknown
+      block:
+        - name: Run both policies without submission retries
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/python3.10
+              - -I
+              - -S
+              - -c
+              - 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__")'
+              - '{{ pair_assets }}/runtime'
+              - src.ambit.lammps_paired_diagnostic
+              - run
+              - --configuration
+              - '{{ pair_assets }}/configuration.json'
+              - --configuration-sha256
+              - '{{ ambit_pair_configuration_sha256 }}'
+            chdir: /
+          async: 2400
+          poll: 5
+          failed_when: false
+          register: pair_run_execution
+      always:
+        - name: Stop only owned observers after workflow orchestration ends
+          ansible.builtin.command:
+            argv: '{{ hostvars[item].pair_observer_stop_argv }}'
+          delegate_to: '{{ item }}'
+          loop: '{{ pair_hosts }}'
+          failed_when: false
+          register: pair_run_stops
+
+        - name: Save every observer stop result separately from workflow outcomes
+          ansible.builtin.copy:
+            dest: '{{ pair_local }}/observer-stops.json'
+            content: '{{ pair_run_stops | to_nice_json }}'
+            mode: '0600'
+            force: false
+          delegate_to: localhost
+          become: false
+
+        - name: Save actual command outcome independently of task and trace quality
+          ansible.builtin.copy:
+            dest: '{{ pair_local }}/run-execution.json'
+            content: '{{ pair_run_execution | default({}) | to_nice_json }}'
+            mode: '0600'
+            force: false
+          delegate_to: localhost
+          become: false
+
+        - name: Inspect small workflow outcome files without changing evidence
+          ansible.builtin.stat:
+            path: '{{ pair_evidence }}/{{ item }}'
+            follow: false
+          loop:
+            - diagnostic.json
+            - launch-statuses.json
+            - progress.jsonl
+            - receiver.stderr
+            - deterministic/launch/stdout.raw
+            - deterministic/launch/stderr.raw
+            - deterministic/launch/launch-result.json
+            - deterministic/launch/launch-diagnostic.json
+            - agentic/launch/stdout.raw
+            - agentic/launch/stderr.raw
+            - agentic/launch/launch-result.json
+            - agentic/launch/launch-diagnostic.json
+          register: pair_run_reports
+
+        - name: Fetch bounded diagnostics before interpreting results
+          ansible.builtin.fetch:
+            src: '{{ item.stat.path }}'
+            dest: '{{ pair_local }}/run-{{ item.item | replace("/", "-") }}'
+            flat: true
+          when: item.stat.isreg | default(false) and item.stat.size | default(0) <= 4194304
+          loop: '{{ pair_run_reports.results }}'
+
+    - name: Require orchestration completion without claiming scientific success
+      ansible.builtin.assert:
+        that: [pair_run_execution.rc | default(-1) == 0]
+        fail_msg: 'Inspect {{ pair_local }} and retained job identities. Never repeat this pair or infer that an uncertain remote job has stopped.'
+
+    - name: Display separate program outcomes and remaining observation limits
+      ansible.builtin.debug:
+        msg: '{{ pair_run_execution.stdout | from_json }}'

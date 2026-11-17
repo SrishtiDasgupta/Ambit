@@ -207,7 +207,22 @@ def check_ready(plan: dict, release: dict) -> dict:
                 scientific_measurement=False)
 
 
-def prepare(plan: dict, release: dict, service_owner: tuple[int, int]) -> dict:
+def require_reviewed_stack(original: bytes, plan: dict, *, previous_release: dict | None = None) -> None:
+    """Previous manifests must first be root-verified by the operator entry point."""
+    from src.ambit.slurm_observer_deployment import optional_stack
+    if previous_release is not None:
+        previous_id=previous_release.get('release_id')
+        if (not isinstance(previous_id,str) or re.fullmatch('[0-9a-f]{64}',previous_id) is None
+                or previous_release.get('schema_version')!='ambit.slurm-observer-release/v0.1'):
+            raise ValueError('invalid reviewed previous release')
+        expected=optional_stack(Path('/opt/ambit/slurm-observer')/previous_id/'observer.so')
+        if previous_release.get('plugstack')!=expected.decode() or original!=expected:
+            raise ValueError('installed configuration disagrees with reviewed previous release')
+    elif hashlib.sha256(original).hexdigest()!=LEGACY and original!=plan['candidate'].encode():
+        raise ValueError('unreviewed installed AMBIT configuration')
+
+
+def prepare(plan: dict, release: dict, service_owner: tuple[int, int], *, previous_release: dict | None = None) -> dict:
     from src.ambit.slurm_observer_deployment import read_active_stack
     from src.ambit.slurm_observer_service import _directory
     for parent in (SESSION_PARENT, SOCKET_PARENT, Path('/etc/systemd/system')):
@@ -215,18 +230,20 @@ def prepare(plan: dict, release: dict, service_owner: tuple[int, int]) -> dict:
     if stat.S_IMODE(SOCKET_PARENT.stat().st_mode) != 0o700:
         raise ValueError('observer endpoint directory must be private')
     original = read_active_stack(STACK, service_directory_owner=service_owner)
-    if hashlib.sha256(original).hexdigest() != LEGACY and original != plan['candidate'].encode():
-        raise ValueError('unreviewed installed AMBIT configuration')
+    require_reviewed_stack(original,plan,previous_release=previous_release)
     if os.path.lexists(SOCKET_PARENT / 's'):
         raise ValueError('another notice receiver already owns the endpoint')
     root = Path(plan['root'])
     root.mkdir(mode=0o700)
     write_new(root / 'plan.json', canonical(plan))
     write_new(root / 'original-plugstack.conf', original)
+    if previous_release is not None:
+        write_new(root/'previous-release.json',canonical(previous_release))
     write_new(SOCKET_PARENT / 'owner.json', canonical({'session_id': plan['session_id']}))
     for role, payload in plan['units'].items():
         write_new(Path('/etc/systemd/system') / plan['unit_names'][role], payload.encode(), 0o444)
-    return dict(session_id=plan['session_id'], verification='prepared-not-activated')
+    return dict(session_id=plan['session_id'], verification='prepared-not-activated',
+                previous_release_id=None if previous_release is None else previous_release['release_id'])
 
 
 def cleanup(plan: dict, service_owner: tuple[int, int], *, restore: bool) -> dict:
@@ -267,11 +284,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--session-id', required=True)
     parser.add_argument('--release-id', required=True)
     parser.add_argument('--runtime-sha256', required=True)
+    parser.add_argument('--previous-release-id')
+    parser.add_argument('--previous-runtime-sha256')
     args = parser.parse_args(argv)
     if os.geteuid() != 0 or sys.platform != 'linux':
         parser.error('Linux root operator required')
     if not re.fullmatch('[0-9a-f]{64}', args.release_id) or not re.fullmatch('[0-9a-f]{64}', args.runtime_sha256):
         parser.error('exact release/runtime pins required')
+    if (bool(args.previous_release_id)!=bool(args.previous_runtime_sha256)
+            or (args.previous_release_id is not None and
+                (args.action!='prepare' or re.fullmatch('[0-9a-f]{64}',args.previous_release_id) is None
+                 or re.fullmatch('[0-9a-f]{64}',args.previous_runtime_sha256) is None))):
+        parser.error('prepare upgrades require both exact previous release/runtime pins')
     installed = Path('/opt/ambit/slurm-observer') / args.release_id
     if hashlib.sha256(safe_read(installed / 'runtime.pyz')).hexdigest() != args.runtime_sha256:
         raise ValueError('installed runtime pin disagrees')
@@ -284,7 +308,15 @@ def main(argv: list[str] | None = None) -> int:
     if service_owner != (128, 128):
         raise ValueError('reviewed Slurm directory owner changed')
     if args.action == 'prepare':
-        result = prepare(plan, release, service_owner)
+        previous=None
+        if args.previous_release_id is not None:
+            previous_root=Path('/opt/ambit/slurm-observer')/args.previous_release_id
+            if hashlib.sha256(safe_read(previous_root/'runtime.pyz')).hexdigest()!=args.previous_runtime_sha256:
+                raise ValueError('reviewed previous runtime pin disagrees')
+            previous=verify_release(previous_root)
+            if previous['artifacts']['runtime.pyz']!=args.previous_runtime_sha256:
+                raise ValueError('reviewed previous manifest/runtime disagrees')
+        result = prepare(plan, release, service_owner,previous_release=previous)
     else:
         root = Path(plan['root'])
         if args.action in ('rollback', 'stop'):

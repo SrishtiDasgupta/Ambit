@@ -99,6 +99,86 @@ def test_symlink_stack_is_never_followed(tmp_path):
     assert real.read_bytes() == b'old\n'
 
 
+def upgrade_releases():
+    old=release()
+    pins=dict(old['artifacts']);pins['runtime.pyz']=hashlib.sha256(b'updated observer').hexdigest()
+    new=build_release(pins)
+    return old,new
+
+
+def test_upgrade_requires_the_explicit_exact_previous_release_before_switching(tmp_path):
+    old,new=upgrade_releases()
+    original=old['plugstack'].encode()
+    plan=driver.session_plan('obs-live-upgrade',new)
+    with pytest.raises(ValueError,match='unreviewed'):
+        driver.require_reviewed_stack(original,plan)
+    driver.require_reviewed_stack(original,plan,previous_release=old)
+    path=tmp_path/'plugstack.conf';path.write_bytes(original);path.chmod(0o444)
+    driver.replace_stack(path,original,plan['candidate'].encode(),trusted_uid=os.geteuid())
+    assert path.read_bytes()==new['plugstack'].encode()
+    # Exact saved preimage, not a reconstructed legacy/default configuration.
+    driver.replace_stack(path,plan['candidate'].encode(),original,trusted_uid=os.geteuid())
+    assert path.read_bytes()==original and path.stat().st_mode&0o777==0o444
+
+
+@pytest.mark.parametrize('kind',['new-instead-of-old','unrelated-release','extra-line'])
+def test_explicit_previous_release_does_not_allow_a_different_live_stack(kind):
+    old,new=upgrade_releases();plan=driver.session_plan('obs-live-upgrade',new)
+    payload=new['plugstack'].encode() if kind=='new-instead-of-old' else (
+        old['plugstack'].replace(old['release_id'],'b'*64).encode() if kind=='unrelated-release'
+        else (old['plugstack']+'optional /unreviewed/plugin.so\n').encode())
+    with pytest.raises(ValueError,match='previous'):
+        driver.require_reviewed_stack(payload,plan,previous_release=old)
+
+
+def test_same_release_restart_stays_supported_without_an_upgrade():
+    _,new=upgrade_releases();plan=driver.session_plan('obs-live-restart',new)
+    driver.require_reviewed_stack(new['plugstack'].encode(),plan)
+
+
+def test_admin_change_after_upgrade_review_is_not_overwritten(tmp_path):
+    old,new=upgrade_releases();plan=driver.session_plan('obs-live-upgrade',new)
+    original=old['plugstack'].encode()
+    driver.require_reviewed_stack(original,plan,previous_release=old)
+    path=tmp_path/'plugstack.conf';path.write_bytes(b'administrator changed this\n');path.chmod(0o444)
+    with pytest.raises(ValueError,match='changed'):
+        driver.replace_stack(path,original,plan['candidate'].encode(),trusted_uid=os.geteuid())
+    assert path.read_bytes()==b'administrator changed this\n'
+
+
+def test_previous_manifest_cannot_substitute_arbitrary_stack_bytes():
+    old,new=upgrade_releases();plan=driver.session_plan('obs-live-upgrade',new)
+    old['plugstack']='required /unreviewed/authorizer.so\n'
+    with pytest.raises(ValueError,match='previous'):
+        driver.require_reviewed_stack(old['plugstack'].encode(),plan,previous_release=old)
+
+
+@pytest.mark.parametrize('change',[None,'host','release','failed','not-selected'])
+def test_upgrade_play_rejects_wrong_previous_activation_bindings(change):
+    import copy
+    import re
+    import yaml
+    from jinja2.nativetypes import NativeEnvironment
+    tasks=yaml.safe_load((SOURCE.parent.parent/'slurm_observer_session_activate_v01.yml').read_text())[0]['tasks']
+    conditions=next(t['ansible.builtin.assert']['that'] for t in tasks
+                    if t['name']=='Require the reviewed previous activation and release identity')
+    old,_=upgrade_releases()
+    activated=dict(host='white-lion-node4',session_id='obs-live-old',release_id=old['release_id'],
+                   all_hosts_activated=True,activation=dict(rc=0,stdout=json.dumps({'verification':'optional-hook-selected'})))
+    if change=='host': activated['host']='white-lion-node5'
+    elif change=='release': activated['release_id']='b'*64
+    elif change=='failed': activated['activation']['rc']=65
+    elif change=='not-selected': activated['activation']['stdout']=json.dumps({'verification':'prepared-not-activated'})
+    environment=NativeEnvironment()
+    environment.filters['from_json']=json.loads
+    environment.filters['bool']=bool
+    environment.tests['match']=lambda value,pattern:re.match(pattern,value) is not None
+    values=dict(observer_session_previous_activation=activated,observer_session_previous_release=copy.deepcopy(old),
+                observer_session_previous_session_id='obs-live-old',inventory_hostname='white-lion-node4')
+    accepted=all(environment.compile_expression(condition)(**values) for condition in conditions)
+    assert accepted==(change is None)
+
+
 def test_failed_service_cannot_be_reported_ready():
     with pytest.raises(ValueError, match='not active'):
         driver.require_active({'ActiveState': 'failed', 'MainPID': '123'})
