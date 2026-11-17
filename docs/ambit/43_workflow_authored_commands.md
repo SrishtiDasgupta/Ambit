@@ -1,5 +1,31 @@
 # Workflow-authored commands and operational scripts
 
+## Ordinary Slurm submission and passive pair generation — candidate 2026-11-17
+
+New fixed-worker plans omit the old native `--ambit-run-id` and `--ambit-attempt`
+authorization options. Authored submissions already omit them. The existing
+contained MPI program bytes, resource limits, task/checker commands and declared
+data mounts are unchanged. Fixed plans now serialize as v0.7; retained v0.5 plans
+can reconstruct their original argv for exact replay without another submission.
+Authored v0.6 plans retain their existing form. A schema downgrade or altered
+retained argv must fail replay.
+
+Paired configuration v0.2 replaces its installed `registration` executable source
+with an explicitly pinned `passive-hook` source. Preparation records root-owned
+v0.3 run-intent metadata through the existing registry API, without executable/
+image launch allowlists. The registry serves controller evidence identity only;
+it does not authorize Slurm work or establish actual job membership. Both
+policies retain the same prompts, capabilities, tool budgets and worker boundary.
+
+New live preparation/release rejects v0.1 pair configurations and checks the local
+AMBIT-only stack slot is exactly the optional notice hook, with no helper or
+admission socket. The legacy v0.1 Ansible pair playbook stops before staging;
+historical source/replay tests do not make it a current launch procedure. The
+new workflow deployment/coordinator still needs installed-host facts, passive
+capture/session wiring and whole-trial boundary verification. This candidate
+does not permit a new pair launch yet or establish native continuation/coverage.
+Portable regressions and the documented read-only inventory are pending.
+
 Native fixed-route task/restart calibration `worker-access-20261116-mpi-001`
 (job14563) passed on four nodes/eight ranks: both return codes zero, 2000 steps,
 256 atoms and readable restart under the existing validator. This verifies that

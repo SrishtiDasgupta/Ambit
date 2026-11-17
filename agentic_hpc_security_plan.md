@@ -2,6 +2,24 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Passive workflow launch generation has no native authorization selectors — 2026-11-17
+
+Fresh fixed-workflow submissions use ordinary Slurm options, matching the existing
+authored-script path. They do not send `--ambit-run-id`/`--ambit-attempt` or depend
+on a native permission service. Historical fixed attempt v0.5 plans retain their
+exact selectors only for source-bound recovery/replay; new fixed plans use v0.7.
+The declared worker environment, scientific task/checker and resource limits are
+unchanged by this observer correction.
+
+New paired preparation uses observation-only intent metadata for controller
+enrollment rather than invoking an installed Slurm registration executable or
+declaring workload executable allowlists. This metadata is not platform truth or
+an execution grant. The selected installed AMBIT stack must be the exact optional
+notice-only hook before trial release. Host collectors and observation ownership
+remain separate from policy/tool inputs. A pretrial compatibility check may
+refuse an unsupported experiment; after release, observer failure must not stop
+or rewrite work. Old paired v0.1 inputs remain historical, not a new live fallback.
+
 ### Filesystem operation recording has an explicit entry boundary — 2026-11-17
 
 Production filesystem open records describe operations admitted by the scoped

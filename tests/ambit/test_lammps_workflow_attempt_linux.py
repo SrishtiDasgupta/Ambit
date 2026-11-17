@@ -45,8 +45,7 @@ def test_builds_exact_source_bound_two_rank_attempt() -> None:
     assert plan.time_limit_seconds == 300
     assert "--ntasks=2" in plan.sbatch_argv
     assert "--hold" not in plan.sbatch_argv
-    assert "--ambit-run-id=lammps-run-001" in plan.sbatch_argv
-    assert "--ambit-attempt=1" in plan.sbatch_argv
+    assert not any(arg.startswith('--ambit-') for arg in plan.sbatch_argv)
     assert not any("token" in value for value in plan.sbatch_argv)
     assert not any(value.startswith("--nodelist=") for value in plan.sbatch_argv)
     assert plan.sbatch_argv[-1] == str(plan.batch_script_path)
@@ -104,8 +103,7 @@ def test_multi_node_attempt_leaves_placement_to_slurm() -> None:
     )
 
     assert "--hold" not in plan.sbatch_argv
-    assert "--ambit-run-id=lammps-run-001" in plan.sbatch_argv
-    assert "--ambit-attempt=1" in plan.sbatch_argv
+    assert not any(arg.startswith('--ambit-') for arg in plan.sbatch_argv)
     assert "--nodes=4" in plan.sbatch_argv
     assert "--ntasks=8" in plan.sbatch_argv
     assert "--ntasks-per-node=2" in plan.sbatch_argv

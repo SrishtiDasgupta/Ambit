@@ -67,6 +67,43 @@ priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
 
+**Inventory reviewed; immutable staging implemented.** User reports preceding
+portable tests pass and preflight_rc=0. All14 reports reviewed: exact legacy slot,
+known compute profile, older filesystem/socket inputs, sufficient staging headroom.
+New candidate bundles bind all native/Python bytes and fixed bounds, never select
+live configuration or start collection. New regressions/build/staging are pending.
+Remaining immediate work is selected optional-hook activation, independently owned
+prearmed capture sessions, installed-path continuation and whole-trial boundaries,
+then one matched diagnostic pair. No repeated sensor-family controls or new G/
+oracle work is authorized by this slice; P0-A/P0-B remain open.
+
+**Passive workflow source generation implemented, verification pending.** Fresh
+fixed plans omit native authorization options and use v0.7; exact historical v0.5
+recovery remains non-resubmitting. New paired v0.2 preparation records observer
+intent without invoking an installed registration executable/allowlisting worker
+executables, and checks the exact optional local stack. Legacy live pair path is
+retired before staging. Tests are added; portable outcomes pending. Read-only
+inventory of login and eligible compute stack/source/kernel/storage facts is
+prepared. Next uses those actual facts to complete stage/activation and pre-armed
+host capture sessions, then native installed-path continuation and whole-trial
+separation before the pair. No deployment or P0 closure is claimed yet.
+
+**Ordinary filesystem native gate complete.** Reviewed fslife-001 receipts on all
+four hosts: balanced83152 operations, zero reported source loss/unadmitted returns,
+selected known-object controls, work/exit7, cleanup and rollback pass. The candidate
+ordinary startup/closure gate is complete; C-only error/inflight controls are not
+promoted into broader native claims. Keep old node5 evidence incomplete. Immediate
+priority now returns to installed passive workflow path and whole-trial separation
+integration, then one deterministic/agentic diagnostic pair. Do not repeat DNS,
+recorder-crash or ordinary source controls without a new failure/change reason.
+
+**Fresh filesystem native gate prepared.** User supplied new entry-boundary-002
+collector/BPF and fs-entry-boundary-002 runtime artifacts. Prepared fresh
+fslife-001 with their exact pins and both filesystem roles explicitly selected.
+Run/review the ordinary six-case passive native control; no production promotion
+or repeated DNS/crash gate is implied. Native outcome remains pending, then return
+to installed passive workflow path and whole-trial separation integration.
+
 **Filesystem lifecycle candidate implemented.** Versioned entry-boundary terminal/
 health retain unadmitted return counts and total exits explicitly. Strict admitted
 entry/operation/output equalities and all real error checks remain. Shutdown

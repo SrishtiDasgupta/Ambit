@@ -239,8 +239,7 @@ def test_measured_submission_is_one_ordinary_slurm_submission(tmp_path: Path) ->
     assert len(gateway.calls) == 1
     assert gateway.calls[0]["operation"] is ControllerSchedulerOperationKind.SUBMIT
     assert "--hold" not in gateway.calls[0]["argv"]
-    assert "--ambit-run-id=lammps-run-001" in gateway.calls[0]["argv"]
-    assert "--ambit-attempt=1" in gateway.calls[0]["argv"]
+    assert not any(arg.startswith('--ambit-') for arg in gateway.calls[0]['argv'])
     plan = json.loads(
         (tmp_path / "workspace/attempts/attempt-1/attempt-plan.json").read_bytes()
     )

@@ -59,7 +59,7 @@ def test_rejected_layout_can_be_explicitly_corrected_without_overwriting_request
     assert directory!=first
     plan=json.loads((directory/'attempt-plan.json').read_bytes())
     assert plan['ordinal']==1 and plan['submission_index']==2
-    assert '--ambit-attempt=1' in gateway.calls[1]['argv']
+    assert not any(arg.startswith('--ambit-') for arg in gateway.calls[1]['argv'])
     assert len(scheduler._attempts)==1
     restored=LammpsWorkflowSchedulerLinux(config,gateway=Gateway())
     assert restored.prepare_run(runtime).reason=='workspace-recovered'

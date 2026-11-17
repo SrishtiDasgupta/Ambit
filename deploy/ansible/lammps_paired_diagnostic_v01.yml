@@ -51,6 +51,14 @@
       - {name: srun, path: /usr/bin/srun, pin: c4c6d467349b1afa7a55ded3e184112c5821b9896e7eda732ae5eef9dd306ccf}
       - {name: shell, path: /usr/bin/bash, pin: 59474588a312b6b6e73e5a42a59bf71e62b55416b6c9d5e4a6e1c630c2a9ecd4}
   tasks:
+    - name: Refuse new submissions through the retired authorization-coupled pair path
+      ansible.builtin.fail:
+        msg: >-
+          This v0.1 paired playbook is retained for historical source review.
+          New trials require the passive observer generation. Complete the
+          documented passive-path staging and trial-boundary checks first;
+          do not reintroduce AMBIT authorization options to make this path run.
+
     - name: Require a fresh bounded pair and the full eligible host set
       ansible.builtin.assert:
         that:

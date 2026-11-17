@@ -1,0 +1,225 @@
+---
+- name: Stage one immutable passive observer release without selecting it
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_release_stage_id: obs-stage-20261117-001
+    observer_release_preflight_id: obs-path-preflight-20261117-001
+    observer_release_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
+    observer_release_incoming: '/var/lib/ambit/deployment/slurm-observer/{{ observer_release_stage_id }}'
+    observer_release_report: '{{ playbook_dir }}/../../temp/{{ observer_release_stage_id }}-{{ inventory_hostname }}.json'
+    observer_release_retained_roles: [process_collector, process_bpf, successful_exec_collector, successful_exec_bpf, cgroup_probe]
+    # New filesystem/network pairs must be supplied together. Never reuse the
+    # older production pairs discovered in the read-only preflight.
+    observer_release_override_roles: [filesystem_collector, filesystem_bpf, network_dns_collector, network_dns_bpf, network_connect_shutdown_collector, network_connect_shutdown_bpf, network_lifecycle_transfer_collector, network_lifecycle_transfer_bpf, observer.so, runtime.pyz]
+    observer_release_parents:
+      - /opt
+      - /opt/ambit
+      - /opt/ambit/slurm-observer
+      - /var
+      - /var/lib
+      - /var/lib/ambit
+      - /var/lib/ambit/deployment
+      - /var/lib/ambit/deployment/slurm-observer
+  tasks:
+    - name: Require exact staging scope and closed explicit artifact overrides
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == observer_release_hosts | sort
+          - observer_release_hosts | unique | length == observer_release_hosts | length
+          - observer_release_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - observer_release_preflight_id is match('^obs-path-preflight-[a-z0-9-]{1,48}$')
+          - observer_release_overrides is mapping
+          - observer_release_overrides.keys() | list | sort == observer_release_override_roles | sort
+
+    - name: Load this host's saved read-only inventory
+      ansible.builtin.set_fact:
+        observer_release_preflight: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_release_preflight_id + "-" + inventory_hostname + ".json") | from_json }}'
+
+    - name: Require a successful inventory of the reviewed existing AMBIT slot
+      ansible.builtin.assert:
+        that:
+          - observer_release_preflight.host == inventory_hostname
+          - observer_release_preflight.verification == 'diagnostic-read-only'
+          - observer_release_preflight.plugstack.reviewed_legacy_slot
+          - observer_release_preflight.jobs_submitted == 0
+          - not observer_release_preflight.services_changed
+
+    - name: Bind the retained collector sources from this host's actual inventory
+      ansible.builtin.set_fact:
+        observer_release_retained: >-
+          {{ observer_release_preflight.native_profile.artifacts
+             if inventory_hostname != 'white-lion-login' else
+             {'process_collector': observer_release_preflight.controller_profiles.process.artifacts.collector,
+              'process_bpf': observer_release_preflight.controller_profiles.process.artifacts.bpf_object,
+              'successful_exec_collector': observer_release_preflight.controller_profiles.executable.artifacts.successful_exec_collector,
+              'successful_exec_bpf': observer_release_preflight.controller_profiles.executable.artifacts.successful_exec_bpf,
+              'cgroup_probe': observer_release_preflight.controller_profiles.process.artifacts.cgroup_probe} }}
+        observer_release_sources: '{{ observer_release_overrides }}'
+
+    - name: Bind only the five retained roles with exact observed byte pins
+      ansible.builtin.set_fact:
+        observer_release_sources: '{{ observer_release_sources | combine({item: {"path": observer_release_retained[item].path, "sha256": observer_release_retained[item].sha256}}) }}'
+      loop: '{{ observer_release_retained_roles }}'
+
+    - name: Validate all source paths and pins before copying
+      ansible.builtin.assert:
+        that:
+          - item.value is mapping
+          - item.value.keys() | list | sort == ['path', 'sha256']
+          - item.value.path is match('^(/opt/ambit/[A-Za-z0-9._/-]+|/nfshome/user_srishti/Ambit/Ambit/build/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+)$')
+          - "'..' not in item.value.path.split('/')"
+          - item.value.sha256 is match('^[0-9a-f]{64}$')
+      loop: '{{ observer_release_sources | dict2items }}'
+
+    - name: Inspect the fresh Mac staging receipt
+      ansible.builtin.stat:
+        path: '{{ observer_release_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: observer_release_old_report
+
+    - name: Require a fresh receipt
+      ansible.builtin.assert:
+        that: [not observer_release_old_report.stat.exists]
+
+    - name: Inspect existing staging ancestry without following links
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+        get_checksum: false
+      loop: '{{ observer_release_parents }}'
+      register: observer_release_parent_stats
+
+    - name: Require protected root-owned existing staging ancestors
+      ansible.builtin.assert:
+        that:
+          - >-
+            not item.stat.exists or
+            (item.stat.isdir | default(false) and not item.stat.islnk | default(true) and
+             item.stat.uid | default(-1) == 0 and not item.stat.wgrp and not item.stat.woth)
+      loop: '{{ observer_release_parent_stats.results }}'
+
+    - name: Create only absent staging ancestors
+      ansible.builtin.file:
+        path: '{{ item.item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      when: not item.stat.exists
+      loop: '{{ observer_release_parent_stats.results }}'
+
+    - name: Refuse incoming staging ID reuse
+      ansible.builtin.stat:
+        path: '{{ observer_release_incoming }}'
+        follow: false
+      register: observer_release_old_incoming
+
+    - name: Require a new incoming directory
+      ansible.builtin.assert:
+        that: [not observer_release_old_incoming.stat.exists]
+
+    - name: Check local capacity before copying fifteen small native and Python artifacts
+      ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, '--output=avail', /opt/ambit/slurm-observer]
+      changed_when: false
+      register: observer_release_capacity
+
+    - name: Reserve both bounded copies plus one GiB of local staging headroom
+      ansible.builtin.assert:
+        that:
+          - observer_release_capacity.stdout_lines[-1] | trim | int > 2 * 15 * 67108864 + 1073741824
+
+    - name: Create the private incoming directory
+      ansible.builtin.file:
+        path: '{{ observer_release_incoming }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Copy exact source bytes without NFS root traversal or overwriting files
+      ansible.builtin.shell: |
+        set -euo pipefail
+        set -o noclobber
+        umask 077
+        /usr/bin/timeout 60 {{ '/usr/sbin/runuser -u user_srishti -- ' if item.value.path.startswith('/nfshome/') else '' }}/usr/bin/head -c 67108865 -- {{ item.value.path | quote }} > {{ (observer_release_incoming + '/' + item.key) | quote }}
+      args:
+        executable: /bin/bash
+      loop: '{{ observer_release_sources | dict2items }}'
+
+    - name: Protect incoming bytes before any archive execution
+      ansible.builtin.file:
+        path: '{{ observer_release_incoming }}/{{ item.key }}'
+        owner: root
+        group: root
+        mode: '0444'
+      loop: '{{ observer_release_sources | dict2items }}'
+
+    - name: Hash actual root-local incoming files
+      ansible.builtin.stat:
+        path: '{{ observer_release_incoming }}/{{ item.key }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: '{{ observer_release_sources | dict2items }}'
+      register: observer_release_actual
+
+    - name: Require exact protected artifact copies before executing the runtime
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg and not item.stat.islnk
+          - item.stat.uid == 0 and item.stat.gid == 0 and item.stat.nlink == 1
+          - item.stat.mode == '0444'
+          - item.stat.size > 0 and item.stat.size <= 67108864
+          - item.stat.checksum == item.item.value.sha256
+      loop: '{{ observer_release_actual.results }}'
+
+    - name: Assemble the closed root-owned pin manifest
+      ansible.builtin.set_fact:
+        observer_release_pins: '{{ observer_release_pins | default({}) | combine({item.key: item.value.sha256}) }}'
+      loop: '{{ observer_release_sources | dict2items }}'
+
+    - name: Write the exact new pin manifest
+      ansible.builtin.copy:
+        content: '{{ observer_release_pins | to_json }}'
+        dest: '{{ observer_release_incoming }}/pins.json'
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+
+    - name: Stage and independently reread the immutable candidate without activation
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("src.ambit.slurm_observer_release",run_name="__main__")'
+          - '{{ observer_release_incoming }}/runtime.pyz'
+          - --incoming
+          - '{{ observer_release_incoming }}'
+          - --pins
+          - '{{ observer_release_incoming }}/pins.json'
+        chdir: /
+      register: observer_release_staged
+
+    - name: Save this host's exact candidate manifest on the Mac
+      ansible.builtin.copy:
+        content: '{{ observer_release_staged.stdout | from_json | to_nice_json }}'
+        dest: '{{ observer_release_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report candidate only
+      ansible.builtin.debug:
+        msg:
+          - 'host={{ inventory_hostname }}; candidate={{ (observer_release_staged.stdout | from_json).release_id }}'
+          - 'activation=disabled; services unchanged; collectors not started; no jobs submitted'

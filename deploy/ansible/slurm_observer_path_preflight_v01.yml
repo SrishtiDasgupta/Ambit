@@ -1,0 +1,137 @@
+---
+- name: Inspect the existing Slurm observation path without changing services or submitting work
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_path_report_id: obs-path-preflight-20261117-001
+    observer_path_expected_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
+    observer_path_report: '{{ playbook_dir }}/../../temp/{{ observer_path_report_id }}-{{ inventory_hostname }}.json'
+    observer_path_controller_profiles:
+      process: /var/lib/ambit/deployment/controller-capture/0a59c299a529e0b5c6e2d83a6a6269eec58549a1b9964e993930be3d9b1bc4a1/process-profile.json
+      executable: /var/lib/ambit/deployment/controller-qualification/controller-capture-qualification-20261114-passive-launch-001/executable-profile.json
+      filesystem: /var/lib/ambit/deployment/controller-qualification/controller-capture-qualification-20261114-passive-launch-001/filesystem-profile.json
+      network: /var/lib/ambit/deployment/controller-qualification/controller-capture-qualification-20261114-passive-launch-001/network-profile.json
+  tasks:
+    - name: Require the exact declared read-only inventory scope
+      ansible.builtin.assert:
+        that:
+          - observer_path_report_id is match('^obs-path-preflight-[a-z0-9-]{1,48}$')
+          - ansible_play_hosts_all | sort == observer_path_expected_hosts | sort
+          - observer_path_expected_hosts | unique | length == observer_path_expected_hosts | length
+
+    - name: Inspect the fresh Mac report path
+      ansible.builtin.stat:
+        path: '{{ observer_path_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: observer_path_destination
+
+    - name: Refuse report ID reuse
+      ansible.builtin.assert:
+        that: [not observer_path_destination.stat.exists]
+
+    - name: Read exact installed configuration profiles and artifact identities
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,json,os,pwd,re,stat,subprocess,sys
+            from pathlib import Path
+            host=sys.argv[1]
+            if os.uname().nodename!=host:
+                raise ValueError('inventory and actual host disagree')
+            service=pwd.getpwnam('slurm')
+            def read(path,maximum=33554432):
+                path=Path(path)
+                if not path.is_absolute() or '..' in path.parts:
+                    raise ValueError('invalid source path')
+                parent=os.open('/',os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+                descriptor=-1
+                try:
+                    for part in path.parts[1:-1]:
+                        child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=parent)
+                        os.close(parent);parent=child
+                        info=os.fstat(parent)
+                        slurm=(part=='slurm' and path.parent==Path('/etc/slurm')
+                            and (info.st_uid,info.st_gid,stat.S_IMODE(info.st_mode))==(service.pw_uid,service.pw_gid,0o755))
+                        if not slurm and (info.st_uid!=0 or info.st_mode&0o022):
+                            raise ValueError('unsafe source ancestry')
+                    descriptor=os.open(path.name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=parent)
+                    info=os.fstat(descriptor)
+                    if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1 or info.st_mode&0o022 or info.st_size>maximum:
+                        raise ValueError('unsafe source file')
+                    with os.fdopen(os.dup(descriptor),'rb') as stream: data=stream.read(maximum+1)
+                    def identity(value):
+                        return (value.st_dev,value.st_ino,value.st_uid,value.st_gid,value.st_mode,
+                            value.st_nlink,value.st_size,value.st_mtime_ns,value.st_ctime_ns)
+                    if len(data)>maximum or identity(info)!=identity(os.fstat(descriptor)) or identity(info)!=identity(os.stat(path.name,dir_fd=parent,follow_symlinks=False)):
+                        raise ValueError('source changed during read')
+                    return data,dict(path=str(path),sha256=hashlib.sha256(data).hexdigest(),
+                        uid=info.st_uid,gid=info.st_gid,mode=format(stat.S_IMODE(info.st_mode),'04o'),size=info.st_size)
+                finally:
+                    if descriptor>=0:os.close(descriptor)
+                    os.close(parent)
+            def inspect(path):
+                try:return read(path)[1]
+                except (OSError,ValueError) as error:return dict(path=str(path),error=type(error).__name__)
+            def profile(path,pin=None):
+                try:
+                    data,metadata=read(path,65536)
+                    value=json.loads(data)
+                    if not isinstance(value,dict):raise ValueError('profile is not an object')
+                    if pin is not None and metadata['sha256']!=pin:raise ValueError('profile pin disagrees')
+                    roles=('process_collector','process_bpf','successful_exec_collector','successful_exec_bpf',
+                        'filesystem_collector','filesystem_bpf','cgroup_probe','collector','bpf_object',
+                        'network_dns_collector','network_dns_bpf','network_connect_collector','network_connect_bpf',
+                        'network_lifecycle_collector','network_lifecycle_bpf')
+                    artifacts={}
+                    for role in roles:
+                        if role in value and isinstance(value[role],str) and value[role].startswith('/'):
+                            artifacts[role]=inspect(value[role])
+                            artifacts[role]['declared_sha256']=value.get(role+'_sha256')
+                    return dict(**metadata,schema_version=value.get('schema_version'),artifacts=artifacts)
+                except (OSError,ValueError,TypeError) as error:return dict(path=str(path),error=type(error).__name__)
+            unit=subprocess.run(['/usr/bin/systemctl','show','ambit-native-launch-node.service',
+                '--property=LoadState','--property=ActiveState','--property=MainPID','--property=ExecStart'],
+                stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=10,
+                env={'PATH':'/usr/bin:/bin','LC_ALL':'C'},cwd='/')
+            fields=dict(line.split('=',1) for line in unit.stdout.splitlines() if '=' in line)
+            paths=re.findall(r'--sensor-lifecycle-profile (/[^ ;]+)',fields.get('ExecStart',''))
+            pins=re.findall(r'--sensor-lifecycle-profile-sha256 ([0-9a-f]{64})(?:[ ;]|$)',fields.get('ExecStart',''))
+            native=(profile(paths[0],pins[0]) if len(paths)==len(pins)==1 else {'profile_selection':'not-established'})
+            stack=inspect('/etc/slurm/plugstack.conf')
+            stack['reviewed_legacy_slot']=stack.get('sha256')=='2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57'
+            controllers={role:profile(path) for role,path in json.loads(sys.argv[2]).items()} if host=='white-lion-login' else {}
+            space=os.statvfs('/var/lib/ambit')
+            print(json.dumps(dict(verification='diagnostic-read-only',host=host,kernel_release=os.uname().release,
+                btf=inspect('/sys/kernel/btf/vmlinux'),boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                plugstack=stack,slurm_directory_owner={'uid':service.pw_uid,'gid':service.pw_gid},
+                native_unit={k:fields.get(k) for k in ('LoadState','ActiveState','MainPID')},native_profile=native,
+                controller_profiles=controllers,python=inspect('/usr/bin/python3.10'),
+                available_local_bytes=space.f_bavail*space.f_frsize,jobs_submitted=0,services_changed=False,
+                scientific_measurement=False,observer_path_qualified=False),sort_keys=True))
+          - '{{ inventory_hostname }}'
+          - '{{ observer_path_controller_profiles | to_json }}'
+        chdir: /
+      changed_when: false
+      register: observer_path_read
+
+    - name: Save the read-only inventory on the Mac
+      ansible.builtin.copy:
+        dest: '{{ observer_path_report }}'
+        content: '{{ observer_path_read.stdout | from_json | to_nice_json }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report saved inventory without claiming deployment
+      ansible.builtin.debug:
+        msg: 'Saved {{ observer_path_report }}; no jobs, services or configuration changed.'

@@ -1,5 +1,45 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Immutable passive observer release v0.1 — 2026-11-17
+
+`ambit.slurm-observer-release/v0.1` binds the closed15-artifact inventory, existing
+capture-profile v0.3, exact optional stack candidate and disabled activation state.
+Its identity hashes actual role digests and fixed operating bounds, including
+runtime bytes independently of native build provenance. Manifest bytes/profile/
+candidate are reconstructed and compared during read-only verification; extra,
+missing, aliased, corrupt or unexpectedly writable release files are refused.
+The release is administrator installation metadata, not raw evidence, workflow
+membership, source health or scientific measurement. Historical sources/profiles
+are never rewritten or reinterpreted by this staging path. Native event/terminal
+schemas remain unchanged. Activation and fresh session publication are separate
+pending lifecycle operations, not implied by `release.json` existing.
+
+## Ordinary submissions and passive pair preparation — candidate 2026-11-17
+
+| Artifact | New behavior | Retained compatibility |
+|---|---|---|
+| Fixed attempt plan v0.7 | Ordinary Slurm argv without native AMBIT authorization options | v0.5 reconstructs its original selectors only in replay/recovery; immutable bytes and submission receipts must agree. |
+| Authored attempt plan v0.6 | Existing ordinary submission and worker environment remain | No new layout or hidden selector insertion. |
+| Paired config v0.2 | Same closed top-level fields, source role `passive-hook` replaces `registration` | v0.1 remains decodable for documents/history but new live prepare/run refuses it. |
+| Observation intent | Existing native run plan v0.3 API, no workload image/executable allowlists | Declared experiment metadata only; not native job membership or launch permission. |
+| Pair diagnostic v0.2 | Reports current passive-path coverage gaps | Original v0.1 summaries retain historical limitations. Scientific/full-workflow flags remain false. |
+
+The exact optional stack slot is validated using an immutable release path and
+fixed bounded notice socket. Protected-file reading binds root custody and, when
+explicitly supplied, the service owner of the immediate Slurm config directory.
+No receiver liveness requirement is added to ordinary Slurm submission. Platform
+installation/capture wiring and continuation/contamination gates remain pending.
+
+## Filesystem v0.2 ordinary native accounting checked — 2026-11-17
+
+Four fslife-001 receipts validate the paired72-byte counter layout, explicit
+`entry-admitted-openat` terminal, Python reader compatibility and native file-object
+controls. Entries/returns/operations/output counts agree with unadmitted returns0.
+This does not newly qualify positive boundary counts, forced inflight timeouts or
+cleanup-error paths on Linux; those retain compiled C regression evidence. No old
+data is reinterpreted and no workflow membership/absence claim is widened. Source
+and scientific completeness remain separate.
+
 ## Filesystem entry-boundary accounting — candidate 2026-11-17
 
 | Source | New declaration | Compatibility and admission |

@@ -1,5 +1,125 @@
 # AMBIT Deployment Design
 
+## Passive observer release staging — 2026-11-17
+
+User reports the preceding portable suite passes and preflight_rc=0. Reviewed
+all14 saved preflight reports: login and nodes4–16 have the same reviewed legacy
+AMBIT-only slot hash2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57.
+Compute profiles have identical bytes (44d2c15d70bcea9568f47ce90da991e55386ff1e42bf8fc4f940dae00d87e1e2),
+but their filesystem/socket producers are older than the qualified candidates.
+Login kernel is5.15.0-179; selected compute kernels are5.15.0-194. Local free
+capacity is4,452,524,032–11,731,992,576 bytes. Inventory is not source qualification
+on all13 compute hosts or proof of a running passive path.
+
+`slurm_observer_release_stage_v01.yml` stages candidates on that exact14-host set;
+it never edits live plugstack, starts/stops services, submits work or starts
+collectors. Inputs are `observer_release_overrides`, a closed map of10 roles to
+`{path,sha256}`: the eight paired filesystem/network sources in
+`deploy/ansible/files/slurm_observer_qualified_sources_20261117.json`, plus freshly
+built `observer.so` and `runtime.pyz`. The five retained process/success/probe
+roles come from each host's exact saved preflight, with byte verification after
+copying. NFS sources are read as their owning user through a bounded60-second,
+64MiB-plus-one reader; root owns all copies before hash verification/execution.
+Capacity covers two maximum-sized copies of15 files plus1GiB headroom. A failed
+or reused stage ID is retained and refused, not overwritten.
+
+The release helper binds every native/Python digest and operating bound into its
+release ID. Provenance hash alone is insufficient because Python-only changes
+need not change native build provenance. Files are independent protected copies
+under `/opt/ambit/slurm-observer/<release-id>`; `release.json` is written last and
+the complete bundle is reread. A partial directory is not a valid candidate.
+The exact optional notice-only plugstack is a candidate file only.
+
+Capture profile v0.3 uses an existing `/sys/fs/cgroup` subtree and six producers;
+it has no worker PID, execution allowlist or workflow-dependent start callback.
+The declared session bounds are7200 seconds,256MiB total monitored output,
+30-second readiness/stop bounds and DNS port53. These staging bounds still need
+workflow-capacity evaluation before live admission; reaching a bound must remain
+explicit incomplete evidence, never trigger workload cancellation. Release metadata
+contains no trial data and remains separate from fresh private session outputs.
+
+After tests, commit/push/pull and rebuild the observer archive using a fresh label
+so it contains the release helper. Then bind the actual new plugin/runtime hashes
+with the eight qualified source pins before running the stage play. Saved Mac
+receipts are `temp/obs-stage-20261117-001-<host>.json`. Activation, observer-owned
+session wiring, installed-path continuation and whole-trial boundary checks remain
+required before admitting the new paired path. Do not rerun the retired v0.1 pair.
+
+## Passive workflow path inventory and retired pair entry — 2026-11-17
+
+The old `lammps_paired_diagnostic_v01.yml` is retained for historical source review
+and now refuses new launches before staging. New live paired Python preparation
+requires v0.2 passive-source configuration and the exact optional notice-only
+installed stack. No new live paired playbook is admitted yet: source coupling is
+removed locally, while installed-host facts, deployment/session wiring and
+whole-trial data separation checks remain pending.
+
+Run the read-only installed-path inventory on the Mac (no build/pull required):
+
+```bash
+AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node-small:!white-lion-node1:!white-lion-node2:!white-lion-node3' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_path_preflight_v01.yml \
+  > temp/obs-path-preflight-20261117-001.log 2>&1
+echo "preflight_rc=$?"
+```
+
+This explicitly inventories login plus nodes4–16; it does not allocate or change
+the experimental node pool. Fresh Mac reports are
+`temp/obs-path-preflight-20261117-001-<host>.json`; ID reuse is refused. Reports
+contain stack hashes, installed source/profile/artifact identities, kernel/BTF,
+boot and available local capacity. Source profiles are diagnostic facts, not
+proof that a passive observer is installed or ready. No job, daemon, collector,
+plugstack or credential file is changed. Inspect all reports before implementing
+the exact staged replacement and capture-session setup; do not guess source paths.
+
+## fslife-001 native result reviewed — 2026-11-17
+
+All four saved fslife-001 receipts pass: jobs14643/14645/14642/14644 on nodes4/5/6/7.
+The explicitly pinned collector/BPF pair and new Python archive produce clean
+v0.2 terminals, balanced admitted/output counts, zero reported loss and zero
+unadmitted returns. Selected native file-object controls, all work cases,
+declared exit7, cleanup and exact original plugstack restoration pass. Do not
+repeat this ID or rebuild the same candidate to establish the same ordinary gate.
+
+This is not permanent installation or whole-workflow admission. C-only error/
+inflight/positive-unadmitted controls do not inherit native qualification from
+zero-counter healthy cases. Next is connecting the qualified passive sources and
+observation-only hook to the real workflow test path, retaining independent trial
+data boundaries. Existing production hook still uses legacy gating after rollback.
+
+## Fresh filesystem lifecycle artifacts and native test — 2026-11-17
+
+User supplied `filesystem-sensor-20261117-entry-boundary-002` with collector
+`0aaf027b98dc6ff325c505c6be45c82ad0d7e64098de76bd3aa51907cd72a207`, BPF
+`9777f99798655095b24858c00676bb1eb1beb32a0a3d6a2116c8ca0432b73035`, provenance
+`6f93c0ba9e5497c55a365d657882a3d07a5e7f3634e38cf49f18f96fe3d0e62e`.
+The new `slurm-observer-20261117-fs-entry-boundary-002` archive is
+`619f09e14ab3d9519a5136ef7a57f3eb37056f9fa1196e88283307011693dc79`, reproduced
+identically in both build passes, with unchanged observer hook
+`2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8` and provenance
+`1498dbf4a9c8599128b307c97aaa327b07e2abdf91a50f9323e7a80254185108`.
+
+Prepared `temp/slurm-observer-filesystem-lifecycle-20261117-001-inputs.json`,
+fresh ID `obsh-20261117-fslife-001`, explicitly binding both filesystem artifacts
+and the new runtime. Other qualified sensor pins are copied from neta-002.
+Socket/DNS actor and recorder-fault modes are disabled: this is the ordinary
+six-case passive source/file-object/lifecycle control. Run from the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_native_qualification_v01.yml \
+  -e @temp/slurm-observer-filesystem-lifecycle-20261117-001-inputs.json \
+  > temp/obsh-20261117-fslife-001.log 2>&1
+echo "qualification_rc=$?"
+```
+
+Native outcome is pending. Inspect all four retained receipts, v0.2 accounting
+and known file-object controls before closing this gate. Do not reuse this ID,
+install production services or repeat completed DNS/crash controls from this
+build output alone.
+
 ## Filesystem lifecycle candidate requires a new pinned pair — 2026-11-17
 
 The lifecycle correction changes the filesystem counter-map layout and terminal/

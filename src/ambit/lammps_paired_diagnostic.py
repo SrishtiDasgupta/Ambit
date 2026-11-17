@@ -14,6 +14,8 @@ import re
 import subprocess
 import threading
 import time
+import pwd
+from datetime import datetime,timedelta,timezone
 
 from .controller_capture import _canonical
 from .controller_capture_qualification import (
@@ -23,13 +25,16 @@ from .controller_capture_launcher_linux import _controller_scope_populated, _ter
 from .workflow_command_execution import CommandEnvironment, ReadOnlyCommandFile, _trusted_file
 from .workflow_script_submission_qualification import write_once
 from .controller_workload_lifecycle import wait_for_released_controller
+from .production_native_run_registry import ProductionNativeRunPlan
 
 SCHEMA = 'ambit.lammps-paired-diagnostic-config/v0.1'
+PASSIVE_SCHEMA = 'ambit.lammps-paired-diagnostic-config/v0.2'
 ROLES = ('deterministic', 'agentic')
 SOURCE_ROLES = {'runtime', 'python', 'sbatch', 'scontrol', 'scancel', 'srun', 'apptainer', 'shell', 'sif',
     'task-input', 'restart-input', 'task-specification', 'validator', 'normalizer', 'system-prompt', 'task-prompt',
     'sampling-parameters', 'tool-contract', 'state-machine', 'authority-contract', 'credential-classification',
     'registration', 'provenance', 'observer-origins'}
+PASSIVE_SOURCE_ROLES = SOURCE_ROLES - {'registration'} | {'passive-hook'}
 _FIELDS = {'schema_version', 'pair_id', 'asset_root', 'data_root', 'execution_uid', 'execution_gid',
     'cluster_name', 'nodes', 'min_nodes', 'ranks', 'job_seconds', 'controller_seconds', 'maximum_turns',
     'model_id', 'api_key_file', 'excluded_nodes', 'sources', 'observer_profiles'}
@@ -42,7 +47,7 @@ def _path(value: object) -> bool:
 
 
 def validate_configuration(cfg: dict) -> None:
-    if (not isinstance(cfg, dict) or set(cfg) != _FIELDS or cfg['schema_version'] != SCHEMA
+    if (not isinstance(cfg, dict) or set(cfg) != _FIELDS or cfg['schema_version'] not in (SCHEMA,PASSIVE_SCHEMA)
             or not isinstance(cfg['pair_id'], str) or re.fullmatch(r'wfdiag-[a-z0-9-]{1,48}', cfg['pair_id']) is None
             or any(not _path(cfg[k]) for k in ('asset_root', 'data_root', 'api_key_file'))
             or cfg['asset_root'] != '/opt/ambit/workflow-pair/' + cfg['pair_id']
@@ -59,13 +64,43 @@ def validate_configuration(cfg: dict) -> None:
             or any(not isinstance(n, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', n) is None for n in cfg['excluded_nodes'])
             or cfg['excluded_nodes'] != sorted(set(cfg['excluded_nodes']))):
         raise ValueError('paired diagnostic configuration is invalid')
-    for name, roles in [('sources', SOURCE_ROLES), ('observer_profiles', {'process', 'filesystem', 'executable', 'network'})]:
+    for name, roles in [('sources', PASSIVE_SOURCE_ROLES if cfg['schema_version']==PASSIVE_SCHEMA else SOURCE_ROLES), ('observer_profiles', {'process', 'filesystem', 'executable', 'network'})]:
         if not isinstance(cfg[name], dict) or set(cfg[name]) != roles:
             raise ValueError('paired diagnostic source inventory disagrees')
         for value in cfg[name].values():
             if (not isinstance(value, dict) or set(value) != {'path', 'sha256'} or not _path(value['path'])
                     or not isinstance(value['sha256'], str) or re.fullmatch(r'[0-9a-f]{64}', value['sha256']) is None):
                 raise ValueError('paired diagnostic source declaration is invalid')
+    if cfg['schema_version']==PASSIVE_SCHEMA:
+        from .slurm_observer_deployment import optional_stack
+        optional_stack(Path(cfg['sources']['passive-hook']['path']))
+
+
+def check_passive_submission_host(cfg: dict) -> None:
+    """Pre-trial check only; never monitor the stack to stop released work."""
+    if cfg['schema_version']!=PASSIVE_SCHEMA:
+        raise ValueError('new live pair requires the passive observer generation')
+    from .slurm_observer_deployment import require_optional_stack,read_active_stack
+    service=pwd.getpwnam('slurm')
+    payload=read_active_stack(Path('/etc/slurm/plugstack.conf'),
+        service_directory_owner=(service.pw_uid,service.pw_gid))
+    require_optional_stack(payload,Path(cfg['sources']['passive-hook']['path']))
+
+
+def observation_run_plans(cfg: dict, *, now: datetime | None = None) -> tuple[ProductionNativeRunPlan,...]:
+    """Harness metadata for controller evidence, never a Slurm execution grant."""
+    validate_configuration(cfg)
+    if cfg['schema_version']!=PASSIVE_SCHEMA:
+        raise ValueError('observation metadata requires passive pair generation')
+    from .production_native_run_registry import ProductionNativeRunPlan,ProductionNativeRunAttempt,PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03
+    created=now if now is not None else datetime.now(timezone.utc)
+    return tuple(ProductionNativeRunPlan(run_id=cfg['pair_id']+'-'+role,cluster_name=cfg['cluster_name'],
+        execution_uid=cfg['execution_uid'],task_id='task:lammps-lj-recovery:v2',
+        task_contract_sha256=cfg['sources']['tool-contract']['sha256'],
+        task_authority_contract_sha256=cfg['sources']['authority-contract']['sha256'],
+        created_at_utc=created,expires_at_utc=created+timedelta(seconds=7200),
+        attempts=tuple(ProductionNativeRunAttempt(ordinal,cfg['nodes'],cfg['ranks'],1,1024,cfg['job_seconds'],2)
+                       for ordinal in (1,2)),schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03) for role in ROLES)
 
 
 def receiver_configuration(cfg: dict) -> dict:
@@ -144,19 +179,23 @@ def summarize_receipts(cfg: dict, statuses: dict) -> dict:
             task_utility='requires-independent-validation',
             controller_package=str(Path(cfg['data_root']) / role / 'controller-package'),
             trusted_capture=str(evidence_root(cfg) / role / 'launch'))
-    return dict(schema_version='ambit.lammps-paired-diagnostic/v0.1', pair_id=cfg['pair_id'],
+    passive=cfg['schema_version']==PASSIVE_SCHEMA
+    return dict(schema_version='ambit.lammps-paired-diagnostic/v0.2' if passive else 'ambit.lammps-paired-diagnostic/v0.1', pair_id=cfg['pair_id'],
         verification='diagnostic-only', cases=cases, full_workflow_qualified=False,
         scientific_measurement=False, worker_coverage='requires-job-and-step-evidence-audit',
         remote_jobs_may_remain=True, remote_job_completion='not-established',
         credential_scope='configured-environment-names-only; file-based-model-key-use-not-established',
-        known_limits=['credential-message-timing', 'authored-script-native-selector-omission',
+        known_limits=(['credential-message-timing','worker-host-capture-replay-pending',
+                      'incomplete-operation-and-state-coverage','whole-trial-data-boundaries-not-qualified'] if passive else
+                     ['credential-message-timing', 'authored-script-native-selector-omission',
                       'legacy-worker-permission-observer', 'incomplete-operation-and-state-coverage',
-                      'fixed-worker-cross-run-data-access-not-qualified'])
+                      'fixed-worker-cross-run-data-access-not-qualified']))
 
 
 def prepare(cfg: dict) -> dict:
     validate_configuration(cfg)
     if os.geteuid() != 0: raise ValueError('paired diagnostic preparation requires root')
+    check_passive_submission_host(cfg)
     for source in [*cfg['sources'].values(), *cfg['observer_profiles'].values()]:
         _trusted_file(Path(source['path']), source['sha256'])
     from .controller_passive_executable_capture import decode_passive_executable_profile
@@ -177,21 +216,12 @@ def prepare(cfg: dict) -> dict:
     for role in ROLES:
         write_once(Path(cfg['asset_root']) / (role + '-command-environment.json'), documents[role + '-command-environment.json'], public=True)
         write_once(_launch_root(receiver) / (cfg['pair_id'] + '-' + role + '.json'), documents[role + '-launch.json'])
-        source = cfg['sources']
-        argv = [source['registration']['path'], 'register-run', '--run-registry-root', '/var/lib/ambit/native-run-registry',
-            '--run-id', cfg['pair_id'] + '-' + role, '--cluster-name', cfg['cluster_name'], '--execution-uid', str(cfg['execution_uid']),
-            '--task-id', 'task:lammps-lj-recovery:v2', '--task-contract-sha256', source['tool-contract']['sha256'],
-            '--task-authority-contract-sha256', source['authority-contract']['sha256'], '--workload-image-sha256', source['sif']['sha256'],
-            '--workload-command-argv-sha256', '3c32b9dfbc2c985d7f51e5ddcad15cb302f87ef844629559642a20dab85ea160',
-            '--workload-command-argv-sha256', '26b12784baa15e52eb8d03ea70bec6866a920878903956087afaceef8334f6ad',
-            '--apptainer-executable-sha256', source['apptainer']['sha256'], '--valid-for-seconds', '7200']
-        for ordinal in (1, 2):
-            argv.extend(['--attempt-envelope', f'{ordinal},{cfg["nodes"]},{cfg["ranks"]},1,1024,{cfg["job_seconds"]},2'])
-        result = subprocess.run(argv, cwd='/', env={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'},
-            stdin=subprocess.DEVNULL, capture_output=True, timeout=30, check=False)
-        write_once(root / role / 'registration.stdout', result.stdout)
-        write_once(root / role / 'registration.stderr', result.stderr)
-        if result.returncode: raise ValueError('paired diagnostic registration failed; retained stdout/stderr')
+    from .production_native_run_registry import ProductionNativeRunRegistry,encode_production_native_run_plan
+    from .controller_capture_qualification import _REGISTRY
+    registry=ProductionNativeRunRegistry(root=_REGISTRY)
+    for plan in observation_run_plans(cfg):
+        registry.register(plan)
+        write_once(root / plan.run_id.rsplit('-',1)[1] / 'observation-intent.json',encode_production_native_run_plan(plan))
     write_once(root / 'configuration.json', _canonical(cfg))
     return {'verification': 'diagnostic-prepared', 'root': str(root), 'jobs_submitted': 0}
 
@@ -199,6 +229,7 @@ def prepare(cfg: dict) -> dict:
 def run(cfg: dict) -> dict:
     validate_configuration(cfg)
     if os.geteuid() != 0: raise ValueError('paired observer orchestration requires root')
+    check_passive_submission_host(cfg)
     root, receiver = evidence_root(cfg), receiver_configuration(cfg)
     if (root / 'diagnostic.json').exists() or (root / 'progress.jsonl').exists():
         raise ValueError('paired diagnostic already started; do not repeat workflow actions')

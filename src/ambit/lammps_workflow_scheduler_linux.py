@@ -56,6 +56,7 @@ _FAILURE_STATES = frozenset(
 )
 _MAX_SOURCE_BYTES = 1024 * 1024 * 1024
 LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V05 = "ambit.lammps-workflow-attempt-plan/v0.5"
+LAMMPS_WORKFLOW_PASSIVE_ATTEMPT_PLAN_SCHEMA = "ambit.lammps-workflow-attempt-plan/v0.7"
 LAMMPS_WORKFLOW_AUTHORED_ATTEMPT_PLAN_SCHEMA = "ambit.lammps-workflow-attempt-plan/v0.6"
 LAMMPS_WORKFLOW_SCHEDULER_BINDING_SCHEMA_V01 = (
     "ambit.lammps-workflow-scheduler-binding/v0.1"
@@ -236,7 +237,8 @@ def _attempt_plan_payload(
     return _canonical(
         {
             "schema_version": (LAMMPS_WORKFLOW_AUTHORED_ATTEMPT_PLAN_SCHEMA if plan.script is not None
-                               else LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V05),
+                               else LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V05 if plan.legacy_native_selector
+                               else LAMMPS_WORKFLOW_PASSIVE_ATTEMPT_PLAN_SCHEMA),
             'command_environment': plan.command_environment.as_document(),
             'execution_boundary': 'declared-contained-mpi-environment',
             'worker_data_directory': str(plan.attempt_directory / 'work'),
@@ -507,7 +509,8 @@ class LammpsWorkflowSchedulerLinux:
             if not stat.S_ISDIR(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o700 or info.st_uid != os.geteuid():
                 raise LammpsWorkflowSchedulerLinuxError('retained script output directory is unsafe')
         if 'script' not in document:
-            return {'command_environment': profile}
+            return {'command_environment': profile,
+                    '_legacy_native_selector': document['schema_version']==LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V05}
         reference = WorkflowScriptReference.from_document(document['script'])
         path = directory / 'operational-script.sh'
         info = path.lstat()
@@ -623,6 +626,8 @@ class LammpsWorkflowSchedulerLinux:
                 ) from exc
             if (
                 _canonical(document) != plan_payload
+                or document.get('schema_version') not in (LAMMPS_WORKFLOW_ATTEMPT_PLAN_SCHEMA_V05,
+                    LAMMPS_WORKFLOW_AUTHORED_ATTEMPT_PLAN_SCHEMA,LAMMPS_WORKFLOW_PASSIVE_ATTEMPT_PLAN_SCHEMA)
                 or document.get("run_id") != facts.run_id
                 or type(ordinal) is not int or ordinal != len(recovered) + 1
                 or document.get('submission_index') != submission_index

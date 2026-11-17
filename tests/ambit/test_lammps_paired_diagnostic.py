@@ -109,7 +109,9 @@ def test_incomplete_manifest_reference_cannot_be_reported_as_published(pin):
 def test_start_response_loss_never_repeats_submission_or_hides_partial_capture(tmp_path, monkeypatch, fail_progress):
     from src.ambit import lammps_paired_diagnostic as pair
     from src.ambit.controller_capture import _canonical
-    cfg = configuration()
+    from tests.ambit.test_paired_passive_generation import passive_configuration
+    cfg = passive_configuration()
+    monkeypatch.setattr(pair,'check_passive_submission_host',lambda cfg:None)
     root = tmp_path / 'evidence'
     root.mkdir()
     (root / 'configuration.json').write_bytes(_canonical(cfg))

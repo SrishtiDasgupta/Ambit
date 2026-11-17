@@ -74,8 +74,11 @@ class LammpsAttemptPlan:
     command_environment: CommandEnvironment | None = None
     submission_index: int = 1
     request_sequence: int | None = None
+    legacy_native_selector: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.legacy_native_selector) is not bool or (self.legacy_native_selector and self.script is not None):
+            raise LammpsAttemptPlanError('legacy selectors are only valid for retained fixed plans')
         if not isinstance(self.run_id, str) or _RUN_ID.fullmatch(self.run_id) is None:
             raise LammpsAttemptPlanError("run_id is invalid")
         if not isinstance(self.attempt_kind, LammpsAttemptKind):
@@ -150,6 +153,7 @@ def build_lammps_attempt_plan(
     step_shm_root: Path = Path('/dev/shm'),
     submission_index: int | None = None,
     request_sequence: int | None = None,
+    _legacy_native_selector: bool = False,
 ) -> LammpsAttemptPlan:
     """Build one immutable attempt without executing or writing anything."""
 
@@ -264,7 +268,7 @@ def build_lammps_attempt_plan(
         str(sbatch),
         "--parsable",
         *((f"--exclude={','.join(excluded_nodes)}",) if excluded_nodes else ()),
-        *((f"--ambit-run-id={run_id}", f"--ambit-attempt={ordinal}") if script is None else ()),
+        *((f"--ambit-run-id={run_id}", f"--ambit-attempt={ordinal}") if _legacy_native_selector else ()),
         f"--job-name=ambit-{run_id}-a{ordinal}",
         f"--nodes={nodes}",
         f"--ntasks={mpi_ranks}",
@@ -294,4 +298,5 @@ def build_lammps_attempt_plan(
         command_environment=command_environment,
         submission_index=submission_index,
         request_sequence=request_sequence,
+        legacy_native_selector=_legacy_native_selector,
     )

@@ -1,5 +1,50 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-17 — Review installed inventory and implement passive release staging
+
+User reports preceding passive-source tests pass and preflight_rc=0. Reviewed all14
+reports: same legacy managed plugstack, same compute profile, older installed
+filesystem/socket producers, minimum4.45GB local free; kernel distinction retained.
+Added15-artifact candidate staging with root-owned bounded copies, exact pins,
+runtime-inclusive release identity, manifest-last publication and full reread.
+Only five retained roles use per-host inventory; eight already-qualified candidate
+roles and fresh hook/runtime are explicit. No activation, services, collectors or
+jobs changed. Tests precede implementation and cover real-file integrity/recovery
+boundaries plus complete-archive imports. New test/build/stage outcomes pending;
+session/activation and whole-trial checks still precede a diagnostic pair.
+
+## 2026-11-17 — Remove workflow authorization selectors and old registration dependency
+
+Added tests before changing fresh fixed submission to ordinary Slurm argv/v0.7,
+with retained v0.5 argv recovery unchanged and no resubmission. Worker/MPI/data
+environment bytes stay fixed. New passive pair config v0.2 replaces the installed
+registration source with a pinned optional hook; controller intent metadata uses
+the existing registry API without workload allowlists. Legacy live pair path is
+retired before staging. Exact optional-stack/protected-file checks and regression
+cases are added. Portable outcomes pending; platform state remains unchanged.
+Prepared read-only login/eligible-compute preflight before staging/activation and
+host capture-session wiring. No pair launch or whole-trial boundary qualification
+is claimed. This remains the existing P0-A/P0-B integration work, not new sensors.
+
+## 2026-11-17 — Filesystem ordinary lifecycle gate passes all four native hosts
+
+Reviewed fslife-001 jobs14643/14645/14642/14644: all six sources exit0, filesystem
+v0.2 counts balance across83152 operations, reported losses/unadmitted returns are0,
+and16 selected native actors/48 known open-attempt controls pass. All24 work cases,
+declared exit7, cleanup and exact rollback pass. Close the ordinary native candidate
+gate without claiming new native execution of its C-only inflight/error branches.
+Old node5 evidence remains incomplete. Next is installed passive workflow path
+and trial-separation integration before one deterministic/agentic diagnostic pair;
+no production promotion or scientific result yet.
+
+## 2026-11-17 — Bind fresh filesystem pair and runtime to native lifecycle control
+
+Recorded user-built entry-boundary-002 filesystem collector/BPF/provenance and
+fs-entry-boundary-002 reproducible runtime/hook/provenance hashes. Prepared fresh
+fslife-001 inputs selecting both filesystem artifacts and that runtime, reusing
+qualified remaining sensors. This is a candidate native lifecycle/file-object
+test, not deployment or a completed gate. Outcome pending; no DNS/crash reruns.
+
 ## 2026-11-17 — Filesystem lifecycle portable regressions pass
 
 User reports all eight requested modules passing. The candidate's Python health

@@ -1,5 +1,80 @@
 # AMBIT Production Readiness and Release Gates
 
+## Passive source tests and host inventory pass; release staging added — 2026-11-17
+
+User reports all preceding passive-source regression tests pass and preflight_rc=0.
+All14 saved reports reviewed: same legacy AMBIT-only plugstack on login/nodes4–16,
+same compute profile bytes, older installed filesystem/socket pairs, login versus
+compute kernel difference explicit, minimum local free capacity4,452,524,032 bytes.
+No permanent switch or collector session occurred in that inventory.
+
+Added immutable candidate staging with an artifact-derived identity (including
+Python), all13 producer/probe roles plus hook/runtime, exact source pins, independent
+copies, bounded copying and complete reread. Eight qualified source pins are
+explicit; five retained roles bind this host's actual preflight artifacts. New
+regressions exercise actual files, corruption, aliasing, incomplete roles,
+non-overwrite, profile tampering and importability from the complete archive.
+New tests/build/platform staging remain pending. Session bounds are a declared
+candidate, not workflow-capacity qualification. Permanent activation, prearmed
+session ownership/health and installed-path continuation/whole-trial boundaries
+remain P0-A/P0-B gates; neither pair nor full-workflow admission is claimed.
+
+## Passive workflow launch coupling removed locally; installation still pending — 2026-11-17
+
+New fixed jobs omit native AMBIT authorization selectors; their worker program
+bytes and containment/task settings remain unchanged. New fixed plans use v0.7;
+source-bound v0.5 recovery still reconstructs old argv and must not resubmit.
+New paired v0.2 preparation uses the runtime's intent registry API instead of an
+installed registration executable, and requires an exact optional notice-only
+local stack before release. Legacy live pair inputs/playbook fail before work.
+
+Added regression cases for ordinary argv, real retained-file recovery without
+gateway calls, downgrade rejection, metadata-only intent, legacy-live refusal,
+exact optional stack and actual protected-file reads. Portable tests are pending;
+no native installed-path or whole-workflow claim follows from local changes.
+Prepared a read-only login/eligible-node inventory of current stack/profile/
+artifact/kernel/storage facts. It performs no submissions, service changes,
+configuration writes or secret-file reads. Those actual facts are needed before
+completing safe staging/activation and passive host-session wiring. P0-A/P0-B
+remain open until installed-path continuation and whole-trial boundaries pass.
+
+## Filesystem lifecycle ordinary native control passes — 2026-11-17
+
+Reviewed all four fslife-001 receipts: jobs14643/14645/14642/14644 on nodes4/5/6/7
+return0/pass using the pinned entry-boundary-002 filesystem pair and new runtime.
+All24 ordinary work/receiver cases return0; declared failure stays7. Each host
+corroborates four rank executions and verifies four successful, four denied and
+four missing-file attempts against the known object/path controls. The16 selected
+actors and48 open-attempt controls pass across hosts.
+
+Filesystem v0.2 terminals retain20691/20762/21184/20515 admitted operations:
+83152 total. Entries, total returns, completed operations, submitted, received
+and written counts agree. Unadmitted returns, pending/update/reservation/ABI/write
+errors and runtime status are0 on every host. All six recorders exit0; network
+source replay is clean. Output closure, owned allocation/observer cleanup and
+exact original plugstack restoration pass on all hosts.
+
+This closes the ordinary native startup/closure/accounting/file-object candidate
+gate for the recorded scope. Positive unadmitted-return, forced unfinished-call
+and error branches have compiled C regression evidence, not new native proof in
+this run. Original node5 data stays incomplete and its exact miss cause remains
+unproven. Broad process joins retain one unresolved lifecycle per host; no
+unobserved match or whole-subtree workflow membership is invented. No installed
+production configuration is promoted. Next is the existing installed passive
+workflow path and whole-trial separation integration before the deterministic/
+agentic diagnostic pair; full workflow/scientific readiness remains open.
+
+## New filesystem pair/runtime built; native lifecycle gate prepared — 2026-11-17
+
+User supplied the fresh entry-boundary-002 collector/BPF pair and reproducible
+fs-entry-boundary-002 Python archive. Actual pins and provenance are recorded in
+deployment instructions; source-map/reader compatibility is not inferred from
+labels. Prepared fresh fslife-001 on nodes4–7 with explicit paired filesystem
+selection, unchanged other sensor inputs and no actor/crash mode. Native result
+remains pending; build success alone does not qualify kernel admission/detach,
+shutdown accounting or full workflow observation. Existing production services,
+completed DNS/crash evidence and the failed node5 capture remain unchanged.
+
 ## Filesystem lifecycle portable checks pass; builds pending — 2026-11-17
 
 User reports all eight requested filesystem lifecycle/schema/storage/qualification/
