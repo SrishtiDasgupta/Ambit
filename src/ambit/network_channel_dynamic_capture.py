@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .network_channel_capture import NetworkChannelComponentRole, _SOCKET_OPERATIONS
-from .network_connect_qualification_capture import build_network_socket_operation_v03_stream
+from .network_connect_qualification_capture import build_network_socket_operation_stream
 from .network_dns_dynamic_capture import DynamicDnsCapture, build_dynamic_dns_capture
 from .schemas.network_sensor_records import (
     NetworkNameResolutionEvent, NetworkSensorContext, NetworkSensorHealth,
@@ -89,7 +89,7 @@ def build_dynamic_network_capture(
             status = dns.status
             current = dns.events
         else:
-            stream = build_network_socket_operation_v03_stream(
+            stream = build_network_socket_operation_stream(
                 source.context, source.raw_payload, source.terminal_payload)
             terminal = stream[-1]
             if not isinstance(terminal, NetworkSensorHealth):

@@ -29,6 +29,7 @@
 #define OP_SEND_V03 5U
 #define OP_RECEIVE_V03 6U
 #define OP_SHUTDOWN_V03 7U
+#define OP_DISCONNECT_V01 AMBIT_NETWORK_SOCKET_DISCONNECT_OPERATION_V01
 
 #ifndef AMBIT_NETOP3_RING_BYTES
 #define AMBIT_NETOP3_RING_BYTES 262144U
@@ -516,6 +517,54 @@ static __always_inline int endpoint_from_kernel_address(
     return 0;
 }
 
+/* Only connect(2) gives AF_UNSPEC disassociation semantics. Do not weaken the
+ * endpoint parser used by bind/send/receive or turn zero bytes into a peer. */
+static __always_inline int connect_address_from_user(
+    struct pending_v03 *pending, const void *address, ambit_netop3_u32 size)
+{
+    ambit_netop3_u16 family;
+
+    if (address == 0 || size < 2U || size > 128U
+        || bpf_probe_read_user(&family, sizeof(family), address) != 0)
+        return -1;
+    pending->operation = family == 0U ? OP_DISCONNECT_V01 : OP_CONNECT_V03;
+    __builtin_memset(&pending->remote, 0, sizeof(pending->remote));
+    return family == 0U ? 0 : endpoint_from_user(&pending->remote, address, size);
+}
+
+static __always_inline int connect_address_from_kernel(
+    struct pending_v03 *pending, const struct sockaddr *address, ambit_netop3_u32 size)
+{
+    ambit_netop3_u16 family;
+
+    if (address == 0 || size < 2U || size > 128U
+        || bpf_probe_read_kernel(&family, sizeof(family), address) != 0)
+        return -1;
+    pending->operation = family == 0U ? OP_DISCONNECT_V01 : OP_CONNECT_V03;
+    __builtin_memset(&pending->remote, 0, sizeof(pending->remote));
+    return family == 0U ? 0 : endpoint_from_kernel_address(&pending->remote, address, size);
+}
+
+static __always_inline void update_connected_peer(struct pending_v03 *pending, long result)
+{
+    struct socket_key_v03 key = {.tgid = pending->tgid, .fd = pending->socket_fd};
+    struct ambit_network_socket_operation_counters_v03 *count = counts();
+    long removed;
+
+    if (pending->operation != OP_CONNECT_V03 && pending->operation != OP_DISCONNECT_V01)
+        return;
+    /* A disconnect has no target peer; a failed connect leaves current state
+     * unestablished. Never keep a prior association as fresh evidence. */
+    removed = bpf_map_delete_elem(&ambit_netop3_lifecycle_connected, &key);
+    if (removed != 0 && removed != -2 && count != 0) /* -ENOENT is ordinary absence. */
+        count->pending_update_failures++;
+    if (pending->operation == OP_CONNECT_V03 && result == 0
+        && pending->entry_capture_failed == 0U
+        && bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &key,
+            &pending->remote, BPF_ANY) != 0 && count != 0)
+        count->pending_update_failures++;
+}
+
 static __always_inline void unnamed_unix_endpoint(struct endpoint_v03 *endpoint)
 {
     __builtin_memset(endpoint, 0, sizeof(*endpoint));
@@ -936,6 +985,9 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
     if (pending == 0 || detail == 0)
         goto cleanup;
     count->exits_observed++;
+    /* State must retire even if later event publication loses a ring slot.
+     * Such loss remains visible; it must not also create a stale peer. */
+    update_connected_peer(pending, context->ret);
     if (pending->operation == OP_ACCEPT_V03
         || pending->operation == OP_RECEIVE_V03) {
         ambit_netop3_u32 peer_size = 0U;
@@ -1084,7 +1136,8 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
     }
     __builtin_memset(output, 0, sizeof(*output));
     output->abi_version = AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03;
-    output->record_type = AMBIT_NETWORK_SOCKET_OPERATION_RECORD_V03;
+    output->record_type = pending->operation == OP_DISCONNECT_V01
+        ? AMBIT_NETWORK_SOCKET_DISCONNECT_RECORD_V01 : AMBIT_NETWORK_SOCKET_OPERATION_RECORD_V03;
     output->record_size = sizeof(*output);
     output->entry_boot_ns = pending->entry_boot_ns;
     output->exit_boot_ns = bpf_ktime_get_boot_ns();
@@ -1127,12 +1180,6 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         __builtin_memcpy(&bound.local, &pending->local, sizeof(bound.local));
         __builtin_memcpy(&bound.detail, detail, sizeof(bound.detail));
         if (bpf_map_update_elem(&ambit_netop3_lifecycle_bound, &key, &bound, BPF_ANY) != 0)
-            count->pending_update_failures++;
-    }
-    if (pending->operation == OP_CONNECT_V03 && context->ret == 0) {
-        struct socket_key_v03 key = {.tgid = pending->tgid, .fd = pending->socket_fd};
-        if (bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &key,
-                &pending->remote, BPF_ANY) != 0)
             count->pending_update_failures++;
     }
 cleanup:

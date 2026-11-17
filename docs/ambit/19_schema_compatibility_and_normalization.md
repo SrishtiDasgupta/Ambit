@@ -1,5 +1,70 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Explicit disconnect admission; attached qualification pending — 2026-11-17
+
+The corrected socket producer retains ABI 3's 352-byte layout but introduces
+record subtype 2 exclusively for operation 8 (disconnect). Subtype 1 remains
+closed to its original operations 1–7. Old decoders reject subtype 2; the new
+dispatcher validates each subtype separately. Generic address decoders still
+reject AF_UNSPEC: only connect-address handling recognizes disassociation.
+
+Disconnect events use `ambit.network-sensor/v0.3` and the corresponding
+`ambit.network-sensor-jsonl/v0.3` envelope, with explicit transport and no remote
+endpoint. Errno and succeeded/failed/denied outcomes remain distinct. Context,
+health and legacy socket events retain their old versions and byte encoding.
+Canonical `network.disconnect` uses the existing generic operation schema with
+network normalizer producer version 0.2 and explicit transport; old network
+operations retain producer 0.1. Old producer admission cannot accept disconnect.
+This is observation/normalization admission, not contract classification or G.
+
+Peer association is retired before a new verified connect outcome is used. A
+successful understood connect installs its new peer; disconnect or failed connect
+does not preserve the previous address as authoritative. Output loss cannot leave
+an old association installed. Existing loss counters and terminal checks remain
+strict. No historical failed stream is rewritten or upgraded to clean.
+
+`ambit.network-socket-disconnect-qualification/v0.1` binds two native recorders,
+configuration, observed actors, raw events, terminal counters and independent
+syscall witnesses. Its scope is controlled disconnect/reconnect only. Passing it
+does not establish unrelated pending-call/peer-miss fixes, interruption coverage,
+whole-workflow qualification or scientific measurement.
+
+## Disconnect diagnostic is not a corrected network stream — 2026-11-17
+
+`ambit.network-disconnect-diagnostic/v0.1` reports a source-pinned comparison of
+modeled-memory execution of production endpoint functions and, on Linux only,
+actual controlled socket calls. It explicitly carries diagnostic_only=true and
+bpf_attachment_qualified/scientific_measurement=false. Native syscall outcomes,
+peer changes, parser rejections and error controls remain separate facts; it
+does not emit a replacement raw sensor event or alter historical failed terminals.
+No network ABI, operation enum or normalization admission changes in this step.
+Any later support for disconnect must preserve its distinct semantics/outcome and
+the compatibility boundary before affected measurement data are admitted.
+
+## Operator shutdown correction preserves prior source failures — 2026-11-17
+
+The session001 raw manifests and incomplete owner/source terminals remain sealed
+and unchanged. Service signal ordering is corrected in a new operator driver/unit
+generation, not by relaxing capture validators or resetting network counters.
+New operator results include `operator_driver_sha256`; retained audit binds that
+actual generation. The original session's explicitly recorded historical driver
+pin is supported without inventing the field in old receipts. Raw schemas remain
+unchanged. Forty-two unadmitted filesystem returns are visible in session001 raw
+v0.2 terminals; this diagnostic does not infer their actors or perform full stream
+normalization. Login argv truncation and network failures remain explicit.
+
+## Operator session wiring preserves raw source schemas — candidate 2026-11-17
+
+Fresh operator session plans bind a verified release, two exact unit commands,
+new private output paths, the prior managed plugstack and the candidate slot.
+These are deployment/ownership receipts, not native workflow membership. The
+existing capture session/profile v0.3 and notice journal raw schemas are reused
+without rewriting evidence. Setup readiness checks live process/file facts and
+does not replace independent semantic replay. Stop leaves the optional hook in
+place; rollback restores only exact saved managed bytes. Both retain evidence
+and act only on their owned services. Historical qualification inputs and their
+success/failure meanings remain unchanged. New native execution is pending.
+
 ## Immutable passive observer release v0.1 — 2026-11-17
 
 `ambit.slurm-observer-release/v0.1` binds the closed15-artifact inventory, existing

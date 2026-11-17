@@ -148,7 +148,7 @@ def _workload() -> None:
             raise ValueError('file control disagrees')
 
 
-def _probe(case: str, group: Path, uid: int, gid: int) -> dict:
+def _probe(case: str, group: Path, uid: int, gid: int, *, workload=None) -> dict:
     release_read, release_write = os.pipe()
     ready_read, ready_write = os.pipe()
     parent = os.getpid()
@@ -163,7 +163,7 @@ def _probe(case: str, group: Path, uid: int, gid: int) -> dict:
             if os.read(release_read, 1) != b"1":
                 os._exit(126)
             os.close(release_read)
-            _workload()
+            (_workload if workload is None else workload)()
             os._exit(0)
         except BaseException:
             os._exit(126)

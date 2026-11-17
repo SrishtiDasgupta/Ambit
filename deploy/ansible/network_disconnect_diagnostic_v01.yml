@@ -1,0 +1,192 @@
+---
+- name: Diagnose Linux UDP disconnect against the existing production address decoder
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    network_diagnostic_id: net-disconnect-diag-20261117-001
+    network_diagnostic_hosts: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    network_diagnostic_parent: /opt/ambit-network-diagnostic
+    network_diagnostic_assets: '{{ network_diagnostic_parent }}/{{ network_diagnostic_id }}'
+    network_diagnostic_report: '{{ playbook_dir }}/../../temp/{{ network_diagnostic_id }}-{{ inventory_hostname }}.json'
+    network_diagnostic_source: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/sensors/network/network_socket_listen_accept_v03.bpf.c", rstrip=False) }}'
+  tasks:
+    - name: Require the exact bounded diagnostic scope
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == network_diagnostic_hosts | sort
+          - network_diagnostic_id is match('^net-disconnect-diag-[a-z0-9-]{1,36}$')
+
+    - name: Extract the actual production endpoint structure and user-address decoder
+      ansible.builtin.set_fact:
+        network_diagnostic_header: |
+          {{ 'struct endpoint_v03 {' + network_diagnostic_source.split('struct endpoint_v03 {', 1)[1].split('};', 1)[0] + '};' }}
+          {{ ('static __always_inline int endpoint_from_user(' +
+              network_diagnostic_source.split('static __always_inline int endpoint_from_user(', 1)[1].split('static __always_inline int connect_address_from_user(', 1)[0]).replace('#pragma unroll', '') }}
+
+    - name: Inspect protected staging ancestors
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+        get_checksum: false
+      loop: [/opt, '{{ network_diagnostic_parent }}']
+      register: network_diagnostic_parents
+
+    - name: Require safe existing ancestors
+      ansible.builtin.assert:
+        that:
+          - >-
+            not item.stat.exists or (item.stat.isdir | default(false) and not item.stat.islnk | default(true)
+            and item.stat.uid | default(-1) == 0 and not item.stat.wgrp and not item.stat.woth)
+      loop: '{{ network_diagnostic_parents.results }}'
+
+    - name: Create absent public code-only parent
+      ansible.builtin.file:
+        path: '{{ network_diagnostic_parent }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      when: not network_diagnostic_parents.results[-1].stat.exists
+
+    - name: Inspect new remote and controller destinations
+      ansible.builtin.stat:
+        path: '{{ network_diagnostic_assets }}'
+        follow: false
+      register: network_diagnostic_old
+
+    - name: Inspect new private Mac receipt
+      ansible.builtin.stat:
+        path: '{{ network_diagnostic_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: network_diagnostic_old_report
+
+    - name: Refuse any diagnostic ID reuse
+      ansible.builtin.assert:
+        that: [not network_diagnostic_old.stat.exists, not network_diagnostic_old_report.stat.exists]
+
+    - name: Create fresh code-only diagnostic directory
+      ansible.builtin.file:
+        path: '{{ network_diagnostic_assets }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Stage the diagnostic harness without replacing code
+      ansible.builtin.copy:
+        src: files/network_disconnect_diagnostic_v01.c
+        dest: '{{ network_diagnostic_assets }}/diagnostic.c'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Stage unchanged production ABI declarations
+      ansible.builtin.copy:
+        src: '{{ playbook_dir }}/../../src/ambit/sensors/network/network_socket_operation_abi_v03.h'
+        dest: '{{ network_diagnostic_assets }}/network_socket_operation_abi_v03.h'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Stage extracted production parser with userspace-only unroll pragma removed
+      ansible.builtin.copy:
+        content: '{{ network_diagnostic_header }}'
+        dest: '{{ network_diagnostic_assets }}/production_endpoint.h'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Record actual diagnostic compiler version
+      ansible.builtin.command:
+        argv: [/usr/bin/cc, --version]
+        chdir: /
+      changed_when: false
+      register: network_diagnostic_compiler
+
+    - name: Record the kernel on which the socket comparison executes
+      ansible.builtin.command:
+        argv: [/usr/bin/uname, -sr]
+        chdir: /
+      changed_when: false
+      register: network_diagnostic_kernel
+
+    - name: Compile the comparison harness with strict warnings
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/cc
+          - -std=c11
+          - -O2
+          - -Wall
+          - -Wextra
+          - -Werror
+          - -pedantic
+          - '{{ network_diagnostic_assets }}/diagnostic.c'
+          - -o
+          - '{{ network_diagnostic_assets }}/diagnostic'
+        chdir: /
+
+    - name: Protect compiled code before unprivileged execution
+      ansible.builtin.file:
+        path: '{{ network_diagnostic_assets }}/diagnostic'
+        owner: root
+        group: root
+        mode: '0555'
+
+    - name: Compare actual Linux UDP disconnect and reconnect with parser results
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/timeout
+          - --kill-after=2
+          - '10'
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - '{{ network_diagnostic_assets }}/diagnostic'
+          - --native
+        chdir: /
+      changed_when: false
+      failed_when: false
+      register: network_diagnostic_execution
+
+    - name: Hash exact compiled harness and its source inputs
+      ansible.builtin.stat:
+        path: '{{ network_diagnostic_assets }}/{{ item }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: [diagnostic.c, production_endpoint.h, network_socket_operation_abi_v03.h, diagnostic]
+      register: network_diagnostic_artifacts
+
+    - name: Save diagnostic facts without claiming a sensor correction or attachment qualification
+      ansible.builtin.copy:
+        content: >-
+          {{ {'host': inventory_hostname, 'diagnostic_id': network_diagnostic_id,
+              'production_source_sha256': network_diagnostic_source | hash('sha256'),
+              'compiler': network_diagnostic_compiler.stdout,
+              'kernel': network_diagnostic_kernel.stdout,
+              'artifacts': network_diagnostic_artifacts.results,
+              'execution': network_diagnostic_execution,
+              'diagnostic_only': true, 'bpf_attachment_qualified': false,
+              'scientific_measurement': false, 'cluster_configuration_changed': false} | to_nice_json }}
+        dest: '{{ network_diagnostic_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require completed native comparison while retaining the measured decoder result
+      ansible.builtin.assert:
+        that:
+          - network_diagnostic_execution.rc == 0
+          - (network_diagnostic_execution.stdout | from_json).uid != 0
+          - (network_diagnostic_execution.stdout | from_json).native.reconnected_udp_exchange
+          - not (network_diagnostic_execution.stdout | from_json).bpf_attachment_qualified
+        fail_msg: 'Inspect {{ network_diagnostic_report }}. This is a diagnosis, not a repaired sensor or a repeated workflow.'

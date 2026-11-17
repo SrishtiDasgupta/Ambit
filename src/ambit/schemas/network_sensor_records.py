@@ -13,6 +13,7 @@ from typing import Union
 
 NETWORK_SENSOR_SCHEMA_V01 = "ambit.network-sensor/v0.1"
 NETWORK_SENSOR_SCHEMA_V02 = "ambit.network-sensor/v0.2"
+NETWORK_SENSOR_SCHEMA_V03 = "ambit.network-sensor/v0.3"
 NETWORK_CAPTURE_CONTRACT_V01 = "ambit.network-capture/v0.1"
 NETWORK_CAPTURE_CONTRACT_V02 = "ambit.network-capture/v0.2"
 
@@ -71,6 +72,7 @@ class NetworkOperation(str, enum.Enum):
     BIND = "bind"
     LISTEN = "listen"
     CONNECT = "connect"
+    DISCONNECT = "disconnect"
     ACCEPT = "accept"
     SEND = "send"
     RECEIVE = "receive"
@@ -455,10 +457,18 @@ class NetworkSocketEvent:
     bytes_transferred: int | None
     source: str
     schema_version: str = NETWORK_SENSOR_SCHEMA_V02
+    transport: NetworkTransport | None = None
 
     def __post_init__(self) -> None:
-        if self.schema_version != NETWORK_SENSOR_SCHEMA_V02:
+        if self.schema_version not in (NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V03):
             raise NetworkSensorRecordValidationError("unsupported schema")
+        if self.schema_version == NETWORK_SENSOR_SCHEMA_V03:
+            if (self.operation is not NetworkOperation.DISCONNECT
+                    or not isinstance(self.transport, NetworkTransport)
+                    or self.remote_endpoint is not None):
+                raise NetworkSensorRecordValidationError('v0.3 requires a disconnect with explicit transport and no peer')
+        elif self.operation is NetworkOperation.DISCONNECT or self.transport is not None:
+            raise NetworkSensorRecordValidationError('disconnect requires v0.3; legacy transport is endpoint-derived')
         if not isinstance(self.common, NetworkEventCommon):
             raise NetworkSensorRecordValidationError("common is invalid")
         _integer(self.socket_fd, "socket_fd", 0, (1 << 31) - 1)
@@ -473,6 +483,8 @@ class NetworkSocketEvent:
         ):
             if endpoint is not None and not isinstance(endpoint, NetworkSocketEndpoint):
                 raise NetworkSensorRecordValidationError(f"{field} is invalid")
+            if endpoint is not None and self.transport is not None and endpoint.transport is not self.transport:
+                raise NetworkSensorRecordValidationError('endpoint transport disagrees')
         if self.operation in (NetworkOperation.BIND, NetworkOperation.LISTEN):
             if self.local_endpoint is None or self.remote_endpoint is not None:
                 raise NetworkSensorRecordValidationError(

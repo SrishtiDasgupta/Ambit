@@ -234,6 +234,8 @@ def _record_data(value: NetworkCanonicalOperationRecord) -> dict[str, object]:
             "native_errno": value.native_errno,
             "bytes_transferred": value.bytes_transferred,
         }
+        if value.operation is CanonicalNetworkOperation.DISCONNECT:
+            payload['transport'] = value.transport.value
     else:
         payload = {
             **common,
@@ -283,6 +285,8 @@ def _decode_socket(
         "correlation_status", "socket_fd", "socket_cookie", "socket_identity",
         "local_endpoint", "remote_endpoint", "native_errno", "bytes_transferred",
     }
+    if body.get('operation') == CanonicalNetworkOperation.DISCONNECT.value:
+        expected.add('transport')
     _exact(body, expected, "socket payload")
     if body["kind"] != "socket-operation":
         raise NetworkOperationDecodeError("socket payload kind is invalid")
@@ -296,6 +300,7 @@ def _decode_socket(
         body["native_errno"], body["bytes_transferred"],
         body["source_observation"],
         _enum(CorrelationStatus, body["correlation_status"], "correlation status"),
+        transport=_enum(NetworkTransport, body['transport'], 'transport') if 'transport' in body else None,
     )
 
 

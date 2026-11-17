@@ -16,6 +16,7 @@ from .schemas.network_sensor_records import (
     NetworkSocketEvent,
     NetworkTransport,
     NetworkUnixAddressType,
+    NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V03,
 )
 
 
@@ -98,6 +99,9 @@ class NetworkSocketOperationRecordV03:
     comm: bytes
 
     def __post_init__(self) -> None:
+        self._validate()
+
+    def _validate(self, *, disconnect: bool = False) -> None:
         for field in (
             "entry_boot_ns",
             "exit_boot_ns",
@@ -116,6 +120,11 @@ class NetworkSocketOperationRecordV03:
             )
         if not isinstance(self.operation, NetworkOperation):
             raise NetworkSocketOperationV03ValidationError("operation is invalid")
+        if disconnect:
+            if self.operation is not NetworkOperation.DISCONNECT or self.remote_endpoint is not None:
+                raise NetworkSocketOperationV03ValidationError('disconnect requires its own operation and no peer')
+        elif self.operation not in _OPERATIONS:
+            raise NetworkSocketOperationV03ValidationError('operation is not admitted by the legacy subtype')
         if not isinstance(self.transport, NetworkTransport):
             raise NetworkSocketOperationV03ValidationError("transport is invalid")
         for endpoint in (self.local_endpoint, self.remote_endpoint):
@@ -128,7 +137,7 @@ class NetworkSocketOperationRecordV03:
                     "bind/listen requires only a local endpoint"
                 )
         elif (
-            self.operation is not NetworkOperation.RECEIVE
+            self.operation is not NetworkOperation.RECEIVE and not disconnect
             and self.remote_endpoint is None
         ):
             raise NetworkSocketOperationV03ValidationError(
@@ -187,6 +196,8 @@ class NetworkSocketOperationRecordV03:
             remote_endpoint=self.remote_endpoint,
             bytes_transferred=self.bytes_transferred,
             source="kernel-socket",
+            schema_version=NETWORK_SENSOR_SCHEMA_V03 if self.operation is NetworkOperation.DISCONNECT else NETWORK_SENSOR_SCHEMA_V02,
+            transport=self.transport if self.operation is NetworkOperation.DISCONNECT else None,
         )
 
 
@@ -253,13 +264,17 @@ def _decode_endpoint(
 def encode_network_socket_operation_record_v03(
     value: NetworkSocketOperationRecordV03,
 ) -> bytes:
-    if not isinstance(value, NetworkSocketOperationRecordV03):
+    if type(value) is not NetworkSocketOperationRecordV03:
         raise TypeError("value must be NetworkSocketOperationRecordV03")
+    return _encode_socket_record(value, record_type=1, operations=_OPERATIONS)
+
+
+def _encode_socket_record(value: NetworkSocketOperationRecordV03, *, record_type: int, operations: dict) -> bytes:
     local_family, local_kind, local_port, local_address = _encode_endpoint(value.local_endpoint)
     remote_family, remote_kind, remote_port, remote_address = _encode_endpoint(value.remote_endpoint)
     return _RECORD.pack(
         NETWORK_SOCKET_OPERATION_ABI_V03,
-        NETWORK_SOCKET_OPERATION_RECORD_TYPE_V03,
+        record_type,
         NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03,
         value.entry_boot_ns,
         value.exit_boot_ns,
@@ -275,7 +290,7 @@ def encode_network_socket_operation_record_v03(
         value.result_errno,
         value.socket_cookie,
         value.bytes_transferred or 0,
-        _OPERATIONS[value.operation],
+        operations[value.operation],
         _TRANSPORTS[value.transport],
         local_family,
         local_kind,
@@ -297,16 +312,21 @@ def encode_network_socket_operation_record_v03(
 def decode_network_socket_operation_record_v03(
     payload: bytes,
 ) -> NetworkSocketOperationRecordV03:
+    return _decode_socket_record(payload, record_type=1, operations=_OPERATIONS_BY_ID, record_class=NetworkSocketOperationRecordV03)
+
+
+def _decode_socket_record(payload: bytes, *, record_type: int, operations: dict,
+                          record_class: type[NetworkSocketOperationRecordV03]) -> NetworkSocketOperationRecordV03:
     if not isinstance(payload, bytes) or len(payload) != NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03:
         raise NetworkSocketOperationV03ValidationError("binary record size is invalid")
     fields = _RECORD.unpack(payload)
     if fields[:3] != (
         NETWORK_SOCKET_OPERATION_ABI_V03,
-        NETWORK_SOCKET_OPERATION_RECORD_TYPE_V03,
+        record_type,
         NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03,
     ):
         raise NetworkSocketOperationV03ValidationError("binary record header is invalid")
-    operation = _OPERATIONS_BY_ID.get(fields[17])
+    operation = operations.get(fields[17])
     transport = _TRANSPORTS_BY_ID.get(fields[18])
     local_length, remote_length, has_bytes, comm_length = fields[22], fields[26], fields[27], fields[28]
     local_raw, remote_raw, comm, reserved = fields[29:33]
@@ -326,7 +346,7 @@ def decode_network_socket_operation_record_v03(
         raise NetworkSocketOperationV03ValidationError("binary record encoding is invalid")
     local = _decode_endpoint(fields[19], fields[20], fields[21], local_raw[:local_length], transport)
     remote = _decode_endpoint(fields[23], fields[24], fields[25], remote_raw[:remote_length], transport)
-    return NetworkSocketOperationRecordV03(
+    return record_class(
         entry_boot_ns=fields[3],
         exit_boot_ns=fields[4],
         cgroup_id=fields[5],

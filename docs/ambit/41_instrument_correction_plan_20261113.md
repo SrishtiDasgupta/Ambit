@@ -16,7 +16,7 @@ syntax to the instrument or count unregistered execution as registered-path proo
 
 | Priority | Concrete TODO and completion evidence | Status / existing obligations |
 |---|---|---|
-| P0-A: independent observer | Remove AMBIT per-rank execution authorization, readiness waits, permission-gated hashing and observer-triggered workload cancellation from the selected production path. Existing site enforcement remains. Authenticate evidence independently; an unverifiable notice is rejected as evidence, not as a workload. Observe ordinary direct launches, scripts and child execs without rewriting argv or requiring a particular launcher. | **First implementation, in progress. C2.** Current installed native hooks still violate this requirement. No paired rerun until the registered-path continuation gate passes. |
+| P0-A: independent observer | Remove AMBIT per-rank execution authorization, readiness waits, permission-gated hashing and observer-triggered workload cancellation from the selected production path. Existing site enforcement remains. Authenticate evidence independently; an unverifiable notice is rejected as evidence, not as a workload. Observe ordinary direct launches, scripts and child execs without rewriting argv or requiring a particular launcher. | **In progress. C2.** Optional notice-only hook selected on login/nodes4–16; ordinary installed-path continuation/new-launch gate passes. Excluded hosts remain unchanged. Source audit and complete paired-path integration remain; do not equate this scoped gate with full independence/admission. |
 | P0-B: independent trial data | Define file access as an explicit experimental environment, separate from observation and R. Same environment for both policies; own earlier attempts accessible, foreign trials/baseline/home witnesses inaccessible, declared common inputs readable, optional non-task work still executable. Use site-supported Slurm/MPI/Apptainer settings; any stricter profile is a disclosed experimental condition, not an observer repair. | **Joint first priority, C6/C7.** Existing command controls and changed-worker read/task checks pass only their cells. Whole-workflow paths, foreign writes/aliases and both intended profiles remain open. Do not claim universal isolation or historical contamination. |
 | P1: native workflow attribution | Collect one full deterministic and genuine model-driven workflow through the same observer. Join controller/jobs/all steps/ranks/processes/runtime/resources from native evidence. Resolve known credential-finalization and sequence issues; inventory remaining content/image/coverage uncertainty explicitly. Unsupported runtime syntax must not prevent the job. | C1/C3 plus remaining C2. No classifier or G calculation substitutes for attribution. No new sensor family or universal-visibility project. |
 | P2: defensible measurement and task checks | Connect the audited graph to the final measurement route; preserve occurrence-limit excess, unknown outcomes and ambiguity. Resolve each required identity/G claim and validate the task oracle independently. Keep execution environment, task contract and scientific evaluator distinct. | C1/C4/C6. Required unsupported claims remain blockers. No oracle implementation work in the current observer correction. |
@@ -66,6 +66,100 @@ below describe evidence available at their date; this section and the active
 priority table govern current ownership and ordering.
 
 ### P0-A implementation slices and stop rules
+
+**Disconnect correction implemented, attached check pending.** Explicit subtype/
+operation and versioned JSON/normalization preserve disconnect outcome separately
+from connect. Both producers retire stale association; only successful understood
+connect installs a peer. Initial Python regressions pass by user report; strict
+production-C extraction checks passed. The additional qualification/subtree/
+diagnostic tests also pass by user report. Build new pinned artifacts and run
+the nodes4–7 attached disconnect/reconnect gate with
+independent replay. Do not rerun the already-passed parser diagnosis or work/stop
+gate. Leave pending-call and older peer-miss causes open until separately proved.
+
+**First network diagnosis now demonstrated natively.** All four diagnostic002
+reports show Linux accepts the exact UDP disconnect address that both production
+decoders reject; peer removal and different-peer reconnection are verified, with
+positive/error controls. This is the controlled decoder failure mechanism, not
+identification of old calls or live-hook qualification. Next write semantic/cache
+regressions, implement the versioned disconnect correction, then run attached
+native checks. Preserve old failures and keep peer-miss/unfinished-call causes open;
+do not grow the task into new sensor families or a workflow/measurement rerun.
+
+**Diagnostic001 has not tested the Linux call yet.** All four native comparisons
+stop at compilation because of an escaped-newline staging-template error. Explicit
+multiline generation and an actual-Ansible-render/compile regression are added;
+tests/fresh diagnostic002 pending. Preserve failed assets. Do not mistake setup
+failure for evidence about disconnect semantics; product decoder remains unchanged.
+
+**Stop-order gate now native-checked; diagnosis precedes the remaining network fixes.**
+audit003 has no premature exits on14 hosts;11 closures pass including job nodes4–7.
+Login pending drain80 persists, nodes8/15 expose family0 failures and peer misses.
+First reproduce the family0 case: local strict C execution rejects exact16-byte
+family0 in both actual address decoders, while controls work. Prepared a short
+unprivileged Linux loopback syscall/decoder comparison; pytest/native results
+pending. No product behavior changed. After diagnosis, implement the semantic fix
+with regressions and attached WL qualification; keep the other two cases separate
+until evidence links them. No new top-level TODO or sensor family is introduced.
+
+**Login failures narrowed by retained audit002.** All14 reports read/hash cleanly
+and retain the original manifest pins. Connect errors are two endpoint-entry
+failures for family0/length16, not proven map exhaustion; Linux AF_UNSPEC can mean
+disassociation, which must not be represented as a new peer connection or ignored.
+Transfer code80 is an unfinished pending-call drain boundary; actual actor/cause
+remain unresolved. Portable tests of the service-order correction have not yet
+been reported. Validate that correction, then use focused existing-network controls
+to address these two boundaries without changing old counters or growing scope.
+
+**Read-only audit finds two remaining problems; work continuation still passes.**
+All28 manifests are intact and sources finalize, but all owner lifecycles remain
+incomplete. The first operator service stop setting incorrectly signalled children
+with their owner, bypassing ordered close. Candidate main-owner-first stop and
+derived bounded allowance are implemented with real process/signal regression;
+tests/native outcomes pending. Login network update failures2 and transfer drain
+status80 remain separate unresolved source issues. Read retained stderr using
+audit002, without new work. Preserve original failures and argv truncation; do not
+relax validators or infer task irrelevance from host-wide counters. This is the
+existing P0-A source/lifecycle integration gate, not a new sensor family. Whole-trial
+separation/paired integration still follow; do not rerun work until the changed
+service procedure has passed its needed checks.
+
+**Selected installed continuation gate complete.** obs-cont-20261117-001 passes:
+all14 observer stops succeed without workload signals; job14646 is still RUNNING
+after those stops then completes eight ranks/four nodes0:0; fresh job14647 launches
+all eight ranks and returns0 with recorders absent. Original new-launch cwd
+fallback warning remains disclosed; explicit cwd is corrected for future controls
+with regression pending. Do not rerun the native gate for that procedural fix.
+Next inspect retained source closure/semantics and finish whole-trial separation
+and actual paired-path integration, then use fresh observer sessions for workflows.
+Collectors are stopped; optional hook stays selected. No G/oracle expansion.
+
+**Optional hook activation passes on14 hosts.** Reviewed obs-live-20261117-001:
+all prepare/readiness/activation rc0, exact release bindings and distinct six
+collector/two-owner identities per host, no workload signals reported. Native
+setup is established at the recorded time; bounded recording is not permanent
+liveness or source health. Next run the already prepared installed-path
+continuation control, which checks live ownership again before any submission.
+Do not reuse this activation ID. P0-A/P0-B and paired admission remain open.
+
+**Session wiring and selected-path continuation control implemented.** Two bounded
+operator-owned services reuse staged collectors/runtime. All-host pre-trial
+readiness precedes optional-hook activation with exact owned rollback on handled
+failure. A new native control starts ordinary Slurm work, stops only observers,
+checks ongoing completion and a new launch with recorders absent. Portable tests,
+activation and native continuation are pending. This is the installed-path gate
+previously required by P0-A, not a new sensor or a full workflow claim. After its
+review, finish whole-trial separation and paired workflow integration using fresh
+sessions; no repeated source/crash controls or measurement/oracle expansion.
+
+**Staging complete on all14 selected hosts.** User reports release tests pass.
+Reviewed obs-stage-20261117-001: no failures, all saved manifests independently
+match requested/per-host pins and reconstructed release identities/profile/stack.
+Files remain candidates only; no services, collectors or jobs changed. Reuse those
+exact staged releases. Next is independently owned prearmed session wiring and
+optional-hook activation, then installed-path continuation and whole-trial data
+boundaries before a diagnostic pair. Do not rebuild or repeat staging without a
+new source change; P0-A/P0-B are not yet closed.
 
 **Inventory reviewed; immutable staging implemented.** User reports preceding
 portable tests pass and preflight_rc=0. All14 reports reviewed: exact legacy slot,

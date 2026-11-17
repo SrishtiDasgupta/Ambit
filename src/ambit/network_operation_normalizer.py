@@ -9,6 +9,7 @@ from .schemas.canonical_records import CanonicalRecordEnvelope, RecordType
 from .schemas.network_operation_records import (
     NETWORK_OPERATION_NORMALIZER_ID,
     NETWORK_OPERATION_NORMALIZER_VERSION,
+    NETWORK_DISCONNECT_NORMALIZER_VERSION,
     NETWORK_OPERATION_SCHEMA_V02,
     CanonicalNetworkOperation,
     NetworkCanonicalOperationRecord,
@@ -47,6 +48,7 @@ _OPERATIONS = {
     NetworkOperation.BIND: CanonicalNetworkOperation.BIND,
     NetworkOperation.LISTEN: CanonicalNetworkOperation.LISTEN,
     NetworkOperation.CONNECT: CanonicalNetworkOperation.CONNECT,
+    NetworkOperation.DISCONNECT: CanonicalNetworkOperation.DISCONNECT,
     NetworkOperation.ACCEPT: CanonicalNetworkOperation.ACCEPT,
     NetworkOperation.SEND: CanonicalNetworkOperation.SEND,
     NetworkOperation.RECEIVE: CanonicalNetworkOperation.RECEIVE,
@@ -89,7 +91,9 @@ def _envelope(
 ) -> CanonicalRecordEnvelope:
     return CanonicalRecordEnvelope(
         NETWORK_OPERATION_SCHEMA_V02, RecordType.OPERATION, record_id, run_id,
-        NETWORK_OPERATION_NORMALIZER_ID, NETWORK_OPERATION_NORMALIZER_VERSION,
+        NETWORK_OPERATION_NORMALIZER_ID, (NETWORK_DISCONNECT_NORMALIZER_VERSION
+            if isinstance(event, NetworkSocketEvent) and event.operation is NetworkOperation.DISCONNECT
+            else NETWORK_OPERATION_NORMALIZER_VERSION),
         evidence, observed_monotonic_time_ns=event.common.boot_ns,
         source_host=context.node_name, source_sequence=event.common.sequence,
     )
@@ -114,13 +118,13 @@ def _socket(
         initiator=initiator, operation=operation, socket_fd=event.socket_fd,
         socket_cookie=event.socket_cookie, socket_identity=socket_identity,
         local_endpoint=local, remote_endpoint=remote, outcome=event.outcome,
-        native_errno=event.errno, bytes_transferred=event.bytes_transferred,
+        native_errno=event.errno, bytes_transferred=event.bytes_transferred, transport=event.transport,
         source_observation=event.source, boot_ns=event.common.boot_ns,
         source_host=context.node_name, source_sequence=event.common.sequence,
     )
     record_id = canonical_record_id(
         schema_version=NETWORK_OPERATION_SCHEMA_V02,
-        producer_version=NETWORK_OPERATION_NORMALIZER_VERSION,
+        producer_version=NETWORK_DISCONNECT_NORMALIZER_VERSION if event.operation is NetworkOperation.DISCONNECT else NETWORK_OPERATION_NORMALIZER_VERSION,
         content=content, evidence=evidence,
     )
     return NetworkSocketOperationRecord(
@@ -128,7 +132,7 @@ def _socket(
                   context=context, event=event),
         initiator, operation, event.socket_fd, event.socket_cookie,
         socket_identity, local, remote, event.outcome, event.errno,
-        event.bytes_transferred, event.source,
+        event.bytes_transferred, event.source, transport=event.transport,
     )
 
 

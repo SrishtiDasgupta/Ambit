@@ -1,5 +1,336 @@
 # AMBIT Deployment Design
 
+## Attached disconnect correction check — 2026-11-17
+
+This is a focused recorder calibration, not a workflow, Slurm change or new
+service. Existing fixture children are placed in owned calibration cgroups before
+their calls; ordinary job launch is unchanged. Two actual producers observe
+unprivileged loopback disconnect/reconnect calls, a failing Unix disconnect and
+an excluded sibling. Verification replays protected raw bytes, counters, process
+observations and syscall witnesses; it never executes the fixture again.
+
+First run the local regressions, including
+`tests/ambit/test_network_disconnect_qualification.py`. Commit/push the corrected
+sources to **private** and pull that commit on White Lion before building. Use
+fresh labels; never overwrite older builds:
+
+```bash
+AMBIT_VMLINUX_H="$PWD/build/vmlinux.h" \
+  ./scripts/prepare_network_socket_subtree_v01.sh 20261117-disconnect-001
+./scripts/prepare_production_seven_channel_v01.sh 20261117-network-disconnect-001
+```
+
+Keep the printed hashes. Create a private Mac JSON variable file binding
+`disconnect_native_root`, `disconnect_runtime_root` and these exact printed pins:
+`disconnect_transfer_sha256`, `disconnect_shutdown_sha256`,
+`disconnect_transfer_bpf_sha256`, `disconnect_shutdown_bpf_sha256`,
+`disconnect_native_provenance_sha256`,
+`disconnect_native_source_manifest_sha256`, `disconnect_runtime_sha256`,
+`disconnect_runtime_provenance_sha256`. The play's declared uid/gid and trusted
+Python pin must match the host; the runtime checks them before starting work.
+The play copies NFS sources as user_srishti into fresh root-owned local files and
+checks their actual hashes before executing code. It does not use unprivileged
+Ansible become or root traversal of private NFS.
+
+From the Mac, after substituting the variable file with actual build pins:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-node4,white-lion-node5,white-lion-node6,white-lion-node7 \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/network_disconnect_qualification_v01.yml \
+  -e @temp/network-disconnect-inputs-20261117-001.json \
+  > temp/network-disconnect-20261117-001.log 2>&1
+qualification_rc=$?
+printf 'qualification_rc=%s\n' "$qualification_rc"
+```
+
+Fresh per-host Mac receipts are
+`temp/network-socket-subtree-qualification-disconnect-20261117-001-<host>.json`;
+protected raw evidence is below `/var/lib/ambit/qualification-evidence/` using
+the same ID. Failure receipts are saved before the final assertion. Do not rerun
+an ID or overwrite evidence. No passing attached-run receipt exists yet.
+
+## Native disconnect diagnosis002 reviewed — 2026-11-17
+
+All four saved reports on nodes4–7 complete as unprivileged uid39200065 under
+Linux5.15.0-194-generic. Kernel accepts the16-byte family0 disconnect, and independent
+getpeername confirms no associated peer (ENOTCONN107); both actual address decoder
+functions reject the same bytes. Reconnection selects a different local peer and
+UDP exchange succeeds. IPv4 positive and malformed/read-error/unsupported negative
+controls behave as expected. Source/header/ABI/harness/binary pins agree across
+all four reports. Reuse these results; do not rerun diagnostic002 to start a fix.
+
+This proves the controlled UDP parser gap, not BPF attachment, a sensor correction
+or the identities/outcomes of old unsupported calls. Next implement faithful
+disconnect semantics and cache-state regressions, then qualify the changed sensor
+through real hooks. No jobs, collector/services or production configurations were
+started/changed in this diagnostic.
+
+## Disconnect diagnostic001 failed during staging/compilation — 2026-11-17
+
+Reviewed the saved log on all four hosts: compilation failed before any native
+socket diagnostic ran. The generated header contained literal backslash-n between
+the endpoint declaration and the production function; subsequent inline warnings
+are consequences of that malformed token boundary. The template used an escaped
+newline inside an expression, which Ansible preserves differently from plain
+Jinja. No Linux syscall/recorder finding follows from this failed setup.
+
+Header generation now uses an explicit YAML literal multiline template. New
+regression renders with the actual documented FlexCluster Ansible Templar (when
+available), checks the token boundary and compiles/runs the resulting C. Plain
+Jinja rendering remains separately checked; it alone missed this staging failure.
+The C diagnostic and production sensors are unchanged. New regression results
+are pending. Preserve failed diagnostic001 assets and use fresh ID002 after tests:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/network_disconnect_diagnostic_v01.yml \
+  -e network_diagnostic_id=net-disconnect-diag-20261117-002 \
+  > temp/net-disconnect-diag-20261117-002.log 2>&1
+echo "diagnostic_rc=$?"
+```
+
+No rebuild, push/pull, service change or actual workflow submission is needed.
+
+## Focused disconnect diagnosis before changing sensor semantics — 2026-11-17
+
+`network_disconnect_diagnostic_v01.yml` runs on exactly nodes4–7. It copies a
+code-only C diagnostic and the current source-extracted `endpoint_from_user` and
+`endpoint_from_kernel_address` functions plus their ABI declarations. Strict-warning
+compilation and execution use a fresh code directory; actual socket calls run as
+unprivileged user_srishti with a ten-second bound and explicit cwd `/`. Only
+loopback UDP ephemeral ports are used. No BPF attachment, Slurm/MPI/Apptainer work,
+service/configuration changes or sealed-evidence mutation occurs.
+
+The diagnostic supplies identical16-byte family0 bytes to libc connect(2) and both
+production decoder functions. It records connect return/errno, independent
+getpeername before/after, reconnect to a second peer, and a completed datagram
+exchange. Unsupported-family, malformed-short-address and modeled read-error
+controls remain separate. C memory helpers are explicitly modeled for the two
+source-extracted decoders: this does not prove BPF verifier/attachment behavior or
+identify the actor/outcome of any historical failure. Linux syscall semantics and
+this precise address shape are being tested, not a full corrected recorder.
+
+Local manual C compilation/execution passes with strict warnings. Both actual
+production decoder functions return-1 for family0/length16; both IPv4 controls
+return0; invalid/read-failure controls return-1. Source pin is
+ecb9abcd409af613449e844545eaa510c8f438bbfd35fcb8ead675f6f8c59bd1.
+Artifact/report retained at
+`temp/network-disconnect-dual-parser-20261117-8129-134w086/decode-only.json`.
+Portable pytest and actual White Lion socket outcomes remain pending. No product
+decoder changed. The tests deliberately do not freeze rejection as desired behavior.
+
+Run portable harness/extraction checks on the Mac first:
+
+```bash
+python3 -m pytest -q tests/ambit/test_network_disconnect_diagnostic.py
+```
+
+Then run the native comparison (no push/rebuild is needed for Mac-copied code):
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/network_disconnect_diagnostic_v01.yml \
+  > temp/net-disconnect-diag-20261117-001.log 2>&1
+echo "diagnostic_rc=$?"
+```
+
+Fresh reports `temp/net-disconnect-diag-20261117-001-<host>.json` bind source,
+header/ABI/harness/binary hashes, compiler/kernel, uid and actual diagnostic outputs.
+A return0 means the comparison completed, not that its mismatch field is true or
+that a sensor is repaired. Inspect actual outcomes before selecting a semantic
+correction. The unfinished-call and peer-identity diagnoses remain separate.
+
+## Retained login network error detail reviewed — 2026-11-17
+
+audit002 gathers all14 reports with no diagnostic errors and unchanged manifest
+pins. Only login has non-loader stderr: two connect endpoint-entry failures for
+address family0/length16, and transfer admitted-call drain status80. Common BTF
+fallback messages also occur on healthy source terminals; they do not explain
+these two specific failure paths. The historical records remain incomplete.
+Family0 can express Linux connect disassociation (AF_UNSPEC); actual protocol,
+actor and outcome are not recoverable from these aggregate diagnostics alone.
+Transfer pending state survived the two-second drain, without a reported detailed
+entry/join/peer failure. These require focused semantic/closure controls after
+the service stop correction passes its regressions; do not mask counters or rerun
+the original session. No rebuild or native work occurred in this retained audit.
+
+## Shutdown ordering correction and retained network diagnostics — 2026-11-17
+
+The first native stopped-session audit found intact hashes/inventories on all14
+hosts but incomplete owner lifecycle status everywhere. The installed units sent
+TERM to all recorder children alongside their owner (KillMode=control-group),
+violating the capture owner's sequential shutdown requirement. Candidate unit
+generation now uses KillMode=mixed and a derived240-second owner-close allowance;
+systemctl's operator command timeout exceeds it. Only the observer unit is affected.
+This uses systemd's documented main-process-first stop semantics:
+<https://www.freedesktop.org/software/systemd/man/252/systemd.kill.html>.
+Tests and native requalification of the changed operator units remain pending.
+Do not modify session001 unit files, sealed evidence or source-health dispositions.
+
+Login additionally reports network-connect pending-update failures2 and transfer
+runtime_status80. These remain unresolved separately from unit ordering. The
+auditor now includes bounded per-channel stderr and binds historical driver bytes
+from activation receipts. Session001 predates that receipt field and is explicitly
+bound to driver7dfb41e3b42f897c1f80ed27e4deafcdc75c0d17b802e9eadb330df936ed3d4e;
+new sessions without their own driver pin are refused. Do not replace that retained
+driver with the current source just to make an audit import pass.
+
+Read the additional retained diagnostics without work/service changes:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node-small:!white-lion-node1:!white-lion-node2:!white-lion-node3' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_session_audit_v01.yml \
+  -e observer_audit_id=obs-audit-20261117-002 \
+  > temp/obs-audit-20261117-002.log 2>&1
+echo "audit_rc=$?"
+```
+
+This remains a diagnostic, not source semantic qualification. The prior ordinary
+Slurm continuation pass remains valid; new recording closure must be checked using
+a fresh session after the correction passes portable tests. Existing sensor and
+archive artifacts can be reused; no rebuild or restart of the old session.
+
+## Read-only stopped-session audit — 2026-11-17
+
+The user reports the explicit-cwd regression passes. Next use
+`slurm_observer_session_audit_v01.yml` on the same login/nodes4–16 scope. It pins
+the administrator driver already copied at activation, verifies the retained
+runtime/release/plan, streams SHA256 verification of both complete source
+inventories, and saves bounded terminal/binding/stream-tail diagnostics on the Mac.
+It neither starts/stops services nor submits work, changes modes or rewrites raw
+evidence. Python bytecode writing is disabled. Missing, unsafe, corrupt or partial
+source files are reported as errors, not repaired. Stream tails are diagnostics
+only; no decoder replay or source-health/attribution proof is inferred.
+
+```bash
+AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node-small:!white-lion-node1:!white-lion-node2:!white-lion-node3' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_session_audit_v01.yml \
+  > temp/obs-audit-20261117-001.log 2>&1
+echo "audit_rc=$?"
+```
+
+Fresh outputs are `temp/obs-audit-20261117-001-<host>.json`. A diagnostic command
+returning0 means reports were gathered, not that their errors are empty or all
+sources are healthy. Inspect all14 before selecting the existing semantic replay
+or addressing any demonstrated closure/loss problem. Do not rerun the passed
+continuation or activation to obtain these retained diagnostics.
+
+## Installed continuation result reviewed — 2026-11-17
+
+obs-cont-20261117-001 succeeds. Fourteen owned observers stop before the independent
+RUNNING snapshot for job14646; that eight-rank/four-node step finishes0:0 with
+matching accounting and controlled markers. New eight-rank job14647 returns0 with
+recorders absent. Optional hook remains selected and observers are stopped. Do not
+repeat the activation/control IDs; future recording requires a fresh session.
+
+New-job stderr retains inherited `/home/ubuntu` access/fallback-to-`/tmp` warnings.
+The ordinary continuation gate passes, while no intended-cwd claim is made for
+that execution. Future control tasks explicitly set `/`; regression pending.
+Keep those original warnings and outputs. The next work is retained source
+closure/semantic audit and whole-trial/paired integration, not another round of
+already passed temporary-hook or ordinary continuation tests.
+
+## Operator-owned passive sessions and installed-path continuation — candidate 2026-11-17
+
+`slurm_observer_session_activate_v01.yml` uses the already staged release reports
+and copies a new administrator-only driver from the Mac. No sensor/archive rebuild
+is required: driver imports existing release/capture APIs from the exact pinned
+root-local runtime. Do not change that release's bytes. Portable tests and native
+execution of this new procedure remain pending.
+
+Scope is login plus nodes4–16, matching the stage. Other excluded nodes remain
+unchanged; this is not cluster-wide retirement of all historical launch hooks.
+The queue must be empty before setup and again before selecting a hook. This is
+an operator deployment condition, never a Slurm/workflow submission requirement.
+Preparation retains original managed bytes and writes fresh session-owned unit
+definitions. Both services run as root, are not boot-enabled and use Restart=no.
+Neither has a dependency on workload services or accepts a workload handle.
+
+One service owns the existing six collectors, another the bounded notice journal.
+They use separate systemd control groups. Candidate KillMode=mixed lets the owner
+close its children sequentially, then bounds remaining observer cleanup. The
+first deployed generation used control-group; its incomplete shutdown is recorded
+above and is not retroactively repaired. Session duration/output
+bounds are those in the staged profile plus64MiB of notices; timeout overshoot/
+loss remains explicit. RuntimeMaxSec is7500 seconds, followed by the bounded
+shutdown allowance. Outputs are fresh root-private directories under
+`/var/lib/ambit/observer-sessions/<session-id>`; fixed notice endpoint parent is0700
+and socket0600. Session IDs cannot be reused or restarted into existing evidence.
+
+Before switching, all hosts must report six native collector children whose live
+PPIDs, executable device/inode and process-start facts agree with the owned capture
+service and binding; notice owner command/endpoint also agree. These are setup
+facts, not semantic source validation. Only the exact reviewed legacy slot or the
+same release's optional slot is accepted. Switch compares current bytes twice,
+uses atomic replacement and rereads. On a handled setup/activation failure on any
+host, every host attempts exact owned rollback and collector shutdown; unknown
+administrative changes are refused. Transport/controller failure can interrupt
+distributed rollback: retain receipts and inspect owned state, never assume it
+completed. No workload is launched or signalled by activation/rollback.
+
+The script actions `check`, `stop` and `rollback` are available to the operator;
+`stop` retains the optional hook, while `rollback` restores saved prior bytes.
+Both verify the retained plan, unit bytes and live owner commands before stopping
+only their own units. They retain evidence. Endpoint ownership is released only
+when its socket is gone; an unexplained remaining socket requires inspection.
+
+After the portable tests pass, run on the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node-small:!white-lion-node1:!white-lion-node2:!white-lion-node3' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_session_activate_v01.yml \
+  -e observer_session_activate=true \
+  > temp/obs-live-20261117-001.log 2>&1
+echo "activation_rc=$?"
+```
+
+Review all saved `temp/obs-live-20261117-001-<host>.json` receipts before releasing
+any work. Run the following control promptly within the two-hour session window:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='login:compute:!white-lion-node-small:!white-lion-node1:!white-lion-node2:!white-lion-node3' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_installed_continuation_v01.yml \
+  -e observer_continuation_approved=true \
+  > temp/obs-cont-20261117-001.log 2>&1
+echo "continuation_rc=$?"
+```
+
+This controlled test reserves nodes4–7 exclusively, eight ordinary ranks with no
+AMBIT selector/authorization/helper options. After all eight start, it stops only
+the14 hosts' observation sessions, independently checks the job is still RUNNING,
+and waits for all eight finishes. Four-minute harness deadline and three-minute
+Slurm limit are declared test bounds. A second bounded ordinary allocation must
+launch with recorders absent. Exact original job/step accounting, task return
+codes and all rank markers must agree; the rank markers alone are insufficient.
+No uncertain submission is repeated. Root-private control stdout/stderr and raw
+captures remain retained; the Mac summary is `temp/obs-cont-20261117-001.json`.
+
+Expected runtime is roughly two minutes on idle selected nodes. This ends with
+observers stopped and the optional hook selected. A later measured trial requires
+a **fresh** observer session; no post-release liveness gate is added to its actions.
+A continuation pass qualifies this installed-path ordinary Slurm control only:
+Apptainer/MPI execution, source semantic replay, whole-trial data boundaries and
+deterministic/agentic workflow attribution remain separate required checks.
+
+## Passive candidate staging reviewed — 2026-11-17
+
+obs-stage-20261117-001 completed on login and nodes4–16 with no failures. All14
+saved manifests independently match requested/per-host artifact pins, recomputed
+release IDs, candidate profile paths and exact optional stack bytes. Login release
+is18a9f6c4c8d8d5d461593b4544368b55f0e94c4d81cf69ff7bfa8a871be8ce3d;
+compute release is4910c9b78e40c3f3c2297dac38aef1e55042010d4d3f577f388daa2bceeecf9d.
+Both reside under `/opt/ambit/slurm-observer/<release-id>`. No activation occurred.
+Do not repeat this stage ID or launch a pair through the retired entry point.
+The next implementation connects operator-owned capture sessions and the selected
+optional hook, then tests ordinary work continuation and whole-trial boundaries.
+
 ## Passive observer release staging — 2026-11-17
 
 User reports the preceding portable suite passes and preflight_rc=0. Reviewed

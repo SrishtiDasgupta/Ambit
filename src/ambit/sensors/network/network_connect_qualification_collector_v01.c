@@ -294,19 +294,24 @@ static int valid_record(
     || defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
     return size == sizeof(*record)
         && record->abi_version == AMBIT_COLLECTOR_ABI
-        && record->record_type == AMBIT_COLLECTOR_RECORD_TYPE
+        && ((record->record_type == AMBIT_COLLECTOR_RECORD_TYPE && record->operation != 8U)
+            || (record->record_type == AMBIT_NETWORK_SOCKET_DISCONNECT_RECORD_V01 && record->operation == 8U))
         && record->record_size == sizeof(*record)
         && record->entry_boot_ns != 0U && record->exit_boot_ns != 0U
         && record->entry_boot_ns <= record->exit_boot_ns
         && record->cgroup_id != 0U && record->network_namespace_inode != 0U
         && record->pid != 0U && record->tgid != 0U && record->socket_fd >= 0
         && record->result_errno <= 4095U && record->socket_cookie != 0U
+        && (record->operation != 8U || (record->remote_address_family == 0U
+            && record->remote_endpoint_kind == 0U && record->remote_port == 0U
+            && record->remote_address_length == 0U
+            && zero_tail(record->remote_address, 0U, sizeof(record->remote_address))))
         && (
 #if defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
             record->operation == 3U
 #elif defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03)
-            record->operation == 3U || record->operation == 7U
+            record->operation == 3U || record->operation == 7U || record->operation == 8U
 #else
             record->operation == 1U || record->operation == 2U
             || record->operation == 4U || record->operation == 5U
@@ -342,7 +347,7 @@ static int valid_record(
                 && valid_v03_endpoint(record->remote_address_family,
                     record->remote_endpoint_kind, record->remote_port,
                     record->remote_address_length, record->remote_address,
-                    record->transport_protocol, record->operation == 6U, 0, 0)))
+                    record->transport_protocol, record->operation == 6U || record->operation == 8U, 0, 0)))
         && (((record->operation == 5U || record->operation == 6U)
                 && record->result_errno == 0U)
             ? record->has_bytes_transferred == 1U

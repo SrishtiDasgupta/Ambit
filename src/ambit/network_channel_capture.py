@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 
 from .network_connect_qualification_capture import (
     NetworkConnectQualificationCaptureError,
-    build_network_socket_operation_v03_stream,
+    build_network_socket_operation_stream,
 )
 from .network_dns_calibration_capture import (
     NetworkDnsCalibrationCaptureError,
@@ -65,7 +65,7 @@ _SOCKET_OPERATIONS = {
         }
     ),
     NetworkChannelComponentRole.SOCKET_CONNECT_SHUTDOWN: frozenset(
-        {NetworkOperation.CONNECT, NetworkOperation.SHUTDOWN}
+        {NetworkOperation.CONNECT, NetworkOperation.DISCONNECT, NetworkOperation.SHUTDOWN}
     ),
 }
 
@@ -79,7 +79,7 @@ def _component_stream(
             return build_dns_calibration_stream_v01(
                 context, component.raw_payload, component.terminal_payload
             )
-        return build_network_socket_operation_v03_stream(
+        return build_network_socket_operation_stream(
             context, component.raw_payload, component.terminal_payload
         )
     except (

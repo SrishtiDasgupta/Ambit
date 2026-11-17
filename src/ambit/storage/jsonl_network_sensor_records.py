@@ -14,6 +14,7 @@ from typing import Iterable
 
 from ..schemas.network_sensor_records import (
     NETWORK_SENSOR_SCHEMA_V02,
+    NETWORK_SENSOR_SCHEMA_V03,
     NetworkAddressFamily,
     NetworkEventCommon,
     NetworkNameResolutionEvent,
@@ -36,6 +37,7 @@ from ..schemas.network_sensor_records import (
 
 NETWORK_SENSOR_JSONL_SCHEMA_V01 = "ambit.network-sensor-jsonl/v0.1"
 NETWORK_SENSOR_JSONL_SCHEMA_V02 = "ambit.network-sensor-jsonl/v0.2"
+NETWORK_SENSOR_JSONL_SCHEMA_V03 = "ambit.network-sensor-jsonl/v0.3"
 
 
 class NetworkSensorRecordDecodeError(ValueError):
@@ -292,7 +294,7 @@ _SOCKET_FIELDS = {
 
 
 def _socket_data(value: NetworkSocketEvent) -> dict[str, object]:
-    return {
+    result = {
         "common": _common_data(value.common),
         "socket_fd": value.socket_fd,
         "socket_cookie": value.socket_cookie,
@@ -312,10 +314,13 @@ def _socket_data(value: NetworkSocketEvent) -> dict[str, object]:
         "bytes_transferred": value.bytes_transferred,
         "source": value.source,
     }
+    if value.schema_version == NETWORK_SENSOR_SCHEMA_V03:
+        result['transport'] = value.transport.value
+    return result
 
 
-def _parse_socket(value: object) -> NetworkSocketEvent:
-    data = _exact(value, _SOCKET_FIELDS, "socket-event payload")
+def _parse_socket(value: object, *, schema: str = NETWORK_SENSOR_SCHEMA_V02) -> NetworkSocketEvent:
+    data = _exact(value, _SOCKET_FIELDS | ({'transport'} if schema == NETWORK_SENSOR_SCHEMA_V03 else set()), "socket-event payload")
     return NetworkSocketEvent(
         common=_parse_common(data["common"]),
         socket_fd=data["socket_fd"],
@@ -335,6 +340,8 @@ def _parse_socket(value: object) -> NetworkSocketEvent:
         ),
         bytes_transferred=data["bytes_transferred"],
         source=data["source"],
+        schema_version=schema,
+        transport=_enum(NetworkTransport, data['transport'], 'transport') if schema == NETWORK_SENSOR_SCHEMA_V03 else None,
     )
 
 
@@ -454,7 +461,8 @@ def _record_data(record: NetworkSensorRecord) -> dict[str, object]:
     else:
         raise NetworkSensorStreamValidationError("unsupported record type")
     return {
-        "schema_version": NETWORK_SENSOR_JSONL_SCHEMA_V02,
+        "schema_version": (NETWORK_SENSOR_JSONL_SCHEMA_V03 if isinstance(record, NetworkSocketEvent)
+                           and record.schema_version == NETWORK_SENSOR_SCHEMA_V03 else NETWORK_SENSOR_JSONL_SCHEMA_V02),
         "record_kind": kind,
         "payload": payload,
     }
@@ -489,16 +497,19 @@ def decode_network_sensor_record(payload: bytes) -> NetworkSensorRecord:
             {"schema_version", "record_kind", "payload"},
             "record",
         )
-        if root["schema_version"] != NETWORK_SENSOR_JSONL_SCHEMA_V02:
+        if root['schema_version'] == NETWORK_SENSOR_JSONL_SCHEMA_V03:
+            if root['record_kind'] != 'socket-event':
+                raise NetworkSensorRecordDecodeError('v0.3 admits only disconnect socket events')
+            result = _parse_socket(root['payload'], schema=NETWORK_SENSOR_SCHEMA_V03)
+        elif root["schema_version"] != NETWORK_SENSOR_JSONL_SCHEMA_V02:
             raise NetworkSensorRecordDecodeError("unsupported schema")
-        kind = root["record_kind"]
-        if kind == "context":
+        elif root["record_kind"] == "context":
             result = _parse_context(root["payload"])
-        elif kind == "socket-event":
+        elif root["record_kind"] == "socket-event":
             result = _parse_socket(root["payload"])
-        elif kind == "name-resolution":
+        elif root["record_kind"] == "name-resolution":
             result = _parse_resolution(root["payload"])
-        elif kind == "health":
+        elif root["record_kind"] == "health":
             result = _parse_health(root["payload"])
         else:
             raise NetworkSensorRecordDecodeError("invalid record kind")

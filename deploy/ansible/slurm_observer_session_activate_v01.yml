@@ -1,0 +1,225 @@
+---
+- name: Prearm independent observers and select the optional notice hook
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+  vars:
+    observer_session_id: obs-live-20261117-001
+    observer_session_stage_id: obs-stage-20261117-001
+    observer_session_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
+    observer_session_assets: '/var/lib/ambit/deployment/slurm-observer/{{ observer_session_id }}'
+    observer_session_driver: '{{ observer_session_assets }}/session.py'
+    observer_session_report: '{{ playbook_dir }}/../../temp/{{ observer_session_id }}-{{ inventory_hostname }}.json'
+  tasks:
+    - name: Require the reviewed scope and explicit operator selection
+      ansible.builtin.assert:
+        that:
+          - observer_session_activate | default(false) | bool
+          - ansible_play_hosts_all | sort == observer_session_hosts | sort
+          - observer_session_id is match('^obs-live-[a-z0-9-]{1,36}$')
+          - observer_session_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+        fail_msg: This starts bounded operator-owned observers and changes the managed AMBIT hook. No workflow is submitted. Use a fresh ID and run only when the cluster queue is empty.
+
+    - name: Bind this host's reviewed staged candidate
+      ansible.builtin.set_fact:
+        observer_session_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+
+    - name: Validate exact candidate identity and closed runtime pin
+      ansible.builtin.assert:
+        that:
+          - observer_session_release.schema_version == 'ambit.slurm-observer-release/v0.1'
+          - observer_session_release.activation == 'disabled'
+          - observer_session_release.release_id is match('^[0-9a-f]{64}$')
+          - observer_session_release.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
+
+    - name: Inspect the fresh controller receipt path
+      ansible.builtin.stat:
+        path: '{{ observer_session_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: observer_session_old_report
+
+    - name: Require a fresh controller receipt
+      ansible.builtin.assert:
+        that: [not observer_session_old_report.stat.exists]
+
+    - name: Require empty Slurm queue before any setup or managed hook change
+      ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, '--format=%i']
+      delegate_to: white-lion-login
+      run_once: true
+      changed_when: false
+      register: observer_session_queue
+      failed_when: observer_session_queue.rc != 0 or observer_session_queue.stdout | trim != ''
+
+    - name: Inspect all observer and service ancestry without following aliases
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+        get_checksum: false
+      loop:
+        - /var/lib/ambit
+        - /var/lib/ambit/deployment
+        - /var/lib/ambit/deployment/slurm-observer
+        - /var/lib/ambit/observer-sessions
+        - /run/ambit-slurm-observer
+        - /etc/systemd
+        - /etc/systemd/system
+      register: observer_session_parents
+
+    - name: Require protected existing directories
+      ansible.builtin.assert:
+        that:
+          - >-
+            not item.stat.exists or (item.stat.isdir | default(false) and
+            not item.stat.islnk | default(true) and item.stat.uid | default(-1) == 0 and
+            not item.stat.wgrp and not item.stat.woth)
+          - >-
+            not item.stat.exists or item.item not in ['/run/ambit-slurm-observer', '/var/lib/ambit/observer-sessions'] or
+            item.stat.mode == '0700'
+      loop: '{{ observer_session_parents.results }}'
+
+    - name: Create only the absent private observer parents
+      ansible.builtin.file:
+        path: '{{ item.item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+      when: not item.stat.exists and item.item in ['/run/ambit-slurm-observer', '/var/lib/ambit/observer-sessions']
+      loop: '{{ observer_session_parents.results }}'
+
+    - name: Check session storage before prearming
+      ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, '--output=avail', /var/lib/ambit]
+      changed_when: false
+      register: observer_session_capacity
+
+    - name: Reserve bounded capture notice output and free headroom
+      ansible.builtin.assert:
+        that:
+          - observer_session_capacity.stdout_lines[-1] | trim | int > 268435456 + 67108864 + 1073741824
+
+    - name: Inspect the fresh operator driver destination
+      ansible.builtin.stat:
+        path: '{{ observer_session_assets }}'
+        follow: false
+      register: observer_session_old_assets
+
+    - name: Refuse session ID reuse before mutation
+      ansible.builtin.assert:
+        that: [not observer_session_old_assets.stat.exists]
+
+    - name: Create the private operator driver directory
+      ansible.builtin.file:
+        path: '{{ observer_session_assets }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Stage the administrator driver without replacing an existing file
+      ansible.builtin.copy:
+        src: files/slurm_observer_session_v01.py
+        dest: '{{ observer_session_driver }}'
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+
+    - name: Bind the fixed administrator command and owned unit names
+      ansible.builtin.set_fact:
+        observer_session_arguments:
+          - --session-id
+          - '{{ observer_session_id }}'
+          - --release-id
+          - '{{ observer_session_release.release_id }}'
+          - --runtime-sha256
+          - '{{ observer_session_release.artifacts["runtime.pyz"] }}'
+        observer_session_unit_names:
+          - 'ambit-{{ observer_session_id }}-capture.service'
+          - 'ambit-{{ observer_session_id }}-notices.service'
+
+    - name: Prepare exact new units and retain the previous managed configuration
+      ansible.builtin.command:
+        argv: '{{ ["/usr/bin/python3.10", "-I", "-S", observer_session_driver, "prepare"] + observer_session_arguments }}'
+        chdir: /
+      failed_when: false
+      register: observer_session_prepare
+
+    - name: Require every host prepared before starting any observer
+      ansible.builtin.set_fact:
+        observer_session_all_prepared: '{{ (observer_session_hosts | map("extract", hostvars, "observer_session_prepare") | map(attribute="rc", default=65) | list | unique) == [0] }}'
+
+    - name: Load only the new observer unit definitions
+      ansible.builtin.command:
+        argv: [/usr/bin/systemctl, daemon-reload]
+      when: observer_session_all_prepared | bool
+      failed_when: false
+      register: observer_session_reload
+
+    - name: Start independent recorders without enabling automatic restarts or boot startup
+      ansible.builtin.command:
+        argv: '{{ ["/usr/bin/systemctl", "start"] + observer_session_unit_names }}'
+      when: observer_session_all_prepared | bool and observer_session_reload.rc | default(65) == 0
+      failed_when: false
+      register: observer_session_start
+
+    - name: Check actual six child owners native binaries and the private notice endpoint
+      ansible.builtin.command:
+        argv: '{{ ["/usr/bin/python3.10", "-I", "-S", observer_session_driver, "ready"] + observer_session_arguments }}'
+        chdir: /
+      async: 250
+      poll: 2
+      when: observer_session_start.rc | default(65) == 0
+      failed_when: false
+      register: observer_session_ready
+
+    - name: Require every host ready before selecting any optional hook
+      ansible.builtin.set_fact:
+        observer_session_all_ready: '{{ (observer_session_hosts | map("extract", hostvars, "observer_session_ready") | map(attribute="rc", default=65) | list | unique) == [0] }}'
+
+    - name: Select the exact optional hook after local readiness and another empty queue check
+      ansible.builtin.command:
+        argv: '{{ ["/usr/bin/python3.10", "-I", "-S", observer_session_driver, "activate"] + observer_session_arguments }}'
+        chdir: /
+      when: observer_session_all_ready | bool
+      failed_when: false
+      register: observer_session_activation
+
+    - name: Bind the complete activation outcome before deciding rollback
+      ansible.builtin.set_fact:
+        observer_session_all_activated: '{{ (observer_session_hosts | map("extract", hostvars, "observer_session_activation") | map(attribute="rc", default=65) | list | unique) == [0] }}'
+
+    - name: Restore owned configuration and stop only these observers if any host failed
+      ansible.builtin.command:
+        argv: '{{ ["/usr/bin/python3.10", "-I", "-S", observer_session_driver, "rollback"] + observer_session_arguments }}'
+        chdir: /
+      when: not observer_session_all_activated | bool
+      failed_when: false
+      register: observer_session_rollback
+
+    - name: Save success or failure and rollback details before the final assertion
+      ansible.builtin.copy:
+        content: >-
+          {{ {'host': inventory_hostname, 'session_id': observer_session_id,
+              'release_id': observer_session_release.release_id,
+              'prepare': observer_session_prepare, 'ready': observer_session_ready,
+              'activation': observer_session_activation, 'rollback': observer_session_rollback,
+              'all_hosts_activated': observer_session_all_activated | bool,
+              'scientific_measurement': false, 'full_workflow_qualified': false,
+              'jobs_submitted': 0} | to_nice_json }}
+        dest: '{{ observer_session_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require complete setup without claiming source semantics or workflow admission
+      ansible.builtin.assert:
+        that: [observer_session_all_activated | bool]
+        fail_msg: 'Inspect {{ observer_session_report }} and rollback details. Do not repeat this ID. No workflow was submitted; a transport loss may require explicit owned cleanup.'

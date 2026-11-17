@@ -1,5 +1,138 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-17 — Versioned disconnect correction and attached test procedure
+
+Added a distinct disconnect record rather than misreporting it as connection to
+an empty address. Successful, failed and denied outcomes survive raw decoding,
+JSON and canonical normalization. A new connect retires old association state;
+only a successful understood connect installs a new peer. Kernel-address recovery
+and counter failures remain explicit. Historical evidence is unchanged.
+
+The initial Python regressions pass per user report. Strict local C extraction
+checks passed. Added the bounded two-recorder native qualification and independent
+replay, including real syscall witnesses, both AF_UNSPEC lengths, failed call,
+stale-peer and outside-scope controls. New qualification regressions and archive/
+Ansible-render checks now pass by user report with the additional qualification,
+existing subtree and diagnostic modules. Native build and attachment checks
+are pending. This closes implementation of the first diagnosed mechanism only;
+it does not claim the other two network issues are solved.
+
+## 2026-11-17 — Native diagnosis demonstrates valid disconnect rejected by both decoders
+
+net-disconnect-diag-20261117-002 succeeds on nodes4–7 with matching source/artifact
+pins. Real Linux UDP disconnect return0 and getpeername ENOTCONN contrast with -1
+from both production address decoders on identical bytes. All four reconnect to a
+different verified peer and exchange data; positive/negative controls pass. This
+establishes the controlled failure mechanism, not old actors or attached-hook
+qualification. No sensor correction yet. Next regressions/correction preserve
+distinct disconnect semantics and current-peer state without rewriting old traces;
+peer misses and unfinished-call attribution remain separately unresolved.
+
+## 2026-11-17 — Correct diagnostic header staging before native socket comparison
+
+Native diagnostic001 stops at compilation: escaped newline was preserved as
+literal characters by Ansible, unlike the plain-Jinja test. No socket calls ran.
+Changed only diagnostic template to literal multiline generation and added a
+regression through the actual deployment templating environment with C compilation.
+Tests and fresh native diagnostic002 remain pending. Failed assets stay intact;
+no recorder or network semantic correction is claimed.
+
+## 2026-11-17 — Corrected close succeeds; reproduce the first network parser gap
+
+Reviewed audit003: no premature child exits on14 hosts,11 owner lifecycles complete,
+including all four job-test nodes. Login still reports transfer drain80; nodes8/15
+show family0 failures and two peer-resolution losses each. Original gaps retained.
+Added a diagnostic harness before product changes: exact source-extracted user/
+kernel-address decoders plus a Linux-only loopback UDP disconnect/reconnect control.
+Local C execution under strict warnings reproduces both decoder rejections for the
+observed family0/length16 shape while IPv4/error controls behave correctly. Native
+comparison and pytest remain pending; the diagnostic does not qualify BPF or fix
+source semantics. No workflow rerun, new sensor family or measurement claim.
+
+## 2026-11-17 — Corrected observer stop preserves native job continuation
+
+Session002 activates on all14 hosts using driver027b1d6ff3adf320f0aabbf8a29c3d78f14d661d97ccb5cfa6ff5f9b1348a1b8.
+Continuation002 passes14 owned stops, original job14648 RUNNING then COMPLETED/0:0
+with eight ranks/four nodes, and fresh job14649 rc0/all ranks with no cwd warning.
+The new recording's closure/health remains pending read-only audit003. Source gaps
+are not presumed repaired. Services are stopped; optional hooks remain selected.
+
+## 2026-11-17 — Retained network diagnostics identify the failing paths
+
+audit002 has14 readable reports, no diagnostic errors and unchanged manifests.
+Only login has non-loader stderr: connect entry-capture failures2 tied to family0/
+length16, and transfer pending-call drain deadline80 with no detailed entry/join/
+peer failures. AF_UNSPEC disassociation is a valid Linux connect use; these old
+aggregate diagnostics do not identify the exact actor/protocol/outcome. Preserve
+incompleteness. Service-order correction remains separately pending regression/
+native validation; actual family0 semantics and unfinished-call handling are the
+remaining focused existing-network coverage work, not new sensor families.
+
+## 2026-11-17 — Native source audit exposes service stop ordering and login network failures
+
+obs-audit-20261117-001 completes: all28 source manifests intact,14 raw inventories
+finalized,20 notices on selected work nodes,842MB retained. All owner lifecycles
+remain incomplete. Original operator unit mode signalled all children together;
+candidate correction uses main-owner-first TERM and bounded group final cleanup,
+with derived stop allowance and real process/signal regression. This corrects the
+new service wiring; original source/capture failures remain unchanged. Login
+network update failures2 and transfer drain status80 are separately unresolved;
+one argv truncation is retained. No ring/write losses reported. Added pinned
+historical-driver audit and bounded stderr views for further read-only diagnosis.
+Portable/new-native outcomes pending; passed work continuation is preserved.
+
+## 2026-11-17 — Explicit-cwd regression passes; prepare stopped-source diagnostics
+
+User reports regression passes. Prepared a read-only all14-host retained-session
+audit, streaming complete manifest checks and saving bounded native closure
+diagnostics without restarting collection or repeating work. Audit results remain
+pending; diagnostic completion will not substitute for semantic source validation.
+
+## 2026-11-17 — Installed-path continuation and new launch pass
+
+obs-cont-20261117-001 passes:14 observer stops return0 without workload signals;
+job14646 remains RUNNING after every stop and completes all eight ranks on four
+nodes with independent step/allocation accounting0:0. Fresh job14647 starts all
+eight ranks with recorders absent and returns0. Sources remain retained, observers
+stopped and optional hook selected. A retained inherited-cwd fallback warning on
+the new launch is disclosed; future control commands use explicit `/` and a new
+regression awaits execution. Do not rerun the passed native gate for that change.
+Source semantic audit, whole-trial boundaries and actual paired workflows remain
+required; ordinary continuation is not a scientific/workflow result.
+
+## 2026-11-17 — Selected optional hook and independent sessions start successfully
+
+obs-live-20261117-001 reports rc0 on login and nodes4–16. Reviewed all14 exact
+release bindings and successful prepare/ready/activation outcomes: six distinct
+collector children and two owners per host, zero workload signals reported.
+Native setup gate passes at that time; the bounded session must still be checked
+before releasing control work. No job, semantic source replay, contamination or
+whole-workflow admission follows from activation. Installed continuation is next.
+
+## 2026-11-17 — Wire independent services and prepare installed-path continuation
+
+Added administrator-only session driver and activation play using staged release
+bytes, without another sensor/archive build. Two separate bounded services own
+notices and existing collectors. Tests precede implementation for unit argument
+integrity, fresh session outputs, exact real-file configuration replacement,
+rollback bytes, custody aliases and failed readiness. Deployment validates all
+hosts before selecting optional hooks and attempts owned rollback on handled
+failure. Separate installed-path control starts ordinary work, stops only AMBIT,
+checks the existing job continues/completes and checks a new launch. Native proof
+requires all observer stop outcomes and independent accounting/rank/return-code
+agreement. Portable/native outcomes pending; no workflow/scientific admission.
+
+## 2026-11-17 — Passive releases staged and checked on all14 hosts
+
+User reports release tests pass; fresh observer runtime0a0fc7c916b37f05857eb42a67167efe077ab579484616f0dbfbfe59cef65108
+is reproduced twice. obs-stage-20261117-001 completes on login/nodes4–16 with
+zero failures. Independent review of all14 saved manifests recomputes release
+identities and matches every requested/retained artifact pin, profile path and
+optional candidate stack. Login and compute candidates differ in the retained
+cgroup probe bytes. All candidates remain disabled; no services/collectors/jobs
+changed. Staging gate complete; session/activation and installed-path/whole-trial
+checks remain before the diagnostic pair. No full-workflow qualification claimed.
+
 ## 2026-11-17 — Review installed inventory and implement passive release staging
 
 User reports preceding passive-source tests pass and preflight_rc=0. Reviewed all14

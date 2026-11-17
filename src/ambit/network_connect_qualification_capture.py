@@ -20,6 +20,7 @@ from .network_socket_operation_v03 import (
     NetworkSocketOperationV03ValidationError,
     decode_network_socket_operation_record_v03,
 )
+from .network_socket_disconnect_v01 import decode_network_socket_record
 from .schemas.network_sensor_records import (
     NetworkSensorContext,
     NetworkSensorHealth,
@@ -233,6 +234,13 @@ def build_network_socket_operation_v03_stream(
         record_bytes=NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03,
         decoder=decode_network_socket_operation_record_v03,
     )
+
+
+def build_network_socket_operation_stream(context: NetworkSensorContext, raw_payload: bytes,
+                                         terminal_payload: bytes) -> tuple[NetworkSensorRecord, ...]:
+    """Admit explicit peer-operation and disconnect subtypes without coercion."""
+    return _build_network_connect_qualification_stream(context, raw_payload, terminal_payload,
+        record_bytes=NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03, decoder=decode_network_socket_record)
 
 
 def build_network_connect_qualification_stream_from_files(

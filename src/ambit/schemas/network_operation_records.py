@@ -18,6 +18,7 @@ from .network_sensor_records import (
     NetworkSocketEndpoint,
     NetworkAddressFamily,
     NetworkUnixAddressType,
+    NetworkTransport,
 )
 from .operation_records import CorrelationStatus
 
@@ -25,6 +26,7 @@ from .operation_records import CorrelationStatus
 NETWORK_OPERATION_SCHEMA_V02 = "ambit.operation/v0.2"
 NETWORK_OPERATION_NORMALIZER_ID = "network-service-normalizer"
 NETWORK_OPERATION_NORMALIZER_VERSION = "0.1"
+NETWORK_DISCONNECT_NORMALIZER_VERSION = "0.2"
 _PROCESS_JOIN_KEY = re.compile(r"^linux-process-join:[0-9a-f-]{36}:[1-9][0-9]*$")
 _TASK_ID = re.compile(r"^linux-task-observation-sha256:[0-9a-f]{64}$")
 _SOCKET_ID = re.compile(r"^linux-socket-sha256:[0-9a-f]{64}$")
@@ -41,6 +43,7 @@ class CanonicalNetworkOperation(str, enum.Enum):
     BIND = "network.bind"
     LISTEN = "network.listen"
     CONNECT = "network.connect"
+    DISCONNECT = "network.disconnect"
     ACCEPT = "network.accept"
     SEND = "network.send"
     RECEIVE = "network.receive"
@@ -186,14 +189,14 @@ class NetworkResolvedAddressResource:
             )
 
 
-def _envelope(value: CanonicalRecordEnvelope) -> None:
+def _envelope(value: CanonicalRecordEnvelope, *, disconnect: bool = False) -> None:
     if not isinstance(value, CanonicalRecordEnvelope):
         raise NetworkOperationRecordValidationError("envelope is invalid")
     if (
         value.record_type is not RecordType.OPERATION
         or value.schema_version != NETWORK_OPERATION_SCHEMA_V02
         or value.producer_id != NETWORK_OPERATION_NORMALIZER_ID
-        or value.producer_version != NETWORK_OPERATION_NORMALIZER_VERSION
+        or value.producer_version != (NETWORK_DISCONNECT_NORMALIZER_VERSION if disconnect else NETWORK_OPERATION_NORMALIZER_VERSION)
         or value.observed_wall_time_utc is not None
         or value.clock_uncertainty_ns is not None
         or value.cause_record_ids
@@ -228,9 +231,15 @@ class NetworkSocketOperationRecord:
     bytes_transferred: int | None
     source_observation: str
     correlation_status: CorrelationStatus = CorrelationStatus.SINGLE_SOURCE
+    transport: NetworkTransport | None = None
 
     def __post_init__(self) -> None:
-        _envelope(self.envelope)
+        _envelope(self.envelope, disconnect=self.operation is CanonicalNetworkOperation.DISCONNECT)
+        if self.operation is CanonicalNetworkOperation.DISCONNECT:
+            if not isinstance(self.transport, NetworkTransport) or self.remote_endpoint is not None:
+                raise NetworkOperationRecordValidationError('disconnect requires explicit transport and no peer')
+        elif self.transport is not None:
+            raise NetworkOperationRecordValidationError('legacy transport is endpoint-derived')
         if not isinstance(self.initiator, NetworkOperationInitiator):
             raise NetworkOperationRecordValidationError("initiator is invalid")
         socket_operations = set(CanonicalNetworkOperation) - {
@@ -251,6 +260,8 @@ class NetworkSocketOperationRecord:
         for value in (self.local_endpoint, self.remote_endpoint):
             if value is not None and not isinstance(value, NetworkEndpointResource):
                 raise NetworkOperationRecordValidationError("endpoint resource is invalid")
+            if value is not None and self.transport is not None and value.endpoint.transport is not self.transport:
+                raise NetworkOperationRecordValidationError('endpoint transport disagrees')
         if self.local_endpoint is not None and self.remote_endpoint is not None:
             if (
                 self.local_endpoint.endpoint.family
@@ -269,7 +280,7 @@ class NetworkSocketOperationRecord:
                     "bind/listen requires only a local endpoint"
                 )
         elif (
-            self.operation is not CanonicalNetworkOperation.RECEIVE
+            self.operation not in (CanonicalNetworkOperation.RECEIVE, CanonicalNetworkOperation.DISCONNECT)
             and self.remote_endpoint is None
         ):
             raise NetworkOperationRecordValidationError(
@@ -458,8 +469,9 @@ def network_socket_operation_identity_content(
     outcome: NetworkOperationOutcome, native_errno: int,
     bytes_transferred: int | None, source_observation: str,
     boot_ns: int, source_host: str, source_sequence: int,
+    transport: NetworkTransport | None = None,
 ) -> dict[str, object]:
-    return {
+    result = {
         "initiator": _initiator_data(initiator), "operation": operation.value,
         "socket_fd": socket_fd, "socket_cookie": socket_cookie,
         "socket_identity": socket_identity,
@@ -471,6 +483,9 @@ def network_socket_operation_identity_content(
         "observed_monotonic_time_ns": boot_ns, "source_host": source_host,
         "source_sequence": source_sequence,
     }
+    if operation is CanonicalNetworkOperation.DISCONNECT:
+        result['transport'] = transport.value
+    return result
 
 
 def network_resolution_operation_identity_content(
@@ -512,7 +527,7 @@ def network_operation_identity_content(
     if isinstance(record, NetworkSocketOperationRecord):
         return network_socket_operation_identity_content(
             initiator=record.initiator, operation=record.operation,
-            socket_fd=record.socket_fd, socket_cookie=record.socket_cookie,
+            socket_fd=record.socket_fd, socket_cookie=record.socket_cookie, transport=record.transport,
             socket_identity=record.socket_identity,
             local_endpoint=record.local_endpoint, remote_endpoint=record.remote_endpoint,
             outcome=record.outcome, native_errno=record.native_errno,

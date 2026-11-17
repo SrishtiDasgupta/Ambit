@@ -20,7 +20,7 @@ int on_enter_connect_v03(struct trace_event_raw_sys_enter *context)
         return 0;
     }
     if (pending->socket_fd < 0 || pending->comm_length == 0U
-        || endpoint_from_user(&pending->remote,
+        || connect_address_from_user(pending,
             (const void *)context->args[1],
             (ambit_netop3_u32)context->args[2]) != 0)
         pending->entry_capture_failed = 1U;
@@ -46,16 +46,14 @@ int BPF_PROG(on_security_connect_v03, struct socket *socket,
     if (!matched())
         return 0;
     pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
-    if (pending != 0 && pending->operation == OP_CONNECT_V03
-        && pending->entry_capture_failed != 0U && length > 0
-        && endpoint_from_kernel_address(&pending->remote, address,
-            (ambit_netop3_u32)length) == 0) {
-        /* The address supplied by the LSM hook is kernel memory and remains
-         * authoritative when the syscall-entry userspace read crossed an
-         * inaccessible boundary. */
-        pending->entry_capture_failed = 0U;
-    } else if (pending != 0 && pending->operation == OP_CONNECT_V03
-        && pending->entry_capture_failed != 0U && address != 0 && length >= 2) {
+    if (pending != 0 && (pending->operation == OP_CONNECT_V03
+            || pending->operation == OP_DISCONNECT_V01)) {
+        /* The kernel copy is authoritative even if a readable userspace
+         * buffer changed between syscall entry and the socket hook. */
+        pending->entry_capture_failed = (length <= 0
+            || connect_address_from_kernel(pending, address, (ambit_netop3_u32)length) != 0) ? 1U : 0U;
+    }
+    if (pending != 0 && pending->entry_capture_failed != 0U && address != 0 && length >= 2) {
         ambit_netop3_u16 family;
 
         /* Retain the exact family when verified connect endpoint recovery

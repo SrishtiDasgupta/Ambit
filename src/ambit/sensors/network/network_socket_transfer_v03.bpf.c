@@ -107,13 +107,14 @@ int on_enter_connect_for_transfer_v03(struct trace_event_raw_sys_enter *context)
 
     if (!matched())
         return 0;
+    (void)bpf_map_delete_elem(&ambit_netop3_transfer_connect_pending, &tid);
+    (void)bpf_map_delete_elem(&ambit_netop3_transfer_connect_verified, &tid);
     pending = new_pending(OP_CONNECT_V03, (ambit_netop3_i32)context->args[0]);
-    if (pending == 0 || pending->socket_fd < 0 || pending->comm_length == 0U
-        || endpoint_from_user(&pending->remote, (const void *)context->args[1],
-            (ambit_netop3_u32)context->args[2]) != 0
-        || bpf_map_update_elem(&ambit_netop3_transfer_connect_pending, &tid,
-            pending, BPF_ANY) != 0)
+    if (pending == 0 || pending->socket_fd < 0 || pending->comm_length == 0U)
         return 0;
+    pending->entry_capture_failed = connect_address_from_user(pending,
+        (const void *)context->args[1], (ambit_netop3_u32)context->args[2]) != 0 ? 1U : 0U;
+    (void)bpf_map_update_elem(&ambit_netop3_transfer_connect_pending, &tid, pending, BPF_ANY);
     return 0;
 }
 
@@ -126,14 +127,15 @@ int BPF_PROG(on_security_connect_for_transfer_v03, struct socket *socket,
     struct pending_v03 *pending;
     const ambit_netop3_u8 verified = 1U;
 
-    (void)address;
-    (void)length;
     if (!matched() || socket == 0 || socket->sk == 0)
         return 0;
     pending = bpf_map_lookup_elem(&ambit_netop3_transfer_connect_pending, &tid);
-    if (pending != 0)
+    if (pending != 0) {
+        pending->entry_capture_failed = (length <= 0
+            || connect_address_from_kernel(pending, address, (ambit_netop3_u32)length) != 0) ? 1U : 0U;
         (void)bpf_map_update_elem(&ambit_netop3_transfer_connect_verified,
             &tid, &verified, BPF_ANY);
+    }
     return 0;
 }
 
@@ -148,15 +150,8 @@ int on_exit_connect_for_transfer_v03(struct trace_event_raw_sys_exit *context)
         return 0;
     pending = bpf_map_lookup_elem(&ambit_netop3_transfer_connect_pending, &tid);
     verified = bpf_map_lookup_elem(&ambit_netop3_transfer_connect_verified, &tid);
-    if (pending != 0 && verified != 0 && context->ret == 0) {
-        struct socket_key_v03 key = {
-            .tgid = pending->tgid,
-            .fd = pending->socket_fd,
-        };
-
-        (void)bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &key,
-            &pending->remote, BPF_ANY);
-    }
+    if (pending != 0 && verified != 0)
+        update_connected_peer(pending, context->ret);
     (void)bpf_map_delete_elem(&ambit_netop3_transfer_connect_pending, &tid);
     (void)bpf_map_delete_elem(&ambit_netop3_transfer_connect_verified, &tid);
     return 0;

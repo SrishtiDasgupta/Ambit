@@ -1,0 +1,190 @@
+---
+- name: Inspect retained stopped observer sessions without starting services or work
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_audit_session_id: obs-live-20261117-001
+    observer_audit_stage_id: obs-stage-20261117-001
+    observer_audit_id: obs-audit-20261117-001
+    observer_audit_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
+    observer_audit_report: '{{ playbook_dir }}/../../temp/{{ observer_audit_id }}-{{ inventory_hostname }}.json'
+  tasks:
+    - name: Require the exact retained session scope and fresh diagnostic label
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == observer_audit_hosts | sort
+          - observer_audit_session_id is match('^obs-live-[a-z0-9-]{1,36}$')
+          - observer_audit_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - observer_audit_id is match('^obs-audit-[a-z0-9-]{1,36}$')
+
+    - name: Bind exact retained release inventory
+      ansible.builtin.set_fact:
+        observer_audit_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_audit_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+
+    - name: Bind the retained activation receipt rather than current editable source
+      ansible.builtin.set_fact:
+        observer_audit_activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_audit_session_id + "-" + inventory_hostname + ".json") | from_json }}'
+
+    - name: Pin the driver generation actually used for this session
+      ansible.builtin.set_fact:
+        observer_audit_driver_pin: >-
+          {{ (observer_audit_activation.prepare.stdout | from_json).operator_driver_sha256 |
+             default('7dfb41e3b42f897c1f80ed27e4deafcdc75c0d17b802e9eadb330df936ed3d4e'
+                     if observer_audit_session_id == 'obs-live-20261117-001' else '') }}
+
+    - name: Require exact historical driver and release bindings
+      ansible.builtin.assert:
+        that:
+          - observer_audit_activation.host == inventory_hostname
+          - observer_audit_activation.release_id == observer_audit_release.release_id
+          - observer_audit_driver_pin is match('^[0-9a-f]{64}$')
+
+    - name: Inspect fresh Mac diagnostic path
+      ansible.builtin.stat:
+        path: '{{ observer_audit_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: observer_audit_old
+
+    - name: Refuse overwriting a previous diagnostic
+      ansible.builtin.assert:
+        that: [not observer_audit_old.stat.exists]
+
+    - name: Verify manifests and read bounded source closure diagnostics without rewriting raw data
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -B
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,json,os,re,stat,sys
+            from pathlib import Path
+            session,release_id,runtime_pin,driver_pin,host=sys.argv[1:]
+            if os.uname().nodename!=host:
+                raise ValueError('inventory and actual host disagree')
+            driver=Path('/var/lib/ambit/deployment/slurm-observer')/session/'session.py'
+            parent=os.open('/',os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+            fd=-1
+            try:
+                for part in driver.parts[1:-1]:
+                    child=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=parent)
+                    os.close(parent); parent=child
+                    info=os.fstat(parent)
+                    if info.st_uid!=0 or info.st_mode&0o022:
+                        raise ValueError('unsafe retained driver ancestry')
+                fd=os.open(driver.name,os.O_RDONLY|os.O_NOFOLLOW,dir_fd=parent)
+                info=os.fstat(fd)
+                if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1 or info.st_mode&0o022 or not 1<=info.st_size<=65536:
+                    raise ValueError('unsafe retained driver')
+                with os.fdopen(os.dup(fd),'rb') as stream: payload=stream.read(65537)
+                if hashlib.sha256(payload).hexdigest()!=driver_pin:
+                    raise ValueError('retained driver pin disagrees')
+            finally:
+                if fd>=0: os.close(fd)
+                os.close(parent)
+            ns={'__name__':'retained_observer_diagnostic','__file__':str(driver)}
+            exec(compile(payload,str(driver),'exec'),ns)
+            read=ns['safe_read']
+            release_root=Path('/opt/ambit/slurm-observer')/release_id
+            if hashlib.sha256(read(release_root/'runtime.pyz')).hexdigest()!=runtime_pin:
+                raise ValueError('retained runtime pin disagrees')
+            sys.path.insert(0,str(release_root/'runtime.pyz'))
+            from src.ambit.slurm_observer_release import verify_release
+            from src.ambit.slurm_observer_capture import _file,ObserverNoticeStorageError
+            release=verify_release(release_root)
+            root=Path('/var/lib/ambit/observer-sessions')/session
+            if read(root/'plan.json',maximum=65536)!=ns['canonical'](ns['session_plan'](session,release)):
+                raise ValueError('retained operator plan disagrees')
+            report=dict(host=host,session_id=session,release_id=release_id,
+                verification='diagnostic-read-only',semantic_replay='not-performed',
+                scientific_measurement=False,full_workflow_qualified=False,errors={},manifests={},sources={},
+                operator_driver_sha256=driver_pin,stderr_tails={})
+            def inspect(label,fn):
+                try: return fn()
+                except (ValueError,OSError,KeyError,TypeError,ObserverNoticeStorageError) as error:
+                    report['errors'][label]=type(error).__name__+': '+str(error)[:512]
+                    return None
+            def manifest(directory):
+                raw=read(directory/'SHA256SUMS',maximum=1048576)
+                members={}
+                for line in raw.decode('ascii').splitlines():
+                    pin,name=line.split('  ',1)
+                    path=Path(name)
+                    if not re.fullmatch('[0-9a-f]{64}',pin) or path.is_absolute() or '..' in path.parts or str(path)!=name or name in members or name=='SHA256SUMS':
+                        raise ValueError('invalid retained manifest member')
+                    members[name]=pin
+                actual=set()
+                size=0
+                for path in directory.rglob('*'):
+                    info=path.lstat()
+                    if stat.S_ISLNK(info.st_mode): raise ValueError('retained source alias')
+                    if stat.S_ISDIR(info.st_mode): continue
+                    if not stat.S_ISREG(info.st_mode): raise ValueError('nonregular retained source')
+                    name=path.relative_to(directory).as_posix()
+                    if name=='SHA256SUMS': continue
+                    actual.add(name); size+=info.st_size
+                    if _file(path,0,maximum=1073741824,allow_empty=True)!=members.get(name):
+                        raise ValueError('retained source digest disagrees: '+name)
+                if actual!=set(members): raise ValueError('retained inventory disagrees')
+                return dict(sha256=hashlib.sha256(raw).hexdigest(),members=len(members),bytes=size,verification='exact-inventory-and-digests-pass')
+            for kind in ('capture','notices'):
+                report['manifests'][kind]=inspect(kind+'-manifest',lambda kind=kind:manifest(root/kind))
+                report[kind+'_terminal']=inspect(kind+'-terminal',lambda kind=kind:json.loads(read(root/kind/'terminal.json',maximum=65536)))
+            report['binding']=inspect('capture-binding',lambda:json.loads(read(root/'capture/binding.json',maximum=65536)))
+            for channel in ('filesystem','network-dns','network-connect','network-transfer'):
+                name='collector-terminal.json' if channel=='filesystem' else 'terminal.json'
+                report['sources'][channel]=inspect(channel+'-terminal',lambda channel=channel,name=name:json.loads(read(root/'capture'/channel/name,maximum=65536)))
+            for channel in ('process','success'):
+                def last_record(channel=channel):
+                    path=root/'capture'/channel/'events.jsonl'
+                    # Hash/custody validation above precedes this bounded diagnostic
+                    # tail. This is not a stream decoder or a source-health proof.
+                    descriptor=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+                    try:
+                        info=os.fstat(descriptor)
+                        if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1 or info.st_mode&0o022:
+                            raise ValueError('unsafe retained stream tail')
+                        os.lseek(descriptor,max(0,info.st_size-65536),os.SEEK_SET)
+                        tail=os.read(descriptor,65536)
+                        if not tail.endswith(b'\n'): raise ValueError('stream has no complete final record')
+                        return json.loads(tail.splitlines()[-1])
+                    finally: os.close(descriptor)
+                report['sources'][channel]=inspect(channel+'-last-record',last_record)
+            for channel in ('process','success','filesystem','network-dns','network-connect','network-transfer'):
+                def stderr_tail(channel=channel):
+                    # Closure manifest above binds this file's full contents;
+                    # retain a bounded diagnostic view, never clear the log.
+                    path=root/'capture'/channel/'collector.stderr'
+                    if not path.exists(): return None
+                    return read(path,maximum=1048576).decode('utf-8',errors='backslashreplace')[-8192:]
+                report['stderr_tails'][channel]=inspect(channel+'-stderr',stderr_tail)
+            print(json.dumps(report,sort_keys=True))
+          - '{{ observer_audit_session_id }}'
+          - '{{ observer_audit_release.release_id }}'
+          - '{{ observer_audit_release.artifacts["runtime.pyz"] }}'
+          - '{{ observer_audit_driver_pin }}'
+          - '{{ inventory_hostname }}'
+        chdir: /
+      async: 300
+      poll: 2
+      changed_when: false
+      register: observer_audit_result
+
+    - name: Save exact read-only diagnostics on the Mac
+      ansible.builtin.copy:
+        content: '{{ observer_audit_result.stdout | from_json | to_nice_json }}'
+        dest: '{{ observer_audit_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report diagnostic completion without declaring source health
+      ansible.builtin.debug:
+        msg: 'Saved {{ observer_audit_report }}. No services, jobs, permissions or retained evidence changed; inspect errors and native terminals before semantic replay.'

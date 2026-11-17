@@ -1,0 +1,249 @@
+---
+- name: Test ordinary Slurm work through the selected optional hook and recorder shutdown
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  strategy: linear
+  any_errors_fatal: true
+  vars:
+    observer_session_id: obs-live-20261117-001
+    observer_session_stage_id: obs-stage-20261117-001
+    observer_continuation_id: obs-cont-20261117-001
+    observer_continuation_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
+    observer_continuation_root: '/var/lib/ambit/observer-sessions/{{ observer_session_id }}/{{ observer_continuation_id }}'
+    observer_continuation_report: '{{ playbook_dir }}/../../temp/{{ observer_continuation_id }}.json'
+  tasks:
+    - name: Require explicit bounded native controls on the full selected setup
+      ansible.builtin.assert:
+        that:
+          - observer_continuation_approved | default(false) | bool
+          - ansible_play_hosts_all | sort == observer_continuation_hosts | sort
+          - observer_session_id is match('^obs-live-[a-z0-9-]{1,36}$')
+          - observer_continuation_id is match('^obs-cont-[a-z0-9-]{1,36}$')
+          - observer_session_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+
+    - name: Bind each installed release and the exact operator stop command
+      ansible.builtin.set_fact:
+        observer_continuation_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+
+    - name: Bind the already staged operator driver invocation
+      ansible.builtin.set_fact:
+        observer_continuation_driver: '/var/lib/ambit/deployment/slurm-observer/{{ observer_session_id }}/session.py'
+        observer_continuation_arguments:
+          - --session-id
+          - '{{ observer_session_id }}'
+          - --release-id
+          - '{{ observer_continuation_release.release_id }}'
+          - --runtime-sha256
+          - '{{ observer_continuation_release.artifacts["runtime.pyz"] }}'
+
+    - name: Confirm live owned recorders before starting the controlled work
+      ansible.builtin.command:
+        argv: '{{ ["/usr/bin/python3.10", "-I", "-S", observer_continuation_driver, "check"] + observer_continuation_arguments }}'
+        chdir: /
+      changed_when: false
+
+    - name: Inspect the fresh controller receipt
+      ansible.builtin.stat:
+        path: '{{ observer_continuation_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      run_once: true
+      register: observer_continuation_old_report
+
+    - name: Require a fresh receipt
+      ansible.builtin.assert:
+        that: [not observer_continuation_old_report.stat.exists]
+      run_once: true
+
+    - name: Inspect the fresh remote control output directory
+      ansible.builtin.stat:
+        path: '{{ observer_continuation_root }}'
+        follow: false
+      delegate_to: white-lion-login
+      run_once: true
+      register: observer_continuation_old
+
+    - name: Refuse reusing or resubmitting this control ID
+      ansible.builtin.assert:
+        that: [not observer_continuation_old.stat.exists]
+      run_once: true
+
+    - name: Create private control outputs independent of workload inputs
+      ansible.builtin.file:
+        path: '{{ observer_continuation_root }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+      delegate_to: white-lion-login
+      run_once: true
+
+    - name: Start eight ordinary ranks with an explicit three minute job limit and four minute harness deadline
+      ansible.builtin.shell: |
+        set -euo pipefail
+        set -o noclobber
+        umask 077
+        /usr/bin/timeout --signal=TERM --kill-after=10 240 /usr/sbin/runuser -u user_srishti -- /usr/bin/srun --exclusive --nodes=4 --ntasks=8 --ntasks-per-node=2 --nodelist=white-lion-node4,white-lion-node5,white-lion-node6,white-lion-node7 --time=00:03:00 --job-name={{ observer_continuation_id | quote }} /bin/sh -ec 'printf "started job=%s rank=%s\n" "$SLURM_JOB_ID" "$SLURM_PROCID"; /bin/sleep 90; printf "finished job=%s rank=%s\n" "$SLURM_JOB_ID" "$SLURM_PROCID"' > {{ (observer_continuation_root + '/work.stdout') | quote }} 2> {{ (observer_continuation_root + '/work.stderr') | quote }}
+      args:
+        executable: /bin/bash
+        chdir: /
+      delegate_to: white-lion-login
+      run_once: true
+      async: 270
+      poll: 0
+      register: observer_continuation_work
+
+    - name: Retain all eight started rank markers and the single job identity before stopping recorders
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import pathlib,re,sys
+            path=pathlib.Path(sys.argv[1])
+            rows=re.findall(r'^started job=([1-9][0-9]*) rank=([0-7])$',path.read_text(),re.M) if path.exists() else []
+            if len(rows)!=8 or {rank for _,rank in rows}!=set('01234567') or len({job for job,_ in rows})!=1:
+                raise SystemExit(65)
+            print(rows[0][0])
+          - '{{ observer_continuation_root }}/work.stdout'
+      delegate_to: white-lion-login
+      run_once: true
+      changed_when: false
+      register: observer_continuation_started
+      until: observer_continuation_started.rc == 0
+      retries: 20
+      delay: 2
+
+    - name: Stop only each session's exact observer services while work continues
+      ansible.builtin.command:
+        argv: '{{ ["/usr/bin/python3.10", "-I", "-S", observer_continuation_driver, "stop"] + observer_continuation_arguments }}'
+        chdir: /
+      failed_when: false
+      register: observer_continuation_stop
+
+    - name: Independently check the original job is still running after all observer stops
+      ansible.builtin.command:
+        argv: ['/usr/bin/squeue', --noheader, '--jobs={{ observer_continuation_started.stdout | trim }}', '--format=%T']
+      delegate_to: white-lion-login
+      run_once: true
+      changed_when: false
+      failed_when: false
+      register: observer_continuation_running
+
+    - name: Wait only for the already submitted control without resubmitting
+      ansible.builtin.async_status:
+        jid: '{{ observer_continuation_work.ansible_job_id }}'
+      delegate_to: white-lion-login
+      run_once: true
+      register: observer_continuation_result
+      until: observer_continuation_result.finished | default(false)
+      retries: 130
+      delay: 2
+      failed_when: false
+
+    - name: Launch new ordinary ranks with AMBIT recorders stopped and preserve the result
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/timeout
+          - --signal=TERM
+          - --kill-after=10
+          - '180'
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/srun
+          - --exclusive
+          - --nodes=4
+          - --ntasks=8
+          - --ntasks-per-node=2
+          - --nodelist=white-lion-node4,white-lion-node5,white-lion-node6,white-lion-node7
+          - --time=00:01:00
+          - '--job-name={{ observer_continuation_id }}-new'
+          - /bin/sh
+          - -c
+          - 'printf "new job=%s rank=%s\n" "$SLURM_JOB_ID" "$SLURM_PROCID"'
+        chdir: /
+      delegate_to: white-lion-login
+      run_once: true
+      async: 210
+      poll: 2
+      failed_when: false
+      register: observer_continuation_new
+
+    - name: Read the exact original Slurm accounting independently of rank markers
+      ansible.builtin.command:
+        argv: [/usr/bin/sacct, --noheader, --parsable2, '--jobs={{ observer_continuation_started.stdout | trim }}', '--format=JobIDRaw,State,ExitCode,NNodes,NTasks']
+      delegate_to: white-lion-login
+      run_once: true
+      changed_when: false
+      failed_when: false
+      register: observer_continuation_accounting
+      until: observer_continuation_accounting.rc == 0 and ('COMPLETED|0:0|4|8' in observer_continuation_accounting.stdout)
+      retries: 15
+      delay: 2
+
+    - name: Check all original finishes and independent accounting without claiming trace health
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import json,pathlib,re,sys
+            job,root,new,accounting=sys.argv[1:]
+            text=(pathlib.Path(root)/'work.stdout').read_text()
+            def ranks(payload,kind,expected=None):
+                rows=re.findall(r'^'+kind+r' job=([1-9][0-9]*) rank=([0-7])$',payload,re.M)
+                return len(rows)==8 and {rank for _,rank in rows}==set('01234567') and len({j for j,_ in rows})==1 and (expected is None or {j for j,_ in rows}=={expected})
+            if not ranks(text,'started',job) or not ranks(text,'finished',job) or not ranks(new,'new'):
+                raise ValueError('controlled rank completion disagrees')
+            rows=[line.split('|') for line in accounting.splitlines()]
+            if not any(row[:4]==[job,'COMPLETED','0:0','4'] for row in rows):
+                raise ValueError('original allocation accounting disagrees')
+            if not any(len(row)>=5 and row[0]==job+'.0' and row[1:5]==['COMPLETED','0:0','4','8'] for row in rows):
+                raise ValueError('original step accounting disagrees')
+            print(json.dumps(dict(job_id=int(job),nodes=4,ranks=8,verification='controlled-work-completed',scientific_measurement=False)))
+          - '{{ observer_continuation_started.stdout | trim }}'
+          - '{{ observer_continuation_root }}'
+          - '{{ observer_continuation_new.stdout | default("") }}'
+          - '{{ observer_continuation_accounting.stdout | default("") }}'
+      delegate_to: white-lion-login
+      run_once: true
+      changed_when: false
+      failed_when: false
+      register: observer_continuation_validation
+
+    - name: Save all host stop outcomes and exact workload results on the Mac
+      ansible.builtin.copy:
+        content: >-
+          {{ {'control_id': observer_continuation_id, 'session_id': observer_session_id,
+              'started': observer_continuation_started, 'running_after_stop': observer_continuation_running,
+              'stops': observer_continuation_hosts | map('extract', hostvars, 'observer_continuation_stop') | list,
+              'original_result': observer_continuation_result, 'new_result': observer_continuation_new,
+              'accounting': observer_continuation_accounting, 'validation': observer_continuation_validation,
+              'scope': 'ordinary-slurm-installed-hook-and-owned-observer-stop',
+              'full_workflow_qualified': false, 'scientific_measurement': false} | to_nice_json }}
+        dest: '{{ observer_continuation_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Require installed-path continuation and new launch without promoting it to a workflow result
+      ansible.builtin.assert:
+        that:
+          - (observer_continuation_hosts | map('extract', hostvars, 'observer_continuation_stop') | map(attribute='rc', default=65) | list | unique) == [0]
+          - observer_continuation_running.rc == 0 and observer_continuation_running.stdout | trim == 'RUNNING'
+          - observer_continuation_result.rc | default(65) == 0
+          - observer_continuation_new.rc | default(65) == 0
+          - observer_continuation_validation.rc == 0
+        fail_msg: 'Inspect {{ observer_continuation_report }} and retained job identity. Do not repeat this control ID or resubmit after an uncertain response. Observers remain stopped; the optional hook remains selected.'
+      run_once: true

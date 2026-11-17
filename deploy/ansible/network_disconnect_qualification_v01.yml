@@ -1,0 +1,219 @@
+---
+- name: Qualify disconnect and reconnect with the actual attached recorders
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    disconnect_hosts: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    disconnect_id: network-socket-subtree-qualification-disconnect-20261117-001
+    disconnect_python_sha256: a2f33a6e006989270f4340528eb61f8f97366e00a5d1b602ac8672ea44fc56ae
+    disconnect_uid: 39200065
+    disconnect_gid: 39200065
+    disconnect_sources:
+      - {name: runtime, path: '{{ disconnect_runtime_root }}/ambit-production-seven-channel-v01.pyz', digest: '{{ disconnect_runtime_sha256 }}', mode: '0555'}
+      - {name: runtime-provenance, path: '{{ disconnect_runtime_root }}/build-provenance.txt', digest: '{{ disconnect_runtime_provenance_sha256 }}', mode: '0444'}
+      - {name: transfer, path: '{{ disconnect_native_root }}/ambit-network-transfer-subtree-v01', digest: '{{ disconnect_transfer_sha256 }}', mode: '0555'}
+      - {name: shutdown, path: '{{ disconnect_native_root }}/ambit-network-shutdown-subtree-v01', digest: '{{ disconnect_shutdown_sha256 }}', mode: '0555'}
+      - {name: transfer_bpf, path: '{{ disconnect_native_root }}/network_socket_transfer_subtree.bpf.o', digest: '{{ disconnect_transfer_bpf_sha256 }}', mode: '0444'}
+      - {name: shutdown_bpf, path: '{{ disconnect_native_root }}/network_socket_shutdown_subtree.bpf.o', digest: '{{ disconnect_shutdown_bpf_sha256 }}', mode: '0444'}
+      - {name: native-provenance, path: '{{ disconnect_native_root }}/build-provenance.txt', digest: '{{ disconnect_native_provenance_sha256 }}', mode: '0444'}
+      - {name: native-sources, path: '{{ disconnect_native_root }}/runtime-source-SHA256SUMS', digest: '{{ disconnect_native_source_manifest_sha256 }}', mode: '0444'}
+    disconnect_assets: '/opt/ambit-network-disconnect/{{ disconnect_id }}'
+    disconnect_root: '/var/lib/ambit/qualification-evidence/{{ disconnect_id }}'
+    disconnect_report: '{{ playbook_dir }}/../../temp/{{ disconnect_id }}-{{ inventory_hostname }}.json'
+    disconnect_configuration:
+      schema_version: ambit.network-socket-subtree-qualification-configuration/v0.1
+      qualification_id: '{{ disconnect_id }}'
+      python_sha256: '{{ disconnect_python_sha256 }}'
+      uid: '{{ disconnect_uid }}'
+      gid: '{{ disconnect_gid }}'
+      runtime: '{{ disconnect_assets }}/runtime'
+      runtime_sha256: '{{ disconnect_runtime_sha256 }}'
+      transfer: '{{ disconnect_assets }}/transfer'
+      transfer_sha256: '{{ disconnect_transfer_sha256 }}'
+      shutdown: '{{ disconnect_assets }}/shutdown'
+      shutdown_sha256: '{{ disconnect_shutdown_sha256 }}'
+      transfer_bpf: '{{ disconnect_assets }}/transfer_bpf'
+      transfer_bpf_sha256: '{{ disconnect_transfer_bpf_sha256 }}'
+      shutdown_bpf: '{{ disconnect_assets }}/shutdown_bpf'
+      shutdown_bpf_sha256: '{{ disconnect_shutdown_bpf_sha256 }}'
+    disconnect_argv:
+      - /usr/bin/python3.10
+      - -I
+      - -S
+      - -c
+      - "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
+      - '{{ disconnect_assets }}/runtime'
+      - src.ambit.network_disconnect_qualification
+  tasks:
+    - name: Require four declared hosts and exact pinned sources
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == disconnect_hosts | sort
+          - disconnect_id is match('^network-socket-subtree-qualification-[A-Za-z0-9._-]{1,45}$')
+          - disconnect_python_sha256 is match('^[0-9a-f]{64}$')
+          - disconnect_uid is integer and disconnect_uid > 0
+          - disconnect_gid is integer and disconnect_gid > 0
+          - item.digest is match('^[0-9a-f]{64}$')
+          - item.path is match('^/nfshome/[A-Za-z0-9_./-]+$')
+          - "'..' not in item.path.split('/')"
+      loop: '{{ disconnect_sources }}'
+
+    - name: Inspect fresh local and remote destinations
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: ['{{ disconnect_assets }}', '{{ disconnect_root }}']
+      register: disconnect_existing
+
+    - name: Inspect private Mac receipt destination
+      ansible.builtin.stat:
+        path: '{{ disconnect_report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: disconnect_local_existing
+
+    - name: Refuse attempt or receipt reuse
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists
+          - not disconnect_local_existing.stat.exists
+      loop: '{{ disconnect_existing.results }}'
+
+    - name: Inspect existing protected staging parents
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: [/opt, /opt/ambit-network-disconnect, /var/lib/ambit, /var/lib/ambit/qualification-evidence]
+      register: disconnect_parents
+
+    - name: Require trusted existing parent custody
+      ansible.builtin.assert:
+        that:
+          - not item.stat.exists or (item.stat.isdir | default(false) and not item.stat.islnk | default(true) and item.stat.uid | default(-1) == 0 and not item.stat.wgrp and not item.stat.woth)
+      loop: '{{ disconnect_parents.results }}'
+
+    - name: Create absent protected parents
+      ansible.builtin.file:
+        path: '{{ item.item }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      when: not item.stat.exists
+      loop: '{{ disconnect_parents.results }}'
+
+    - name: Check root filesystem headroom before copying
+      ansible.builtin.command:
+        argv: ['/usr/bin/df', '-B1', '--output=avail', '/opt']
+      changed_when: false
+      register: disconnect_capacity
+
+    - name: Require one GiB plus bounded incoming artifacts
+      ansible.builtin.assert:
+        that:
+          - disconnect_capacity.stdout_lines[-1] | trim | int > 8 * 67108864 + 1073741824
+
+    - name: Create fresh protected code directory
+      ansible.builtin.file:
+        path: '{{ disconnect_assets }}'
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Read private NFS as its owning user without overwriting destinations
+      ansible.builtin.shell: |
+        set -euo pipefail
+        set -o noclobber
+        umask 077
+        /usr/bin/timeout 60 /usr/sbin/runuser -u user_srishti -- /usr/bin/head -c 67108865 -- {{ item.path | quote }} > {{ (disconnect_assets + '/' + item.name) | quote }}
+      args:
+        executable: /bin/bash
+      loop: '{{ disconnect_sources }}'
+
+    - name: Protect copied code before executing it
+      ansible.builtin.file:
+        path: '{{ disconnect_assets }}/{{ item.name }}'
+        owner: root
+        group: root
+        mode: '{{ item.mode }}'
+      loop: '{{ disconnect_sources }}'
+
+    - name: Inspect actual root-local source bytes
+      ansible.builtin.stat:
+        path: '{{ disconnect_assets }}/{{ item.name }}'
+        follow: false
+        checksum_algorithm: sha256
+      loop: '{{ disconnect_sources }}'
+      register: disconnect_installed
+
+    - name: Require every installed pin and custody before execution
+      ansible.builtin.assert:
+        that:
+          - item.stat.isreg | default(false)
+          - not item.stat.islnk | default(true)
+          - item.stat.uid | default(-1) == 0
+          - item.stat.nlink | default(0) == 1
+          - item.stat.size > 0 and item.stat.size <= 67108864
+          - item.stat.mode == item.item.mode
+          - item.stat.checksum == item.item.digest
+      loop: '{{ disconnect_installed.results }}'
+
+    - name: Freeze canonical configuration with a real newline
+      ansible.builtin.copy:
+        content: |
+          {{ disconnect_configuration | to_json(sort_keys=True, separators=[',', ':']) }}
+        dest: '{{ disconnect_assets }}/configuration.json'
+        owner: root
+        group: root
+        mode: '0400'
+        force: false
+
+    - name: Hash the actual staged configuration
+      ansible.builtin.stat:
+        path: '{{ disconnect_assets }}/configuration.json'
+        follow: false
+        checksum_algorithm: sha256
+      register: disconnect_config
+
+    - name: Run bounded attached-recorder calibration
+      ansible.builtin.command:
+        argv: "{{ disconnect_argv + ['run', '--configuration', disconnect_assets + '/configuration.json', '--configuration-sha256', disconnect_config.stat.checksum] }}"
+      async: 300
+      poll: 5
+      register: disconnect_run
+      failed_when: false
+
+    - name: Independently replay retained evidence without executing the fixture
+      ansible.builtin.command:
+        argv: "{{ disconnect_argv + ['verify', '--configuration', disconnect_assets + '/configuration.json', '--configuration-sha256', disconnect_config.stat.checksum, '--manifest-sha256', (disconnect_run.stdout | from_json).manifest_sha256] }}"
+      when: disconnect_run.rc | default(-1) == 0
+      changed_when: false
+      register: disconnect_verify
+      failed_when: false
+
+    - name: Save success or failure on the Mac before asserting
+      ansible.builtin.copy:
+        content: "{{ {'host': inventory_hostname, 'configuration_sha256': disconnect_config.stat.checksum, 'execution': disconnect_run, 'replay': disconnect_verify, 'raw_evidence': disconnect_root, 'scientific_measurement': false} | to_nice_json }}\n"
+        dest: '{{ disconnect_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require independent replay equality and only the declared scope
+      ansible.builtin.assert:
+        that:
+          - disconnect_run.rc | default(-1) == 0
+          - disconnect_verify.rc | default(-1) == 0
+          - (disconnect_run.stdout | from_json) == (disconnect_verify.stdout | from_json)
+          - (disconnect_verify.stdout | from_json).schema_version == 'ambit.network-socket-disconnect-qualification/v0.1'
+          - (disconnect_verify.stdout | from_json).verification == 'pass'
+          - not (disconnect_verify.stdout | from_json).full_workflow_qualified
+          - not (disconnect_verify.stdout | from_json).scientific_measurement
+          - not (disconnect_verify.stdout | from_json).loss_and_interruption_qualified
+        fail_msg: 'Inspect {{ disconnect_report }} and {{ disconnect_root }}. Never rerun this ID.'
