@@ -139,6 +139,31 @@ def test_unsupported_continuous_fault_or_mixed_inputs_are_refused_before_native_
         controls.main()
 
 
+def test_ansible_continuous_copy_emits_canonical_json_with_a_physical_record_terminator(tmp_path):
+    import yaml
+    from jinja2 import Environment, StrictUndefined
+    from tests.ambit.test_slurm_observer_continuous_capture import executable_sources
+    from src.ambit.slurm_observer_capture import decode_capture_profile
+
+    play = yaml.safe_load((Path(__file__).resolve().parents[2] /
+        'deploy/ansible/slurm_observer_native_qualification_v01.yml').read_text())[0]
+    task = next(t for t in play['tasks'] if t['name'] ==
+        'Stage the complete explicitly selected continuous calibration profile')
+    template = task['ansible.builtin.copy']['content']
+    # Ansible preserved the escaped terminator in the original expression.
+    # A physical YAML terminator is independent of expression escape handling.
+    assert template.endswith('\n'), 'copy content needs a physical JSON record terminator'
+    environment = Environment(undefined=StrictUndefined, keep_trailing_newline=True)
+    environment.filters['to_json'] = json.dumps
+    profile = executable_sources(tmp_path)
+    payload = environment.from_string(template).render(
+        observer_control_continuous_profile=profile).encode()
+    assert payload == encoded(profile)
+    assert decode_capture_profile(payload) == profile
+    with pytest.raises(ValueError, match='invalid passive capture profile'):
+        decode_capture_profile(payload[:-1] + b'\\n')
+
+
 def test_ansible_continuous_arguments_are_pinned_and_legacy_selection_remains_unchanged():
     import yaml
     from jinja2 import StrictUndefined

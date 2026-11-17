@@ -305,7 +305,8 @@
 
     - name: Stage the complete explicitly selected continuous calibration profile
       ansible.builtin.copy:
-        content: '{{ (observer_control_continuous_profile | to_json(sort_keys=True, separators=[",", ":"])) + "\n" }}'
+        content: |
+          {{ observer_control_continuous_profile | to_json(sort_keys=True, separators=[",", ":"]) }}
         dest: '{{ observer_control_assets }}/continuous-profile.json'
         owner: root
         group: root

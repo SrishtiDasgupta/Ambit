@@ -1,5 +1,20 @@
 # AMBIT Deployment Design
 
+Native attempt `obsh-20261117-cont-002` is retained after successful-exec
+startup failure before allocation. After the context pipe-sync regressions pass,
+transfer the corrected source and rebuild only `prepare_trusted_successful_exec_v01.sh`
+under a fresh label. Keep the other five `continuous-20261117-224741` builds.
+Bind the new successful-exec binary/provenance hashes explicitly in a fresh
+qualification input; never reuse attempt002 or overwrite its evidence. The
+successful-exec BPF source is unchanged. Native confirmation is pending.
+
+Continuous native calibration profiles use a YAML literal block containing the
+canonical JSON expression and a physical final newline. Do not append an escaped
+newline inside the template expression: the first native attempt retained those
+two literal characters and the decoder refused it before allocation. Preserve
+`obsh-20261117-cont-001`; after the regression passes, select a fresh test ID
+and fresh spool/archive paths. This Mac-side correction needs no collector rebuild.
+
 ## Real-sensor archive calibration connection — 2026-11-17
 
 The existing `slurm_observer_native_qualification_v01.yml` and its administrative

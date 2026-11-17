@@ -496,7 +496,8 @@ static int append_context(struct collector *collector)
     if (
         builder.overflow
         || write_all(collector->stream_fd, line, builder.length) != 0
-        || fsync(collector->stream_fd) != 0
+        || ambit_record_output_sync_v01(collector->stream_fd,
+            collector->options->record_output_fd != 0) != 0
     )
         return -1;
     return 0;

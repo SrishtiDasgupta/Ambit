@@ -2,6 +2,24 @@
 
 Date: 2026-11-17.
 
+Attempt `obsh-20261117-cont-002` accepted the profile but stopped during
+successful-exec startup on all four hosts, before test allocation. Process
+records were archived and reclaimed; that partial result does not qualify the
+six-source capture. A remaining direct context-writer `fsync` on the record
+pipe is corrected to the existing transport-aware helper. Files retain sync
+requirements; pipe acceptance is still not a storage acknowledgement. New
+production-function C regressions have passed in the user-reported local run;
+fresh native verification remains pending.
+
+The first continuous native calibration (`obsh-20261117-cont-001`) stopped
+before collectors or allocation because Ansible retained a literal backslash-n
+profile suffix. Its reported profile hash reproduces that invalid encoding.
+Nodes4–7 confirmed the original plugstack checksums. The writer now supplies a
+physical YAML newline; the user reports the affected archived-native calibration
+and native qualification test modules pass. Storage semantics, collector bytes
+and production selection are unchanged. Fresh native attempt
+`obsh-20261117-cont-002` is prepared but has not run.
+
 Status: shared storage, isolated readers, transfer workers and the v0.4 capture
 owner are implemented locally. New integration tests, versioned deployment/replay
 and native admission remain pending; the installed path is unchanged.

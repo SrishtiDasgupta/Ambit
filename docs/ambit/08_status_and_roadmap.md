@@ -1,5 +1,32 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Native continuous setup reaches successful-exec pipe defect
+
+Attempt `obsh-20261117-cont-002` accepted the corrected profile on nodes4–7.
+Successful-exec exited3 during setup; process records reached archive and local
+reclamation, owned helpers closed, no test cases ran, and all original plugstack
+hashes were verified. Inspection found a direct `fsync` in the successful-exec
+context writer that was missed when adding pipe transport. It now uses the
+existing file/pipe sync helper, preserving required file durability checks.
+New tests execute the actual C context writer and serializer with real files,
+pipes, injected sync failure and broken pipe; the user reports the requested
+local test run passed. No new schema,
+sensor family or workload behavior is introduced. Only the successful-exec
+userspace collector needs rebuilding; native source admission remains pending.
+
+## 2026-11-17 — Continuous native test refused malformed configuration before allocation
+
+All six collector/runtime builds passed. Retained reports for
+`obsh-20261117-cont-001` on nodes4–7 show invalid profile JSON before
+collector startup or test allocation, and verified original plugstack checksums.
+The node7 profile hash matches canonical JSON plus literal backslash-n exactly.
+The Ansible writer now uses a physical YAML newline. A new regression checks the
+actual template's canonical output and decoder acceptance, and rejects the
+observed invalid suffix. The user reports both affected test modules pass.
+Fresh `obsh-20261117-cont-002` inputs preserve the same builds and rollback pin.
+No collector rebuild or production activation is required by this correction;
+fresh native qualification remains pending.
+
 ## 2026-11-17 — Archived-native calibration module passes after fixture correction
 
 User reports the affected module passes. Preserve the previously passing broader

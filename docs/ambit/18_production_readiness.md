@@ -1,5 +1,36 @@
 # AMBIT Production Readiness and Release Gates
 
+## Successful-exec pipe startup correction pending verification — 2026-11-18
+
+`obsh-20261117-cont-002` passed profile decoding on nodes4–7 but stopped
+during collector setup: successful-exec exited3, process records reached the
+archive, and no test cases or allocations ran. All four original plugstack
+checksums were verified and owned-helper cleanup confirmed. The context writer
+still called `fsync` directly on its selected record pipe, which fails on pipes;
+it now uses the same explicit file/pipe sync helper as its terminal writer.
+File output continues to require a successful sync. Regression tests compile and
+execute the production context writer and serializer against real files/pipes,
+compare exact decodable bytes, inject file-sync failure and test a broken pipe.
+The user reports the requested local test run completed successfully. This
+explains a definite startup failure path; native
+confirmation and complete source qualification remain pending. Only the
+successful-exec userspace binary needs rebuilding after source transfer; the
+BPF object and other five builds are unaffected. Preserve attempt002.
+
+## Continuous native calibration configuration refusal — 2026-11-17
+
+All six Linux builds succeeded. Test `obsh-20261117-cont-001` refused its
+profile on nodes4–7 before collectors or allocation. All four reports have no
+test cases, report collectors unarmed and the hook unloaded, and confirm rollback;
+their inspected plugstack checksums match the reviewed original. The reported
+profile hash reproduces canonical JSON followed by literal backslash-n rather
+than a newline. The playbook now uses a physical YAML newline. A new regression
+checks canonical bytes, decoder acceptance and rejection of the invalid suffix;
+the user reports the archived-native calibration and native qualification test
+modules pass. This playbook-only correction needs no collector rebuild.
+Fresh inputs for `obsh-20261117-cont-002` preserve all artifact and rollback pins;
+native admission remains pending.
+
 ## Corrected archive-native calibration regression passes — 2026-11-17
 
 User reports the affected archived-native calibration module passes after the
