@@ -1,6 +1,26 @@
 # AMBIT Production Readiness and Release Gates
 
+## Handoff001 fails early; corrected byte-budget candidate pending — 2026-11-18
+
+The user reports both focused native queue/collector test modules pass after
+the byte-ring correction. The C-only Linux rebuild and fresh native check remain
+pending; this supersedes the pending Python regression status below.
+
+Control ordinary case records100000/100000; deferred control loses2814. Async
+pipe cases write7105/547/11186 before output-slot exhaustion detaches the source.
+They do not cover the declared work despite zero kernel ring losses. A local
+held-writer/tiny-admission regression reproduced premature slot exhaustion; the
+fix charges actual bytes in a circular buffer. Local30 queue scenarios (including
+sanitizers) and62 exact-byte collector cases pass. Python regressions and a fresh
+Linux C-only candidate002 build/native check remain pending. Reuse Python runtime
+and retained control. No production promotion, VM resize or loss fix is established.
+
 ## Native handoff candidate implemented; resize paused — 2026-11-18
+
+The user has built the shared Python runtime and same-source synchronous/async
+collectors on Linux. Actual pins and fresh sequential requests are recorded in
+doc07; control executable hash is unchanged from the prior timing collector.
+Native execution/comparison is still pending, with no VM or service promotion.
 
 The user reports all seven focused modules in doc07 pass, including the real
 recording/archive integration, native queue/collector regressions, source/build

@@ -21,8 +21,7 @@ struct ambit_async_output_v01 {
     pthread_cond_t wake;
     pthread_t worker;
     unsigned char *data;
-    size_t *lengths;
-    size_t slots, block_bytes, head, tail, count, queued_bytes, high_water_bytes;
+    size_t capacity_bytes, block_bytes, head, tail, queued_bytes, high_water_bytes;
     uint64_t accepted_bytes, bytes_written, overflow_failures, shutdown_timeouts;
     uint64_t poll_wait_calls, poll_wait_nanoseconds, poll_clock_errors;
     struct timespec close_at;
@@ -57,17 +56,21 @@ static inline void *ambit_async_worker_v01(void *opaque)
         size_t offset = 0U, size, index;
         int failed = 0;
         (void)pthread_mutex_lock(&queue->mutex);
-        while (queue->count == 0U && !queue->closing && !queue->write_failed)
+        while (queue->queued_bytes == 0U && !queue->closing && !queue->write_failed)
             (void)pthread_cond_wait(&queue->wake, &queue->mutex);
-        if (queue->write_failed || (queue->closing && queue->count == 0U)) {
+        if (queue->write_failed || (queue->closing && queue->queued_bytes == 0U)) {
             (void)pthread_mutex_unlock(&queue->mutex);
             break;
         }
         index = queue->head;
-        size = queue->lengths[index];
+        size = queue->queued_bytes;
+        if (size > queue->block_bytes)
+            size = queue->block_bytes;
+        if (size > queue->capacity_bytes - index)
+            size = queue->capacity_bytes - index;
         (void)pthread_mutex_unlock(&queue->mutex);
-        /* This slot remains occupied until every byte is written. Producer
-         * copies into other slots without waiting on the sink callback. */
+        /* In-flight bytes remain occupied until their complete prefix is
+         * written. Producer copies into other free bytes, never this interval. */
         while (offset < size) {
             ssize_t written;
             int expired = ambit_async_expired_v01(queue);
@@ -78,7 +81,7 @@ static inline void *ambit_async_worker_v01(void *opaque)
                 break;
             }
             written = queue->sink(queue->sink_context,
-                queue->data + index * queue->block_bytes + offset, size - offset);
+                queue->data + index + offset, size - offset);
             if (written < 0 && errno == EINTR)
                 continue;
             if (written < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
@@ -117,8 +120,7 @@ static inline void *ambit_async_worker_v01(void *opaque)
             (void)pthread_mutex_unlock(&queue->mutex);
             break;
         }
-        queue->head = (queue->head + 1U) % queue->slots;
-        queue->count--;
+        queue->head = (queue->head + size) % queue->capacity_bytes;
         queue->queued_bytes -= size;
         (void)pthread_mutex_unlock(&queue->mutex);
     }
@@ -133,7 +135,7 @@ static inline int ambit_async_start_v01(struct ambit_async_output_v01 *queue,
     sigset_t blocked, previous;
     int flags;
     if (queue == NULL || sink == NULL || block_bytes == 0U || budget_bytes < block_bytes
-        || budget_bytes > 64U * 1024U * 1024U || budget_bytes / block_bytes > 4096U
+        || budget_bytes > 64U * 1024U * 1024U
         || shutdown_ms == 0U || shutdown_ms > 5000U || fstat(descriptor, &info) != 0)
         return -1;
     flags = fcntl(descriptor, F_GETFL);
@@ -141,16 +143,15 @@ static inline int ambit_async_start_v01(struct ambit_async_output_v01 *queue,
         || (flags & O_ACCMODE) != O_WRONLY)
         return -1;
     memset(queue, 0, sizeof(*queue));
-    queue->slots = budget_bytes / block_bytes;
+    queue->capacity_bytes = budget_bytes;
     queue->block_bytes = block_bytes;
     queue->shutdown_ms = shutdown_ms;
     queue->descriptor = descriptor;
     queue->original_flags = flags;
     queue->sink = sink;
     queue->sink_context = context;
-    queue->data = malloc(queue->slots * block_bytes);
-    queue->lengths = calloc(queue->slots, sizeof(*queue->lengths));
-    if (queue->data == NULL || queue->lengths == NULL)
+    queue->data = malloc(budget_bytes);
+    if (queue->data == NULL)
         goto allocation_failed;
     if (pthread_mutex_init(&queue->mutex, NULL) != 0)
         goto allocation_failed;
@@ -180,7 +181,6 @@ condition_failed:
 mutex_failed:
     (void)pthread_mutex_destroy(&queue->mutex);
 allocation_failed:
-    free(queue->lengths);
     free(queue->data);
     return -1;
 }
@@ -193,13 +193,16 @@ static inline int ambit_async_append_v01(struct ambit_async_output_v01 *queue,
         return -1;
     (void)pthread_mutex_lock(&queue->mutex);
     if (!queue->closing && !queue->write_failed && queue->overflow_failures == 0U) {
-        if (queue->count == queue->slots) {
+        if (size > queue->capacity_bytes - queue->queued_bytes) {
             queue->overflow_failures++;
         } else {
-            memcpy(queue->data + queue->tail * queue->block_bytes, data, size);
-            queue->lengths[queue->tail] = size;
-            queue->tail = (queue->tail + 1U) % queue->slots;
-            queue->count++;
+            size_t first = queue->capacity_bytes - queue->tail;
+            if (first > size)
+                first = size;
+            memcpy(queue->data + queue->tail, data, first);
+            if (first < size)
+                memcpy(queue->data, (const unsigned char *)data + first, size - first);
+            queue->tail = (queue->tail + size) % queue->capacity_bytes;
             queue->queued_bytes += size;
             queue->accepted_bytes += size;
             if (queue->queued_bytes > queue->high_water_bytes)
@@ -234,7 +237,6 @@ static inline void ambit_async_destroy_v01(struct ambit_async_output_v01 *queue)
         return;
     (void)pthread_cond_destroy(&queue->wake);
     (void)pthread_mutex_destroy(&queue->mutex);
-    free(queue->lengths);
     free(queue->data);
 }
 

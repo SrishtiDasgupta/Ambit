@@ -24,7 +24,7 @@ static ssize_t sink_write(void *opaque, const void *data, size_t size) {
     assert(pthread_sigmask(SIG_SETMASK, NULL, &mask) == 0);
     assert(sigismember(&mask, SIGTERM) == 1 && sigismember(&mask, SIGINT) == 1);
     s->calls++;
-    if (s->mode == 1 && s->calls == 1) {
+    if ((s->mode == 1 || s->mode == 8) && s->calls == 1) {
         char token;
         assert(write(s->entered, "1", 1) == 1);
         assert(read(s->release, &token, 1) == 1);
@@ -35,7 +35,7 @@ static ssize_t sink_write(void *opaque, const void *data, size_t size) {
         size = 5;
     }
     if (s->mode == 4) return 0;
-    if (s->mode == 2 && size > 3) size = 3;
+    if ((s->mode == 2 || s->mode == 9) && size > 3) size = 3;
     return write(s->fd, data, size);
 }
 int main(int argc, char **argv) {
@@ -64,7 +64,8 @@ int main(int argc, char **argv) {
         assert(fcntl(stream[1], F_SETFL, original) == 0);
     }
     assert(pthread_sigmask(SIG_SETMASK, NULL, &mask_before) == 0);
-    assert(ambit_async_start_v01(&q, stream[1], 16, 64, mode == 6 ? 40U : 5000U, sink_write, &sink) == 0);
+    assert(ambit_async_start_v01(&q, stream[1], 16, mode == 9 ? 67U : 64U,
+        mode == 6 ? 40U : 5000U, sink_write, &sink) == 0);
     assert(pthread_sigmask(SIG_SETMASK, NULL, &mask_after) == 0);
     assert(sigismember(&mask_before, SIGTERM) == sigismember(&mask_after, SIGTERM));
     assert(sigismember(&mask_before, SIGINT) == sigismember(&mask_after, SIGINT));
@@ -80,8 +81,20 @@ int main(int argc, char **argv) {
         assert(q.overflow_failures == 1);
         assert(write(release[1], "1", 1) == 1);
     }
-    if (mode == 7) {
-        /* Reuse every queue slot repeatedly while retaining distinct bytes.
+    if (mode == 8) {
+        /* A held 16-byte write plus48 one-byte admissions must fill64 actual
+         * bytes, not exhaust a fixed slot count after a handful of requests. */
+        assert(read(entered[0], &token, 1) == 1);
+        for (index = 0; index < 48; index++)
+            assert(ambit_async_append_v01(&q, payload + index % 16, 1) == 0);
+        assert(q.high_water_bytes == 64);
+        assert(ambit_async_append_v01(&q, payload, 1) == -1);
+        assert(q.overflow_failures == 1);
+        assert(write(release[1], "1", 1) == 1);
+    }
+    if (mode == 7 || mode == 9) {
+        /* Wrap repeatedly while retaining distinct bytes. Mode9 uses a67-byte
+         * ring so both admission and writes cross unaligned wrap boundaries.
          * Receiving each block supplies deterministic pacing, not a sleep. */
         for (block = 0; block < 32; block++) {
             size_t received = 0;
@@ -115,11 +128,11 @@ int main(int argc, char **argv) {
         }
         close(stream[0]);
     }
-    if (mode == 0 || mode == 1 || mode == 2 || mode == 7) {
+    if (mode == 0 || mode == 1 || mode == 2 || mode == 7 || mode == 8 || mode == 9) {
         assert(q.write_failed == 0 && q.shutdown_timeouts == 0);
-        assert(length == (mode == 1 ? 64U : mode == 7 ? 512U : 16U));
+        assert(length == (mode == 1 || mode == 8 ? 64U : mode == 7 || mode == 9 ? 512U : 16U));
         for (index = 0; index < length; index++)
-            assert(output[index] == (mode == 7 ? (unsigned char)(index / 16 + index % 16) : payload[index % 16]));
+            assert(output[index] == (mode == 7 || mode == 9 ? (unsigned char)(index / 16 + index % 16) : payload[index % 16]));
     } else {
         assert(q.write_failed == 1);
         if (mode == 3) { assert(length == 5 && memcmp(output, payload, 5) == 0); }
@@ -164,12 +177,13 @@ def native_handoff(tmp_path_factory, request):
     return binary
 
 
-@pytest.mark.parametrize('mode', range(8), ids=['clean', 'held-sink-and-overflow',
-    'short-writes-and-eintr', 'partial-enospc', 'zero-write', 'reader-disappears', 'stalled-shutdown', 'wraparound-order'])
+@pytest.mark.parametrize('mode', range(10), ids=['clean', 'held-sink-and-overflow',
+    'short-writes-and-eintr', 'partial-enospc', 'zero-write', 'reader-disappears',
+    'stalled-shutdown', 'wraparound-order', 'small-batches-use-byte-budget', 'unaligned-wrap-and-short-writes'])
 def test_native_queue_preserves_prefix_order_and_refuses_hidden_loss(native_handoff, mode):
     result = subprocess.run([str(native_handoff), str(mode)], capture_output=True, text=True, timeout=5)
     assert result.returncode == 0, result.stderr
     report = json.loads(result.stdout)
-    assert report['accepted_bytes'] == (64 if mode == 1 else 512 if mode == 7 else 16)
-    assert report['overflow'] == (1 if mode == 1 else 0)
+    assert report['accepted_bytes'] == (64 if mode in (1, 8) else 512 if mode in (7, 9) else 16)
+    assert report['overflow'] == (1 if mode in (1, 8) else 0)
     assert report['failed'] == int(mode in (3, 4, 5, 6))

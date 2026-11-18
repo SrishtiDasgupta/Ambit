@@ -43,7 +43,7 @@ HARNESS = r'''
 #include <unistd.h>
 #include <sys/wait.h>
 #include <time.h>
-static int data_fd = -1, calls, mode;
+static int data_fd = -1, calls, mode, gate_read = -1, gate_write = -1;
 static size_t emitted_bytes;
 #if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
 static int test_clock_gettime(clockid_t clock_id, struct timespec *value) {
@@ -56,6 +56,12 @@ static ssize_t counted_write(int fd, const void *data, size_t size) {
     ssize_t result;
     if (fd != data_fd) return write(fd, data, size);
     calls++;
+    if (mode == 12 && calls == 1) {
+        char token;
+        /* Hold the native sink until the runtime has completed its tiny polls.
+         * This cannot be implemented by sleeping the event-producing thread. */
+        assert(read(gate_read, &token, 1) == 1);
+    }
     if (mode == 9 && calls == 1) {
         /* Controlled off-CPU delay inside the test transport, followed by the
          * real pipe write. This tests clock accounting, not a kernel stall cause. */
@@ -109,6 +115,11 @@ enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_start_v01(
 enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_poll_v01(
     struct ambit_filesystem_runtime_v01 *state, int timeout) {
     (void)timeout;
+    if (mode == 12) {
+        emit(state, 1U);
+        if (offered == 2048U) stopping = 1;
+        return state->callback_failed ? AMBIT_FILESYSTEM_RUNTIME_CALLBACK : AMBIT_FILESYSTEM_RUNTIME_OK;
+    }
     /* 101 records force a full batch and a partial poll-boundary batch. */
     emit(state, 101U); stopping = 1;
     return state->callback_failed ? AMBIT_FILESYSTEM_RUNTIME_CALLBACK : AMBIT_FILESYSTEM_RUNTIME_OK;
@@ -117,6 +128,7 @@ enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_stop_v01(
     struct ambit_filesystem_runtime_v01 *state,
     struct ambit_filesystem_runtime_result_v01 *result) {
     struct ambit_filesystem_kernel_counters_v01 *kernel = &result->kernel;
+    if (mode == 12) assert(write(gate_write, "1", 1) == 1);
     /* The runtime may deliver records after polling ends, while detaching/draining. */
     if (!state->callback_failed) emit(state, 3U);
     result->userspace_events_received = state->userspace_events_received;
@@ -126,20 +138,24 @@ enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_stop_v01(
     return state->callback_failed ? AMBIT_FILESYSTEM_RUNTIME_CALLBACK : AMBIT_FILESYSTEM_RUNTIME_OK;
 }
 int main(int argc, char **argv) {
-    int ready[2], result, stream[2], child_status, count = 10;
+    int ready[2], result, stream[2], gate[2], child_status, count = 10;
     pid_t child = -1;
     char fd_text[32], stream_text[32], token;
     char *args[] = {"collector", "/object", "/cgroup", "1", "exact",
         "4194304", "1000", NULL, NULL, fd_text, NULL, NULL, NULL};
     assert(argc == 4); mode = atoi(argv[1]); args[7] = argv[2]; args[8] = argv[3];
+    if (mode == 12) {
+        assert(pipe(gate) == 0); gate_read = gate[0]; gate_write = gate[1];
+    }
     assert(pipe(ready) == 0);
     assert(snprintf(fd_text, sizeof(fd_text), "%d", ready[1]) > 0);
-    if (mode == 8 || mode == 9) {
+    if (mode == 8 || mode == 9 || mode == 12) {
         assert(pipe(stream) == 0); child = fork(); assert(child >= 0);
         if (child == 0) {
             unsigned char bytes[4096]; ssize_t received;
             int destination = open(argv[2], O_WRONLY | O_CREAT | O_EXCL, 0600);
             assert(destination >= 0); close(stream[1]);
+            if (mode == 12) { close(gate_read); close(gate_write); }
             while ((received = read(stream[0], bytes, sizeof(bytes))) > 0) {
                 size_t offset = 0U;
                 while (offset < (size_t)received) {
@@ -154,6 +170,7 @@ int main(int argc, char **argv) {
         args[10] = "--record-output-fd"; args[11] = stream_text;
     }
     result = collector_main(count, args);
+    if (mode == 12) { close(gate_read); close(gate_write); }
     if (child > 0) {
         close(stream[1]); assert(waitpid(child, &child_status, 0) == child);
         assert(WIFEXITED(child_status) && WEXITSTATUS(child_status) == 0);
@@ -267,3 +284,31 @@ def test_batching_preserves_identical_bytes_across_short_and_interrupted_writes(
         record[136] = ord("x")
         expected.extend(record)
     assert outputs[0] == expected
+
+
+def test_native_handoff_accepts_thousands_of_tiny_polls_while_writer_is_held(collector, tmp_path):
+    if not collector.name.startswith('async-'):
+        pytest.skip('this control requires the explicitly asynchronous collector')
+    raw, terminal = tmp_path / 'raw', tmp_path / 'terminal.json'
+    result = subprocess.run([str(collector), '12', str(raw), str(terminal)],
+        capture_output=True, text=True, timeout=10)
+    assert result.returncode == 0, result.stderr
+    code, _, written = map(int, result.stdout.splitlines()[-1].split())
+    report = json.loads(terminal.read_bytes())
+    queue = json.loads(next(line.split(' ', 1)[1] for line in result.stdout.splitlines()
+        if line.startswith('AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 ')))
+    assert code == 0 and report['disposition'] == 'clean'
+    assert report['kernel_operations_observed'] == report['events_written'] == 2051
+    assert written == queue['accepted_bytes'] == queue['written_bytes'] == 2051 * 672
+    assert queue['overflow_failures'] == queue['write_failed'] == queue['shutdown_timeouts'] == 0
+    import struct
+    import sys
+    order = '<' if sys.byteorder == 'little' else '>'
+    expected = bytearray()
+    for pid in range(1, 2052):
+        record = bytearray(672)
+        struct.pack_into(order + 'HHI', record, 0, 1, 1, 672)
+        struct.pack_into(order + 'II', record, 76, pid, pid)
+        record[135], record[136] = 1, ord('x')
+        expected.extend(record)
+    assert raw.read_bytes() == expected

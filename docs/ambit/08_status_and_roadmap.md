@@ -1,5 +1,33 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Corrected byte-ring portable checks pass
+
+The user reports both focused native queue/collector modules pass, including
+small-write budget and held-writer/tiny-poll coverage. Next commit/push/pull and
+rebuild only C candidate002. Reuse recorder7e69e6d5... and retained control;
+prepare the fresh native request from its actual new hash. No production or VM
+change is made and historical trace gaps remain unresolved.
+
+## 2026-11-18 — Reject native handoff001; fix reproduced slot-budget defect
+
+Inspected both reports: control ordinary case is clean, deferred loses2814;
+candidate stops all three pipe sources early with output overflow, writing only
+7105/547/11186 records. Zero candidate ring loss is not valid coverage. Preserved
+reports and wrote a separate digest-bound review. Tiny-admission regression
+reproduces the fixed-slot budget error; replaced slots with actual byte-charged
+ring storage.30 queue and62 collector C cases pass locally, including held writer
+with2048 tiny polls, unaligned wrap and sanitizer checks. User Python tests and
+fresh native C-only candidate002 are pending. No runtime rebuild or promotion.
+
+## 2026-11-18 — Native handoff Linux builds reported; exact requests prepared
+
+Shared runtime7e69e6d5..., control c1aa40c4... and candidate febf31cd... are built;
+control/candidate source manifest matches and control executable is identical to
+the prior timing build. Prepared fresh sequential pressure inputs using those
+actual hashes, the same stage/kernel ring, and no CPU override. Candidate alone
+relocates downstream prefetch to native output. No native comparison result,
+deployment, VM resize or source-completeness claim is made.
+
 ## 2026-11-18 — Focused native handoff portable checks pass
 
 The user reports all seven requested modules pass: native queue and actual

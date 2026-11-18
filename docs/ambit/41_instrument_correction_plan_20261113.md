@@ -1,5 +1,27 @@
 # Instrument correction plan — 2026-11-13
 
+Portable checkpoint — 2026-11-18: both focused byte-ring regression modules pass
+according to the user. Commit/push/pull, rebuild only C candidate002, then inspect
+the actual hash before preparing its fresh native request. Runtime and control
+remain reusable. Native source coverage and loss improvement remain unproved.
+
+Immediate action — 2026-11-18: native handoff001 is rejected, not a loss fix.
+Its fixed slots exhaust with tiny flushes and detach before most fixture work.
+Reproduced locally before correcting byte-budget accounting. Run the two focused
+native queue/collector Python modules in doc07, then commit/push/pull and rebuild
+only candidate002. Reuse runtime7e69e6d5... and retained control; wait for actual
+new C hash before preparing a fresh check. Maintain independent declared-load
+coverage, prefix counts and all failure evidence; zero drops after early detach
+must never become a complete-observation claim. Other gaps remain open.
+
+Immediate action — 2026-11-18: run the fresh synchronous-control pressure request,
+then the native-handoff request on the existing login VM (doc07), sequentially.
+Linux builds and actual hashes are reported; shared Python runtime and equal C
+source manifest are verified from those outputs. No CPU overrides are selected.
+Inspect actual losses, output/admission/queue accounting, waits, rates and storage
+closure before any promotion or further workflow run. No additional rebuild is
+needed for these prepared local request files.
+
 Portable checkpoint — 2026-11-18: the user reports all seven focused handoff
 modules pass. Next commit/push/pull and build the shared runtime plus same-source
 control/candidate collectors using doc07. Wait for actual hashes before preparing

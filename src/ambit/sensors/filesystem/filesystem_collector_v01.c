@@ -323,7 +323,7 @@ static void report_async_output(const struct ambit_async_output_v01 *queue)
         "\"write_failed\":%d,\"shutdown_timeouts\":%llu,"
         "\"poll_wait_calls\":%llu,\"poll_wait_nanoseconds\":%llu,\"poll_clock_errors\":%llu,"
         "\"shutdown_milliseconds\":%u,\"memory_bytes_are_durable\":false}\n",
-        (unsigned long long)(queue->slots * queue->block_bytes),
+        (unsigned long long)queue->capacity_bytes,
         (unsigned long long)queue->accepted_bytes, (unsigned long long)queue->bytes_written,
         (unsigned long long)queue->high_water_bytes, (unsigned long long)queue->overflow_failures,
         queue->write_failed, (unsigned long long)queue->shutdown_timeouts,

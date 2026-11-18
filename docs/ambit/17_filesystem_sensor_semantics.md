@@ -2,6 +2,13 @@
 
 ## Opt-in native output handoff candidate — 2026-11-18
 
+After native001 failure, admission uses a byte-addressed circular buffer rather
+than one fixed-size slot per flush. Small batches charge only actual bytes;
+wrapping copies preserve order, and in-flight bytes remain unavailable until
+written. Nominal payload capacity is exactly16MiB. The first candidate's small
+batch slot exhaustion caused early detach; its zero kernel-loss count cannot
+establish full source coverage. Corrected native qualification remains pending.
+
 The C build option `AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01` changes only observer pipe
 transport. Native records, hooks and kernel counters are unchanged. A bounded
 single-producer/native-writer queue copies validated64-record batches and never

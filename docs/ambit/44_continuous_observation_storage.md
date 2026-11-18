@@ -1,5 +1,59 @@
 # Continuous observation storage and concurrent transfer
 
+## Handoff001 inspected: candidate stops early; byte-budget regression fixed locally — 2026-11-18
+
+Portable follow-up: the user reports the two focused native queue/collector
+modules pass after correction. Rebuild/native validation remains pending.
+
+Both fresh reports and request pins were inspected. CPU allowance remains2 with
+affinity `[0,1]`,4 generators each perform25000 opens, runtime is7e69e6d5...,
+control c1aa40c4... and candidate febf31cd..., with the same BPF. A separate
+digest-bound `temp/obs-pressure-handoff-20261118-001-review-v01.json` preserves
+the original reports and explicit coverage failures; remote archives have not
+been independently rehashed by this local review.
+
+| Case | Control written /100000 | Control ring losses | Candidate written /100000 | Candidate output admission |
+|---|---:|---:|---:|---|
+| direct file | 100000 | 0 | 100000 | synchronous control |
+| ordinary segmented | 100000 | 0 | 7105 | overflow; source detached early |
+| deferred delivery | 97186 | 2814 | 547 | overflow; source detached early |
+| held ledger | 100000 | 0 | 11186 | overflow; source detached early |
+
+Candidate pipe cases have callback status12, output failure1 and overflow1,
+but no kernel reservation failures. Their admitted source counts are only
+7111/552/11193; after early detach, the remaining92889/99448/88807 declared
+fixture opens are unobserved. Zero ring losses is therefore not a clean source
+or an improvement. Faster generator completion after detach is not a throughput
+benefit either. Archive completion for the written prefix cannot restore coverage.
+The existing diagnostic keeps `expected_operations_accounted=false` and does not
+claim scientific measurement despite successful orchestration.
+
+The implementation incorrectly charged each nonempty poll flush one fixed
+43008-byte slot, even when it held only672 bytes. Its390 slots could exhaust
+well below the advertised16MiB payload budget: deferred high water was367584
+bytes. A new handshake-held-writer regression reproduced refusal after only a
+few one-byte admissions, before changing the implementation. This is a candidate
+implementation defect, not evidence about the original130 historical losses or
+proof that the asynchronous approach cannot work. Prior full-batch tests missed
+the request-size fragmentation pattern.
+
+The corrected candidate uses an actual byte-addressed circular buffer. Producer
+admission charges exact bytes, copies across wrap boundaries and refuses only
+when the entire offered block cannot fit. In-flight writer bytes remain occupied
+until completed; no producer can overwrite them. Capacity is now exactly16777216
+payload bytes, with no per-request slot limit. ABI, ordering, prefix accounting,
+nonblocking writer and explicit failure/shutdown behavior remain unchanged.
+Old reports and old capacity values are not reinterpreted or rewritten.
+
+Local validation after the fix:30 real-pipe queue scenarios pass atO0/O2 and
+with address/undefined-behavior sanitizers. They include tiny-admission capacity
+and unaligned wrap with short writes.62 compiled collector scenarios pass exact
+independently constructed bytes and health checks, including two integrations
+that hold the writer while the runtime completes2048 one-event polls, followed
+by3 shutdown events. Python regression execution and native corrected-candidate
+coverage remain pending. Rebuild only the C candidate under a fresh label002;
+reuse runtime7e69e6d5... and retained control. No VM/service/production change.
+
 ## Focused handoff candidate: move read-ahead before blocking output — 2026-11-18
 
 Portable checkpoint: the user reports all seven focused test modules in doc07
@@ -19,8 +73,8 @@ An explicit C build candidate, `AMBIT_FILESYSTEM_COLLECTOR_ASYNC_OUTPUT=1`, give
 pipe output one native writer thread and a bounded copy queue. The ring callback
 still validates the unchanged native record ABI and batches64 records, but admits
 each batch without waiting for pipe I/O or queue space. A short queue mutex covers
-bounded copies/state updates, never sink I/O. A queued slot cannot be reused until
-its complete byte prefix has been written. The writer uses a nonblocking owned
+bounded copies/state updates, never sink I/O. In-flight bytes cannot be reused
+until their complete prefix has been written. The writer uses a nonblocking owned
 pipe and waits only its own thread when the receiver is not ready. Signals used
 by the existing collector stop handler remain on the main collector thread.
 
@@ -37,11 +91,12 @@ complete publication. Memory is volatile and not a durability acknowledgement.
 
 ### Matched payload budget, explicit waiting and validation
 
-The native queue has a16MiB payload budget, rounded down to390 slots of43008 bytes
-(16773120 usable bytes). The diagnostic disables the Python16MiB read-ahead queue
+The corrected native queue has a16MiB byte-addressed payload budget. The first
+slot-based implementation failed the native check as documented above. The
+diagnostic disables the Python16MiB read-ahead queue
 for this candidate via a trusted owner/worker selection. This relocates the
 existing payload allowance; it does not simply add another16MiB downstream.
-Allocator/slot metadata, pending batches and thread stacks are separate overhead,
+Allocator metadata, pending batches and thread stacks are separate overhead,
 so identical resident memory is not claimed. Default production builds and owner
 behavior retain synchronous native writes and the Python queue.
 

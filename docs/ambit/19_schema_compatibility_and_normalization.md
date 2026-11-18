@@ -2,6 +2,14 @@
 
 ## Opt-in native handoff transport metadata — 2026-11-18
 
+The corrected implementation charges a byte-addressed16MiB buffer. Metadata
+shape remains unchanged; `capacity_bytes` now equals16777216 usable payload
+bytes. Native001's16773120 value described allocated fixed-slot storage and did
+not guarantee that many bytes could be admitted with short flushes. Preserve
+those original values and failure evidence. Zero ring loss after early source
+detach is not complete observation; the100000-operation diagnostic count remains
+an independent coverage check. No historical report/schema rewrite is made.
+
 No native ABI, kernel counter or filesystem terminal v0.2 shape changes.
 For the explicitly compiled pipe candidate, native output admission exhaustion
 increments `userspace_write_failures` and refuses clean output; actual cause is

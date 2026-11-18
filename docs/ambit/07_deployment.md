@@ -2,6 +2,64 @@
 
 ## Native handoff candidate on the existing VM — 2026-11-18
 
+**Current checkpoint:** both native001 reports were inspected. The first async
+candidate exhausts fixed request slots below its nominal byte capacity and stops
+collection early. It is not qualified. A tiny-admission regression reproduced the
+bug before replacing request slots with an actual byte ring. Old reports remain
+unchanged. Run these focused checks on the Mac:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_collector_async_output.py \
+  tests/ambit/test_filesystem_collector_batching.py
+```
+
+After passing checks and commit/push/pull, rebuild **only the C candidate**:
+
+```bash
+AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION=2 \
+AMBIT_FILESYSTEM_COLLECTOR_WRITE_TIMING=1 \
+AMBIT_FILESYSTEM_COLLECTOR_ASYNC_OUTPUT=1 \
+  ./scripts/prepare_filesystem_collector_v01.sh 20261118-handoff-candidate-002
+```
+
+Use its actual new hash in a fresh pressure request; do not reuse001. The shared
+Python runtime7e69e6d5... and the retained synchronous control are unchanged and
+do not need rebuilding. The native002 request is not prepared until the new hash
+is reported. Preserve early-detach coverage failures, not just ring loss counts.
+Doc44 records the exact native findings, reproduction and compiled checks.
+
+Linux builds reported by the user are complete. Shared runtime SHA256 is
+`7e69e6d508716e44b8082fd347e01b924c0026c775231438fc1e4d0258aa5826`.
+Control collector SHA256 is
+`c1aa40c4fe0578470ec693a8555e4f912670a7ddb8a219287d16185405768372`,
+identical to the previous timing collector. Candidate collector SHA256 is
+`febf31cd38642ed9607523885e3d06a27df38ae580adac65d39fc1fc06905bd5`.
+Both report source manifest
+`6fc8551b34f00bed846baf500570258f6d37fe490b99b3835df1ec13c8f2ee02`.
+Fresh exact inputs are prepared locally as
+`temp/obs-pressure-handoff-control-20261118-001-inputs.json` and
+`temp/obs-pressure-handoff-candidate-20261118-001-inputs.json`. They retain the
+same stage and4MiB BPF ring and select no CPU override; candidate alone selects
+native handoff/zero downstream prefetch. Run sequentially, never concurrently:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-handoff-control-20261118-001-inputs.json
+
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-handoff-candidate-20261118-001-inputs.json
+```
+
+Use either ID only if unused. Stop if the control fails orchestration and inspect
+its retained files before proceeding. These request files use existing built
+bytes; no additional build or Git transfer is needed to run the Mac wrapper.
+Native comparison outcomes remain pending; build success is not a loss fix.
+
 Current action supersedes the resize procedure below: keep the login guest at
 its existing size and test the collector-to-recorder handoff first. No VM resize,
 hyperthreading change or production sensor promotion is selected.
