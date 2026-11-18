@@ -57,6 +57,7 @@ class CollectorStream:
         self.records_written = 0
         self.closed = False
         self.maximum_poll_nanoseconds = 0
+        self.maximum_ingest_poll_nanoseconds = 0
         self.pipe_buffer = None
         # The owner may have read the first context before constructing its
         # authenticated source bundle. Preserve every consumed byte exactly once.
@@ -74,8 +75,10 @@ class CollectorStream:
 
     def _report(self, status: str, *, started_ns: int | None = None) -> dict:
         if started_ns is not None:
-            self.maximum_poll_nanoseconds = max(self.maximum_poll_nanoseconds,
-                time.monotonic_ns() - started_ns)
+            elapsed = time.monotonic_ns() - started_ns
+            self.maximum_poll_nanoseconds = max(self.maximum_poll_nanoseconds, elapsed)
+            if status in ('active', 'idle'):
+                self.maximum_ingest_poll_nanoseconds = max(self.maximum_ingest_poll_nanoseconds, elapsed)
         return dict(schema_version='ambit.observer-collector-transport/v0.1',
             stream_id=self.writer.stream_id, encoding=self.encoding,
             record_bytes=self.record_bytes, status=status, bytes_read=self.bytes_read,
@@ -84,11 +87,16 @@ class CollectorStream:
             storage_pressure=dict(schema_version='ambit.observer-storage-pressure/v0.1',
                 clock_kind='process-local-monotonic-duration',
                 maximum_poll_nanoseconds=self.maximum_poll_nanoseconds,
+                maximum_ingest_poll_nanoseconds=self.maximum_ingest_poll_nanoseconds,
                 seal_count=self.writer.seal_count,
                 maximum_seal_nanoseconds=self.writer.maximum_seal_nanoseconds,
                 maximum_sync_nanoseconds=self.writer.maximum_sync_nanoseconds,
                 maximum_enqueue_nanoseconds=self.writer.maximum_enqueue_nanoseconds,
                 segment_write_batches=self.writer.write_batches,
+                maximum_pending_publications=self.writer.maximum_pending_publications,
+                maximum_publication_wait_nanoseconds=self.writer.maximum_publication_wait_nanoseconds,
+                publication_mode=('background-local-commit' if self.writer.asynchronous_publication else 'synchronous'),
+                publication_queue_limit=2 if self.writer.asynchronous_publication else 0,
                 pipe_buffer=None if self.pipe_buffer is None else self.pipe_buffer.snapshot(),
                 native_loss_cause_established=False))
 

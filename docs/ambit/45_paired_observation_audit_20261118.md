@@ -1,5 +1,18 @@
 # Paired observation audit — 2026-11-18
 
+## Pressure004 confirms remaining local publication wait
+
+Checked the fresh report:3627 direct losses,41855 segmented and44003 under
+deliberate ledger contention, with all100000 attempts accounted for. Ordinary
+storage now writes about97 records per batch, but segment publication still
+occupies the consumer task up to104.22ms and fills the16MiB queue. This remains
+an incomplete stress capture, not a clean workflow measurement or historical
+loss diagnosis. A new candidate moves ordered local publication to one worker
+with a two-segment bound and waits for durable completion at source closure.
+The user reports all eight requested portable modules, including real-resource
+and process-death checks, pass. Native verification remains pending; see doc44.
+No workflow, sensor-family, native ABI or classification changes.
+
 ## Pressure003 remains incomplete
 
 The fresh native pressure report accounts for100000 operations in each case.

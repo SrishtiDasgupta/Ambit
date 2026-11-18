@@ -1,5 +1,25 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Background local publication passes portable lifecycle tests
+
+The user reports all eight requested publication, storage, pressure, transport,
+recording-worker, bootstrap/recovery, continuous-capture and zipapp modules pass.
+This includes actual held-ledger progress, the two-segment pending bound, failure
+refusal and killed-writer recovery. Next is a fresh observer Python bundle and
+the unchanged native pressure comparison under a new ID. No native improvement,
+clean-source promotion or workflow rerun is claimed.
+
+## 2026-11-18 — Pressure004 shows durable publication still delays ingestion
+
+Inspected all three cases:3627 direct losses,41855 segmented and44003 injected
+ledger losses; every100000-open load is accounted for. Ordinary batches now
+average97 records, but local publication occupies ingestion up to104.22ms.
+Implemented an ordered worker with a two-frozen-segment bound; source closure
+and recovery lock release still await durable publication. Added actual locked-
+ledger progress/bound tests, metadata-failure refusal and killed-owner recovery.
+Portable/native checks are pending; no native sensor, workflow, classification,
+oracle or production-selection change.
+
 ## 2026-11-18 — Available-byte batching correction passes portable checks
 
 The user reports all five requested pipe-buffer, pressure, collector transport,

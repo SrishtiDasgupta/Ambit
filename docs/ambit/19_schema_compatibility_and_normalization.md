@@ -1,5 +1,25 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Ordered background segment publication candidate — 2026-11-18
+
+`SegmentWriter` gains an optional trusted-owner `asynchronous_publication` mode;
+standalone callers default to synchronous behavior, while new production
+recording workers select the candidate mode. One worker publishes in ordinal
+order, with at most two frozen file descriptors/segments pending. Raw native
+ABIs, record framing, descriptor fields, SQLite schema and archive layouts remain
+unchanged. A terminal is published only after all local publications are durable
+and indexed; owner-lock release cannot precede worker completion. Historical
+captures retain their original runtime identities and publication behavior.
+
+Optional administrative pressure metadata adds `publication_mode`,
+`publication_queue_limit`, `maximum_pending_publications`,
+`maximum_publication_wait_nanoseconds` and `maximum_ingest_poll_nanoseconds`.
+The new ingestion duration excludes final EOF close; the existing maximum poll
+includes it. Seal/sync/enqueue timings can now be background durations, identified
+by the explicit mode; do not compare them as direct ingestion waits. Native loss
+and source status meanings are unchanged. The user reports all eight requested
+portable modules pass; native verification of this candidate remains pending.
+
 ## Buffered ingestion and batched writes — 2026-11-18
 
 The pressure003 follow-up changes only consumer delivery chunking: combine up

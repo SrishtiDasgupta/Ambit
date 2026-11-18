@@ -1,5 +1,19 @@
 # AMBIT Production Readiness and Release Gates
 
+## Pressure004 still incomplete; background publication passes portable checks — 2026-11-18
+
+Native losses:3627 direct,41855 segmented,44003 ledger-contended; all100000
+attempts per case remain accounted for. Full batches are working (about97
+records/write), but both16MiB queues fill and ordinary durable publication takes
+up to104.22ms on the ingestion task. Implemented ordered background publication
+with at most two frozen segments, retaining all durability/acknowledgement rules
+and waiting for publication before source terminal/owner-lock release. Added
+actual ledger contention, bounded-queue, metadata-failure and process-kill/recovery
+tests. The user reports all eight requested publication/storage/pressure/transport/
+reader/recovery/capture/archive test modules pass. Next is a fresh Python/native
+pressure comparison; no platform gate is closed by this
+implementation and no old missing events are recovered. See doc44 for bounds.
+
 ## Pressure003 improves counts but does not pass; small-chunk correction passes portable tests — 2026-11-18
 
 All100000 operations per case remain accounted for. Native losses were0 direct,

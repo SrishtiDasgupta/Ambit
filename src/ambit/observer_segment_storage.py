@@ -7,6 +7,8 @@ writer; background workers call delivery. This module has no workload handles.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import fcntl
 import hashlib
@@ -368,14 +370,17 @@ class SegmentWriter:
     The collection owner must call rotate_if_due from its timer/idle loop, as
     well as appending records. This class does not run an implicit timer thread.
     A crash-left active tail remains explicit; restart uses a new storage
-    generation ID without changing the native producer identity.
+    generation ID without changing the native producer identity. Optional local
+    publication uses one ordered worker and at most two frozen segments; source
+    closure and owner-lock release wait for publication, not just submission.
     """
 
     def __init__(self, store: SegmentStore, source_context: dict, *, context_payload: bytes,
-                 segment_bytes: int = 16*1024*1024, interval_seconds: float = 30) -> None:
+                 segment_bytes: int = 16*1024*1024, interval_seconds: float = 30,
+                 asynchronous_publication: bool = False) -> None:
         if (type(segment_bytes) is not int or not 32<=segment_bytes<=1024**3
                 or type(interval_seconds) not in (int,float) or not math.isfinite(interval_seconds)
-                or not 0<interval_seconds<=3600):
+                or not 0<interval_seconds<=3600 or type(asynchronous_publication) is not bool):
             raise ValueError('invalid segment rollover settings')
         self.store,self.context=store,dict(source_context)
         self.stream_id=_context(self.context)
@@ -412,6 +417,22 @@ class SegmentWriter:
         self.maximum_sync_nanoseconds = 0
         self.maximum_enqueue_nanoseconds = 0
         self.write_batches = 0
+        self.asynchronous_publication = asynchronous_publication
+        self.publisher = (ThreadPoolExecutor(max_workers=1, thread_name_prefix='ambit-segment-publisher')
+                          if asynchronous_publication else None)
+        self.pending_publications = deque()
+        self.publication_failed = threading.Event()
+        self.maximum_pending_publications = 0
+        self.maximum_publication_wait_nanoseconds = 0
+
+    def _check_publications(self, *, wait: bool = False) -> None:
+        while self.pending_publications and (wait or self.pending_publications[0].done()):
+            try:
+                self.pending_publications[0].result()
+            except BaseException:
+                self.failed = True
+                raise
+            self.pending_publications.popleft()
 
     def append(self, record: bytes) -> None:
         self.append_many((record,))
@@ -429,6 +450,7 @@ class SegmentWriter:
                 or sum(len(record) for record in records) > MAX_RECORD + 65536):
             raise ValueError('invalid or oversized record batch; observation completeness is not established')
         with self.lock:
+            self._check_publications()
             if self.closed or self.failed: raise ValueError('storage writer is closed or failed')
             index = 0
             while index < len(records):
@@ -478,6 +500,7 @@ class SegmentWriter:
 
     def rotate_if_due(self, *, now: float | None = None) -> bool:
         with self.lock:
+            self._check_publications()
             if self.closed or self.failed: raise ValueError('storage writer is closed or failed')
             now=time.monotonic() if now is None else now
             if type(now) not in (int,float) or not math.isfinite(now):raise ValueError('invalid timer clock')
@@ -487,40 +510,87 @@ class SegmentWriter:
 
     def _seal(self) -> None:
         if self.fd is None: return
+        self._check_publications()
+        if self.publisher is not None and len(self.pending_publications) >= 2:
+            waiting = time.monotonic_ns()
+            try:
+                # Bound frozen local segments, not cumulative observations.
+                # Only the observer writer waits when its commit queue is full.
+                try:
+                    self.pending_publications[0].result()
+                except BaseException:
+                    self.failed = True
+                    raise
+                self.pending_publications.popleft()
+            finally:
+                self.maximum_publication_wait_nanoseconds = max(self.maximum_publication_wait_nanoseconds,
+                    time.monotonic_ns() - waiting)
+        descriptor=dict(schema_version=SCHEMA,stream_id=self.stream_id,ordinal=self.ordinal,
+            first_record=self.count-self.records,record_count=self.records,bytes=self.bytes,
+            payload_sha256=self.digest.hexdigest(),source_context=self.context,measurement_complete=False)
+        descriptor_fd, active = self.fd, self.active
+        self.fd = None
+        if self.publisher is None:
+            self._publish_segment(descriptor_fd, active, descriptor)
+        else:
+            try:
+                future = self.publisher.submit(self._publish_segment, descriptor_fd, active, descriptor)
+            except BaseException:
+                self.fd = descriptor_fd
+                self.failed = True
+                raise
+            self.pending_publications.append(future)
+            self.maximum_pending_publications = max(self.maximum_pending_publications,
+                len(self.pending_publications))
+        self.ordinal += 1
+        self.segment_count += 1
+
+    def _publish_segment(self, descriptor_fd: int, active: Path, descriptor: dict) -> None:
+        """Publish one frozen fd in order; never touch the current append fd."""
         started = time.monotonic_ns()
         try:
+            if self.publication_failed.is_set():
+                raise ValueError('earlier local segment publication failed')
             sync_started = time.monotonic_ns()
             try:
-                os.fchmod(self.fd,0o400);os.fsync(self.fd);os.close(self.fd);self.fd=None
+                os.fchmod(descriptor_fd,0o400);os.fsync(descriptor_fd)
             finally:
                 self.maximum_sync_nanoseconds = max(self.maximum_sync_nanoseconds,
                     time.monotonic_ns() - sync_started)
-            descriptor=dict(schema_version=SCHEMA,stream_id=self.stream_id,ordinal=self.ordinal,
-                first_record=self.count-self.records,record_count=self.records,bytes=self.bytes,
-                payload_sha256=self.digest.hexdigest(),source_context=self.context,measurement_complete=False)
             target=self.store.payload_path(descriptor)
-            os.link(self.active,target,follow_symlinks=False);self.active.unlink();_sync(self.directory)
-            _write_new(self.directory/f'{self.ordinal:020d}.segment.json',_canonical(descriptor))
+            os.link(active,target,follow_symlinks=False);active.unlink();_sync(self.directory)
+            _write_new(self.directory/f'{descriptor["ordinal"]:020d}.segment.json',_canonical(descriptor))
             enqueue_started = time.monotonic_ns()
             try:
                 self.store.enqueue(descriptor)
             finally:
                 self.maximum_enqueue_nanoseconds = max(self.maximum_enqueue_nanoseconds,
                     time.monotonic_ns() - enqueue_started)
-            self.ordinal+=1;self.segment_count+=1
             self.seal_count += 1
         except BaseException:
-            self.failed=True
+            self.publication_failed.set()
+            if self.publisher is None:
+                self.failed = True
             raise
         finally:
             self.maximum_seal_nanoseconds = max(self.maximum_seal_nanoseconds,
                 time.monotonic_ns() - started)
+            os.close(descriptor_fd)
 
     def close(self) -> dict:
         with self.lock:
+            self._check_publications()
             if self.closed or self.failed: raise ValueError('storage writer is closed or failed')
             self._seal()
+            self._check_publications(wait=True)
+            if self.publisher is not None:
+                self.publisher.shutdown(wait=True)
+                self.publisher = None
             rows=self.store.segments(self.stream_id)
+            if (len(rows) != self.segment_count
+                    or sum(row['descriptor']['record_count'] for row in rows) != self.count):
+                self.failed = True
+                raise ValueError('local segment publication is incomplete')
             terminal=dict(schema_version=TERMINAL,stream_id=self.stream_id,source_context=self.context,
                 segment_count=self.segment_count,record_count=self.count,measurement_complete=False,
                 segments=[{'ordinal':row['ordinal'],'descriptor_sha256':_hash(_canonical(row['descriptor']))}
@@ -532,11 +602,18 @@ class SegmentWriter:
 
     def abort(self) -> None:
         with self.lock:
-            if self.fd is not None:
-                try: os.fsync(self.fd)
-                finally: os.close(self.fd);self.fd=None
-            if self.owner_fd is not None:os.close(self.owner_fd);self.owner_fd=None
-            self.failed=True;self.closed=True
+            try:
+                if self.publisher is not None:
+                    # Frozen fds belong to these tasks. Join before releasing
+                    # the owner lock, so recovery never races a live publisher.
+                    self.publisher.shutdown(wait=True)
+                    self.publisher = None
+                if self.fd is not None:
+                    try: os.fsync(self.fd)
+                    finally: os.close(self.fd);self.fd=None
+            finally:
+                if self.owner_fd is not None:os.close(self.owner_fd);self.owner_fd=None
+                self.failed=True;self.closed=True
 
 
 class FilesystemArchive:

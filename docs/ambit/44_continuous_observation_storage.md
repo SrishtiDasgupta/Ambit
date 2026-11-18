@@ -2,6 +2,56 @@
 
 Date: 2026-11-17.
 
+## Pressure004: full batches, synchronous commit remains; candidate correction — 2026-11-18
+
+Inspected pressure004 and checked all100000 declared opens per case against
+native submitted/lost/written counters. Losses were3627 direct,41855 ordinary
+segmented and44003 ledger-contended. Ordinary storage now used599 writes for
+58145 records (about97 records/write), so queued chunk coalescing took effect.
+Both segmented16MiB memory queues still filled. Ordinary maximum poll105.02ms
+and seal104.22ms show that durable segment publication remains on the consumer
+task; forced enqueue waited646.10ms. This does not pass a clean-source gate or
+prove the earlier130 losses' cause. A single burst trial is not a general
+throughput benchmark or a workflow loss rate.
+
+Implemented a new Python-only candidate separating local publication from
+ingestion. Each production recording writer has one ordered local publication
+worker and at most two frozen segments pending; it can append to the next local
+segment while the worker synchronizes, publishes metadata and enqueues delivery.
+The handoff carries only a frozen file descriptor and immutable descriptor facts,
+not another raw-data memory queue. The16MiB pipe budget remains unchanged.
+
+When two publications remain unfinished, the observer writer waits for its
+oldest publication, reports the wait, and continues when space is available.
+This bounds uncommitted disk work and open descriptors, not the cumulative
+observation count. A physical disk stall or sustained overload can still cause
+native loss; no measured process is signalled or paused to prevent that loss.
+
+All existing raw-file fsync, directory synchronization, immutable metadata,
+ordered segment ordinals, delivery acceptance and acknowledgement-before-removal
+rules remain. The source terminal and owner-lock release wait for every frozen
+segment to finish. Background failures propagate to the owner and prevent clean
+closure; later queued work cannot publish past a failed predecessor. Abort joins
+owned publication work before releasing the recovery lock. Recovery uses the
+existing published-prefix/explicit-unfinished-tail rules and never synthesizes a
+terminal from a crash-left segment. Standalone writers remain synchronous unless
+their trusted owner explicitly selects the new implementation mode.
+
+Administrative diagnostics add publication mode, a queue limit of2, observed
+pending high-water and maximum queue wait. `maximum_ingest_poll_nanoseconds`
+excludes final EOF closure, whose legitimate wait for durability still contributes
+to the existing maximum poll duration. With background publication, seal/sync/
+enqueue durations describe that worker's work, not automatically ingestion stalls.
+
+New regressions use real SQLite write-lock contention to verify continued writes
+and the two-publication bound, then exact archive replay. They also force a real
+metadata collision, refuse clean closure and preserve the conflicting bytes;
+another test kills an actual writer process while its frozen segment awaits
+enqueue, then recovers only its published prefix and retains the unfinished tail.
+The user reports all eight requested publication and adjacent lifecycle modules
+pass. A fresh Python build and same-recipe native comparison are required; no production
+activation, C/BPF change or workflow rerun is justified yet.
+
 ## Pressure003: partial improvement, queue batching correction pending — 2026-11-18
 
 Inspected `obs-pressure-20261118-003-white-lion-login.json` and checked all

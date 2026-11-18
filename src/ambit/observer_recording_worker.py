@@ -184,7 +184,8 @@ def run_recording(config: dict, descriptor: int, ready_fd: int, *, trusted_uid: 
         if space.f_bavail * space.f_frsize <= config['minimum_free_bytes']:
             raise ValueError('physical local storage reserve reached before recording')
         writer = SegmentWriter(store, context, context_payload=bundle,
-            segment_bytes=config['segment_bytes'], interval_seconds=config['segment_seconds'])
+            segment_bytes=config['segment_bytes'], interval_seconds=config['segment_seconds'],
+            asynchronous_publication=True)
         stream = CollectorStream(descriptor, writer, encoding=encoding, record_bytes=size,
             initial_bytes=bytes(prefix), prefetch_bytes=DEFAULT_PREFETCH_BYTES)
         prefix.clear()

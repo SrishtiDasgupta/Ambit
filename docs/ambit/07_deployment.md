@@ -2,6 +2,29 @@
 
 ## Private native ingestion-pressure diagnostic — 2026-11-18
 
+Pressure004 confirms batching but remains incomplete. The user reports all eight
+portable modules below pass for the background-local-publication candidate.
+These are its required checks before a fresh Python build:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_observer_segment_publication.py \
+  tests/ambit/test_observer_segment_storage.py \
+  tests/ambit/test_observer_ingestion_pressure.py \
+  tests/ambit/test_observer_collector_stream.py \
+  tests/ambit/test_observer_recording_worker.py \
+  tests/ambit/test_observer_stream_bootstrap.py \
+  tests/ambit/test_slurm_observer_continuous_capture.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+Then repeat the same native pressure recipe with a fresh ID and runtime hash.
+The candidate changes Python local publication scheduling only; existing native
+collector/BPF binaries are reused and no observer service is activated. Inspect
+publication mode, queue bound/wait and ingestion duration separately from EOF
+close/background seal durations. A diagnostic can complete with native losses;
+that is not admission of a loss-free operating point.
+
 Pressure002 completed: see doc44 for its counters and timing evidence. A bounded
 read-ahead/batched-write correction is now implemented and the user reports all
 seven portable modules below pass. Native improvement is not yet verified.

@@ -1,5 +1,13 @@
 # Instrument correction plan — 2026-11-13
 
+Immediate checkpoint: pressure004 has full write batches but still large losses
+and synchronous local commit waits. Ordered background publication, capped at
+two frozen segments, is implemented; the user reports all eight requested
+publication and adjacent storage/transport/reader/recovery/capture/archive test
+modules pass. Next is a fresh Python build and the same native pressure recipe. Clean closure must await
+durability, and background errors/crashes must remain incomplete. No production
+promotion, workflow rerun or larger memory buffer before native evidence.
+
 Immediate checkpoint: pressure003 improved segmented loss counts but both
 segmented queues still saturated. Corrected the buffer's one-small-chunk delivery
 to combine up to64KiB already queued, preserving the16MiB bound and all raw bytes.
