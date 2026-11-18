@@ -1,5 +1,93 @@
 # AMBIT Deployment Design
 
+## Filesystem correction passes reported tests; new analysis generation next — 2026-11-18
+
+User reports all seven focused Linux-flag/schema/normalization/probe/source-audit/
+package modules pass. Commit the scoped correction and build analysis-only archive
+on Mac with a fresh path:
+
+```bash
+python -m src.ambit.slurm_observer_zipapp --repository-root . \
+  --output temp/observer-analysis-20261118-002.pyz
+```
+
+Freeze its actual hash before preparing a fresh audit report for existing rec001
+reconstructions. No observer service, native collector or workload rebuild is
+required. Doc41 records the next order: saved audit, attributed graph/diagnostic
+noncredential summaries, credential lifecycle repair, separate G/classification
+gates. Partial diagnostics do not waive complete scientific qualification.
+
+## Retained flag diagnosis confirmed; filesystem interpretation correction — 2026-11-18
+
+All14 native-detail commands rc0 and retained raw hashes verify. Every host has
+the same successful0x410082 unnamed temporary open. File terminals consistently
+report18152845 entry-admitted opens total, ring/write/ABI/pending failures0 and
+1342 unadmitted exits outside that boundary. Network detail counters identify
+the four pending failures as unsupported_socket_type=1 each, not map/ring/write
+overflow; actual socket type and workflow membership remain unknown.
+
+Corrected filesystem Linux-wire flag interpretation and both exclusive/create
+validators; added exact retained-flag success/denial, portable Linux-bit cases,
+normalized serialization and all-six-source audit regressions. Run before any
+analysis rebuild:
+
+```bash
+python -m pytest -q tests/ambit/test_filesystem_sensor_abi.py \
+  tests/ambit/test_filesystem_sensor_records.py \
+  tests/ambit/test_filesystem_operation_normalizer.py \
+  tests/ambit/test_controller_qualification_filesystem_probes.py \
+  tests/ambit/test_observer_reconstructed_audit.py \
+  tests/ambit/test_observer_source_health.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+No native sensor rebuild, workload rerun or automatic network scope expansion.
+After tests, corrected analysis needs a new archive/hash/report name; retain
+bbf57930... prior analysis and all source evidence. Review saved at
+`temp/wfdiag-20261118-002-native-detail-review.json`. Credentials, argument
+truncation, unsupported sockets and workflow-specific attribution remain open.
+
+## Saved audit completes on fourteen hosts; filesystem flag validation blocks semantics — 2026-11-18
+
+Inspected all14 obs-analysis-rec001 receipts: rc0, expected separate analysis
+hash, existing reconstructions reused. Native process streams replay clean on
+all hosts; executable streams replay with incomplete argument coverage. Filesystem
+semantic replay fails everywhere with `exclusive open requires create`, raised
+by both sensor/normalized schema rules. This is not a reported filesystem ring
+loss count. Login async handoff independently verifies968809632 accepted/written
+bytes (1441681 records), overflow/write-error/timeouts0; kernel/native filesystem
+health still requires examining retained terminal and raw flags.
+
+Network transfer on nodes5/10/13/14 is incomplete: each reports one
+pending_update_failures, exit1, ring reservation/write losses0. That aggregate
+does not identify the failing operation or prove affected-workflow membership.
+Other reported network sources replay clean. These are whole-host capture
+results, not workflow-specific counts. No complete scientific measurement claim.
+
+Prepared read-only `temp/observer-native-details-20261118-001.yml` to verify
+retained filesystem raw hashes, retrieve native counters, and retain up to three
+exclusive-without-create examples as numeric flags/results plus hashed record/path
+identities. Original records are not changed; no code/schema fix is selected from
+an aggregate decoder error alone. It also retains network terminal/stderr details.
+Fresh Mac report per host includes errors if inspection fails. YAML parses;
+execution pending. Hash-bound review is in
+`temp/wfdiag-20261118-002-sensor-audit-review.json`.
+
+## Corrected analysis archive verified; saved-record recovery prepared — 2026-11-18
+
+Independently hashed Mac archive `temp/observer-analysis-20261118-001.pyz`:
+`bbf57930cc037e75e93b34ebff6b6449ed565ace16d0cf08ccb93f94fb4b294d`.
+Private operational play `temp/observer-saved-audit-20261118-001.yml` targets
+login/nodes4–16, copies that exact analysis archive into fresh protected
+obs-analysis-20261118-rec-001 assets, and verifies each installed source recipe
+against its retained rec001 stage. Original source runtime is not replaced.
+It verifies stopped capture metadata, reuses existing rec001 reconstruction where
+present, otherwise materializes a fresh derived copy under the new analysis root,
+and publishes a new source-health report. Source/archive bytes remain unchanged.
+Mac per-host receipts retain execution result including stderr even on failure;
+command success does not assert clean sources. YAML and local bundle pin checked;
+native recovery execution pending. No new workflows or services are started.
+
 ## Expanded reader compatibility checks pass; build analysis-only archive — 2026-11-18
 
 User reports the eight doc45 modules pass, including direct/reconstructed native

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import errno
 import os
+from dataclasses import replace
 
 import pytest
 
@@ -65,6 +66,33 @@ def test_successful_open_round_trips_and_projects_to_semantic_event() -> None:
     assert event.references[0].path.resolution is FilesystemPathResolution.KERNEL_ABSOLUTE
     assert event.references[0].object_identity is not None
     assert event.access_modes == (FilesystemAccessMode.READ,)
+
+
+@pytest.mark.parametrize('result', [6, -errno.EACCES])
+def test_saved_linux_unnamed_temporary_open_preserves_creation_and_actual_outcome(result):
+    # Exact flag value retained on all fourteen hosts; never use Mac flag values.
+    raw = replace(raw_record(result=result, enriched=result >= 0), flags=0x410082)
+    decoded = decode_filesystem_open_record(encode_filesystem_open_record(raw))
+    event = project_filesystem_open_event(decoded, 'filesystem:test', 1)
+    assert decoded.flags == 0x410082
+    assert set(event.access_modes) == {FilesystemAccessMode.READ, FilesystemAccessMode.WRITE,
+                                      FilesystemAccessMode.CREATE}
+    assert event.outcome is (FilesystemOperationOutcome.SUCCEEDED if result >= 0
+                            else FilesystemOperationOutcome.DENIED)
+    assert event.errno == (0 if result >= 0 else -result)
+
+
+def test_linux_flag_projection_is_independent_of_the_reader_host():
+    flags_to_modes = [
+        (0x200000, {FilesystemAccessMode.PATH_REFERENCE}),
+        (0x10000, {FilesystemAccessMode.READ, FilesystemAccessMode.DIRECTORY}),
+        (0x20000, {FilesystemAccessMode.READ, FilesystemAccessMode.NOFOLLOW}),
+        (0x441, {FilesystemAccessMode.WRITE, FilesystemAccessMode.CREATE, FilesystemAccessMode.APPEND}),
+        (0x81, {FilesystemAccessMode.WRITE, FilesystemAccessMode.EXCLUSIVE}),
+    ]
+    for flags, expected in flags_to_modes:
+        event = project_filesystem_open_event(replace(raw_record(), flags=flags), 'filesystem:test', 1)
+        assert set(event.access_modes) == expected
 
 
 def test_missing_open_is_preserved_as_failed_attempt_without_object_identity() -> None:

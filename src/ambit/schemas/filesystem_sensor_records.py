@@ -466,13 +466,8 @@ class FilesystemOperationEvent:
                 raise FilesystemSensorRecordValidationError(
                     "append or truncate requires write access"
                 )
-            if (
-                FilesystemAccessMode.EXCLUSIVE in modes
-                and FilesystemAccessMode.CREATE not in modes
-            ):
-                raise FilesystemSensorRecordValidationError(
-                    "exclusive open requires create"
-                )
+            # O_EXCL may be observed without O_CREAT (for example on Linux
+            # block devices). Retain the request without inventing creation.
         elif self.access_modes:
             raise FilesystemSensorRecordValidationError(
                 "access modes are valid only for open"

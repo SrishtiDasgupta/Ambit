@@ -67,6 +67,14 @@ def test_open_attempt_is_preserved_without_inventing_content_access() -> None:
     )
 
 
+def test_exclusive_noncreation_request_survives_normalization_and_serialization():
+    event = replace(open_event(), access_modes=(FilesystemAccessMode.WRITE, FilesystemAccessMode.EXCLUSIVE))
+    record = normalize_filesystem_open_operations(run_id=RUN_ID, artifact_id=ARTIFACT, records=stream(event))[0]
+    assert decode_filesystem_operation_record(encode_filesystem_operation_record(record)) == record
+    assert set(record.access_modes) == {FilesystemAccessMode.WRITE, FilesystemAccessMode.EXCLUSIVE}
+    assert FilesystemAccessMode.CREATE not in record.access_modes
+
+
 def test_path_only_failure_remains_path_only_and_retains_errno() -> None:
     target = FilesystemObjectReference(
         FilesystemReferenceRole.TARGET,

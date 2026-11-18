@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import errno
-import os
 import struct
 from dataclasses import dataclass
 
@@ -225,26 +224,35 @@ def decode_filesystem_open_record(payload: bytes) -> FilesystemOpenRawRecord:
 
 
 def _access_modes(flags: int) -> tuple[FilesystemAccessMode, ...]:
+    # The v0.1 producer records Linux asm-generic open bits (qualified x86-64
+    # deployment), not the analysis host's libc constants. macOS differs.
+    path_flag, tmpfile_flag = 0x200000, 0x410000
+    temporary = flags & tmpfile_flag == tmpfile_flag
     modes: list[FilesystemAccessMode] = []
-    path_flag = getattr(os, "O_PATH", 0)
-    if path_flag and flags & path_flag:
+    if flags & path_flag:
         modes.append(FilesystemAccessMode.PATH_REFERENCE)
     else:
-        access = flags & os.O_ACCMODE
-        if access in (os.O_RDONLY, os.O_RDWR):
+        access = flags & 0x3
+        if access in (0, 2):
             modes.append(FilesystemAccessMode.READ)
-        if access in (os.O_WRONLY, os.O_RDWR):
+        if access in (1, 2):
             modes.append(FilesystemAccessMode.WRITE)
     for flag, mode in (
-        (os.O_APPEND, FilesystemAccessMode.APPEND),
-        (os.O_TRUNC, FilesystemAccessMode.TRUNCATE),
-        (os.O_CREAT, FilesystemAccessMode.CREATE),
-        (os.O_EXCL, FilesystemAccessMode.EXCLUSIVE),
-        (getattr(os, "O_DIRECTORY", 0), FilesystemAccessMode.DIRECTORY),
-        (getattr(os, "O_NOFOLLOW", 0), FilesystemAccessMode.NOFOLLOW),
+        (0x400, FilesystemAccessMode.APPEND),
+        (0x200, FilesystemAccessMode.TRUNCATE),
+        (0x40, FilesystemAccessMode.CREATE),
+        (0x80, FilesystemAccessMode.EXCLUSIVE),
+        (0x10000, FilesystemAccessMode.DIRECTORY),
+        (0x20000, FilesystemAccessMode.NOFOLLOW),
     ):
-        if flag and flags & flag:
+        # O_TMPFILE contains O_DIRECTORY but opens a new unnamed regular file.
+        # Its O_EXCL bit prohibits linking, not ordinary exclusive path creation.
+        if temporary and mode in (FilesystemAccessMode.EXCLUSIVE, FilesystemAccessMode.DIRECTORY):
+            continue
+        if flags & flag:
             modes.append(mode)
+    if temporary and FilesystemAccessMode.CREATE not in modes:
+        modes.append(FilesystemAccessMode.CREATE)
     return tuple(modes)
 
 

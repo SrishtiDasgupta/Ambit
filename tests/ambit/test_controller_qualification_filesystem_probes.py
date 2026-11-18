@@ -27,7 +27,7 @@ def fixture(root):
             mount_namespace_inode=plan["mount_namespace_inode"] if role != "missing" else 0,
             input_path=path.encode(), resolved_path=path.encode() if role != "missing" else b"",
             input_path_status=len(path.encode()) + 1, dpath_status=len(path.encode()) + 1 if role != "missing" else 0,
-            flags=os.O_RDONLY if role != "output" else os.O_WRONLY | os.O_TRUNC)
+            flags=0 if role != "output" else 0x201)  # Linux O_WRONLY | O_TRUNC wire bits
         if role != "missing":
             value = replace(value, inode=plan[role]["inode"], device_major=plan[role]["device_major"], device_minor=plan[role]["device_minor"])
         values.append(value)
@@ -48,7 +48,7 @@ def test_similar_names_or_uid_cannot_replace_exact_evidence(tmp_path, change):
     if change == "pid": values[0] = replace(values[0], pid=999, tgid=999)
     if change == "inode": values[0] = replace(values[0], inode=values[0].inode + 1)
     if change == "clock": values[0] = replace(values[0], entry_boot_ns=90, object_boot_ns=91, exit_boot_ns=92)
-    if change == "flags": values[0] = replace(values[0], flags=os.O_WRONLY)
+    if change == "flags": values[0] = replace(values[0], flags=1)  # Linux O_WRONLY
     if change == "duplicate": values.append(values[0])
     if change == "errno": values[2] = replace(values[2], result=-errno.EACCES, result_errno=errno.EACCES)
     with pytest.raises(ValueError):

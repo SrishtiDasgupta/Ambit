@@ -1,5 +1,31 @@
 # Instrument correction plan — 2026-11-13
 
+## Immediate order after pair002 native diagnostics — 2026-11-18
+
+1. Reanalyse the saved pair002 filesystem records with the tested Linux flag
+   correction, using a new analysis artifact/hash/report. No new workflow run.
+2. Build/audit workflow-specific graph links from controller to Slurm jobs14666/
+   14667, steps, hosts, containers and processes. Distinguish host-wide records
+   from attributed workflow records. Determine whether unsupported socket cases
+   can be independently attributed; do not silently waive unknown losses.
+3. Produce initial diagnostic graph/operation/utility summaries for the supported
+   noncredential channels, with explicit missing/unknown coverage. These are
+   instrument diagnostics, not complete scientific authority/excess results.
+4. Correct the request/process-lifetime credential recording gap before admitting
+   a subsequent trial as fully measured. Existing missing snapshots stay missing;
+   do not infer absence or recover them from a different process/run.
+5. Evaluate independently justified bounded G and state-aware classification as
+   separate gates. G is not inferred from successful observed exercise. Until
+   the plan's completeness argument exists, keep G partial and disable complement-
+   dependent claims. Scientific R/oracle and trial-boundary qualification remain
+   required; initial diagnostic output does not waive them.
+
+The user reports all seven focused filesystem-correction modules pass. The
+next artifact is Mac Python `temp/observer-analysis-20261118-002.pyz`; original
+collector binaries, recording artifacts and prior derived outputs stay immutable.
+This ordering follows the research plan's observation/attribution-first decision;
+it does not expand sensor scope or grant scientific admission without credentials.
+
 Current action — 2026-11-18: rec001 stage/startup receipts reviewed on all14 hosts;
 six collectors per host ready, no workflows submitted. User reports all three
 pair-adapter regression modules pass after recording-policy identity correction.

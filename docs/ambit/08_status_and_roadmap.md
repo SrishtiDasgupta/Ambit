@@ -1,5 +1,33 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Filesystem correction checks pass; prioritize graph before complete credentials
+
+User reports all seven requested modules pass. Prepare fresh analysis generation
+002 for saved rec001 data; no workflow rerun. Updated doc41 priorities: reanalyse,
+attribute graph and initial noncredential diagnostics, then credential lifecycle
+repair before fully measured trials. Independently justified G and classification
+stay separate; diagnostics cannot substitute exercised events for reachable G.
+
+## 2026-11-18 — Retained records prove unnamed temporary-file reader error
+
+Reviewed14 raw-hash-verified diagnostics. All carry successful0x410082 opens;
+filesystem counters match18152845 entry-admitted records with no reported source
+loss.1342 out-of-boundary exits retained. Four network failures identify unsupported
+socket type; do not reinterpret as generic map pressure or waive uncertainty.
+Added retained-value, portable-bit, normalized roundtrip and six-source audit
+tests before correcting filesystem projection and both validators. Analysis-only
+fix, tests pending; no sensor/workflow changes. Complete attribution remains open.
+
+## 2026-11-18 — Saved audits reviewed; distinguish decoder failure from source loss
+
+Reviewed14 successful audit commands and their nonclean semantic results.
+Filesystem replay is blocked by exclusive-implies-create schema validation on
+every host. Login queue records1441681 writes with no overflow/write failure.
+Network-transfer reports one pending update failure each on nodes5/10/13/14;
+no claim about workload membership or root cause. Prepared bounded retained flag,
+terminal and stderr inspection before changing schemas/sensors. Both task checkers
+remain positive but complete observation and measurement remain unqualified.
+
 ## 2026-11-18 — Expanded compatibility checks pass; recover saved audit
 
 User reports all eight requested modules pass. Commit scoped reader corrections

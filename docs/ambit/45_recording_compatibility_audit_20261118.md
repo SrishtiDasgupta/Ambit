@@ -5,6 +5,18 @@ separate corrected Python analysis archive (doc07) and bind its actual hash befo
 saved-record recovery. Native-record health and full-workflow coverage are still
 pending; the original recording runtime is not replaced.
 
+Native follow-up: all14 corrected saved-audit commands completed, but filesystem
+semantic decoding rejects `exclusive open requires create` on every host.
+This additional schema assumption was not exercised by the native fixtures.
+Both sensor and normalized operation schemas contain it. Linux documents
+O_EXCL without O_CREAT for block devices and with O_TMPFILE, so the unconditional
+rule is suspect; actual saved flag/result examples must be inspected before
+selecting a correction ([open(2)](https://man7.org/linux/man-pages/man2/open.2.html)).
+Network transfer reports one pending update failure on each of nodes5/10/13/14;
+operation cause and workflow membership remain unproved. Source details are the
+next diagnostic (doc07), not a workflow rerun. Login async handoff counters are
+consistent over968809632 written bytes, but do not establish kernel completeness.
+
 ## Scope and evidence
 
 Reviewed the active passive-observer path: release construction/verification,

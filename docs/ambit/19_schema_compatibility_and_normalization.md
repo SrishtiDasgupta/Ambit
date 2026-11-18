@@ -1,5 +1,19 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Producer Linux flags and unnamed temporary open projection — 2026-11-18
+
+Confirmed retained0x410082 successful opens exposed an overstrict exclusive-
+requires-create rule. Filesystem ABI projection now interprets producer Linux
+flags independently of Mac host constants and maps O_TMPFILE to creation of a
+regular unnamed file, not a directory/exclusive-path request. Original raw flags
+retain nonlinkable semantics not represented by the coarse access-mode enum.
+Both sensor/normalized validators accept observed EXCLUSIVE without CREATE for
+ordinary Linux block-device requests. Outcome/errno remain independent. Probe
+verification reads Linux wire bits while executing probes uses native host flags.
+No new enum/native ABI or schema version; prior sealed outputs stay immutable,
+and corrected analysis artifacts bind their source generation. Doc17 has scope
+and regression details. New test execution and native saved replay pending.
+
 ## Active recording reader audit and common handoff verification — 2026-11-18
 
 See [recording compatibility audit](45_recording_compatibility_audit_20261118.md)

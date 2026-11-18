@@ -131,6 +131,23 @@ def test_file_audit_preserves_inputs_and_publishes_distinct_source_health(tmp_pa
     assert before == {str(p): p.read_bytes() for p in root.rglob('*') if p.is_file()}
 
 
+def test_saved_linux_temporary_open_survives_complete_native_source_audit(tmp_path):
+    from dataclasses import replace
+    from src.ambit.filesystem_sensor_abi import decode_filesystem_open_record, encode_filesystem_open_record
+    root, _ = recording_reconstruction(tmp_path)
+    path = root / 'filesystem/filesystem.raw'
+    raw = replace(decode_filesystem_open_record(path.read_bytes()), flags=0x410082)
+    path.chmod(0o600)
+    path.write_bytes(encode_filesystem_open_record(raw))
+    path.chmod(0o400)
+    result = audit(root, seal(root), tmp_path / 'health.json')
+    assert result['all_sources_replayed'] is True
+    assert result['all_sources_clean'] is True
+    assert result['sources']['filesystem']['event_count'] == 1
+    assert result['sources']['filesystem']['status'] == 'clean'
+    assert result['measurement_complete'] is False
+
+
 @pytest.mark.parametrize('mutation', ['wrong-pin', 'corrupt', 'extra', 'symlink', 'resealed-foreign', 'counts', 'records'])
 def test_custody_and_binding_failure_never_publish_a_report(tmp_path, mutation):
     root, pin = reconstructed(tmp_path)

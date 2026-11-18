@@ -1,5 +1,35 @@
 # AMBIT Production Readiness and Release Gates
 
+## Filesystem correction reported passing; attribution diagnostics next — 2026-11-18
+
+User reports all seven focused filesystem correction modules pass. New analysis
+archive/hash and retained-record semantic replay remain pending. Then build the
+workflow-specific graph and partial supported-channel diagnostic summaries without
+claiming complete credential visibility, G or scientific excess. Credential
+lifecycle repair remains required before fully measured trial admission. G needs
+the plan's independent bounded reachability/completeness argument.
+
+## Retained native details explain filesystem rejection and network unsupported case — 2026-11-18
+
+All14 retained raw files verify; successful0x410082 temporary-file open explains
+the decoder failure. Filesystem native counters report no ring/write/pending/ABI
+loss within18152845 entry-admitted records;1342 unadmitted exits remain explicit.
+Corrected Linux flag projection and exclusive/create validation; seven focused
+regression modules await user execution, then saved-data replay with a new reader
+pin. Four network failures are unsupported socket type, not buffer overflow;
+socket identity and workflow effect remain unknown. No complete trace claim.
+
+## Saved native audit returns incomplete results; closure remains open — 2026-11-18
+
+All14 audit commands completed, using verified separate analysis bytes. Every
+filesystem decoder rejects exclusive-without-create mode; native filesystem
+quality remains unknown until retained flags/terminals are checked. Login async
+handoff counters are consistent and loss-free within that stage. Four hosts
+(nodes5/10/13/14) report one network-transfer pending update failure each; workflow
+impact not yet attributed. Process sources replay clean; executable argument
+coverage is incomplete. Task checker success does not close observation gates.
+Read-only retained native-detail check prepared; no new workflow justified yet.
+
 ## Expanded reader compatibility checks reported passing — 2026-11-18
 
 User reports all eight doc45 focused modules pass. Corrected analysis archive

@@ -103,7 +103,7 @@ def verify_filesystem_probes(plan: dict[str, object], records: tuple[FilesystemO
         if (value.pid != binding["controller_pid"] or value.tgid != binding["controller_pid"]
                 or value.uid != binding["execution_uid"] or value.gid != execution_gid or value.cgroup_id != binding["target_cgroup_id"]
                 or not interval[0] <= value.entry_boot_ns <= value.exit_boot_ns <= interval[1]
-                or value.flags & os.O_ACCMODE != (os.O_WRONLY if role == "output" else os.O_RDONLY)):
+                or value.flags & 0x3 != (1 if role == "output" else 0)):
             raise ValueError("filesystem probe actor, clock or access flags disagree")
         if role == "missing":
             if value.result != -errno.ENOENT or value.result_errno != errno.ENOENT or value.object_enriched:
@@ -112,7 +112,7 @@ def verify_filesystem_probes(plan: dict[str, object], records: tuple[FilesystemO
                 or value.inode != plan[role]["inode"] or value.device_major != plan[role]["device_major"]
                 or value.device_minor != plan[role]["device_minor"] or value.mount_namespace_inode != plan["mount_namespace_inode"]
                 or not value.entry_boot_ns <= value.object_boot_ns <= value.exit_boot_ns
-                or (role == "output" and not value.flags & os.O_TRUNC)):
+                or (role == "output" and not value.flags & 0x200)):
             raise ValueError("filesystem successful-open object evidence disagrees")
         counts[label] = 1
     return counts

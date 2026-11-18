@@ -1,5 +1,37 @@
 # AMBIT Filesystem Sensor Semantics
 
+## Retained O_TMPFILE interpretation correction — 2026-11-18
+
+Read-only verification on all14 rec001 reconstructions found a successful open
+with Linux flags4259970 (`0x410082`, O_TMPFILE|O_EXCL|O_RDWR), matching each
+retained raw-file hash. The old semantic projection rejected EXCLUSIVE without
+CREATE. This was a reader error, not failure of the observed syscall.
+
+The corrected v0.1 raw-ABI reader uses producer Linux asm-generic numeric flags
+(qualified x86-64 deployment), independently of the analysis host's libc values.
+O_TMPFILE requests creation of an unnamed regular file: project READ/WRITE and
+CREATE, not DIRECTORY merely because that bit is embedded in O_TMPFILE. Its
+O_EXCL means the file cannot be linked, so do not relabel it as ordinary exclusive
+path creation. That distinction remains in the immutable raw flags; no new enum
+or full flag-level authority interpretation is claimed. Ordinary O_EXCL requests
+may occur without O_CREAT on Linux block devices, so both event and normalized
+record validators retain them without inventing CREATE. Outcome remains the
+observed return/errno; creation request does not imply successful creation.
+See [Linux open(2)](https://man7.org/linux/man-pages/man2/open.2.html).
+
+Probe-evidence verification also uses producer flag values; host-native os.open
+calls retain host constants. Other producer architectures are not newly qualified.
+ABI bytes/schemas are unchanged; new analysis source pins distinguish corrected
+derived outputs. Never rewrite prior sealed projections.
+
+All14 retained filesystem terminals have matching observed/submitted/received/
+written counts totalling18152845 entry-admitted open records, with ring/write/ABI/
+pending losses0. There are1342 unadmitted exits outside the declared entry-admitted
+boundary, retained explicitly; no completeness claim extends beyond that boundary.
+These are whole-host totals, not workload counts. Native semantic replay with the
+corrected reader remains pending. Exact-value raw/JSON/normalization and sealed
+native-audit regressions added; user execution pending.
+
 ## Opt-in native output handoff candidate — 2026-11-18
 
 After native001 failure, admission uses a byte-addressed circular buffer rather

@@ -256,13 +256,8 @@ class FilesystemOpenOperationRecord:
             raise FilesystemOperationRecordValidationError(
                 "append or truncate requires write access"
             )
-        if (
-            FilesystemAccessMode.EXCLUSIVE in modes
-            and FilesystemAccessMode.CREATE not in modes
-        ):
-            raise FilesystemOperationRecordValidationError(
-                "exclusive open requires create"
-            )
+        # Exclusivity and creation are separate observed request properties.
+        # Linux also permits O_EXCL without O_CREAT on block-device opens.
         if not isinstance(self.source_observation, str) or not self.source_observation:
             raise FilesystemOperationRecordValidationError(
                 "source_observation must be non-empty"

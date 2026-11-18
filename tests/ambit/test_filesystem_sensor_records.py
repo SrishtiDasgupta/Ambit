@@ -229,8 +229,10 @@ def test_open_access_modes_reject_impossible_combinations() -> None:
         )
     with pytest.raises(FilesystemSensorRecordValidationError, match="append"):
         replace(value, access_modes=(FilesystemAccessMode.READ, FilesystemAccessMode.APPEND))
-    with pytest.raises(FilesystemSensorRecordValidationError, match="exclusive"):
-        replace(value, access_modes=(FilesystemAccessMode.WRITE, FilesystemAccessMode.EXCLUSIVE))
+    # O_EXCL without O_CREAT is a valid observed Linux request (for example a
+    # block-device open); observing the flag must not invent a creation request.
+    observed = replace(value, access_modes=(FilesystemAccessMode.WRITE, FilesystemAccessMode.EXCLUSIVE))
+    assert FilesystemAccessMode.CREATE not in observed.access_modes
 
 
 @pytest.mark.parametrize(
