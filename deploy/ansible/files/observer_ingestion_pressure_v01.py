@@ -20,7 +20,7 @@ import time
 import uuid
 
 
-CASES = ('direct-file', 'segmented', 'segmented-ledger-contention')
+CASES = ('direct-file', 'segmented', 'segmented-deferred-delivery', 'segmented-ledger-contention')
 WORKER = r'''
 import json,os,sys,time
 cgroup,fixture,count=sys.argv[1:]
@@ -76,7 +76,7 @@ def candidate_profile(profile: dict, candidate: dict | None, trusted_uid: int = 
 def summarize(cases: list[dict]) -> dict:
     if [case.get('case') for case in cases] != list(CASES):
         raise ValueError('pressure probe cases are incomplete or reordered')
-    return dict(schema_version='ambit.observer-ingestion-pressure/v0.1', cases=cases,
+    return dict(schema_version='ambit.observer-ingestion-pressure/v0.2', cases=cases,
         verification='pressure-diagnostic-complete',
         original_capture_loss_cause_established=False, scientific_measurement=False,
         full_workflow_qualified=False, workflow_jobs_submitted=0,
@@ -193,6 +193,7 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
     children = []
     collector = None
     storage = None
+    storage_finish_attempted = False
     reader = producer = ready_reader = ready_writer = None
     try:
         profile = json.loads(json.dumps(selected))
@@ -218,7 +219,8 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
         write_new(native / 'runtime-provenance.json', _runtime_provenance(configuration))
         write_new(directory / 'profile.json', _canonical(profile))
         if label != 'direct-file':
-            storage = CaptureStorage(profile, directory, binding, trusted_uid=0)
+            storage = CaptureStorage(profile, directory, binding, trusted_uid=0,
+                defer_delivery_until_finish=(label == 'segmented-deferred-delivery'))
             reader, producer = os.pipe()
             os.set_blocking(reader, False)
         ready_reader, ready_writer = os.pipe()
@@ -253,6 +255,9 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
         if storage is not None:
             helpers.update(recording=storage.readers['filesystem'])
             helpers.update({f'delivery-{index}': handle for index, handle in enumerate(storage.workers)})
+        delivery_workers_during_load = sum(name.startswith('delivery-') for name in helpers)
+        if label == 'segmented-deferred-delivery' and delivery_workers_during_load != 0:
+            raise ValueError('deferred diagnostic started delivery during capture')
         usage_before = {name: owned_usage(handle) for name, handle in helpers.items()}
         locked_ns = 0
         with (storage.store.connection() if label == 'segmented-ledger-contention' else nullcontext()) as lock:
@@ -282,11 +287,25 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
         if code not in (0, 1):
             raise ValueError('pressure collector failed rather than reporting native health')
         terminal = json.loads(read_bytes(native / 'collector-terminal.json', 0))
-        storage_report = storage.finish() if storage is not None else None
+        storage_report = None
+        if storage is not None:
+            storage_finish_attempted = True
+            storage_report = storage.finish()
         storage = None
         if storage_report is not None and (storage_report['errors']
                 or not storage_report['archive_publication_complete_for_closed_streams']):
             raise ValueError('pressure source storage did not close/archive completely')
+        checkpoint_pin = None
+        if label == 'segmented-deferred-delivery':
+            checkpoint_bytes = read_bytes(directory / 'storage-deferred-delivery-checkpoint.json', 0)
+            checkpoint = json.loads(checkpoint_bytes)
+            if (checkpoint['event'] != 'delivery-start-request-after-local-closure'
+                    or checkpoint['recording_readers']['filesystem']['returncode'] != 0
+                    or checkpoint['recording_readers']['filesystem']['recording_report_sha256']
+                    != hashlib.sha256(read_bytes(native / 'recording-report.json', 0)).hexdigest()
+                    or len(storage_report['delivery_workers']) != profile['storage']['workers']):
+                raise ValueError('deferred delivery closure checkpoint disagrees')
+            checkpoint_pin = hashlib.sha256(checkpoint_bytes).hexdigest()
         loads = [json.loads(read_bytes(directory / f'load-{rank}.stdout', 0)) for rank in range(4)]
         if any(load['opens'] != 25000 or load['pid'] != child.pid
                or load['process_cpu_nanoseconds'] < 0 for load, child in zip(loads, children)):
@@ -297,6 +316,10 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
             filesystem_bpf_sha256=profile['filesystem_bpf_sha256'],
             host_cpu_count=os.cpu_count(), owner_affinity_cpus=sorted(os.sched_getaffinity(0)),
             owned_helper_activity=activity,
+            delivery_workers_during_load=delivery_workers_during_load,
+            deferred_delivery_checkpoint_sha256=checkpoint_pin,
+            delivery_start_phase=('not-applicable' if label == 'direct-file' else
+                'after-local-source-closure' if label == 'segmented-deferred-delivery' else 'before-capture'),
             helper_counter_window='post-ready to load-child exit; includes injected hold, excludes final drain/closure',
             owned_helper_counters_before=usage_before, owned_helper_counters_after=usage_after,
             native_terminal=terminal, collector_returncode=code, storage_pressure=pressure,
@@ -320,7 +343,14 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
             if fd is not None:
                 os.close(fd)
         if storage is not None:
-            storage.finish()
+            if not storage_finish_attempted:
+                storage.finish()
+            else:
+                # finish already attempted startup/closure. Reap only handles
+                # still owned; never retry delivery startup after an error.
+                for handle in (*storage.readers.values(), *storage.workers):
+                    if handle.poll() is None:
+                        _stop_owned(handle, 5)
         # rmdir can succeed only for this empty private group. Never recursive.
         cgroup.rmdir()
 

@@ -1,5 +1,27 @@
 # Paired observation audit — 2026-11-18
 
+## Pressure009 repeat remains a diagnostic, not repaired workflow evidence
+
+Same batching candidate:0 direct/9290 ordinary/0 held-ledger losses,100000 attempts
+per case. Independently checked report attempt/output/pipe byte/EOF arithmetic;
+ordinary queue saturation recurs without native ABI/write/pending errors. Loss
+magnitude varies versus008; neither historical loss causation nor full workflow
+completeness is established. Next isolate concurrent delivery cost diagnostically.
+Original pair records remain unchanged and missing events remain unrecoverable.
+
+
+## Pressure008 does not repair or qualify the earlier pair
+
+Native output batching reduces ordinary collector calls63364→1124 in the measured
+interval. New control losses0 direct/26121 ordinary/0 held-ledger are fully
+accounted for; pipe bytes match submitted/written native counts and close at EOF.
+The ordinary input queue now fills. Native ABI/write/pending errors are zero, but
+ordinary capture remains incomplete. Repeat this unchanged candidate before
+another correction. No claim that old missing events are recovered, historical
+cause is proved, remote archive bytes have been independently rehashed, or full
+workflow observation/measurement is qualified. Details in doc44.
+
+
 ## Pressure007 inspected; old missing events remain unrecoverable
 
 Native direct/ordinary/held-ledger losses5023/35046/19780 are accounted for,

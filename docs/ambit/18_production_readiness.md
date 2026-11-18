@@ -1,5 +1,43 @@
 # AMBIT Production Readiness and Release Gates
 
+## Delivery isolation comparison implemented; execution pending — 2026-11-18
+
+After009 confirmed ordinary loss and queue saturation, added one bounded
+diagnostic that starts delivery only after verified local source closure, then
+requires normal archive completion. Production capture's default immediate
+delivery is unchanged. The user reports all six requested portable modules pass,
+including real process/pipe/archive byte-preservation and failure checks.
+Fresh Python build and native
+four-case comparison are pending; reuse existing native collector/BPF. No
+storage-policy adoption, capacity claim, workload manipulation or gate closure.
+
+
+## Pressure009 repeat confirms remaining loss — 2026-11-18
+
+Same collector/BPF and pressure recipe: losses0 direct/9290 ordinary/0 held-ledger
+out of100000 per case, with report accounting and pipe EOF/byte totals checked.
+Ordinary16MiB queue saturation recurs; ABI/write/pending/runtime errors are zero.
+Loss magnitude varies markedly versus008, so no fixed improvement percentage or
+complete operating point is established. Next isolate concurrent delivery cost
+from local recording in a bounded diagnostic; do not change production transfer
+policy, enlarge buffers or repeat unchanged trials indefinitely. No workflow
+admission, installed artifact promotion or semantic/attribution gate closure.
+
+
+## Pressure008 inspected: partial improvement, native completeness gate remains open — 2026-11-18
+
+The pinned batching candidate captures all100000 events in direct and deliberately
+held-ledger controls, but ordinary archived recording loses26121/100000. All
+report attempt/output/pipe-byte accounting checks pass with zero native ABI,
+write, pending and runtime errors. Ordinary collector write calls fall63364 to
+1124 versus007's measured interval, while its16MiB input queue now fills. This
+establishes reduced transfer overhead with remaining downstream pressure, not
+loss-free workflow capacity. Driver closure/archive gates passed; remote archive
+payloads were not independently rehashed in this inspection. Repeat unchanged
+candidate once with a fresh ID before selecting another correction. No gate
+promotion or historical-loss recovery; see doc44 for counts and limits.
+
+
 ## Pressure007 inspected; native batching implemented, not qualified — 2026-11-18
 
 Ordinary35046/100000 native losses persist despite a nonfull downstream queue.

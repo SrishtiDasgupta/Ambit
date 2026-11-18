@@ -1,5 +1,20 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Administrative delivery isolation — 2026-11-18
+
+Pressure report `ambit.observer-ingestion-pressure/v0.2` has four ordered cases:
+direct-file, segmented, segmented-deferred-delivery, segmented-ledger-contention.
+Version v0.1 retained reports keep their original three cases and are not
+reinterpreted. Case results declare delivery start phase, actual worker count
+during load and optional deferred-checkpoint SHA256. The private checkpoint
+`ambit.observer-deferred-delivery-checkpoint/v0.1` records a delivery-start request
+after local closure, actual reader handles' exit codes and report hashes. It is
+not an archive receipt or scientific completeness claim. Existing capture/storage
+profile, raw ABI, segment, delivery and capture-storage report schemas are unchanged;
+production callers still start delivery immediately. No controller-facing option
+or permission decision is introduced.
+
+
 ## Filesystem collector output batching candidate — 2026-11-18
 
 The existing672-byte filesystem ABI, terminal v0.2 fields, native loss counters

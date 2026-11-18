@@ -56,7 +56,10 @@ def test_probe_preserves_loss_and_never_promotes_diagnostic_to_measurement():
     cases = [dict(case=name, native_terminal={'ring_reservation_failures': index})
         for index, name in enumerate(probe.CASES)]
     result = probe.summarize(cases)
-    assert [case['native_terminal']['ring_reservation_failures'] for case in result['cases']] == [0, 1, 2]
+    assert [case['native_terminal']['ring_reservation_failures'] for case in result['cases']] == [0, 1, 2, 3]
+    assert result['schema_version'] == 'ambit.observer-ingestion-pressure/v0.2'
+    assert probe.CASES == ('direct-file', 'segmented', 'segmented-deferred-delivery',
+                           'segmented-ledger-contention')
     assert result['scientific_measurement'] is False
     assert result['full_workflow_qualified'] is False
     assert result['original_capture_loss_cause_established'] is False

@@ -1,5 +1,36 @@
 # Instrument correction plan — 2026-11-13
 
+Current next action: run portable tests for the implemented delivery-isolation
+comparison, commit/push/pull, and build a fresh observer Python archive. The new
+fourth control uses the same local recording path with no delivery processes
+during load, starts delivery only after verified local closure, then requires
+archive completion. Reuse the existing candidate C collector/BPF and choose a
+fresh pressure ID. This is diagnostic only; normal production remains concurrent.
+Select the next correction from ordinary versus deferred losses/queue/CPU data,
+not a speculative production deferral policy. See doc07 for exact test/build
+instructions. No workload rerun or native completeness promotion yet.
+
+
+Current next action after pressure009: isolate concurrent archive delivery from
+local recording in one bounded component comparison. The unchanged candidate
+again captures all direct/held-ledger events but loses9290 ordinary events and
+fills its16MiB queue. Report accounting/EOF/byte checks pass; zero native ABI/
+write/pending errors. This confirms an unresolved ordinary capacity limit, not
+its sole cause. Do not repeat unchanged trials indefinitely or adopt ledger
+blocking/deferred production uploads merely to pass. Keep workload, BPF, buffers
+and collector fixed; ensure any diagnostic-only deferred delivery still archives
+and verifies closure afterwards. Other measurement/attribution gaps remain open.
+
+
+Current next action after pressure008: repeat the unchanged native batching
+candidate with a fresh ID. Report arithmetic and artifact pins agree, with losses
+0/26121/0 for direct/ordinary/held-ledger controls. Collector write calls fell
+sharply but the ordinary16MiB queue now fills. This is a partial improvement;
+confirm repeatability before another implementation. Keep BPF/runtime/buffers/
+CPU allocation/load unchanged. No service promotion or workflow rerun yet; other
+semantic, credentials and attribution gaps remain separate.
+
+
 Current next action: pressure007 is inspected. One native collector write per
 record is established; the ordinary downstream queue is not full. A bounded
 native64-record output batch is implemented with poll/final-drain flush and

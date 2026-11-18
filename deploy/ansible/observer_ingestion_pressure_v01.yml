@@ -131,7 +131,7 @@
           - |
             import hashlib,json,os,runpy,stat,sys,zipfile
             from pathlib import Path
-            root,runtime_pin,probe_pin,configuration_pin,reader_pin,writer_pin,pipe_pin,owner_pin,release_id=sys.argv[1:]
+            root,runtime_pin,probe_pin,configuration_pin,reader_pin,writer_pin,pipe_pin,owner_pin,storage_pin,release_id=sys.argv[1:]
             root=Path(root)
             for parent in (root,*root.parents):
                 info=parent.lstat()
@@ -153,7 +153,8 @@
                 finally:os.close(fd)
             with zipfile.ZipFile(root/'runtime.pyz') as archive:
                 for name,pin in (('src/ambit/observer_collector_stream.py',reader_pin),('src/ambit/observer_segment_storage.py',writer_pin),
-                        ('src/ambit/observer_pipe_buffer.py',pipe_pin),('src/ambit/observer_recording_worker.py',owner_pin)):
+                        ('src/ambit/observer_pipe_buffer.py',pipe_pin),('src/ambit/observer_recording_worker.py',owner_pin),
+                        ('src/ambit/observer_capture_storage.py',storage_pin)):
                     if hashlib.sha256(archive.read(name)).hexdigest()!=pin:
                         raise ValueError('pressure runtime does not contain the reviewed timing implementation')
             sys.path.insert(0,str(root/'runtime.pyz'))
@@ -172,6 +173,7 @@
           - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/observer_segment_storage.py", rstrip=False) | hash("sha256") }}'
           - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/observer_pipe_buffer.py", rstrip=False) | hash("sha256") }}'
           - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/observer_recording_worker.py", rstrip=False) | hash("sha256") }}'
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/observer_capture_storage.py", rstrip=False) | hash("sha256") }}'
           - '{{ observer_pressure_selected.release_id }}'
       async: 600
       poll: 2

@@ -74,7 +74,14 @@ def _stop_owned(handle: subprocess.Popen, seconds: float) -> dict:
 class CaptureStorage:
     """Only observer subprocess handles; no job, rank or workload control."""
 
-    def __init__(self, profile: dict, destination: Path, binding: dict, *, trusted_uid: int) -> None:
+    def __init__(self, profile: dict, destination: Path, binding: dict, *, trusted_uid: int,
+                 defer_delivery_until_finish: bool = False) -> None:
+        # Explicit administrative diagnostic option, never selected by a measured
+        # workflow or production profile. Normal capture still starts immediately.
+        if type(defer_delivery_until_finish) is not bool:
+            raise ValueError('invalid delivery phase selection')
+        self.defer_delivery_until_finish = defer_delivery_until_finish
+        self._delivery_started = False
         self.profile, self.destination, self.binding, self.uid = profile, destination, binding, trusted_uid
         self.policy = decode_storage_policy(profile['storage'])
         for path in (Path(self.policy['spool']), Path(self.policy['archive'])):
@@ -95,16 +102,39 @@ class CaptureStorage:
         raw = _canonical(delivery)
         path = destination / 'storage-delivery-configuration.json'
         write_new(path, raw)
+        self._delivery_path = path
+        self._delivery_sha256 = hashlib.sha256(raw).hexdigest()
+        if not self.defer_delivery_until_finish:
+            self._start_delivery()
+
+    def _start_delivery(self) -> None:
+        """Start owned workers exactly once; failed/uncertain startup is not retried."""
+        if self._delivery_started:
+            raise ValueError('delivery worker startup was already attempted')
+        if self.defer_delivery_until_finish and (not self.readers
+                or any(handle.poll() != 0 for handle in self.readers.values())):
+            raise ValueError('deferred delivery requires successful local reader closure')
+        if self.defer_delivery_until_finish:
+            write_new(self.destination / 'storage-deferred-delivery-checkpoint.json', _canonical(dict(
+                schema_version='ambit.observer-deferred-delivery-checkpoint/v0.1',
+                event='delivery-start-request-after-local-closure',
+                monotonic_nanoseconds=time.monotonic_ns(),
+                recording_readers={name: dict(pid=handle.pid, returncode=handle.poll(),
+                    recording_report_sha256=hashlib.sha256(read_bytes(
+                        self.destination / name / 'recording-report.json', self.uid)).hexdigest())
+                    for name, handle in self.readers.items()},
+                measurement_complete=False)))
+        self._delivery_started = True
         try:
             for index in range(self.policy['workers']):
-                report = destination / f'delivery-{index}-report.json'
+                report = self.destination / f'delivery-{index}-report.json'
                 command = module_command('src.ambit.observer_delivery_worker') + [
-                    '--configuration', str(path), '--configuration-sha256', hashlib.sha256(raw).hexdigest(),
-                    '--report', str(report), '--trusted-uid', str(trusted_uid)]
+                    '--configuration', str(self._delivery_path), '--configuration-sha256', self._delivery_sha256,
+                    '--report', str(report), '--trusted-uid', str(self.uid)]
                 read_ready, write_ready = os.pipe()
                 command += ['--ready-fd', str(write_ready)]
                 try:
-                    handle = _spawn(command, destination, f'delivery-{index}', pass_fds=(write_ready,))
+                    handle = _spawn(command, self.destination, f'delivery-{index}', pass_fds=(write_ready,))
                 except BaseException:
                     os.close(read_ready)
                     raise
@@ -112,9 +142,9 @@ class CaptureStorage:
                     os.close(write_ready)
                 self.workers.append(handle)
                 self.worker_commands.append(command)
-                token = _read_ready(read_ready, profile['readiness_timeout_seconds'])
+                token = _read_ready(read_ready, self.profile['readiness_timeout_seconds'])
                 if token != DELIVERY_READY or handle.poll() is not None:
-                    raise ValueError('delivery worker initialization failed before capture startup')
+                    raise ValueError('delivery worker initialization failed')
         except BaseException:
             for handle in self.workers:
                 _stop_owned(handle, self.policy['worker_stop_seconds'])
@@ -221,6 +251,10 @@ class CaptureStorage:
                     streams[name] = report
                 except Exception as error:
                     errors.append(dict(channel=name, error_type=type(error).__name__, detail=str(error)[:512]))
+            if self.defer_delivery_until_finish and streams and not errors:
+                # All local source reports, terminal pins and counts have been
+                # checked above, and readers must have exited successfully.
+                self._start_delivery()
             deadline = time.monotonic() + self.policy['delivery_grace_seconds']
             while streams and time.monotonic() < deadline:
                 if all((self.store.root / 'streams' / report['stream_id'] / 'archive-terminal-receipt.json').is_file()

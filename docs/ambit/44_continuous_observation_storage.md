@@ -1,5 +1,103 @@
 # Continuous observation storage and concurrent transfer
 
+## Isolate delivery activity after009 — implemented, tests/native comparison pending
+
+The pressure driver now has a fourth explicit control,
+`segmented-deferred-delivery`, between ordinary segmented recording and the final
+deliberately held-ledger case. Same pinned collector/BPF, load, buffers, local
+writer and archive destination rules; only delivery worker startup is deferred.
+All four children finish normally, then the collector is stopped and local
+readers drain at EOF. The owner verifies local source reports, terminal pins and
+record/byte totals before requesting delivery. It then starts the same delivery
+workers and requires the existing archive/closure gate. A failed local reader
+does not trigger deferred workers or a false archive-complete report.
+
+`CaptureStorage` extracts its existing worker startup into a single-use helper;
+its administrative-only `defer_delivery_until_finish` argument defaults to false.
+Normal production callers and profile schemas retain immediate startup. The
+diagnostic-only checkpoint binds actual reader exit results and recording report
+hashes before any delivery worker spawn; its name records a startup request, not
+successful delivery. The case manifest and fetched result pin that checkpoint.
+Actual helper counts during load remain explicit (zero for deferred; no invented
+zero CPU counters for absent processes). Failed/uncertain startup is never retried.
+
+No workload pause, modified event rate, enlarged queue, CPU reassignment or sensor
+change. The fixed100000-event control is bounded to67.2MB native bytes plus
+existing framing/metadata; the private namespace retains the two-GiB free-space
+preflight and reader minimum-free guard. Deferred storage is not adopted as a
+production policy: long multi-node workflows still require continuous transfer
+and recovery. This comparison isolates concurrent delivery cost to select a fix;
+it does not prove universal capacity or recover earlier missing events.
+
+New portable tests use real pipes/readers/delivery processes, check exact archived
+byte order, pending local segments before EOF, normal default startup, rejected
+early deferred startup, malformed local EOF and hash-rejected delivery startup.
+The user reports all six requested portable modules pass; native execution is
+pending. A fresh observer Python
+archive is required; the candidate C collector and BPF need no rebuild. The
+Ansible archive pin check now includes `observer_capture_storage.py` so an old
+archive fails before native controls start. Procedure: doc07.
+
+
+## Pressure009 repeat: remaining ordinary loss and queue saturation recur — 2026-11-18
+
+Inspected the unchanged candidate repeat and independently checked100000 load
+operations per case, submitted+lost totals, written/received counts and segmented
+pipe byte/EOF accounting. Collector d2bd64f9... and BPF f9513fa6... are unchanged.
+Losses are0 direct/9290 ordinary/0 held-ledger, versus008's0/26121/0. Native ABI,
+write, pending and runtime errors remain zero. Ordinary queue again reaches16MiB,
+with21.27ms budget wait (008:123.33ms), zero publication-slot wait and no bytes
+remaining at EOF. Ordinary collector writes6763 during the measured interval;
+per-poll partial batching and scheduling mean this is not a fixed64-record/write
+ratio. Two trials confirm remaining incompleteness and queue pressure, not a
+stable loss rate or a complete causal diagnosis.
+
+Delivery helper CPU in the ordinary counter window totals110ms; both helpers in
+the injected-lock control register zero CPU ticks (10ms tick granularity), and
+that control captures all events again. The hold changes several timings and is
+not proof that archive transfer alone causes loss. Do not adopt deliberate
+ledger blocking as a production correction. The next discriminating diagnostic
+should isolate delivery activity: same native collector/load/local recorder,
+compare concurrent delivery against delivery begun only after local recording
+closes. Preserve archive/closure checks afterwards, bound local disk use and
+never delay measured workload actions. This is a diagnostic experiment, not an
+approved production storage policy. Another identical repeat is not the next
+priority; avoid buffer/thread/hardware changes until this difference is tested.
+Remote archive payloads were not independently rehashed by this local report
+inspection; the diagnostic driver's storage closure gate passed.
+
+
+## Pressure008: native batching reduces calls; ordinary capture remains incomplete — 2026-11-18
+
+Inspected `temp/obs-pressure-20261118-008-white-lion-login.json` and independently
+checked requested100000 opens, submitted+lost accounting, complete written/
+received record counts, selected collector/BPF hashes and both pipe byte totals.
+Candidate collector d2bd64f9... and unchanged BPF f9513fa6... were selected in all
+three cases. Native ABI/write/pending/runtime errors are zero. Direct captures
+100000/100000, ordinary segmented73879/100000 (26121 losses), deliberately held
+ledger100000/100000. Pressure007's corresponding losses were5023/35046/19780.
+These are single trials with varying producer duration, not causal loss-rate
+estimates or workflow qualification.
+
+During the bounded ordinary CPU/I/O interval, collector writes drop63364 to1124;
+recording reads drop14678 to1066. This establishes substantially reduced call
+traffic, not sole-cause proof for the old missing events. The ordinary16MiB
+prefetch queue now fills with123.33ms measured budget wait, while maximum
+publication-slot wait is zero. The held case also fills the queue (601.36ms wait)
+but records every event; its injected hold suppresses concurrent delivery work
+and changes timing. Do not interpret this as a reason to delay actual storage or
+workloads. No input bytes remain queued at EOF; reported received bytes equal
+written native records times672. The driver's closure/archive gate passed, but
+this local report check is not an independent rehash of remote archived payloads.
+
+Native batching is a successful reduction in transfer overhead, not a complete
+capacity fix. Repeat the same candidate with a fresh diagnostic ID before any
+further production change. Keep buffers, BPF, Python runtime, host and load fixed.
+If ordinary loss repeats, investigate the now-observed downstream queue wait and
+concurrent recording/delivery cost; do not blindly add buffers or threads. No
+installed collector promotion or workflow rerun is admitted from this result.
+
+
 Date: 2026-11-17.
 
 ## Pressure007 and native output batching candidate — 2026-11-18

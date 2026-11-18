@@ -1,5 +1,37 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Delivery-isolation diagnostic prepared
+
+Added a fourth pressure control: finish and validate local recording, then start
+the existing delivery workers and require archive closure. Default production
+startup remains immediate. Added real pipe/process/archive tests for exact bytes,
+no delivery before EOF, incomplete local input and hash-rejected startup. New
+pressure report v0.2 retains old v0.1 evidence untouched; old observer archives
+are refused by a new storage-owner source pin. The user reports all six requested
+portable modules pass; fresh Python build and native comparison remain pending.
+
+
+## 2026-11-18 — Pressure009 repeats ordinary loss despite clean direct control
+
+Unchanged candidate captures all100000 direct and held-ledger events; ordinary
+recording loses9290 versus008's26121. Report counts/pipe bytes agree, with zero
+native ABI/write/pending errors. Ordinary input queue fills again. Record the
+variation and keep native completeness open. Next isolate local recording from
+concurrent delivery with an explicit bounded diagnostic, not another identical
+repeat or a speculative production rewrite.
+
+
+## 2026-11-18 — Pressure008 confirms batching and remaining downstream pressure
+
+Inspected candidate-only native trial: losses0 direct/26121 ordinary/0 held-ledger
+out of100000 each. Selected collector/BPF hashes, attempt counts, native written/
+received counts and pipe byte/EOF accounting agree. Ordinary collector calls
+63364→1124 versus007; its input queue now fills. Transport overhead decreased,
+but ordinary capture remains incomplete. Single-run timing varies; repeat the
+same build/settings with a fresh ID before changing production again. No workflow
+jobs, installed collector replacement or readiness promotion.
+
+
 ## 2026-11-18 — Native filesystem output batching candidate prepared
 
 Pressure007 confirms one native output write per record and continued ring loss

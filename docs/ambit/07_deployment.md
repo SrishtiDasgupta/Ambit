@@ -1,5 +1,49 @@
 # AMBIT Deployment Design
 
+## Delivery-isolation comparison after pressure009 — 2026-11-18
+
+Run on the Mac before committing/building:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_observer_deferred_delivery.py \
+  tests/ambit/test_slurm_observer_continuous_capture.py \
+  tests/ambit/test_observer_ingestion_pressure_probe.py \
+  tests/ambit/test_observer_recording_worker.py \
+  tests/ambit/test_observer_delivery_worker.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+After the reviewed change is committed/pushed to `private` and pulled on White
+Lion, build the fresh observer archive:
+
+```bash
+./scripts/prepare_slurm_observer_v01.sh 20261118-delivery-isolation-001
+```
+
+Reuse the already built/pinned C collector d2bd64f9... at
+`build/filesystem-collector-20261118-output-batch-001/ambit-filesystem-collector-v01`.
+There is no native sensor rebuild or installed service update. The observer build
+also emits the unchanged notice-only plugin; it is not promoted for this test.
+Use the printed **Python archive** SHA256 to construct new pressure inputs; never
+substitute an earlier runtime hash. The play verifies the storage-owner source
+inside that archive as well as the existing four recording/storage modules.
+
+Run the standard pressure play from the Mac wrapper with explicit
+`AMBIT_ANSIBLE_LIMIT=white-lion-login`, a fresh ID (planned010, only if unused),
+the new Python archive/path/hash and the existing candidate C path/hash. The old
+007 inputs may be read only as a template with explicit runtime/ID overrides.
+Do not run older commands that still select the91b678e8... archive after this
+storage-owner change: source validation must refuse it. Preserve attempted IDs.
+
+The new report v0.2 has four cases. The deferred case must report zero delivery
+workers during load, a pinned post-local-closure checkpoint and full subsequent
+archive completion. Compare ordinary versus deferred native loss, queue peak/wait,
+recording CPU and archive results; keep direct and injected-lock controls. Initial
+headroom is two GiB on local and archive filesystems. Do not turn diagnostic
+post-capture delivery into the production policy merely to obtain a clean test.
+
+
 ## Candidate-only filesystem output batching comparison — 2026-11-18
 
 Run the portable checks on the Mac first:
