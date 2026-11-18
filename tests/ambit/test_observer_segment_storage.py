@@ -57,6 +57,33 @@ def test_rollover_continues_past_segment_limit_and_keeps_identical_occurrences(t
     assert terminal['measurement_complete'] is False
 
 
+def test_batched_appends_keep_framing_multiplicity_and_segment_ranges(tmp_path):
+    store, archive = setup(tmp_path)
+    writer = storage.SegmentWriter(store, identity(), context_payload=b'fixture-only-native-context',
+        segment_bytes=1024, interval_seconds=30)
+    records = [b'repeated'] * 125 + [b'z' * 1500] + [b'a', b'b'] * 100
+    writer.append_many(records)
+    terminal = writer.close()
+    assert writer.write_batches < len(records) // 4
+    assert terminal['record_count'] == len(records)
+    pin = finish(store, archive, writer.stream_id)
+    assert list(storage.iter_archive_records(archive, writer.stream_id,
+        expected_terminal_sha256=pin)) == records
+    ranges = store.segments(writer.stream_id)
+    assert sum(row['descriptor']['record_count'] for row in ranges) == len(records)
+
+
+def test_bad_batch_is_refused_before_any_records_are_admitted(tmp_path):
+    store, _ = setup(tmp_path)
+    writer = storage.SegmentWriter(store, identity(), context_payload=b'fixture-only-native-context')
+    try:
+        with pytest.raises(ValueError):
+            writer.append_many([b'valid', b''])
+        assert writer.count == 0 and writer.fd is None
+    finally:
+        writer.abort()
+
+
 def test_time_trigger_closes_file_without_ending_recording(tmp_path):
     store, archive=setup(tmp_path)
     writer=storage.SegmentWriter(store, identity(), context_payload=b'fixture-only-native-context',segment_bytes=4096, interval_seconds=2)

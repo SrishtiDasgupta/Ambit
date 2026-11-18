@@ -59,6 +59,15 @@ def summarize(cases: list[dict]) -> dict:
         scope='private-cgroup-filesystem-ingestion-only')
 
 
+def read_cgroup_identity(executable: Path, target: Path) -> int:
+    """Use the existing native helper contract rather than copying its CLI."""
+    from src.ambit.filesystem_channel_runtime_linux import (
+        FilesystemChannelLinuxSystem, FilesystemChannelLinuxSystemConfiguration,
+    )
+    return FilesystemChannelLinuxSystem(
+        FilesystemChannelLinuxSystemConfiguration(executable)).cgroup_id(target)
+
+
 def seal_case(directory: Path) -> str:
     """Bind the closed diagnostic's complete metadata/raw inventory, streaming."""
     from src.ambit.observer_storage_io import open_regular, write_new
@@ -122,14 +131,10 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
                 raise FileExistsError('pressure probe refuses existing storage')
         platform = FilesystemChannelLinuxSystem(FilesystemChannelLinuxSystemConfiguration(
             Path(profile['cgroup_probe']))).platform_identity()
-        probe = subprocess.run([profile['cgroup_probe'], str(cgroup)], capture_output=True,
-            stdin=subprocess.DEVNULL, timeout=5, check=True)
-        match = re.fullmatch(rb'ambit-cgroup-id-v0\.1 ([1-9][0-9]*)\n', probe.stdout)
-        if match is None or probe.stderr:
-            raise ValueError('pressure cgroup identity unavailable')
+        target_id = read_cgroup_identity(Path(profile['cgroup_probe']), cgroup)
         binding = dict(session_id=session, source_host=os.uname().nodename,
             boot_id=platform.boot_id, producer_instance_id=str(uuid.uuid4()),
-            target_cgroup_id=int(match[1]))
+            target_cgroup_id=target_id)
         configuration = FilesystemChannelRuntimeConfiguration(run_id=session,
             output_directory=native, cluster_name=profile['cluster_name'],
             target_cgroup=cgroup, target_cgroup_id=binding['target_cgroup_id'],

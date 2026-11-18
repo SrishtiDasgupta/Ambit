@@ -2,7 +2,60 @@
 
 Date: 2026-11-17.
 
+## Native pressure002 result and bounded ingestion correction — 2026-11-18
+
+Inspected the completed, source-bound native diagnostic on login. Each private
+case performed100000 declared fixture opens; observed operations equalled
+submitted events plus failed reservations in all three cases. Native ABI/write
+failures and pending failures were zero. Direct-file output submitted97502
+events and lost2498; ordinary segmented output submitted35193 and lost64807;
+the deliberately ledger-contended case submitted31032 and lost68968. Ordinary
+segmented recording reported maximum poll87.20ms, seal86.34ms, file sync61.60ms
+and enqueue16.80ms; forced contention raised enqueue to748.17ms and seal805.32ms.
+This is one high-burst diagnostic, not the loss rate of the earlier workflows,
+a statistical benchmark or proof of the earlier130 losses' particular cause.
+It demonstrates a drain bottleneck that must be corrected before another pair.
+
+The correction is implemented; the user reports all seven requested portable
+test modules pass. Native verification remains pending:
+
+- Each production recording worker has one independent, observer-owned pipe
+  reader with a16MiB memory budget. It can drain native output while local
+  commits wait. One read adds at most64KiB and queue bytes never exceed the
+  budget. The six-worker default therefore budgets at most96MiB of queued raw
+  bytes per host, in addition to framing/poll buffers and native kernel rings.
+  This is temporary burst buffering, never a cumulative observation cutoff.
+- At capacity, only the observer reader waits. No measured process is paused,
+  gated, retried or signalled. A sustained overload can still lose native events;
+  buffer occupancy, reader waits and all native loss counters remain explicit.
+- The segment writer batches existing length-prefixed records into fewer writes,
+  preserving original native bytes, order, multiplicity and segment ranges.
+  Short writes account only fully written frames and preserve the remaining
+  source tail, including a partial active segment, without claiming clean closure.
+- Segment fsync, immutable publication, archive acceptance and acknowledgement
+  before reclamation are unchanged. Memory-buffer acceptance is not a durability
+  acknowledgement. A killed reader/process or host failure can lose uncommitted
+  memory; failed/incomplete capture remains explicit.
+- Normal EOF drains the complete queue before source closure. On handled storage
+  failure/abort, already read but unadmitted queue bytes are retained separately
+  in `transport-prefetch-tail.bin`, followed by the existing framing tail in
+  `transport-tail.bin` where applicable. Do not concatenate either with an
+  interrupted active segment: their prefixes can overlap that segment.
+
+Portable tests use actual pipes, a real held SQLite transaction, bounded buffer
+saturation, exact archive replay and an injected real short-write/ENOSPC sequence.
+They compare unbuffered and buffered behavior under the same ledger hold. The
+user reports these checks pass. Build a fresh Python observer archive and
+repeat the same native diagnostic under a new ID. Existing sensor/BPF artifacts
+are unchanged; do not activate a production release or rerun workflows first.
+
 ## Reader pressure diagnosis — 2026-11-18
+
+The first native pressure attempt did not reach recording or load: its driver
+called the cgroup helper without `--cgroup` and received exit2. Corrected the
+administrative driver to reuse the existing system interface and added executable
+argument/response regressions. These new checks and fresh diagnostic002 are
+pending; runtime `d00cfa1e...` remains reusable because no archive module changes.
 
 Native diagnostic wiring is now implemented in
 `deploy/ansible/observer_ingestion_pressure_v01.yml` and its pinned driver.

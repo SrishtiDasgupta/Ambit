@@ -1,5 +1,35 @@
 # AMBIT Production Readiness and Release Gates
 
+## Pressure002 demonstrates ingestion bottleneck; correction unverified — 2026-11-18
+
+All three native100000-open diagnostic loads are accounted for by submitted
+events plus reservation failures. Direct recording lost2498, segmented64807,
+and injected ledger contention68968. Ordinary segment closure occupied the
+input-reading thread for up to86.34ms; forced enqueue contention748.17ms. This
+is one stress diagnostic, not a workflow loss rate or proof of the historical
+130 losses' cause. Implemented bounded independent pipe read-ahead and batched
+framed writes, preserving raw bytes, loss counters and acknowledgement/durability
+rules. Added real pipe/SQLite-pressure, bounded-memory, failure-tail, partial
+write and exact replay regressions. The user reports all seven requested portable
+test modules pass; no native improvement is established yet.
+Next: fresh Python bundle and the same native pressure
+comparison under a new ID. No production activation, C/BPF change or workflow
+rerun is admitted. See docs44/45 for the exact evidence and limitations.
+
+## Pressure001 stops before capture: diagnostic helper invocation corrected — 2026-11-18
+
+Inspected `temp/obs-pressure-20261118-001.log`: runtime/source/profile checks
+passed, but the diagnostic invoked the cgroup probe without its required
+`--cgroup` option and received exit2. It stopped before starting any collector,
+storage helper or load child; the original error propagated through the private
+cgroup cleanup. This yields no pressure/loss result. The administrative driver
+now uses the existing `FilesystemChannelLinuxSystem.cgroup_id` interface instead
+of duplicating the native CLI. New real-executable regressions exercise correct
+arguments and refusal of malformed/error/stderr responses; they have not run.
+Reuse the verified `d00cfa1e...` runtime for fresh diagnostic002 after those tests.
+The Mac stages this corrected driver separately; no bundle/native rebuild or
+observer/service activation is required. Retain diagnostic001 unchanged.
+
 ## Private native pressure comparison prepared — 2026-11-18
 
 The user reports the four requested pressure/collector/storage/reader test

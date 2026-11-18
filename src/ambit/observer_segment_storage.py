@@ -411,31 +411,70 @@ class SegmentWriter:
         self.maximum_seal_nanoseconds = 0
         self.maximum_sync_nanoseconds = 0
         self.maximum_enqueue_nanoseconds = 0
+        self.write_batches = 0
 
     def append(self, record: bytes) -> None:
-        if not isinstance(record,bytes) or not 0<len(record)<=MAX_RECORD:
-            raise ValueError('invalid or oversized record; observation completeness is not established')
+        self.append_many((record,))
+
+    def append_many(self, records: list[bytes] | tuple[bytes, ...]) -> None:
+        """Write a bounded input batch, preserving each record's existing frame.
+
+        Validate the whole batch before admission. On an I/O/seal failure, count
+        advances only for fully written record frames; the owner must preserve its
+        unadmitted input tail and must not concatenate it with crash-left data.
+        Oversized individual records keep the existing one-record segment rule.
+        """
+        if (not isinstance(records, (tuple, list)) or not records or len(records) > 65536
+                or any(not isinstance(record, bytes) or not 0 < len(record) <= MAX_RECORD for record in records)
+                or sum(len(record) for record in records) > MAX_RECORD + 65536):
+            raise ValueError('invalid or oversized record batch; observation completeness is not established')
         with self.lock:
             if self.closed or self.failed: raise ValueError('storage writer is closed or failed')
-            if self.fd is not None and (self.bytes+8+len(record)>self.segment_bytes
-                    or time.monotonic()-self.opened_at>=self.interval): self._seal()
-            if self.fd is None:
-                self.active=self.directory/f'{self.ordinal:020d}.partial'
-                self.fd=os.open(self.active,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
-                self.opened_at=time.monotonic();self.digest=hashlib.sha256()
-                self.bytes=0;self.records=0
-            framed=struct.pack('!Q',len(record))+record
-            offset=0
-            try:
-                while offset<len(framed):
-                    try: n=os.write(self.fd,framed[offset:])
-                    except InterruptedError: continue
-                    if n<=0: raise OSError('short segment write')
-                    offset+=n
-            except BaseException:
-                self.failed=True
-                raise
-            self.digest.update(framed);self.bytes+=len(framed);self.records+=1;self.count+=1
+            index = 0
+            while index < len(records):
+                if self.fd is not None and (self.bytes + 8 + len(records[index]) > self.segment_bytes
+                        or time.monotonic() - self.opened_at >= self.interval):
+                    self._seal()
+                if self.fd is None:
+                    self.active=self.directory/f'{self.ordinal:020d}.partial'
+                    self.fd=os.open(self.active,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+                    self.opened_at=time.monotonic();self.digest=hashlib.sha256()
+                    self.bytes=0;self.records=0
+                end = index
+                size = 0
+                while end < len(records):
+                    next_size = 8 + len(records[end])
+                    if end > index and self.bytes + size + next_size > self.segment_bytes:
+                        break
+                    size += next_size
+                    end += 1
+                    if self.bytes + size >= self.segment_bytes:
+                        break
+                framed = b''.join(struct.pack('!Q', len(record)) + record for record in records[index:end])
+                boundaries = []
+                boundary = 0
+                for record in records[index:end]:
+                    boundary += 8 + len(record)
+                    boundaries.append(boundary)
+                offset = 0
+                admitted = 0
+                try:
+                    while offset < len(framed):
+                        try: n = os.write(self.fd, memoryview(framed)[offset:])
+                        except InterruptedError: continue
+                        if n <= 0: raise OSError('short segment write')
+                        self.digest.update(memoryview(framed)[offset:offset + n])
+                        self.bytes += n
+                        offset += n
+                        while admitted < len(boundaries) and boundaries[admitted] <= offset:
+                            self.records += 1
+                            self.count += 1
+                            admitted += 1
+                except BaseException:
+                    self.failed = True
+                    raise
+                self.write_batches += 1
+                index = end
 
     def rotate_if_due(self, *, now: float | None = None) -> bool:
         with self.lock:

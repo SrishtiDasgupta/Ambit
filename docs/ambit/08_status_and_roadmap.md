@@ -1,5 +1,36 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Bounded ingestion correction passes portable checks
+
+The user reports all seven requested pipe-buffer, pressure, transport, segment
+storage, recording-worker, continuous-capture and zipapp modules pass. This
+includes locked-ledger read-ahead, bounded queues, exact archive replay and
+partial-write/failure-tail checks. Next is a fresh Python observer bundle and
+the unchanged native pressure comparison under a new ID. Existing C/BPF artifacts
+remain unchanged; no native improvement or production promotion is claimed.
+
+## 2026-11-18 — Native pressure result drives bounded read-ahead and batched writes
+
+Inspected pressure002: independent100000-open loads account for all attempts,
+with2498 direct-file losses,64807 ordinary segmented losses and68968 forced-ledger
+losses. Ordinary seal occupied the input reader up to86.34ms; forced enqueue
+wait748.17ms. This establishes a storage-pressure problem in the stress check,
+not the earlier workflows' loss rates or the specific cause of their130 drops.
+Implemented an independent bounded pipe reader and grouped existing framed
+writes. Added real SQLite/pipe-pressure, memory-bound, exact replay and partial
+write/failure-tail tests. Verification is pending; no workflow, native sensor,
+launch-chain, classification or oracle changes. Native pressure inputs now bind
+all four implementation modules before any fresh diagnostic starts.
+
+## 2026-11-18 — Correct pressure diagnostic's cgroup helper invocation
+
+Pressure001 failed before collector/load startup: its administrative driver
+omitted the cgroup helper's `--cgroup` option. Replaced that duplicate invocation
+with the existing native system interface and added real-executable contract
+checks, including invalid output and failed status. Tests are pending; no native
+pressure conclusion follows. Fresh diagnostic002 uses the same verified runtime
+and a separately staged corrected driver. No product, sensor or schema change.
+
 ## 2026-11-18 — Wire the controlled native ingestion-pressure comparison
 
 Following the user's report that the requested timing/transport/storage/reader

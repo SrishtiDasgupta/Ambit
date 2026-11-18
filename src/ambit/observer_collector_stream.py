@@ -13,6 +13,7 @@ import stat
 import time
 
 from .observer_segment_storage import MAX_RECORD, SegmentWriter
+from .observer_pipe_buffer import CollectorPipeBuffer
 from .observer_storage_io import write_new
 from .slurm_observer_service import _canonical
 
@@ -28,7 +29,8 @@ class CollectorStream:
     """
 
     def __init__(self, descriptor: int, writer: SegmentWriter, *, encoding: str,
-                 record_bytes: int | None = None, initial_bytes: bytes = b'') -> None:
+                 record_bytes: int | None = None, initial_bytes: bytes = b'',
+                 prefetch_bytes: int = 0) -> None:
         if (encoding not in ('jsonl', 'fixed')
                 or (encoding == 'jsonl' and record_bytes is not None)
                 or (encoding == 'fixed' and (type(record_bytes) is not int
@@ -36,6 +38,8 @@ class CollectorStream:
             raise ValueError('unsupported native record framing')
         if not isinstance(initial_bytes, bytes) or len(initial_bytes) > MAX_RECORD + 65536:
             raise ValueError('invalid bounded collector context prefix')
+        if type(prefetch_bytes) is not int or (prefetch_bytes != 0 and not 65536 <= prefetch_bytes <= 64 * 1024 * 1024):
+            raise ValueError('invalid collector pipe memory budget')
         info = os.fstat(descriptor)
         flags = fcntl.fcntl(descriptor, fcntl.F_GETFL)
         if (not stat.S_ISFIFO(info.st_mode) or info.st_uid != writer.store.uid
@@ -53,6 +57,7 @@ class CollectorStream:
         self.records_written = 0
         self.closed = False
         self.maximum_poll_nanoseconds = 0
+        self.pipe_buffer = None
         # The owner may have read the first context before constructing its
         # authenticated source bundle. Preserve every consumed byte exactly once.
         try:
@@ -61,6 +66,8 @@ class CollectorStream:
                 self.bytes_read += len(block)
                 self.pending.extend(block)
                 self._consume()
+            if prefetch_bytes:
+                self.pipe_buffer = CollectorPipeBuffer(self.fd, maximum_bytes=prefetch_bytes)
         except Exception as error:
             self._fail(type(error).__name__ + ': ' + str(error)[:512])
             raise
@@ -81,18 +88,28 @@ class CollectorStream:
                 maximum_seal_nanoseconds=self.writer.maximum_seal_nanoseconds,
                 maximum_sync_nanoseconds=self.writer.maximum_sync_nanoseconds,
                 maximum_enqueue_nanoseconds=self.writer.maximum_enqueue_nanoseconds,
+                segment_write_batches=self.writer.write_batches,
+                pipe_buffer=None if self.pipe_buffer is None else self.pipe_buffer.snapshot(),
                 native_loss_cause_established=False))
 
     def _release(self) -> None:
-        self.closed = True
-        os.close(self.fd)
-        self.fd = -1
+        try:
+            if self.pipe_buffer is not None:
+                self.pipe_buffer.close()
+        finally:
+            self.closed = True
+            os.close(self.fd)
+            self.fd = -1
 
     def _fail(self, reason: str) -> None:
         # Preserve only the bounded, unadmitted transport tail. A failed append
         # may already have written part of its storage frame; abort preserves
         # that active segment too. Recovery must not concatenate these blindly.
         try:
+            if self.pipe_buffer is not None:
+                tail = self.pipe_buffer.take_tail()
+                if tail:
+                    write_new(self.writer.directory / 'transport-prefetch-tail.bin', tail)
             if self.pending:
                 write_new(self.writer.directory / 'transport-tail.bin', bytes(self.pending))
             report = self._report('incomplete')
@@ -106,24 +123,42 @@ class CollectorStream:
 
     def _consume(self) -> None:
         offset = 0
+        positions = []
+        records = []
+        framing_error = None
         try:
-            while offset < len(self.pending):
-                if self.encoding == 'jsonl':
-                    end = self.pending.find(b'\n', offset)
-                    if end < 0:
-                        if len(self.pending) - offset >= MAX_RECORD:
-                            raise ValueError('native record exceeds framing bound')
-                        break
-                    end += 1
-                else:
-                    end = offset + self.record_bytes
-                    if end > len(self.pending):
-                        break
-                if end - offset > MAX_RECORD:
-                    raise ValueError('native record exceeds framing bound')
-                self.writer.append(bytes(self.pending[offset:end]))
-                self.records_written += 1
-                offset = end
+            cursor = 0
+            try:
+                while cursor < len(self.pending):
+                    if self.encoding == 'jsonl':
+                        end = self.pending.find(b'\n', cursor)
+                        if end < 0:
+                            if len(self.pending) - cursor >= MAX_RECORD:
+                                raise ValueError('native record exceeds framing bound')
+                            break
+                        end += 1
+                    else:
+                        end = cursor + self.record_bytes
+                        if end > len(self.pending):
+                            break
+                    if end - cursor > MAX_RECORD:
+                        raise ValueError('native record exceeds framing bound')
+                    records.append(bytes(self.pending[cursor:end]))
+                    positions.append(end)
+                    cursor = end
+            except ValueError as error:
+                framing_error = error
+            if records:
+                before = self.writer.count
+                try:
+                    self.writer.append_many(records)
+                finally:
+                    admitted = self.writer.count - before
+                    self.records_written += admitted
+                    if admitted:
+                        offset = positions[admitted - 1]
+            if framing_error is not None:
+                raise framing_error
         finally:
             # Consume only fully admitted records, including when a later
             # record fails. Exact pending bytes remain for the failure report.
@@ -137,7 +172,8 @@ class CollectorStream:
         try:
             self.writer.rotate_if_due(now=now)
             try:
-                chunk = os.read(self.fd, 64 * 1024)
+                chunk = (os.read(self.fd, 64 * 1024) if self.pipe_buffer is None
+                         else self.pipe_buffer.read())
             except (BlockingIOError, InterruptedError):
                 return self._report('idle', started_ns=started_ns)
             if chunk:

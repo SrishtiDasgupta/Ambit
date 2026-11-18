@@ -2,6 +2,38 @@
 
 ## Private native ingestion-pressure diagnostic — 2026-11-18
 
+Pressure002 completed: see doc44 for its counters and timing evidence. A bounded
+read-ahead/batched-write correction is now implemented and the user reports all
+seven portable modules below pass. Native improvement is not yet verified.
+These are the checks required before building its fresh observer Python archive:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_observer_pipe_buffer.py \
+  tests/ambit/test_observer_ingestion_pressure.py \
+  tests/ambit/test_observer_collector_stream.py \
+  tests/ambit/test_observer_segment_storage.py \
+  tests/ambit/test_observer_recording_worker.py \
+  tests/ambit/test_slurm_observer_continuous_capture.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+The native pressure play now verifies the pipe-buffer and recording-owner
+sources in addition to collector-stream/segment-writer sources. A historical
+runtime will therefore be refused before testing. Use a fresh build label and
+diagnostic ID; keep all case recipes and selected native artifacts unchanged.
+This is a new Python ingestion candidate, not a deployed production release.
+
+Attempt001 failed before recording/load because the driver omitted the cgroup
+helper's required option. The corrected driver reuses the established system
+interface. Run its new probe tests, then use fresh ID
+`obs-pressure-20261118-002` and local inputs
+`temp/obs-pressure-20261118-002-inputs.json`. The existing runtime digest
+`d00cfa1e2276b39bdde82041fc94eef8b24529dccb67c6a5ddd6cd19e5bbb220`
+is unchanged. Only the Mac-staged driver changed; do not rebuild or activate a
+release. The example001 commands below describe the original procedure; do not
+repeat that attempted ID.
+
 The paired session002 has stopped; do not reactivate it or submit another pair
 to diagnose its missing events. The new administrative
 `observer_ingestion_pressure_v01.yml` procedure tests only the filesystem

@@ -1,5 +1,14 @@
 # Instrument correction plan — 2026-11-13
 
+Current next step: pressure002 completed and demonstrates a storage drain
+bottleneck under a controlled burst (details doc44). Bounded independent pipe
+read-ahead and batched writes are now implemented; the user reports the seven
+targeted transport/storage/reader/zipapp test modules pass. Build a fresh Python
+archive and repeat this same native comparison under a fresh ID before any
+production promotion or paired workload rerun. Keep the direct-file baseline's
+own2498 losses explicit; this is not a universal no-loss claim or a reason to
+discard counters. Original paired-run loss timing/cause remains unproved.
+
 Next checkpoint: native ingestion-pressure comparison is now wired; the user
 reports its portable probe checks pass. After the updated Python archive is
 built, run only the login diagnostic in doc07. Compare direct/segmented outputs

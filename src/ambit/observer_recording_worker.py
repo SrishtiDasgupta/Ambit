@@ -22,6 +22,7 @@ from .filesystem_sensor_abi import FILESYSTEM_SENSOR_RECORD_BYTES_V01
 from .network_dns_dynamic_capture import DNS_DYNAMIC_RECORD_BYTES
 from .network_socket_operation_v03 import NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03
 from .observer_collector_stream import CollectorStream
+from .observer_pipe_buffer import DEFAULT_PREFETCH_BYTES
 from .observer_segment_storage import MAX_RECORD, SegmentStore, SegmentWriter
 from .observer_storage_io import read_bytes, write_new
 from .schemas.filesystem_sensor_records import FilesystemSensorContext
@@ -185,7 +186,7 @@ def run_recording(config: dict, descriptor: int, ready_fd: int, *, trusted_uid: 
         writer = SegmentWriter(store, context, context_payload=bundle,
             segment_bytes=config['segment_bytes'], interval_seconds=config['segment_seconds'])
         stream = CollectorStream(descriptor, writer, encoding=encoding, record_bytes=size,
-            initial_bytes=bytes(prefix))
+            initial_bytes=bytes(prefix), prefetch_bytes=DEFAULT_PREFETCH_BYTES)
         prefix.clear()
         write_new(directory / 'recording-source.json', _canonical(dict(
             schema_version='ambit.observer-recording-source/v0.1', source_context=context,

@@ -173,10 +173,12 @@ def test_disk_failure_keeps_exact_unadmitted_record_and_partial_storage_frame(tm
 
     def write_then_full(descriptor, payload):
         nonlocal damaged
-        if descriptor == writer.fd and writer.count == 1:
+        if descriptor == writer.fd:
             if not damaged:
                 damaged = True
-                return real_write(descriptor, payload[:3])
+                # A real short batch write completes the first record frame,
+                # then writes three bytes of the next frame before ENOSPC.
+                return real_write(descriptor, payload[:8 + len(b'{"first":1}\n') + 3])
             raise OSError(errno.ENOSPC, 'fixture disk full')
         return real_write(descriptor, payload)
 

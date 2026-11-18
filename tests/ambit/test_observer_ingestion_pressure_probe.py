@@ -72,3 +72,26 @@ def test_closed_case_manifest_binds_original_raw_bytes_and_refuses_reseal(tmp_pa
         assert (tmp_path / name).stat().st_mode & 0o777 == 0o400
     with pytest.raises(FileExistsError):
         probe.seal_case(tmp_path)
+
+
+@pytest.mark.parametrize('response,expected_error', [
+    ('printf "ambit-cgroup-id-v0.1 7341\\n"', False),
+    ('printf "7341\\n"', True),
+    ('printf "ambit-cgroup-id-v0.1 7341\\n"; printf "warning\\n" >&2', True),
+    ('exit 2', True),
+])
+def test_pressure_owner_uses_real_cgroup_probe_cli_and_refuses_bad_identity(tmp_path, response, expected_error):
+    import shlex
+    from src.ambit.filesystem_channel_runtime import FilesystemChannelRuntimeError
+    target = tmp_path / 'private group'
+    executable = tmp_path / 'probe'
+    executable.write_text('#!/bin/sh\n'
+        '[ "$#" -eq 2 ] || exit 2\n'
+        '[ "$1" = "--cgroup" ] || exit 2\n'
+        '[ "$2" = ' + shlex.quote(str(target)) + ' ] || exit 2\n' + response + '\n')
+    executable.chmod(0o500)
+    if expected_error:
+        with pytest.raises(FilesystemChannelRuntimeError):
+            probe.read_cgroup_identity(executable, target)
+    else:
+        assert probe.read_cgroup_identity(executable, target) == 7341

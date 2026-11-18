@@ -1,5 +1,24 @@
 # Paired observation audit — 2026-11-18
 
+## Native pressure comparison completed; correction awaits verification
+
+Inspected `temp/obs-pressure-20261118-002-white-lion-login.json`. All three
+independent loads performed100000 opens and native submitted-plus-reservation-loss
+counts account for each load. Direct recording lost2498 events; segmented
+recording64807; deliberate contention of the diagnostic's own ledger68968.
+The ordinary segment close blocked its input reader for up to86.34ms, and the
+forced case recorded748.17ms in enqueue. Both native terminal counters and loss
+remain retained. These stress results do not establish the earlier workflows'
+loss rate or the cause/timing of their130 missing login filesystem operations.
+
+Implemented bounded independent pipe read-ahead and batched segment writes to
+remove synchronous segment publication from the pipe-reading task. The user
+reports all seven requested portable modules pass. A fresh same-load native
+check remains pending; no loss-free result, promotion or
+workflow rerun is justified yet. See doc44 for memory bounds, failure tails and
+durability semantics. This correction changes storage ingestion, not sensors,
+classification, task contracts, workflow launch settings or the oracle.
+
 ## Native follow-up inspected
 
 Second follow-up receipts `obs-gap-20261118-002` reached the first actual

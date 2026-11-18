@@ -1,5 +1,31 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Buffered ingestion and batched writes — 2026-11-18
+
+The new implementation keeps native record ABIs, length-prefixed segment bytes,
+descriptors and archived source context schemas unchanged. `append_many` groups
+those existing frames without deduplication or count changes. Production
+recording workers select a16MiB bounded pipe reader; the implementation and
+operating point are bound by the fresh runtime hash. Historical captures remain
+under their original runtime/source identities and are never retroactively
+labelled buffered.
+
+Optional administrative `storage_pressure` now also reports
+`segment_write_batches` and `pipe_buffer`. The latter is null for explicitly
+unbuffered callers or an `ambit.observer-pipe-buffer/v0.1` object containing the
+configured maximum/queued/high-water bytes, bytes received, time waiting at the
+budget, EOF/error status and retained failure-tail byte count. It explicitly
+marks memory as nondurable. Missing historical fields mean unknown, not zero.
+`native_loss_cause_established` stays false; these metrics do not establish
+event ownership, native completeness or durable acceptance.
+
+Handled input abort can retain `transport-prefetch-tail.bin` in addition to the
+existing pending framing tail and active segment. Their contents/ranges must
+not be blindly concatenated or replayed as distinct events. Normal complete
+archives retain exactly the prior record framing. The user reports all seven
+requested portable modules pass; fresh native verification remains pending.
+No platform gate is closed by portable tests or implementation alone.
+
 ## Optional storage pressure diagnostics — 2026-11-18
 
 Collector transport v0.1 and recording-report v0.2 may include the optional
