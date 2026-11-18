@@ -17,6 +17,13 @@ from src.ambit.storage.jsonl_process_sensor_records import encode_process_sensor
 from tests.ambit.test_process_sensor_stream_writer_c import context
 
 
+@pytest.mark.parametrize('selection', [True, False, -1, 1, 65536, 33554432])
+def test_invalid_prefetch_selection_fails_before_any_storage_is_created(tmp_path, selection):
+    with pytest.raises(ValueError, match='prefetch selection'):
+        CaptureStorage({}, tmp_path, {}, trusted_uid=os.geteuid(), prefetch_bytes=selection)
+    assert list(tmp_path.iterdir()) == []
+
+
 def prepare(tmp_path, defer):
     destination = tmp_path / 'capture'
     destination.mkdir(mode=0o700)

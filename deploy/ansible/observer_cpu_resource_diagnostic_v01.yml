@@ -1,0 +1,61 @@
+---
+- name: Read current CPU constraints on the login host and the four workflow nodes
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_cpu_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    observer_cpu_report: '{{ playbook_dir }}/../../temp/{{ observer_cpu_diagnostic_id }}-{{ inventory_hostname }}.json'
+    observer_cpu_source: '{{ lookup("ansible.builtin.file", playbook_dir + "/files/observer_cpu_resource_diagnostic_v01.py", rstrip=False) }}'
+  tasks:
+    - name: Require the explicit reviewed five-host diagnostic selection
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == observer_cpu_hosts | sort
+          - observer_cpu_diagnostic_id is match('^obs-cpu-[a-z0-9-]{1,40}$')
+
+    - name: Inspect the fresh local report name
+      ansible.builtin.stat:
+        path: '{{ observer_cpu_report }}'
+        follow: false
+      register: observer_cpu_existing
+      delegate_to: localhost
+      become: false
+
+    - name: Preserve previous diagnostic reports
+      ansible.builtin.assert:
+        that: [not observer_cpu_existing.stat.exists]
+
+    - name: Read bounded source-pinned resource snapshots without configuration changes
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/timeout
+          - '20'
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - '{{ observer_cpu_source }}'
+          - '{{ inventory_hostname }}'
+          - '{{ observer_cpu_diagnostic_id }}'
+          - '{{ observer_cpu_source | hash("sha256") }}'
+      changed_when: false
+      register: observer_cpu_execution
+
+    - name: Save each host report separately on the Mac
+      ansible.builtin.copy:
+        content: '{{ observer_cpu_execution.stdout }}'
+        dest: '{{ observer_cpu_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report the resource snapshot and its scope
+      ansible.builtin.debug:
+        msg:
+          - 'report={{ observer_cpu_report }}'
+          - 'read-only baseline; no jobs, CPU allocation, services or scheduler settings changed'
+          - 'probe cgroup limits are not proof of historical collector limits'

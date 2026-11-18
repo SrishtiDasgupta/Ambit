@@ -14,6 +14,7 @@ import time
 from .observer_segment_storage import SegmentStore, FilesystemArchive
 from .observer_delivery_worker import bind_delivery_destination, READY as DELIVERY_READY
 from .observer_recording_worker import READY
+from .observer_pipe_buffer import DEFAULT_PREFETCH_BYTES
 from .observer_storage_io import read_bytes, write_new
 from .slurm_observer_service import _canonical
 from .process_channel_runtime_linux import _read_ready
@@ -75,11 +76,15 @@ class CaptureStorage:
     """Only observer subprocess handles; no job, rank or workload control."""
 
     def __init__(self, profile: dict, destination: Path, binding: dict, *, trusted_uid: int,
-                 defer_delivery_until_finish: bool = False) -> None:
+                 defer_delivery_until_finish: bool = False,
+                 prefetch_bytes: int = DEFAULT_PREFETCH_BYTES) -> None:
         # Explicit administrative diagnostic option, never selected by a measured
         # workflow or production profile. Normal capture still starts immediately.
         if type(defer_delivery_until_finish) is not bool:
             raise ValueError('invalid delivery phase selection')
+        if type(prefetch_bytes) is not int or prefetch_bytes not in (0, DEFAULT_PREFETCH_BYTES):
+            raise ValueError('invalid recording prefetch selection')
+        self.prefetch_bytes = prefetch_bytes
         self.defer_delivery_until_finish = defer_delivery_until_finish
         self._delivery_started = False
         self.profile, self.destination, self.binding, self.uid = profile, destination, binding, trusted_uid
@@ -184,6 +189,8 @@ class CaptureStorage:
             command = module_command('src.ambit.observer_recording_worker') + [
                 '--configuration', str(path), '--configuration-sha256', hashlib.sha256(raw).hexdigest(),
                 '--record-fd', str(descriptor), '--ready-fd', str(write_ready), '--trusted-uid', str(self.uid)]
+            if self.prefetch_bytes != DEFAULT_PREFETCH_BYTES:
+                command += ['--prefetch-bytes', str(self.prefetch_bytes)]
             self.readers[channel] = _spawn(command, directory, 'recording-owner', pass_fds=(descriptor, write_ready))
             self.reader_commands[channel] = command
             self.reader_configurations[channel] = hashlib.sha256(raw).hexdigest()

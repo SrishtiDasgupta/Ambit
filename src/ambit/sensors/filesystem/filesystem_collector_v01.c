@@ -1,6 +1,9 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "../collector_record_output_v01.h"
+#if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
+#include "../collector_async_output_v01.h"
+#endif
 
 #include "filesystem_runtime_v01.h"
 
@@ -27,6 +30,9 @@ struct output_state {
     size_t buffered_bytes;
     unsigned char batch[AMBIT_FILESYSTEM_OUTPUT_BATCH_RECORDS_V01
         * sizeof(struct ambit_filesystem_open_record_v01)];
+#if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
+    struct ambit_async_output_v01 *queue;
+#endif
 #if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
     ambit_fs_u64 write_calls;
     ambit_fs_u64 timed_calls;
@@ -296,6 +302,36 @@ static void report_write_timing(const struct output_state *output)
 }
 #endif
 
+#if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
+static ssize_t asynchronous_record_write(void *opaque, const void *data, size_t size)
+{
+    struct output_state *output = opaque;
+#if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
+    return timed_record_write(output, data, size);
+#else
+    return write(output->descriptor, data, size);
+#endif
+}
+
+static void report_async_output(const struct ambit_async_output_v01 *queue)
+{
+    (void)dprintf(STDOUT_FILENO,
+        "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {"
+        "\"schema_version\":\"ambit.filesystem-async-output/v0.1\","
+        "\"capacity_bytes\":%llu,\"accepted_bytes\":%llu,\"written_bytes\":%llu,"
+        "\"maximum_queued_bytes\":%llu,\"overflow_failures\":%llu,"
+        "\"write_failed\":%d,\"shutdown_timeouts\":%llu,"
+        "\"poll_wait_calls\":%llu,\"poll_wait_nanoseconds\":%llu,\"poll_clock_errors\":%llu,"
+        "\"shutdown_milliseconds\":%u,\"memory_bytes_are_durable\":false}\n",
+        (unsigned long long)(queue->slots * queue->block_bytes),
+        (unsigned long long)queue->accepted_bytes, (unsigned long long)queue->bytes_written,
+        (unsigned long long)queue->high_water_bytes, (unsigned long long)queue->overflow_failures,
+        queue->write_failed, (unsigned long long)queue->shutdown_timeouts,
+        (unsigned long long)queue->poll_wait_calls, (unsigned long long)queue->poll_wait_nanoseconds,
+        (unsigned long long)queue->poll_clock_errors, queue->shutdown_ms);
+}
+#endif
+
 static int flush_records(struct output_state *output)
 {
     size_t offset = 0U;
@@ -303,6 +339,17 @@ static int flush_records(struct output_state *output)
     /* Never retry an uncertain suffix after a previous transport failure. */
     if (output->write_failures != 0U)
         return -1;
+#if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
+    if (output->queue != NULL) {
+        if (output->buffered_bytes != 0U && ambit_async_append_v01(output->queue,
+                output->batch, output->buffered_bytes) != 0) {
+            output->write_failures++;
+            return -1;
+        }
+        output->buffered_bytes = 0U;
+        return 0;
+    }
+#endif
     while (offset < output->buffered_bytes) {
         ssize_t written =
 #if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
@@ -442,6 +489,9 @@ int main(int argc, char **argv)
     struct ambit_filesystem_runtime_v01 runtime;
     struct ambit_filesystem_runtime_result_v01 result;
     struct output_state output;
+#if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
+    struct ambit_async_output_v01 queue;
+#endif
     ambit_fs_u64 target_id;
     ambit_fs_u32 ring_bytes;
     ambit_fs_u32 drain_us;
@@ -483,6 +533,16 @@ int main(int argc, char **argv)
     );
     if (output.descriptor < 0 || install_signals() != 0)
         return 74;
+#if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
+    if (record_output_fd != 0) {
+        if (ambit_async_start_v01(&queue, output.descriptor, sizeof(output.batch),
+                16U * 1024U * 1024U, 5000U, asynchronous_record_write, &output) != 0) {
+            (void)close(output.descriptor);
+            return 74;
+        }
+        output.queue = &queue;
+    }
+#endif
     memset(&config, 0, sizeof(config));
     config.object_path = argv[1];
     config.target_cgroup_path = argv[2];
@@ -520,6 +580,19 @@ int main(int argc, char **argv)
     if (flush_records(&output) != 0
         && runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK)
         runtime_status = AMBIT_FILESYSTEM_RUNTIME_CALLBACK;
+#if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
+    if (output.queue != NULL) {
+        if (ambit_async_finish_v01(output.queue) != 0)
+            return 74; /* Never free or publish complete state around a live writer. */
+        output.records_written = queue.bytes_written
+            / sizeof(struct ambit_filesystem_open_record_v01);
+        if ((queue.write_failed || queue.overflow_failures != 0U)
+            && output.write_failures == 0U)
+            output.write_failures++;
+        if (output.write_failures != 0U && runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK)
+            runtime_status = AMBIT_FILESYSTEM_RUNTIME_CALLBACK;
+    }
+#endif
     if (ambit_record_output_sync_v01(output.descriptor, record_output_fd != 0) != 0
         || close(output.descriptor) != 0)
         output.write_failures++;
@@ -528,6 +601,12 @@ int main(int argc, char **argv)
         return 74;
 #if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
     report_write_timing(&output);
+#endif
+#if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
+    if (output.queue != NULL) {
+        report_async_output(output.queue);
+        ambit_async_destroy_v01(output.queue);
+    }
 #endif
     return clean ? 0 : 1;
 }

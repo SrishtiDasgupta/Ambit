@@ -1,5 +1,107 @@
 # AMBIT Production Readiness and Release Gates
 
+## Native handoff candidate implemented; resize paused — 2026-11-18
+
+The user reports all seven focused modules in doc07 pass, including the real
+recording/archive integration, native queue/collector regressions, source/build
+checks, diagnostic parsing and complete observer archive checks. Linux builds
+and native unrestricted-load control/candidate comparison remain pending.
+
+Opt-in bounded native writer queue removes downstream pipe-I/O waiting from the
+ring callback until queue admission itself exhausts capacity. The diagnostic
+relocates, rather than doubles, the existing16MiB payload allowance by disabling
+Python prefetch for the candidate. Overflow, writer failure and shutdown timeout
+remain incomplete; accepted bytes are not durable or counted written. Default
+production and direct-file behavior remain synchronous. No workflow changes.
+
+Actually executed local checks:60 compiled collector cases with independent exact
+byte/order/health verification,16 standalone real-pipe queue cases atO0/O2 and8
+additional address/undefined-behavior sanitizer cases pass. Shell syntax, YAML
+and whitespace checks pass. Python integration/archive tests, Linux builds and
+native unrestricted-load comparisons remain pending. No production promotion,
+source-completeness gate or historical loss attribution is established.
+
+## Cloud002 inspected; VM size remains unchanged — 2026-11-18
+
+Exact login VM and suitable four-vCPU flavor identified; source digest and
+metadata are bound in a separate resize plan. Target increases RAM16 to18GiB,
+with the same listed aggregate policy and disk/ephemeral/swap values. Offered
+flavor is not a quota guarantee or physical-core claim. Provider resize, guest
+verification and the native capacity test remain pending. No readiness gate or
+scientific claim follows from the successful read-only cloud query.
+
+## Resource preparation: read-only cloud inventory pending — 2026-11-18
+
+Prepared a Mac-delegated read-only query reusing FlexCluster's existing cloud
+credentials with redacted authentication tasks and selected-field report export.
+No VM, flavor, service, guest or FlexCluster configuration changes are performed.
+Portable guards and live cloud metadata remain pending user execution. Exact
+four-vCPU flavor and safe resize/recovery procedure have not yet been selected.
+This step closes no instrument-readiness gate.
+
+## Four-vCPU control prepared; resource provisioning unresolved — 2026-11-18
+
+Implemented a diagnostic-only two-CPU-generator comparison against shared versus
+disjoint two-CPU observer masks, with strict mode/mask validation and no fallback
+on the current two-vCPU host. Portable, Linux child checks and native control are
+pending. No VM, hyperthreading, service or workflow setting is changed. Read-only
+OpenStack inventory is needed before choosing an exact resource change. Guest
+topology cannot prove physical SMT or dedicated cores. No readiness gate closes.
+
+## CPU-placement001: clean diagnostic accounting, no production loss fix — 2026-11-18
+
+All four native cells account100000 observed/submitted/received/written opens
+with zero native loss/errors and correct CPU placement/restoration. Both shared
+and split controls pass. This does not reproduce the unrestricted two-CPU input
+burst or prove that separation alone fixes loss. The second split cell still
+fills its pipe queue. Local report checks do not independently rehash remote
+archive bytes. Additional-capacity comparison and actual paired workflow checks
+remain pending; no production promotion or source-completeness gate is closed.
+
+## CPU-placement control prepared — 2026-11-18
+
+Prepared a diagnostic-only shared/split/split/shared comparison with fixed
+generator affinity and one logical CPU allowance per role. It verifies owned
+helper placement and restores owner settings; no services, priorities, quotas
+or real workflows change. Portable tests, Linux child-process regressions and
+native comparison remain pending. This evaluates placement, not added CPU
+capacity, physical exclusivity or production readiness. See doc44 for limits.
+
+## Resource baseline inspected; capture capacity remains unqualified — 2026-11-18
+
+All five source-pinned diagnostic reports agree with the requested hosts and
+driver. Login and nodes4–7 each expose two vCPUs; the current probe user.slice
+quota is unlimited and affinity spans both CPUs. The roughly one-second idle
+baseline is97–100% idle, with no steal counter increase. It does not establish
+historical collector quotas, burst capture capacity or physical CPU exclusivity.
+The separate digest-bound review and details are recorded in doc44. Native
+baseline execution is complete; portable test outcome has not been separately
+reported. No production settings or readiness gates changed.
+
+## Next gate: current resource baseline and controlled capacity comparison — 2026-11-18
+
+Prepared a read-only source-pinned resource diagnostic for login and nodes4–7.
+Its portable checks and real-host reports are pending. Reports describe current
+probe/host settings, not historical collector settings or guaranteed physical CPU
+capacity. It cannot close trace completeness, attribution or workflow readiness.
+Next select a controlled comparison with fixed diagnostic producer capacity;
+do not resize hosts or change priorities from a baseline snapshot alone. No
+production resource configuration has been changed.
+
+## Pressure012: output waiting and CPU contention observed — 2026-11-18
+
+Report identities/counts/timing/pipe EOF checks agree; losses0/8233/4065/808.
+Ordinary output writes292.002ms elapsed/23.735ms CPU; substantial off-CPU output
+time is measured. Retained task sched_info counters show211.340ms collector and
+349.460ms reader-main-thread runnable wait. Initial auxiliary-switch gating was
+wrong and is corrected in the diagnostic reader; source evidence is unchanged
+and a separate digest-bound review recovers the raw deltas without a cluster
+rerun. The user reports the diagnostic regression module passes. Blocking versus scheduling inside individual
+writes remains unresolved; no original-loss attribution, complete native source,
+production promotion or workflow gate is closed. See doc44 for source references
+and unmatched-window limits.
+
+
 ## Direct stall measurement prepared, no further speculative fix — 2026-11-18
 
 Added opt-in diagnostic C write elapsed/CPU timing and read-only owned-main-thread

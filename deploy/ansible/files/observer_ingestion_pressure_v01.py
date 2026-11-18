@@ -7,7 +7,7 @@ to this diagnostic; it is never applied to an existing capture.
 """
 from __future__ import annotations
 
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -23,23 +23,52 @@ import uuid
 CASES = ('direct-file', 'segmented', 'segmented-deferred-delivery', 'segmented-ledger-contention')
 WORKER = r'''
 import json,os,sys,time
-cgroup,fixture,count=sys.argv[1:]
+cgroup,fixture,count=sys.argv[1:4]
+if len(sys.argv)==5:
+    cpus={int(cpu) for cpu in sys.argv[4].split(',')}
+    os.sched_setaffinity(0,cpus)
+    if os.sched_getaffinity(0)!=cpus: raise ValueError('load CPU placement disagrees')
 with open(cgroup+'/cgroup.procs','w',encoding='ascii') as stream:
     stream.write(str(os.getpid()))
 started=time.monotonic_ns();cpu_started=time.process_time_ns()
 for ordinal in range(int(count)):
     descriptor=os.open(fixture,os.O_RDONLY|os.O_NOFOLLOW)
     os.close(descriptor)
-print(json.dumps(dict(pid=os.getpid(),opens=int(count),elapsed_nanoseconds=time.monotonic_ns()-started,process_cpu_nanoseconds=time.process_time_ns()-cpu_started)))
+finished=time.monotonic_ns()
+print(json.dumps(dict(pid=os.getpid(),opens=int(count),elapsed_nanoseconds=finished-started,
+    process_cpu_nanoseconds=time.process_time_ns()-cpu_started,
+    started_monotonic_nanoseconds=started,finished_monotonic_nanoseconds=finished,
+    affinity_cpus=sorted(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else None)))
 '''
 
 
 def validate_request(value: dict) -> None:
     required = {'probe_id', 'output_parent', 'archive_parent', 'profile'}
-    if (not isinstance(value, dict) or set(value) not in (required, required | {'collector_candidate'})
+    if (not isinstance(value, dict) or not required <= set(value)
+            or set(value) - required - {'collector_candidate', 'cpu_placement_comparison',
+                'cpu_capacity_comparison', 'native_handoff_candidate'}
             or not isinstance(value['probe_id'], str)
             or re.fullmatch(r'obs-pressure-[a-z0-9-]{1,35}', value['probe_id']) is None):
         raise ValueError('invalid pressure probe request')
+    if 'native_handoff_candidate' in value and (value['native_handoff_candidate'] is not True
+            or 'collector_candidate' not in value):
+        raise ValueError('native handoff requires explicit true selection and a pinned collector candidate')
+    if 'cpu_placement_comparison' in value and 'cpu_capacity_comparison' in value:
+        raise ValueError('select only one CPU comparison')
+    if 'cpu_capacity_comparison' in value:
+        control = value['cpu_capacity_comparison']
+        if (not isinstance(control, dict) or set(control) != {'producer_cpus', 'observer_cpus'}
+                or any(not isinstance(mask, list) or len(mask) != 2
+                    or any(type(cpu) is not int or not 0 <= cpu <= 1048575 for cpu in mask)
+                    or mask != sorted(set(mask)) for mask in control.values())
+                or set(control['producer_cpus']) & set(control['observer_cpus'])):
+            raise ValueError('invalid CPU capacity comparison')
+    if 'cpu_placement_comparison' in value:
+        placement = value['cpu_placement_comparison']
+        if (not isinstance(placement, dict) or set(placement) != {'producer_cpu', 'other_cpu'}
+                or any(type(cpu) is not int or cpu < 0 or cpu > 1048575 for cpu in placement.values())
+                or placement['producer_cpu'] == placement['other_cpu']):
+            raise ValueError('invalid CPU placement comparison')
     for name in ('output_parent', 'archive_parent'):
         path = value[name]
         if (not isinstance(path, str) or not path.startswith('/') or path == '/'
@@ -81,6 +110,81 @@ def summarize(cases: list[dict]) -> dict:
         original_capture_loss_cause_established=False, scientific_measurement=False,
         full_workflow_qualified=False, workflow_jobs_submitted=0,
         scope='private-cgroup-filesystem-ingestion-only')
+
+
+def placement_cells(placement: dict, available: set[int]) -> list[dict]:
+    producer, other = placement['producer_cpu'], placement['other_cpu']
+    if not {producer, other} <= available:
+        raise ValueError('CPU placement requires two currently available CPUs')
+    return [dict(cell=cell, producer_cpu=producer, observer_cpu=cpu)
+        for cell, cpu in (('shared-1', producer), ('split-1', other),
+                         ('split-2', other), ('shared-2', producer))]
+
+
+def capacity_cells(control: dict, available: set[int]) -> list[dict]:
+    producer, observer = control['producer_cpus'], control['observer_cpus']
+    if not set(producer + observer) <= available:
+        raise ValueError('CPU capacity comparison requires four available CPUs; no smaller-host fallback')
+    return [dict(cell=cell, producer_cpus=list(producer), observer_cpus=list(mask))
+        for cell, mask in (('shared-1', producer), ('split-1', observer),
+                          ('split-2', observer), ('shared-2', producer))]
+
+
+def placement_role(placement: dict, role: str) -> list[int]:
+    return placement[role + '_cpus'] if role + '_cpus' in placement else [placement[role + '_cpu']]
+
+
+def summarize_placement(cases: list[dict], cells: list[dict], *, capacity: bool = False) -> dict:
+    if (len(cases) != 4 or len(cells) != 4
+            or any(case.get('case') != 'segmented' or case.get('cpu_placement') != cell
+                   for case, cell in zip(cases, cells))):
+        raise ValueError('CPU placement cases disagree or are reordered')
+    return dict(schema_version=('ambit.observer-cpu-capacity-control/v0.1' if capacity else
+        'ambit.observer-cpu-placement/v0.1'), cases=cases,
+        verification='placement-diagnostic-complete', scientific_measurement=False,
+        original_capture_loss_cause_established=False, full_workflow_qualified=False,
+        workflow_jobs_submitted=0, additional_cpu_capacity_tested=False,
+        additional_cpu_availability_tested=capacity,
+        physical_cpu_exclusivity_established=False,
+        scope='owned-diagnostic-process-placement-only',
+        limits=[('shared control has two-CPU generators and observers on the same four-vCPU guest; '
+                 'it is not a replay of the historical two-vCPU guest' if capacity else
+                 'artificial shared-CPU control is not the previous unrestricted baseline'),
+                'fixed producer affinity does not guarantee identical event arrival timing',
+                'affinity does not exclude unrelated system work or hypervisor contention'])
+
+
+@contextmanager
+def own_cpu_placement(cpu: int | list[int]):
+    """Constrain only this single-threaded probe; its future children inherit."""
+    previous = os.sched_getaffinity(0)
+    desired = set(cpu) if isinstance(cpu, list) else {cpu}
+    if not desired or not desired <= previous or len(list(Path('/proc/self/task').iterdir())) != 1:
+        raise ValueError('CPU placement requires an available CPU and a single-threaded owner')
+    try:
+        os.sched_setaffinity(0, desired)
+        if os.sched_getaffinity(0) != desired:
+            raise ValueError('owner CPU placement disagrees')
+        yield
+    finally:
+        os.sched_setaffinity(0, previous)
+        if os.sched_getaffinity(0) != previous:
+            raise ValueError('owner CPU affinity restoration disagrees')
+
+
+def owned_placement(handle: subprocess.Popen, cpu: int | list[int]) -> dict:
+    """Verify a retained child identity and its current main-thread affinity."""
+    before = owned_usage(handle)
+    if not before['available']:
+        raise ValueError('owned CPU placement identity unavailable')
+    actual = sorted(os.sched_getaffinity(handle.pid))
+    desired = sorted(cpu) if isinstance(cpu, list) else [cpu]
+    after = owned_usage(handle)
+    if (not after['available'] or before['started_ticks'] != after['started_ticks']
+            or actual != desired):
+        raise ValueError('owned CPU placement identity or affinity disagrees')
+    return dict(pid=handle.pid, started_ticks=before['started_ticks'], affinity_cpus=actual,
+        scope='owned-main-thread-snapshot', inspected_monotonic_nanoseconds=time.monotonic_ns())
 
 
 def read_cgroup_identity(executable: Path, target: Path) -> int:
@@ -145,28 +249,43 @@ def usage_delta(before: dict, after: dict, ticks_per_second: int) -> dict:
 
 
 def scheduler_snapshot(process: Path, setting: Path = Path('/proc/sys/kernel/sched_schedstats')) -> dict:
-    """Read only; never enable kernel statistics or infer disabled zeroes as data."""
+    """Read task sched_info counters; the auxiliary SCHEDSTATS knob is not their gate."""
     try:
-        enabled = setting.read_text().strip()
         fields = (process / 'schedstat').read_text().split()
-        if enabled not in ('0', '1') or len(fields) != 3 or any(
+        if len(fields) != 3 or any(
                 re.fullmatch('[0-9]+', field) is None for field in fields):
-            raise ValueError('unsupported scheduler counters or enable setting')
+            raise ValueError('unsupported scheduler counters')
         counters = dict(zip(('running_nanoseconds', 'runnable_wait_nanoseconds', 'timeslices'),
                             map(int, fields)))
-        return dict(available=enabled == '1', enabled=enabled == '1', raw_counters=counters,
-            scope='owned-main-thread-only', reason=None if enabled == '1' else 'kernel statistics disabled')
+        try:
+            enabled = setting.read_text().strip()
+            auxiliary = enabled == '1' if enabled in ('0', '1') else None
+        except OSError:
+            auxiliary = None
+        return dict(available=True, auxiliary_schedstats_enabled=auxiliary, raw_counters=counters,
+            scope='owned-main-thread-only', reason=None)
     except (OSError, ValueError) as error:
         return dict(available=False, scope='owned-main-thread-only', reason=str(error))
 
 
 def scheduler_delta(before: dict, after: dict) -> dict:
-    if not before.get('available') or not after.get('available'):
+    # Retained012 snapshots contain valid raw counters despite a mistaken
+    # available=False label based on the unrelated auxiliary stats switch.
+    keys = {'running_nanoseconds', 'runnable_wait_nanoseconds', 'timeslices'}
+    if 'raw_counters' not in before or 'raw_counters' not in after:
         return dict(available=False, before=before, after=after, scope='owned-main-thread-only')
+    for snapshot in (before, after):
+        values = snapshot['raw_counters']
+        if (not isinstance(values, dict) or set(values) != keys
+                or any(type(value) is not int or value < 0 for value in values.values())):
+            raise ValueError('invalid scheduler counters')
     delta = {key: after['raw_counters'][key] - before['raw_counters'][key]
              for key in ('running_nanoseconds', 'runnable_wait_nanoseconds', 'timeslices')}
     if min(delta.values()) < 0:
         raise ValueError('scheduler counters moved backwards')
+    if delta['running_nanoseconds'] == 0 and delta['timeslices'] == 0:
+        return dict(available=False, reason='counter collection activity not established',
+                    before=before, after=after, scope='owned-main-thread-only')
     return dict(available=True, scope='owned-main-thread-only', **delta)
 
 
@@ -206,6 +325,36 @@ def decode_write_timing(payload: bytes) -> dict:
         off_cpu_interpretation='includes blocking and runnable scheduling delay; not separated')
 
 
+def decode_async_output(payload: bytes) -> dict:
+    prefix = b'AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 '
+    reports = [line[len(prefix):] for line in payload.splitlines() if line.startswith(prefix)]
+    if not reports:
+        return dict(available=False, counters=None)
+    if len(reports) != 1:
+        raise ValueError('duplicate native async output metadata')
+    value = json.loads(reports[0])
+    numeric = {'capacity_bytes', 'accepted_bytes', 'written_bytes', 'maximum_queued_bytes',
+        'overflow_failures', 'write_failed', 'shutdown_timeouts', 'shutdown_milliseconds',
+        'poll_wait_calls', 'poll_wait_nanoseconds', 'poll_clock_errors'}
+    if (not isinstance(value, dict)
+            or set(value) != numeric | {'schema_version', 'memory_bytes_are_durable'}
+            or value['schema_version'] != 'ambit.filesystem-async-output/v0.1'
+            or value['memory_bytes_are_durable'] is not False
+            or any(type(value[name]) is not int or value[name] < 0 for name in numeric)
+            or not 1 <= value['capacity_bytes'] <= 16 * 1024**2
+            or value['written_bytes'] > value['accepted_bytes']
+            or value['accepted_bytes'] % 672
+            or value['maximum_queued_bytes'] > value['capacity_bytes']
+            or value['maximum_queued_bytes'] > value['accepted_bytes']
+            or value['write_failed'] not in (0, 1)
+            or (value['write_failed'] == 0 and value['written_bytes'] != value['accepted_bytes'])
+            or (value['shutdown_timeouts'] > 0 and value['write_failed'] == 0)
+            or value['poll_clock_errors'] > value['poll_wait_calls']
+            or not 1 <= value['shutdown_milliseconds'] <= 5000):
+        raise ValueError('invalid native async output metadata')
+    return dict(available=True, counters=value)
+
+
 def seal_case(directory: Path) -> str:
     """Bind the closed diagnostic's complete metadata/raw inventory, streaming."""
     from src.ambit.observer_storage_io import open_regular, write_new
@@ -233,7 +382,7 @@ def seal_case(directory: Path) -> str:
 
 
 def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
-             session: str) -> dict:
+             session: str, placement: dict | None = None, native_handoff: bool = False) -> dict:
     from src.ambit.filesystem_channel_runtime import (
         FilesystemChannelRuntimeConfiguration, _context, _runtime_provenance,
     )
@@ -241,6 +390,7 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
         FilesystemChannelLinuxSystem, FilesystemChannelLinuxSystemConfiguration,
     )
     from src.ambit.observer_capture_storage import CaptureStorage, _stop_owned
+    from src.ambit.observer_pipe_buffer import DEFAULT_PREFETCH_BYTES
     from src.ambit.observer_storage_io import read_bytes, write_new
     from src.ambit.process_channel_runtime_linux import _read_ready
     from src.ambit.slurm_observer_capture import collector_commands, filesystem_ring_capacity
@@ -284,7 +434,8 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
         write_new(directory / 'profile.json', _canonical(profile))
         if label != 'direct-file':
             storage = CaptureStorage(profile, directory, binding, trusted_uid=0,
-                defer_delivery_until_finish=(label == 'segmented-deferred-delivery'))
+                defer_delivery_until_finish=(label == 'segmented-deferred-delivery'),
+                prefetch_bytes=0 if native_handoff else DEFAULT_PREFETCH_BYTES)
             reader, producer = os.pipe()
             os.set_blocking(reader, False)
         ready_reader, ready_writer = os.pipe()
@@ -323,6 +474,8 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
         if label == 'segmented-deferred-delivery' and delivery_workers_during_load != 0:
             raise ValueError('deferred diagnostic started delivery during capture')
         usage_before = {name: owned_usage(handle) for name, handle in helpers.items()}
+        placement_before = None if placement is None else {
+            name: owned_placement(handle, placement_role(placement, 'observer')) for name, handle in helpers.items()}
         locked_ns = 0
         with (storage.store.connection() if label == 'segmented-ledger-contention' else nullcontext()) as lock:
             if lock is not None:
@@ -330,8 +483,11 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
                 lock_started = time.monotonic_ns()
             for rank in range(4):
                 with (directory / f'load-{rank}.stdout').open('xb') as out, (directory / f'load-{rank}.stderr').open('xb') as err:
-                    children.append(subprocess.Popen([sys.executable, '-I', '-S', '-c', WORKER,
-                        str(cgroup), str(fixture), '25000'], stdin=subprocess.DEVNULL, stdout=out,
+                    load_command = [sys.executable, '-I', '-S', '-c', WORKER,
+                        str(cgroup), str(fixture), '25000']
+                    if placement is not None:
+                        load_command.append(','.join(map(str, placement_role(placement, 'producer'))))
+                    children.append(subprocess.Popen(load_command, stdin=subprocess.DEVNULL, stdout=out,
                         stderr=err, close_fds=True, env={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'}))
             if lock is not None:
                 # Positive control only: deliberately contend this probe's own
@@ -344,6 +500,8 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
             if child.wait(timeout=max(.001, deadline - time.monotonic())) != 0:
                 raise ValueError('private pressure load failed')
         usage_after = {name: owned_usage(handle) for name, handle in helpers.items()}
+        placement_after = None if placement is None else {
+            name: owned_placement(handle, placement_role(placement, 'observer')) for name, handle in helpers.items()}
         activity = {name: usage_delta(usage_before[name], usage_after[name], os.sysconf('SC_CLK_TCK'))
             for name in helpers}
         collector.terminate()
@@ -352,6 +510,20 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
             raise ValueError('pressure collector failed rather than reporting native health')
         terminal = json.loads(read_bytes(native / 'collector-terminal.json', 0))
         write_timing = decode_write_timing(read_bytes(native / 'collector.stdout', 0))
+        async_output = decode_async_output(read_bytes(native / 'collector.stdout', 0))
+        if async_output['available'] and not native_handoff:
+            raise ValueError('native handoff requires explicit memory relocation selection')
+        if native_handoff and label != 'direct-file' and not async_output['available']:
+            raise ValueError('native handoff candidate did not report its queue')
+        if async_output['available'] and (
+                async_output['counters']['written_bytes'] // 672 != terminal['events_written']
+                or (terminal['userspace_write_failures'] == 0 and (
+                    async_output['counters']['written_bytes'] != terminal['events_written'] * 672
+                    or async_output['counters']['accepted_bytes'] != terminal['events_written'] * 672
+                    or async_output['counters']['write_failed'] != 0
+                    or async_output['counters']['overflow_failures'] != 0
+                    or async_output['counters']['shutdown_timeouts'] != 0))):
+            raise ValueError('native handoff and terminal accounting disagree')
         if (write_timing.get('counters') and terminal['userspace_write_failures'] == 0
                 and write_timing['counters']['completed_bytes'] != terminal['events_written'] * 672):
             raise ValueError('native write timing and complete output bytes disagree')
@@ -378,13 +550,25 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
         if any(load['opens'] != 25000 or load['pid'] != child.pid
                or load['process_cpu_nanoseconds'] < 0 for load, child in zip(loads, children)):
             raise ValueError('pressure workload did not perform the declared operations')
+        if placement is not None and any(load['affinity_cpus'] != placement_role(placement, 'producer')
+                for load in loads):
+            raise ValueError('load CPU placement disagrees')
         pressure = None if storage_report is None else storage_report['streams']['filesystem']['storage_pressure']
+        if native_handoff and pressure is not None and (
+                pressure['pipe_buffer'] is not None
+                or storage_report['streams']['filesystem'].get('prefetch_capacity_bytes') != 0):
+            raise ValueError('native handoff comparison retained the downstream prefetch queue')
         result = dict(case=label, expected_fixture_opens=100000, loads=loads,
+            cpu_placement=placement, owned_helper_placement_before=placement_before,
+            owned_helper_placement_after=placement_after,
             filesystem_collector_sha256=profile['filesystem_collector_sha256'],
             filesystem_bpf_sha256=profile['filesystem_bpf_sha256'],
             host_cpu_count=os.cpu_count(), owner_affinity_cpus=sorted(os.sched_getaffinity(0)),
             owned_helper_activity=activity,
             collector_write_timing=write_timing,
+            native_async_output=async_output,
+            recorder_prefetch_bytes=(None if storage_report is None else
+                0 if native_handoff else DEFAULT_PREFETCH_BYTES),
             delivery_workers_during_load=delivery_workers_during_load,
             deferred_delivery_checkpoint_sha256=checkpoint_pin,
             delivery_start_phase=('not-applicable' if label == 'direct-file' else
@@ -432,6 +616,12 @@ def run(value: dict) -> dict:
     validate_request(value)
     if sys.platform != 'linux' or os.geteuid() != 0:
         raise ValueError('pressure probe requires the trusted Linux administrator')
+    initial_affinity = os.sched_getaffinity(0)
+    cells = None if 'cpu_placement_comparison' not in value else placement_cells(
+        value['cpu_placement_comparison'], initial_affinity)
+    capacity = 'cpu_capacity_comparison' in value
+    if capacity:
+        cells = capacity_cells(value['cpu_capacity_comparison'], initial_affinity)
     profile = decode_capture_profile(_canonical(value['profile']))
     if profile['schema_version'] != 'ambit.slurm-observer-capture-profile/v0.4':
         raise ValueError('pressure probe needs an explicitly continuous profile')
@@ -448,9 +638,26 @@ def run(value: dict) -> dict:
     root = Path(value['output_parent']) / value['probe_id']
     root.mkdir(mode=0o700)
     write_new(root / 'request.json', _canonical(value))
-    cases = [run_case(root, Path(value['archive_parent']), profile,
-        label=label, session=value['probe_id']) for label in CASES]
-    report = summarize(cases)
+    if cells is None:
+        cases = [run_case(root, Path(value['archive_parent']), profile,
+            label=label, session=value['probe_id'],
+            native_handoff=value.get('native_handoff_candidate', False)) for label in CASES]
+        report = summarize(cases)
+    else:
+        cases = []
+        for index, cell in enumerate(cells):
+            directory = root / cell['cell']
+            directory.mkdir(mode=0o700)
+            with own_cpu_placement(placement_role(cell, 'observer')):
+                cases.append(run_case(directory, Path(value['archive_parent']), profile,
+                    label='segmented', session=value['probe_id'] + f'-p{index + 1}', placement=cell,
+                    native_handoff=value.get('native_handoff_candidate', False)))
+        report = summarize_placement(cases, cells, capacity=capacity)
+        restored_affinity = os.sched_getaffinity(0)
+        if restored_affinity != initial_affinity:
+            raise ValueError('CPU placement comparison did not restore owner affinity')
+        report.update(owner_affinity_before=sorted(initial_affinity),
+            owner_affinity_after=sorted(restored_affinity))
     write_new(root / 'report.json', _canonical(report))
     return report
 

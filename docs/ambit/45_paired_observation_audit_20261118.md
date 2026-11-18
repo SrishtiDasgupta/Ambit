@@ -1,5 +1,17 @@
 # Paired observation audit — 2026-11-18
 
+## Pressure012: actual waiting measured; old pair remains incomplete
+
+Report arithmetic/artifact/timing byte checks agree. Ordinary output292ms elapsed/
+24ms CPU, with8233 lost events; task counters show211ms collector and349ms reader
+main-thread runnable wait in the helper interval. The diagnostic had incorrectly
+gated these retained counters on an auxiliary setting; corrected interpretation
+is saved in a new digest-bound review, leaving012 unchanged. No new cluster run
+is needed to recover the values. This establishes current output/CPU waiting,
+not exact per-call pipe blocking, cause of old130 losses or complete workflow
+observation. Other semantic/credential/attribution gaps remain open.
+
+
 ## Pressure011 does not establish a complete recording instrument
 
 Optimized candidate losses0 direct/7259 concurrent/0 deferred/8071 held-ledger.

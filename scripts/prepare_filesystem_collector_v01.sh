@@ -25,6 +25,12 @@ case "$write_timing" in
     1) timing_flag=-DAMBIT_FILESYSTEM_WRITE_TIMING_V01=1 ;;
     *) echo "AMBIT_FILESYSTEM_COLLECTOR_WRITE_TIMING must be 0 or 1" >&2; exit 2 ;;
 esac
+async_output=${AMBIT_FILESYSTEM_COLLECTOR_ASYNC_OUTPUT:-0}
+case "$async_output" in
+    0) async_flag= ;;
+    1) async_flag='-pthread -DAMBIT_FILESYSTEM_ASYNC_OUTPUT_V01=1' ;;
+    *) echo "AMBIT_FILESYSTEM_COLLECTOR_ASYNC_OUTPUT must be 0 or 1" >&2; exit 2 ;;
+esac
 staging_directory="$project_root/build/filesystem-collector-$1"
 if [ "$(uname -s)" != Linux ]; then
     echo "filesystem collector preparation requires Linux" >&2
@@ -46,6 +52,7 @@ provenance="$temporary_directory/build-provenance.txt"
 (
     cd "$project_root"
     sha256sum src/ambit/sensors/collector_record_output_v01.h \
+        src/ambit/sensors/collector_async_output_v01.h \
         src/ambit/sensors/filesystem/filesystem_abi_v01.h \
         src/ambit/sensors/filesystem/filesystem_runtime_v01.h \
         src/ambit/sensors/filesystem/filesystem_bpf_load_v01.h \
@@ -59,7 +66,7 @@ libbpf_flags=$(pkg-config --cflags --libs libbpf)
 # recorded experiment; the optional flag is selected only by the whitelist above.
 # libbpf's pkg-config flags and the optional single optimization flag are split.
 # shellcheck disable=SC2086
-cc -std=c11 $optimization_flag $timing_flag -Wall -Wextra -Werror -pedantic -I "$source_directory" \
+cc -std=c11 $optimization_flag $timing_flag $async_flag -Wall -Wextra -Werror -pedantic -I "$source_directory" \
     "$source_directory/filesystem_collector_v01.c" \
     "$source_directory/filesystem_runtime_v01.c" \
     "$source_directory/filesystem_bpf_load_v01.c" \
@@ -71,7 +78,9 @@ file "$collector" | grep -F 'ELF 64-bit' >/dev/null
     echo "build_label=$1"
     echo "compiler_optimization=$optimization"
     echo "diagnostic_write_timing=$write_timing"
-    echo "compiler_flags=-std=c11 ${optimization_flag:+$optimization_flag }${timing_flag:+$timing_flag }-Wall -Wextra -Werror -pedantic"
+    echo "native_async_output=$async_output"
+    echo "compiler_flags=-std=c11 ${optimization_flag:+$optimization_flag }${timing_flag:+$timing_flag }${async_flag:+$async_flag }-Wall -Wextra -Werror -pedantic"
+    echo 'native_async_budget_bytes=16777216-when-enabled-on-pipe-output'
     echo "build_script_sha256=$(sha256sum "$script_directory/prepare_filesystem_collector_v01.sh" | cut -d ' ' -f 1)"
     echo 'output_batch_records=64'
     echo 'bpf_object=not-built-use-explicitly-pinned-existing-object'

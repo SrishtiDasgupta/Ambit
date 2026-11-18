@@ -17,7 +17,8 @@ COLLECTOR = ROOT / "src/ambit/sensors/filesystem/filesystem_collector_v01.c"
 
 @pytest.mark.parametrize('variable,selection', [
     ('AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION', value) for value in ['1', '3', '-O2', '2 -fanything']
-] + [('AMBIT_FILESYSTEM_COLLECTOR_WRITE_TIMING', value) for value in ['yes', '2', '1 -fanything']])
+] + [('AMBIT_FILESYSTEM_COLLECTOR_WRITE_TIMING', value) for value in ['yes', '2', '1 -fanything']]
+  + [('AMBIT_FILESYSTEM_COLLECTOR_ASYNC_OUTPUT', value) for value in ['yes', '2', '1 -fanything']])
 def test_build_rejects_unsupported_options_before_creating_artifacts(tmp_path, variable, selection):
     scripts = tmp_path / 'scripts'
     scripts.mkdir()
@@ -164,18 +165,21 @@ int main(int argc, char **argv) {
 '''
 
 
-@pytest.fixture(scope="module", params=[("-O0", False), ("-O2", False), ("-O2", True)],
-                ids=["unoptimized", "optimized", "diagnostic-timing"])
+@pytest.fixture(scope="module", params=[("-O0", False, False), ("-O2", False, False),
+                ("-O2", True, False), ("-O2", False, True), ("-O2", True, True)],
+                ids=["unoptimized", "optimized", "diagnostic-timing", "native-queue", "native-queue-timing"])
 def collector(tmp_path_factory, request):
     compiler = shutil.which("cc")
     if compiler is None:
         pytest.skip("C compiler required")
     directory = tmp_path_factory.mktemp("filesystem-collector-batch")
-    optimization, timing = request.param
+    optimization, timing, asynchronous = request.param
     source = directory / "harness.c"
-    binary = directory / ("timing-harness" if timing else "harness")
+    binary = directory / (("async-" if asynchronous else "") + ("timing-harness" if timing else "harness"))
     source.write_text(HARNESS.replace("COLLECTOR_PATH", str(COLLECTOR)))
     flags = ['-DAMBIT_FILESYSTEM_WRITE_TIMING_V01=1'] if timing else []
+    if asynchronous:
+        flags += ['-pthread', '-DAMBIT_FILESYSTEM_ASYNC_OUTPUT_V01=1']
     compiled = subprocess.run([compiler, "-std=c11", optimization, *flags, "-Wall", "-Wextra", "-Werror", "-pedantic",
                                str(source), "-o", str(binary)], capture_output=True, text=True)
     assert compiled.returncode == 0, compiled.stderr
@@ -194,7 +198,17 @@ def test_actual_collector_preserves_records_and_reports_transport_failures(colle
     payload = raw.read_bytes()
     timing_lines = [line for line in completed.stdout.splitlines()
                     if line.startswith('AMBIT_FILESYSTEM_WRITE_TIMING_V01 ')]
-    assert bool(timing_lines) == (collector.name == 'timing-harness')
+    assert bool(timing_lines) == collector.name.endswith('timing-harness')
+    asynchronous = [json.loads(line.split(' ', 1)[1]) for line in completed.stdout.splitlines()
+        if line.startswith('AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 ')]
+    assert bool(asynchronous) == (collector.name.startswith('async-') and mode in (8, 9))
+    if asynchronous:
+        assert len(asynchronous) == 1
+        queue = asynchronous[0]
+        assert queue['accepted_bytes'] == queue['written_bytes'] == len(payload)
+        assert queue['maximum_queued_bytes'] <= queue['capacity_bytes'] <= 16 * 1024**2
+        assert queue['overflow_failures'] == queue['write_failed'] == queue['shutdown_timeouts'] == 0
+        assert queue['memory_bytes_are_durable'] is False
     if timing_lines:
         assert len(timing_lines) == 1
         timing = json.loads(timing_lines[0].split(' ', 1)[1])

@@ -144,7 +144,9 @@ def source_bundle(config: dict, metadata: dict[str, bytes], initial_context: byt
 
 
 def run_recording(config: dict, descriptor: int, ready_fd: int, *, trusted_uid: int,
-                  stop: threading.Event) -> dict:
+                  stop: threading.Event, prefetch_bytes: int = DEFAULT_PREFETCH_BYTES) -> dict:
+    if type(prefetch_bytes) is not int or prefetch_bytes not in (0, DEFAULT_PREFETCH_BYTES):
+        raise ValueError('invalid recording prefetch selection')
     directory = Path(config['source_directory'])
     directory_fd = _directory(directory, trusted_uid)
     os.close(directory_fd)
@@ -187,12 +189,12 @@ def run_recording(config: dict, descriptor: int, ready_fd: int, *, trusted_uid: 
             segment_bytes=config['segment_bytes'], interval_seconds=config['segment_seconds'],
             asynchronous_publication=True)
         stream = CollectorStream(descriptor, writer, encoding=encoding, record_bytes=size,
-            initial_bytes=bytes(prefix), prefetch_bytes=DEFAULT_PREFETCH_BYTES)
+            initial_bytes=bytes(prefix), prefetch_bytes=prefetch_bytes)
         prefix.clear()
         write_new(directory / 'recording-source.json', _canonical(dict(
             schema_version='ambit.observer-recording-source/v0.1', source_context=context,
             configuration_sha256=hashlib.sha256(_canonical(config)).hexdigest(), encoding=encoding,
-            record_bytes=size, measurement_complete=False)))
+            record_bytes=size, prefetch_capacity_bytes=prefetch_bytes, measurement_complete=False)))
         if os.write(ready_fd, READY) != len(READY):
             raise ValueError('short recording readiness write')
         os.close(ready_fd)
@@ -203,6 +205,7 @@ def run_recording(config: dict, descriptor: int, ready_fd: int, *, trusted_uid: 
             if result['status'] == 'eof':
                 result['schema_version'] = 'ambit.observer-recording-report/v0.2'
                 result['source_context'] = context
+                result['prefetch_capacity_bytes'] = prefetch_bytes
                 result['storage_terminal_sha256'] = hashlib.sha256(
                     read_bytes(writer.directory / 'terminal.json', trusted_uid)).hexdigest()
                 write_new(directory / 'recording-report.json', _canonical(result))
@@ -242,6 +245,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--record-fd', type=int, required=True)
     parser.add_argument('--ready-fd', type=int, required=True)
     parser.add_argument('--trusted-uid', type=int, default=0)
+    parser.add_argument('--prefetch-bytes', type=int, choices=(0, DEFAULT_PREFETCH_BYTES),
+        default=DEFAULT_PREFETCH_BYTES)
     args = parser.parse_args(argv)
     try:
         if args.trusted_uid != os.geteuid() or args.record_fd < 3 or args.ready_fd < 3:
@@ -261,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
         for sig in (signal.SIGTERM, signal.SIGINT):
             signal.signal(sig, lambda _signum, _frame: stop.set())
         run_recording(decode_configuration(payload), args.record_fd, args.ready_fd,
-            trusted_uid=args.trusted_uid, stop=stop)
+            trusted_uid=args.trusted_uid, stop=stop, prefetch_bytes=args.prefetch_bytes)
         return 0
     except Exception as error:
         print(f'ambit-observer-recording-worker: {type(error).__name__}: {error}', file=sys.stderr)

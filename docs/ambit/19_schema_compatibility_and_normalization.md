@@ -1,5 +1,85 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Opt-in native handoff transport metadata — 2026-11-18
+
+No native ABI, kernel counter or filesystem terminal v0.2 shape changes.
+For the explicitly compiled pipe candidate, native output admission exhaustion
+increments `userspace_write_failures` and refuses clean output; actual cause is
+retained in tagged `ambit.filesystem-async-output/v0.1` metadata. It contains
+accepted/written bytes, usable capacity/high water, overflow/write/shutdown
+failures, shutdown progress bound and poll wait calls/durations/clock errors.
+Native `events_written` remains the complete-record actual output prefix, not
+queue acceptance; timing of nonblocking write calls excludes separately reported
+poll waits. Missing metadata is unavailable, not a clean asynchronous handoff.
+
+Trusted recording-worker CLI `--prefetch-bytes` accepts only the existing16MiB
+default or0; root capture owner can select0 for the matched-budget diagnostic.
+The source/report gain additive `prefetch_capacity_bytes` metadata; old reports
+remain unchanged. The existing configuration/source payload and frame formats
+remain compatible. Default production commands retain the original queue.
+Pressure request `native_handoff_candidate: true` requires a pinned collector;
+pipe cases must emit valid queue metadata and prove downstream prefetch0.
+Candidate detection without explicit selection fails. No task contract,
+classification or scientific measurement semantics are changed.
+
+## Read-only cloud inventory metadata — 2026-11-18
+
+`ambit.observer-cloud-cpu-inventory/v0.1` is administrative metadata: diagnostic
+ID, explicit login server ID/name/status/current flavor, and available flavors.
+The installed CLI can emit current flavor as a legacy string or newer mapping;
+preserve either, and require the exact intended server name and nonempty identity.
+No authentication values or unrelated server metadata are exported. This is not
+sensor/normalization evidence and changes no raw or scientific measurement schema.
+
+## Two-CPU capacity-control metadata — 2026-11-18
+
+Optional pressure request `cpu_capacity_comparison` contains disjoint ordered
+two-element `producer_cpus` and `observer_cpus` lists. It is mutually exclusive
+with the earlier scalar `cpu_placement_comparison`; default diagnostic selection
+is unchanged. Its report is `ambit.observer-cpu-capacity-control/v0.1`, binding
+four shared/split/split/shared cells with plural mask metadata. All generator
+affinity and actual start/end times are retained. Common owner/helper placement
+checks support both scalar and multi-CPU selections. No raw sensor schema changes.
+`additional_cpu_availability_tested=true` describes eligible guest CPU masks;
+`additional_cpu_capacity_tested=false` and physical-exclusivity false retain that
+physical capacity is not established. Missing CPUs fail, never trigger fallback.
+
+## Diagnostic CPU placement metadata — 2026-11-18
+
+Optional pressure request `cpu_placement_comparison` selects two distinct literal
+CPU IDs. Without it the existing v0.2 four-case diagnostic remains selected.
+The opt-in report is `ambit.observer-cpu-placement/v0.1`, with four ordinary
+segmented cells, explicit requested placements, owned helper lifetime/affinity
+snapshots and restored owner affinity. Individual diagnostic results additionally
+retain optional CPU-placement metadata; load reports add actual start/end clocks
+and affinity. Case manifests bind these additions. This is not a raw sensor,
+normalized operation, attribution or scientific measurement schema change.
+Additional capacity, physical CPU exclusivity and historical-loss explanation
+remain explicitly unestablished. Old sealed reports are not rewritten.
+
+## Read-only CPU resource diagnostic — 2026-11-18
+
+`ambit.observer-cpu-resource-diagnostic/v0.1` is administrative metadata only.
+It binds the Mac driver source digest, exact host, diagnostic ID, boot identity
+and raw current resource readings. Probe affinity and cgroup ancestry are scoped
+to the diagnostic process; guest topology is not proof of physical exclusivity.
+Missing files and unsupported views remain unavailable. Raw snapshots retain
+their monotonic capture times; they are not event attribution or measurements of
+past collector scheduling. No sensor, storage, normalized operation, contract or
+scientific measurement schema is changed.
+
+## Correct task scheduler diagnostic availability — 2026-11-18
+
+`/proc/PID/schedstat` task counters use sched_info and must not be gated on the
+separate `sched_schedstats` setting. The diagnostic now records that setting as
+auxiliary context. Monotonic raw task deltas with running-time/timeslice activity
+establish availability; missing counters, unsupported shape and inactive zeros
+do not imply zero runnable waiting. Raw012 labels remain unchanged; a separate
+digest-bound review interprets preserved lifetime-checked counters under the
+correct semantics. No raw event, profile, storage or scientific measurement
+schema changes; no retrospective fabrication of missing values or events.
+
+
 ## Diagnostic collector write timing — 2026-11-18
 
 Opt-in C metadata `ambit.filesystem-write-timing/v0.1` is emitted once as a tagged

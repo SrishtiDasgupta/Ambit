@@ -1,5 +1,32 @@
 # AMBIT Filesystem Sensor Semantics
 
+## Opt-in native output handoff candidate — 2026-11-18
+
+The C build option `AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01` changes only observer pipe
+transport. Native records, hooks and kernel counters are unchanged. A bounded
+single-producer/native-writer queue copies validated64-record batches and never
+waits for downstream I/O or queue space on admission. Queue capacity exhaustion
+is detected incompleteness, not a dropped record treated as absent activity.
+Accepted bytes are volatile; completed pipe writes do not establish durability.
+
+`events_written` counts only complete672-byte records in the actual written
+prefix after writer shutdown/join, never queued records. `userspace_write_failures`
+also covers a refused native output admission; separate tagged
+`ambit.filesystem-async-output/v0.1` metadata distinguishes overflow, actual writer
+failure and shutdown timeout. Native terminal v0.2 shape remains unchanged and
+cannot be clean with output failure or received/written disagreement. Failed
+startup/join prevents complete publication. ABI rejection still remains separate.
+The default build remains synchronous; direct-file output is synchronous even
+in the candidate. Writer SIGTERM/SIGINT are blocked so the existing stop handler
+continues on the main collector thread. No measured process is paused or signalled.
+
+The bounded queue's shutdown progress deadline is5seconds, checked when the
+writer runs; it is not a guarantee against arbitrary OS scheduling delay. Owner
+stop/kill supervision remains separate. Per-write timing is writer-thread timing;
+nonblocking poll waits are separately retained. This candidate requires matched
+budget tests with downstream Python prefetch disabled and real-platform loss
+checks before production adoption. Local C transport checks are documented in44.
+
 ## Entry boundary and ordered shutdown correction — candidate 2026-11-17
 
 This candidate is **not platform-qualified** by the historical campaign below.

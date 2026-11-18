@@ -68,6 +68,33 @@ def test_probe_preserves_loss_and_never_promotes_diagnostic_to_measurement():
         probe.summarize(cases[::-1])
 
 
+@pytest.mark.parametrize('selection', [False, 0, 1, 'yes', None])
+def test_native_handoff_requires_an_explicit_true_selection_and_candidate(selection):
+    value = dict(probe_id='obs-pressure-fixture', output_parent='/local',
+        archive_parent='/archive', profile={}, native_handoff_candidate=selection)
+    with pytest.raises(ValueError, match='native handoff'):
+        probe.validate_request(value)
+    value['native_handoff_candidate'] = True
+    with pytest.raises(ValueError, match='native handoff'):
+        probe.validate_request(value)
+
+
+def test_native_handoff_metadata_preserves_overflow_and_partial_prefix():
+    value = dict(schema_version='ambit.filesystem-async-output/v0.1', capacity_bytes=11010048,
+        accepted_bytes=1344, written_bytes=685, maximum_queued_bytes=1344,
+        overflow_failures=1, write_failed=1, shutdown_timeouts=0,
+        poll_wait_calls=2, poll_wait_nanoseconds=10000, poll_clock_errors=0,
+        shutdown_milliseconds=5000, memory_bytes_are_durable=False)
+    raw = ('AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 ' + json.dumps(value) + '\n').encode()
+    assert probe.decode_async_output(raw)['counters'] == value
+    assert probe.decode_async_output(b'')['available'] is False
+    with pytest.raises(ValueError, match='async output'):
+        probe.decode_async_output(raw + raw)
+    invalid = dict(value, written_bytes=1345)
+    with pytest.raises(ValueError, match='async output'):
+        probe.decode_async_output(('AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 ' + json.dumps(invalid)).encode())
+
+
 def test_real_load_attempts_only_its_declared_file_after_own_scope_registration(tmp_path):
     # A regular-file stand-in checks worker bootstrap, not real cgroup isolation.
     (tmp_path / 'cgroup.procs').write_text('')
@@ -159,14 +186,15 @@ def test_owned_usage_delta_refuses_reused_identity_or_backwards_counters():
     assert probe.usage_delta(before, {'available': False}, 100)['available'] is False
 
 
-def test_scheduler_snapshot_preserves_disabled_and_missing_as_unavailable(tmp_path):
+def test_process_scheduler_counters_do_not_depend_on_auxiliary_stats_switch(tmp_path):
     process = tmp_path / 'owned-process'
     process.mkdir()
     setting = tmp_path / 'sched_schedstats'
     setting.write_text('0\n')
     (process / 'schedstat').write_text('100 200 3\n')
     disabled = probe.scheduler_snapshot(process, setting)
-    assert disabled['available'] is False
+    assert disabled['available'] is True
+    assert disabled['auxiliary_schedstats_enabled'] is False
     assert disabled['raw_counters']['runnable_wait_nanoseconds'] == 200
     setting.write_text('1\n')
     enabled = probe.scheduler_snapshot(process, setting)
@@ -174,7 +202,14 @@ def test_scheduler_snapshot_preserves_disabled_and_missing_as_unavailable(tmp_pa
     later = {**enabled, 'raw_counters': {'running_nanoseconds': 150,
         'runnable_wait_nanoseconds': 270, 'timeslices': 5}}
     assert probe.scheduler_delta(enabled, later)['runnable_wait_nanoseconds'] == 70
-    assert probe.scheduler_delta(disabled, later)['available'] is False
+    assert probe.scheduler_delta(disabled, later)['runnable_wait_nanoseconds'] == 70
+    # Original012's conservative availability label must not erase raw counters.
+    assert probe.scheduler_delta(dict(disabled, available=False), later)['runnable_wait_nanoseconds'] == 70
+    assert probe.scheduler_delta({'available': False}, later)['available'] is False
+    zero = {**enabled, 'raw_counters': dict(running_nanoseconds=0, runnable_wait_nanoseconds=0, timeslices=0)}
+    assert probe.scheduler_delta(zero, zero)['available'] is False
+    setting.unlink()
+    assert probe.scheduler_snapshot(process, setting)['available'] is True
     (process / 'schedstat').unlink()
     assert probe.scheduler_snapshot(process, setting)['available'] is False
     with pytest.raises(ValueError, match='backwards'):

@@ -1,5 +1,289 @@
 # AMBIT Deployment Design
 
+## Native handoff candidate on the existing VM — 2026-11-18
+
+Current action supersedes the resize procedure below: keep the login guest at
+its existing size and test the collector-to-recorder handoff first. No VM resize,
+hyperthreading change or production sensor promotion is selected.
+
+On the Mac run:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_collector_async_output.py \
+  tests/ambit/test_filesystem_collector_batching.py \
+  tests/ambit/test_filesystem_sensor_production_sources.py \
+  tests/ambit/test_observer_recording_worker.py \
+  tests/ambit/test_observer_deferred_delivery.py \
+  tests/ambit/test_observer_ingestion_pressure_probe.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+After passing checks and commit/push/pull, prepare one Python runtime and two
+native variants from the same source on White Lion (fresh labels only):
+
+```bash
+./scripts/prepare_slurm_observer_v01.sh 20261118-native-handoff-001
+
+AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION=2 \
+AMBIT_FILESYSTEM_COLLECTOR_WRITE_TIMING=1 \
+AMBIT_FILESYSTEM_COLLECTOR_ASYNC_OUTPUT=0 \
+  ./scripts/prepare_filesystem_collector_v01.sh 20261118-handoff-control-001
+
+AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION=2 \
+AMBIT_FILESYSTEM_COLLECTOR_WRITE_TIMING=1 \
+AMBIT_FILESYSTEM_COLLECTOR_ASYNC_OUTPUT=1 \
+  ./scripts/prepare_filesystem_collector_v01.sh 20261118-handoff-candidate-001
+```
+
+Use actual resulting hashes; none is guessed here. The C-only script pins the
+new native queue header as well as existing collector/runtime sources and records
+the async compiler selection. Existing BPF remains pinned and unchanged.
+Use the same new Python runtime in both pressure requests, with fresh IDs. For
+the candidate alone set `observer_pressure_native_handoff: true`; this requires
+an explicitly pinned collector and disables the downstream16MiB Python prefetch
+queue. The control keeps that queue. Thus the candidate relocates a16MiB payload
+budget ahead of the blocking handoff; allocator/stack overhead is separate.
+
+Keep standard four-case pressure mode and the original unrestricted two-CPU
+generator allowance: do not select either CPU-placement/capacity option. Actual
+guest CPU availability must still be reported. Continuous transfer remains
+enabled in the ordinary case; the existing deferred/ledger-hold controls retain
+their diagnostic meaning. No installed collector, Slurm/SPANK/service setting
+or workflow is changed by these private candidate runs. No deployment or
+production qualification is inferred from the build or portable test result.
+
+Inspect native queue admission/written bytes, overflow, bounded shutdown,
+separate writer poll waits and the reader's zero-prefetch report as well as
+native ring losses and archive closure. A smaller per-write elapsed time alone
+is not a fix: async writes now return EAGAIN and waiting is counted in poll.
+See doc44 for lifecycle/custody limits and actual local C checks. The Python
+integration and native comparison remain pending user execution.
+
+## Reviewed login CPU resize target; not yet executed — 2026-11-18
+
+**Paused:** retained for reference, not the currently selected next action.
+
+Cloud report002 identifies `white-lion-login` as server UUID
+`80e48294-be51-47b9-ac3f-b170b48e39c5`, ACTIVE, with current
+`compute-inhpc.medium` (2vCPUs/16384MiB). The available target is
+`compute-inhpc.large`, flavor UUID`2c5e28e0-a4da-48d2-b461-dd814e37e4ec`,
+4vCPUs/18432MiB. Disk, ephemeral and swap flavor values remain0; compute aggregate
+properties match. Neither flavor lists a dedicated CPU or SMT policy. Exact
+metadata and source digest are preserved in the fresh local
+`temp/obs-cloud-20261118-002-resize-plan-v01.json`. Availability does not guarantee
+quota/scheduling acceptance. No resize has been executed by this review.
+
+Use the existing OpenStack dashboard resize operation on this exact login VM
+with this exact target flavor. This uses provider VM management directly;
+FlexCluster's login node entry has addresses but no CPU count to update. Check
+current login sessions and workflows first: resize may restart the guest and
+disconnect the bastion. Preserve cloud status/error messages and do not blindly
+repeat a timed-out resize. Leave compute nodes, shared flavor definitions and
+hyperthreading settings unchanged for this control. If explicit resize
+confirmation is offered, verify guest reachability and CPU availability first;
+provider auto-confirm policy has not been inspected.
+
+After it is reachable, retain a fresh guest baseline:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-login:white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_cpu_resource_diagnostic_v01.yml \
+  -e observer_cpu_diagnostic_id=obs-cpu-20261118-002
+```
+
+Use this ID only if unused. Verify login CPU IDs0–3 are eligible and retain the
+new boot/resource evidence before the prepared capacity comparison. A successful
+cloud resize alone does not qualify CPU capacity or tracing behavior.
+
+## Read cloud VM/flavor metadata through FlexCluster credentials — 2026-11-18
+
+The unconfigured Mac OpenStack CLI reports a missing auth URL. Do not assume a
+cloud login or copy passwords into commands. The fixed inventory already supplies
+`openstack` from FlexCluster's storage credentials, or declares
+`openstack_vault_file` for Ansible decryption. The read-only cloud inventory play
+reuses this integration. Its OpenStack commands execute on the Mac, not White
+Lion, and only call `server show` and `flavor list`. Authentication tasks are
+redacted; the report exports only server ID/name/status/flavor and available
+flavor metadata, never authentication inputs or unrelated server metadata.
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_observer_cloud_cpu_inventory_ansible.py \
+  tests/ambit/test_observer_pressure_cpu_placement.py \
+  tests/ambit/test_observer_ingestion_pressure_probe.py
+
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_cloud_cpu_inventory_v01.yml \
+  -e observer_cloud_id=obs-cloud-20261118-002 \
+  --ask-vault-pass
+```
+
+The fresh Mac report is `temp/obs-cloud-20261118-002.json`; do not reuse the ID.
+Attempt001 stopped at encrypted credential loading before any cloud command.
+Local inspection confirms the configured file has an Ansible Vault header; the
+initial invocation omitted a vault password source. The revised invocation
+prompts for the existing vault password, not the White Lion sudo password.
+No White Lion push/pull/build or remote SSH is needed. An encrypted vault may
+require the existing vault authentication mechanism, e.g. `--ask-vault-pass`;
+do not decrypt it into the repository or paste credentials into chat. The play
+defaults to the actually installed Mac CLI at
+`~/Library/Python/3.9/bin/openstack`; `observer_cloud_cli` can select another
+installed CLI. The independent CLI does not require adding the OpenStack SDK to
+FlexCluster's Ansible virtual environment. API calls have bounded task timeouts.
+CLI server flavor metadata can be a legacy string or a newer mapping; preserve
+either for review without inferring physical CPU ownership.
+
+Review exact current/target flavor IDs, RAM/disk and CPU properties before a
+resize. The check does not resize, shut down, confirm a migration, alter flavors,
+or change FlexCluster configuration. No credentials or raw cloud response logs
+should be committed. Portable rendering/identity guards are not cloud qualification;
+the actual read and subsequent controlled resource change remain pending.
+
+## Two-CPU generators with additional observer CPU availability — 2026-11-18
+
+The next diagnostic mode requires four eligible guest CPU IDs. Prepared request
+`temp/obs-pressure-capacity-20261118-001-inputs.json` reuses the604ab517... runtime
+and c1aa40c4... collector, but keeps generators on CPUs0–1 in every cell. Ordinary
+continuous recording shares CPUs0–1 in the two shared cells and uses CPUs2–3 in
+the two split cells, in shared/split/split/shared order. No smaller-host fallback
+is allowed. Artifact/runtime rebuilds and service changes are unnecessary.
+
+Run the two pressure regression modules already listed below. The new capacity
+fixtures reject overlapping/duplicate/reversed/ill-typed CPU masks, ambiguous
+mode selection and a host with too few CPUs. A Linux-gated real child check covers
+two-CPU owner/load affinity and restoration. Tests remain pending user execution.
+
+**Do not use this request on the current two-vCPU login guest.** First identify
+its actual OpenStack server/flavor and available four-vCPU flavors using the
+user's already authenticated OpenStack terminal. Read-only inventory can be saved
+in a fresh Mac directory:
+
+```bash
+cpu_review_dir=$(mktemp -d temp/obs-cloud-cpu.XXXXXX)
+openstack server show white-lion-login -f json \
+  -c id -c name -c status -c flavor > "$cpu_review_dir/server.json"
+openstack flavor list --long -f json > "$cpu_review_dir/flavors.json"
+printf '%s\n' "$cpu_review_dir"
+```
+
+Do not paste credentials into repository files. FlexCluster is configured in BYOD
+mode: editing its Slurm CPU inventory does not resize these existing guests.
+No resize command is selected until exact server/flavor identity, RAM/disk and
+CPU policy are reviewed. Resizing can shut down/restart the login guest and
+interrupt its connections, so confirm current sessions and retained observer
+state before scheduling that change. Do not resize the compute set or edit shared
+flavor properties as part of this diagnostic.
+
+After resource preparation, confirm four eligible CPUs in the guest and retain a
+fresh resource baseline, then run the pressure play with the capacity inputs:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-capacity-20261118-001-inputs.json
+```
+
+Use that diagnostic ID only if unused. This tests observer vCPU availability on
+one larger guest, not dedicated physical cores, historical loss causality or
+invariant arrival timing. Hypervisor scheduling and actual bursts remain visible
+limitations of the control, not established causes of previous losses.
+
+## Controlled diagnostic CPU placement after the five-host baseline — 2026-11-18
+
+Run the regression checks on the Mac:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_observer_pressure_cpu_placement.py \
+  tests/ambit/test_observer_ingestion_pressure_probe.py
+```
+
+The new module includes real child inheritance, restoration after an exception,
+multithreaded-owner refusal, helper identity/affinity inspection and load bootstrap
+checks gated to Linux. Run that module on White Lion after transferring the test
+changes to exercise these checks; Mac skips do not establish Linux behavior.
+
+Prepared fresh inputs: `temp/obs-pressure-cpu-20261118-001-inputs.json`. They bind
+the existing604ab517... runtime and c1aa40c4... diagnostic collector, plus the
+previously inspected stage. No sensor/runtime rebuild or service activation is
+needed. The source-pinned driver comes directly from the Mac checkout.
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-cpu-20261118-001-inputs.json
+```
+
+Use the ID only if unused. Existing local/remote destinations are refused. Four
+ordinary segmented-storage cells run in shared/split/split/shared order. In all
+cells the four owned generators may use CPU0 only. In shared cells the probe and
+its collector/recording/delivery children inherit CPU0; in split cells they
+inherit CPU1. The probe must start single-threaded and restores its prior affinity
+after each cell, including errors. Actual owned-helper main-thread placement is
+checked before/after load; generators set placement before entering the private
+cgroup and retain actual affinity and start/end times. Root reports bind private
+case manifests; raw loss and existing write/scheduler diagnostics remain explicit.
+
+This tests placement at equal per-role logical CPU allowance, not extra capacity
+or physical exclusivity. Shared cells deliberately create contention and are not
+the earlier unrestricted baseline. Producer timing may change despite fixed
+affinity; compare observed rates/durations, not only loss totals. The comparison
+never sets affinity on an existing job, collector service or unrelated process,
+and changes no priorities, quotas, Slurm settings or workflow launches.
+
+## Read-only CPU/resource baseline after pressure012 — 2026-11-18
+
+First run the portable diagnostic checks on the Mac:
+
+```bash
+.venv/bin/python -m pytest -q tests/ambit/test_observer_cpu_resource_diagnostic.py
+```
+
+Then inspect the login host and the four previously used workflow nodes together:
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-login:white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_cpu_resource_diagnostic_v01.yml \
+  -e observer_cpu_diagnostic_id=obs-cpu-20261118-001
+```
+
+Use this ID only if unused. Five distinct Mac reports are written under
+`temp/obs-cpu-20261118-001-HOST.json`; existing reports are refused. No White Lion
+git pull, artifact build or deployment is needed: the Mac driver is passed as
+literal Python source and checks its source digest before collecting data.
+
+The bounded read-only check records guest CPU topology, probe affinity and all
+visible ancestor cgroup-v2 CPU controls, plus two system CPU/pressure snapshots
+separated by one second. Unsupported views and missing controls remain explicit.
+It starts no workflow, collector or service and changes no resource settings.
+Probe constraints are not historical or live collector constraints; the baseline
+cannot explain an earlier loss by itself. Review these reports before selecting
+a capacity comparison. Keep diagnostic load-generator CPU capacity fixed in that
+comparison so extra observer capacity is not confounded with faster producers.
+
+## Scheduler-counter interpretation correction after012 — 2026-11-18
+
+No native rerun/build is needed to recover012's already preserved task counters.
+The Mac diagnostic incorrectly treated the auxiliary `sched_schedstats` switch
+as their gate. Corrected task-counter parsing/deltas retain unavailable states
+for missing/unsupported/inactive data and keep knob state only as context. Run:
+
+```bash
+.venv/bin/python -m pytest -q tests/ambit/test_observer_ingestion_pressure_probe.py
+```
+
+The fresh derived `temp/obs-pressure-20261118-012-wait-review-v01.json` binds the
+unchanged source report hash and kernel-source interpretation references; original
+report labels/bytes and remote retained evidence are untouched. See doc44 for
+measured output wait, collector/reader runnable wait and unmatched-window limits.
+No sysctl, CPU allocation, service or workload setting has been changed.
+
 ## Direct collector wait measurement after011 — 2026-11-18
 
 No further production fix is selected before measuring output and scheduling

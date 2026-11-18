@@ -22,7 +22,7 @@ def canonical(value):
     return (json.dumps(value, sort_keys=True, separators=(',', ':')) + '\n').encode()
 
 
-def start_reader(tmp_path, *, foreign=False, minimum_free_bytes=0):
+def start_reader(tmp_path, *, foreign=False, minimum_free_bytes=0, prefetch_bytes=None):
     source = tmp_path / 'source'
     source.mkdir(mode=0o700)
     boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip() if sys.platform == 'linux' else str(uuid.uuid4())
@@ -48,6 +48,8 @@ def start_reader(tmp_path, *, foreign=False, minimum_free_bytes=0):
     command = [sys.executable, '-m', 'src.ambit.observer_recording_worker',
         '--configuration', str(path), '--configuration-sha256', hashlib.sha256(payload).hexdigest(),
         '--record-fd', str(data_read), '--ready-fd', str(ready_write), '--trusted-uid', str(os.geteuid())]
+    if prefetch_bytes is not None:
+        command += ['--prefetch-bytes', str(prefetch_bytes)]
     child = subprocess.Popen(command, pass_fds=(data_read, ready_write), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     os.close(data_read)
     os.close(ready_write)
@@ -65,8 +67,9 @@ def stop(child, descriptors):
         child.wait(timeout=5)
 
 
-def test_reader_binds_native_context_and_preserves_initial_and_later_records(tmp_path):
-    child, fd, ready, native, source = start_reader(tmp_path)
+@pytest.mark.parametrize('prefetch_bytes', [None, 0], ids=['default-reader-buffer', 'native-buffer-upstream'])
+def test_reader_binds_native_context_and_preserves_initial_and_later_records(tmp_path, prefetch_bytes):
+    child, fd, ready, native, source = start_reader(tmp_path, prefetch_bytes=prefetch_bytes)
     records = [encode_process_sensor_record(native), b'{"fixture-record":1}\n', b'{"fixture-record":1}\n']
     try:
         # Context and following bytes can arrive together in the first read.
@@ -82,6 +85,7 @@ def test_reader_binds_native_context_and_preserves_initial_and_later_records(tmp
         assert report['native_channel_clean'] is None
         assert report['source_context']['producer_instance_id'] == native.sensor_instance_id
         assert report['records_written'] == 3 and report['measurement_complete'] is False
+        assert (report['storage_pressure']['pipe_buffer'] is None) == (prefetch_bytes == 0)
         store = storage.SegmentStore(tmp_path / 'spool', trusted_uid=os.geteuid())
         archive = storage.FilesystemArchive(tmp_path / 'archive', trusted_uid=os.geteuid())
         for _ in range(100):

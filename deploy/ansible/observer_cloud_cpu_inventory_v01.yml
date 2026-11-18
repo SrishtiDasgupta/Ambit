@@ -1,0 +1,112 @@
+---
+- name: Read login VM and flavor metadata using existing FlexCluster cloud credentials
+  hosts: login
+  gather_facts: false
+  become: false
+  any_errors_fatal: true
+  vars:
+    observer_cloud_cli: '{{ lookup("ansible.builtin.env", "HOME") }}/Library/Python/3.9/bin/openstack'
+    observer_cloud_report: '{{ playbook_dir }}/../../temp/{{ observer_cloud_id }}.json'
+    observer_cloud_environment:
+      OS_CLOUD: ''
+      OS_AUTH_TYPE: '{{ openstack.os_auth_type | default("password") }}'
+      OS_AUTH_URL: '{{ openstack.os_auth_url }}'
+      OS_PROJECT_NAME: '{{ openstack.os_project_name | default("") }}'
+      OS_PROJECT_ID: '{{ openstack.os_project_id | default("") }}'
+      OS_PROJECT_DOMAIN_NAME: '{{ openstack.os_project_domain_name | default("Default") }}'
+      OS_USER_DOMAIN_NAME: '{{ openstack.os_user_domain_name | default("Default") }}'
+      OS_USERNAME: '{{ openstack.os_username | default("") }}'
+      OS_PASSWORD: '{{ openstack.os_password | default("") }}'
+      OS_APPLICATION_CREDENTIAL_ID: '{{ openstack.os_application_credential_id | default("") }}'
+      OS_APPLICATION_CREDENTIAL_SECRET: '{{ openstack.os_application_credential_secret | default("") }}'
+      OS_REGION_NAME: '{{ openstack.os_region_name | default("") }}'
+      OS_IDENTITY_API_VERSION: '{{ openstack.os_identity_api_version | default("3") }}'
+    observer_cloud_report_value:
+      schema_version: ambit.observer-cloud-cpu-inventory/v0.1
+      diagnostic_id: '{{ observer_cloud_id }}'
+      server: '{{ {"id": observer_cloud_server.id, "name": observer_cloud_server.name, "status": observer_cloud_server.status, "flavor": observer_cloud_server.flavor} }}'
+      flavors: '{{ observer_cloud_flavors.stdout | from_json }}'
+      resources_changed: false
+      scientific_measurement: false
+      verification: read-only-cloud-inventory
+  tasks:
+    - name: Require the single intended host and a fresh diagnostic name
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - observer_cloud_id is match('^obs-cloud-[a-z0-9-]{1,40}$')
+
+    - name: Inspect the fresh Mac report and installed command
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: ['{{ observer_cloud_report }}', '{{ observer_cloud_cli }}']
+      delegate_to: localhost
+      register: observer_cloud_paths
+
+    - name: Refuse report reuse or missing local OpenStack command
+      ansible.builtin.assert:
+        that:
+          - not observer_cloud_paths.results[0].stat.exists
+          - observer_cloud_paths.results[1].stat.exists
+
+    - name: Load an encrypted cloud vault only when the inventory declares it
+      ansible.builtin.include_vars:
+        file: '{{ openstack_vault_file }}'
+      when: openstack_vault_file is defined
+      no_log: true
+
+    - name: Require the configured cloud identity without displaying its contents
+      ansible.builtin.assert:
+        that:
+          - openstack is defined
+          - openstack.os_auth_url | length > 0
+      no_log: true
+
+    - name: Read only the login server identity and current flavor
+      ansible.builtin.command:
+        argv: ['{{ observer_cloud_cli }}', server, show, white-lion-login, -f, json,
+               -c, id, -c, name, -c, status, -c, flavor]
+      environment: '{{ observer_cloud_environment }}'
+      delegate_to: localhost
+      timeout: 90
+      changed_when: false
+      no_log: true
+      register: observer_cloud_server_result
+
+    - name: Decode the selected server metadata
+      ansible.builtin.set_fact:
+        observer_cloud_server: '{{ observer_cloud_server_result.stdout | from_json }}'
+      no_log: true
+
+    - name: Require the exact identified login server
+      ansible.builtin.assert:
+        that:
+          - observer_cloud_server.name == 'white-lion-login'
+          - observer_cloud_server.id | length > 0
+          - observer_cloud_server.flavor is mapping or observer_cloud_server.flavor is string
+          - observer_cloud_server.flavor | length > 0
+
+    - name: Read available flavors without changing their properties
+      ansible.builtin.command:
+        argv: ['{{ observer_cloud_cli }}', flavor, list, --long, -f, json]
+      environment: '{{ observer_cloud_environment }}'
+      delegate_to: localhost
+      timeout: 90
+      changed_when: false
+      no_log: true
+      register: observer_cloud_flavors
+
+    - name: Save selected metadata without credentials or unrelated server metadata
+      ansible.builtin.copy:
+        content: '{{ observer_cloud_report_value | to_nice_json }}'
+        dest: '{{ observer_cloud_report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+
+    - name: Report the read-only inventory location
+      ansible.builtin.debug:
+        msg:
+          - 'report={{ observer_cloud_report }}'
+          - 'no VM resize, shutdown, flavor modification or guest configuration change performed'

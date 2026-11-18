@@ -1,5 +1,422 @@
 # Continuous observation storage and concurrent transfer
 
+## Focused handoff candidate: move read-ahead before blocking output — 2026-11-18
+
+Portable checkpoint: the user reports all seven focused test modules in doc07
+pass, including real reader/archive integration and complete archive checks.
+This supersedes the pending portable checks below; Linux builds and native loss
+comparison remain pending. No collector has been promoted or VM resized.
+
+Current decision: pause VM resizing and SMT changes. Review confirms that
+`receive_record` calls `flush_records` from the native ring-draining thread;
+`flush_records` performs blocking pipe writes. The Python read-ahead thread is
+downstream and shares its interpreter with framing/publication work. It cannot
+guarantee native ring draining while that pipe write waits. This dependency is
+established by code and observed output waits, not proof that every original loss
+has this sole cause.
+
+An explicit C build candidate, `AMBIT_FILESYSTEM_COLLECTOR_ASYNC_OUTPUT=1`, gives
+pipe output one native writer thread and a bounded copy queue. The ring callback
+still validates the unchanged native record ABI and batches64 records, but admits
+each batch without waiting for pipe I/O or queue space. A short queue mutex covers
+bounded copies/state updates, never sink I/O. A queued slot cannot be reused until
+its complete byte prefix has been written. The writer uses a nonblocking owned
+pipe and waits only its own thread when the receiver is not ready. Signals used
+by the existing collector stop handler remain on the main collector thread.
+
+If admission exhausts the queue, collection becomes explicitly incomplete rather
+than silently discarding records or waiting on a workflow. Accepted queued bytes
+are drained in order. Partial writes preserve exact prefix counts; no uncertain
+suffix is retried after a terminal error. Stop detaches/drains the native source,
+flushes the final admitted batch, requests writer closure and joins it before
+publishing terminal counts. A five-second shutdown progress deadline is checked
+by the writer; lack of scheduling can still delay execution, and the existing
+owner's process-stop deadline remains separate. Writer failure, overflow or
+shutdown timeout cannot produce a clean terminal. Startup/join failure refuses
+complete publication. Memory is volatile and not a durability acknowledgement.
+
+### Matched payload budget, explicit waiting and validation
+
+The native queue has a16MiB payload budget, rounded down to390 slots of43008 bytes
+(16773120 usable bytes). The diagnostic disables the Python16MiB read-ahead queue
+for this candidate via a trusted owner/worker selection. This relocates the
+existing payload allowance; it does not simply add another16MiB downstream.
+Allocator/slot metadata, pending batches and thread stacks are separate overhead,
+so identical resident memory is not claimed. Default production builds and owner
+behavior retain synchronous native writes and the Python queue.
+
+The administrative request must explicitly select the handoff candidate and pin
+its collector. Native queue metadata must be present on each pipe case, agree
+with terminal complete-record counts, and show the downstream prefetch disabled.
+A candidate discovered without that explicit selection is refused. Direct-file
+control remains synchronous. Ordinary continuous archive delivery is retained;
+no workflow, Slurm, Apptainer, sensor hook or task contract is changed.
+
+`AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01` reports accepted/written bytes, queue high
+water, overflow, write failure, shutdown deadline/timeouts, and poll wait duration
+with clock-error counts. Existing per-write timing now measures nonblocking calls
+in the writer thread. Do not compare its reduced call duration alone against old
+blocking writes: include separately reported poll waits and queue pressure.
+Helper scheduler snapshots remain main-thread-only and do not describe the new
+writer thread's runnable waiting. Total capture capacity is not established.
+
+Local checks actually executed:60 compiled collector scenarios across default,
+optimized, timing and native-queue builds pass independent exact byte/order and
+source-health checks;16 standalone queue cases pass atO0/O2, plus8 under address
+and undefined-behavior sanitizers. Standalone cases use real pipes/threads
+and a handshake-held sink to establish admission progress without sleeping the
+producer, then exercise overflow, partial ENOSPC, zero write, EINTR/short writes,
+reader disappearance, stalled shutdown and repeated slot wraparound.
+These are transport checks, not Linux/eBPF qualification. Python integration,
+archive replay, Linux builds and native loss comparison remain pending user tests.
+The Python real-pipe fixture now compares exact archived records with default
+prefetch and no downstream prefetch; foreign context and physical reserve guards
+remain applicable. Doc07 contains tests and conditional build steps.
+
+Next compare current synchronous control and native handoff candidate with the
+same new Python runtime, artifacts,4MiB kernel ring, operation counts and original
+unrestricted two-CPU generator allowance. Preserve native loss, queue overflow,
+waits, producer timing and archive closure. Neither queue placement nor local
+tests guarantee no overload or repair historical missing events. No production
+promotion precedes native comparison and paired workflow observation checks.
+
+## Cloud002 inspected: exact four-vCPU target identified — 2026-11-18
+
+The read-only query succeeded after vault authentication. Verified exact login
+UUID`80e48294-be51-47b9-ac3f-b170b48e39c5` and ACTIVE status. Current guest flavor
+is2vCPUs/16GiB; `compute-inhpc.large`, UUID
+`2c5e28e0-a4da-48d2-b461-dd814e37e4ec`, offers4vCPUs/18GiB with matching
+compute aggregate property and disk/ephemeral/swap values0. No dedicated CPU/SMT
+extra spec is listed. A separate digest-bound resize plan records the exact
+metadata. The cloud listing establishes an offered target, not quota availability,
+physical cores or a completed resize. No VM change has occurred. Doc07 describes
+using the existing provider resize operation and a fresh guest baseline; only
+after actual CPU availability is verified can the capacity control proceed.
+
+## Cloud inventory prepared using existing credentials — 2026-11-18
+
+The Mac CLI is installed but has no ambient auth URL in this session. Existing
+FlexCluster inventory already integrates storage-scoped OpenStack credentials;
+reuse them for a read-only Mac-delegated VM/flavor inventory rather than assume
+authentication or expose secrets. The new play selects the exact login VM and
+records only its ID/name/status/current flavor plus available flavor metadata.
+Credential-consuming tasks are redacted; no VM or flavor writes occur. Prior
+portable fixtures exercise identity refusal, credential-free report rendering
+and read-only/redacted command declarations. Attempt001 stopped while loading
+the encrypted vault, before any cloud query; inspection confirms an encrypted
+file and the invocation lacked a vault password source. Doc07 now prompts for
+the existing vault password with fresh ID002. Tests and the actual cloud query
+remain pending. This administrative step chooses
+an exact resource target; it does not establish capture capacity or physical SMT.
+
+## Next control prepared: preserve two-CPU generators — 2026-11-18
+
+The opt-in `cpu_capacity_comparison` now requires distinct canonical two-CPU
+producer and observer masks. On a four-vCPU host, generators keep CPUs0–1 while
+the observer alternately shares0–1 or uses2–3. Other artifacts, ordinary continuous
+delivery and operation counts stay fixed. Actual helper placements, generator
+times, native health and owner restoration remain checked. The driver refuses a
+two-CPU host before creating native test scopes; no fallback changes the question.
+Earlier one-CPU control and ordinary diagnostic modes remain supported.
+
+This control is implemented with regressions prepared first, but portable/Linux
+checks and the four-vCPU native run are pending. It tests additional eligible
+vCPU availability, not guaranteed physical processing capacity. Extra vCPUs may
+still share physical resources; event arrivals can change with interference.
+No machine has been resized and no hyperthreading setting has been changed.
+
+### Hyperthreading is a separate, currently unproved hypothesis
+
+The current guests expose CPUs0 and1 as separate guest sockets/cores with
+singleton thread-sibling lists. That does not establish how the cloud maps them
+to real physical cores. OpenStack explicitly states that guest-visible topology
+need not correspond to host pinning; its shared CPU policy allows floating and
+overcommit. Thus do not disable a guest CPU or change guest SMT knobs as a
+substitute for checking physical placement. Provider-supported dedicated CPU and
+thread-placement policies are a separate comparison if evidence warrants it;
+changing a shared flavor in place would affect more than this test. See
+[OpenStack CPU topology and pinning](https://docs.openstack.org/nova/2026.1/admin/cpu-topologies.html).
+
+FlexCluster's BYOD configuration does not provision new VM CPU capacity merely
+by changing Slurm inventory. Read-only server/flavor inventory must precede an
+exact resize plan. A resize can interrupt the login guest; retain its current
+state and inspect flavor RAM/disk/CPU policy before any change. See
+[OpenStack instance resizing](https://docs.openstack.org/nova/xena/user/resize.html)
+and doc07 for the prepared read-only inventory and conditional test procedure.
+
+## CPU-placement001 inspected: zero losses in both controls — 2026-11-18
+
+Inspected `temp/obs-pressure-20261118-cpu-001-white-lion-login.json` against its
+prepared inputs and wrote a separate digest-bound
+`temp/obs-pressure-20261118-cpu-001-review-v01.json`. All four cells retain the
+selected c1aa40c4... collector/f9513fa6... BPF, four generators at25000 opens,
+correct CPU placement and stable owned helper PID/start-tick identities before
+and after load. Owner affinity returns from each single-CPU cell to `[0,1]`.
+Each native terminal accounts100000 observed/submitted/received/written events,
+zero reservation/ABI/write/pending/runtime failures, and67200000 output bytes.
+All pipes reach EOF with zero residual bytes and no reader error. Two delivery
+workers remain enabled during load, with no injected ledger hold. Remote case
+manifest pins are retained; archive bytes have not been independently rehashed
+from this local review. The driver requires archive closure before emitting the
+successful report, which is distinct from independent archive verification.
+
+| Cell | Native loss | Generator window, ms | Aggregate opens/s | Output elapsed/CPU, ms | Queue wait, ms |
+|---|---:|---:|---:|---:|---:|
+| shared-1 | 0 | 690.77 | 144767 | 72.90 / 9.08 | 0 |
+| split-1 | 0 | 717.45 | 139383 | 112.33 / 39.55 | 0 |
+| split-2 | 0 | 584.47 | 171096 | 250.62 / 32.53 | 106.21 |
+| shared-2 | 0 | 1014.71 | 98550 | 189.41 / 13.04 | 26.08 |
+
+These are whole-generator-window averages, not peak rates. Even shared cells
+pass, so separation is not established as the remedy. Constraining all generators
+to one CPU changes interference and the burst relative to the earlier unrestricted
+two-CPU tests; do not attribute the zero-loss result to an observer-only capacity
+improvement. The second split cell fills the16MiB queue despite no native loss;
+the run does not establish a durable capacity margin. Collector runnable waits
+remain377/327/243/516ms and recording main-thread waits426/148/269/716ms in the
+helper intervals. Zero losses can coexist with substantial scheduling delays.
+
+Next capacity experiment should preserve the original two-CPU generator allowance
+while comparing shared observer execution against additional observer capacity.
+That requires a host exposing more than two eligible logical CPUs; a four-vCPU
+test host is a practical option. Keep artifacts, counts and continuous delivery
+fixed and retain arrival timing; a CPU-placement experiment is not a constant-rate
+input experiment. No VM resize, CPU reservation or real-workflow affinity change
+is authorized or performed by this result. Do not pin or slow measured workflows
+to obtain a clean trace. Continue remediation before deciding final limitations.
+
+## CPU-placement comparison prepared, not a production fix — 2026-11-18
+
+Following the baseline, the administrative pressure driver has an explicit
+opt-in comparison using only owned processes. It repeats ordinary continuous
+storage in shared/split/split/shared order. Generators have CPU0 affinity in every
+cell; all future observer helpers inherit a single CPU, either0 or1. No CPU is
+added or claimed exclusively. Actual helper main-thread affinity/lifetime is
+checked around the load, generator reports retain affinity and actual times,
+and the owner restores its initial settings after every cell, including errors.
+Default four-case pressure behavior remains available without this option.
+
+Both roles have a one-CPU allowance, but placement changes their interference and
+can change arrival timing. These are artificial diagnostic controls, not a fair
+replacement for either real workflow or the prior unrestricted baseline. Keep
+native losses, output waiting, helper runnable wait, observed generator duration,
+archive closure and unproved historical cause visible. No observation completeness
+claim follows from affinity or successful orchestration alone.
+
+Regression fixtures precede behavior changes. Linux-gated tests use real children
+to exercise affinity inheritance/restoration and pre-registration generator
+placement; no cgroup or sensor claim is made by file stand-ins. Tests and native
+comparison remain pending user execution. See doc07 for exact commands and pins.
+
+Remaining loss and uncertainty are recorded during investigation. Final paper
+limitations and usable operating limits must follow reasonable remediation and
+calibration, not preempt them. If required records remain missing, absence cannot
+be interpreted as an absent action or a complete exercised-authority measurement.
+
+## Resource baseline inspected: five two-vCPU guests — 2026-11-18
+
+Inspected all five `obs-cpu-20261118-001-HOST.json` reports: exact requested
+host set, source digest, schema, diagnostic ID, positive monotonic interval and
+non-regressing aggregate CPU counters agree. A separate exclusive-created
+`temp/obs-cpu-20261118-001-review-v01.json` binds each original file digest;
+the source reports are unchanged.
+
+Login and nodes4–7 each expose two logical CPUs and probe affinity `[0,1]`.
+The probe's visible user.slice quota is `max 100000`, with effective CPUs `0-1`;
+other absent controls remain unavailable. This is not an inspection of a running
+collector's cgroup. All guests identify as OpenStack Nova; topology does not
+establish physical host CPU exclusivity. Over roughly1.004 seconds the login
+host is97.01% idle and compute hosts99.5–100% idle; steal counters do not advance.
+Login CPU-pressure `some` increases5308 microseconds; compute increases are
+0/0/920/828 microseconds. Memory and I/O pressure totals do not increase in these
+intervals. None of this establishes spare capacity during the earlier burst.
+
+Current root free space is2.42/2.63/7.22/2.64/4.93GiB respectively. In particular,
+login/node4/node6 have limited headroom; avoid copying whole archived captures
+back onto their root filesystems.
+
+Next choose an explicit diagnostic CPU-capacity comparison, with identical
+artifacts and fixed producer CPU allowance, and retain arrival timing, output
+wait, runnable wait and native loss accounting. The present host snapshots do
+not justify resizing all nodes or changing real workflow scheduling. Additional
+observer capacity would require a separately approved resource change; an
+owned-process affinity comparison on existing CPUs would test placement only,
+not the effect of adding capacity. No new production correction is selected by
+this baseline, and the other observation gaps remain open.
+
+## Immediate implementation: read-only resource baseline — 2026-11-18
+
+The first research recommendation is now represented by
+`observer_cpu_resource_diagnostic_v01.yml` and its bounded source-pinned driver.
+It reads login and nodes4–7 without launching workflows or changing resource
+settings. CPU-mask, cgroup-ancestry and file-reading regression fixtures are
+prepared; portable and native checks are pending. The procedure is in doc07.
+This is a baseline for choosing a controlled comparison, not a loss fix or a
+claim about historical collector quotas. The existing capture architecture and
+raw evidence remain unchanged.
+
+## Research review: CPU contention and trace backpressure — 2026-11-18
+
+Status: investigation and recommendations only; no new architecture, CPU
+reservation, kernel scheduler policy, service configuration or workload behavior
+is adopted by this review. The user reports the scheduler-interpretation
+regression module passes. Existing012 raw evidence and the separate digest-bound
+wait review remain unchanged.
+
+### Local evidence and its limits
+
+Ordinary012 collector output:292ms elapsed/24ms CPU; collector main-thread
+runnable wait211ms and recording main-thread wait349ms in the helper interval.
+These intervals overlap and have different boundaries. They establish contention
+and output-path waiting, not an exact per-call split, a uniquely identified cause
+for each loss, a two-vCPU diagnosis for all cluster nodes, or the historical130
+missing events. Current code has a synchronous native callback-to-blocking-pipe
+write, then a Python read-ahead thread, framing/segment writer and local publisher,
+followed by independent delivery processes. The producer can therefore stop
+reading its kernel ring while an output call waits, even with buffering farther
+downstream. Existing segmentation, acknowledged transfer, retries and immutable
+source binding remain useful; they do not eliminate this dependency or allocate
+CPU capacity. Python framing still loops over records inside each fixed block;
+its actual contribution requires profiling rather than language-based inference.
+
+### Established approaches and applicability
+
+| Primary source | Established mechanism | Application and constraint for AMBIT |
+|---|---|---|
+| [Mogul and Ramakrishnan, USENIX ATC1996](https://www.usenix.org/conference/usenix-1996-annual-technical-conference/eliminating-receive-livelock-interrupt-driven) | Receive processing can starve other necessary work; schedule the whole pipeline for progress. | Do not give an unbounded busy-polling receiver all CPU while its consumer cannot run. This is an analogy, not a diagnosis that AMBIT has network interrupt livelock. |
+| [Welsh et al., SEDA, SOSP2001](https://www.sosp.org/2001/papers/welsh.pdf) | Explicit stage queues, controlled worker pools and batching manage overload. | Bound concurrency by measured service capacity; more threads/stages are not automatically better. Its request-shedding techniques cannot silently remove AMBIT's required observations. |
+| [Cantrill et al., DTrace, USENIX ATC2004](https://www.usenix.org/legacy/publications/library/proceedings/usenix04/tech/general/full_papers/cantrill/cantrill.pdf) | Per-CPU buffering, wait-free probe processing and explicit drop counts. | Keep observation work bounded and report losses. A mature tracer's explicit drops are not permission to label an incomplete AMBIT run complete. |
+| [Ousterhout et al., Shenango, NSDI2019](https://www.usenix.org/conference/nsdi19/presentation/ousterhout) | A dedicated I/O coordination core and rapid reassignment of other cores balance latency and CPU efficiency. | Give collector draining an explicit resource budget; do not implement its custom scheduler or kernel-bypass stack for AMBIT. |
+| [Fried et al., Caladan, OSDI2020](https://www.usenix.org/conference/osdi20/presentation/fried) | Fast allocation responds to bursty demand and shared-cache/hyperthread interference; static partitioning is not a universal solution. | CPU reservation is a testable operating choice, not proof of loss freedom. Physical cores, SMT siblings and VM scheduling still matter. |
+| [Perfetto service model](https://perfetto.dev/docs/concepts/service-model) | Payloads use owned shared-memory chunks; control IPC is separate. | Consider an efficient trusted-observer handoff that does not require a consumer response for every small record batch. App-authored Perfetto data is not a substitute for AMBIT's independent host truth. |
+| [Perfetto buffering](https://perfetto.dev/docs/concepts/buffers) | Buffer sizes account for producer rates and scheduling gaps; overrun counters expose loss. | Size each stage from measured bursts and scheduling delay, not free disk/RAM alone. Buffering masks finite stalls, not sustained overload. |
+| [DPDK processing models](https://doc.dpdk.org/guides/prog_guide/ethdev/ethdev.html) | Both same-core processing and multi-core pipelines are supported, using bursts and per-core queue ownership. | Compare the cost of handoffs with stage isolation; extra queues/context switches are a tradeoff. Do not add DPDK or permanently busy-poll on the shared two-CPU host. |
+| [Kafka batching design](https://kafka.apache.org/38/design/design/) and [bounded batching delay](https://kafka.apache.org/41/configuration/producer-configs/#linger.ms) | Larger common-format blocks reduce repeated calls/copies; batching has an explicit latency tradeoff. | Measure actual records per write. Our64-record maximum is not a guarantee: flush-after-poll permits small batches. Bounded observer-side coalescing is an option to evaluate, not an already proved correction. |
+| [OpenTelemetry resilience](https://opentelemetry.io/docs/collector/resiliency/) | Persistent sending queues separate delivery/recovery from downstream outages. | Existing local segments already serve much of this role. A remote queue/database cannot recover events lost before custody and adds operational cost. |
+| [OpenTelemetry scaling guidance](https://opentelemetry.io/docs/collector/scaling/) | Locate the constrained stage; adding workers can overload the backend further. | Diagnose CPU versus output/storage limits before increasing worker count or queue size. |
+| [Fluent Bit backpressure](https://docs.fluentbit.io/manual/administration/backpressure) | Memory/filesystem buffers absorb stalls; pausing inputs can still lose data. | Kernel event producers cannot safely be paused as ordinary log-file readers can. Local disk remains finite and requires explicit exhaustion handling. |
+| [Linux BPF ring buffer design](https://docs.kernel.org/bpf/ringbuf.html) | Shared buffers preserve cross-CPU event ordering; sharded map topologies are available. | Per-source/node partitioning can isolate load, but a blanket per-CPU conversion changes memory/order semantics important for fork/exec/task migration. |
+| [Linux cgroup CPU controls](https://docs.kernel.org/admin-guide/cgroup-v2.html) | CPU weights, maximum bandwidth and exclusive cpuset partitions have different meanings. | A weight or affinity mask alone is not a dedicated CPU. Check existing quotas/partitions first; deployment support is kernel-version dependent. |
+| [Python3.10 threading](https://docs.python.org/3.10/library/threading.html) | Python bytecode threads share the interpreter lock; I/O overlap is still useful. | Keep Python for orchestration/analysis; profile its live recording work. Native batches or separate processes can help, but need actual CPU capacity. No whole-codebase rewrite or runtime migration is justified. |
+
+### Capacity and burst reasoning
+
+The [Network Calculus book](https://leboudec.github.io/netcal/latex/netCalBook.pdf),
+section1.4, bounds backlog from offered arrivals and guaranteed service. For a
+burst-plus-rate arrival envelope b+r*t and a rate/latency service R,T with R>=r,
+the simple bound is b+r*T; it is not an empirical guarantee for Linux scheduling.
+We have not established such a service guarantee for White Lion. Sustained input
+above output capacity cannot be repaired by finite buffering. A4MiB ring holding
+672-byte payloads covers about31ms at a hypothetical200000 events/sec, even
+before ring headers and existing backlog are allowed for. This is illustrative,
+not012's measured peak rate or a proposed buffer setting.
+
+### Recommended sequence, constrained to the current project
+
+1. Audit actual observer resource limits: effective CPU sets, quota/throttling,
+   physical versus SMT/virtual CPUs, VM steal where exposed, CPU/I/O pressure and
+   available local storage. Use read-only diagnostics; do not enable scheduler
+   features or silently change priorities. Linux's [PSI interface](https://docs.kernel.org/accounting/psi.html)
+   distinguishes resource stalls and helps interpret sizing; averages alone miss
+   short bursts, so use bounded-window counters and existing direct timing too.
+2. Conduct one explicit resource-capacity comparison before rewriting transport.
+   If additional CPUs are available, keep private test producers' CPU budget
+   fixed while giving observer components additional capacity. Simply adding
+   vCPUs can speed producers too, changing the offered event rate; record actual
+   rates, bursts, scheduling gaps and all loss counters. No particular one-core
+   budget or4-vCPU configuration is admitted as sufficient. Extra capacity alone
+   is not equivalent to protected capacity, and guest vCPUs need not be physical
+   cores. Any infrastructure/placement change requires a reviewed deployment and
+   unchanged, declared workload allocation for later scientific comparisons.
+3. If the resource budget needed is unacceptable or waits persist, prototype one
+   narrow generic ingestion improvement. Candidate principles: remove redundant
+   copies/per-record object work and prevent blocking output from holding up
+   kernel-buffer consumption, using a bounded native/shared-memory handoff or
+   efficiently committed raw chunks. Preserve source identity, safe framing,
+   counters, ordering, crash custody and the existing archive contract. The
+   current read-ahead queue is already implemented; adding another queue without
+   changing the blocking dependency or CPU demand is not the design objective.
+   Choose one transport after profiling; do not build both, a database cluster,
+   a scheduler or a new sensor family.
+4. Keep continuous segment delivery for long workflows. Moving every upload to
+   job end merely shifts pressure to finite local disk. Maintain independent
+   per-host/source streams, immutable segment identity, idempotent acknowledgments
+   and conflict refusal for concurrent MPI/multi-node transfers. Sharding should
+   follow producer/boot/channel identity and proven causal relationships, not
+   filenames, UID or timestamp proximity. Preserve cross-run access boundaries.
+5. Qualify the chosen operating point across the existing sensors together, then
+   the agreed deterministic and agentic workflow with the same observer budget.
+   Include baseline contention and bursts, long enough capture for repeated
+   segment turnover, restart/recovery and all trace health checks. Report CPU,
+   memory, local-disk use, throughput, worst/tail drain delay and workload overhead.
+   Replay bytes/source counts independently; do not accept a completion return
+   code or one clean synthetic case as complete graph observation.
+
+Protected CPU and a small capture path are complementary. Shared-memory queues
+still require a scheduled consumer; more cores do not fix slow disks, unnecessary
+copies or an incorrect trace decoder. Retries protect delivered custody, not
+upstream events. Scope filtering is permissible only when declared by observation
+scope and based on trusted identities; filtering likely-excess actions, sampling
+required events, or changing task choices to ease collection biases the study.
+[LTTng's non-blocking/optional blocking modes](https://lttng.org/man/1/lttng-enable-channel/v2.15/)
+make the tradeoff explicit: finite tracing buffers cannot promise all records
+under arbitrary offered load while also promising never to delay producers.
+AMBIT must establish complete capture for its declared tested operating range and
+explicitly refuse completeness outside it. These sources justify sound engineering
+and honest limits, not a paper claim that loss is scientifically harmless.
+
+The research contribution remains job-graph authority measurement. No new CPU
+scheduler, cluster-protection mechanism, mandatory workflow gateway or workload
+pause is proposed. Instrument resource allocation and measured overhead belong
+in the experimental testbed description and must be identical across compared
+conditions. Native trace quality, attribution, contract classification, oracle
+utility and R/G/A/E/U remain separate gates. This review recommends a direction;
+implementation/admission decisions remain to be made from the resource audit.
+
+
+## Pressure012: measured output waits and corrected sched_info interpretation
+
+Inspected all four cases and independently checked selected collector c1aa40c4...,
+BPF f9513fa6...,100000 attempted opens per case, submitted+lost totals, complete
+record/pipe byte/EOF accounting and diagnostic timing byte/call/clock counts.
+Losses0 direct/8233 ordinary/4065 deferred/808 held-ledger. Native ABI/write/
+pending/runtime errors and timing clock errors are zero. Ordinary writes take
+292.002ms elapsed/23.735ms CPU, leaving268.267ms off CPU. Its longest write takes
+21.069ms elapsed/0.023ms CPU. Deferred writes take296.345ms/23.705ms CPU; the
+injected-lock control takes692.975ms/29.221ms CPU (longest359.220ms). Direct
+output's off-CPU total is23.797ms. These directly locate substantial waiting
+inside the output path; they do not separate blocked writing from runnable wait
+within each call or assign individual lost kernel records to that wait.
+
+The initial diagnostic incorrectly used `sched_schedstats` as a gate for task
+`/proc/PID/schedstat` availability. Kernel source shows these task fields use
+`CONFIG_SCHED_INFO`/`sched_info`, independently of the auxiliary SCHEDSTATS knob:
+[proc implementation](https://raw.githubusercontent.com/torvalds/linux/v5.15/fs/proc/base.c),
+[sched_info enable check](https://raw.githubusercontent.com/torvalds/linux/v5.15/include/linux/sched/stat.h).
+The raw lifetime-bound counters were preserved, so no rerun is needed to recover
+them. A fresh derived review `temp/obs-pressure-20261118-012-wait-review-v01.json`
+binds the unchanged source report digest and interpretation references. Original
+report availability labels remain untouched. In the ordinary matched helper
+window, collector runnable queue wait is211.340ms; recording main-thread wait
+349.460ms. Deferred counterparts are273.328ms/332.125ms. CPU scheduling contention
+is observed, not merely inferred from a two-CPU host or aggregate CPU totals.
+Write timing includes final drain; helper counters do not. Never subtract these
+unmatched intervals to claim exact blocked-write duration. Reader main-thread
+statistics exclude its other threads. These are diagnostic findings, not proof
+of the original130 missing events or universal capacity.
+
+Corrected the Mac-only scheduler reader: auxiliary knob state is context, not a
+gate. Three valid nonnegative task counters and monotonic lifetime-bound deltas
+are required, with running-time/timeslice advancement to establish collection
+activity. Missing/unsupported/all-zero inactive counters stay unavailable.
+Regression tests cover knob0 with active counters, old false labels with retained
+data, missing auxiliary setting, missing counters, inactive zeros and backward
+deltas. The user reports the requested regression module passes. No C/Python archive rebuild,
+cluster rerun, sysctl change or installed service update is needed for this
+diagnostic interpretation correction. Next performance decisions must address
+the observed output/CPU waits, not another speculative flag or buffer change.
+
+
 ## Direct write/scheduler timing diagnostic — implemented, native execution pending
 
 Following011, no additional storage/performance behavior is changed. The C-only

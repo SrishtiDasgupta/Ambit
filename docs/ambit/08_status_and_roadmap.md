@@ -1,5 +1,106 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Focused native handoff portable checks pass
+
+The user reports all seven requested modules pass: native queue and actual
+collector transport, source/build checks, real recording/archive integration,
+delivery controls, pressure metadata and complete observer archive verification.
+Next commit/push/pull, build one Python runtime and same-source synchronous/async
+collector variants, then compare on the existing VM with actual pinned hashes.
+Native loss improvement and production readiness remain unproved.
+
+## 2026-11-18 — Implement an opt-in native handoff candidate
+
+Paused CPU resize/SMT work. Code review confirms synchronous pipe output runs on
+the ring-draining thread. Added a bounded native writer queue for explicit C
+candidates, matched by disabling downstream Python prefetch in the private
+pressure diagnostic. Exact-prefix output, overflow/failure/shutdown accounting
+and separate poll waits remain explicit; no measured-workflow behavior changes.
+Default production is unchanged. Local C checks pass60 collector scenarios and
+24 queue scenarios including sanitizer runs. Python integration and native
+comparison are pending user execution. Docs07/17/19/44 record procedures/semantics.
+
+## 2026-11-18 — Cloud002 identifies a four-vCPU login target
+
+Read-only cloud query succeeds with vault authentication. Inspected exact server
+identity and available compute-inhpc.large flavor:4vCPUs/18GiB, same aggregate
+setting and flavor disk/ephemeral/swap values as current2vCPU/16GiB medium.
+Saved a separate source-digest-bound resize plan. No VM was resized or flavor
+modified. Next use existing provider resize, verify actual eligible guest CPUs
+and new boot state, then run the prepared capacity diagnostic. Doc07 has details.
+
+## 2026-11-18 — Reuse FlexCluster cloud credentials for read-only resize planning
+
+The Mac CLI lacks an ambient auth URL; inspected the existing FlexCluster
+inventory/storage credential integration without reading secret values. Added
+Mac-delegated `server show`/`flavor list` inventory with redacted credential tasks,
+fresh reports and selected server fields. Prior portable fixtures cover identity
+gates and credential-free export. Tests and live metadata are pending. No resize,
+hyperthreading, service or FlexCluster configuration change has been made.
+
+## 2026-11-18 — Prepare capacity control without slowing generators to one CPU
+
+Added explicit two-CPU-mask administrative mode, prior regression fixtures and
+Linux real child multi-CPU affinity/restoration coverage. Four shared/split cells
+keep generator CPUs0–1 fixed and compare observer0–1 versus2–3. Current two-vCPU
+hosts fail before native scope creation; artifacts/services remain unchanged.
+Read-only cloud inventory and resource preparation are pending, as are portable
+and native checks. OpenStack sources distinguish guest topology from host CPU
+pinning; hyperthreading has not been implicated or changed. See docs07/44.
+
+## 2026-11-18 — CPU-placement001 has no native loss in either setup
+
+Verified source pins, expected work, helper identities/placements, restoration,
+native counts, write/pipe byte equality and EOF for all four cells. Shared and
+split cells each record100000/100000 opens with zero native errors/loss; a separate
+digest-bound review preserves the original report. Because both controls pass
+and all generators now share one CPU, no separation-only fix is established.
+Queue saturation and runnable waits remain visible. Next capacity comparison
+needs the original two-CPU generators and additional observer capacity on a larger
+test host; no hardware/service/workflow change has been made. Details in doc44.
+
+## 2026-11-18 — Prepare controlled CPU-placement comparison
+
+Added opt-in administrative controls and prior regression fixtures: four
+ordinary-storage cells in shared/split/split/shared order, fixed generator CPU,
+verified owned-helper placement and owner restoration. Generator timings remain
+visible because fixed affinity does not fix arrivals. No product capture path,
+service, scheduler or workflow change; no extra CPU capacity claimed. Portable,
+Linux regression and native outcomes are pending user execution. Doc07 records
+the reused artifacts and fresh request; final limitations await remediation and
+calibration rather than replacing them.
+
+## 2026-11-18 — Inspect all five CPU resource reports
+
+Verified requested hosts, driver digest, IDs, schema, monotonic intervals and CPU
+counter deltas; preserved source reports and wrote a separate digest-bound review.
+Every guest exposes two vCPUs. The current probe has no finite visible user.slice
+quota; the short baseline is mostly idle. These facts do not measure burst capture
+capacity or earlier collector settings. Next comparison must distinguish added
+capacity from placement, preserve producer allowance and retain native losses.
+No hardware, service or workload configuration was changed. See doc44.
+
+## 2026-11-18 — Prepare read-only resource baseline before a capacity comparison
+
+Added a source-pinned diagnostic for login and nodes4–7, with bounded file reads,
+explicit unavailable states and complete visible cgroup-v2 ancestor inspection.
+Regression fixtures cover CPU masks, ancestor limits, unsupported mount views,
+missing files, symlinks and non-regular inputs. Portable tests and native baseline
+are pending user execution. No CPU allocation, service, sensor or workflow change
+is made. Research recommendations are recorded in doc44; capacity and capture-path
+changes require evidence from the next controlled comparison.
+
+## 2026-11-18 — Pressure012 measures waiting; recover valid retained task counters
+
+Ordinary writes spend292ms elapsed/24ms CPU, with8233 lost events. Verified raw
+task counter semantics in kernel source: the diagnostic's auxiliary-switch gate
+was wrong. Corrected the Mac reader and added regression cases; the user reports
+that module passes. Separate digest-bound saved-data review recovers211ms collector and349ms
+reader-main-thread runnable wait without rewriting012 or rerunning the cluster.
+Output waiting and CPU contention are now observed; precise per-call blocked
+versus runnable time and the historical loss cause remain unproved.
+
+
 ## 2026-11-18 — Measure collector write waits and scheduling directly
 
 Prepared opt-in elapsed/CPU write timing with clock resolution/failure accounting,

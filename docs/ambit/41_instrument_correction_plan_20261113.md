@@ -1,5 +1,95 @@
 # Instrument correction plan — 2026-11-13
 
+Portable checkpoint — 2026-11-18: the user reports all seven focused handoff
+modules pass. Next commit/push/pull and build the shared runtime plus same-source
+control/candidate collectors using doc07. Wait for actual hashes before preparing
+fresh native comparison requests. Keep the existing VM size and original
+unrestricted generator allowance; no sensor promotion or loss fix is claimed.
+
+Current action — 2026-11-18: VM resize/SMT work is paused. Test the implemented
+opt-in native handoff candidate (doc07): bounded native queue/writer, explicit
+overflow/failure, joined shutdown and byte-prefix accounting; disable the existing
+Python prefetch queue for a matched16MiB payload budget. Keep original two-CPU
+generators unrestricted and continuous archive delivery enabled for the ordinary
+case. Local C byte/health/queue tests pass; Python integration and native checks
+are pending. Build control/candidate from the same source and use actual hashes
+with fresh private pressure IDs. No production promotion or historical missing
+event repair is claimed. Other observation/attribution gaps remain open.
+
+Latest checkpoint — 2026-11-18: cloud002 inspected. Exact login UUID and target
+compute-inhpc.large UUID are bound in the local resize plan (doc07):4vCPUs/18GiB,
+matching compute aggregate and flavor disk values. VM is still unchanged. Use
+the provider resize on this single VM, verify reachability and eligible CPUs in
+a fresh guest baseline, then run the prepared two-CPU-generator capacity control.
+Offered flavor does not guarantee quota or physical cores. Hyperthreading and
+compute-node configuration stay unchanged for this test.
+
+Immediate prerequisite — 2026-11-18: run the prepared Mac cloud inventory using
+FlexCluster's existing OpenStack credentials (doc07). Ambient CLI authentication
+is unavailable, but the existing inventory supports loading the configured vault.
+Tests and the live read are pending. Inspect exact VM/current/target flavors and
+restart implications before selecting a resource write. No new FlexCluster
+provisioning framework is required to gather these facts. Capacity-control code
+is prepared; current guests still expose two CPUs and cannot run its four-CPU mode.
+
+Current next action — 2026-11-18: run pressure regressions for the prepared
+two-CPU-generator capacity mode and inspect read-only OpenStack server/flavor
+inventory (doc07). Current login guest has only two CPUs; do not attempt the
+four-vCPU request until exact resource preparation is reviewed and complete.
+No resize, hyperthreading or service change is made. Test observer CPU availability
+separately from physical SMT policies; neither virtualization nor hyperthreading
+is established as the fault. Keep workloads unchanged and prior loss explicit.
+
+Latest result — 2026-11-18: CPU-placement001 inspected. All four shared/split
+cells record100000 opens with zero native loss/errors, correct helper placement
+and restored owner affinity. Both controls pass, so this is not evidence for a
+separation-only fix. Generators are restricted to one CPU versus the original
+two-CPU unrestricted test, and queues still saturate. Next capacity comparison
+must preserve two-CPU generators and add observer CPU availability, requiring a
+larger test host. No resize or measured-workflow pinning has been performed or
+selected. Retain original loss and other observation gaps; see doc44 for details.
+
+Immediate action — 2026-11-18: test the prepared diagnostic CPU-placement
+comparison (doc07). It holds generators on CPU0 and compares a one-CPU observer
+on CPU0 versus CPU1 in shared/split/split/shared order. Verify real placements,
+generator timing, native loss, output waits and archive closure. No hardware,
+service or real workflow change. Portable and native outcomes are pending;
+Linux-gated child tests must not be claimed passed from Mac skips. This is a
+placement experiment, not a new production fix or added-capacity test. Investigate
+reasonable remedies before deciding final paper limitations; missing required
+events must never become evidence of no exercised action.
+
+Latest checkpoint — 2026-11-18: all five CPU baseline reports inspected and
+digest-bound in a separate review. Login and nodes4–7 each expose two vCPUs;
+current probe user.slice is unlimited and the short idle baseline is97–100%
+idle. This does not explain earlier burst losses or inspect collector quotas.
+Next select a controlled capacity comparison; adding vCPUs requires separate
+approval and changing owned-process affinity alone tests placement, not added
+capacity. Keep diagnostic producer CPU allowance fixed and actual workload
+launching unchanged. No production fix is selected from idle snapshots.
+
+Current next action — 2026-11-18: run the bounded read-only resource check in
+doc07 on login and nodes4–7. It is prepared; portable and native checks are
+pending. Inspect actual visible CPU constraints before selecting one controlled
+capacity comparison, keeping the diagnostic producers' capacity fixed. Do not
+resize machines, change services/priorities, or choose another queue/storage
+rewrite from speculation. Research alternatives and tradeoffs are in doc44.
+This resource check does not close the other observation or attribution gaps.
+
+The checkpoints below retain the earlier investigation sequence; their next
+actions are superseded by the current action above.
+
+Current checkpoint after012: direct write clocks measure ordinary292ms elapsed/
+24ms CPU. Preserved task counters establish211ms collector and349ms recording
+main-thread runnable wait in the helper interval. The diagnostic wrongly gated
+task counters on an auxiliary kernel knob; its reader is corrected with passing
+user-run regressions and a fresh offline review of unchanged012 data. No cluster rerun or
+build is needed for that correction. Next performance action must target actual
+CPU/output waiting; do not select another speculative compiler/buffer/storage
+change. Do not claim per-call pipe blocking or historical event-loss attribution
+from differently bounded aggregate intervals. Other observer gaps remain open.
+
+
 Current next action: run portable checks for the implemented direct-write timing
 diagnostic, then build its opt-in C variant and use a fresh native pressure ID.
 Reuse Python604ab517... and BPF. Measure elapsed/CPU time inside output calls and
