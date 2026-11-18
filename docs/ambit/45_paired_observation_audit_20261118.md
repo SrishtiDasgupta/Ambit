@@ -1,5 +1,30 @@
 # Paired observation audit — 2026-11-18
 
+## Offline recording profile completed; fixed-block optimization pending verification
+
+Both diagnostic modes retained all100000 saved native records byte-for-byte
+(complete input/output SHA256 matches). The ordinary pass took804.90ms and
+668.13ms owner CPU, including startup/closure. Profiled hotspots locate repeated
+per-record transport/framing work. These are offline, backpressured timings
+without archive workers or kernel collection; they do not establish live capacity
+or repair any missing original events. Implemented a generic aligned-block path
+preserving the old per-record disk format and exact counts, with new equivalence
+and failure regressions. The user reports all eight requested portable modules
+pass; native verification remains pending. See doc44 for evidence and scope limits.
+
+## Pressure005: overlap works, but recording is still incomplete
+
+Verified report arithmetic against all three100000-open load witnesses:0 direct
+losses,34345 ordinary segmented and34344 held-ledger losses. Ordinary ingestion
+did not wait for publication queue space; forced-ledger slot wait was3.05ms
+despite675.55ms background enqueue. Both input queues filled and all submitted
+bytes closed. This is evidence of overlap, not of clean observation. The
+remaining loss cannot be explained by ledger wait alone in these cases.
+Prepared an offline profile using the complete saved direct stream, preserving
+native identity and checking exact input/output bytes; see doc44 for its limits.
+It has not run. The earlier workflow attribution, credential, argument and decoder
+gaps remain open; no old missing events are recovered or classified here.
+
 ## Pressure004 confirms remaining local publication wait
 
 Checked the fresh report:3627 direct losses,41855 segmented and44003 under

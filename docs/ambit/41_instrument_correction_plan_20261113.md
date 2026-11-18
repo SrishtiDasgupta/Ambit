@@ -1,5 +1,21 @@
 # Instrument correction plan — 2026-11-13
 
+Immediate checkpoint: exact offline replay completed and profiling locates
+repeated fixed-record processing. Implemented a generic aligned-block path with
+unchanged per-record storage bytes/counts. The user reports all eight requested
+fixed-block and adjacent storage/publication/transport/reader/capture/archive
+test modules pass. Next is a fresh Python build and matched native pressure comparison. Do not infer
+native capacity from the backpressured offline replay or increase buffers/threads
+to compensate; no workflow rerun or production promotion is admitted yet.
+
+Current checkpoint: pressure005 confirms background publication overlap, but
+ordinary/held-ledger losses remain34345/34344. Input memory still saturates even
+with zero ordinary publication-slot wait. Before further buffering, concurrency
+or native-sensor changes, run the prepared offline exact-byte recording-worker
+profile (doc44) against pressure005's saved direct control. No new build or
+workflow is needed. Use its processing/CPU evidence to select the next correction;
+do not promote the candidate or claim the historical130-event cause is proved.
+
 Immediate checkpoint: pressure004 has full write batches but still large losses
 and synchronous local commit waits. Ordered background publication, capped at
 two frozen segments, is implemented; the user reports all eight requested

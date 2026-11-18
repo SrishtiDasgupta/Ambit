@@ -1,5 +1,22 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Fixed-width block ingestion candidate — 2026-11-18
+
+`append_fixed_block` accepts only aligned bounded bytes with a trusted-owner
+record width. It emits exactly the existing8-byte length/payload frame for each
+individual record. Descriptor counts/ranges and archive iteration retain event
+multiplicity; blocks never substitute for events. No raw ABI, segment encoding,
+descriptor, context, SQLite or archive schema changes. Native semantic validation
+remains in collectors and replay; transport previously did not validate event
+fields and does not gain authority to infer them here.
+
+The fixed collector path avoids constructing/validating separate record objects
+and boundary lists repeatedly; short writes count only complete frames, using
+the declared width. JSONL/general records keep explicit boundaries with a shared
+write/error helper. Historical archives remain byte-compatible. Portable
+byte-equivalence/failure checks pass, as reported by the user for all eight
+requested modules; native qualification remains pending.
+
 ## Ordered background segment publication candidate — 2026-11-18
 
 `SegmentWriter` gains an optional trusted-owner `asynchronous_publication` mode;

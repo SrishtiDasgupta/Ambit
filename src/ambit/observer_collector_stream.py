@@ -130,6 +130,17 @@ class CollectorStream:
                 self._release()
 
     def _consume(self) -> None:
+        if self.encoding == 'fixed':
+            available = len(self.pending) - len(self.pending) % self.record_bytes
+            if available:
+                before = self.writer.count
+                try:
+                    self.writer.append_fixed_block(bytes(self.pending[:available]), self.record_bytes)
+                finally:
+                    admitted = self.writer.count - before
+                    self.records_written += admitted
+                    del self.pending[:admitted * self.record_bytes]
+            return
         offset = 0
         positions = []
         records = []

@@ -2,6 +2,46 @@
 
 ## Private native ingestion-pressure diagnostic — 2026-11-18
 
+The offline profile completed with byte-exact100000-record replay and identifies
+repeated fixed-record processing. The aligned-block candidate preserves existing
+record framing; before a fresh observer Python build, run:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_observer_fixed_block_storage.py \
+  tests/ambit/test_observer_segment_storage.py \
+  tests/ambit/test_observer_segment_publication.py \
+  tests/ambit/test_observer_collector_stream.py \
+  tests/ambit/test_observer_ingestion_pressure.py \
+  tests/ambit/test_observer_recording_worker.py \
+  tests/ambit/test_slurm_observer_continuous_capture.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+The user reports all eight modules pass. Next compare a fresh same-recipe native pressure
+run, retaining native artifact, buffer, load and publication settings. Offline
+replay timing is not a native capacity qualification.
+
+Pressure005 establishes background publication overlap but still loses records.
+The next diagnostic reuses the saved clean direct-file stream and the existing
+runtime; it starts no collector or workload and changes no service. From the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/obs-ingestion-profile-20261118-001.yml
+```
+
+It runs ordinary and profiled offline recording passes into fresh derived
+spools, checks complete input/output native-byte digests and saves
+`temp/obs-ingestion-profile-20261118-001.json`. No archive worker runs; the
+64KiB feeder may wait, unlike a live kernel event source. Use its function/CPU
+times diagnostically, never as live throughput or scientific measurements. The
+profiling implementation is source-pinned by the play and the runtime remains
+`465ed2ac33a2cb4c4ae32ea635375e2ea5204ba185124e49945527359770bc8e`.
+Two GiB local headroom and fresh output names are required. Preserve any failed
+attempt; do not repeat its ID.
+
 Pressure004 confirms batching but remains incomplete. The user reports all eight
 portable modules below pass for the background-local-publication candidate.
 These are its required checks before a fresh Python build:

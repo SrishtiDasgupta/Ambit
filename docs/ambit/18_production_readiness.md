@@ -1,5 +1,27 @@
 # AMBIT Production Readiness and Release Gates
 
+## Fixed-block candidate passes portable tests; native verification pending — 2026-11-18
+
+Both offline passes retained all100000 native records with matching complete
+input/output digests. Unprofiled owner804.90ms wall/668.13ms CPU includes startup
+and closure; this is not native capacity. Profiled `_consume`/`append_many` expose
+repeated per-record processing. Implemented an aligned fixed-width block path
+that preserves every existing on-disk record frame and count; no additional
+buffer or worker. The user reports all eight requested fixed-block/storage/
+publication/transport/pressure/reader/capture/archive test modules pass. Next is
+a fresh Python bundle and native comparison; no operating point is promoted.
+
+## Pressure005 publication overlaps correctly; native loss remains — 2026-11-18
+
+Losses were0 direct,34345 segmented and34344 ledger-contended; all100000
+attempts per case are accounted for. Ordinary ingestion had zero publication-slot
+wait; the deliberately held ledger added only3.05ms slot wait despite675.55ms
+background enqueue. The two-publication bound and source closure held. Both16MiB
+pipe queues still filled, so this is not a clean-source pass. Do not promote or
+rerun workflows on that basis. Prepared an offline byte-exact recording-worker
+profile from the saved clean direct control to distinguish processing costs from
+live delivery. It has not run; no further product behavior changes. See doc44.
+
 ## Pressure004 still incomplete; background publication passes portable checks — 2026-11-18
 
 Native losses:3627 direct,41855 segmented,44003 ledger-contended; all100000

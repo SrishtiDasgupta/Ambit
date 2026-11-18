@@ -2,6 +2,75 @@
 
 Date: 2026-11-17.
 
+## Offline profile identifies repeated fixed-record processing — 2026-11-18
+
+Inspected `obs-ingestion-profile-20261118-001.json`. Both offline modes replayed
+all100000 records/67200000 native bytes; feeder and output digests independently
+match `9cbc8a84c9c414dbe33079448eb576d6565ab9513a6d9bc424646de5d18721e4`.
+Unprofiled recording took804.90ms including startup/EOF closure and668.13ms
+owner-process CPU including its threads. The host exposes two logical CPUs.
+There were no archive workers; the64KiB feeder was allowed to wait, so this is
+not live capture capacity or a workflow loss rate.
+
+The profiled main thread spent0.920s cumulatively in `_consume`, including0.726s
+in `append_many`; these nested times must not be added. It made about918000
+`len` calls and100000 header packs. Profiling adds overhead; use these to locate
+repeated record splitting, validation, boundary construction and count loops,
+not as ordinary timing estimates. Native completeness remains unestablished.
+
+Implemented a generic fixed-width block path for the existing declared binary
+ABIs. It validates alignment/bounds once per input block, reuses the constant
+record-length header and computes segment placement and completed-frame counts
+arithmetically. The stored format remains exactly one8-byte length plus original
+payload per record. This does not reinterpret event fields, deduplicate records,
+change multiplicity or introduce a block-as-event count. JSONL keeps its general
+record path; both paths share short-write/error accounting.
+
+New regressions compare complete segment bytes, hashes, ranges, record counts
+and archived occurrences with the reference variable-record writer, under both
+synchronous and ordered background publication. They cover small/fixed native
+widths, an oversized individual record, invalid/misaligned blocks and a real
+short write followed by ENOSPC with exact unadmitted-tail preservation. These
+and adjacent tests pass, as reported by the user for all eight requested modules.
+No memory, thread, disk-format, sensor or workflow setting changes are made. A fresh Python
+bundle and matched native pressure check must establish any actual improvement.
+
+## Pressure005: publication wait removed from ordinary ingestion; loss remains — 2026-11-18
+
+Inspected pressure005: direct recording submitted all100000 events; ordinary
+segmented recording submitted65655/lost34345; the deliberately held ledger
+submitted65656/lost34344. In both segmented cases, written/submitted counts match
+and submitted plus reservation losses account for all100000 independently
+declared opens; ABI, write and pending errors are zero. Both16MiB input queues
+fill and then drain to EOF; publication high-water is2, within the bound.
+
+The ordinary case reports zero wait for a publication slot and maximum ingestion
+poll28.32ms, despite background seal101.67ms. The held-ledger case reports only
+3.05ms publication-slot wait and ingestion poll20.55ms, despite background enqueue
+675.55ms. This demonstrates correct overlap in these controls, but neither case
+passes native completeness. The almost identical losses under normal/held ledger
+mean the remaining loss is not explained by ledger wait alone. It would be
+incorrect to promote this release or attribute all remaining loss to storage
+durability. These are single stress trials, not a workflow loss rate or proof of
+the historical130 missing events' cause.
+
+Before another production change, prepared a fresh **offline** timing diagnostic
+using the complete100000-record direct-file control from pressure005. It verifies
+the original case manifest, source digest and full replay output digest, then
+runs the same recording worker without and with a Python function profiler. The
+feeder supplies saved bytes in64KiB blocks and may wait for its consumer; there
+is no live kernel ring, native collector, cgroup mutation, new workload or archive
+delivery in this check. Source/native identity stays historical with fresh derived
+storage generations. Profiler timings include overhead and cover the main thread;
+process CPU additionally includes the reader/publication threads. This separates
+recording costs from live per-record delivery and does not establish native
+capture capacity. The private implementation/play are
+`temp/obs-ingestion-profile-20261118-001.{py,yml}`; neither has run.
+
+Use the existing verified465ed2ac... runtime; no rebuild or further buffer/thread
+change is required. Inspect the function/CPU timings before choosing the next
+correction. All original and diagnostic evidence remains unchanged.
+
 ## Pressure004: full batches, synchronous commit remains; candidate correction — 2026-11-18
 
 Inspected pressure004 and checked all100000 declared opens per case against

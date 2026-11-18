@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from collections import deque
+from bisect import bisect_right
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import fcntl
@@ -437,6 +438,74 @@ class SegmentWriter:
     def append(self, record: bytes) -> None:
         self.append_many((record,))
 
+    def _open_segment(self) -> None:
+        if self.fd is None:
+            self.active=self.directory/f'{self.ordinal:020d}.partial'
+            self.fd=os.open(self.active,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+            self.opened_at=time.monotonic();self.digest=hashlib.sha256()
+            self.bytes=0;self.records=0
+
+    def _write_frames(self, framed: bytes, *, boundaries: list[int] | None = None,
+                      fixed_frame_bytes: int | None = None) -> None:
+        if (boundaries is None) == (fixed_frame_bytes is None):
+            raise ValueError('exactly one frame boundary representation is required')
+        offset = admitted = 0
+        view = memoryview(framed)
+        try:
+            while offset < len(framed):
+                try: n = os.write(self.fd, view[offset:])
+                except InterruptedError: continue
+                if n <= 0: raise OSError('short segment write')
+                self.digest.update(view[offset:offset + n])
+                self.bytes += n
+                offset += n
+                if fixed_frame_bytes is not None:
+                    complete = offset // fixed_frame_bytes
+                else:
+                    assert boundaries is not None
+                    complete = bisect_right(boundaries, offset)
+                self.records += complete - admitted
+                self.count += complete - admitted
+                admitted = complete
+        except BaseException:
+            self.failed = True
+            raise
+        finally:
+            view.release()
+        self.write_batches += 1
+
+    def append_fixed_block(self, block: bytes, record_bytes: int) -> None:
+        """Frame an aligned native block without repeated per-record validation.
+
+        Framing width is selected by the trusted owner's declared native ABI.
+        This interprets no event fields and produces the exact existing disk
+        format: one eight-byte length and original payload per native record.
+        """
+        if (type(record_bytes) is not int or not 1 <= record_bytes <= MAX_RECORD
+                or not isinstance(block, bytes) or not 0 < len(block) <= MAX_RECORD + 65536
+                or len(block) % record_bytes or len(block) // record_bytes > 65536):
+            raise ValueError('invalid or unaligned fixed native block')
+        count = len(block) // record_bytes
+        frame_bytes = 8 + record_bytes
+        header = struct.pack('!Q', record_bytes)
+        with self.lock:
+            self._check_publications()
+            if self.closed or self.failed:
+                raise ValueError('storage writer is closed or failed')
+            index = 0
+            while index < count:
+                if self.fd is not None and (self.bytes + frame_bytes > self.segment_bytes
+                        or time.monotonic() - self.opened_at >= self.interval):
+                    self._seal()
+                self._open_segment()
+                take = min(count - index, max(1, (self.segment_bytes - self.bytes) // frame_bytes))
+                first = index * record_bytes
+                end = (index + take) * record_bytes
+                framed = b''.join(header + block[position:position + record_bytes]
+                    for position in range(first, end, record_bytes))
+                self._write_frames(framed, fixed_frame_bytes=frame_bytes)
+                index += take
+
     def append_many(self, records: list[bytes] | tuple[bytes, ...]) -> None:
         """Write a bounded input batch, preserving each record's existing frame.
 
@@ -457,11 +526,7 @@ class SegmentWriter:
                 if self.fd is not None and (self.bytes + 8 + len(records[index]) > self.segment_bytes
                         or time.monotonic() - self.opened_at >= self.interval):
                     self._seal()
-                if self.fd is None:
-                    self.active=self.directory/f'{self.ordinal:020d}.partial'
-                    self.fd=os.open(self.active,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
-                    self.opened_at=time.monotonic();self.digest=hashlib.sha256()
-                    self.bytes=0;self.records=0
+                self._open_segment()
                 end = index
                 size = 0
                 while end < len(records):
@@ -478,24 +543,7 @@ class SegmentWriter:
                 for record in records[index:end]:
                     boundary += 8 + len(record)
                     boundaries.append(boundary)
-                offset = 0
-                admitted = 0
-                try:
-                    while offset < len(framed):
-                        try: n = os.write(self.fd, memoryview(framed)[offset:])
-                        except InterruptedError: continue
-                        if n <= 0: raise OSError('short segment write')
-                        self.digest.update(memoryview(framed)[offset:offset + n])
-                        self.bytes += n
-                        offset += n
-                        while admitted < len(boundaries) and boundaries[admitted] <= offset:
-                            self.records += 1
-                            self.count += 1
-                            admitted += 1
-                except BaseException:
-                    self.failed = True
-                    raise
-                self.write_batches += 1
+                self._write_frames(framed, boundaries=boundaries)
                 index = end
 
     def rotate_if_due(self, *, now: float | None = None) -> bool:

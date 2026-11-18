@@ -1,5 +1,34 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Fixed-block candidate passes portable compatibility and lifecycle checks
+
+The user reports all eight requested fixed-block, segment storage/publication,
+collector transport, pressure, recording-worker, continuous-capture and zipapp
+modules pass. These include exact reference-format/archive equivalence and partial
+write accounting. Next is a fresh observer Python bundle and the unchanged native
+pressure comparison under a new ID. No native improvement or workflow readiness
+is claimed from portable checks alone.
+
+## 2026-11-18 — Offline replay is exact; profile drives fixed-block processing candidate
+
+Inspected both replay passes: all100000 records and the complete native-byte
+digest match. Unprofiled owner took804.90ms wall/668.13ms CPU on a two-CPU host,
+including startup/closure. Profiled costs locate repeated record splitting,
+validation and framing/count loops. Implemented a generic aligned fixed-block
+path retaining exact per-record frames, counts and failure semantics. Added
+reference-byte/archive equivalence and partial-write tests; these and native
+checks are pending. No new worker, buffer, format, sensor or workflow change.
+
+## 2026-11-18 — Pressure005 confirms overlap but not complete recording
+
+Inspected the source-bound report:0 direct losses,34345 ordinary segmented and
+34344 held-ledger losses, all attempts accounted for. Ordinary publication-slot
+wait0 and held-ledger wait3.05ms establish overlap; both input queues still fill.
+Prepared offline byte-exact replay/profiling of the saved clean direct control,
+using the same465ed2ac... runtime without collectors, workflows or archive
+delivery. That diagnostic has not run. No further production change is made
+before inspecting CPU/function evidence; no completeness/promotion claim.
+
 ## 2026-11-18 — Background local publication passes portable lifecycle tests
 
 The user reports all eight requested publication, storage, pressure, transport,
