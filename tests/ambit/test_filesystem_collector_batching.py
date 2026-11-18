@@ -4,6 +4,7 @@ This exercises userspace transport and shutdown, not Linux hook qualification.
 """
 from pathlib import Path
 import json
+import os
 import shutil
 import subprocess
 
@@ -12,6 +13,19 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 COLLECTOR = ROOT / "src/ambit/sensors/filesystem/filesystem_collector_v01.c"
+
+
+@pytest.mark.parametrize('selection', ['1', '3', '-O2', '2 -fanything'])
+def test_build_rejects_unsupported_optimization_before_creating_artifacts(tmp_path, selection):
+    scripts = tmp_path / 'scripts'
+    scripts.mkdir()
+    script = scripts / 'prepare_filesystem_collector_v01.sh'
+    shutil.copy2(ROOT / 'scripts' / script.name, script)
+    result = subprocess.run([str(script), 'rejected-optimization'], capture_output=True,
+        text=True, timeout=5, env={**os.environ, 'AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION': selection})
+    assert result.returncode == 2
+    assert 'must be default, 0 or 2' in result.stderr
+    assert not (tmp_path / 'build').exists()
 
 HARNESS = r'''
 #define _POSIX_C_SOURCE 200809L
@@ -134,15 +148,15 @@ int main(int argc, char **argv) {
 '''
 
 
-@pytest.fixture(scope="module")
-def collector(tmp_path_factory):
+@pytest.fixture(scope="module", params=["-O0", "-O2"], ids=["unoptimized", "optimized"])
+def collector(tmp_path_factory, request):
     compiler = shutil.which("cc")
     if compiler is None:
         pytest.skip("C compiler required")
     directory = tmp_path_factory.mktemp("filesystem-collector-batch")
     source, binary = directory / "harness.c", directory / "harness"
     source.write_text(HARNESS.replace("COLLECTOR_PATH", str(COLLECTOR)))
-    compiled = subprocess.run([compiler, "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+    compiled = subprocess.run([compiler, "-std=c11", request.param, "-Wall", "-Wextra", "-Werror", "-pedantic",
                                str(source), "-o", str(binary)], capture_output=True, text=True)
     assert compiled.returncode == 0, compiled.stderr
     return binary

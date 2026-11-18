@@ -1,5 +1,32 @@
 # AMBIT Deployment Design
 
+## Same-source optimized collector candidate after010 — 2026-11-18
+
+Pressure010 did not establish delayed uploading as a fix. Keep the current
+production storage design. Run the expanded collector regression on the Mac:
+
+```bash
+.venv/bin/python -m pytest -q tests/ambit/test_filesystem_collector_batching.py
+```
+
+It compiles/runs both O0 and O2 variants with actual file/pipe/error checks, plus
+safe build-option rejection. After commit/push/pull, build on White Lion:
+
+```bash
+AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION=2 \
+  ./scripts/prepare_filesystem_collector_v01.sh 20261118-output-batch-o2-001
+```
+
+Retain the new collector executable hash, source manifest and provenance.
+No vmlinux/BPF or observer Python rebuild is required. Reuse the604ab517... Python
+archive from `slurm-observer-20261118-delivery-isolation-001` and the unchanged
+installed BPF in the next four-case pressure test. Choose a fresh ID (planned011
+only if unused), override candidate C path/hash with this build's actual values,
+and use the normal Mac wrapper with explicit login-only limit. Never guess the
+new hash or reuse an attempted ID. This changes compilation only; collector
+logic, buffers, CPU allocation, workload and storage policy stay fixed.
+
+
 ## Delivery-isolation comparison after pressure009 — 2026-11-18
 
 Run on the Mac before committing/building:

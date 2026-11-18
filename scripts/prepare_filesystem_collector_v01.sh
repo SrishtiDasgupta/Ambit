@@ -12,6 +12,13 @@ fi
 case "$1" in
     ""|.|..|*[!A-Za-z0-9._-]*) echo "unsafe build label" >&2; exit 2 ;;
 esac
+optimization=${AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION:-default}
+case "$optimization" in
+    default) optimization_flag= ;;
+    0) optimization_flag=-O0 ;;
+    2) optimization_flag=-O2 ;;
+    *) echo "AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION must be default, 0 or 2" >&2; exit 2 ;;
+esac
 staging_directory="$project_root/build/filesystem-collector-$1"
 if [ "$(uname -s)" != Linux ]; then
     echo "filesystem collector preparation requires Linux" >&2
@@ -42,10 +49,11 @@ provenance="$temporary_directory/build-provenance.txt"
         src/ambit/sensors/filesystem/filesystem_bpf_load_v01.c
 ) > "$temporary_directory/runtime-source-SHA256SUMS"
 libbpf_flags=$(pkg-config --cflags --libs libbpf)
-# Keep the existing full-sensor C recipe: batching is the experimental change.
-# libbpf's pkg-config compiler/linker flags are intentionally split.
+# Default keeps the existing full-sensor recipe. Optimization is an explicit,
+# recorded experiment; the optional flag is selected only by the whitelist above.
+# libbpf's pkg-config flags and the optional single optimization flag are split.
 # shellcheck disable=SC2086
-cc -std=c11 -Wall -Wextra -Werror -pedantic -I "$source_directory" \
+cc -std=c11 $optimization_flag -Wall -Wextra -Werror -pedantic -I "$source_directory" \
     "$source_directory/filesystem_collector_v01.c" \
     "$source_directory/filesystem_runtime_v01.c" \
     "$source_directory/filesystem_bpf_load_v01.c" \
@@ -55,7 +63,9 @@ file "$collector" | grep -F 'ELF 64-bit' >/dev/null
 {
     echo 'schema=ambit.filesystem-collector-build/v0.1'
     echo "build_label=$1"
-    echo 'compiler_flags=-std=c11 -Wall -Wextra -Werror -pedantic'
+    echo "compiler_optimization=$optimization"
+    echo "compiler_flags=-std=c11 ${optimization_flag:+$optimization_flag }-Wall -Wextra -Werror -pedantic"
+    echo "build_script_sha256=$(sha256sum "$script_directory/prepare_filesystem_collector_v01.sh" | cut -d ' ' -f 1)"
     echo 'output_batch_records=64'
     echo 'bpf_object=not-built-use-explicitly-pinned-existing-object'
     echo "collector_sha256=$(sha256sum "$collector" | cut -d ' ' -f 1)"

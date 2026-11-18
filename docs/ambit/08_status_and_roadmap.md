@@ -1,5 +1,17 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Pressure010 inspected; test compiler optimization independently
+
+Direct/concurrent/deferred/held-ledger losses564/6242/14705/4318, fully accounted;
+neither ordinary nor deferred input queue fills. This does not support adopting
+deferred production uploads. Next small candidate compiles the same collector
+sources with explicit-O2, retaining batching and all native/Python settings.
+Whitelisted build selection and provenance implemented; O0/O2 compiled harnesses
+pass all nine scenarios each with exact expected bytes/order. The user reports
+the expanded collector pytest module passes. Native optimized build/comparison
+pending. No observer-runtime rebuild or promotion.
+
+
 ## 2026-11-18 — Delivery-isolation diagnostic prepared
 
 Added a fourth pressure control: finish and validate local recording, then start

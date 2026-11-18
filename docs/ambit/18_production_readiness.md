@@ -1,5 +1,18 @@
 # AMBIT Production Readiness and Release Gates
 
+## Pressure010 rejects premature deferred-delivery adoption — 2026-11-18
+
+Report accounting checks pass; losses564 direct/6242 concurrent/14705 deferred/
+4318 held-ledger, with no ABI/write/pending/runtime errors. Concurrent and deferred
+queues do not fill. Upload removal is not established as a fix; keep production
+continuous delivery and the native completeness gate open. Prepared explicit-O2
+build of unchanged collector logic, with default recipe preserved and provenance
+recording the selection. Eighteen compiled local C scenarios pass across O0/O2
+with independent expected-byte checks. The user reports the expanded collector
+pytest module passes. Native build/comparison remain pending; no service
+promotion, workflow rerun or recovered events.
+
+
 ## Delivery isolation comparison implemented; execution pending — 2026-11-18
 
 After009 confirmed ordinary loss and queue saturation, added one bounded

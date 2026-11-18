@@ -1,5 +1,16 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Explicit collector compiler optimization candidate — 2026-11-18
+
+The C-only build records `compiler_optimization`, exact C flags and build-script
+SHA256 in its text provenance. `default` preserves the old no-explicit-optimization
+recipe; only explicit0 or2 selects `-O0`/`-O2`. No arbitrary compiler flag string
+is accepted. No raw ABI, terminal, profile, framing, archive, pressure report or
+normalization schema changes. An optimized binary needs a new executable hash;
+source identities and explicit candidate runtime provenance remain independently
+pinned. Local byte/error regressions are not native capacity qualification.
+
+
 ## Administrative delivery isolation — 2026-11-18
 
 Pressure report `ambit.observer-ingestion-pressure/v0.2` has four ordered cases:

@@ -1,5 +1,37 @@
 # Continuous observation storage and concurrent transfer
 
+## Pressure010: deferred delivery is not established as the fix — 2026-11-18
+
+Checked the four-case v0.2 report, artifact identities,100000-attempt accounting,
+native written/received totals and all segmented pipe byte/EOF counts. Losses:
+564 direct,6242 concurrent delivery,14705 deferred delivery,4318 injected ledger
+hold. All native ABI/write/pending/runtime error counts are zero. Deferred case
+has no delivery workers during load and retains a pinned closure checkpoint;
+the diagnostic's subsequent closure/archive gate completed. Concurrent and
+deferred queues peak11517728 and5476352 bytes, below16MiB, with zero input-budget
+or publication-slot wait. Thus loss persists without observed downstream queue
+saturation and without concurrent upload processes. This single comparison does
+not establish removal of concurrent delivery as a fix, prove that delivery is
+harmless, or isolate a sole historical cause. Keep continuous production delivery.
+
+The existing collector build recipe uses no explicit C optimization flag. Next
+test explicit `-O2` compilation of the same native collector/runtime sources;
+keep64-record batching, BPF, Python runtime604ab517..., host, buffers and all four
+diagnostic cases unchanged. The C-only build accepts a whitelisted
+`AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION=2` setting, recording optimization,
+compiler flags and build-script hash in provenance. Default recipe remains
+unchanged; no installed binary or service is modified. This is a controlled
+processing-overhead candidate, not an established native loss correction.
+
+Compiled and executed the actual collector harness at `-O0` and `-O2`: all nine
+scenarios pass at each setting, and successful outputs match independently
+constructed bytes/order. Strict warnings pass; shell syntax and unsafe flag
+rejection checked. The portable pytest module now exercises both settings and
+unsupported selections; the user reports that module passes. The optimized
+native build/comparison remain pending. No observer Python rebuild, storage redesign or CPU upgrade is
+needed for this candidate. Old missing events remain unrecoverable.
+
+
 ## Isolate delivery activity after009 — implemented, tests/native comparison pending
 
 The pressure driver now has a fourth explicit control,

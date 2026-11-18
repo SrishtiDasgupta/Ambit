@@ -1,5 +1,14 @@
 # Instrument correction plan — 2026-11-13
 
+Current next action after010: run the collector regression module at both O0/O2,
+then build the same C collector with explicit optimization and test it in the
+existing four-case pressure procedure. Loss persists without uploads and without
+input saturation, so do not adopt deferred production delivery or redesign storage
+from this result. Keep BPF, runtime604ab517..., buffers, CPU allocation and load
+fixed. Eighteen compiled C scenarios already pass locally; pytest/native checks
+remain pending. This tests processing overhead, not a proved sole loss cause.
+
+
 Current next action: run portable tests for the implemented delivery-isolation
 comparison, commit/push/pull, and build a fresh observer Python archive. The new
 fourth control uses the same local recording path with no delivery processes

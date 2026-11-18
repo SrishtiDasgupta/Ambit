@@ -1,5 +1,16 @@
 # Paired observation audit — 2026-11-18
 
+## Pressure010: removal of uploads does not establish complete observation
+
+Checked report identities and attempt/output/pipe counts: losses564 direct,
+6242 ordinary,14705 deferred,4318 held-ledger. Native ABI/write/pending/runtime
+errors are zero; ordinary/deferred queues do not fill. Deferred capture genuinely
+has no upload workers during load, yet still loses native events. This is not
+evidence to adopt deferred production uploads or repair old traces. Next controlled
+candidate tests explicit-O2 compilation with unchanged collector logic; all18
+compiled O0/O2 harness scenarios pass locally. Native improvement is pending.
+
+
 ## Pressure009 repeat remains a diagnostic, not repaired workflow evidence
 
 Same batching candidate:0 direct/9290 ordinary/0 held-ledger losses,100000 attempts
