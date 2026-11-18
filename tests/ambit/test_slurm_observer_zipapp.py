@@ -1,5 +1,7 @@
 """Build/replay the actual complete archive rather than a fixture entry point."""
 from pathlib import Path
+import json
+import os
 import subprocess
 import sys
 import zipfile
@@ -10,6 +12,27 @@ from src.ambit.slurm_observer_zipapp import build_slurm_observer_zipapp
 
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.parametrize('overflow', [False, True])
+def test_complete_archive_audits_policy_bound_native_files_not_just_help(tmp_path, overflow):
+    from tests.ambit.test_observer_reconstructed_audit import recording_reconstruction, CAPTURE_PIN
+    root, pin = recording_reconstruction(tmp_path, overflow=overflow)
+    archive = tmp_path / 'analysis.pyz'
+    build_slurm_observer_zipapp(ROOT, archive)
+    output = tmp_path / 'source-health.json'
+    result = subprocess.run([sys.executable, '-I', '-S', '-c',
+        'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); '
+        'runpy.run_module("src.ambit.observer_reconstructed_audit",run_name="__main__")',
+        str(archive), '--replay', str(root), '--replay-manifest-sha256', pin,
+        '--capture-manifest-sha256', CAPTURE_PIN, '--output', str(output),
+        '--trusted-uid', str(os.geteuid())], cwd=tmp_path, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    report = json.loads(output.read_bytes())
+    assert report['all_sources_replayed'] is True
+    assert report['all_sources_clean'] is (not overflow)
+    assert report['filesystem_output_health']['clean'] is (not overflow)
+    assert report['measurement_complete'] is False
 
 
 def test_service_archive_is_reproducible_complete_and_importable(tmp_path):

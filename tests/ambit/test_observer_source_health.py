@@ -72,6 +72,33 @@ def sources(tmp_path):
     return profile, binding, terminal, payloads
 
 
+@pytest.mark.parametrize('overflow', [False, True])
+def test_direct_health_audit_includes_recording_queue_health(tmp_path, overflow):
+    import hashlib
+    from src.ambit.observer_capture_storage import decode_filesystem_queue_health
+    from tests.ambit.test_observer_recording_policy import policy, queue
+    profile, binding, terminal, payloads = sources(tmp_path)
+    profile['recording_policy'] = policy()
+    native = payloads['filesystem/collector-terminal.json']
+    count = json.loads(native)['events_written']
+    counters = dict(queue(), accepted_bytes=count * 672, written_bytes=count * 672,
+                    maximum_queued_bytes=count * 672, overflow_failures=int(overflow))
+    stdout = b'AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 ' + encoded(counters)
+    health = decode_filesystem_queue_health(stdout, events_written=count)
+    health.update(collector_stdout_sha256=hashlib.sha256(stdout).hexdigest(),
+                  collector_terminal_sha256=hashlib.sha256(native).hexdigest())
+    payloads['filesystem/collector.stdout'] = stdout
+    payloads['filesystem/collector-output-health.json'] = encoded(health)
+    terminal['filesystem_output_health'] = health
+    result = audit_native_sources(profile, binding, terminal, payloads)
+    assert result['all_sources_replayed'] is True
+    assert result['all_sources_clean'] is (not overflow)
+    assert result['filesystem_output_health'] == health
+    payloads['filesystem/collector-output-health.json'] = encoded(dict(health, clean=not health['clean']))
+    with pytest.raises(ValueError, match='queue health'):
+        audit_native_sources(profile, binding, terminal, payloads)
+
+
 def test_valid_native_schemas_are_replayed_without_claiming_workflow_or_platform_qualification(tmp_path):
     result = audit_native_sources(*sources(tmp_path))
     assert result['all_sources_replayed'] is True, result

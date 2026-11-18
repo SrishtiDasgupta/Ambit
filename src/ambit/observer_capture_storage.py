@@ -1,7 +1,7 @@
 """Observer-owned isolated recording readers and bounded transfer supervision."""
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 import hashlib
 import json
 import math
@@ -64,6 +64,32 @@ def decode_filesystem_queue_health(payload: bytes, *, events_written: int) -> di
         and value['written_bytes'] == events_written * 672)
     return dict(schema_version='ambit.observer-filesystem-output-health/v0.1', clean=clean,
         counters=value, memory_bytes_are_durable=False, measurement_complete=False)
+
+
+def verify_filesystem_output_evidence(profile: dict, terminal: dict,
+                                      payloads: Mapping[str, bytes]) -> dict | None:
+    """Verify optional handoff evidence identically in reconstruction and audit."""
+    selected = profile.get('recording_policy')
+    recording = None if selected is None else decode_recording_policy(selected)
+    stdout_name = 'filesystem/collector.stdout'
+    health_name = 'filesystem/collector-output-health.json'
+    if recording is not None and recording['filesystem_output_mode'] == 'native-async-v0.1':
+        stdout = payloads[stdout_name]
+        native = payloads['filesystem/collector-terminal.json']
+        health = decode_filesystem_queue_health(stdout, events_written=json.loads(native)['events_written'])
+        health.update(collector_stdout_sha256=hashlib.sha256(stdout).hexdigest(),
+                      collector_terminal_sha256=hashlib.sha256(native).hexdigest())
+        if (json.loads(payloads[health_name]) != health or terminal.get('filesystem_output_health') != health
+                or (not health['clean'] and terminal.get('capture_lifecycle_complete') is True)):
+            raise ValueError('filesystem queue health replay disagrees')
+        return health
+    if recording is not None and stdout_name not in payloads:
+        raise ValueError('filesystem output evidence is missing')
+    if (health_name in payloads or terminal.get('filesystem_output_health') is not None
+            or (stdout_name in payloads and any(line.startswith(b'AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 ')
+                for line in payloads[stdout_name].splitlines()))):
+        raise ValueError('filesystem output mode replay disagrees')
+    return None
 
 
 def decode_storage_policy(value: dict) -> dict:

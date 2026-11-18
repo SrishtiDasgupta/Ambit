@@ -58,6 +58,67 @@ def audit(root, pin, output, **kwargs):
         capture_manifest_sha256=CAPTURE_PIN, trusted_uid=os.geteuid(), **kwargs)
 
 
+def recording_reconstruction(tmp_path, *, overflow=False):
+    from tests.ambit.test_observer_recording_policy import policy, queue
+    from src.ambit.observer_capture_storage import decode_filesystem_queue_health
+    root, _ = reconstructed(tmp_path)
+    profile = json.loads((root / 'capture-profile.json').read_bytes())
+    profile['recording_policy'] = policy()
+    native = (root / 'filesystem/collector-terminal.json').read_bytes()
+    count = json.loads(native)['events_written']
+    counters = dict(queue(), accepted_bytes=count * 672, written_bytes=count * 672,
+                    maximum_queued_bytes=count * 672, overflow_failures=int(overflow))
+    stdout = b'AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 ' + encoded(counters)
+    health = decode_filesystem_queue_health(stdout, events_written=count)
+    health.update(collector_stdout_sha256=hashlib.sha256(stdout).hexdigest(),
+                  collector_terminal_sha256=hashlib.sha256(native).hexdigest())
+    terminal = json.loads((root / 'capture-terminal.json').read_bytes())
+    terminal['filesystem_output_health'] = health
+    changes = {'capture-profile.json': encoded(profile), 'capture-terminal.json': encoded(terminal),
+        'filesystem/collector.stdout': stdout, 'filesystem/collector-output-health.json': encoded(health)}
+    for name, payload in changes.items():
+        path = root / name
+        if path.exists(): path.chmod(0o600)
+        path.write_bytes(payload)
+        path.chmod(0o400)
+    return root, seal(root)
+
+
+@pytest.mark.parametrize('overflow', [False, True])
+def test_recording_queue_evidence_replays_native_sources_and_keeps_loss(tmp_path, overflow):
+    root, pin = recording_reconstruction(tmp_path, overflow=overflow)
+    before = {str(p): p.read_bytes() for p in root.rglob('*') if p.is_file()}
+    result = audit(root, pin, tmp_path / 'health.json')
+    assert result['all_sources_replayed'] is True
+    assert result['all_sources_clean'] is (not overflow)
+    assert result['filesystem_output_health']['clean'] is (not overflow)
+    assert result['filesystem_output_health']['counters']['overflow_failures'] == int(overflow)
+    assert before == {str(p): p.read_bytes() for p in root.rglob('*') if p.is_file()}
+
+
+@pytest.mark.parametrize('mutation', ['sidecar', 'terminal', 'missing', 'undeclared', 'foreign'])
+def test_recording_queue_resealed_disagreement_never_publishes(tmp_path, mutation):
+    root, _ = recording_reconstruction(tmp_path)
+    if mutation == 'missing':
+        (root / 'filesystem/collector.stdout').unlink()
+    else:
+        name = {'sidecar': 'filesystem/collector-output-health.json',
+                'terminal': 'capture-terminal.json', 'undeclared': 'capture-profile.json',
+                'foreign': 'filesystem/unrecognized.json'}[mutation]
+        path = root / name
+        value = json.loads(path.read_bytes()) if path.exists() else {}
+        if mutation == 'sidecar': value['counters']['accepted_bytes'] += 672
+        elif mutation == 'terminal': value['filesystem_output_health']['counters']['written_bytes'] += 672
+        elif mutation == 'undeclared': value.pop('recording_policy')
+        if path.exists(): path.chmod(0o600)
+        path.write_bytes(encoded(value))
+        path.chmod(0o400)
+    output = tmp_path / 'health.json'
+    with pytest.raises((ValueError, KeyError)):
+        audit(root, seal(root), output)
+    assert not output.exists()
+
+
 def test_file_audit_preserves_inputs_and_publishes_distinct_source_health(tmp_path):
     root, pin = reconstructed(tmp_path)
     before = {str(p): p.read_bytes() for p in root.rglob('*') if p.is_file()}

@@ -99,7 +99,13 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
                 or set(restored.get('sources', {})) != set(_CHANNELS)):
             raise ValueError('reconstruction source binding disagrees')
         allowed = {'replay.json', 'capture-profile.json', 'capture-binding.json',
-                   'capture-terminal.json', 'capture-storage-report.json'}
+                   'capture-terminal.json', 'capture-storage-report.json',
+                   'filesystem/collector.stdout'}
+        profile = json.loads(payloads['capture-profile.json'])
+        recording = profile.get('recording_policy')
+        async_output = recording is not None and recording.get('filesystem_output_mode') == 'native-async-v0.1'
+        if async_output:
+            allowed.add('filesystem/collector-output-health.json')
         for channel in _CHANNELS:
             raw = channel + '/' + ('events.jsonl' if channel in ('process', 'success') else
                 'filesystem.raw' if channel == 'filesystem' else 'events.raw')
@@ -125,7 +131,6 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
                 'collector-terminal.json', 'terminal.json', 'collector.stderr'))
         if not set(pins) <= allowed:
             raise ValueError('unexpected reconstructed input member')
-        profile = json.loads(payloads['capture-profile.json'])
         binding = json.loads(payloads['capture-binding.json'])
         terminal = json.loads(payloads['capture-terminal.json'])
         result = audit_native_sources(profile, binding, terminal, payloads)

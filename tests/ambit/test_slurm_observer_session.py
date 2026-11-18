@@ -327,3 +327,28 @@ def test_retained_audit_uses_the_activated_driver_pin_not_editable_mac_source(se
     assert environment.from_string(template).render(
         observer_audit_activation={'prepare': {'stdout': json.dumps(payload)}},
         observer_audit_session_id=session) == expected
+
+
+@pytest.mark.parametrize('channel', ['process', 'success'])
+def test_retained_continuous_diagnostic_uses_storage_metadata_not_removed_raw_files(tmp_path, channel):
+    import ast
+    import yaml
+    tasks = yaml.safe_load((SOURCE.parent.parent / 'slurm_observer_session_audit_v01.yml').read_text())[0]['tasks']
+    script = next(argument for task in tasks
+                  for argument in task.get('ansible.builtin.command', {}).get('argv', [])
+                  if isinstance(argument, str) and 'def last_record(channel=channel):' in argument)
+    function = next(node for node in ast.walk(ast.parse(script))
+                    if isinstance(node, ast.FunctionDef) and node.name == 'last_record')
+    metadata = {'stream_id': 'a' * 64, 'records_written': 10}
+    namespace = dict(channel=channel, root=tmp_path,
+        release={'capture_profile': {'schema_version': 'ambit.slurm-observer-capture-profile/v0.4'}},
+        report={'capture_terminal': {'storage': {'streams': {channel: metadata}}}})
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[function], type_ignores=[])),
+                 '<retained-diagnostic>', 'exec'), namespace)
+    result = namespace['last_record']()
+    assert result['storage'] == metadata
+    assert result['native_terminal'] == 'archived-requires-source-replay'
+    assert result['semantic_replay'] == 'not-performed'
+    namespace['report']['capture_terminal']['storage']['streams'].clear()
+    with pytest.raises(KeyError):
+        namespace['last_record']()

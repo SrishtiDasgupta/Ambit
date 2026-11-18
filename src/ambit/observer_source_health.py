@@ -47,6 +47,8 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
     provisioning rather than treating this adapter as an unbounded streaming API.
     """
     profile = decode_capture_profile(_canonical(profile))
+    from .observer_capture_storage import verify_filesystem_output_evidence
+    queue_health = verify_filesystem_output_evidence(profile, terminal, payloads)
     if (profile['schema_version'] != CONTINUOUS_PROFILE
             or binding.get('schema_version') != CONTINUOUS_SCHEMA
             or terminal.get('schema_version') != CONTINUOUS_SCHEMA
@@ -137,9 +139,14 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         for channel in _NETWORK:
             reports[channel] = dict(status='invalid', error=str(exc))
-    return dict(schema_version='ambit.observer-source-health/v0.1', sources=reports,
+    result = dict(schema_version='ambit.observer-source-health/v0.1', sources=reports,
         all_sources_replayed=all(item['status'] != 'invalid' for item in reports.values()),
         all_sources_clean=(not terminal.get('errors') and not terminal.get('budget_exceeded', False)
                            and all(item['status'] == 'clean' for item in reports.values())),
         platform_qualified=False, measurement_complete=False, full_workflow_qualified=False,
         workflow_attribution='not-established')
+    if queue_health is not None:
+        result['filesystem_output_health'] = queue_health
+        if not queue_health['clean']:
+            result['all_sources_clean'] = False
+    return result

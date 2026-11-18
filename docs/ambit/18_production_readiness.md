@@ -1,5 +1,34 @@
 # AMBIT Production Readiness and Release Gates
 
+## Expanded reader compatibility checks reported passing — 2026-11-18
+
+User reports all eight doc45 focused modules pass. Corrected analysis archive
+build and saved native-record audit remain pending. Tests establish reader and
+package compatibility, not live source completeness. No workflow rerun needed;
+credential finalization and attribution/coverage remain separate open checks.
+
+## Recording reader compatibility audit expanded — 2026-11-18
+
+User reports prior three reconstructed-audit/recording/replay modules pass.
+Further source review found direct native-health ignored new queue evidence and
+retained-session diagnostics still opened removed continuous raw files. Corrected
+both; shared evidence validation prevents divergent materialization/audit rules.
+Added direct-reader, actual diagnostic-helper and complete-package native fixture
+tests. Broader eight-module suite in doc45 awaits user execution. Existing rec001
+saved reconstruction needs separately pinned corrected analysis, not installed
+source replacement or workflow rerun. Loss/coverage/credential gates remain open.
+
+## Pair002 task evidence positive; archived audit compatibility blocks quality check — 2026-11-18
+
+Verified exported payload hashes and package manifest check results; both retained
+task checkers pass256 atoms/2000steps/restart and each controller reports one
+successful submission. This is not complete measurement validation. Archive
+materialization returned before audit rejected newly preserved queue sidecars.
+Corrected closed inventory plus independent queue-health recomputation; portable
+regression execution and saved-reconstruction audit remain pending. No workflow
+rerun justified. Deterministic credential error and all-host loss/coverage remain
+unresolved.
+
 ## Pair adapter regression checks reported passing — 2026-11-18
 
 User reports all three focused pair preparation modules pass. Production workflow

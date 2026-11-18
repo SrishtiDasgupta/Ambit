@@ -1,5 +1,78 @@
 # AMBIT Deployment Design
 
+## Expanded reader compatibility checks pass; build analysis-only archive — 2026-11-18
+
+User reports the eight doc45 modules pass, including direct/reconstructed native
+health, actual packaged audit, continuous diagnostics and archived calibration
+consumers. Prepare the pure-Python corrected analysis bundle on the Mac:
+
+```bash
+python -m src.ambit.slurm_observer_zipapp --repository-root . \
+  --output temp/observer-analysis-20261118-001.pyz
+```
+
+This archive is administrative analysis only; do not install/select it as an
+observer release. Bind the reported hash before copying to a fresh protected
+analysis directory. Audit existing rec001 reconstruction against its sealed
+manifest and original capture hash, publishing a fresh health report. No native
+collector rebuild, source release rewrite, service activation or workflow rerun.
+
+## Broader recording compatibility audit before saved-record recovery — 2026-11-18
+
+Doc45 records the active producer/consumer audit. Beyond the fixed file allowlist,
+direct native-health now verifies queue evidence through the same reader as byte
+materialization; continuous retained diagnostics report archive metadata instead
+of opening legacy process/success raw paths. New direct/helper/packaged-fixture
+checks precede behavior changes; run the eight-module doc45 suite. Do not repeat
+the rec001 replay command: it imports the original installed4d55d3b7... runtime,
+which intentionally remains immutable. Audit existing reconstruction using a
+separately pinned corrected analysis implementation and fresh report after checks.
+No new workflow submission, observer activation or raw evidence rewrite required.
+
+## Pair002 retained export passes; reconstructed audit rejects new sidecars — 2026-11-18
+
+User-run selected export is present. Verified all633 exported payload digests;
+both source controller-package SHA256SUMS checks rc0. Retained controller results
+report success with one submission each, jobs14666/14667, and task-checker outputs
+report256 atoms/2000steps/restart-readable for both. Queue query rc0/empty. This is
+retained-checker evidence, not independent full scientific or scheduler audit.
+
+Archive replay rec001 fails after materialization in `audit_reconstructed_capture`
+with `unexpected reconstructed input member`. Code inspection finds the new
+filesystem collector.stdout / collector-output-health.json copied by reconstruction
+are absent from the audit allowlist. Corrected the audit to permit only the known
+stdout file and policy-declared async health file, recompute health from stdout
+and native terminal, require exact sidecar/terminal agreement, retain counters,
+and prevent clean status on queue failure. Unknown files and resealed mismatches
+remain refused. Added sealed native-source fixture regressions before behavior
+change, including overflow, missing stdout, undeclared health and foreign files.
+User test execution pending:
+
+```bash
+python -m pytest -q tests/ambit/test_observer_reconstructed_audit.py \
+  tests/ambit/test_observer_recording_policy.py \
+  tests/ambit/test_observer_capture_replay.py
+```
+
+Do not repeat the workflow or rec001 reconstruction ID. The saved reconstruction
+can be audited with corrected analysis code under a new report name; first verify
+its existing manifest. No collector/service activation or raw evidence rewrite
+is needed. Deterministic credential finalization and all-host source quality
+remain open; byte reconstruction alone does not resolve either.
+
+## Corrected workflow build reported; fresh pair002 preparation inputs — 2026-11-18
+
+User reports production-seven-channel-20261118-recording-pair-001 runtime SHA256
+`e3b28e458bde09ee88a3cd0fff436da8be415a05fbccc6fb1ab4a127247a3432`,
+provenance `eb5aea2391066fddee20aa367c06534ba8780ef8145f4b4e376279aab54aa50b`.
+Prepared private Mac input `temp/wfdiag-20261118-002-prepare-inputs.json`, binding
+those exact hashes and rec001 observer stage, retaining prior model selection and
+key path without reading secrets. Preparation checks protected remote bytes and
+creates fresh workflow boundaries; submits no jobs. Inspect fetched configuration
+before creating run inputs. The run play checks actual observers before release;
+historical startup receipts alone do not establish they remain active. Do not
+reuse pair001 or submit if the recording session has ended.
+
 ## Pair preparation regression checks pass; workflow archive rebuild next — 2026-11-18
 
 User reports all three pair-preparation modules listed below pass. Only the

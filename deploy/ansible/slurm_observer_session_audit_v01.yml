@@ -142,6 +142,9 @@
                 report['sources'][channel]=inspect(channel+'-terminal',lambda channel=channel,name=name:json.loads(read(root/'capture'/channel/name,maximum=65536)))
             for channel in ('process','success'):
                 def last_record(channel=channel):
+                    if release['capture_profile']['schema_version']=='ambit.slurm-observer-capture-profile/v0.4':
+                        return dict(storage=report['capture_terminal']['storage']['streams'][channel],
+                            native_terminal='archived-requires-source-replay',semantic_replay='not-performed')
                     path=root/'capture'/channel/'events.jsonl'
                     # Hash/custody validation above precedes this bounded diagnostic
                     # tail. This is not a stream decoder or a source-health proof.

@@ -1,5 +1,32 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Expanded compatibility checks pass; recover saved audit
+
+User reports all eight requested modules pass. Commit scoped reader corrections
+and build a separate Mac Python analysis archive, then freeze its actual hash for
+audit-only recovery. Original installed observers and recorded evidence remain
+unchanged. No additional workflow run or sensor build is required for this step.
+
+## 2026-11-18 — Audit changed recording consumers before more native runs
+
+User reports prior three audit regression modules pass. Reviewed active release,
+startup, pair, reconstruction, native-health and diagnostic consumers (doc45).
+Corrected direct native-health queue omission and continuous diagnostic legacy
+raw-file assumption. Consolidated queue evidence verification; added actual
+packaged audit tests rather than CLI-help coverage alone. Broader tests pending.
+No workload rerun or sensor change. Installed pinned analysis cannot acquire
+fixes merely by retrying; saved reconstruction recovery remains explicit.
+
+## 2026-11-18 — Pair002 export verified; fix reconstructed queue-health audit compatibility
+
+Both source package manifests pass and633 exported payload hashes verify. Retained
+checker outputs pass for both tasks; one submission each, jobs14666/14667. Archive
+replay rec001 materializes then audit rejects queue-health sidecars added by the
+recording integration. Added native sealed-fixture regression coverage before
+allowlist/health-check correction. Queue loss remains nonclean and resealed
+disagreement/unknown members remain refused. Tests and audit-only recovery of
+existing reconstruction pending; no new workflow or sensor activation required.
+
 ## 2026-11-18 — Pair preparation checks pass; move to workflow execution
 
 User reports all three focused adapter modules pass. Prepare scoped commit and

@@ -1,5 +1,27 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Active recording reader audit and common handoff verification — 2026-11-18
+
+See [recording compatibility audit](45_recording_compatibility_audit_20261118.md)
+for checked producers/consumers, evidence and remaining recovery gates. Archive
+materialization and direct/reconstructed native audit now share filesystem
+output-evidence validation. Direct source-health callers retain queue counters
+and cannot report a clean aggregate after queue overflow. Synchronous/undeclared
+async evidence conflicts fail closed; old default profiles remain readable.
+Retained-session diagnostics distinguish archived process/success streams from
+legacy raw files and explicitly defer native terminals to replay. No source
+schema or raw bytes changed. New portable/package checks await user execution.
+
+## Reconstructed audit accepts and verifies recording-policy queue evidence — 2026-11-18
+
+The audit's closed input inventory now recognizes filesystem/collector.stdout
+and, only with native-async recording policy, collector-output-health.json.
+Health is recomputed with the existing decoder from manifest-verified stdout and
+native terminal, then checked against both derived sidecar and capture terminal.
+Counters remain visible; queue failure prevents all_sources_clean. Undeclared
+async evidence and unknown members remain invalid. No schema version or recorded
+source bytes change. Tests added; user-run verification pending.
+
 ## Pair profile mapping preserves recording-bound release identity — 2026-11-18
 
 `controller_profiles_from_release` now includes the optional recording policy in

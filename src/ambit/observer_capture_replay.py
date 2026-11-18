@@ -165,20 +165,8 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
                         and (binding.get('observer_cpu_affinity') != recording_policy['cpu_affinity']
                              or binding.get('observer_cpu_affinity_source') != 'live-linux')):
                     raise ValueError('operator CPU recording policy binding disagrees')
-                if recording_policy['filesystem_output_mode'] == 'native-async-v0.1':
-                    from .observer_capture_storage import decode_filesystem_queue_health
-                    stdout = payloads['filesystem/collector.stdout']
-                    native_terminal = payloads['filesystem/collector-terminal.json']
-                    health = decode_filesystem_queue_health(stdout,
-                        events_written=json.loads(native_terminal)['events_written'])
-                    health.update(collector_stdout_sha256=_hash(stdout), collector_terminal_sha256=_hash(native_terminal))
-                    if (_json(payloads, 'filesystem/collector-output-health.json') != health
-                            or terminal.get('filesystem_output_health') != health
-                            or (not health['clean'] and terminal.get('capture_lifecycle_complete') is True)):
-                        raise ValueError('filesystem queue health replay disagrees')
-                elif any(line.startswith(b'AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 ')
-                         for line in payloads['filesystem/collector.stdout'].splitlines()):
-                    raise ValueError('filesystem output mode replay disagrees')
+            from .observer_capture_storage import verify_filesystem_output_evidence
+            verify_filesystem_output_evidence(profile, terminal, payloads)
             sources = {}
             for channel in _CHANNELS:
                 config, metadata = _source_config(payloads, channel, profile, binding)
