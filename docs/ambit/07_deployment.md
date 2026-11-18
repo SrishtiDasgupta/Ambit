@@ -2,6 +2,96 @@
 
 ## Native handoff candidate on the existing VM — 2026-11-18
 
+**Current action:** saved wait callers confirm21 fixed recorder waits,108.97ms
+in the profiled pass, separately from123.27ms future-condition waits. Replaced
+only idle-timer waiting with data readiness under the same5ms housekeeping bound;
+prefetched data waits on its condition, raw-pipe data on descriptor readiness.
+Do not assume all measured waiting can disappear or call this a native loss fix.
+
+Run on the Mac:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_observer_collector_stream.py \
+  tests/ambit/test_observer_pipe_buffer.py \
+  tests/ambit/test_observer_recording_worker.py \
+  tests/ambit/test_observer_deferred_delivery.py \
+  tests/ambit/test_observer_ingestion_pressure.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+After checks and commit/push/pull, build only the Python archive on White Lion:
+
+```bash
+./scripts/prepare_slurm_observer_v01.sh 20261118-input-readiness-001
+```
+
+Use its actual hash in new private pressure requests. Reuse native C candidate
+2c42148a... and control c1aa40c4..., with the same declared-load/memory policy.
+No native C/BPF rebuild, VM resize, sensor deployment or scientific gate change
+is needed. Portable/native results for this readiness-wait change remain pending.
+
+Offline profile002 is verified byte-exact for both modes with prefetch0:100000
+records,609.5ms/335.5ms process CPU unprofiled. Flat lock timings mix data waits
+and final closure; they do not establish another mutex bottleneck. Before editing
+the recorder's fixed5ms idle wait, inspect callers from the saved pstats only:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/obs-ingestion-waits-20261118-002.yml
+```
+
+Use the unused review ID once. Output is the small Mac
+`temp/obs-ingestion-waits-20261118-002.json`. Review001 read the profile but failed
+serializing output because the digest method was not called (`hexdigest` versus
+`hexdigest()`). Corrected review002 changes only that expression and the fresh
+output path; the saved profile is unchanged. It hashes and reads a bounded,
+root-owned saved profile after ancestry/regular-file checks. No new replay,
+collector, workflow, service, archive transfer or product behavior change occurs.
+Source evidence and previous reports remain unchanged. See doc44 for the loss
+interpretation discussion; no percentage-based scientific admission rule is adopted.
+
+**Latest result:** corrected candidate002 still overflows real byte capacity in
+ordinary and ledger-held cases. It is not qualified. Native source coverage is
+97316/100000 ordinary (97292 written), complete in the deferred case, and33209/
+100000 held (33036 written). No production promotion or another buffer/VM change
+is selected. Before another candidate, profile current recorder costs offline:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/obs-ingestion-profile-20261118-002.yml
+```
+
+Use fresh profile002 only once. It pins the existing root-owned7e69e6d5... runtime
+from candidate002's private inputs, verifies the clean100000-record direct-file
+source manifest360612cb..., and calls the current recorder with prefetch0.
+Two fresh derived spools compare ordinary versus profiled execution; both require
+byte-identical reconstructed output. All original evidence is read-only. No
+collector, cgroup, job, service or archive worker starts. Feeder waiting and
+profiler overhead exclude claims about live capture capacity. Mac output is
+`temp/obs-ingestion-profile-20261118-002.json`. No rebuild or code transfer is needed.
+
+Corrected C candidate002 is built: executable SHA256
+`2c42148a6b431a19fe690010b1cd66bc2eba08f51190153ff4cb3da5b71a08c8`,
+source manifest`54f8c646fee89a97fd3e7271ca33bef6755d4180725405d0a555b921f6903136`.
+Fresh exact inputs are prepared as
+`temp/obs-pressure-handoff-candidate-20261118-002-inputs.json`, reusing runtime
+7e69e6d5... and the same stage, enabling native handoff and no CPU overrides.
+Run on the Mac, once only for this unused diagnostic ID:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-handoff-candidate-20261118-002-inputs.json
+```
+
+No additional code transfer, Python runtime build or service change is needed.
+Native results remain pending; inspect full declared-work coverage as well as
+ring/output errors and queue capacity before comparing to retained control001.
+
 **Current checkpoint:** both native001 reports were inspected. The first async
 candidate exhausts fixed request slots below its nominal byte capacity and stops
 collection early. It is not qualified. A tiny-admission regression reproduced the

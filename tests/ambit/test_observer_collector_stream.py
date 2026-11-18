@@ -3,8 +3,10 @@ import hashlib
 import errno
 import json
 import os
+import select
 import subprocess
 import sys
+import threading
 import uuid
 
 import pytest
@@ -45,6 +47,70 @@ def drain(store, archive, **options):
     pytest.fail('delivery did not become idle within the fixture bound')
 
 
+@pytest.mark.parametrize('prefetch', [0, 65536], ids=['native-pipe', 'prefetched-data'])
+def test_readiness_wait_does_not_consume_bytes_and_wakes_for_data_and_eof(tmp_path, prefetch):
+    store, archive, writer, stream, fd = fixture(tmp_path, encoding='fixed', record_bytes=4,
+        prefetch_bytes=prefetch)
+    try:
+        assert stream.wait_readable(0) is False
+        os.write(fd, b'1234')
+        if stream.pipe_buffer is not None:
+            # Prove waiting uses the already-prefetched bytes even when its
+            # native pipe is no longer readable and its producer remains open.
+            with stream.pipe_buffer.condition:
+                assert stream.pipe_buffer.condition.wait_for(
+                    lambda: stream.pipe_buffer.queued == 4, timeout=3)
+            assert select.select([stream.fd], [], [], 0)[0] == []
+        assert stream.wait_readable(1) is True
+        assert stream.bytes_read == stream.records_written == 0
+        assert stream.poll()['records_written'] == 1
+        os.close(fd)
+        fd = -1
+        assert stream.wait_readable(1) is True
+        assert stream.poll()['status'] == 'eof'
+        assert replay(store, archive, writer) == [b'1234']
+        with pytest.raises(ValueError, match='closed'):
+            stream.wait_readable(0)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+        stream.abort()
+
+
+@pytest.mark.parametrize('timeout', [True, -1, float('nan'), float('inf'), 2,
+    pytest.param(10**1000, id='huge-integer'), '0.1'])
+def test_invalid_readiness_wait_cannot_change_stream_state(tmp_path, timeout):
+    _, _, _, stream, fd = fixture(tmp_path, encoding='fixed', record_bytes=4)
+    try:
+        with pytest.raises(ValueError, match='wait timeout'):
+            stream.wait_readable(timeout)
+        assert not stream.closed and stream.bytes_read == 0
+    finally:
+        os.close(fd)
+        stream.abort()
+
+
+def test_waiting_consumer_wakes_on_later_pipe_data(tmp_path):
+    _, _, _, stream, fd = fixture(tmp_path, encoding='fixed', record_bytes=4)
+    entering = threading.Event()
+    outcome = []
+    def wait():
+        entering.set()
+        outcome.append(stream.wait_readable(1))
+    consumer = threading.Thread(target=wait)
+    try:
+        consumer.start()
+        assert entering.wait(3)
+        os.write(fd, b'1234')
+        consumer.join(3)
+        assert not consumer.is_alive() and outcome == [True]
+        assert stream.poll()['records_written'] == 1
+    finally:
+        os.close(fd)
+        consumer.join(3)
+        stream.abort()
+
+
 @pytest.mark.parametrize('encoding,record_bytes,records', [
     ('jsonl', None, [b'{"a":1}\n', b'{"a":1}\n', b'{"unicode":"\xe2\x82\xac"}\n']),
     ('fixed', 7, [b'\x00\x01\x02\x03\x04\x05\x06'] * 20),
@@ -77,6 +143,8 @@ def test_eof_with_partial_record_preserves_tail_without_false_terminal(tmp_path,
     stream.poll(now=writer.opened_at + 2)  # Publish the valid prefix while producer is idle.
     os.write(fd, tail)
     os.close(fd)
+    assert stream.wait_readable(1) is True
+    assert stream.closed is False
     with pytest.raises(ValueError, match='incomplete native record'):
         stream.poll()
         stream.poll()

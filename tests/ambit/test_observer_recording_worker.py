@@ -7,6 +7,7 @@ from pathlib import Path
 import select
 import subprocess
 import sys
+import threading
 import time
 import uuid
 
@@ -22,7 +23,7 @@ def canonical(value):
     return (json.dumps(value, sort_keys=True, separators=(',', ':')) + '\n').encode()
 
 
-def start_reader(tmp_path, *, foreign=False, minimum_free_bytes=0, prefetch_bytes=None):
+def recording_fixture(tmp_path, *, foreign=False, minimum_free_bytes=0):
     source = tmp_path / 'source'
     source.mkdir(mode=0o700)
     boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip() if sys.platform == 'linux' else str(uuid.uuid4())
@@ -42,6 +43,13 @@ def start_reader(tmp_path, *, foreign=False, minimum_free_bytes=0, prefetch_byte
     path = source / 'recording-configuration.json'
     path.write_bytes(payload)
     path.chmod(0o400)
+    return config, path, native, source
+
+
+def start_reader(tmp_path, *, foreign=False, minimum_free_bytes=0, prefetch_bytes=None):
+    config, path, native, source = recording_fixture(tmp_path, foreign=foreign,
+        minimum_free_bytes=minimum_free_bytes)
+    payload = canonical(config)
     data_read, data_write = os.pipe()
     ready_read, ready_write = os.pipe()
     os.set_blocking(data_read, False)
@@ -65,6 +73,62 @@ def stop(child, descriptors):
     if child.poll() is None:
         child.kill()
         child.wait(timeout=5)
+
+
+@pytest.mark.parametrize('prefetch_bytes', [0, 16 * 1024**2])
+def test_recording_idle_wait_uses_input_readiness_and_preserves_archive_bytes(tmp_path, monkeypatch, prefetch_bytes):
+    from src.ambit.observer_collector_stream import CollectorStream
+    from src.ambit.observer_recording_worker import run_recording
+    config, _, native, _ = recording_fixture(tmp_path)
+    reader, producer = os.pipe()
+    ready_reader, ready_writer = os.pipe()
+    os.set_blocking(reader, False)
+    records = [encode_process_sensor_record(native), b'{"fixture":1}\n']
+    os.write(producer, records[0])
+    can_send = threading.Event()
+    errors = []
+    class NoTimerStop:
+        def is_set(self):
+            return False
+        def wait(self, timeout):
+            raise AssertionError('recording used a fixed timer instead of input readiness')
+    wait_readable = CollectorStream.wait_readable
+    def notify_and_wait(stream, timeout):
+        can_send.set()
+        return wait_readable(stream, timeout)
+    monkeypatch.setattr(CollectorStream, 'wait_readable', notify_and_wait)
+    def feed():
+        try:
+            if not can_send.wait(3):
+                raise RuntimeError('recorder did not reach input readiness wait')
+            os.write(producer, records[1])
+        except Exception as error:
+            errors.append(error)
+        finally:
+            os.close(producer)
+    feeder = threading.Thread(target=feed)
+    feeder.start()
+    try:
+        report = run_recording(config, reader, ready_writer, trusted_uid=os.geteuid(),
+            stop=NoTimerStop(), prefetch_bytes=prefetch_bytes)
+        assert report['status'] == 'eof' and report['records_written'] == 2
+        assert report['native_channel_clean'] is None
+        assert can_send.is_set() and not errors
+        store = storage.SegmentStore(tmp_path / 'spool', trusted_uid=os.geteuid())
+        archive = storage.FilesystemArchive(tmp_path / 'archive', trusted_uid=os.geteuid())
+        for _ in range(100):
+            result = storage.deliver_once(store, archive)
+            if result['status'] == 'idle':
+                break
+            assert result['status'] == 'acknowledged'
+        pin = storage.publish_stream_terminal(store, archive, report['stream_id'])
+        assert list(storage.iter_archive_records(archive, report['stream_id'], expected_terminal_sha256=pin)) == records
+    finally:
+        can_send.set()
+        feeder.join(5)
+        os.close(reader)
+        os.close(ready_reader)
+    assert not feeder.is_alive() and not errors
 
 
 @pytest.mark.parametrize('prefetch_bytes', [None, 0], ids=['default-reader-buffer', 'native-buffer-upstream'])

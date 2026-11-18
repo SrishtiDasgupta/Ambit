@@ -216,7 +216,9 @@ def run_recording(config: dict, descriptor: int, ready_fd: int, *, trusted_uid: 
                     raise ValueError('physical local storage reserve reached during recording')
                 last_space_check = time.monotonic()
             if result['status'] == 'idle':
-                stop.wait(.005)
+                # Keep the existing housekeeping/stop bound but wake as soon
+                # as data or EOF arrives instead of sleeping the full interval.
+                stream.wait_readable(.005)
         raise ValueError('owned recording reader stopped before native EOF')
     except Exception as error:
         if prefix:

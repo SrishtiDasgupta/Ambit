@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import fcntl
 import os
+import select
 import stat
 import time
 
@@ -212,6 +213,24 @@ class CollectorStream:
                 time.monotonic_ns() - started_ns)
             self._fail(type(error).__name__ + ': ' + str(error)[:512])
             raise
+
+    def wait_readable(self, timeout: float) -> bool:
+        """Wake for input readiness, bounded for owner stop/housekeeping checks.
+
+        A prefetch reader may already own bytes while the native pipe is empty;
+        in that case wait on its condition rather than the underlying descriptor.
+        EOF/error readiness is not an admission or clean-source acknowledgement.
+        """
+        if self.closed:
+            raise ValueError('collector transport is closed')
+        if type(timeout) not in (int, float) or not 0 <= timeout <= 1:
+            raise ValueError('invalid collector input wait timeout')
+        if self.pipe_buffer is not None:
+            return self.pipe_buffer.wait_readable(timeout)
+        try:
+            return bool(select.select([self.fd], [], [], timeout)[0])
+        except InterruptedError:
+            return False
 
     def abort(self) -> None:
         """Stop this storage adapter; never signal its producer or workload."""

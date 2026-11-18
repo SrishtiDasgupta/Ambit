@@ -1,5 +1,152 @@
 # Continuous observation storage and concurrent transfer
 
+## Wait callers confirmed; input-readiness candidate implemented — 2026-11-18
+
+Portable checkpoint: the user reports all six focused modules in doc07 pass.
+This supersedes the pending portable status below; Linux runtime build/native
+coverage comparison remain pending, without a demonstrated loss improvement.
+
+Saved caller report `obs-ingestion-waits-20261118-002.json` binds pstats digest
+e1c20197... and confirms21 `run_recording` Event.wait calls totalling108.971252ms,
+plus one thread-start wait0.2076ms. Future-result Condition.wait totals123.268782ms.
+Their nested totals agree with profile002; a separate digest-bound review retains
+the interpretation. Do not label all231ms lock time as contention or all109ms as
+avoidable: some waiting for data is necessary, and profile timings include
+scheduling. The fixed5ms sleep is nonetheless an input-wakeup mechanism that can
+be replaced without delaying data that arrives before its timeout.
+
+Implemented `CollectorStream.wait_readable(timeout)` and its prefetch-buffer
+equivalent. Without prefetch, wait uses readiness on the owned nonblocking pipe;
+with prefetch, use the reader condition, because queued data can exist while the
+underlying pipe is empty. Data, EOF, errors and reader shutdown wake the consumer
+without consuming or admitting bytes. Timeout remains5ms in the recording worker,
+preserving its stop/rollover/free-space checking bound. EOF still requires complete
+framing and final durable publication before a terminal is emitted. No memory,
+native ABI, source counting, task behavior or storage acceptance rule changes.
+
+Regression fixtures were added first: real pipe and prefetch readiness without
+consumption, EOF, invalid bounds, and a real later-data producer. The worker-level
+test holds its producer until the recorder enters readiness waiting, forbids use
+of the old stop-event timer and checks exact archived bytes under both0 and16MiB
+prefetch. Existing idle rollover, foreign-source refusal, partial-tail/error and
+physical reserve checks remain applicable. Python tests and native comparison
+are pending user execution; no new Linux result or loss fix is established.
+
+This requires only a new observer Python archive after checks and code transfer.
+Reuse C candidate2c42148a... and control c1aa40c4.... No VM resize, native C/BPF
+rebuild or service promotion is selected. Inspect ordinary loss/coverage with the
+new runtime; the deliberate ledger stall remains a separate failure-control
+case rather than a requirement to hide arbitrary overload with more memory.
+
+## Current profile002 verified; loss percentage is not a claim-admission rule — 2026-11-18
+
+Verified both saved-byte replay modes: source/runtime pins, prefetch0,100000
+records,67200000 bytes, EOF without residual tail and matching input/output
+native digest b889e66d.... Separate digest-bound review is
+`temp/obs-ingestion-profile-20261118-002-review-v01.json`. Unprofiled recording
+takes609.547ms elapsed/335.508ms process CPU; profiled725.471ms/397.601ms. The
+feeder may wait, and no archive workers or original load generators compete.
+This establishes exact replay in that setting, not live ingestion capacity.
+
+Profiled main-thread cumulative costs include269.7ms consume,257.7ms fixed-block
+append (nested),171.8ms frame writes (nested),92.5ms hash update,72.4ms writes,
+and67.0ms frame construction/join. These wall durations include scheduling and
+profiler effects; do not add nested totals or call them isolated CPU costs.
+Lock acquire231.3ms includes Condition/Event waits and final closure. Close costs
+136.3ms and future-result waits123.3ms; ordinary publication queue pressure is0.
+This does not prove a mutex contention bug or justify moving fsync yet again.
+Event.wait totals109.2ms across22 calls. Code has a fixed5ms stop-event wait after
+an empty read; before changing it, inspect the already-saved caller entries using
+`temp/obs-ingestion-waits-20261118-002.yml`. Review001 reached JSON encoding but
+passed the hash method rather than its result; review002 calls `hexdigest()`
+and writes a fresh derived output. This diagnostic reporting bug is not a new
+collector failure and does not alter the saved profile. It reads root-owned pstats only,
+changes no source, and starts no replay, sensors, jobs or services. No further
+production fix is selected from flat function-name timings alone.
+
+### Proposed interpretation of loss; existing research gates stay in force
+
+The user raises whether97.292% retention can support bounded research findings.
+This is a question for metric-specific validity, not a newly adopted percentage
+threshold. The100000 denominator is independently known for this calibration;
+real workflows do not automatically supply a complete action denominator.
+The ordinary failure includes24 received-but-unwritten records and2684 fixture
+opens after detach. It is temporal truncation, not randomized sampling. A missing
+late action could change excess incidence or a rare authority unit. Since the
+research sets deduplicate authority units, retaining many repeated reads cannot
+compensate for losing one distinct operation/resource. Occurrence-limit violations
+also require their own retained evidence, not only set cardinalities.
+
+Validly attributed, outcome-confirmed and unambiguously state-classified retained
+actions can support positive evidence that those particular actions occurred.
+That does not establish complete totals, absence of excess or the ordering of
+agentic versus deterministic runs. State/identity gaps may prevent even those
+positive classifications. Informative loss can differ by controller behavior;
+discarding incomplete agent runs alone would also bias the comparison. Any future
+partial-identification or sensitivity policy must be declared and the canonical
+research plan amended before collecting affected scientific data. No affected
+completeness gate is waived here; R/G/classification remain separate work.
+
+The33.036% held-ledger case is an intentional failure test, not ordinary workflow
+retention. Its early-stop disclosure and completion of all declared load opens
+can support a scoped robustness/noninterference finding, subject to independent
+custody checks. It is unusable as a complete exercised-authority trace. A fault
+test need not preserve every event through an arbitrary collector-side stall to
+demonstrate honest failure detection; do not tune memory until every deliberate
+overload looks clean. Final paper limitations should follow reasonable remedies
+and calibrated operating bounds, not replace that investigation. This distinction
+is consistent with loss-aware tracer analysis; see
+[LTTng loss accounting](https://lttng.org/docs/v2.13/), which preserves discard
+counts so readers can judge whether a particular analysis remains meaningful.
+
+## Handoff002 inspected: actual capacity overload remains — 2026-11-18
+
+Inspected corrected candidate2c42148a... with unchanged runtime7e69e6d5...,
+BPF,2CPU allowance and100000 declared opens. Verified request/report identity,
+kernel accounting, actual written prefix, accepted/output byte equality and zero
+downstream prefetch. Saved separate digest-bound
+`temp/obs-pressure-handoff-20261118-002-review-v01.json`; original reports remain
+unchanged and remote archive bytes are not independently rehashed by this review.
+
+| Case | Observed | Written | Ring loss | Native queue high water | Overflow |
+|---|---:|---:|---:|---:|---:|
+| direct file | 100000 | 100000 | 0 | not used | not used |
+| ordinary segmented | 97316 | 97292 | 0 | 16772992 /16777216 bytes | 1 |
+| deferred delivery | 100000 | 100000 | 0 | 8049888 /16777216 bytes | 0 |
+| held ledger | 33209 | 33036 | 0 | 16738176 /16777216 bytes | 1 |
+
+The slot-fragmentation defect is corrected; the ordinary and held cases now
+exhaust actual byte capacity. Both fail with callback status12 and output failure1.
+Ordinary coverage omits2684 fixture opens after early detach and24 received events
+not admitted to output; held coverage omits66791 opens and173 received events.
+No writer I/O failure, shutdown timeout or poll-clock error is reported, and all
+accepted output bytes are eventually written. Thus preservation of the accepted
+prefix succeeds while whole-source coverage fails. Zero ring loss remains an
+invalid success criterion after early detach. Neither candidate nor default
+instrument completeness is qualified by these results.
+
+Writer poll waits are721ms ordinary/613ms deferred/369ms held, separately from
+write-call timing. They include the final drain and cannot be subtracted from
+the shorter helper/load intervals. Ordinary generator window is622ms; candidate
+wait has moved to a writer thread but has not disappeared. The default control
+ordinary case previously passed, whereas its deferred case lost2814; these
+single, unpaced bursts do not establish a separation-only or async-only benefit.
+
+Code review finds durability syncing already in the background publisher. Ordinary
+`maximum_publication_wait_nanoseconds` is0, so a full publication queue is not
+established as the ordinary-case stall. Framing/hash/write work and scheduling
+remain candidates for inspection. The old offline profile uses005's `append_many`
+implementation and is not a current hot-path measurement.
+
+Next run `temp/obs-ingestion-profile-20261118-002.yml`: saved complete direct-file
+bytes from this run through the actual7e69e6d5... recorder with prefetch0, one
+unprofiled and one main-thread-profiled pass. Both verify100000 reconstructed
+records and exact input/output digests. It uses fresh private derived spools;
+no sensors, cgroups, jobs, services or archive workers start. The feeder may wait,
+so this diagnoses function costs, not live capacity, archive contention or a
+scientific result. No further production change, buffer increase or VM resize
+is selected before inspecting that current profile.
+
 ## Handoff001 inspected: candidate stops early; byte-budget regression fixed locally — 2026-11-18
 
 Portable follow-up: the user reports the two focused native queue/collector

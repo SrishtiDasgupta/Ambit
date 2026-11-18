@@ -110,6 +110,15 @@ class CollectorPipeBuffer:
                 raise ValueError('collector pipe reader is closed before EOF')
             raise BlockingIOError('collector pipe buffer is not yet readable')
 
+    def wait_readable(self, timeout: float) -> bool:
+        """Wait for queued data, EOF or error without consuming any bytes."""
+        if type(timeout) not in (int, float) or not 0 <= timeout <= 1:
+            raise ValueError('invalid collector input wait timeout')
+        with self.condition:
+            return self.condition.wait_for(
+                lambda: bool(self.chunks) or self.eof or self.error is not None or self.stopping,
+                timeout=timeout)
+
     def snapshot(self) -> dict:
         with self.condition:
             return dict(schema_version='ambit.observer-pipe-buffer/v0.1',

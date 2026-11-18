@@ -1,5 +1,15 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Recording input-readiness wait — 2026-11-18
+
+Idle waiting now uses owned input readiness, with the unchanged5ms worker timeout
+for stop and housekeeping checks. With prefetch, readiness comes from its queue
+condition; without prefetch it comes from the native pipe. This neither consumes
+records nor establishes source cleanliness. Native records, configuration/source
+schemas, framing, terminal publication and archive acknowledgement semantics are
+unchanged. The new runtime/source digest distinguishes the behavior; old raw
+evidence and wait timings are retained, not reinterpreted as zero loss.
+
 ## Opt-in native handoff transport metadata — 2026-11-18
 
 The corrected implementation charges a byte-addressed16MiB buffer. Metadata

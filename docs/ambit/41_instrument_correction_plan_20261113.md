@@ -1,5 +1,35 @@
 # Instrument correction plan — 2026-11-13
 
+Portable checkpoint — 2026-11-18: all six input-readiness modules pass according
+to the user. Commit/push/pull and rebuild only the observer Python archive under
+the fresh input-readiness label (doc07). Reuse native C variants; prepare new
+pressure requests only after the actual runtime hash is reported. Native source
+coverage and ordinary-load improvement remain pending.
+
+Current action — 2026-11-18: callers confirm21 fixed recorder waits108.97ms.
+Test the implemented input-readiness candidate (doc07) with real pipe/worker
+fixtures. It keeps the5ms housekeeping/stop bound and final durable publication;
+all waiting is not assumed removable. After passing checks, transfer code and
+build only the Python archive, reusing existing C control/candidate. Native loss
+and ordinary-load coverage must be rechecked; deliberate stall detection remains
+separate from normal completeness. No new buffer, VM or scientific-policy change.
+
+Immediate action — 2026-11-18: profile002 is byte-exact; read its saved wait
+callers (doc07) before selecting another edit. Current code's fixed5ms idle wait
+is a specific item to inspect, not yet established as the loss cause. Avoid
+interpreting nested profile/wait totals as isolated CPU bottlenecks. Discuss
+metric-specific loss tolerance separately:97.292% retention includes early
+detach, and the33% case is a deliberate fault control. No completeness gate or
+scientific data-admission policy changes without explicit plan amendment.
+
+Current next action — 2026-11-18: corrected handoff002 remains unqualified;
+ordinary/held admission overflows real16MiB capacity and detaches before complete
+coverage. Preserve the failed results. Run current-recorder saved-byte profile002
+(doc07), with prefetch0 and exact replay checks, before another production edit.
+Old profile005 predates the current fixed-block path. Do not claim background
+fsync or publication-queue waiting as the proven ordinary bottleneck, and do not
+resize or enlarge queues speculatively. Other observation gaps remain open.
+
 Portable checkpoint — 2026-11-18: both focused byte-ring regression modules pass
 according to the user. Commit/push/pull, rebuild only C candidate002, then inspect
 the actual hash before preparing its fresh native request. Runtime and control

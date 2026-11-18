@@ -1,5 +1,53 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Input-readiness portable checks pass
+
+The user reports all six focused modules pass, including real readiness/EOF
+checks, worker producer handshake, exact archived bytes, idle rollover, pressure
+controls and full archive packaging. Next commit/push/pull and rebuild only the
+observer Python archive. Reuse existing native collectors and inspect actual
+coverage under load before promotion. No native loss fix is claimed yet.
+
+## 2026-11-18 — Confirm idle caller and implement readiness-based waiting
+
+Saved profile caller review confirms21 recorder timer waits108.97ms, distinct
+from123.27ms future waits; preserve nested/timing limitations. Implemented input
+readiness on raw pipes or buffered conditions with the same5ms timeout. Added
+prior real-pipe, EOF, no-consumption and worker handshake/archive fixtures.
+Portable/native checks are pending. Only Python archive needs rebuilding;
+existing native collectors remain reusable. No workflow, VM or storage policy
+change and no complete-observation result is claimed.
+
+## 2026-11-18 — Verify current profile and distinguish loss from claim validity
+
+Profile002 is exact for100000 native records in both modes; unprofiled609.5ms/
+335.5ms CPU. Saved a separate digest-bound review. Flat lock time combines waits
+and closure; prepared a read-only saved pstats caller check before changing the
+fixed5ms idle wait. Documented the user's loss-tolerance question prospectively:
+temporal truncation differs from random missing events; distinct authority units
+and rare actions can be disproportionately affected. Intentional fault retention
+is separate from ordinary performance. No plan gate or percentage threshold is
+silently changed, and no new scientific result or product correction is claimed.
+
+## 2026-11-18 — Inspect handoff002; real queue overload still fails coverage
+
+Verified actual source/byte accounting: ordinary records97292/100000, deferred
+100000, held33036. Corrected queue now fills its actual16MiB budget; overflow
+still detaches two sources early, so zero kernel ring loss is not success.
+Accepted prefixes drain without I/O/shutdown errors. Default ordinary control
+had passed; no consistent async benefit is established. Ordinary publication
+queue waiting is0 and sync already runs in background. Prepared current-runtime
+saved-byte profile002 with prefetch0 and exact replay checks; no new native
+collection or speculative product correction. Detailed evidence is in doc44.
+
+## 2026-11-18 — Corrected native candidate002 built; exact request prepared
+
+The user reports Linux build success for byte-ring collector2c42148a... with
+source manifest54f8c646.... Prepared a fresh candidate002 request using that actual
+hash, the existing7e69e6d5... Python runtime and no CPU override. No runtime
+rebuild/service change is required. Declared-load coverage and native result
+remain pending; retained failed001 evidence is unchanged.
+
 ## 2026-11-18 — Corrected byte-ring portable checks pass
 
 The user reports both focused native queue/collector modules pass, including

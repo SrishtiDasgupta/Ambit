@@ -1,5 +1,40 @@
 # AMBIT Production Readiness and Release Gates
 
+## Input-readiness candidate prepared from confirmed caller evidence — 2026-11-18
+
+The user reports all six focused modules in doc07 pass, including real pipe/
+prefetch readiness, the worker handshake with exact archive replay, stop/rollover
+guards and complete archive checks. New Python build and native coverage check
+remain pending; the native collectors do not need rebuilding.
+
+Confirmed recorder21 fixed idle waits108.97ms versus separate123.27ms future
+waits. Implemented pipe/queue readiness waiting with the same5ms stop/housekeeping
+bound, leaving final publication waits and byte-custody semantics intact. Real
+pipe/worker regressions precede the change; Python tests and a new runtime build/
+native check remain pending. Reuse existing C variants. No capacity improvement,
+production promotion or scientific loss-tolerance threshold is established.
+
+## Current recorder offline replay verified; claim-specific loss discussion remains prospective — 2026-11-18
+
+Both profile002 modes retain all100000 records and identical native bytes with
+prefetch0. Unprofiled elapsed609.5ms/process CPU335.5ms includes startup/closure
+and excludes archive/live producer contention. Flat wait timings mix idle and
+closure, so saved caller review is prepared before another change. No live-capacity
+or completeness gate closes. The97.292% ordinary trace is truncated, not random
+sampling; partial scientific claims require metric-specific justification and
+explicit plan amendment. Intentional held-ledger failure is a separate robustness
+control, not an accepted33% authority-measurement trace. No threshold is adopted.
+
+## Handoff002 remains incomplete at real byte capacity — 2026-11-18
+
+Corrected queue reaches16MiB; ordinary case writes97292/100000 and held case
+33036/100000 before admission overflow/early detach. Deferred case records all
+100000. Accepted byte prefixes drain completely, but required source coverage
+does not. No source completeness or production promotion gate closes. Review
+does not independently rehash remote archives. Current-recorder offline profiling
+is prepared with prefetch0 and exact-byte checks; costs are pending, not a fix.
+No further buffer, VM or workload change is selected from these results.
+
 ## Handoff001 fails early; corrected byte-budget candidate pending — 2026-11-18
 
 The user reports both focused native queue/collector test modules pass after
