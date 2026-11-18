@@ -2,6 +2,42 @@
 
 **Status: draft for adversarial review; not frozen and not admitted**
 
+## Thirty-attempt development path — candidate 2026-11-19
+
+Explicit --development-diagnostic selects at most30 transient-provider attempts
+for one model decision,180s per request, with waits60/120/240/300/... seconds.
+The same bytes/model are retried; authentication, TLS and completed invalid model
+responses retain their existing terminal treatment. Failures and timed-out usage
+remain explicit. Ordinary transport defaults remain three attempts with60/120s
+waits; historical schedules remain readable.
+
+The user deferred final experimental limits. Development contracts0.11/0.12 give
+18000s rather than600s for the run, with outer controller18600s and orchestration
+19200s. These are practical development windows, not admitted comparison budgets.
+No provider time is hidden from the recorded elapsed clock. Conditions retain
+their command/structured capability distinction and saved recovery metadata.
+Recorders must have a matching window; an old two-hour recording cannot silently
+qualify the longer run. Next staging should declare6h, with unchanged sensors.
+Portable tests use simulated elapsed time, including recovery on the30th request,
+full exhaustion and package replay. Execution remains pending user verification.
+
+## Provider waits changed by user decision — 2026-11-18
+
+The candidate default now waits60s then120s between at most three identical
+provider requests for one decision. This supersedes the2s/4s default described in
+the historical 2026-11-16 section below. Per-attempt timeout, selected model and
+workflow time limit are unchanged. Waits are admitted only while the remaining
+budget can fit the wait plus another attempt; otherwise the recorded failure
+ends recovery. Socket timeout is capped to remaining time; no hard real-time
+socket/DNS guarantee is implied. Both interface conditions share this policy.
+
+Fake-clock regressions include actual simulated request duration, fixed request
+bytes/model/timeouts, full elapsed waits, insufficient remaining budget and sealed
+attempt replay. Tests are pending user execution; tests do not sleep for minutes.
+Earlier configured custom retry schedules remain replayable. Pair003's exhausted
+timeout/502/timeout decision remains unchanged, including unknown timed-out usage.
+LiteLLM/model routing is not part of this change.
+
 Implementation checkpoint — 2026-11-18: explicit CLI/pair interface selection is
 now implemented as a candidate. Primary command-capable requires its environment;
 structured tools0.10 omit command execution and refuse authored-script dispatch.

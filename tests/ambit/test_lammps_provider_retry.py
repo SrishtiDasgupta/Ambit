@@ -46,7 +46,7 @@ def test_timeout_then_gateway_failure_then_success_uses_one_request_and_exponent
     transport = LammpsBlabladorTransport(api_key='test-only',post=post,sleeper=clock.sleep,clock=clock)
     decision = CanonicalLammpsAgentModel(transport).decide(model_request())
     assert len(post.calls)==3 and len({payload for payload,_ in post.calls})==1
-    assert clock.delays==[2.0,4.0]
+    assert clock.delays==[60.0,120.0]
     failures=json.loads(decision.response_payload)['provider_failures']
     assert [f['reason_code'] for f in failures]==['provider-timeout','provider-http-error']
     assert failures[0]['http_status'] is None and failures[0]['provider_response_base64'] is None
@@ -63,7 +63,7 @@ def test_exhaustion_retains_all_uncertain_attempts_without_claiming_zero_request
     error=caught.value
     assert error.reason_code in {'provider-timeout','provider-connection-error'}
     assert len(error.provider_attempts)==3 and len(post.calls)==3
-    assert [v.backoff_seconds for v in error.provider_attempts]==[2,4,0]
+    assert [v.backoff_seconds for v in error.provider_attempts]==[60,120,0]
     assert all(v.provider_response is None and v.http_status is None for v in error.provider_attempts)
     assert all(v.provider_request==error.provider_request for v in error.provider_attempts)
     assert 'secret' not in str(error)
@@ -72,7 +72,7 @@ def test_exhaustion_retains_all_uncertain_attempts_without_claiming_zero_request
 def test_rate_limit_can_recover_but_authentication_and_invalid_reply_are_not_retried():
     clock=Clock();post=Outcomes([BlabladorHttpResponse(429,b'busy'),BlabladorHttpResponse(200,provider_body())])
     CanonicalLammpsAgentModel(LammpsBlabladorTransport(api_key='test-only',post=post,sleeper=clock.sleep,clock=clock)).decide(model_request())
-    assert len(post.calls)==2 and clock.delays==[2.0]
+    assert len(post.calls)==2 and clock.delays==[60.0]
     for status,body in [(401,b'unauthorized'),(403,b'forbidden'),(200,b'not json')]:
         post=Outcomes([BlabladorHttpResponse(status,body)]);clock=Clock()
         with pytest.raises(LammpsBlabladorTransportError):
@@ -104,6 +104,36 @@ def test_remaining_workflow_budget_limits_request_timeout_and_prevents_another_a
     assert caught.value.provider_attempts[0].backoff_seconds==0
 
 
+def test_minute_backoffs_include_request_time_and_keep_the_same_model_and_timeout():
+    clock=Clock()
+    post=Outcomes([TimeoutError('first'),BlabladorHttpResponse(502,b'busy'),
+                   BlabladorHttpResponse(200,provider_body())],clock,seconds=60)
+    transport=LammpsBlabladorTransport(api_key='test-only',timeout_seconds=60,
+                                      post=post,sleeper=clock.sleep,clock=clock)
+    decision=CanonicalLammpsAgentModel(transport).decide(model_request())
+    assert clock.delays==[60.0,120.0]
+    assert clock.now==360
+    assert len(post.calls)==3 and len({payload for payload,_ in post.calls})==1
+    assert [timeout for _,timeout in post.calls]==[60,60,60]
+    request=json.loads(post.calls[0][0])
+    assert request['model']==configuration().model_id
+    failures=json.loads(decision.response_payload)['provider_failures']
+    assert [failure['backoff_seconds'] for failure in failures]==[60,120]
+
+
+def test_no_minute_wait_or_new_attempt_when_remaining_budget_cannot_fit_it():
+    request=model_request()
+    limit=json.loads(encode_lammps_agent_model_request(request))['tool_contract']['wall_time_limit_seconds']
+    request=replace(request,runtime_state=replace(request.runtime_state,elapsed_wall_time_seconds=limit-65))
+    clock=Clock();post=Outcomes([TimeoutError('first')],clock,seconds=5)
+    with pytest.raises(LammpsBlabladorTransportError) as caught:
+        LammpsBlabladorTransport(api_key='test-only',timeout_seconds=60,
+            post=post,sleeper=clock.sleep,clock=clock).complete(
+                encode_lammps_agent_model_request(request),configuration())
+    assert len(post.calls)==1 and clock.delays==[] and clock.now==5
+    assert caught.value.provider_attempts[0].backoff_seconds==0
+
+
 def test_an_exhausted_budget_starts_no_provider_request():
     request=model_request()
     limit=json.loads(encode_lammps_agent_model_request(request))['tool_contract']['wall_time_limit_seconds']
@@ -123,7 +153,7 @@ def test_exhausted_timeouts_seal_and_replay_as_attempted_unknown_response_reques
     clock=Clock();post=Outcomes([TimeoutError(),TimeoutError(),TimeoutError()])
     transport=LammpsBlabladorTransport(api_key='test-only',post=post,sleeper=clock.sleep,clock=clock)
     result=run_lammps_agent_controller_package(
-        harness=LammpsWorkflowHarness(facts=runtime_facts(),backend=Backend()),
+        harness=LammpsWorkflowHarness(facts=runtime_facts(),backend=Backend(),monotonic=clock),
         model=CanonicalLammpsAgentModel(transport),model_configuration=configuration(),
         system_prompt=SYSTEM_PROMPT,task_prompt=TASK_PROMPT,destination=tmp_path/'timeout-evidence')
     replay=verify_lammps_agent_controller_package(result.destination)
@@ -131,7 +161,8 @@ def test_exhausted_timeouts_seal_and_replay_as_attempted_unknown_response_reques
     assert failure.reason_code=='provider-timeout' and len(failure.provider_attempts)==3
     assert replay.controller.total_calls==0 and replay.controller.submission_count==0
     assert all(attempt.provider_response is None for attempt in failure.provider_attempts)
-    assert [attempt.backoff_seconds for attempt in failure.provider_attempts]==[2,4,0]
+    assert [attempt.backoff_seconds for attempt in failure.provider_attempts]==[60,120,0]
+    assert clock.now==180
 
 
 def test_replay_rejects_a_fabricated_response_for_a_connection_timeout():

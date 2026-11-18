@@ -33,13 +33,16 @@ def _mode(role: str) -> int:
 
 def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
                   filesystem_ring_capacity_bytes: int | None = None,
-                  recording_policy: dict | None = None) -> dict:
+                  recording_policy: dict | None = None, maximum_seconds: int = 7200) -> dict:
     """Produce the closed installation recipe; it contains no workflow selectors."""
     if (not isinstance(pins, dict) or set(pins) != set(ARTIFACTS)
             or any(not isinstance(pin, str) or re.fullmatch('[0-9a-f]{64}', pin) is None
                    for pin in pins.values())):
         raise ValueError('observer release requires every exact artifact role and pin')
     bounds = dict(_BOUNDS)
+    if type(maximum_seconds) is not int or not 1 <= maximum_seconds <= 86400:
+        raise ValueError('observer recording duration is invalid')
+    bounds['maximum_seconds'] = maximum_seconds
     schema = _SCHEMA
     if recording_policy is not None:
         if storage_policy is None:
@@ -93,14 +96,15 @@ def _files(release: dict) -> dict[str, bytes]:
 def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
                   trusted_uid: int = 0, storage_policy: dict | None = None,
                   filesystem_ring_capacity_bytes: int | None = None,
-                  recording_policy: dict | None = None) -> dict:
+                  recording_policy: dict | None = None, maximum_seconds: int = 7200) -> dict:
     """Copy protected verified incoming files to a fresh directory, manifest last.
 
     No service, Slurm, workload or live configuration handle is accepted. Errors
     leave any partial destination in place for inspection, never reuse it.
     """
     release = build_release(pins, storage_policy=storage_policy,
-        filesystem_ring_capacity_bytes=filesystem_ring_capacity_bytes, recording_policy=recording_policy)
+        filesystem_ring_capacity_bytes=filesystem_ring_capacity_bytes, recording_policy=recording_policy,
+        maximum_seconds=maximum_seconds)
     payloads = {}
     for role in ARTIFACTS:
         payload = _file(incoming / role, trusted_uid, read=True)
@@ -143,7 +147,8 @@ def verify_release(root: Path, *, trusted_uid: int = 0) -> dict:
             raise ValueError('continuous release identity requires storage policy')
     release = build_release(value['artifacts'], storage_policy=policy,
         filesystem_ring_capacity_bytes=value.get('capture_profile', {}).get('filesystem_ring_capacity_bytes'),
-        recording_policy=value.get('capture_profile', {}).get('recording_policy'))
+        recording_policy=value.get('capture_profile', {}).get('recording_policy'),
+        maximum_seconds=value.get('capture_profile', {}).get('maximum_seconds', 7200))
     if manifest != _canonical(release) or root.name != release['release_id']:
         raise ValueError('observer release identity disagrees')
     files = _files(release)
@@ -174,6 +179,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--filesystem-ring-capacity-bytes', type=int)
     parser.add_argument('--recording-policy', type=Path)
     parser.add_argument('--recording-policy-sha256')
+    parser.add_argument('--maximum-seconds', type=int, default=7200)
     args = parser.parse_args(argv)
     if os.geteuid() != 0:
         parser.error('root administrator required')
@@ -201,7 +207,8 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError('recording policy pin disagrees')
         recording_policy = json.loads(raw)
     result = stage_release(args.incoming, _BASE, pins, storage_policy=storage_policy,
-        filesystem_ring_capacity_bytes=args.filesystem_ring_capacity_bytes, recording_policy=recording_policy)
+        filesystem_ring_capacity_bytes=args.filesystem_ring_capacity_bytes, recording_policy=recording_policy,
+        maximum_seconds=args.maximum_seconds)
     print(json.dumps(result, sort_keys=True))
     return 0
 

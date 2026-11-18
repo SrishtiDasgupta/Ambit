@@ -1,5 +1,63 @@
 # AMBIT Production Readiness and Release Gates
 
+## Development recovery and duration gates reported passing — 2026-11-19
+
+User reports eight-module recovery gate and three-module duration/staging/mapping
+gate pass after explicit argv default correction. Agent did not run Python tests.
+Next commit/transfer the tested generation and build fresh workflow plus observer
+Python wrapper archives. Native collectors remain unchanged. Freeze actual pins,
+stage21600s recording with fresh storage/session IDs and then a fresh development
+pair with30-attempt recovery enabled. Scientific admission and native source/
+worker graph checks remain independent; portable pass establishes neither.
+
+## Recovery checks reported passing; final duration plumbing pending — 2026-11-19
+
+User reports the eight-module30-attempt recovery check passes. Inspection found
+observer release construction still hardcoded7200s. Candidate duration parameter
+now binds the requested window to release ID/profile and independent verification,
+and forwards it through pair profile mapping. Extra real-file stage/replay tests
+and focused release/staging/mapping checks are pending user execution. This is a
+small Python deployment change, not another sensor family or raw ABI change.
+Commit after those checks; rebuild workflow and observer wrapper archives once,
+retain actual reported pins, then stage21600s recording and run development pair.
+
+## Thirty-attempt development recovery implemented; focused checks next — 2026-11-19
+
+User requests30 attempts and postpones research-budget selection. Candidate source
+now supports30 same-request transient attempts,180s request timeout and capped
+60/120/240/300s waits in the explicit development path. Both role contracts and
+outer orchestration windows are versioned/extended; recording preflight requires
+a corresponding duration. Default/historical conditions remain distinct. Simulated
+late-success/exhaustion/sealed-replay regressions are written, not run by agent.
+Next: user checks, fresh build and6h recording profile, then another development
+pair. BBD upstream failure cause and scientific/source coverage gates remain open.
+
+## Provider probe separates client timeout from received gateway error — 2026-11-19
+
+User-run latency002 completed and its saved report was reviewed. Short control:
+HTTP200/0.43s. Identical33991-byte representative requests: HTTP200/37.38s with
+reported requested model, then HTTP502/60.14s despite180s client timeout. Probe
+stopped after502; no retries, model substitution or workflow actions. This is not
+a reliability estimate or proof of a particular proxy/queue cause. Operator log
+correlation is needed; increasing client timeout alone is insufficient. Reported
+longer-wait regression pass remains separate from native provider reliability.
+Archived worker graph audit can proceed without rerunning either workflow.
+
+## Pair003 initial graph exists; longer provider waits pending verification — 2026-11-18
+
+Retained export verifies77 workflow and459 selected capture files; both sealed
+controller packages semantically replay. Deterministic job14668 completes two
+eight-rank steps on nodes4–7; saved scientific logs/data/restart agree. Agent ran
+one environment-inspection command, then decision5 exhausted timeout/502/timeout;
+zero submissions recorded. Initial private graph/occurrence report exists under
+temp/wfdiag-20261118-003-initial-graph.json/.md. Counts are controller-scope
+occurrences, not whole-graph units or excess. Credential finalization and one agent
+network entry-capture failure remain; worker joins await saved archive/notice audit.
+
+User selects longer60s/120s retry waits. Candidate code/tests are changed; tests
+not executed by agent. Per-attempt timeout/model/workflow budgets unchanged. Do
+not rerun pair003 or treat future reliability improvements as repairing its trace.
+
 ## Explicit-interface focused checks reported passing — 2026-11-18
 
 User reports the listed nine-module focused test set passes after interface

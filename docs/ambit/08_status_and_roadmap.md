@@ -1,5 +1,62 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-19 — User reports final duration/staging checks passing
+
+Both recovery and final duration/render/mapping focused gates pass according to
+user. Prepare scoped commit and new workflow/observer Python builds. No model call,
+native deployment, recording activation or job was run by the agent. Reuse exact
+native collector pins; use fresh release/storage/session/pair identifiers.
+
+## 2026-11-19 — Make staging duration default explicit in the rendered command
+
+User's focused check exposed StrictUndefined when rendering the standalone argv
+expression without play-level defaults. Added explicit default7200 in that
+expression, preserving explicit21600 and refusing invalid values through existing
+staging validation. New render regressions check missing/default/override and
+invalid values; no platform command was run by agent. Focused rerun pending.
+
+## 2026-11-19 — User reports recovery checks passing; close recording duration wiring
+
+Eight-module recovery gate passes according to user. Found hardcoded two-hour
+release recipe while preparing six-hour deployment inputs. Added explicit duration
+to release constructor/stage CLI, verifier and pair recipe mapping; default/old
+identities preserved. Tests precede the change and cover actual staged-file replay,
+consumer mapping and invalid durations. Additional focused checks pending; no
+native recording/configuration or jobs changed by agent.
+
+## 2026-11-19 — Implement explicit thirty-attempt development recovery
+
+Extended transport/retained-attempt readers to30 attempts and added an explicit
+development launch path:180s requests, waits60/120/240 then capped300s, same model/
+request. Contracts0.11/0.12 keep interface separation with longer declared run
+windows; publication, CLI, registry metadata and outer timeout match. Recording
+duration preflight prevents applying the long launch to old two-hour setup.
+Fake-clock regressions exercise the30th response, exhaustion and sealed replay
+without repeating workflow actions. Python tests/native deployment not run by
+agent. YAML parsing and whitespace checked; saved earlier runs remain unchanged.
+
+## 2026-11-19 — Inspect provider latency probe while graph analysis continues
+
+Probe001 failed before any provider call because its administrative parent denied
+workflow-user traversal; fresh002 moved inputs under/opt and added actual-user read
+checks. User executed002: control0.43s/200, representative37.38s/200 then identical
+request60.14s/502 with180s client timeout. Same502 body hash as the saved workflow
+failure. Prepared operator note with UTC times/response ID, no keys/prompts or
+reasoning content. No message sent, model routing enabled or workflow repeated.
+Exact upstream cause remains unknown; continue saved graph/worker evidence audit.
+
+## 2026-11-18 — Audit pair003 and lengthen provider retry waits
+
+Verified export/package/source pins and four actual model-selected actions.
+Deterministic job14668 and scientific output checks pass on saved evidence; agent
+inspection command returns but subsequent provider decision fails three attempts.
+Created a partial evidence graph and controller occurrence table, leaving R/G/
+excess/credentials unknown and distinguishing source, scheduler and adapter edges.
+Prepared fresh read-only archived worker/notice replay/export; no new jobs run.
+User-directed60s/120s wait policy replaces short defaults for future generations;
+fake-clock regressions precede the change. Tests pending user execution, no routing
+or model substitution implemented. Existing pair003 evidence remains immutable.
+
 ## 2026-11-18 — User reports explicit-interface tests passing
 
 The requested focused nine-module test command passes according to the user.

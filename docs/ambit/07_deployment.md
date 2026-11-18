@@ -1,5 +1,29 @@
 # AMBIT Deployment Design
 
+## Thirty-attempt development gate — 2026-11-19
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_lammps_development_provider_recovery.py \
+  tests/ambit/test_lammps_provider_retry.py \
+  tests/ambit/test_lammps_blablador_transport.py \
+  tests/ambit/test_lammps_agent_controller_package.py \
+  tests/ambit/test_lammps_agent_controller_cli.py \
+  tests/ambit/test_lammps_deterministic_controller.py \
+  tests/ambit/test_lammps_paired_diagnostic.py \
+  tests/ambit/test_paired_passive_generation.py
+```
+
+Candidate checks use simulated hours; they do not actually wait for provider
+recovery. After passing, use a fresh workflow build/IDs. New preparation flag
+ambit_pair_development_provider_recovery=true selects30 attempts,180s requests,
+waits60/120/240 then capped300s and the development contracts. The same flag must
+be present in the pinned run inputs. Recording must first be staged/activated for
+at least19200s; plan21600s with the existing sensor binaries. Old rec001 bundles
+declare7200s and must not be used for the extended run. Existing closed recordings
+remain available for the prepared pair003 graph audit independently of new calls.
+The generation is development-only; final experimental policy remains unfrozen.
+
 ## Explicit agent interface: next focused gate — 2026-11-18
 
 ```bash

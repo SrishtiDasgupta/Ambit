@@ -9,6 +9,7 @@
     observer_release_stage_id: obs-stage-20261117-001
     observer_release_preflight_id: obs-path-preflight-20261117-001
     observer_release_previous_stage_id: ''
+    observer_release_maximum_seconds: 7200
     observer_release_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
     observer_release_incoming: '/var/lib/ambit/deployment/slurm-observer/{{ observer_release_stage_id }}'
     observer_release_report: '{{ playbook_dir }}/../../temp/{{ observer_release_stage_id }}-{{ inventory_hostname }}.json'
@@ -42,6 +43,9 @@
           - observer_release_preflight_id is match('^obs-path-preflight-[a-z0-9-]{1,48}$')
           - observer_release_previous_stage_id == '' or observer_release_previous_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - observer_release_overrides is mapping
+          - observer_release_maximum_seconds is integer
+          - observer_release_maximum_seconds is not boolean
+          - observer_release_maximum_seconds >= 1 and observer_release_maximum_seconds <= 86400
           - observer_release_overrides.keys() | list | sort == observer_release_override_roles | sort
           - observer_release_storage_policy is not defined or observer_release_storage_policy is mapping
           - observer_release_recording_policy is not defined or (observer_release_recording_policy is mapping and observer_release_storage_policy is defined)
@@ -312,7 +316,8 @@
           {{ ['/usr/bin/python3.10', '-I', '-S', '-c',
               'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("src.ambit.slurm_observer_release",run_name="__main__")',
               observer_release_incoming + '/runtime.pyz', '--incoming', observer_release_incoming,
-              '--pins', observer_release_incoming + '/pins.json']
+              '--pins', observer_release_incoming + '/pins.json',
+              '--maximum-seconds', observer_release_maximum_seconds | default(7200) | string]
              + (['--storage-policy', observer_release_incoming + '/storage-policy.json',
                  '--storage-policy-sha256', observer_release_policy_stat.stat.checksum]
                 if observer_release_storage_policy is defined else [])

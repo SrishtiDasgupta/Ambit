@@ -22,7 +22,7 @@ from .lammps_agent_controller_package import (
     verify_lammps_agent_controller_package,
 )
 from .lammps_agent_model_adapter import CanonicalLammpsAgentModel
-from .lammps_blablador_transport import LammpsBlabladorTransport
+from .lammps_blablador_transport import LammpsBlabladorTransport, development_provider_backoffs
 from .lammps_workflow_backend_linux import (
     LammpsWorkflowBackendLinux,
     LammpsWorkflowBackendLinuxConfiguration,
@@ -78,6 +78,8 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--model-id", required=True)
     run.add_argument("--api-key-file", required=True, type=Path)
     run.add_argument("--http-timeout-seconds", type=int, default=120)
+    run.add_argument("--development-diagnostic", action="store_true",
+                     help="Long provider recovery for development; not a frozen experimental condition")
     run.add_argument("--maximum-turns", type=int)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
     run.add_argument("--controller-capture-socket", type=Path,
@@ -220,8 +222,12 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
             getattr(arguments, f"{name}_sha256"),
             name.replace("_", " "),
         )
-    contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract(
-        version="0.10" if arguments.interface == "structured-tools" else "0.9"))
+    if arguments.development_diagnostic and arguments.interface is None:
+        raise ValueError("development diagnostic requires an explicit agent interface")
+    version = (("0.12" if arguments.interface == "structured-tools" else "0.11")
+               if arguments.development_diagnostic else
+               ("0.10" if arguments.interface == "structured-tools" else "0.9"))
+    contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract(version=version))
     machine_payload = encode_workflow_state_machine(lammps_workflow_state_machine())
     if sources["tool_contract"] != contract_payload:
         raise ValueError("tool contract source disagrees with loaded implementation")
@@ -306,7 +312,9 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
     harness = LammpsWorkflowHarness(facts=facts, backend=backend, capture=capture)
     transport = LammpsBlabladorTransport(
         api_key=_api_key(arguments.api_key_file),
-        timeout_seconds=arguments.http_timeout_seconds,
+        timeout_seconds=180 if arguments.development_diagnostic else arguments.http_timeout_seconds,
+        **({"transient_attempt_limit": 30, "transient_backoff_seconds": development_provider_backoffs()}
+           if arguments.development_diagnostic else {}),
     )
     model = CanonicalLammpsAgentModel(transport)
     try:

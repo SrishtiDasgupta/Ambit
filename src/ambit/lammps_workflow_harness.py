@@ -325,7 +325,7 @@ class LammpsWorkflowHarness:
             return self._backend.prepare_run(self._facts)
         if call.tool is WorkflowToolName.SUBMIT_ATTEMPT:
             assert call.launch is not None
-            if (self._contract.contract_version == "lammps-workflow-tools:0.10"
+            if (self._contract.contract_version in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.12"}
                     and call.launch.script is not None):
                 return LammpsBackendOutcome.failed("authored-script-unavailable-in-interface")
             if not self._facts.resources.accepts_topology(

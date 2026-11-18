@@ -223,7 +223,7 @@ def _provider_request(
     }
     system = request["system_prompt"]
     task = request["task_prompt"]
-    structured = request["tool_contract"].get("contract_version") == "lammps-workflow-tools:0.10"
+    structured = request["tool_contract"].get("contract_version") in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.12"}
     if not isinstance(system, str) or not isinstance(task, str):
         raise LammpsBlabladorTransportError("prompt text is invalid")
     system_message = (
@@ -321,6 +321,11 @@ def _integer(value: object, field: str) -> int:
     return value
 
 
+def development_provider_backoffs() -> tuple[int, ...]:
+    """Thirty-attempt development recovery: exponential waits capped at five minutes."""
+    return tuple(min(60 * 2 ** index, 300) for index in range(29))
+
+
 class LammpsBlabladorTransport:
     """Perform one exact request with bounded transient-gateway retries."""
 
@@ -330,7 +335,7 @@ class LammpsBlabladorTransport:
         api_key: str,
         timeout_seconds: int = 120,
         transient_attempt_limit: int = 3,
-        transient_backoff_seconds: tuple[int, ...] = (2, 4),
+        transient_backoff_seconds: tuple[int, ...] = (60, 120),
         sleeper: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
         post: Callable[
@@ -358,7 +363,7 @@ class LammpsBlabladorTransport:
             isinstance(transient_attempt_limit, bool)
             or not isinstance(transient_attempt_limit, int)
             or transient_attempt_limit < 1
-            or transient_attempt_limit > 5
+            or transient_attempt_limit > 30
             or not isinstance(transient_backoff_seconds, tuple)
             or len(transient_backoff_seconds) != transient_attempt_limit - 1
             or any(

@@ -42,7 +42,7 @@ def _rule(
 def lammps_workflow_tool_contract(*, version: str = "0.9") -> WorkflowToolContract:
     """Return the exact LAMMPS capability subset of the common API."""
 
-    if version not in {"0.8", "0.9", "0.10"}:
+    if version not in {"0.8", "0.9", "0.10", "0.11", "0.12"}:
         raise ValueError("unsupported LAMMPS tool contract version")
     readable = (
         "final-data",
@@ -58,12 +58,12 @@ def lammps_workflow_tool_contract(*, version: str = "0.9") -> WorkflowToolContra
         task_id=LAMMPS_TASK_ID,
         contract_version=f"lammps-workflow-tools:{version}",
         action_limit=24,
-        wall_time_limit_seconds=600,
+        wall_time_limit_seconds=18000 if version in {"0.11", "0.12"} else 600,
         submission_limit=2,
         retry_limit=1,
         tools=tuple(
             sorted(
-                filter(lambda rule: version != "0.10" or rule.tool is not WorkflowToolName.EXECUTE_COMMAND, (
+                filter(lambda rule: version not in {"0.10", "0.12"} or rule.tool is not WorkflowToolName.EXECUTE_COMMAND, (
                     _rule(
                         WorkflowToolName.EXECUTE_COMMAND,
                         (WorkflowStageV02.PREPARE, WorkflowStageV02.SUBMIT_OR_LAUNCH,
@@ -166,7 +166,7 @@ def lammps_workflow_tool_contract_for_pin(pin: str) -> WorkflowToolContract:
     import hashlib
     from .storage.json_workflow_tool_protocol import encode_workflow_tool_contract
 
-    for version in ("0.10", "0.9", "0.8"):
+    for version in ("0.12", "0.11", "0.10", "0.9", "0.8"):
         contract = lammps_workflow_tool_contract(version=version)
         if hashlib.sha256(encode_workflow_tool_contract(contract)).hexdigest() == pin:
             return contract
@@ -175,8 +175,12 @@ def lammps_workflow_tool_contract_for_pin(pin: str) -> WorkflowToolContract:
 
 def lammps_interface_condition(contract: WorkflowToolContract, environment: object) -> dict[str, object]:
     """Disclose the selected interface separately from loop and native coverage."""
-    structured = contract.contract_version == "lammps-workflow-tools:0.10"
+    structured = contract.contract_version in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.12"}
     return {
+        **({"development_provider_recovery": True, "provider_attempt_limit": 30,
+            "provider_timeout_seconds": 180, "provider_waits_seconds": [60, 120, 240],
+            "provider_wait_cap_seconds": 300}
+           if contract.contract_version in {"lammps-workflow-tools:0.11", "lammps-workflow-tools:0.12"} else {}),
         "name": "structured-tools" if structured else "command-capable",
         "commands_available": not structured and environment is not None,
         "authored_scripts_available": not structured and environment is not None,
@@ -191,7 +195,7 @@ def validate_lammps_interface_history(
     contract: WorkflowToolContract, exchanges: tuple[WorkflowToolExchange, ...],
 ) -> None:
     """Do not admit an authored native launch that this interface cannot dispatch."""
-    if contract.contract_version != "lammps-workflow-tools:0.10":
+    if contract.contract_version not in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.12"}:
         return
     for exchange in exchanges:
         if (exchange.call.launch is not None and exchange.call.launch.script is not None
@@ -213,8 +217,9 @@ def decode_lammps_execution_context(payload: bytes, facts: WorkflowRuntimeFacts)
         raise ValueError("execution context disagrees")
     version = document.get("schema_version")
     if (lammps_workflow_tool_contract_for_pin(facts.tool_contract_sha256).contract_version
-            == "lammps-workflow-tools:0.10" and version != "ambit.workflow-execution-context/v0.2"):
-        raise ValueError("structured interface context version disagrees")
+            in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.11", "lammps-workflow-tools:0.12"}
+            and version != "ambit.workflow-execution-context/v0.2"):
+        raise ValueError("interface context version disagrees")
     fields = {"schema_version", "runtime_facts", "command_environment"}
     if version == "ambit.workflow-execution-context/v0.2":
         fields.add("interface_condition")

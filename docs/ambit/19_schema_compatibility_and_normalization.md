@@ -1,5 +1,43 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Configurable recording duration retains exact release identity — candidate 2026-11-19
+
+Observer release construction/staging now accepts maximum_seconds, default7200
+and bounded1..86400 as already supported by capture-profile decoding. The existing
+recipe bounds and capture profile retain this value, so a21600s release has a
+different immutable ID. Verification reconstructs that recorded value;7200s
+historical identities remain unchanged. Pair profile mapping forwards the same
+duration when checking the release recipe. No raw sensor or release field schema
+changes. Python wrapper archive needs rebuilding for the new option; native
+collector binaries do not change. Real-file replay and invalid-input tests are
+written; user verification remains pending for this final deployment adjustment.
+
+## Development recovery generation — candidate 2026-11-19
+
+Known tool contracts0.11/0.12 preserve0.9/0.10 capabilities respectively and extend
+the declared workflow wall-time window to18000s. Current defaults/older pins are
+unchanged. Context0.2 discloses the development provider policy for these versions;
+both controller readers already use exact supported pins. Failure envelopes now
+admit up to30 attempts; successful response envelopes admit up to29 preceding
+failures. Every numbered attempt retains the existing closed fields, byte hashes,
+typed outcome and actual delay. Older lower-count evidence remains readable;
+earlier readers are not qualified for the expanded generation.
+
+Pair config0.2 adds optional boolean development_provider_recovery and requires
+an explicit agent interface when enabled. Both roles publish separately pinned
+development tool contracts and longer observation metadata. CLI development flags,
+controller timeout and orchestration timeout must agree. Recording preflight
+requires a matching operator window. No raw sensor schema or historical source
+is changed. This generation is not scientific admission or model routing.
+
+## Provider wait policy changes without rewriting attempt evidence — 2026-11-18
+
+Default retry waits are now60s/120s, with the existing attempt/response schemas
+and three-attempt default. Recorded historical2s/4s and explicit custom schedules
+remain admissible; readers do not replace saved delays with current defaults.
+The runtime artifact hash distinguishes the new policy. Raw source captures and
+saved provider attempts are unchanged. No model-routing or sensor schema change.
+
 ## Explicit interface generation — candidate 2026-11-18
 
 Known protocol pins now include tools0.8 (historical), tools0.9 (command-capable)

@@ -35,6 +35,9 @@
           - pair_activation.all_hosts_activated | bool
           - pair_activation.activation.rc == 0
           - pair_activation.release_id == (lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + ambit_pair_observer_stage_id + "-" + inventory_hostname + ".json") | from_json).release_id
+          - >-
+            not (ambit_pair_development_provider_recovery | default(false) | bool) or
+            ((lookup('ansible.builtin.file', playbook_dir + '/../../temp/' + ambit_pair_observer_stage_id + '-' + inventory_hostname + '.json') | from_json).capture_profile.maximum_seconds | int) >= 19200
 
     - name: Pin the operator driver actually activated
       ansible.builtin.stat:
@@ -114,6 +117,21 @@
       delegate_to: localhost
       become: false
 
+    - name: Read the already pinned launch configuration for its execution window
+      ansible.builtin.slurp:
+        src: '{{ pair_assets }}/configuration.json'
+      register: pair_pinned_configuration
+      no_log: true
+
+    - name: Bind orchestration timeout to the declared controller window
+      ansible.builtin.set_fact:
+        pair_execution_timeout: '{{ ((pair_pinned_configuration.content | b64decode | from_json).controller_seconds | int) + 600 }}'
+
+    - name: Require development recovery selection to match the pinned configuration
+      ansible.builtin.assert:
+        that:
+          - ((pair_pinned_configuration.content | b64decode | from_json).development_provider_recovery | default(false) | bool) == (ambit_pair_development_provider_recovery | default(false) | bool)
+
     - name: Release once and retain evidence even if an outcome is unknown
       block:
         - name: Run both policies without submission retries
@@ -132,7 +150,7 @@
               - --configuration-sha256
               - '{{ ambit_pair_configuration_sha256 }}'
             chdir: /
-          async: 2400
+          async: '{{ pair_execution_timeout }}'
           poll: 5
           failed_when: false
           register: pair_run_execution

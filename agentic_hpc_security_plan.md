@@ -2,6 +2,34 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Thirty-attempt development provider recovery — 2026-11-19
+
+User explicitly requests30 attempts and defers experimental budget selection.
+The next development generation uses a180s request timeout and up to30 attempts
+of the same request/model per decision, stopping on a valid response or permanent
+failure. Waits are60s,120s,240s and then300s capped, with every exchange retained.
+These settings are development diagnostics, not the frozen comparison policy.
+Existing scientific admission gates and failed earlier runs are unchanged.
+
+Versioned development contracts0.11/0.12 retain command/structured capabilities
+respectively but give a5h controller window so the old600s cutoff does not defeat
+the requested recovery. Outer launch/orchestration and observation metadata use
+matching longer windows; recording must be staged for at least19200s (6h planned).
+Actual elapsed time is retained, not subtracted or relabelled as task work. This
+does not introduce retries of workflow actions, another model, or LiteLLM routing.
+
+### Longer provider retry waits — 2026-11-18
+
+User selects60s then120s exponential waits between at most three attempts of the
+same model decision/request, superseding the short2s/4s development default below.
+The per-attempt HTTP timeout and workflow budget do not increase implicitly.
+Waits and attempted requests consume the same workflow budget; insufficient time
+for a wait and another attempt ends provider recovery. Preserve every attempt,
+including unknown responses/usage. No model substitution is introduced. A future
+LiteLLM/proxy/routing choice requires separately declared/pinned configuration and
+provenance; this wait-policy correction does not implement it. Saved pair003
+remains evidence of the earlier short-wait generation and is not rewritten.
+
 ### Primary agent interface and comparison validity — 2026-11-18
 
 Implementation checkpoint: candidate CLI/pair configuration now selects either

@@ -47,7 +47,10 @@ def _path(value: object) -> bool:
 
 
 def validate_configuration(cfg: dict) -> None:
-    if (not isinstance(cfg, dict) or set(cfg) not in (_FIELDS, _FIELDS | {'agent_interface'})
+    if (not isinstance(cfg, dict) or not _FIELDS <= set(cfg)
+            or not set(cfg) <= _FIELDS | {'agent_interface', 'development_provider_recovery'}
+            or type(cfg.get('development_provider_recovery', False)) is not bool
+            or (cfg.get('development_provider_recovery', False) and 'agent_interface' not in cfg)
             or cfg.get('agent_interface', 'command-capable') not in ('command-capable', 'structured-tools')
             or cfg['schema_version'] not in (SCHEMA,PASSIVE_SCHEMA)
             or not isinstance(cfg['pair_id'], str) or re.fullmatch(r'wfdiag-[a-z0-9-]{1,48}', cfg['pair_id']) is None
@@ -59,7 +62,9 @@ def validate_configuration(cfg: dict) -> None:
                    ('execution_uid', 'execution_gid', 'nodes', 'min_nodes', 'ranks', 'job_seconds', 'controller_seconds', 'maximum_turns'))
             or not 2 <= cfg['min_nodes'] <= cfg['nodes'] <= 4 or not cfg['nodes'] <= cfg['ranks'] <= 8
             or cfg['ranks'] % cfg['nodes'] or not 60 <= cfg['job_seconds'] <= 300
-            or not 600 <= cfg['controller_seconds'] <= 1800 or not 1 <= cfg['maximum_turns'] <= 16
+            or not (cfg['controller_seconds'] == 18600 if cfg.get('development_provider_recovery', False)
+                    else 600 <= cfg['controller_seconds'] <= 1800)
+            or not 1 <= cfg['maximum_turns'] <= 16
             or not isinstance(cfg['model_id'], str) or not 1 <= len(cfg['model_id']) <= 256
             or any(c in cfg['model_id'] for c in ('\0', '\n', '\r'))
             or not isinstance(cfg['excluded_nodes'], list)
@@ -89,15 +94,24 @@ def check_passive_submission_host(cfg: dict) -> None:
     require_optional_stack(payload,Path(cfg['sources']['passive-hook']['path']))
 
 
-def agent_contract_payload(cfg: dict) -> bytes:
+def role_contract_payload(cfg: dict, role: str) -> bytes:
     """Generate the exact independently pinned agent capability document."""
     from .lammps_workflow_protocol import lammps_workflow_tool_contract
     from .storage.json_workflow_tool_protocol import encode_workflow_tool_contract
-    interface = cfg['agent_interface']
+    if role not in ROLES:
+        raise ValueError('unsupported workflow role')
+    interface = cfg['agent_interface'] if role == 'agentic' else 'command-capable'
     if interface not in ('command-capable', 'structured-tools'):
         raise ValueError('unsupported agent interface')
-    return encode_workflow_tool_contract(lammps_workflow_tool_contract(
-        version='0.10' if interface == 'structured-tools' else '0.9'))
+    version = (('0.12' if interface == 'structured-tools' else '0.11')
+               if cfg.get('development_provider_recovery', False) else
+               ('0.10' if interface == 'structured-tools' else '0.9'))
+    return encode_workflow_tool_contract(lammps_workflow_tool_contract(version=version))
+
+
+def agent_contract_payload(cfg: dict) -> bytes:
+    """Retain the existing agent-only publication API."""
+    return role_contract_payload(cfg, 'agentic')
 
 
 def observation_run_plans(cfg: dict, *, now: datetime | None = None) -> tuple[ProductionNativeRunPlan,...]:
@@ -109,11 +123,11 @@ def observation_run_plans(cfg: dict, *, now: datetime | None = None) -> tuple[Pr
     created=now if now is not None else datetime.now(timezone.utc)
     return tuple(ProductionNativeRunPlan(run_id=cfg['pair_id']+'-'+role,cluster_name=cfg['cluster_name'],
         execution_uid=cfg['execution_uid'],task_id='task:lammps-lj-recovery:v2',
-        task_contract_sha256=(hashlib.sha256(agent_contract_payload(cfg)).hexdigest()
-                              if role == 'agentic' and 'agent_interface' in cfg
+        task_contract_sha256=(hashlib.sha256(role_contract_payload(cfg, role)).hexdigest()
+                              if (role == 'agentic' and 'agent_interface' in cfg) or cfg.get('development_provider_recovery', False)
                               else cfg['sources']['tool-contract']['sha256']),
         task_authority_contract_sha256=cfg['sources']['authority-contract']['sha256'],
-        created_at_utc=created,expires_at_utc=created+timedelta(seconds=7200),
+        created_at_utc=created,expires_at_utc=created+timedelta(seconds=max(7200, cfg['controller_seconds']+600)),
         attempts=tuple(ProductionNativeRunAttempt(ordinal,cfg['nodes'],cfg['ranks'],1,1024,cfg['job_seconds'],2)
                        for ordinal in (1,2)),schema_version=PRODUCTION_NATIVE_RUN_PLAN_SCHEMA_V03) for role in ROLES)
 
@@ -144,7 +158,8 @@ def controller_profiles_from_release(release: dict) -> dict[str, dict]:
             or release != build_release(release.get('artifacts'),
                 storage_policy=source.get('storage'),
                 filesystem_ring_capacity_bytes=source.get('filesystem_ring_capacity_bytes'),
-                recording_policy=source.get('recording_policy'))):
+                recording_policy=source.get('recording_policy'),
+                maximum_seconds=source.get('maximum_seconds', 7200))):
         raise ValueError('controller profiles require an exact observer release recipe')
     source = release['capture_profile']
     bounds = {key: source[key] for key in ('readiness_timeout_seconds', 'stop_timeout_seconds')}
@@ -182,6 +197,8 @@ def build_documents(cfg: dict) -> dict[str, bytes]:
     documents = {}
     if 'agent_interface' in cfg:
         documents['agentic-tool-contract.json'] = agent_contract_payload(cfg)
+    if cfg.get('development_provider_recovery', False):
+        documents['deterministic-tool-contract.json'] = role_contract_payload(cfg, 'deterministic')
     for role in ROLES:
         run_id = cfg['pair_id'] + '-' + role
         case = data / role
@@ -205,19 +222,23 @@ def build_documents(cfg: dict) -> dict[str, bytes]:
             argv.extend(['--exclude-node', node])
         for name in ('sbatch', 'scontrol', 'scancel', 'srun', 'apptainer', 'shell', 'sif', 'task-input', 'restart-input',
                      'task-specification', 'validator', 'normalizer', 'system-prompt', 'task-prompt', 'tool-contract', 'state-machine'):
-            selected_source = (dict(path=str(assets / 'agentic-tool-contract.json'),
-                                    sha256=hashlib.sha256(documents['agentic-tool-contract.json']).hexdigest())
-                               if role == 'agentic' and name == 'tool-contract' and 'agent_interface' in cfg
+            contract_name = role + '-tool-contract.json'
+            selected_source = (dict(path=str(assets / contract_name),
+                                    sha256=hashlib.sha256(documents[contract_name]).hexdigest())
+                               if name == 'tool-contract' and contract_name in documents
                                else source[name])
             argv.extend(['--' + name, selected_source['path'], '--' + name + '-sha256', selected_source['sha256']])
         if role == 'agentic':
             if 'agent_interface' in cfg:
                 argv.extend(['--interface', cfg['agent_interface']])
             argv.extend(['--model-id', cfg['model_id'], '--api-key-file', cfg['api_key_file'], '--maximum-turns', str(cfg['maximum_turns']),
-                         '--http-timeout-seconds', '60', '--sampling-parameters', source['sampling-parameters']['path'],
+                         '--http-timeout-seconds', '180' if cfg.get('development_provider_recovery', False) else '60',
+                         '--sampling-parameters', source['sampling-parameters']['path'],
                          '--sampling-parameters-sha256', source['sampling-parameters']['sha256']])
         else:
             argv.extend(['--initial-nodes', str(cfg['nodes']), '--initial-mpi-ranks', str(cfg['ranks'])])
+        if cfg.get('development_provider_recovery', False):
+            argv.append('--development-diagnostic')
         launch = dict(schema_version='ambit.controller-launch-plan/v0.6', run_id=run_id, argv=argv,
             environment={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'}, cwd='/', gid=cfg['execution_gid'],
             cgroup_directory=str(_CGROUP / cfg['pair_id'] / role),
@@ -250,6 +271,7 @@ def summarize_receipts(cfg: dict, statuses: dict) -> dict:
             trusted_capture=str(evidence_root(cfg) / role / 'launch'))
     passive=cfg['schema_version']==PASSIVE_SCHEMA
     return dict(schema_version='ambit.lammps-paired-diagnostic/v0.2' if passive else 'ambit.lammps-paired-diagnostic/v0.1', pair_id=cfg['pair_id'],
+        **({'development_provider_recovery': True} if cfg.get('development_provider_recovery', False) else {}),
         **({'agent_interface': cfg['agent_interface']} if 'agent_interface' in cfg else {}),
         verification='diagnostic-only', cases=cases, full_workflow_qualified=False,
         scientific_measurement=False, worker_coverage='requires-job-and-step-evidence-audit',
@@ -265,7 +287,7 @@ def summarize_receipts(cfg: dict, statuses: dict) -> dict:
 def _write_execution_documents(assets: Path, documents: dict[str, bytes]) -> None:
     """Publish every source that released controller argv refers to, once only."""
     for name in ('deterministic-command-environment.json', 'agentic-command-environment.json',
-                 'agentic-tool-contract.json'):
+                 'agentic-tool-contract.json', 'deterministic-tool-contract.json'):
         if name in documents:
             write_once(assets / name, documents[name], public=True)
 

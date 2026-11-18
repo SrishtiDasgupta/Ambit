@@ -73,6 +73,32 @@ def test_capacity_uses_both_observed_copies_and_keeps_one_gib_headroom():
     assert needed < 2 * 1024**3
 
 
+@pytest.mark.parametrize('duration', [None, 7200, 21600])
+def test_recording_duration_default_and_override_reach_one_exact_cli_argument(duration):
+    play=yaml.safe_load(SOURCE.read_text())[0]
+    task=next(t for t in play['tasks'] if t['name']==
+              'Stage and independently reread the immutable candidate without activation')
+    context={'observer_release_incoming':'/var/lib/ambit/deployment/slurm-observer/fresh'}
+    if duration is not None:
+        context['observer_release_maximum_seconds']=duration
+    argv=render(task['ansible.builtin.command']['argv'],context)
+    assert argv.count('--maximum-seconds')==1
+    assert argv[argv.index('--maximum-seconds')+1]==str(7200 if duration is None else duration)
+    assert all(isinstance(argument,str) for argument in argv)
+
+
+@pytest.mark.parametrize('duration', [True, False, 0, -1, 86401, '21600'])
+def test_recording_duration_validation_does_not_silently_replace_invalid_explicit_values(duration):
+    play=yaml.safe_load(SOURCE.read_text())[0]
+    task=next(t for t in play['tasks'] if t['name']=='Require exact staging scope and closed explicit artifact overrides')
+    conditions=[v for v in task['ansible.builtin.assert']['that']
+                if 'observer_release_maximum_seconds' in v]
+    assert len(conditions)==3
+    environment=NativeEnvironment(undefined=StrictUndefined)
+    assert not all(bool(environment.compile_expression(v)(observer_release_maximum_seconds=duration))
+                   for v in conditions)
+
+
 @pytest.mark.parametrize('size', [0, -1, 67108865])
 def test_measured_size_does_not_weaken_the_existing_per_file_bound(size):
     play = yaml.safe_load(SOURCE.read_text())[0]

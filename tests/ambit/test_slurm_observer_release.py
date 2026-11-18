@@ -54,6 +54,25 @@ def test_actual_release_copies_are_independent_and_can_be_verified_read_only(tmp
     assert before == {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in path.iterdir()}
 
 
+def test_long_recording_duration_has_a_distinct_identity_and_replays_from_actual_files(tmp_path):
+    incoming,parent,pins=inputs(tmp_path)
+    ordinary=build_release(pins)
+    assert ordinary==build_release(pins,maximum_seconds=7200)
+    result=stage_release(incoming,parent,pins,trusted_uid=os.geteuid(),maximum_seconds=21600)
+    assert result['release_id']!=ordinary['release_id']
+    assert result['capture_profile']['maximum_seconds']==21600
+    assert verify_release(parent/result['release_id'],trusted_uid=os.geteuid())==result
+    from src.ambit.lammps_paired_diagnostic import controller_profiles_from_release
+    assert set(controller_profiles_from_release(result))=={'process','filesystem','executable','network'}
+
+
+@pytest.mark.parametrize('duration',[True,0,-1,86401,'21600'])
+def test_recording_duration_rejects_invalid_values_before_staging(tmp_path,duration):
+    _,_,pins=inputs(tmp_path)
+    with pytest.raises(ValueError,match='duration'):
+        build_release(pins,maximum_seconds=duration)
+
+
 @pytest.mark.parametrize('problem', ['changed', 'missing', 'symlink', 'hardlink'])
 def test_bad_incoming_artifact_never_publishes_a_release(tmp_path, problem):
     incoming, parent, pins = inputs(tmp_path)

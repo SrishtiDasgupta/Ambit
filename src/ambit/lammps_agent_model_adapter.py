@@ -260,7 +260,7 @@ def _provider_payload(value: object, field: str) -> bytes:
 
 
 def _provider_failures(value: object) -> None:
-    if not isinstance(value, list) or len(value) > 4:
+    if not isinstance(value, list) or len(value) > 29:
         raise LammpsAgentModelAdapterError("provider failures are invalid")
     for sequence, item in enumerate(value, start=1):
         if (

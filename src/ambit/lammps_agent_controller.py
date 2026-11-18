@@ -150,7 +150,7 @@ class LammpsAgentDecisionError(RuntimeError):
             )
             or tuple(value.sequence for value in provider_attempts)
             != tuple(range(1, len(provider_attempts) + 1))
-            or len(provider_attempts) > 5
+            or len(provider_attempts) > 30
         ):
             raise LammpsAgentControllerError(
                 "model failure provider attempts are invalid"

@@ -62,6 +62,8 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("scratch", type=Path)
     run.add_argument("--command-environment", type=Path)
     run.add_argument("--command-environment-sha256")
+    run.add_argument("--development-diagnostic", action="store_true",
+                     help="Use the same long development window as the agent")
     run.add_argument('--exclude-node', action='append', default=[],
                      help='Excluded literal compute hostname; repeat in unique sorted order')
     run.add_argument("--scheduler-cluster", required=True)
@@ -164,7 +166,8 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             getattr(arguments, f"{name}_sha256"),
             name.replace("_", " "),
         )
-    contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract())
+    contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract(
+        version="0.11" if arguments.development_diagnostic else "0.9"))
     machine_payload = encode_workflow_state_machine(lammps_workflow_state_machine())
     if sources["tool_contract"] != contract_payload:
         raise ValueError("tool contract source disagrees with loaded implementation")
