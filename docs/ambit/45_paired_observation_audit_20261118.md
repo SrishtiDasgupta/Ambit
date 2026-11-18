@@ -1,5 +1,15 @@
 # Paired observation audit — 2026-11-18
 
+## Pressure011 does not establish a complete recording instrument
+
+Optimized candidate losses0 direct/7259 concurrent/0 deferred/8071 held-ledger.
+Artifact pins and attempt/output/pipe byte/EOF totals agree, with zero native ABI/
+write/pending/runtime errors. Ordinary capture remains incomplete. CPU reduction
+in the measured interval is not proof of lower workflow loss or historical cause.
+Next directly measure output waiting/scheduling; original pair evidence is
+unchanged and missing events remain unrecoverable.
+
+
 ## Pressure010: removal of uploads does not establish complete observation
 
 Checked report identities and attempt/output/pipe counts: losses564 direct,

@@ -1,5 +1,26 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Measure collector write waits and scheduling directly
+
+Prepared opt-in elapsed/CPU write timing with clock resolution/failure accounting,
+separate retained metadata and read-only scheduler snapshots for owned helpers.
+Disabled statistics stay unavailable; no kernel setting or workload is changed.
+Normal, optimized and diagnostic C harnesses pass12 scenarios each with exact
+bytes/order; controlled delay and clock-failure/error preservation pass. The user
+reports all three requested portable modules pass; native measurements remain
+pending. This is diagnosis, not another production fix.
+
+
+## 2026-11-18 — Pressure011 confirms optimized build remains incomplete
+
+Inspected all four cases: losses0/7259/0/8071 with selected artifacts and report
+attempt/output/pipe byte totals checked. No ABI/write/pending/runtime errors.
+Ordinary collector CPU decreases in the sampled window but native loss persists;
+do not describe the optimization as a verified loss fix. Next measure actual
+collector write waits/scheduling before another candidate or identical repeat.
+No production promotion or workflow submission.
+
+
 ## 2026-11-18 — Pressure010 inspected; test compiler optimization independently
 
 Direct/concurrent/deferred/held-ledger losses564/6242/14705/4318, fully accounted;

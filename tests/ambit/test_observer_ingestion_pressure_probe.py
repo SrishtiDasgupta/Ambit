@@ -157,3 +157,54 @@ def test_owned_usage_delta_refuses_reused_identity_or_backwards_counters():
     with pytest.raises(ValueError):
         probe.usage_delta(before, dict(after, user_ticks=3), 100)
     assert probe.usage_delta(before, {'available': False}, 100)['available'] is False
+
+
+def test_scheduler_snapshot_preserves_disabled_and_missing_as_unavailable(tmp_path):
+    process = tmp_path / 'owned-process'
+    process.mkdir()
+    setting = tmp_path / 'sched_schedstats'
+    setting.write_text('0\n')
+    (process / 'schedstat').write_text('100 200 3\n')
+    disabled = probe.scheduler_snapshot(process, setting)
+    assert disabled['available'] is False
+    assert disabled['raw_counters']['runnable_wait_nanoseconds'] == 200
+    setting.write_text('1\n')
+    enabled = probe.scheduler_snapshot(process, setting)
+    assert enabled['available'] is True
+    later = {**enabled, 'raw_counters': {'running_nanoseconds': 150,
+        'runnable_wait_nanoseconds': 270, 'timeslices': 5}}
+    assert probe.scheduler_delta(enabled, later)['runnable_wait_nanoseconds'] == 70
+    assert probe.scheduler_delta(disabled, later)['available'] is False
+    (process / 'schedstat').unlink()
+    assert probe.scheduler_snapshot(process, setting)['available'] is False
+    with pytest.raises(ValueError, match='backwards'):
+        probe.scheduler_delta(later, enabled)
+
+
+def test_write_timing_decoder_keeps_absence_and_clock_failure_explicit():
+    assert probe.decode_write_timing(b'')['available'] is False
+    timing = dict(schema_version='ambit.filesystem-write-timing/v0.1', write_calls=2,
+        clock_resolution_available=True, wall_clock_resolution_nanoseconds=1,
+        cpu_clock_resolution_nanoseconds=1, resolution_limited_calls=0,
+        timed_calls=2, clock_errors=0, completed_bytes=1344, wall_nanoseconds=100,
+        cpu_nanoseconds=20, maximum_write_wall_nanoseconds=60,
+        cpu_nanoseconds_of_longest_write=10, calls_over_one_millisecond=0,
+        scope='all-native-record-output-write-calls', timing_may_perturb_scheduling=True)
+    raw = lambda value: b'AMBIT_FILESYSTEM_WRITE_TIMING_V01 ' + json.dumps(value).encode() + b'\n'
+    decoded = probe.decode_write_timing(raw(timing))
+    assert decoded['available'] is True
+    assert decoded['counters']['wall_nanoseconds'] == 100
+    assert probe.decode_write_timing(raw(dict(timing, clock_errors=1, timed_calls=1)))['available'] is False
+    with pytest.raises(ValueError, match='multiple'):
+        probe.decode_write_timing(raw(timing) * 2)
+    with pytest.raises(ValueError, match='timing'):
+        probe.decode_write_timing(raw(dict(timing, cpu_nanoseconds=-1)))
+    limited = dict(timing, wall_nanoseconds=20, cpu_nanoseconds=21,
+        maximum_write_wall_nanoseconds=10, cpu_nanoseconds_of_longest_write=11,
+        resolution_limited_calls=1)
+    decoded = probe.decode_write_timing(raw(limited))
+    assert decoded['available'] is True
+    assert decoded['counters']['cpu_nanoseconds'] == 21  # Preserve raw precision, no clamping.
+    assert decoded['counters']['resolution_limited_calls'] == 1
+    with pytest.raises(ValueError, match='timing'):
+        probe.decode_write_timing(raw(dict(limited, cpu_nanoseconds=100)))

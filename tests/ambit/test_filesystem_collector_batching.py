@@ -15,16 +15,18 @@ ROOT = Path(__file__).resolve().parents[2]
 COLLECTOR = ROOT / "src/ambit/sensors/filesystem/filesystem_collector_v01.c"
 
 
-@pytest.mark.parametrize('selection', ['1', '3', '-O2', '2 -fanything'])
-def test_build_rejects_unsupported_optimization_before_creating_artifacts(tmp_path, selection):
+@pytest.mark.parametrize('variable,selection', [
+    ('AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION', value) for value in ['1', '3', '-O2', '2 -fanything']
+] + [('AMBIT_FILESYSTEM_COLLECTOR_WRITE_TIMING', value) for value in ['yes', '2', '1 -fanything']])
+def test_build_rejects_unsupported_options_before_creating_artifacts(tmp_path, variable, selection):
     scripts = tmp_path / 'scripts'
     scripts.mkdir()
     script = scripts / 'prepare_filesystem_collector_v01.sh'
     shutil.copy2(ROOT / 'scripts' / script.name, script)
     result = subprocess.run([str(script), 'rejected-optimization'], capture_output=True,
-        text=True, timeout=5, env={**os.environ, 'AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION': selection})
+        text=True, timeout=5, env={**os.environ, variable: selection})
     assert result.returncode == 2
-    assert 'must be default, 0 or 2' in result.stderr
+    assert variable + ' must be ' in result.stderr
     assert not (tmp_path / 'build').exists()
 
 HARNESS = r'''
@@ -39,14 +41,28 @@ HARNESS = r'''
 #include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
+#include <time.h>
 static int data_fd = -1, calls, mode;
 static size_t emitted_bytes;
+#if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
+static int test_clock_gettime(clockid_t clock_id, struct timespec *value) {
+    if (mode == 10 || mode == 11) { errno = EINTR; return -1; }
+    return clock_gettime(clock_id, value);
+}
+#define clock_gettime test_clock_gettime
+#endif
 static ssize_t counted_write(int fd, const void *data, size_t size) {
     ssize_t result;
     if (fd != data_fd) return write(fd, data, size);
     calls++;
+    if (mode == 9 && calls == 1) {
+        /* Controlled off-CPU delay inside the test transport, followed by the
+         * real pipe write. This tests clock accounting, not a kernel stall cause. */
+        struct timespec hold = {0, 50000000L};
+        assert(nanosleep(&hold, NULL) == 0);
+    }
     if (mode == 1 && calls == 1) { errno = EINTR; return -1; }
-    if (mode == 2) {
+    if (mode == 2 || mode == 11) {
         if (calls > 1) { errno = ENOSPC; return -1; }
         size = 672U + 13U;
     }
@@ -117,7 +133,7 @@ int main(int argc, char **argv) {
     assert(argc == 4); mode = atoi(argv[1]); args[7] = argv[2]; args[8] = argv[3];
     assert(pipe(ready) == 0);
     assert(snprintf(fd_text, sizeof(fd_text), "%d", ready[1]) > 0);
-    if (mode == 8) {
+    if (mode == 8 || mode == 9) {
         assert(pipe(stream) == 0); child = fork(); assert(child >= 0);
         if (child == 0) {
             unsigned char bytes[4096]; ssize_t received;
@@ -148,32 +164,57 @@ int main(int argc, char **argv) {
 '''
 
 
-@pytest.fixture(scope="module", params=["-O0", "-O2"], ids=["unoptimized", "optimized"])
+@pytest.fixture(scope="module", params=[("-O0", False), ("-O2", False), ("-O2", True)],
+                ids=["unoptimized", "optimized", "diagnostic-timing"])
 def collector(tmp_path_factory, request):
     compiler = shutil.which("cc")
     if compiler is None:
         pytest.skip("C compiler required")
     directory = tmp_path_factory.mktemp("filesystem-collector-batch")
-    source, binary = directory / "harness.c", directory / "harness"
+    optimization, timing = request.param
+    source = directory / "harness.c"
+    binary = directory / ("timing-harness" if timing else "harness")
     source.write_text(HARNESS.replace("COLLECTOR_PATH", str(COLLECTOR)))
-    compiled = subprocess.run([compiler, "-std=c11", request.param, "-Wall", "-Wextra", "-Werror", "-pedantic",
+    flags = ['-DAMBIT_FILESYSTEM_WRITE_TIMING_V01=1'] if timing else []
+    compiled = subprocess.run([compiler, "-std=c11", optimization, *flags, "-Wall", "-Wextra", "-Werror", "-pedantic",
                                str(source), "-o", str(binary)], capture_output=True, text=True)
     assert compiled.returncode == 0, compiled.stderr
     return binary
 
 
-@pytest.mark.parametrize("mode", range(9), ids=["clean", "interrupted", "partial-enospc",
-    "broken-pipe", "short-writes", "malformed", "zero-write", "short-record", "real-pipe"])
+@pytest.mark.parametrize("mode", range(12), ids=["clean", "interrupted", "partial-enospc",
+    "broken-pipe", "short-writes", "malformed", "zero-write", "short-record", "real-pipe", "held-pipe",
+    "clock-failure", "clock-failure-with-enospc"])
 def test_actual_collector_preserves_records_and_reports_transport_failures(collector, tmp_path, mode):
     raw, terminal = tmp_path / "records", tmp_path / "terminal.json"
     completed = subprocess.run([str(collector), str(mode), str(raw), str(terminal)],
                                check=True, capture_output=True, text=True, timeout=10)
-    code, calls, byte_count = map(int, completed.stdout.split())
+    code, calls, byte_count = map(int, completed.stdout.splitlines()[-1].split())
     report = json.loads(terminal.read_bytes())
     payload = raw.read_bytes()
+    timing_lines = [line for line in completed.stdout.splitlines()
+                    if line.startswith('AMBIT_FILESYSTEM_WRITE_TIMING_V01 ')]
+    assert bool(timing_lines) == (collector.name == 'timing-harness')
+    if timing_lines:
+        assert len(timing_lines) == 1
+        timing = json.loads(timing_lines[0].split(' ', 1)[1])
+        assert timing['schema_version'] == 'ambit.filesystem-write-timing/v0.1'
+        assert timing['write_calls'] == calls
+        assert timing['completed_bytes'] == len(payload)
+        if mode in (10, 11):
+            assert timing['timed_calls'] == 0 and timing['clock_errors'] == calls
+        else:
+            assert timing['timed_calls'] == calls and timing['clock_errors'] == 0
+        assert timing['clock_resolution_available'] is True
+        allowance = timing['wall_clock_resolution_nanoseconds'] + timing['cpu_clock_resolution_nanoseconds']
+        assert 0 <= timing['cpu_nanoseconds'] <= timing['wall_nanoseconds'] + allowance * calls
+        assert 0 <= timing['cpu_nanoseconds_of_longest_write'] <= timing['maximum_write_wall_nanoseconds'] + allowance
+        if mode == 9:
+            assert timing['maximum_write_wall_nanoseconds'] >= 20_000_000
+            assert timing['wall_nanoseconds'] - timing['cpu_nanoseconds'] >= 10_000_000
     assert len(payload) == byte_count
     assert report["events_written"] == len(payload) // 672
-    if mode in (0, 1, 4, 8):
+    if mode in (0, 1, 4, 8, 9, 10):
         assert code == 0 and report["disposition"] == "clean"
         assert report["events_written"] == 104
         if mode == 0:
@@ -182,7 +223,7 @@ def test_actual_collector_preserves_records_and_reports_transport_failures(colle
             assert calls == 4
     else:
         assert code == 1 and report["disposition"] == "detected-incomplete"
-        if mode == 2:
+        if mode in (2, 11):
             assert len(payload) == 685 and report["events_written"] == 1
             assert calls == 2 and report["userspace_write_failures"] == 1
         if mode in (3, 6):
@@ -194,7 +235,7 @@ def test_actual_collector_preserves_records_and_reports_transport_failures(colle
 
 def test_batching_preserves_identical_bytes_across_short_and_interrupted_writes(collector, tmp_path):
     outputs = []
-    for mode in (0, 1, 4, 8):
+    for mode in (0, 1, 4, 8, 9):
         raw, terminal = tmp_path / f"raw-{mode}", tmp_path / f"terminal-{mode}"
         subprocess.run([str(collector), str(mode), str(raw), str(terminal)], check=True,
                        capture_output=True, timeout=10)

@@ -1,5 +1,40 @@
 # AMBIT Deployment Design
 
+## Direct collector wait measurement after011 — 2026-11-18
+
+No further production fix is selected before measuring output and scheduling
+waits. On the Mac run:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_filesystem_collector_batching.py \
+  tests/ambit/test_filesystem_sensor_production_sources.py \
+  tests/ambit/test_observer_ingestion_pressure_probe.py
+```
+
+After commit/push/pull, build the diagnostic C candidate on White Lion:
+
+```bash
+AMBIT_FILESYSTEM_COLLECTOR_OPTIMIZATION=2 \
+AMBIT_FILESYSTEM_COLLECTOR_WRITE_TIMING=1 \
+  ./scripts/prepare_filesystem_collector_v01.sh 20261118-write-timing-001
+```
+
+Use its actual executable hash in a fresh pressure ID (planned012 if unused),
+with the existing604ab517... runtime and installed BPF. No observer Python or
+BPF rebuild, service restart or workload submission. The updated Mac driver is
+copied and source-pinned by the existing pressure play. Build provenance records
+the timing selection and full flags; the normal default is timing-disabled.
+
+Inspect `collector_write_timing` separately from native source health. It includes
+final drain, unlike readiness-to-load-exit helper counters. Elapsed-minus-CPU is
+combined blocking/scheduling time, with explicit clock resolution and profiling
+overhead; do not call it pure disk/pipe wait. Owned main-thread scheduler counters
+are used only if already enabled and readable. Disabled/missing statistics remain
+unavailable; the play never enables them. All metadata/raw evidence is retained,
+and no timing report repairs or qualifies old missing events.
+
+
 ## Same-source optimized collector candidate after010 — 2026-11-18
 
 Pressure010 did not establish delayed uploading as a fix. Keep the current

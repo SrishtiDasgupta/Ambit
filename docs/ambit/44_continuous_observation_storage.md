@@ -1,5 +1,76 @@
 # Continuous observation storage and concurrent transfer
 
+## Direct write/scheduler timing diagnostic — implemented, native execution pending
+
+Following011, no additional storage/performance behavior is changed. The C-only
+build accepts explicit `AMBIT_FILESYSTEM_COLLECTOR_WRITE_TIMING=1` (default0).
+It measures elapsed monotonic and main-thread CPU duration around native record
+output writes, preserving the syscall's return value and errno, and emits one
+tagged JSON metadata line on the separately retained collector stdout after raw
+closure. Aggregates include calls, completed bytes, total elapsed/CPU duration,
+longest write's elapsed and corresponding CPU duration, calls over1ms, clock
+failures and reported clock resolutions. No per-event diagnostic log or new BPF
+hook; the raw ABI and terminal health counts remain separate and unchanged.
+
+Elapsed-minus-CPU includes both blocked calls and runnable scheduling delay. Do
+not label the entire gap as pipe/disk wait. Preserve raw times and resolution-
+limited CPU/wall inversions rather than clamp them; aggregate uncertainty can be
+as large as timed-call count times combined clock resolution. Clock failures or
+unknown resolution make timing unavailable without rewriting raw source health.
+Timing clocks add overhead and can perturb the profiled schedule; these controls
+are diagnostic and are not capacity/overhead benchmarks or scientific runs.
+The scope includes final drain writes, while existing helper snapshots exclude
+final drain; do not subtract counters across unmatched windows.
+
+The Mac diagnostic also reads owned helpers' `/proc/PID/schedstat` and the kernel
+`sched_schedstats` enable setting, with PID/lifetime rechecks. Supported three-
+field snapshots provide running time, runnable queue wait and timeslices for the
+owned main thread only; absent/disabled/unsupported counters stay unavailable,
+with raw disabled counters retained where readable. No sysctl setting is changed.
+This does not measure all recording worker threads or establish workflow identity.
+Field semantics follow the kernel's
+[scheduler statistics documentation](https://docs.kernel.org/scheduler/sched-stats.html).
+
+Actual collector harnesses at O0, O2 and diagnostic-O2 passed12 scenarios each
+locally with independent expected-byte/order checks. A controlled transport delay
+measured about55.08ms elapsed/0.071ms CPU in its longest call. Fault controls prove
+clock failure cannot turn ENOSPC into repeated EINTR retries or change raw health.
+Portable pytest adds absent/disabled scheduler counters, backward deltas,
+precision-limited clocks and missing/duplicate/malformed timing reports. The user
+reports all three requested portable modules pass; native execution is pending.
+Build the diagnostic C candidate;
+reuse observer Python604ab517... and BPF. Installed binaries/services and normal
+production compilation remain unchanged. Procedure: doc07.
+
+
+## Pressure011: optimized collector does not close the live-loss gate — 2026-11-18
+
+Inspected the four-case report and independently checked selected optimized
+collector54ff7d46.../unchanged BPF f9513fa6...,100000 attempted opens per case,
+submitted+lost accounting, written/received counts and all segmented pipe byte/
+EOF totals. Native ABI/write/pending/runtime errors are zero. Losses:0 direct,
+7259 concurrent delivery,0 deferred delivery,8071 held-ledger. Run010's respective
+losses were564/6242/14705/4318. Single sequential trials vary; optimization does
+not establish a reduction in ordinary live-capture loss or justify changing
+production upload policy. The ordinary native source remains incomplete.
+
+Collector CPU in the measured ordinary readiness-to-load-exit window is80ms
+(010:140ms), while recording CPU remains270ms. The ordinary input queue fills
+with27.98ms measured budget wait and no publication-slot wait. Deferred recording
+also fills its queue (108.15ms wait) but captures every event; held-ledger loses
+8071 events. Queue saturation is neither a per-event loss attribution nor proof
+of a unique cause. The driver storage/archive closure gate passed; this local
+report inspection does not independently rehash remote archived payloads.
+
+Stop speculative performance changes and identical repeats. Next measure actual
+collector output-call wall/CPU duration and scheduler waiting, rather than infer
+them from total CPU, queue peaks or write counts. That diagnostic must remain
+bounded and observer-only, preserve separate raw health counts and disclose its
+own timing overhead. No larger buffers, deferred production transfer, CPU upgrade,
+storage rewrite, service promotion or workflow rerun is justified by011 alone.
+The original workflow loss cause and other semantic/attribution gaps remain open.
+
+
 ## Pressure010: deferred delivery is not established as the fix — 2026-11-18
 
 Checked the four-case v0.2 report, artifact identities,100000-attempt accounting,

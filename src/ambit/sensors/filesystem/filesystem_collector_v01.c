@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 /* Bounded userspace transport only: the native record ABI remains unchanged. */
@@ -26,6 +27,21 @@ struct output_state {
     size_t buffered_bytes;
     unsigned char batch[AMBIT_FILESYSTEM_OUTPUT_BATCH_RECORDS_V01
         * sizeof(struct ambit_filesystem_open_record_v01)];
+#if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
+    ambit_fs_u64 write_calls;
+    ambit_fs_u64 timed_calls;
+    ambit_fs_u64 clock_errors;
+    ambit_fs_u64 completed_bytes;
+    ambit_fs_u64 write_wall_ns;
+    ambit_fs_u64 write_cpu_ns;
+    ambit_fs_u64 maximum_write_wall_ns;
+    ambit_fs_u64 maximum_write_cpu_ns;
+    ambit_fs_u64 slow_write_calls;
+    ambit_fs_u64 wall_resolution_ns;
+    ambit_fs_u64 cpu_resolution_ns;
+    ambit_fs_u64 resolution_limited_calls;
+    int resolution_available;
+#endif
 };
 
 static volatile sig_atomic_t stopping = 0;
@@ -184,6 +200,102 @@ static int write_all(int descriptor, const void *data, size_t size)
     return 0;
 }
 
+#if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
+static ambit_fs_u64 clock_nanoseconds(const struct timespec *value)
+{
+    return (ambit_fs_u64)value->tv_sec * 1000000000U + (ambit_fs_u64)value->tv_nsec;
+}
+
+static void initialize_write_timing(struct output_state *output)
+{
+    struct timespec wall = {0, 0}, cpu = {0, 0};
+
+    if (clock_getres(CLOCK_MONOTONIC, &wall) == 0
+        && clock_getres(CLOCK_THREAD_CPUTIME_ID, &cpu) == 0) {
+        output->wall_resolution_ns = clock_nanoseconds(&wall);
+        output->cpu_resolution_ns = clock_nanoseconds(&cpu);
+        output->resolution_available = 1;
+    }
+}
+
+static ssize_t timed_record_write(struct output_state *output, const void *data, size_t size)
+{
+    struct timespec wall_before = {0, 0}, cpu_before = {0, 0};
+    struct timespec cpu_after = {0, 0}, wall_after = {0, 0};
+    int clocks_ok;
+    int saved_errno;
+    ssize_t result;
+    ambit_fs_u64 wall, cpu;
+
+    clocks_ok = clock_gettime(CLOCK_MONOTONIC, &wall_before) == 0
+        && clock_gettime(CLOCK_THREAD_CPUTIME_ID, &cpu_before) == 0;
+    result = write(output->descriptor, data, size);
+    saved_errno = errno;
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &cpu_after) != 0
+        || clock_gettime(CLOCK_MONOTONIC, &wall_after) != 0)
+        clocks_ok = 0;
+    output->write_calls++;
+    if (result > 0)
+        output->completed_bytes += (ambit_fs_u64)result;
+    if (!clocks_ok || clock_nanoseconds(&wall_after) < clock_nanoseconds(&wall_before)
+        || clock_nanoseconds(&cpu_after) < clock_nanoseconds(&cpu_before)) {
+        output->clock_errors++;
+    } else {
+        wall = clock_nanoseconds(&wall_after) - clock_nanoseconds(&wall_before);
+        cpu = clock_nanoseconds(&cpu_after) - clock_nanoseconds(&cpu_before);
+        if (cpu > wall && cpu - wall > output->wall_resolution_ns + output->cpu_resolution_ns) {
+            output->clock_errors++;
+        } else {
+            output->timed_calls++;
+            output->write_wall_ns += wall;
+            output->write_cpu_ns += cpu;
+            if (cpu > wall)
+                output->resolution_limited_calls++;
+            if (wall > output->maximum_write_wall_ns) {
+                output->maximum_write_wall_ns = wall;
+                output->maximum_write_cpu_ns = cpu;
+            }
+            if (wall > 1000000U)
+                output->slow_write_calls++;
+        }
+    }
+    /* Timing must not alter EINTR/EPIPE/ENOSPC handling in the actual writer. */
+    errno = saved_errno;
+    return result;
+}
+
+static void report_write_timing(const struct output_state *output)
+{
+    /* Separate diagnostic output, emitted once after raw closure. No raw ABI or
+     * terminal semantics change; clock reads can perturb the profiled schedule. */
+    (void)dprintf(STDOUT_FILENO,
+        "AMBIT_FILESYSTEM_WRITE_TIMING_V01 {"
+        "\"schema_version\":\"ambit.filesystem-write-timing/v0.1\","
+        "\"scope\":\"all-native-record-output-write-calls\","
+        "\"timing_may_perturb_scheduling\":true,"
+        "\"clock_resolution_available\":%s,"
+        "\"wall_clock_resolution_nanoseconds\":%llu,\"cpu_clock_resolution_nanoseconds\":%llu,"
+        "\"resolution_limited_calls\":%llu,"
+        "\"write_calls\":%llu,\"timed_calls\":%llu,\"clock_errors\":%llu,"
+        "\"completed_bytes\":%llu,\"wall_nanoseconds\":%llu,\"cpu_nanoseconds\":%llu,"
+        "\"maximum_write_wall_nanoseconds\":%llu,\"cpu_nanoseconds_of_longest_write\":%llu,"
+        "\"calls_over_one_millisecond\":%llu}\n",
+        output->resolution_available ? "true" : "false",
+        (unsigned long long)output->wall_resolution_ns,
+        (unsigned long long)output->cpu_resolution_ns,
+        (unsigned long long)output->resolution_limited_calls,
+        (unsigned long long)output->write_calls,
+        (unsigned long long)output->timed_calls,
+        (unsigned long long)output->clock_errors,
+        (unsigned long long)output->completed_bytes,
+        (unsigned long long)output->write_wall_ns,
+        (unsigned long long)output->write_cpu_ns,
+        (unsigned long long)output->maximum_write_wall_ns,
+        (unsigned long long)output->maximum_write_cpu_ns,
+        (unsigned long long)output->slow_write_calls);
+}
+#endif
+
 static int flush_records(struct output_state *output)
 {
     size_t offset = 0U;
@@ -192,7 +304,12 @@ static int flush_records(struct output_state *output)
     if (output->write_failures != 0U)
         return -1;
     while (offset < output->buffered_bytes) {
-        ssize_t written = write(output->descriptor, output->batch + offset,
+        ssize_t written =
+#if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
+            timed_record_write(output, output->batch + offset,
+#else
+            write(output->descriptor, output->batch + offset,
+#endif
             output->buffered_bytes - offset);
         if (written < 0 && errno == EINTR)
             continue;
@@ -357,6 +474,9 @@ int main(int argc, char **argv)
         return 64;
     }
     memset(&output, 0, sizeof(output));
+#if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
+    initialize_write_timing(&output);
+#endif
     output.descriptor = record_output_fd != 0
         ? ambit_record_output_pipe_v01(record_output_fd, ready_fd) : open(
         argv[7], O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600
@@ -406,5 +526,8 @@ int main(int argc, char **argv)
     clean = clean_result(runtime_status, &result, &output);
     if (write_terminal(argv[8], runtime_status, &result, &output, clean) != 0)
         return 74;
+#if defined(AMBIT_FILESYSTEM_WRITE_TIMING_V01)
+    report_write_timing(&output);
+#endif
     return clean ? 0 : 1;
 }

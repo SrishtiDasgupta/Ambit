@@ -118,10 +118,11 @@ def owned_usage(handle: subprocess.Popen) -> dict:
             name, value = line.split(':', 1)
             if name in ('rchar', 'wchar', 'syscr', 'syscw', 'read_bytes', 'write_bytes'):
                 io[name] = int(value)
+        scheduler = scheduler_snapshot(root)
         again = parse_cpu_stat((root / 'stat').read_text(), handle.pid)
         if again['started_ticks'] != cpu['started_ticks'] or handle.poll() is not None:
             raise ValueError('owned helper changed during counter inspection')
-        return dict(cpu, available=True, io=io, inspected_from_monotonic_ns=start,
+        return dict(cpu, available=True, io=io, scheduler=scheduler, inspected_from_monotonic_ns=start,
             inspected_until_monotonic_ns=time.monotonic_ns())
     except (OSError, ValueError) as error:
         return dict(available=False, pid=handle.pid, reason=str(error))
@@ -139,7 +140,70 @@ def usage_delta(before: dict, after: dict, ticks_per_second: int) -> dict:
         raise ValueError('owned helper counters moved backwards')
     return dict(available=True, pid=before['pid'], started_ticks=before['started_ticks'],
         user_ticks=user, system_ticks=system, clock_ticks_per_second=ticks_per_second,
-        cpu_nanoseconds=(user + system) * 1000000000 // ticks_per_second, io=io)
+        cpu_nanoseconds=(user + system) * 1000000000 // ticks_per_second, io=io,
+        scheduler=scheduler_delta(before.get('scheduler', {}), after.get('scheduler', {})))
+
+
+def scheduler_snapshot(process: Path, setting: Path = Path('/proc/sys/kernel/sched_schedstats')) -> dict:
+    """Read only; never enable kernel statistics or infer disabled zeroes as data."""
+    try:
+        enabled = setting.read_text().strip()
+        fields = (process / 'schedstat').read_text().split()
+        if enabled not in ('0', '1') or len(fields) != 3 or any(
+                re.fullmatch('[0-9]+', field) is None for field in fields):
+            raise ValueError('unsupported scheduler counters or enable setting')
+        counters = dict(zip(('running_nanoseconds', 'runnable_wait_nanoseconds', 'timeslices'),
+                            map(int, fields)))
+        return dict(available=enabled == '1', enabled=enabled == '1', raw_counters=counters,
+            scope='owned-main-thread-only', reason=None if enabled == '1' else 'kernel statistics disabled')
+    except (OSError, ValueError) as error:
+        return dict(available=False, scope='owned-main-thread-only', reason=str(error))
+
+
+def scheduler_delta(before: dict, after: dict) -> dict:
+    if not before.get('available') or not after.get('available'):
+        return dict(available=False, before=before, after=after, scope='owned-main-thread-only')
+    delta = {key: after['raw_counters'][key] - before['raw_counters'][key]
+             for key in ('running_nanoseconds', 'runnable_wait_nanoseconds', 'timeslices')}
+    if min(delta.values()) < 0:
+        raise ValueError('scheduler counters moved backwards')
+    return dict(available=True, scope='owned-main-thread-only', **delta)
+
+
+def decode_write_timing(payload: bytes) -> dict:
+    prefix = b'AMBIT_FILESYSTEM_WRITE_TIMING_V01 '
+    lines = [line[len(prefix):] for line in payload.splitlines() if line.startswith(prefix)]
+    if not lines:
+        return dict(available=False, reason='selected binary did not emit write timing')
+    if len(lines) != 1:
+        raise ValueError('multiple native write timing reports')
+    value = json.loads(lines[0])
+    numeric = {'write_calls', 'timed_calls', 'clock_errors', 'completed_bytes',
+        'wall_nanoseconds', 'cpu_nanoseconds', 'maximum_write_wall_nanoseconds',
+        'cpu_nanoseconds_of_longest_write', 'calls_over_one_millisecond'}
+    numeric |= {'wall_clock_resolution_nanoseconds', 'cpu_clock_resolution_nanoseconds',
+                'resolution_limited_calls'}
+    if (not isinstance(value, dict) or set(value) != numeric | {
+            'schema_version', 'scope', 'timing_may_perturb_scheduling', 'clock_resolution_available'}
+            or value['schema_version'] != 'ambit.filesystem-write-timing/v0.1'
+            or value['scope'] != 'all-native-record-output-write-calls'
+            or value['timing_may_perturb_scheduling'] is not True
+            or type(value['clock_resolution_available']) is not bool
+            or any(type(value[key]) is not int or value[key] < 0 for key in numeric)
+            or value['timed_calls'] + value['clock_errors'] != value['write_calls']
+            or value['cpu_nanoseconds'] > value['wall_nanoseconds'] + value['timed_calls'] * (
+                value['wall_clock_resolution_nanoseconds'] + value['cpu_clock_resolution_nanoseconds'])
+            or value['maximum_write_wall_nanoseconds'] > value['wall_nanoseconds']
+            or value['cpu_nanoseconds_of_longest_write'] > value['cpu_nanoseconds']
+            or value['cpu_nanoseconds_of_longest_write'] > value['maximum_write_wall_nanoseconds'] + (
+                value['wall_clock_resolution_nanoseconds'] + value['cpu_clock_resolution_nanoseconds'])
+            or value['resolution_limited_calls'] > value['timed_calls']
+            or value['calls_over_one_millisecond'] > value['timed_calls']):
+        raise ValueError('invalid native write timing report')
+    available = value['clock_errors'] == 0 and value['timed_calls'] > 0 and value['clock_resolution_available']
+    return dict(available=available,
+        counters=value, reason=None if available else 'clock failure, unknown resolution or no timed output calls',
+        off_cpu_interpretation='includes blocking and runnable scheduling delay; not separated')
 
 
 def seal_case(directory: Path) -> str:
@@ -287,6 +351,10 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
         if code not in (0, 1):
             raise ValueError('pressure collector failed rather than reporting native health')
         terminal = json.loads(read_bytes(native / 'collector-terminal.json', 0))
+        write_timing = decode_write_timing(read_bytes(native / 'collector.stdout', 0))
+        if (write_timing.get('counters') and terminal['userspace_write_failures'] == 0
+                and write_timing['counters']['completed_bytes'] != terminal['events_written'] * 672):
+            raise ValueError('native write timing and complete output bytes disagree')
         storage_report = None
         if storage is not None:
             storage_finish_attempted = True
@@ -316,6 +384,7 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
             filesystem_bpf_sha256=profile['filesystem_bpf_sha256'],
             host_cpu_count=os.cpu_count(), owner_affinity_cpus=sorted(os.sched_getaffinity(0)),
             owned_helper_activity=activity,
+            collector_write_timing=write_timing,
             delivery_workers_during_load=delivery_workers_during_load,
             deferred_delivery_checkpoint_sha256=checkpoint_pin,
             delivery_start_phase=('not-applicable' if label == 'direct-file' else

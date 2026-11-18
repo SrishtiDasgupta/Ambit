@@ -1,5 +1,23 @@
 # Instrument correction plan — 2026-11-13
 
+Current next action: run portable checks for the implemented direct-write timing
+diagnostic, then build its opt-in C variant and use a fresh native pressure ID.
+Reuse Python604ab517... and BPF. Measure elapsed/CPU time inside output calls and
+read owned-main-thread scheduler waiting where enabled; unavailable values and
+clock precision remain explicit. All36 compiled C scenarios pass locally. Do not
+select another performance/storage/hardware correction until native timing is
+inspected. Raw loss counts and other attribution/semantic gaps remain open.
+
+
+Current next action after011: directly measure collector output-call waiting and
+scheduler delay before selecting another fix. Optimized candidate losses are
+0 direct/7259 ordinary/0 deferred/8071 held-ledger, with valid report accounting
+but incomplete ordinary native evidence. CPU/queue/count snapshots do not isolate
+stall causes. Do not repeat unchanged controls, enlarge buffers, move production
+uploads after capture or change hardware speculatively. Keep original missing
+events and other attribution/semantic gaps explicit; no promotion/workflow run.
+
+
 Current next action after010: run the collector regression module at both O0/O2,
 then build the same C collector with explicit optimization and test it in the
 existing four-case pressure procedure. Loss persists without uploads and without

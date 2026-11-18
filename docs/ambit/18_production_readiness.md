@@ -1,5 +1,29 @@
 # AMBIT Production Readiness and Release Gates
 
+## Direct stall measurement prepared, no further speculative fix — 2026-11-18
+
+Added opt-in diagnostic C write elapsed/CPU timing and read-only owned-main-thread
+scheduler snapshots. Preserve unavailable counters, clock precision, timing
+overhead and unmatched observation windows explicitly. Default production code
+has no timing instrumentation; raw ABI/terminal/schema semantics are unchanged.
+All36 compiled C scenarios pass locally, including a known off-CPU delay and
+clock-failure/ENOSPC preservation with exact output bytes. The user reports all
+three requested portable modules pass. Fresh native timing build/comparison
+remains pending; no source completeness gate,
+historical-cause attribution, production promotion or workflow run is admitted.
+
+
+## Pressure011 inspected: optimization does not fix ordinary native loss — 2026-11-18
+
+Artifact/accounting/pipe EOF checks agree. Losses0 direct/7259 ordinary/0 deferred/
+8071 held-ledger out of100000 each; no native ABI/write/pending/runtime errors.
+Ordinary collector CPU is80ms versus010's140ms, but ordinary loss is not reduced
+in this comparison and its queue fills again. Do not promote as a capacity fix
+or adopt deferred production uploads. Next directly measure collector output
+waiting and scheduling delays before another behavioral change. No native
+completeness, historical-loss, workflow or semantic gate is closed.
+
+
 ## Pressure010 rejects premature deferred-delivery adoption — 2026-11-18
 
 Report accounting checks pass; losses564 direct/6242 concurrent/14705 deferred/

@@ -1,5 +1,20 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Diagnostic collector write timing — 2026-11-18
+
+Opt-in C metadata `ambit.filesystem-write-timing/v0.1` is emitted once as a tagged
+stdout JSON line, retained separately from raw events/terminal. Existing native
+ABI, terminal health, profile, storage and pressure v0.2 schemas are unchanged;
+pressure case metadata optionally includes an explicit available/unavailable
+timing result. Numeric fields retain clock resolutions and precision-limited
+samples. `cpu_nanoseconds_of_longest_write` refers to the call with the largest
+elapsed duration, not the independently largest CPU duration. Missing output,
+clock failure or unknown resolution cannot imply zero wait. Duplicate or invalid
+reports fail validation; completed bytes are cross-checked with complete native
+records only where native output reports no write failure. Scheduler diagnostics
+are lifetime-bound main-thread counter deltas and never workflow attribution.
+
+
 ## Explicit collector compiler optimization candidate — 2026-11-18
 
 The C-only build records `compiler_optimization`, exact C flags and build-script
