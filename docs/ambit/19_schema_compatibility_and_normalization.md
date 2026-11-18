@@ -1,5 +1,25 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Local stream bootstrap and delivery readiness — 2026-11-18
+
+Protected local `stream-bootstrap.lock` coordinates creation of a source directory
+and its owner lock with recovery. It is additive coordination metadata and is
+not part of any native record, segment descriptor, source context or SQLite schema.
+Capture-owned delivery helpers now receive their existing optional `--ready-fd`;
+operator identity replay accepts the exact new flag while retaining old commands.
+Storage closure reports use existing error fields for failed/forced delivery exits,
+so new captures cannot claim lifecycle completion with failed owned helpers.
+Historical sealed reports are never rewritten or silently upgraded. New runtime
+and operator hashes must be explicitly bound before another activation attempt.
+
+The activation Ansible wrapper admits exactly release v0.1/v0.2, including
+explicitly bound previous activation receipts. The root Python driver still
+verifies actual release files, hashes and supported capture profiles before
+selection. No native schema changes are introduced by this wrapper correction;
+legacy ready waits remain250s and continuous waits cover the declared driver
+startup budget. All14 v0.2 candidates have staged successfully; new wrapper
+regressions and activation are pending.
+
 Release v0.2 optionally carries the profile's explicit
 `filesystem_ring_capacity_bytes` in its hashed recipe. The release CLI accepts
 `--filesystem-ring-capacity-bytes` only with continuous storage. Staging exposes

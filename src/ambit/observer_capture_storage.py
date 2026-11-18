@@ -12,7 +12,7 @@ import sys
 import time
 
 from .observer_segment_storage import SegmentStore, FilesystemArchive
-from .observer_delivery_worker import bind_delivery_destination
+from .observer_delivery_worker import bind_delivery_destination, READY as DELIVERY_READY
 from .observer_recording_worker import READY
 from .observer_storage_io import read_bytes, write_new
 from .slurm_observer_service import _canonical
@@ -101,8 +101,20 @@ class CaptureStorage:
                 command = module_command('src.ambit.observer_delivery_worker') + [
                     '--configuration', str(path), '--configuration-sha256', hashlib.sha256(raw).hexdigest(),
                     '--report', str(report), '--trusted-uid', str(trusted_uid)]
-                self.workers.append(_spawn(command, destination, f'delivery-{index}'))
+                read_ready, write_ready = os.pipe()
+                command += ['--ready-fd', str(write_ready)]
+                try:
+                    handle = _spawn(command, destination, f'delivery-{index}', pass_fds=(write_ready,))
+                except BaseException:
+                    os.close(read_ready)
+                    raise
+                finally:
+                    os.close(write_ready)
+                self.workers.append(handle)
                 self.worker_commands.append(command)
+                token = _read_ready(read_ready, profile['readiness_timeout_seconds'])
+                if token != DELIVERY_READY or handle.poll() is not None:
+                    raise ValueError('delivery worker initialization failed before capture startup')
         except BaseException:
             for handle in self.workers:
                 _stop_owned(handle, self.policy['worker_stop_seconds'])
@@ -223,6 +235,10 @@ class CaptureStorage:
                     _stop_owned(handle, self.policy['worker_stop_seconds'])
             for handle in self.workers:
                 worker_results.append(_stop_owned(handle, self.policy['worker_stop_seconds']))
+        for index, result in enumerate(worker_results):
+            if result.get('returncode') != 0 or result.get('forced'):
+                errors.append(dict(phase='delivery-worker-stop', worker=index,
+                    error_type='DeliveryWorkerExit', detail=str(result)[:512]))
         receipts = {}
         for name, report in streams.items():
             marker = self.store.root / 'streams' / report['stream_id'] / 'archive-terminal-receipt.json'

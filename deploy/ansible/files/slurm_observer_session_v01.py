@@ -253,6 +253,10 @@ def verify_storage_ready(plan: dict, release: dict, binding: dict, checkpoint: d
         options = dict(zip(tail[::2], tail[1::2]))
         expected = {'--configuration', '--configuration-sha256', '--trusted-uid'}
         expected |= {'--record-fd', '--ready-fd'} if 'recording_worker' in module else {'--report'}
+        if 'delivery_worker' in module and '--ready-fd' in options:
+            expected.add('--ready-fd')
+        if '--ready-fd' in options and (not options['--ready-fd'].isdigit() or int(options['--ready-fd']) < 3):
+            raise ValueError('invalid storage readiness descriptor')
         if (set(options) != expected or options['--configuration'] != str(configuration)
                 or options['--configuration-sha256'] != hashlib.sha256(safe_read(configuration)).hexdigest()
                 or options['--trusted-uid'] != '0'):

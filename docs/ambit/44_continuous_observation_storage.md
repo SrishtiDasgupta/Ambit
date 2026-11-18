@@ -2,6 +2,37 @@
 
 Date: 2026-11-17.
 
+## Stream bootstrap and worker readiness correction — 2026-11-18
+
+The retained node13 session001 helper stderr proves recovery encountered a
+new stream directory before its `writer.lock` existed. That worker exited65;
+the survivor drained all segments. The readiness gate correctly withheld hook
+activation, and every host reported rollback. The capture terminal nevertheless
+reported lifecycle completion despite the failed worker; its archived records
+are not thereby erased or invalidated, but helper health was understated.
+
+Writers and recovery now share a protected local `stream-bootstrap.lock` only
+while publishing or inspecting directory/owner-lock state. The guard is released
+before context/SQLite setup, payload recovery, recording, or archive work; live
+writers retain their own existing locks. A missing owner lock outside a live
+bootstrap still fails closed. The stable guard is private single-link metadata,
+not raw evidence, and is never deleted or replaced. No SQLite or native record
+schema changes are required.
+
+Capture startup now uses the delivery worker's existing optional readiness pipe
+and waits for initialization/recovery before starting sensors. The administrative
+identity check accepts this pinned argument while preserving older commands.
+Nonzero/forced delivery exits become explicit storage errors and prevent a
+complete capture claim, even if a survivor drained every segment. This controls
+only observer helpers and introduces no workload dependency or launch gate.
+
+New regressions force creation/recovery overlap using two real processes and an
+explicit synchronization checkpoint, then replay the single retained record.
+They also reject abandoned/unsafe initialization state, exercise real helper
+initialization readiness, and kill a helper after capture readiness. The user
+reports all five requested test modules pass. Native activation under a fresh session remains pending after
+source transfer, a new Python bundle and staging; native C/BPF builds are unchanged.
+
 All four retained4MiB control replays now pass: four native process executions
 and four each of successful/denied/missing-file actions per host were verified
 against clean reconstructed sources. No evidence was rewritten and no new work

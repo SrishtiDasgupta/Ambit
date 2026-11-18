@@ -1,5 +1,13 @@
 # Instrument correction plan — 2026-11-13
 
+Immediate blocker — 2026-11-18: four-host clean recording and independent control
+replay passed, but14-host session001 activation was withheld after a node13
+delivery worker encountered a source directory before its owner lock existed.
+All hosts rolled back; no workflow ran. The narrow bootstrap/readiness/closure
+correction is implemented with new real-process regressions; the user reports
+all five requested local test modules pass. Finish a fresh deployment, then run the deterministic/agentic
+pair. Do not expand instrument capabilities before that observation checkpoint.
+
 Current checkpoint — 2026-11-18: the four-host4MiB continuous clean-capture
 trial and independent retained process/file control replay passed. All24 source
 streams replayed clean, file reservation loss was zero, original Slurm settings

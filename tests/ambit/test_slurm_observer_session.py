@@ -44,6 +44,43 @@ def test_services_own_only_recorders_and_cannot_depend_on_or_cancel_work():
     assert plan['commands']['notices'][-1] == '7200'
 
 
+@pytest.mark.parametrize('schema,accepted', [
+    ('ambit.slurm-observer-release/v0.1', True),
+    ('ambit.slurm-observer-release/v0.2', True),
+    ('ambit.slurm-observer-release/v0.3', False),
+    ('foreign-release/v0.2', False),
+])
+def test_activation_and_upgrade_play_admit_only_supported_release_schemas(schema, accepted):
+    import yaml
+    from jinja2 import StrictUndefined
+    from jinja2.nativetypes import NativeEnvironment
+    tasks = yaml.safe_load((SOURCE.parent.parent / 'slurm_observer_session_activate_v01.yml').read_text())[0]['tasks']
+    environment = NativeEnvironment(undefined=StrictUndefined)
+    for name, variable in (
+        ('Validate exact candidate identity and closed runtime pin', 'observer_session_release'),
+        ('Require the reviewed previous activation and release identity', 'observer_session_previous_release')):
+        conditions = next(task['ansible.builtin.assert']['that'] for task in tasks if task['name'] == name)
+        expression = next(condition for condition in conditions if condition.startswith(variable + '.schema_version'))
+        assert bool(environment.compile_expression(expression)(**{variable: {'schema_version': schema}})) is accepted
+
+
+def test_activation_wait_covers_declared_continuous_startup_without_changing_legacy(tmp_path):
+    import yaml
+    from jinja2 import StrictUndefined
+    from jinja2.nativetypes import NativeEnvironment
+    from tests.ambit.test_slurm_observer_continuous_release import policy
+    tasks = yaml.safe_load((SOURCE.parent.parent / 'slurm_observer_session_activate_v01.yml').read_text())[0]['tasks']
+    task = next(item for item in tasks if item['name'] ==
+        'Check actual six child owners native binaries and the private notice endpoint')
+    environment = NativeEnvironment(undefined=StrictUndefined)
+    template = environment.from_string(str(task['async']))
+    assert template.render(observer_session_release=release()) == 250
+    candidate = build_release({role: hashlib.sha256(role.encode()).hexdigest() for role in ARTIFACTS},
+        storage_policy=policy(tmp_path), filesystem_ring_capacity_bytes=4194304)
+    plan = driver.session_plan('obs-live-startup-budget', candidate)
+    assert template.render(observer_session_release=candidate) >= plan['setup_timeout_seconds'] + 30
+
+
 def test_continuous_session_budget_includes_reader_and_transfer_shutdown(tmp_path):
     from tests.ambit.test_slurm_observer_continuous_release import policy
     selected = build_release({role: hashlib.sha256(role.encode()).hexdigest() for role in ARTIFACTS},

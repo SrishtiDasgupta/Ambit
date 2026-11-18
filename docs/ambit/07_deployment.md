@@ -1,5 +1,38 @@
 # AMBIT Deployment Design
 
+## Session001 storage startup correction — 2026-11-18
+
+Preserve failed `obs-live-20261118-001`. The retained node13 helper log identifies
+a creation/recovery race on a new stream owner lock. The shared storage protocol
+and observer-owned helper readiness are corrected; failed worker exits now
+prevent a complete closure claim. Before rebuilding the Python observer bundle:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_observer_stream_bootstrap.py \
+  tests/ambit/test_observer_segment_storage.py \
+  tests/ambit/test_observer_delivery_worker.py \
+  tests/ambit/test_slurm_observer_continuous_capture.py \
+  tests/ambit/test_slurm_observer_session.py
+```
+
+The user reports all five test modules pass. A fresh Python runtime/stage/session is required;
+all native C/BPF collectors remain usable. Transfer the updated Mac-side session
+driver too: its exact child-command verifier now admits the existing delivery
+readiness flag. Older commands remain supported. Repeat activation only after
+tests and staging, with the previous selected stage002/session004 explicitly
+bound and the scheduler queue empty; do not reuse the failed session.
+
+The14-host continuous candidate `obs-stage-20261118-cont-001` is staged
+inactive with explicit4MiB buffers and runtime `a15743d2c01d212c94ecf15737da3338dc95b49eeb4f7aba8a448974c6696bc6`.
+Before selecting it, run `tests/ambit/test_slurm_observer_session.py`: the Mac
+activation wrapper now admits both supported release formats and gives the
+continuous ready command its full declared startup allowance plus30s. The
+Python driver/staged runtime are unchanged; no rebuild is needed. Fresh
+`obs-live-20261118-001` inputs explicitly bind previous stage
+`obs-stage-20261117-002` and selected session `obs-live-20261117-004`.
+Activation must still pass exact previous-stack checks and an empty queue.
+
 ## Continuous4MiB release selection after scoped calibration — 2026-11-18
 
 All four retained `obs-fs4m-replay-20261118-001` reports passed process and

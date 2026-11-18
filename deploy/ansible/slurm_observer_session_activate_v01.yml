@@ -36,7 +36,7 @@
     - name: Validate exact candidate identity and closed runtime pin
       ansible.builtin.assert:
         that:
-          - observer_session_release.schema_version == 'ambit.slurm-observer-release/v0.1'
+          - observer_session_release.schema_version in ['ambit.slurm-observer-release/v0.1', 'ambit.slurm-observer-release/v0.2']
           - observer_session_release.activation == 'disabled'
           - observer_session_release.release_id is match('^[0-9a-f]{64}$')
           - observer_session_release.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
@@ -60,7 +60,7 @@
           - observer_session_previous_activation.all_hosts_activated | bool
           - observer_session_previous_activation.activation.rc == 0
           - (observer_session_previous_activation.activation.stdout | from_json).verification == 'optional-hook-selected'
-          - observer_session_previous_release.schema_version == 'ambit.slurm-observer-release/v0.1'
+          - observer_session_previous_release.schema_version in ['ambit.slurm-observer-release/v0.1', 'ambit.slurm-observer-release/v0.2']
           - observer_session_previous_release.release_id is match('^[0-9a-f]{64}$')
           - observer_session_previous_release.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
       when: observer_session_previous_stage_id | length > 0
@@ -212,7 +212,7 @@
       ansible.builtin.command:
         argv: '{{ ["/usr/bin/python3.10", "-I", "-S", observer_session_driver, "ready"] + observer_session_arguments }}'
         chdir: /
-      async: 250
+      async: '{{ (12 * observer_session_release.capture_profile.readiness_timeout_seconds + 60) if observer_session_release.schema_version == "ambit.slurm-observer-release/v0.2" else 250 }}'
       poll: 2
       when: observer_session_start.rc | default(65) == 0
       failed_when: false

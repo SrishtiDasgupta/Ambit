@@ -1,5 +1,50 @@
 # AMBIT Production Readiness and Release Gates
 
+## Node13 bootstrap race diagnosed; correction awaits tests — 2026-11-18
+
+Read-only diagnostics were inspected. Node13 delivery-1 stderr identifies
+`FileNotFoundError` for a new process stream's `writer.lock`; its final exit
+was65 while the survivor completed archival. All other delivery workers closed0.
+This is a stream-directory initialization/recovery race, not lost queue data or
+an exhausted disk. Added a shared local bootstrap guard, an owner-side wait for
+the existing delivery readiness token, and explicit failed-worker closure errors.
+Tests force the race in separate real processes, verify exact record replay and
+unsafe-state refusal, block actual worker initialization behind a checkpoint,
+and kill a helper to prevent false lifecycle completion. The user reports all
+five requested test modules pass.
+No workflow/sensor semantics or C/BPF artifacts change. The current release
+remains inactive after rollback. Next: these tests, Python bundle/staging,
+fresh activation and paired workflow observations; no new capabilities are added.
+
+## Continuous session001 rolled back after node13 storage-helper exit — 2026-11-18
+
+All14 `obs-live-20261118-001` receipts were inspected. Preparation passed
+on every host, and13 hosts passed live readiness. Node13's readiness check
+repeatedly found an absent storage actor at `/proc/439580/stat` and timed out.
+This establishes that the captured actor was no longer live, not why it exited.
+No hook activation was attempted on any host. All14 rollback commands returned0
+and reported configuration restored, owned observers stopped, evidence retained
+and zero workload signals. No workflow was submitted. A read-only diagnostic
+based on the existing audit procedure now includes transfer-worker stderr and
+reports plus the ready checkpoint; it has not run. Do not repeat session001,
+increase timeouts or drop the missing actor check to force admission.
+
+## Continuous candidate staged on14 hosts; activation wrapper checks pending — 2026-11-18
+
+Inspected all `obs-stage-20261118-cont-001` receipts: login and nodes4–16
+have inactive v0.2 candidates with v0.4 profiles, explicit4MiB filesystem rings,
+per-host archive roots and runtime
+`a15743d2c01d212c94ecf15737da3338dc95b49eeb4f7aba8a448974c6696bc6`.
+No jobs, services or live selection changed. The Mac activation wrapper still
+required v0.1 despite its Python driver already supporting v0.2, and its250s
+ready wait was shorter than the continuous driver's390s allowance. The wrapper
+now admits exactly v0.1/v0.2 for candidate and prior receipts and uses420s for
+the current continuous profile, preserving250s for legacy. New tests evaluate
+both schema guards and compare the wrapper wait against the driver plan; not
+yet run. Prepared `obs-live-20261118-001` inputs bind all14 actual candidates
+and reviewed previous stage002/session004 receipts. Activation remains pending
+and must first verify an empty scheduler queue; no workflow is submitted by it.
+
 ## Retained4MiB process/file controls pass; release integration pending — 2026-11-18
 
 Inspected all four Mac receipts `obs-fs4m-replay-20261118-001-<host>.json`.

@@ -169,6 +169,81 @@ def test_six_real_pipes_rotate_archive_and_close_without_legacy_raw_files(tmp_pa
     assert (output / 'SHA256SUMS').is_file()
 
 
+def test_failed_transfer_helper_prevents_complete_capture_even_if_survivor_drains(tmp_path):
+    import signal
+    value = executable_sources(tmp_path)
+    output = tmp_path / 'capture'
+    ready = []
+    def kill_owned_helper(binding):
+        snapshot = json.loads((output / 'capture-ready.json').read_bytes())
+        os.kill(snapshot['delivery_workers'][0]['pid'], signal.SIGKILL)
+        ready.append(binding)
+    report = run_fixture_capture(value, output, session_id='delivery-failure', trusted_uid=os.geteuid(),
+        on_ready=kill_owned_helper, stop_requested=lambda: bool(ready))
+    assert report['setup_ready'] is True
+    assert report['capture_lifecycle_complete'] is False
+    assert any(item.get('phase') == 'delivery-worker-stop' for item in report['storage']['errors'])
+    assert len(report['storage']['streams']) == 6
+    assert (output / 'SHA256SUMS').is_file()
+
+
+def test_capture_storage_waits_for_worker_recovery_before_returning(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    import time
+    from src.ambit import observer_capture_storage as owners
+    value = executable_sources(tmp_path)
+    value['storage']['workers'] = 1
+    destination = tmp_path / 'capture'
+    destination.mkdir(mode=0o700)
+    marker, release = tmp_path / 'initializing', tmp_path / 'release-worker'
+    root = Path(__file__).resolve().parents[2]
+    wrapper = r'''
+import sys,time
+from pathlib import Path
+sys.path.insert(0,sys.argv.pop(1))
+marker=Path(sys.argv.pop(1));release=Path(sys.argv.pop(1))
+from src.ambit import observer_delivery_worker as worker
+original=worker.SegmentStore.recover
+def gated(store):
+    marker.write_text('initializing')
+    deadline=time.monotonic()+10
+    while not release.exists():
+        if time.monotonic()>deadline: raise TimeoutError('test recovery release missing')
+        time.sleep(.01)
+    return original(store)
+worker.SegmentStore.recover=gated
+raise SystemExit(worker.main(sys.argv[1:]))
+'''
+    monkeypatch.setattr(owners, 'module_command', lambda module: [sys.executable, '-I', '-S', '-c',
+        wrapper, str(root), str(marker), str(release)])
+    storage_owner = None
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        future = executor.submit(owners.CaptureStorage, value, destination, {}, trusted_uid=os.geteuid())
+        try:
+            deadline = time.monotonic() + 10
+            while not marker.exists():
+                if future.done():
+                    storage_owner = future.result()
+                    pytest.fail('capture storage returned before worker initialization')
+                assert time.monotonic() < deadline, 'worker startup checkpoint timed out'
+                time.sleep(.01)
+            assert not future.done(), 'capture storage did not await worker recovery'
+            release.write_text('continue')
+            storage_owner = future.result(timeout=10)
+            assert '--ready-fd' in storage_owner.worker_commands[0]
+        finally:
+            release.touch(exist_ok=True)
+            if storage_owner is None:
+                try:
+                    storage_owner = future.result(timeout=12)
+                except Exception:
+                    pass
+            if storage_owner is not None:
+                report = storage_owner.finish()
+                assert report['errors'] == []
+                assert report['delivery_workers'] == [{'returncode': 0, 'forced': False}]
+
+
 def test_stop_at_binding_checkpoint_preserves_data_without_claiming_readiness(tmp_path):
     value = executable_sources(tmp_path)
     output = tmp_path / 'capture'

@@ -143,6 +143,22 @@ def _verify_payload(path: Path, descriptor: dict, uid: int) -> None:
 
 
 @contextmanager
+def _stream_bootstrap_guard(root: Path, uid: int) -> Iterator[None]:
+    """Publish directory/owner-lock together to recovery, never serialize records."""
+    lock = os.open(root / 'stream-bootstrap.lock',
+        os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        info = os.fstat(lock)
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != uid
+                or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600):
+            raise ValueError('unsafe stream bootstrap lock')
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(lock)
+
+
+@contextmanager
 def _retention_guard(path: Path, uid: int) -> Iterator[None]:
     """Serialize recovery reads with verified local payload removal."""
     lock=os.open(path.with_suffix('.retention.lock'),os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
@@ -270,20 +286,26 @@ class SegmentStore:
 
     def recover(self) -> dict:
         requeued=0;unfinished=[];active=[]
-        for directory in sorted((self.root/'streams').iterdir()):
-            fd=_directory(directory,self.uid);os.close(fd)
-            owner=os.open(directory/'writer.lock',os.O_RDWR|os.O_NOFOLLOW)
+        with _stream_bootstrap_guard(self.root, self.uid):
+            directories = sorted((self.root/'streams').iterdir())
+        for directory in directories:
+            owner = -1
             try:
-                info=os.fstat(owner)
-                if (not stat.S_ISREG(info.st_mode) or info.st_uid!=self.uid or
-                        info.st_nlink!=1 or info.st_mode&0o022):raise ValueError('unsafe writer lock')
-                try:fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
-                except BlockingIOError:
-                    active.append(directory.name);continue
+                with _stream_bootstrap_guard(self.root, self.uid):
+                    fd=_directory(directory,self.uid);os.close(fd)
+                    owner=os.open(directory/'writer.lock',os.O_RDWR|os.O_NOFOLLOW)
+                    info=os.fstat(owner)
+                    if (not stat.S_ISREG(info.st_mode) or info.st_uid!=self.uid or
+                            info.st_nlink!=1 or info.st_mode&0o022):raise ValueError('unsafe writer lock')
+                    try:fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        active.append(directory.name);continue
+                # Release the namespace lock before reading/recovering payloads.
                 requeued+=self._recover_closed(directory)
                 if not (directory/'terminal.json').exists() or list(directory.glob('*.partial')):
                     unfinished.append(directory.name)
-            finally:os.close(owner)
+            finally:
+                if owner >= 0: os.close(owner)
         return {'requeued_segments':requeued,'unfinished_streams':unfinished,'active_streams':active,
                 'measurement_complete':False}
 
@@ -363,18 +385,21 @@ class SegmentWriter:
         self.directory=store.root/'streams'/self.stream_id
         # Reopening an existing generation is deliberately refused. Recover its
         # sealed prefix and report its unfinished tail, never append over it.
-        self.directory.mkdir(mode=0o700)
-        _sync(self.directory.parent)
-        self.owner_fd=os.open(self.directory/'writer.lock',os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+        self.owner_fd = None
         try:
-            fcntl.flock(self.owner_fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            with _stream_bootstrap_guard(store.root, store.uid):
+                self.directory.mkdir(mode=0o700)
+                _sync(self.directory.parent)
+                self.owner_fd=os.open(self.directory/'writer.lock',os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+                fcntl.flock(self.owner_fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
             _write_new(self.directory/'context.json',_canonical(self.context))
             _write_new(self.directory/'source-context.bin',context_payload)
             with store.connection() as db:
                 db.execute('INSERT INTO streams(id,context) VALUES(?,?)',
                     (self.stream_id,_canonical(self.context).decode()))
         except BaseException:
-            os.close(self.owner_fd);self.owner_fd=None
+            if self.owner_fd is not None:
+                os.close(self.owner_fd);self.owner_fd=None
             raise
         self.segment_bytes,self.interval=segment_bytes,float(interval_seconds)
         self.lock=threading.RLock();self.ordinal=0;self.count=0;self.segment_count=0

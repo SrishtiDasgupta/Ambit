@@ -1,5 +1,45 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Storage startup correction passes local verification
+
+The user reports all five requested bootstrap, segment storage, delivery worker,
+continuous capture and session test modules pass. Next is source transfer and
+one Python observer bundle build, followed by fresh staging/activation and the
+paired workflow observation. Existing native C/BPF builds remain usable; the
+failed session and all earlier evidence remain unchanged.
+
+## 2026-11-18 — Fix storage initialization race confirmed by node13 logs
+
+Node13 delivery worker stderr identifies recovery opening a newly visible stream
+before its writer lock was created. Its survivor drained the archive, but the
+failed helper prevented readiness. Added a short shared bootstrap guard for
+writer/recovery metadata, waited for actual worker initialization before sensor
+startup, and made failed/forced helper exits explicit closure errors. Added real
+process overlap, retained-byte replay, unsafe-state, helper-readiness and killed
+helper regressions before the fix. Tests remain pending. No new feature or
+sensor family is introduced; next remains fresh activation then paired runs.
+
+## 2026-11-18 — Activation withheld; missing node13 storage actor needs diagnosis
+
+Session `obs-live-20261118-001` prepared on14 hosts. Thirteen passed live
+readiness; node13 could not verify a storage actor that had disappeared from
+procfs. Hook selection was skipped everywhere. All14 rollback reports returned0
+with previous configuration restored and only owned observers stopped. No
+workflow jobs were submitted. Prepared a read-only retained-session audit with
+delivery-worker logs and closure reports; execution and root-cause diagnosis
+remain pending. The inactive release candidates and earlier native clean-control
+evidence remain retained; this failed activation is not a workflow result.
+
+## 2026-11-18 — Continuous candidate staged; activation guard corrected before use
+
+Inspected14 successful inactive staging receipts for login/nodes4–16, all
+selecting the exact new runtime and4MiB buffer with separate per-host archives.
+Found the activation wrapper's legacy-only schema guards and short ready wait
+before invoking it. Updated its closed schema list and continuous timeout to
+match the already implemented Python session plan. Tests were added first and
+have not run. Fresh session001 inputs bind the exact candidates and previous
+stage002/session004 activations. No observer or job has been started by staging.
+
 ## 2026-11-18 — Release deployment checks pass
 
 The user reports all three release construction, continuous staging and archive
