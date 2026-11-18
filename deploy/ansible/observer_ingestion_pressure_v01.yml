@@ -14,6 +14,11 @@
       output_parent: /var/lib/ambit/qualification-evidence
       archive_parent: /nfshome
       profile: '{{ observer_pressure_selected.capture_profile }}'
+    observer_pressure_candidate_configuration: >-
+      {{ observer_pressure_configuration | combine(
+      {'collector_candidate': {'path': observer_pressure_root + '-inputs/collector',
+      'sha256': observer_pressure_collector_sha256}})
+      if observer_pressure_collector is defined else observer_pressure_configuration }}
   tasks:
     - name: Require one explicit diagnostic host and pinned fresh Python build
       ansible.builtin.assert:
@@ -25,6 +30,13 @@
           - observer_pressure_runtime_sha256 is match('^[0-9a-f]{64}$')
           - observer_pressure_selected.schema_version == 'ambit.slurm-observer-release/v0.2'
           - observer_pressure_selected.capture_profile.filesystem_ring_capacity_bytes == 4194304
+
+    - name: Require an explicit source and hash together for the optional native candidate
+      ansible.builtin.assert:
+        that:
+          - (observer_pressure_collector is defined) == (observer_pressure_collector_sha256 is defined)
+          - observer_pressure_collector is not defined or observer_pressure_collector is match('^/nfshome/user_srishti/Ambit/Ambit/build/filesystem-collector-[A-Za-z0-9._-]+/ambit-filesystem-collector-v01$')
+          - observer_pressure_collector_sha256 is not defined or observer_pressure_collector_sha256 is match('^[0-9a-f]{64}$')
 
     - name: Inspect fresh remote input and result destinations
       ansible.builtin.stat:
@@ -82,9 +94,27 @@
         mode: '0444'
         force: false
 
+    - name: Copy bounded optional collector candidate without replacing the installed collector
+      ansible.builtin.shell: |
+        set -euo pipefail
+        set -o noclobber
+        umask 077
+        /usr/bin/timeout 60 /usr/sbin/runuser -u user_srishti -- /usr/bin/head -c 16777217 -- {{ observer_pressure_collector | quote }} > {{ (observer_pressure_root + '-inputs/collector') | quote }}
+      args:
+        executable: /bin/bash
+      when: observer_pressure_collector is defined
+
+    - name: Protect the private collector candidate before pin verification
+      ansible.builtin.file:
+        path: '{{ observer_pressure_root }}-inputs/collector'
+        owner: root
+        group: root
+        mode: '0555'
+      when: observer_pressure_collector is defined
+
     - name: Stage the request separately from any selected observer release
       ansible.builtin.copy:
-        content: '{{ observer_pressure_configuration | to_json }}'
+        content: '{{ observer_pressure_candidate_configuration | to_json }}'
         dest: '{{ observer_pressure_root }}-inputs/configuration.json'
         owner: root
         group: root
@@ -137,7 +167,7 @@
           - '{{ observer_pressure_root }}-inputs'
           - '{{ observer_pressure_runtime_sha256 }}'
           - '{{ lookup("ansible.builtin.file", playbook_dir + "/files/observer_ingestion_pressure_v01.py", rstrip=False) | hash("sha256") }}'
-          - '{{ observer_pressure_configuration | to_json | hash("sha256") }}'
+          - '{{ observer_pressure_candidate_configuration | to_json | hash("sha256") }}'
           - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/observer_collector_stream.py", rstrip=False) | hash("sha256") }}'
           - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/observer_segment_storage.py", rstrip=False) | hash("sha256") }}'
           - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/observer_pipe_buffer.py", rstrip=False) | hash("sha256") }}'

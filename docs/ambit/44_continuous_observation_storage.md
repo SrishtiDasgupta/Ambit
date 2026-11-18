@@ -2,6 +2,78 @@
 
 Date: 2026-11-17.
 
+## Pressure007 and native output batching candidate — 2026-11-18
+
+Inspected pressure007: direct/segmented/held-ledger reservation losses are
+5023/35046/19780 out of100000 attempts each. All attempts are accounted for as
+submitted or lost. Ordinary input high-water5524864/16777216 bytes and zero input
+or publication-slot wait exclude observed saturation of that downstream queue.
+Owned-child counters show63364 collector writes for42580608 bytes during the
+ordinary readiness-to-load-exit window: exactly one672-byte record per write.
+The host has two CPUs. Ordinary helper CPU totals480ms and load CPU516.47ms;
+CPU scheduling contention is plausible, not established as the unique cause.
+The held-ledger window includes its injected hold and is not an equivalent CPU
+utilization interval. These single stress trials do not estimate workflow loss
+rates or prove the original130-event loss cause.
+
+The filesystem collector candidate buffers at most64 native records (43008
+bytes), flushing at capacity, after each existing runtime poll, and after final
+runtime detach/drain. No extra batching timer, output thread, workload pause or
+kernel hook change. Each record is validated before copying. Interrupted/short
+writes preserve bytes/order; a transport failure counts only complete records
+in the written prefix, reports failure and prevents retries that could duplicate
+that prefix. A partial raw final record remains incomplete evidence. The memory
+batch and pipe acceptance are not durable storage acknowledgements; abrupt death
+can lose unflushed bytes and cannot qualify clean closure.
+
+Compiled the actual collector with controlled runtime callbacks and exercised
+nine local C scenarios, including a real pipe, final drain, short/interrupted/
+zero/broken writes, partial disk-full failure and malformed/undersized records.
+The clean104-record case used three data writes with independent exact-byte and
+order agreement. These are userspace transport checks, not native loss qualification.
+Pytest execution remains with the user. The candidate-only pressure path verifies
+the installed release first, derives a separate hash-pinned profile, and records
+both collector/BPF identities in each result. It does not edit installed artifacts.
+Keep the C build flags, existing4MiB ring,16MiB queue, load and Python runtime
+unchanged for the first comparison; compiler optimization is a separate factor.
+Build and native instructions are in doc07. Promotion and workflow reruns remain
+pending evidence of native capacity; other attribution/semantic gaps remain open.
+
+## Pressure006: downstream queue no longer saturates; diagnose the handoff — 2026-11-18
+
+Inspected the fresh native report and independently checked load/terminal
+arithmetic. Direct losses5438, ordinary segmented41372, deliberately held ledger
+22512; all100000 attempts per case are submitted or explicitly lost. ABI/write/
+pending errors remain zero. Ordinary queue high-water4491136 bytes is below the
+16777216-byte budget, with zero input-budget wait and zero publication-slot wait.
+The held-ledger queue peaks11774784 bytes, also below budget, despite412.11ms
+publication-slot wait. Thus this trial no longer shows downstream memory saturation,
+but it does not demonstrate reduced ordinary native loss. Single trials and
+varying producer duration do not support a general regression/improvement ratio.
+
+The remaining loss occurs at native ring reservation before those bytes enter
+the observed input queue. Candidate causes are collector drain/output and CPU
+scheduling/competition, not proved by these counters. Source inspection shows
+one native output write per record; the current filesystem build recipe has no
+explicit optimization flag. These are investigation leads, not evidence that
+either explains the historical130 losses or the entire current deficit.
+
+Before changing native collection, added administrative CPU/I/O snapshots of
+the diagnostic's own collector, recording reader and delivery child handles.
+The window is post-readiness to load-child exit, includes the declared ledger
+hold and excludes final drain/closure. It retains PID/start-tick consistency,
+raw before/after snapshots, CPU tick resolution and write-call/byte deltas;
+unavailable snapshots stay unavailable, never zero. Load children separately
+report their own process CPU. These are controlled diagnostic resource counters,
+not a new measurement sensor or workflow attribution source.
+
+New tests check parser boundary cases, changed lifetimes, backwards counters,
+unavailability and actual load CPU reporting. They and diagnostic007 have not
+run. The same91b678e8... runtime and native artifacts are reused; only the
+Mac-staged diagnostic driver changes. No further production change is made until
+these counters locate the remaining cost. There is no memory increase, launch
+intervention or universal loss-free claim.
+
 ## Offline profile identifies repeated fixed-record processing — 2026-11-18
 
 Inspected `obs-ingestion-profile-20261118-001.json`. Both offline modes replayed

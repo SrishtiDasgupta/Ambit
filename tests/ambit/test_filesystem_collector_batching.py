@@ -1,0 +1,200 @@
+"""Compile the actual collector with a controlled runtime, using real output files.
+
+This exercises userspace transport and shutdown, not Linux hook qualification.
+"""
+from pathlib import Path
+import json
+import shutil
+import subprocess
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+COLLECTOR = ROOT / "src/ambit/sensors/filesystem/filesystem_collector_v01.c"
+
+HARNESS = r'''
+#define _POSIX_C_SOURCE 200809L
+#if defined(__APPLE__)
+#define _DARWIN_C_SOURCE 1
+#endif
+#include <assert.h>
+#include <errno.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+static int data_fd = -1, calls, mode;
+static size_t emitted_bytes;
+static ssize_t counted_write(int fd, const void *data, size_t size) {
+    ssize_t result;
+    if (fd != data_fd) return write(fd, data, size);
+    calls++;
+    if (mode == 1 && calls == 1) { errno = EINTR; return -1; }
+    if (mode == 2) {
+        if (calls > 1) { errno = ENOSPC; return -1; }
+        size = 672U + 13U;
+    }
+    if (mode == 3) { errno = EPIPE; return -1; }
+    if (mode == 6) return 0;
+    if (mode == 4 && size > 31U) size = 31U;
+    result = write(fd, data, size);
+    if (result > 0) emitted_bytes += (size_t)result;
+    return result;
+}
+#define write counted_write
+#define main collector_main
+#include "COLLECTOR_PATH"
+#undef main
+#undef write
+static struct ambit_filesystem_runtime_config_v01 selected;
+static unsigned int offered;
+static void emit(struct ambit_filesystem_runtime_v01 *state, unsigned int count) {
+    unsigned int index;
+    for (index = 0; index < count; index++) {
+        struct ambit_filesystem_open_record_v01 record;
+        memset(&record, 0, sizeof(record));
+        record.abi_version = AMBIT_FILESYSTEM_ABI_VERSION_V01;
+        record.record_type = AMBIT_FILESYSTEM_RECORD_OPEN_V01;
+        record.record_size = sizeof(record);
+        record.pid = record.tgid = ++offered;
+        record.comm[0] = 'x'; record.comm_length = 1;
+        if (mode == 5 && offered == 3U) record.abi_version = 0;
+        state->userspace_events_received++;
+        if (selected.record(selected.record_context, &record,
+                mode == 7 && offered == 3U ? 1U : sizeof(record)) != 0) {
+            state->callback_failed = 1; break;
+        }
+    }
+}
+enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_start_v01(
+    const struct ambit_filesystem_runtime_config_v01 *config,
+    struct ambit_filesystem_runtime_v01 *state) {
+    selected = *config; memset(state, 0, sizeof(*state)); state->active = 1;
+    data_fd = ((struct output_state *)config->record_context)->descriptor;
+    return AMBIT_FILESYSTEM_RUNTIME_OK;
+}
+enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_poll_v01(
+    struct ambit_filesystem_runtime_v01 *state, int timeout) {
+    (void)timeout;
+    /* 101 records force a full batch and a partial poll-boundary batch. */
+    emit(state, 101U); stopping = 1;
+    return state->callback_failed ? AMBIT_FILESYSTEM_RUNTIME_CALLBACK : AMBIT_FILESYSTEM_RUNTIME_OK;
+}
+enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_stop_v01(
+    struct ambit_filesystem_runtime_v01 *state,
+    struct ambit_filesystem_runtime_result_v01 *result) {
+    struct ambit_filesystem_kernel_counters_v01 *kernel = &result->kernel;
+    /* The runtime may deliver records after polling ends, while detaching/draining. */
+    if (!state->callback_failed) emit(state, 3U);
+    result->userspace_events_received = state->userspace_events_received;
+    kernel->syscall_entries_observed = kernel->syscall_exits_observed = offered;
+    kernel->kernel_operations_observed = kernel->ring_events_submitted = offered;
+    state->active = 0;
+    return state->callback_failed ? AMBIT_FILESYSTEM_RUNTIME_CALLBACK : AMBIT_FILESYSTEM_RUNTIME_OK;
+}
+int main(int argc, char **argv) {
+    int ready[2], result, stream[2], child_status, count = 10;
+    pid_t child = -1;
+    char fd_text[32], stream_text[32], token;
+    char *args[] = {"collector", "/object", "/cgroup", "1", "exact",
+        "4194304", "1000", NULL, NULL, fd_text, NULL, NULL, NULL};
+    assert(argc == 4); mode = atoi(argv[1]); args[7] = argv[2]; args[8] = argv[3];
+    assert(pipe(ready) == 0);
+    assert(snprintf(fd_text, sizeof(fd_text), "%d", ready[1]) > 0);
+    if (mode == 8) {
+        assert(pipe(stream) == 0); child = fork(); assert(child >= 0);
+        if (child == 0) {
+            unsigned char bytes[4096]; ssize_t received;
+            int destination = open(argv[2], O_WRONLY | O_CREAT | O_EXCL, 0600);
+            assert(destination >= 0); close(stream[1]);
+            while ((received = read(stream[0], bytes, sizeof(bytes))) > 0) {
+                size_t offset = 0U;
+                while (offset < (size_t)received) {
+                    ssize_t saved = write(destination, bytes + offset, (size_t)received - offset);
+                    assert(saved > 0); offset += (size_t)saved;
+                }
+            }
+            assert(received == 0); close(destination); close(stream[0]); _exit(0);
+        }
+        close(stream[0]); count = 12;
+        assert(snprintf(stream_text, sizeof(stream_text), "%d", stream[1]) > 0);
+        args[10] = "--record-output-fd"; args[11] = stream_text;
+    }
+    result = collector_main(count, args);
+    if (child > 0) {
+        close(stream[1]); assert(waitpid(child, &child_status, 0) == child);
+        assert(WIFEXITED(child_status) && WEXITSTATUS(child_status) == 0);
+    }
+    assert(read(ready[0], &token, 1) == 1 && token == '1'); close(ready[0]);
+    printf("%d %d %zu\n", result, calls, emitted_bytes);
+    return 0;
+}
+'''
+
+
+@pytest.fixture(scope="module")
+def collector(tmp_path_factory):
+    compiler = shutil.which("cc")
+    if compiler is None:
+        pytest.skip("C compiler required")
+    directory = tmp_path_factory.mktemp("filesystem-collector-batch")
+    source, binary = directory / "harness.c", directory / "harness"
+    source.write_text(HARNESS.replace("COLLECTOR_PATH", str(COLLECTOR)))
+    compiled = subprocess.run([compiler, "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                               str(source), "-o", str(binary)], capture_output=True, text=True)
+    assert compiled.returncode == 0, compiled.stderr
+    return binary
+
+
+@pytest.mark.parametrize("mode", range(9), ids=["clean", "interrupted", "partial-enospc",
+    "broken-pipe", "short-writes", "malformed", "zero-write", "short-record", "real-pipe"])
+def test_actual_collector_preserves_records_and_reports_transport_failures(collector, tmp_path, mode):
+    raw, terminal = tmp_path / "records", tmp_path / "terminal.json"
+    completed = subprocess.run([str(collector), str(mode), str(raw), str(terminal)],
+                               check=True, capture_output=True, text=True, timeout=10)
+    code, calls, byte_count = map(int, completed.stdout.split())
+    report = json.loads(terminal.read_bytes())
+    payload = raw.read_bytes()
+    assert len(payload) == byte_count
+    assert report["events_written"] == len(payload) // 672
+    if mode in (0, 1, 4, 8):
+        assert code == 0 and report["disposition"] == "clean"
+        assert report["events_written"] == 104
+        if mode == 0:
+            assert calls == 3  # 64, 37, then three stop/drain records
+        if mode == 1:
+            assert calls == 4
+    else:
+        assert code == 1 and report["disposition"] == "detected-incomplete"
+        if mode == 2:
+            assert len(payload) == 685 and report["events_written"] == 1
+            assert calls == 2 and report["userspace_write_failures"] == 1
+        if mode in (3, 6):
+            assert payload == b"" and calls == 1
+            assert report["userspace_write_failures"] == 1
+        if mode in (5, 7):
+            assert report["abi_records_rejected"] == 1 and len(payload) == 1344
+
+
+def test_batching_preserves_identical_bytes_across_short_and_interrupted_writes(collector, tmp_path):
+    outputs = []
+    for mode in (0, 1, 4, 8):
+        raw, terminal = tmp_path / f"raw-{mode}", tmp_path / f"terminal-{mode}"
+        subprocess.run([str(collector), str(mode), str(raw), str(terminal)], check=True,
+                       capture_output=True, timeout=10)
+        outputs.append(raw.read_bytes())
+    assert all(payload == outputs[0] for payload in outputs)
+    import struct
+    import sys
+    order = "<" if sys.byteorder == "little" else ">"
+    expected = bytearray()
+    for pid in range(1, 105):
+        record = bytearray(672)
+        struct.pack_into(order + "HHI", record, 0, 1, 1, 672)
+        struct.pack_into(order + "II", record, 76, pid, pid)
+        record[135] = 1  # comm_length, followed by the fixed command buffer
+        record[136] = ord("x")
+        expected.extend(record)
+    assert outputs[0] == expected

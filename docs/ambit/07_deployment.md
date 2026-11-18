@@ -1,6 +1,83 @@
 # AMBIT Deployment Design
 
+## Candidate-only filesystem output batching comparison — 2026-11-18
+
+Run the portable checks on the Mac first:
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/ambit/test_filesystem_collector_batching.py \
+  tests/ambit/test_filesystem_sensor_production_sources.py \
+  tests/ambit/test_collector_record_output_c.py \
+  tests/ambit/test_observer_ingestion_pressure_probe.py
+```
+
+After committing/pushing the reviewed change to `private` and pulling it on
+White Lion, build only the userspace collector on the login node:
+
+```bash
+./scripts/prepare_filesystem_collector_v01.sh 20261118-output-batch-001
+```
+
+This requires no sudo or vmlinux header. It keeps the existing full sensor's C
+compiler flags, does not build BPF, and refuses an existing destination. Retain
+the printed collector hash and provenance. This experiment isolates batching;
+do not add optimization flags or change host CPU allocation at the same time.
+
+For the native comparison, use the existing Python archive91b678e8... and pinned
+installed BPF from the retained stage. On the Mac, paste the **collector executable**
+SHA256 from the build output when `read` waits for input, then run:
+
+```bash
+read -r observer_candidate_sha256
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-20261118-007-inputs.json \
+  -e observer_pressure_id=obs-pressure-20261118-008 \
+  -e observer_pressure_collector=/nfshome/user_srishti/Ambit/Ambit/build/filesystem-collector-20261118-output-batch-001/ambit-filesystem-collector-v01 \
+  -e "observer_pressure_collector_sha256=$observer_candidate_sha256"
+```
+
+The007 input file is read as a template only; the explicit008 override selects
+fresh local, remote and archive outputs. Never repeat008 after any attempted run;
+choose another unused ID if needed. The play copies the optional candidate into
+fresh root-owned private inputs, verifies its hash and executable state, verifies
+the original installed release/profile, then derives a separate private profile
+used for all three cases. Installed collectors and services are untouched. Case
+profiles, native provenance, report collector/BPF hashes and sealed manifests
+bind the selected artifact. There is no observer Python rebuild for this change.
+
+Inspect all100000-attempt counts, native reservation losses, actual collector
+write calls, CPU snapshots, reader queue/waits, helper closure and archive counts.
+Record preservation/clean closure are required separately from a reduction in
+loss. Single burst trials vary; promising results require repeat comparisons
+before promotion. Neither probe completion nor reduced loss establishes complete
+workflow observation or recovers old missing events. See doc44 for limits.
+
 ## Private native ingestion-pressure diagnostic — 2026-11-18
+
+Pressure006 still loses native events while its downstream queues stay below
+capacity. The next check adds only diagnostic-owned CPU/I/O snapshots and load
+CPU witnesses. Run its portable checks:
+
+```bash
+.venv/bin/python -m pytest -q tests/ambit/test_observer_ingestion_pressure_probe.py
+```
+
+Then reuse the existing runtime without another build or source transfer:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-20261118-007-inputs.json
+```
+
+The corrected driver is copied directly from the Mac. Only its own child handles
+are inspected; counters span readiness to load exit, not final drain/closure.
+Missing counters stay unavailable. This is not an additional observation sensor,
+workflow capacity qualification or source of job membership.
 
 The offline profile completed with byte-exact100000-record replay and identifies
 repeated fixed-record processing. The aligned-block candidate preserves existing

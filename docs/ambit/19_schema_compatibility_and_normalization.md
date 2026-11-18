@@ -1,5 +1,18 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Filesystem collector output batching candidate — 2026-11-18
+
+The existing672-byte filesystem ABI, terminal v0.2 fields, native loss counters
+and archived per-record framing are unchanged. Up to64 validated records share
+one transport write; byte stream boundaries never imply event boundaries.
+Partial writes count complete records only; any unrecovered transport error or
+ABI rejection prevents clean closure. Final runtime drain is flushed before
+sync/close and terminal evaluation. No per-event fsync guarantee is introduced.
+The diagnostic accepts an optional separately pinned `collector_candidate`;
+installed release/profile schemas and artifacts are unchanged. Each private
+case profile/provenance binds the selected native executable and existing BPF.
+Native calibration of this candidate is pending; old raw evidence is unchanged.
+
 ## Fixed-width block ingestion candidate — 2026-11-18
 
 `append_fixed_block` accepts only aligned bounded bytes with a trusted-owner

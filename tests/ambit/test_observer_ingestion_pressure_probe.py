@@ -15,6 +15,35 @@ probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
 
 
+def test_candidate_selection_is_pinned_and_does_not_mutate_installed_profile(tmp_path):
+    import hashlib
+    path = tmp_path / 'candidate'
+    path.write_bytes(b'executable candidate bytes')
+    path.chmod(0o500)
+    pin = hashlib.sha256(path.read_bytes()).hexdigest()
+    original = {'filesystem_collector': '/installed/collector',
+                'filesystem_collector_sha256': 'a' * 64, 'filesystem_bpf': '/installed/bpf'}
+    candidate = {'path': str(path), 'sha256': pin}
+    selected = probe.candidate_profile(original, candidate, os.getuid())
+    assert selected['filesystem_collector'] == str(path)
+    assert selected['filesystem_collector_sha256'] == pin
+    assert selected['filesystem_bpf'] == original['filesystem_bpf']
+    assert original['filesystem_collector'] == '/installed/collector'
+    with pytest.raises(ValueError, match='pin'):
+        probe.candidate_profile(original, dict(candidate, sha256='0' * 64), os.getuid())
+    path.chmod(0o400)
+    with pytest.raises(ValueError, match='executable'):
+        probe.candidate_profile(original, candidate, os.getuid())
+
+
+@pytest.mark.parametrize('candidate', [None, {}, {'path': '/a/../b', 'sha256': 'a'*64},
+    {'path': '/a', 'sha256': 'wrong'}, {'path': 'relative', 'sha256': 'a'*64}])
+def test_candidate_request_refuses_ambiguous_paths_or_missing_pins(candidate):
+    with pytest.raises(ValueError, match='candidate'):
+        probe.validate_request(dict(probe_id='obs-pressure-fixture', output_parent='/local',
+            archive_parent='/archive', profile={}, collector_candidate=candidate))
+
+
 @pytest.mark.parametrize('parents', [('/', '/archive'), ('/local', '/local/archive'),
     ('/archive/local', '/archive'), ('/local/../elsewhere', '/archive')])
 def test_probe_refuses_ambiguous_or_overlapping_storage_before_native_work(parents):
@@ -46,6 +75,7 @@ def test_real_load_attempts_only_its_declared_file_after_own_scope_registration(
     assert result.returncode == 0, result.stderr
     report = json.loads(result.stdout)
     assert report['opens'] == 64 and report['elapsed_nanoseconds'] > 0
+    assert report['process_cpu_nanoseconds'] > 0
     assert (tmp_path / 'cgroup.procs').read_text() == str(report['pid'])
     assert target.read_bytes() == b'fixed bytes'
 
@@ -95,3 +125,32 @@ def test_pressure_owner_uses_real_cgroup_probe_cli_and_refuses_bad_identity(tmp_
             probe.read_cgroup_identity(executable, target)
     else:
         assert probe.read_cgroup_identity(executable, target) == 7341
+
+
+def test_owned_cpu_parser_handles_parentheses_in_command_and_checks_pid():
+    fields = ['R'] + ['0'] * 49
+    fields[11], fields[12], fields[19] = '7', '5', '123456'
+    text = '321 (helper ) with spaces) ' + ' '.join(fields)
+    assert probe.parse_cpu_stat(text, 321) == dict(pid=321, user_ticks=7,
+        system_ticks=5, started_ticks=123456)
+    with pytest.raises(ValueError):
+        probe.parse_cpu_stat(text, 322)
+    with pytest.raises(ValueError):
+        probe.parse_cpu_stat('321 (helper) R 0', 321)
+    fields[11] = '-1'
+    with pytest.raises(ValueError):
+        probe.parse_cpu_stat('321 (helper) ' + ' '.join(fields), 321)
+
+
+def test_owned_usage_delta_refuses_reused_identity_or_backwards_counters():
+    before = dict(available=True, pid=321, started_ticks=100,
+        user_ticks=4, system_ticks=2, io={'syscw': 10, 'wchar': 80})
+    after = dict(before, user_ticks=7, system_ticks=4, io={'syscw': 12, 'wchar': 96})
+    result = probe.usage_delta(before, after, 100)
+    assert result['cpu_nanoseconds'] == 50000000
+    assert result['io'] == {'syscw': 2, 'wchar': 16}
+    with pytest.raises(ValueError):
+        probe.usage_delta(before, dict(after, started_ticks=101), 100)
+    with pytest.raises(ValueError):
+        probe.usage_delta(before, dict(after, user_ticks=3), 100)
+    assert probe.usage_delta(before, {'available': False}, 100)['available'] is False

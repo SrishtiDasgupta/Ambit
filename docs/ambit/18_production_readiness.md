@@ -1,5 +1,30 @@
 # AMBIT Production Readiness and Release Gates
 
+## Pressure007 inspected; native batching implemented, not qualified — 2026-11-18
+
+Ordinary35046/100000 native losses persist despite a nonfull downstream queue.
+Actual counters establish one collector write per record; two-CPU contention is
+plausible, not a proved sole or historical cause. Implemented bounded64-record
+native output batching with poll/final-drain flush and complete-prefix failure
+accounting. Nine compiled local C scenarios passed, including real pipe transfer
+and exact-byte/order checks. Requested portable pytest modules and a fresh
+candidate-only White Lion pressure comparison remain pending. No installed
+collector replacement, workflow run, source-health promotion or readiness gate
+closure. Do not combine compiler optimization, larger buffers or CPU changes
+with the initial comparison. See doc44 for evidence and doc07 for procedure.
+
+## Pressure006 no longer fills downstream input queue; native loss persists — 2026-11-18
+
+Losses5438 direct/41372 ordinary/22512 held-ledger, with all100000 attempts
+accounted for. Ordinary input high-water is4491136/16777216 bytes, with zero
+input-budget/publication-slot wait; held-ledger input also stays below its budget.
+This removes that observed queue-saturation symptom but establishes no ordinary
+native-loss improvement. Added diagnostic-only owned-child CPU/I/O snapshots
+to identify collector/reader/helper cost before further production changes.
+New parser/counter tests and fresh diagnostic007 are pending, using the same
+runtime/native artifacts. No native completeness, historical-loss diagnosis or
+workflow readiness gate is closed. See doc44 for the snapshot window and limits.
+
 ## Fixed-block candidate passes portable tests; native verification pending — 2026-11-18
 
 Both offline passes retained all100000 native records with matching complete

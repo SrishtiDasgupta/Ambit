@@ -1,5 +1,28 @@
 # Paired observation audit — 2026-11-18
 
+## Pressure007 inspected; old missing events remain unrecoverable
+
+Native direct/ordinary/held-ledger losses5023/35046/19780 are accounted for,
+with no ordinary downstream input saturation. Collector counters establish
+one672-byte write per event in the sampled interval. Two-CPU contention and
+collector/reader overhead remain candidate causes, not proof of the earlier
+workflow's130 missing events. A bounded native output batching correction is
+implemented and passes nine local compiled C checks; native improvement remains
+unverified. It cannot repair old traces. Task utility, source loss, filesystem
+semantic replay, credential continuity and full workflow attribution remain
+separate checks. See doc44 for details and doc07 for the next pressure procedure.
+
+## Pressure006 does not establish a native loss improvement
+
+Verified100000-attempt accounting for all three cases: losses5438 direct,
+41372 ordinary segmented and22512 under held ledger. The ordinary memory queue
+peaks4491136 bytes, below16MiB, and has no budget/publication-slot wait. The
+remaining reservation losses therefore occur before admission to that queue;
+their exact collector/scheduling cause is not established. Prepared diagnostic
+CPU/I/O snapshots for owned helper processes under the same recipe/runtime,
+with new tests/native execution pending. No further production behavior changes
+or original workflow measurements are claimed; see doc44.
+
 ## Offline recording profile completed; fixed-block optimization pending verification
 
 Both diagnostic modes retained all100000 saved native records byte-for-byte

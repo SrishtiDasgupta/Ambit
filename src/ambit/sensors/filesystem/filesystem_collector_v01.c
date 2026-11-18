@@ -15,11 +15,17 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+/* Bounded userspace transport only: the native record ABI remains unchanged. */
+#define AMBIT_FILESYSTEM_OUTPUT_BATCH_RECORDS_V01 64U
+
 struct output_state {
     int descriptor;
     ambit_fs_u64 records_written;
     ambit_fs_u64 abi_records_rejected;
     ambit_fs_u64 write_failures;
+    size_t buffered_bytes;
+    unsigned char batch[AMBIT_FILESYSTEM_OUTPUT_BATCH_RECORDS_V01
+        * sizeof(struct ambit_filesystem_open_record_v01)];
 };
 
 static volatile sig_atomic_t stopping = 0;
@@ -178,21 +184,48 @@ static int write_all(int descriptor, const void *data, size_t size)
     return 0;
 }
 
+static int flush_records(struct output_state *output)
+{
+    size_t offset = 0U;
+
+    /* Never retry an uncertain suffix after a previous transport failure. */
+    if (output->write_failures != 0U)
+        return -1;
+    while (offset < output->buffered_bytes) {
+        ssize_t written = write(output->descriptor, output->batch + offset,
+            output->buffered_bytes - offset);
+        if (written < 0 && errno == EINTR)
+            continue;
+        if (written <= 0) {
+            output->records_written += offset
+                / sizeof(struct ambit_filesystem_open_record_v01);
+            output->write_failures++;
+            return -1;
+        }
+        offset += (size_t)written;
+    }
+    output->records_written += offset
+        / sizeof(struct ambit_filesystem_open_record_v01);
+    output->buffered_bytes = 0U;
+    return 0;
+}
+
 static int receive_record(void *opaque, const void *data, size_t size)
 {
     struct output_state *output = opaque;
     const struct ambit_filesystem_open_record_v01 *record = data;
 
-    if (!valid_record(record, size)) {
+    if (output->write_failures != 0U)
+        return -1;
+    /* Check size before reading ABI fields from a potentially short record. */
+    if (size != sizeof(*record) || !valid_record(record, size)) {
         output->abi_records_rejected++;
         return -1;
     }
-    if (write_all(output->descriptor, record, size) != 0) {
-        output->write_failures++;
-        return -1;
-    }
-    output->records_written++;
-    return 0;
+    memcpy(output->batch + output->buffered_bytes, record, size);
+    output->buffered_bytes += size;
+    return output->buffered_bytes == sizeof(output->batch)
+        ? flush_records(output) : 0;
 }
 
 static int install_signals(void)
@@ -349,8 +382,13 @@ int main(int argc, char **argv)
         close(ready_fd);
     }
     poll_ms = (int)((drain_us + 999U) / 1000U);
-    while (runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK && !stopping)
+    while (runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK && !stopping) {
         runtime_status = ambit_filesystem_runtime_poll_v01(&runtime, poll_ms);
+        /* Flush a partial batch after each poll; no extra batching timer. */
+        if (flush_records(&output) != 0
+            && runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK)
+            runtime_status = AMBIT_FILESYSTEM_RUNTIME_CALLBACK;
+    }
     memset(&result, 0, sizeof(result));
     if (runtime.active) {
         enum ambit_filesystem_runtime_status_v01 stop_status =
@@ -358,6 +396,10 @@ int main(int argc, char **argv)
         if (runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK)
             runtime_status = stop_status;
     }
+    /* Stop can deliver final admitted events while detaching/draining. */
+    if (flush_records(&output) != 0
+        && runtime_status == AMBIT_FILESYSTEM_RUNTIME_OK)
+        runtime_status = AMBIT_FILESYSTEM_RUNTIME_CALLBACK;
     if (ambit_record_output_sync_v01(output.descriptor, record_output_fd != 0) != 0
         || close(output.descriptor) != 0)
         output.write_failures++;

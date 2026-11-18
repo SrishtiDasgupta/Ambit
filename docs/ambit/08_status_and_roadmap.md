@@ -1,5 +1,27 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Native filesystem output batching candidate prepared
+
+Pressure007 confirms one native output write per record and continued ring loss
+while the extra input queue is nonfull; CPU competition is plausible on the
+two-CPU login host, with no sole-cause claim. Added64-record native batching,
+poll/final-drain flushes and complete-prefix error accounting. Nine compiled C
+checks passed locally with real file/pipe output and independent byte/order
+comparison. Pytest and native pressure verification are pending. Added a C-only
+fresh build recipe and a hash-pinned private diagnostic candidate selection;
+installed release, BPF, runtime, load and services remain unchanged. Existing
+filesystem decoding, credentials, argv and full-graph attribution gaps remain.
+
+## 2026-11-18 — Pressure006 locates remaining loss before a nonfull input queue
+
+Inspected fresh controls:5438 direct losses,41372 segmented and22512 held-ledger,
+all attempts accounted for. Ordinary queue high-water4.49MB/16MiB with no input
+or publication-slot wait means the previous saturation symptom is absent; this
+does not establish a native loss improvement. Added diagnostic-only owned-child
+CPU/write-call snapshots and actual load CPU reporting, with lifetime/counter
+parser regressions. These and fresh diagnostic007 are pending. Current production
+sources, memory, native binaries and workflow settings remain unchanged.
+
 ## 2026-11-18 — Fixed-block candidate passes portable compatibility and lifecycle checks
 
 The user reports all eight requested fixed-block, segment storage/publication,

@@ -1,5 +1,23 @@
 # Instrument correction plan — 2026-11-13
 
+Current next action: pressure007 is inspected. One native collector write per
+record is established; the ordinary downstream queue is not full. A bounded
+native64-record output batch is implemented with poll/final-drain flush and
+failure accounting. Nine compiled C transport scenarios passed locally; run the
+requested pytest checks, then build only the candidate filesystem collector and
+compare the same native pressure recipe with a fresh ID. Keep existing Python
+runtime, BPF, buffers, CPU allocation and load fixed. Installed services are not
+changed for this comparison. Do not promote until native results are inspected;
+the original loss cause and other semantic/attribution gaps are still open.
+
+Immediate checkpoint: pressure006's ordinary input queue no longer saturates,
+but native loss remains41372/100000. Do not make another buffer/storage-scheduling
+change from those counts. Diagnostic-owned CPU/I/O snapshots and load CPU reports
+are implemented to locate the collector/reader cost; their tests and diagnostic007
+are pending. Reuse the current91b678e8... bundle/native artifacts, then inspect
+that evidence before selecting any native build/output correction. No workflow
+rerun, gate promotion or claim of universal visibility.
+
 Immediate checkpoint: exact offline replay completed and profiling locates
 repeated fixed-record processing. Implemented a generic aligned-block path with
 unchanged per-record storage bytes/counts. The user reports all eight requested
