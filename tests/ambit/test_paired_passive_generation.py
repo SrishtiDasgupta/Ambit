@@ -53,7 +53,8 @@ def test_new_pair_cannot_silently_reintroduce_registration_source():
     with pytest.raises(ValueError): pair.validate_configuration(cfg)
 
 
-def test_controller_profiles_use_exact_reviewed_release_and_real_decoders():
+@pytest.mark.parametrize('continuous', [False, True])
+def test_controller_profiles_use_exact_reviewed_release_and_real_decoders(continuous):
     import json
     from src.ambit.slurm_observer_release import ARTIFACTS, build_release
     from src.ambit.controller_process_capture import decode_controller_process_profile
@@ -61,7 +62,12 @@ def test_controller_profiles_use_exact_reviewed_release_and_real_decoders():
     from src.ambit.controller_passive_executable_capture import decode_passive_executable_profile
     from src.ambit.controller_network_capture import _configuration
     from src.ambit.controller_capture import _canonical
-    release = build_release({role: f'{i:064x}' for i, role in enumerate(ARTIFACTS, 1)})
+    options = {}
+    if continuous:
+        options = dict(storage_policy=dict(spool='/var/lib/ambit/spool', archive='/nfshome/observer-archive',
+            workers=2, segment_bytes=16777216, segment_seconds=30, minimum_free_bytes=1073741824,
+            delivery_grace_seconds=30, worker_stop_seconds=5), filesystem_ring_capacity_bytes=4194304)
+    release = build_release({role: f'{i:064x}' for i, role in enumerate(ARTIFACTS, 1)}, **options)
     profiles = pair.controller_profiles_from_release(release)
     assert set(profiles) == {'process', 'filesystem', 'executable', 'network'}
     for role, decoder in [('process', decode_controller_process_profile),
@@ -78,6 +84,16 @@ def test_controller_profiles_use_exact_reviewed_release_and_real_decoders():
     for profile in profiles.values():
         text = json.dumps(profile)
         assert 'handoff' not in text and 'fanotify' not in text and 'register-run' not in text
+    if continuous:
+        # These are compatibility inputs for passive launcher validation, not
+        # configuration commands for the independently armed whole-host sensor.
+        assert profiles['filesystem']['ring_capacity_bytes'] == 262144
+        assert native['filesystem_ring_capacity_bytes'] == 4194304
+        import copy
+        changed = copy.deepcopy(release)
+        changed['capture_profile']['filesystem_ring_capacity_bytes'] = 262144
+        with pytest.raises(ValueError, match='release'):
+            pair.controller_profiles_from_release(changed)
 
 
 @pytest.mark.parametrize('field', ['release_id', 'plugstack', 'capture_profile'])

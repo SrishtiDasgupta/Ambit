@@ -1,5 +1,23 @@
 # AMBIT Production Readiness and Release Gates
 
+## Corrected continuous observers active on14 hosts — 2026-11-18
+
+All `obs-live-20261118-002` receipts were inspected: login and nodes4–16
+passed readiness and selected their exact optional hooks. Runtime is
+`5621aace9020b7e88f500a4bcc6caa61fb05a280381ba18d7f746f0a63225218`;
+stage is `obs-stage-20261118-cont-002`, with explicit4MiB filesystem buffers.
+No workflow has been submitted in this session. Startup readiness is not source
+closure/cleanliness or full workflow qualification.
+
+The paired preparation adapter rebuilt only legacy release recipes. It now
+rebuilds the exact optional storage/buffer recipe as well, preserving strict
+identity validation. Regression tests cover real legacy/continuous profile
+decoders and refuse changed buffer selection; the user reports both requested
+paired-preparation/controller test modules pass. This changes no
+task, prompt, tool, worker or launch behaviour. The workflow Python bundle must
+include this compatibility check before fresh pair preparation. Observer
+bundles/collectors stay active unchanged; next remains the paired diagnostic.
+
 ## Node13 bootstrap race diagnosed; correction awaits tests — 2026-11-18
 
 Read-only diagnostics were inspected. Node13 delivery-1 stderr identifies

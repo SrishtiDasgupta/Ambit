@@ -124,7 +124,11 @@ def controller_profiles_from_release(release: dict) -> dict[str, dict]:
     from .filesystem_channel_runtime import (
         FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01, FILESYSTEM_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01,
     )
-    if not isinstance(release, dict) or release != build_release(release.get('artifacts')):
+    source = release.get('capture_profile', {}) if isinstance(release, dict) else {}
+    if (not isinstance(source, dict) or not isinstance(release, dict)
+            or release != build_release(release.get('artifacts'),
+                storage_policy=source.get('storage'),
+                filesystem_ring_capacity_bytes=source.get('filesystem_ring_capacity_bytes'))):
         raise ValueError('controller profiles require an exact observer release recipe')
     source = release['capture_profile']
     bounds = {key: source[key] for key in ('readiness_timeout_seconds', 'stop_timeout_seconds')}

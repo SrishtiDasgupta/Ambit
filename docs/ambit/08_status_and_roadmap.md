@@ -1,5 +1,15 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Corrected session active; prepare fresh paired workflow archive
+
+All14 `obs-live-20261118-002` activation receipts passed. The storage race fix
+is in the selected runtime and all hosts passed live ownership/readiness checks.
+Before pair preparation, corrected its profile adapter to verify the exact
+storage-aware release recipe too; its prior call assumed legacy releases. Added
+legacy/continuous real-decoder and changed-buffer regressions before the fix;
+the user reports both requested test modules pass. No prompt, contract, tool or workload changes were made. Next is
+the workflow archive build and fresh pair preparation/run; no observer rebuild.
+
 ## 2026-11-18 — Storage startup correction passes local verification
 
 The user reports all five requested bootstrap, segment storage, delivery worker,

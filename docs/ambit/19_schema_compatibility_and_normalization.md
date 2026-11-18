@@ -1,5 +1,15 @@
 # AMBIT Schema Compatibility and Normalization
 
+Paired passive preparation accepts exact legacy and storage-aware observer release
+recipes. `controller_profiles_from_release` rebuilds the declared storage policy
+and optional buffer selection before mapping immutable artifact paths. The mapped
+legacy controller profiles remain compatibility inputs for passive launcher
+validation; they do not reconfigure the independently armed global capture.
+Actual global buffer/storage settings are bound by the selected observer release
+and session, not inferred from these legacy profiles. Tests exercise actual profile
+decoders and refuse buffer substitution. The user reports both requested
+compatibility/controller test modules pass; native pair preparation remains pending.
+
 ## Local stream bootstrap and delivery readiness — 2026-11-18
 
 Protected local `stream-bootstrap.lock` coordinates creation of a source directory

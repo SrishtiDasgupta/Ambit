@@ -1,5 +1,14 @@
 # AMBIT Deployment Design
 
+Session `obs-live-20261118-002` is active on all14 selected hosts using
+`obs-stage-20261118-cont-002`. Before paired preparation, the workflow archive
+must include the storage-aware `controller_profiles_from_release` compatibility
+check. It rebuilds the exact declared storage/buffer recipe rather than assuming
+legacy v0.1. Run `test_paired_passive_generation.py` and
+`test_lammps_paired_diagnostic.py` before building a fresh production-seven-channel
+archive. This changes no workflow inputs/choices and requires no observer rebuild
+or restart. Both policies will use identical fresh workload/interface inputs.
+
 ## Session001 storage startup correction — 2026-11-18
 
 Preserve failed `obs-live-20261118-001`. The retained node13 helper log identifies
