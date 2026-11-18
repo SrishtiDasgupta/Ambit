@@ -1,5 +1,73 @@
 # Instrument correction plan — 2026-11-13
 
+Current checkpoint — 2026-11-18: user reports eight focused recording integration
+modules pass. Commit scoped observer work, push private/pull WL and rebuild
+observer package once under recording-integration-001. Freeze actual hashes,
+stage/activate fresh settings and then run both workflows. Native integration
+qualification remains pending; avoid interpreting portable pass as platform pass.
+
+Current action — 2026-11-18: normal capture integration is implemented in code:
+operator policy binds observer CPUs and filesystem native-async/prefetch0;
+queue stdout and hash-bound health survive capture/replay and failures remain
+explicit. No workflow/controller resource choices are changed. Finish focused
+regressions (doc07), commit/push private/pull, rebuild only observer runtime,
+freeze actual artifact pins and stage/activate fresh per-host sessions. Then run
+the full deterministic/agentic diagnostics with source loss/backlog/window review.
+No new sensor family/oracle work. Code integration is not deployed qualification;
+node1 stays excluded and old unused capacity004 is superseded by changed source.
+
+Current checkpoint — 2026-11-18: both retained large-mask filesystem archives
+replay100000 native records with complete byte/hash/count agreement. This is a
+finite calibration fixture, not a capture cap or sustained all-channel admission.
+Next return to full deterministic/agentic observation under an explicitly matched
+setup and assess rate/backlog/window/loss across channels. Helper-exit regression
+results remain pending user confirmation. Do not automatically run unused004 or
+extend unrelated sensor families before actual workflow evidence directs work.
+
+Current action — 2026-11-18: retained003 inspection confirms both14-helper-CPU
+split cases clean by source/transport counters (100000 each), with correct helper
+snapshots and reported archive completion. Shared-2 final-check failure hid the
+overall report. Finish existing-byte archive replay and previously listed
+helper-exit regressions; do not automatically run unused004. Doc07 has the pinned
+read-only replay. Then return to matched actual workflow observation, keeping
+other-channel gaps and full qualification separate. No source rewriting/new sensor.
+
+Current action — 2026-11-18: capacity003 failed at final helper-affinity lookup,
+not enough evidence yet to name the exited role or source outcome. Run retained003
+read-only inspection and the new exit-aware diagnostic regression set (doc07).
+Strict startup/live checks remain; exited final attributes are unknown and source
+loss must still be retained. Fresh004 is prepared but must wait for inspection
+and tests. No sensor change, rebuild, repeated003 or source rewrite.
+
+Current action — 2026-11-18: capacity002 inspected. Separate two helper CPUs
+avoid native queue overflow (97182/100000 retained), but one repetition loses2818
+kernel reservations. Shared controls retain61362/53304. Prepare capacity003 with
+helpers allowed CPUs2–15 and fixed producers0–1, same binaries/buffers. Run the
+new regression set before native003 (doc07). No production promotion, original
+workflow loss-cause conclusion or record-loss threshold. Node1 stays excluded.
+
+Latest outcome — 2026-11-18: priority002 completed after retiring two verified
+obsolete local SIF duplicates (root free3.26GB reported). Priority readback is
+correct, but nice0/10/10/0 writes66481/70557/100000/59073 fixture records. Three
+cases overflow/detach, so priority alone is insufficient. Supersedes pending
+priority actions below; do not repeat001/002 or promote this setting. Capacity
+gate remains open. Doc44 records source/timing evidence and missing-counter limits.
+
+Current action — 2026-11-18: archive-worker relative CPU priority comparison is
+implemented in the administrative probe only. First run the focused regressions
+in doc07, then the fresh four-cell ordinary/lower/lower/ordinary test with existing
+binaries. Workload/capture settings and scientific gates stay fixed. Inspect
+coverage, source/queue health, scheduling readback and closure before deciding
+whether this is a useful production setting. No event-importance filter.
+
+Current checkpoint — 2026-11-18: ready-control/candidate native reports have been
+inspected (doc44). Ordinary candidate83538/100000 still overflows and detaches;
+deferred candidate100000/100000 is clean by reported counters. This supersedes
+the pending build/check actions below. Keep the capture gate open. Next isolate
+archive-worker resource competition using existing binaries and unchanged fixture
+load; do not speculate another buffer increase, change the workload or promote
+deferred delivery as the production design. No scientific loss threshold adopted.
+
 Portable checkpoint — 2026-11-18: all six input-readiness modules pass according
 to the user. Commit/push/pull and rebuild only the observer Python archive under
 the fresh input-readiness label (doc07). Reuse native C variants; prepare new

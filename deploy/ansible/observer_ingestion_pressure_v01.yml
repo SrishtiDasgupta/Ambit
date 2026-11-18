@@ -28,8 +28,11 @@
       {'cpu_capacity_comparison': observer_pressure_cpu_capacity})
       if observer_pressure_cpu_capacity is defined else observer_pressure_handoff_configuration }}
     observer_pressure_handoff_configuration: >-
-      {{ observer_pressure_effective_configuration | combine({'native_handoff_candidate': true})
-      if observer_pressure_native_handoff | default(false) | bool else observer_pressure_effective_configuration }}
+      {{ observer_pressure_priority_configuration | combine({'native_handoff_candidate': true})
+      if observer_pressure_native_handoff | default(false) | bool else observer_pressure_priority_configuration }}
+    observer_pressure_priority_configuration: >-
+      {{ observer_pressure_effective_configuration | combine({'delivery_priority_comparison': true})
+      if observer_pressure_delivery_priority | default(false) | bool else observer_pressure_effective_configuration }}
   tasks:
     - name: Require one explicit diagnostic host and pinned fresh Python build
       ansible.builtin.assert:
@@ -42,6 +45,7 @@
           - observer_pressure_selected.schema_version == 'ambit.slurm-observer-release/v0.2'
           - observer_pressure_selected.capture_profile.filesystem_ring_capacity_bytes == 4194304
           - not (observer_pressure_cpu_placement is defined and observer_pressure_cpu_capacity is defined)
+          - not (observer_pressure_delivery_priority | default(false) | bool and (observer_pressure_cpu_placement is defined or observer_pressure_cpu_capacity is defined))
 
     - name: Require an explicit source and hash together for the optional native candidate
       ansible.builtin.assert:
@@ -205,4 +209,4 @@
         msg:
           - 'report={{ observer_pressure_mac }}'
           - 'no workflow jobs submitted; no Slurm, Apptainer, SPANK or service configuration changed'
-          - '{{ "owned CPU comparison only; no physical CPU exclusivity established" if (observer_pressure_cpu_placement is defined or observer_pressure_cpu_capacity is defined) else "the final case deliberately contends its own test ledger" }}; original loss cause remains unproved'
+          - '{{ "owned archive-worker relative CPU priority comparison only; no CPU quota or reservation" if observer_pressure_delivery_priority | default(false) | bool else "owned CPU comparison only; no physical CPU exclusivity established" if (observer_pressure_cpu_placement is defined or observer_pressure_cpu_capacity is defined) else "the final case deliberately contends its own test ledger" }}; original loss cause remains unproved'

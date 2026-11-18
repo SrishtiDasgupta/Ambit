@@ -1,5 +1,87 @@
 # AMBIT Production Readiness and Release Gates
 
+## Operator recording integration passes reported focused checks — 2026-11-18
+
+User reports all eight doc07 focused modules pass. This covers implemented
+operator selection, actual portable pipes/archive reconstruction, failure/tamper
+retention and release/deployment argument checks. Native CPU startup checks and
+the newly packaged full observation path still require WL staging/readiness and
+paired workflow diagnostics. No new all-channel or scientific qualification.
+
+## Tested handoff connected to normal capture in code; deployment gate open — 2026-11-18
+
+Added immutable operator recording-policy selection for CPU allowance and
+filesystem native queue/prefetch0; retained queue stdout and hash-bound health
+through capture and archive materialization. Startup/readiness enforce the declared
+observer allowance without changing workflow resources. Missing/failed/inconsistent
+health prevents clean lifecycle; old profiles retain defaults. Real six-pipe,
+archive recovery/tampering, release-file and policy regression tests added before
+behavior changes. Python tests, updated observer package, fresh deployment/native
+readiness and complete paired workflow observation remain pending. YAML/diff checks
+pass. Prior source/transport burst qualification is not installation qualification.
+
+## Two large-mask filesystem archives replay fully; sustained workflow gate remains — 2026-11-18
+
+User-run archive003 replay inspected: two100000-record/67.2MB streams verify fully
+against terminal/context/segment hashes and native/recording counters. This closes
+the scoped saved-byte check for those fixtures. The fixture count is not a
+production collection cap. Full-run multi-channel rate, backlog, window coverage,
+loss/attribution and overhead remain unqualified. No all-workflow/scientific claim.
+
+## Retained large-mask capture counters pass twice; archive replay pending — 2026-11-18
+
+Capacity003 split cases each retain100000 fixture records, clean kernel/userspace
+source counters, queue overflow0, consistent recording EOF/count and reported
+complete archive delivery. Helper snapshots and producers match the requested
+CPU masks. Failed overall execution occurs at final shared-2 helper inspection;
+it does not invalidate or complete the other retained cases. Independent archive
+byte replay is prepared (doc07), and helper-exit regression results remain pending.
+No all-channel/workflow/scientific qualification or historical loss-cause claim.
+
+## Capacity003 diagnostic final-check failure; source outcome pending — 2026-11-18
+
+Final placement read assumes helper remains live; user traceback fails when that
+identity is unavailable. Read-only retained-source check prepared before retry.
+Diagnostic-only exit-aware final snapshots and real Linux regression cases added;
+Python/native validation pending. No capture completeness or loss-fix claim. The
+final snapshot cannot be verified for an exited helper; its status remains unknown.
+
+## Separate observer CPU allowance helps; kernel loss still blocks completeness — 2026-11-18
+
+Capacity002 native checks retain97182/100000 with separate helper CPUs2–3 versus
+61362/53304 when sharing producer CPUs0–1. Separate runs have no native queue
+overflow, but one has2818 kernel reservation failures and remains incomplete.
+No scientific or whole-workflow completeness gate closes. Prepared same-binary
+capacity003 allowing helpers2–15 with producers unchanged. New administrative
+validation/regressions pending Python execution; native run pending (doc07).
+
+## Archive-worker priority native check is insufficient — 2026-11-18
+
+Priority002 readback confirms delivery nice0/10/10/0 with unchanged helpers/load
+settings. Written counts66481/70557/100000/59073 show only one complete repetition.
+Other cells overflow and detach; accepted bytes drain, but later opens are not
+observed. Relative scheduling alone does not close the capture gate or establish
+the historical workflow loss cause. Doc44 retains evidence and timing limits.
+No production priority promotion or loss-tolerance waiver.
+
+## Delivery priority diagnostic prepared, not qualified — 2026-11-18
+
+Doc07 describes an owned archive-worker nice0/10/10/0 comparison with existing
+binaries and unchanged capture/load. This changes only the administrative probe,
+not service configuration or scientific admission gates. Meaningful Linux child
+priority checks and portable request/report regressions are added; Python runs
+and native coverage results remain pending. No preferential event dropping.
+
+## Readiness native comparison does not close capture gate — 2026-11-18
+
+Both ready reports use runtime86549cf0.... Ordinary candidate retains83538 of
+100000 fixture records, fills its16MiB native queue and detaches early; delayed
+delivery retains100000. Control ordinary retains73150. Accepted candidate bytes
+drain successfully, but later activity is unobserved. The readiness change does
+not establish a loss fix or production readiness. Doc44 records all four cases
+and limitations. Isolate archive-worker competition next; original workflow loss
+cause and independent native semantic replay remain unproved.
+
 ## Input-readiness candidate prepared from confirmed caller evidence — 2026-11-18
 
 The user reports all six focused modules in doc07 pass, including real pipe/

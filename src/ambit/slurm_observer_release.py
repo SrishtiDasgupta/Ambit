@@ -32,7 +32,8 @@ def _mode(role: str) -> int:
 
 
 def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
-                  filesystem_ring_capacity_bytes: int | None = None) -> dict:
+                  filesystem_ring_capacity_bytes: int | None = None,
+                  recording_policy: dict | None = None) -> dict:
     """Produce the closed installation recipe; it contains no workflow selectors."""
     if (not isinstance(pins, dict) or set(pins) != set(ARTIFACTS)
             or any(not isinstance(pin, str) or re.fullmatch('[0-9a-f]{64}', pin) is None
@@ -40,6 +41,11 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
         raise ValueError('observer release requires every exact artifact role and pin')
     bounds = dict(_BOUNDS)
     schema = _SCHEMA
+    if recording_policy is not None:
+        if storage_policy is None:
+            raise ValueError('recording policy requires continuous storage')
+        from .observer_capture_storage import decode_recording_policy
+        recording_policy = decode_recording_policy(recording_policy)
     if filesystem_ring_capacity_bytes is not None:
         if storage_policy is None:
             raise ValueError('filesystem ring selection requires continuous storage')
@@ -56,6 +62,8 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
         recipe['storage'] = storage_policy
     if filesystem_ring_capacity_bytes is not None:
         recipe['filesystem_ring_capacity_bytes'] = filesystem_ring_capacity_bytes
+    if recording_policy is not None:
+        recipe['recording_policy'] = recording_policy
     release_id = hashlib.sha256(_canonical(recipe)).hexdigest()
     root = _BASE / release_id
     profile = dict(schema_version=CONTINUOUS_PROFILE if storage_policy is not None else PROFILE,
@@ -65,6 +73,8 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
         profile['storage'] = storage_policy
     if filesystem_ring_capacity_bytes is not None:
         profile['filesystem_ring_capacity_bytes'] = filesystem_ring_capacity_bytes
+    if recording_policy is not None:
+        profile['recording_policy'] = recording_policy
     for role in _ROLES:
         profile[role] = str(root / role)
         profile[role + '_sha256'] = pins[role]
@@ -82,14 +92,15 @@ def _files(release: dict) -> dict[str, bytes]:
 
 def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
                   trusted_uid: int = 0, storage_policy: dict | None = None,
-                  filesystem_ring_capacity_bytes: int | None = None) -> dict:
+                  filesystem_ring_capacity_bytes: int | None = None,
+                  recording_policy: dict | None = None) -> dict:
     """Copy protected verified incoming files to a fresh directory, manifest last.
 
     No service, Slurm, workload or live configuration handle is accepted. Errors
     leave any partial destination in place for inspection, never reuse it.
     """
     release = build_release(pins, storage_policy=storage_policy,
-        filesystem_ring_capacity_bytes=filesystem_ring_capacity_bytes)
+        filesystem_ring_capacity_bytes=filesystem_ring_capacity_bytes, recording_policy=recording_policy)
     payloads = {}
     for role in ARTIFACTS:
         payload = _file(incoming / role, trusted_uid, read=True)
@@ -131,7 +142,8 @@ def verify_release(root: Path, *, trusted_uid: int = 0) -> dict:
         if not isinstance(policy, dict):
             raise ValueError('continuous release identity requires storage policy')
     release = build_release(value['artifacts'], storage_policy=policy,
-        filesystem_ring_capacity_bytes=value.get('capture_profile', {}).get('filesystem_ring_capacity_bytes'))
+        filesystem_ring_capacity_bytes=value.get('capture_profile', {}).get('filesystem_ring_capacity_bytes'),
+        recording_policy=value.get('capture_profile', {}).get('recording_policy'))
     if manifest != _canonical(release) or root.name != release['release_id']:
         raise ValueError('observer release identity disagrees')
     files = _files(release)
@@ -160,11 +172,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--storage-policy', type=Path)
     parser.add_argument('--storage-policy-sha256')
     parser.add_argument('--filesystem-ring-capacity-bytes', type=int)
+    parser.add_argument('--recording-policy', type=Path)
+    parser.add_argument('--recording-policy-sha256')
     args = parser.parse_args(argv)
     if os.geteuid() != 0:
         parser.error('root administrator required')
     if bool(args.storage_policy) != bool(args.storage_policy_sha256):
         parser.error('storage policy requires its exact byte pin')
+    if bool(args.recording_policy) != bool(args.recording_policy_sha256):
+        parser.error('recording policy requires its exact byte pin')
+    if args.recording_policy is not None and args.storage_policy is None:
+        parser.error('recording policy requires continuous storage')
     if args.filesystem_ring_capacity_bytes is not None and args.storage_policy is None:
         parser.error('filesystem ring selection requires continuous storage')
     pins = json.loads(_file(args.pins, 0, maximum=65536, read=True))
@@ -176,8 +194,14 @@ def main(argv: list[str] | None = None) -> int:
         storage_policy = json.loads(raw)
         if not isinstance(storage_policy, dict):
             raise ValueError('storage policy object required')
+    recording_policy = None
+    if args.recording_policy is not None:
+        raw = _file(args.recording_policy, 0, maximum=65536, read=True)
+        if hashlib.sha256(raw).hexdigest() != args.recording_policy_sha256:
+            raise ValueError('recording policy pin disagrees')
+        recording_policy = json.loads(raw)
     result = stage_release(args.incoming, _BASE, pins, storage_policy=storage_policy,
-        filesystem_ring_capacity_bytes=args.filesystem_ring_capacity_bytes)
+        filesystem_ring_capacity_bytes=args.filesystem_ring_capacity_bytes, recording_policy=recording_policy)
     print(json.dumps(result, sort_keys=True))
     return 0
 

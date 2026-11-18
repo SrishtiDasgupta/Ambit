@@ -1,5 +1,246 @@
 # Continuous observation storage and concurrent transfer
 
+## Normal capture integration implemented; native deployment pending — 2026-11-18
+
+The successful private-cgroup test was not the installed workflow observation
+path: release48727ee8... still used runtime5621aace... and filesystem17f787c2...
+with default prefetch. Normal capture can now explicitly select the tested
+filesystem handoff through a root/operator-owned `recording_policy`, bound into
+the immutable release identity. This is not an agent tool or workflow input.
+
+Policy schema `ambit.observer-recording-policy/v0.1` has an explicit sorted CPU
+allowance, filesystem output mode and filesystem prefetch bytes. Native-async-v0.1
+requires zero downstream filesystem prefetch, preserving the tested single16MiB
+native queue. Synchronous-v0.1 retains16MiB prefetch. Other channels retain their
+existing buffers; absent policy preserves historical release/profile behavior.
+Policy is optional only on continuous profilev0.4; legacy profiles reject it.
+
+Systemd session units bind operator CPUAffinity; capture refuses a different live
+allowance before output creation. Readiness rechecks owner, collector and storage
+actor allowances, including the policy-bound filesystem reader `--prefetch-bytes0`.
+No workload affinity or job setting is altered. An allowed mask is not a physical
+reservation or proof of fourteen-way CPU utilization. Staging checks requested
+CPUs are available before selecting a candidate; releases remain inactive until
+the existing operator activation procedure.
+
+Filesystem stdout is retained/fsynced with the native queue report. Its declared
+mode/counters/record totals are checked after source stop; missing, duplicate,
+malformed, mismatched or failed queue reports cannot establish clean lifecycle.
+Derived output-health metadata binds stdout and native-terminal hashes and remains
+separate from kernel/source semantic quality. Original stdout, health summary and
+terminal are sealed. Archive materialization recomputes the summary and preserves
+both raw stdout and health sidecar, rejecting resealed disagreement or a false
+clean lifecycle. A clean queue is not clean kernel coverage or scientific utility.
+
+Regressions were added before behavior changes. Actual six-pipe process controls
+exercise filesystem prefetch0, preserved other-channel defaults, overflow/missing/
+wrong-mode failures, archive byte reconstruction and a resealed altered summary.
+Real staged files roundtrip the policy-bound release; CPU startup mismatch fails
+before capture output. These fixtures deliberately do not establish native ABI
+semantics. Python tests and deployment/native checks are pending (doc07).
+
+Next sequence is focused regressions, commit/push private/pull, one observer Python
+archive rebuild (native filesystem2c42148a... reused), fresh source-pinned stage/
+activation, short existing readiness/control check and full paired diagnostics.
+Choose per-host settings explicitly: login may use the qualified CPU allowance;
+unchanged compute configurations retain their own declared defaults and need
+full-run loss review. Node1 remains excluded. Do not label other channels or
+multi-node workflows qualified by the prior filesystem burst result alone.
+
+## Capacity003 archived-byte replay passes; total volume is not a capture limit — 2026-11-18
+
+Inspected `obs-capacity003-archive-20261118-001.json`: both existing split archives
+fully replay100000 records/67200000 native bytes, with context/terminal/segment
+hash checks and source counter agreement. Native concatenated-byte digests are
+e867733d17342e1d3637c6b35e44c191923b6f44b040242ff9e44523eb4fa20c
+andcb478a79277fe8460fab15befa54c507ddcd10d6832645f4785f13e6687e9f34.
+No new collection, archive mutation or event semantic decoding performed.
+
+The100000 count is a known synthetic fixture denominator, not a continuous
+recording cap. Continuous storage rolls segments without a cumulative byte/event
+cutoff, within its configured recording window and finite resource availability.
+These two short filesystem bursts do not establish sustained rate, repeated-burst
+capacity, multi-channel concurrency, indefinite storage delivery or overhead for
+real MPI workflows. Total event volume, peak/sustained rate, archive throughput,
+backlog, loss counters and recording-window coverage must be assessed on complete
+deterministic/agentic workflows with explicitly matched observer configuration.
+Do not extrapolate a safe percentage of missing authority or close unrelated
+credential/identity/state/graph gaps from this finite source/transport check.
+
+## Retained capacity003: both large-mask cases have clean source counters — 2026-11-18
+
+Read-only export `obs-capacity003-retained-20261118-001.json` reaches all four
+cells without source-read errors. Shared-1 result is retained; split-1 and split-2
+results are both retained with source/recording/queue records; shared-2 has no
+result because the final live-helper lookup failed there. Do not infer the exact
+exited helper PID from that traceback; it was not retained by the old check.
+
+| Cell | Helper CPUs | Native written | Kernel reservation loss | Native queue overflow |
+| --- | --- | ---: | ---: | ---: |
+| shared-1 | 0,1 | 70015 | 1112 | 1 |
+| split-1 | 2–15 | 100000 | 0 | 0 |
+| split-2 | 2–15 | 100000 | 0 | 0 |
+| shared-2 | requested0,1; final snapshot absent | 44358 | 0 | 1 |
+
+Both split cases have clean native terminals,100000 entries/exits/submissions/
+received/written, no pending/ABI/write errors, queue accepted=written67200000
+bytes, EOF with no pending bytes, matching recording count100000 and zero
+unacknowledged archive backlog. Helper PID/start/affinity snapshots and all four
+25000-open producer loads match the request. Queue high water109536/2712864 bytes
+is below16MiB. All four cases report archive completion and reader/delivery exits0
+without forced stops/storage errors; archival success does not repair the losses
+in shared controls. Split recordings' native_channel_clean is null: native source
+health is checked separately, not inferred from EOF. Common libbpf map-BTF fallback
+message occurs in all four cells, including clean cases; it does not establish the
+failure cause. No new BTF engineering is justified by this message alone.
+
+Saved digest-bound local review and frozen two-case archive inputs. Next exhaust
+existing archive records with the pinned runtime and bind source/recording/storage
+metadata; independent replay is pending. No need to repeat clean split cases just
+to compensate for the failed administrative overall exit. Capacity004 remains
+unused unless further evidence justifies it. These are synthetic source/transport
+checks, not scientific results, all-channel qualification or proof of the original
+workflow130-loss cause. Do not tune more socket families, CPU layouts or buffers
+before moving back to matched workflow observation once this bounded check closes.
+
+## Final helper exit must not hide native source health — 2026-11-18
+
+Capacity003 fails in final live-affinity inspection when an owned helper is no
+longer alive; original collector/cell outcome is pending read-only retained-file
+inspection. Administrative diagnostic now represents known child exit with its
+returncode, `available=false`, initial start ticks and
+`final_attributes_verified=false`. It emits no invented final affinity. CPU and
+priority inspections share the same exit-aware final wrapper; strict startup and
+live identity/affinity failures remain enforced. Successful snapshot lifetime
+disagreement is not excused by a subsequent exit. Source terminal/loss and helper
+returncodes remain separate, with final-inspection availability explicit in the
+comparison summary. This is diagnostic robustness, not collector repair or a
+claim that early exit is harmless. Tests/native inspection pending (doc07).
+
+## Capacity002: separate CPUs remove queue overflow, residual kernel loss remains — 2026-11-18
+
+Reviewed `obs-pressure-20261118-capacity-002-white-lion-login.json` with digest-bound
+local review. All four cells use native2c42148a.../BPFf9513fa6..., unchanged queues
+and four25000-open producers pinned[0,1]. Helper PID/start/affinity snapshots agree
+before/after; owner allowance is restored to0–15. Actual guest is16CPU. Original
+report's hardcoded four-vCPU limits sentence is a labeling error; retain the
+report unchanged and use its actual case CPU counts. Future wording is corrected.
+
+| Cell | Helper CPUs | Written /100000 | Kernel reservation losses | Native queue overflows |
+| --- | --- | ---: | ---: | ---: |
+| shared-1 | 0,1 | 61362 | 0 | 1 |
+| split-1 | 2,3 | 97182 | 2818 | 0 |
+| split-2 | 2,3 | 100000 | 0 | 0 |
+| shared-2 | 0,1 | 53304 | 0 | 1 |
+
+Accepted bytes drain completely with no native writer/poll-clock/shutdown error.
+Shared cases detach early, so zero kernel loss does not mean no missing opens.
+Both split cases observe all100000 operations at the kernel hook; split-1 fails
+2818 ring reservations before userspace and remains explicitly incomplete.
+Split queue peaks3.76/4.42MB, below16MiB. Separation is useful in these repetitions,
+but complete capture is not dependable yet. Burst spans315.0/313.7/319.8/287.2ms;
+arrival microbursts and host/CPU scheduling are not fully controlled. No claim
+about the original workflow130 losses or physical CPU exclusivity is established.
+
+Prepared capacity003 with producers still[0,1], split helpers allowed[2..15],
+and the same shared/split/split/shared order. Administrative request validation
+now permits explicit canonical observer masks of at least two CPUs while producer
+allowance remains exactly two; unavailable CPUs still fail without fallback.
+Regressions precede the change, including real Linux child/load separation across
+larger masks and owner restoration. Python/native runs pending; no collector
+binary or installed service change. Expanded allowance is not a promise that a
+single process uses every allowed CPU. Doc07 contains the exact commands.
+
+## Native priority comparison: applied but insufficient — 2026-11-18
+
+Inspected `obs-pressure-20261118-delivery-nice-002-white-lion-login.json` and saved
+digest-bound local review `obs-pressure-delivery-priority-20261118-002-review-v01.json`.
+All four cells use collector2c42148a..., BPFf9513fa6..., four25000-open producers
+and affinity[0,1]. Helper start identities, shared cgroup/autogroup, ordinary
+scheduling and before/after priority readback agree. Only delivery nice changes.
+
+| Cell | Delivery nice | Written /100000 | Queue overflow |
+| --- | ---: | ---: | ---: |
+| ordinary-1 | 0 | 66481 | 1 |
+| lower-delivery-1 | 10 | 70557 | 1 |
+| lower-delivery-2 | 10 | 100000 | 0 |
+| ordinary-2 | 0 | 59073 | 1 |
+
+All accepted bytes drain exactly (written records times672); no native writer
+failure, shutdown timeout or poll-clock error is reported. Kernel reservation
+loss is zero, but overflow cells detach early, so zero kernel loss is not a
+coverage claim. Clean cell queue peak2241792 bytes; overflowing peaks approach
+16MiB. Recorder main-thread runnable waits are299.3/230.4/166.5/345.1ms. Fixture
+burst spans490.4/558.3/609.2/483.5ms differ, limiting causal interpretation. Lower
+priority does not establish a reliable complete operating point. No promotion or
+acceptable-loss threshold follows. Collector activity is unavailable after early
+exit in lower-delivery-1; do not convert that missing counter into zero CPU use.
+The local review checks report consistency, not independent remote archive or
+native semantic replay. This synthetic overload result is separate from the
+historical workflow130 losses and does not prove that loss had the same cause.
+
+## Owned delivery scheduling comparison prepared — 2026-11-18
+
+Administrative probe only: compare unchanged continuous capture four times with
+archive-worker nice0/10/10/0, using current86549cf0... runtime and2c42148a... native
+collector. No rebuild, new buffer, forced record dropping or workload modification
+is involved. The hypothesis is relative scheduling competition from archive
+workers; disk/NFS contention, ledger waits and hypervisor scheduling remain
+possible. Lower CPU weight is not a CPU cap and may fail to improve coverage.
+
+Linux [sched(7)](https://man7.org/linux/man-pages/man7/sched.7.html) explains that
+nice affects competition within scheduling groups; the probe therefore checks
+helper cgroup/autogroup equality. Linux
+[setpriority(2)](https://man7.org/linux/man-pages/man2/setpriority.2.html) describes
+per-thread nice values; changing delivery priority is allowed only for an owned,
+ordinary single-threaded worker, with identity and priority readback. Recorder and
+collector remain at ordinary priority. Neither measured workflows nor installed
+services are modified. This is an operating-point diagnostic, not production
+promotion or a guarantee of CPU allocation. Source counters and archive closure
+remain separate from successful diagnostic orchestration.
+
+Regressions precede the behavior: reject ambiguous/combined controls, preserve
+loss in repeated-cell summaries, refuse reordered cases, change only a real owned
+Linux child while leaving its sibling/owner unchanged, and refuse partial priority
+changes to multithreaded workers. Python/native runs are pending (doc07).
+
+Do not select supposedly dispensable events during capture: record importance
+depends on later identity, state and contract interpretation. No event importance
+filter or acceptable-loss threshold is introduced by this diagnostic.
+
+## Readiness native comparison: ordinary loss remains — 2026-11-18
+
+Local inspection of `obs-pressure-20261118-ready-control-001-white-lion-login.json`
+and `obs-pressure-20261118-ready-candidate-001-white-lion-login.json` supersedes
+the pending native checkpoint below. Runtime86549cf0... reuses control c1aa40c4...
+and candidate2c42148a.... Of100000 fixture opens per case, written records are:
+
+| Case | Synchronous control | Native handoff candidate |
+| --- | ---: | ---: |
+| Direct file | 100000 | 100000 |
+| Continuous archive delivery | 73150 | 83538 |
+| Delivery after source closure | 91358 | 100000 |
+| Deliberately held ledger | 100000 | 99026 |
+
+Candidate ordinary/held cases reach16777024 queued bytes of16777216 and report
+one overflow each. Accepted bytes equal written bytes; writer failures, shutdown
+timeouts and poll-clock errors are zero. Ordinary collection detaches after83543
+observed operations, leaving five received records unwritten plus later fixture
+operations unobserved. Zero kernel ring loss therefore does not establish complete
+coverage. Deferred candidate queue peaks at4617312 bytes with no overflow.
+
+Input readiness has not resolved ordinary loss. Deferred delivery succeeding in
+this and the previous candidate run supports testing competition from archive
+workers, but does not isolate CPU from I/O or prove the original workflow loss
+cause. Unpaced cases vary substantially; do not claim a reliable improvement from
+these percentages. No production promotion, new loss threshold or workflow
+completeness claim follows. Next isolate archive-worker resource competition with
+unchanged capture binaries and workload before another behavior change. Do not
+turn delayed delivery into the long-running production solution.
+
+Digest-bound local extraction is `temp/obs-pressure-ready-20261118-review-001.json`.
+This reviews reported counters; it is not independent remote archive replay.
+
 ## Wait callers confirmed; input-readiness candidate implemented — 2026-11-18
 
 Portable checkpoint: the user reports all six focused modules in doc07 pass.

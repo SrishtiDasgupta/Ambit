@@ -84,7 +84,7 @@ def test_capacity_preserves_two_generator_cpus_and_never_falls_back_on_a_small_h
         probe.validate_request(value)
     del value['cpu_placement_comparison']
     probe.validate_request(value)
-    with pytest.raises(ValueError, match='four available'):
+    with pytest.raises(ValueError, match='requested CPUs'):
         probe.capacity_cells(control, {0, 1})
     cells = probe.capacity_cells(control, {0, 1, 2, 3})
     assert [c['producer_cpus'] for c in cells] == [[0, 1]] * 4
@@ -97,6 +97,48 @@ def test_capacity_preserves_two_generator_cpus_and_never_falls_back_on_a_small_h
     assert report['additional_cpu_availability_tested'] is True
     assert report['physical_cpu_exclusivity_established'] is False
     assert [c['native_terminal']['ring_reservation_failures'] for c in report['cases']] == [0, 1, 2, 3]
+
+
+def test_observer_capacity_can_use_the_remaining_guest_cpus_without_expanding_producers():
+    control = {'producer_cpus': [0, 1], 'observer_cpus': list(range(2, 16))}
+    value = dict(probe_id='obs-pressure-more-cpus', output_parent='/local',
+                 archive_parent='/archive', profile={}, cpu_capacity_comparison=control)
+    probe.validate_request(value)
+    cells = probe.capacity_cells(control, set(range(16)))
+    assert [c['producer_cpus'] for c in cells] == [[0, 1]] * 4
+    assert [c['observer_cpus'] for c in cells] == [[0, 1], list(range(2, 16)),
+                                                 list(range(2, 16)), [0, 1]]
+    with pytest.raises(ValueError, match='requested CPUs'):
+        probe.capacity_cells(control, set(range(15)))
+    cases = [dict(case='segmented', cpu_placement=cell, host_cpu_count=16) for cell in cells]
+    report = probe.summarize_placement(cases, cells, capacity=True)
+    assert all(c['host_cpu_count'] == 16 for c in report['cases'])
+    assert report['physical_cpu_exclusivity_established'] is False
+
+
+def test_exited_final_helper_stays_unknown_without_hiding_native_loss():
+    cells = probe.capacity_cells({'producer_cpus': [0, 1], 'observer_cpus': [2, 3]}, {0, 1, 2, 3})
+    cases = [dict(case='segmented', cpu_placement=cell,
+                  owned_helper_placement_after={'collector': {'available': True}},
+                  native_terminal={'events_written': 100000}) for cell in cells]
+    assert probe.summarize_placement(cases, cells, capacity=True)['all_final_helper_snapshots_available'] is True
+    cases[0]['owned_helper_placement_after']['collector'] = dict(
+        available=False, returncode=1, final_attributes_verified=False)
+    cases[0]['native_terminal'] = {'events_written': 61000, 'userspace_write_failures': 1}
+    report = probe.summarize_placement(cases, cells, capacity=True)
+    assert report['all_final_helper_snapshots_available'] is False
+    assert report['cases'][0]['native_terminal']['events_written'] == 61000
+    assert report['cases'][0]['owned_helper_placement_after']['collector']['returncode'] == 1
+    assert report['scientific_measurement'] is False
+
+
+@pytest.mark.parametrize('producer', [[0], [0, 1, 2]])
+def test_larger_observer_allowance_does_not_admit_a_changed_producer_allowance(producer):
+    value = dict(probe_id='obs-pressure-more-cpus', output_parent='/local',
+                 archive_parent='/archive', profile={},
+                 cpu_capacity_comparison={'producer_cpus': producer, 'observer_cpus': [4, 5, 6]})
+    with pytest.raises(ValueError, match='CPU capacity'):
+        probe.validate_request(value)
 
 
 LINUX = pytest.mark.skipif(sys.platform != 'linux', reason='real Linux affinity required')
@@ -199,6 +241,42 @@ print('restored')
         json.dumps(cpus), str(tmp_path), str(fixture)], capture_output=True, text=True, timeout=10)
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == 'restored'
+    assert fixture.read_bytes() == b'unchanged'
+
+
+@LINUX
+def test_real_larger_observer_mask_keeps_load_on_two_other_cpus(tmp_path):
+    cpus = sorted(os.sched_getaffinity(0))
+    if len(cpus) < 5:
+        pytest.skip('two producer and at least three observer CPUs required')
+    (tmp_path / 'cgroup.procs').write_text('')
+    fixture = tmp_path / 'fixture'
+    fixture.write_bytes(b'unchanged')
+    code = r'''
+import importlib.util,json,os,subprocess,sys
+spec=importlib.util.spec_from_file_location('placement',sys.argv[1])
+p=importlib.util.module_from_spec(spec);spec.loader.exec_module(p)
+cpus=json.loads(sys.argv[2]);producer,observer=cpus[:2],cpus[2:]
+before=os.sched_getaffinity(0)
+with p.own_cpu_placement(observer):
+    helper=subprocess.Popen([sys.executable,'-I','-S','-c','import time; time.sleep(30)'])
+    try:
+        assert p.owned_placement(helper,observer)['affinity_cpus']==observer
+        child=subprocess.run([sys.executable,'-I','-S','-c',p.WORKER,
+            sys.argv[3],sys.argv[4],'64',','.join(map(str,producer))],
+            capture_output=True,text=True,timeout=5,check=True)
+        assert json.loads(child.stdout)['affinity_cpus']==producer
+        assert p.owned_placement(helper,observer)['affinity_cpus']==observer
+        assert os.sched_getaffinity(0)==set(observer)
+    finally:
+        helper.terminate();helper.wait(timeout=5)
+assert os.sched_getaffinity(0)==before
+print('larger-mask-restored')
+'''
+    result = subprocess.run([sys.executable, '-I', '-S', '-c', code, str(SOURCE),
+        json.dumps(cpus), str(tmp_path), str(fixture)], capture_output=True, text=True, timeout=15)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == 'larger-mask-restored'
     assert fixture.read_bytes() == b'unchanged'
 
 

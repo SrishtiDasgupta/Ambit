@@ -1,5 +1,158 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Focused recording integration checks pass
+
+User reports the eight requested integration modules pass. Preparing scoped
+observer code/tests/docs for commit, then private transfer and one observer
+package rebuild. No native C rebuild or observer service change yet. Fresh
+artifact pins, staging/readiness and paired workflow diagnostics remain pending.
+
+## 2026-11-18 — Implement operator recording policy in normal capture
+
+Connected CPU allowance and filesystem native-async/prefetch0 through immutable
+root/operator profile/release selection and Systemd startup/readiness checks.
+Normal capture retains filesystem queue stdout, derives hash-bound health and
+keeps errors/overflow explicit; replay recomputes and preserves that evidence.
+Legacy/default releases remain compatible. Added real six-pipe/archive recovery,
+overflow/missing/mismatched health, resealed tamper, release staging and CPU policy
+regressions before behavior. YAML/diff checks pass; Python tests and new package/
+deployment/native qualification are pending. No agent tools, permissions, workload
+affinity, native sensor ABI or oracle changes. Next is deployment of matched
+observer settings and full paired diagnostic runs, with node1 excluded.
+
+## 2026-11-18 — Existing clean capacity003 archives independently replay
+
+Inspected archive003 report: each split case fully replays100000 records/67.2MB,
+binding source metadata and ordered segment payload hashes. No source mutations
+or native semantic event decoding. Scoped short-burst source/transport evidence
+is positive; sustained full-run/multi-channel capacity and attribution remain
+pending. Continuous rollover is not capped at the synthetic100000-event count.
+
+## 2026-11-18 — Recover useful capacity003 results from retained files
+
+Read-only inspection reaches all cases. Shared70015/44358 are incomplete; both
+large-mask split cases retain100000 with clean source/queue counters and reported
+archive closure. Final helper lookup failed only in last shared control. Saved
+digest-bound review and prepared pinned existing-archive replay, using create=False
+without collector/job/service actions. No automatic004 rerun or new rebuild.
+Independent byte replay and helper-exit regression results remain pending; this
+does not establish full workflow observation or repair old missing events.
+
+## 2026-11-18 — Final helper-exit diagnostic bug masks capacity003 outcome
+
+User traceback fails final owned_placement because helper identity is unavailable.
+Prepared read-only inspection of retained003 source/recording/storage files.
+Added real child-exit regressions before diagnostic-only shared final snapshot
+wrapper: exit code retained, final attributes unknown, live mismatches refused.
+Comparison availability is explicit and native loss remains separate. Tests and
+retained inspection pending;004 prepared without a collector rebuild. No claim
+of the original helper failure cause or capture success.
+
+## 2026-11-18 — Capacity002 improves capture; prepare larger helper allowance
+
+Verified shared61362/53304 and split97182/100000 source counters and affinity
+snapshots. Both split runs avoid native queue overflow; first still has2818
+kernel ring reservation losses. Saved digest-bound review and retained-report
+four-vCPU label erratum (actual16CPU guest). Extended administrative mask validation
+with regressions before behavior; prepared capacity003 with producer0–1 and
+helper2–15 split masks. Python/native checks pending; no binary rebuild or service
+change. Completeness gate stays open and node1 remains excluded.
+
+## 2026-11-18 — Retained-store follow-up passes; capacity comparison prepared
+
+User intentionally selected largest16CPU/~195GiB flavor and also changed node1.
+Node1 stays excluded pending software checks. Login follow-up retains29133 files,
+55 unchanged ledgers/states, byte totals/partials and50 complete storage reports.
+Controller-capture unit file matches backup; disabled service did not auto-start.
+Prepared hash-verified removal of only temporary remote backup and fresh capacity002
+inputs using current binaries. Producer allowance stays2CPU; helper allowance
+changes between shared2CPU and separate2CPU in repeated controls. No cleanup,
+resize confirmation, service restoration or new capacity result performed yet.
+
+## 2026-11-18 — Inspect post-resize access and configuration baseline
+
+After001 confirms new boot, working NFS/EESSI/user/Lmod/Slurm access, unchanged
+checked configuration hashes and empty queue. Actual guest16CPU/~195GiB differs
+from proposed4CPU/18GiB; operator choice pending. Legacy controller-capture unit
+is no longer active/listed; exact state/file and retained-store follow-up prepared
+read-only. Verified Mac backup remains intact. No resize confirmation, automatic
+restore/service start or completeness/capacity result claimed.
+
+## 2026-11-18 — External pre-resize backup verified
+
+User completed private Mac backup1327529855 bytes, source comparison and download
+verification pass. Agent independently rehashes downloaded bytes to
+0c9cb06cc567791ace39c1203b1a3010683b5f8509468b0a2342572fc1005da0.
+All `/var/lib/ambit`, `/opt/ambit`, retained qualification installation and `/etc`
+are included; originals remain. Backup is outside Git. Restore has not been
+rehearsed, resize not performed, and post-reboot checks remain required.
+
+## 2026-11-18 — Withdraw resize clearance pending actual preservation
+
+User clarifies local stores may not remain. Earlier reliance on preserved disk
+configuration was insufficient. Prepared bounded private backup of all local
+AMBIT stores/installations plus `/etc`, with source comparison and independent
+Mac SHA256 verification outside Git (doc07). Inventory and completed transfer
+metadata are not a backup of every local object. No resize clearance until the
+actual backup receipt is reviewed. YAML parses; native preservation is pending.
+
+## 2026-11-18 — Pre-resize local stores inspected
+
+User-run read-only inventory covers29133 files with no errors/truncation. All55
+ledgers pass quick_check;50 storage reports state archive complete without errors.
+Current continuous and priority ledgers have no backlog;272.69MB unacknowledged
+payload remains across one old failed probe and four offline profiling stores.
+Eight old partial files are preserved. No recovery, delivery, deletion or resize
+performed. Configuration/process baseline and local metadata inventory are now
+retained on Mac; actual archive byte verification and capture completeness remain
+separate. Disk-preserving resize must retain these local-only diagnostic stores.
+
+## 2026-11-18 — Priority comparison completes without reliable capture fix
+
+User cleanup frees1.17GB while retaining the current qmpi SIF and observations.
+Priority002 report is inspected: both ordinary cells overflow (66481/59073);
+lower-priority delivery gives70557 and100000. Linux scheduling readback/identities
+agree; accepted bytes drain successfully. Saved digest-bound local review and
+updated readiness/TODO/storage semantics. Priority alone is not promoted. Native
+semantic/archive replay and original workflow loss cause remain separate.
+
+## 2026-11-18 — Priority comparison blocked before cases by local free space
+
+User-run priority001 fails preflight before cases: root has about2.087GB free
+against2GiB requirement; NFS has26.3GB. Root audit identifies two obsolete586MB
+SIF duplicates alongside the current qmpi image. Prepared narrowly scoped
+hash-verified duplicate retirement with a pre-removal metadata receipt (doc07),
+and fresh priority002 inputs. No agent cleanup execution, service change or new
+capture result. Sparse lastlog logical size is not recoverable disk allocation.
+
+## 2026-11-18 — Prepare owned archive-worker priority comparison
+
+Added an explicit administrative request mode with nice0/10/10/0 repetitions,
+retained helper identity/group/thread-policy checks and readback. Workload and
+recording priorities, binaries, buffers and installed services are unchanged.
+Tests precede behavior and include actual Linux child/sibling/thread checks;
+Python and native runs are pending. YAML parses and diff whitespace checks pass.
+Doc07 provides a fresh source-pinned request, reusing the existing runtime and
+collector. No event dropping, completeness waiver or production promotion.
+
+## 2026-11-18 — Native readiness check still loses ordinary records
+
+Inspected both ready reports and saved a digest-bound local counter review.
+Candidate writes83538/100000 in ordinary continuous delivery,100000/100000 with
+delivery deferred and99026/100000 under intentional ledger contention. Ordinary
+queue overflow causes early detach despite successful drainage of accepted bytes.
+Control ordinary writes73150/100000. Doc44 retains all cases and interpretation;
+readiness waiting is not a demonstrated loss fix. No product behavior changed in
+this review; archive-worker competition needs isolation before further changes.
+
+## 2026-11-18 — Readiness runtime built; native requests pinned
+
+The user reports reproducible runtime86549cf0... with unchanged notice plugin.
+Prepared fresh ready-control/candidate requests reusing C collectors c1aa40c4.../
+2c42148a..., respectively, on the unchanged host/stage with no CPU override.
+Candidate alone relocates prefetch. Native outcomes remain pending; no service
+or VM promotion and no source-completeness claim is made.
+
 ## 2026-11-18 — Input-readiness portable checks pass
 
 The user reports all six focused modules pass, including real readiness/EOF

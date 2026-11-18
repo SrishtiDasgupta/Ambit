@@ -157,6 +157,28 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
                     or len(set(binding['collector_pids'].values())) != len(_CHANNELS)
                     or any(terminal.get(key) != binding.get(key) for key in ('session_id', 'source_host', 'boot_id'))):
                 raise ValueError('capture/storage report disagrees or sources are unfinished')
+            recording_policy = profile.get('recording_policy')
+            if recording_policy is not None:
+                if storage['streams']['filesystem'].get('prefetch_capacity_bytes') != recording_policy['filesystem_prefetch_bytes']:
+                    raise ValueError('filesystem recording policy and retained prefetch disagree')
+                if (binding.get('host_identity_kind') == 'linux-native'
+                        and (binding.get('observer_cpu_affinity') != recording_policy['cpu_affinity']
+                             or binding.get('observer_cpu_affinity_source') != 'live-linux')):
+                    raise ValueError('operator CPU recording policy binding disagrees')
+                if recording_policy['filesystem_output_mode'] == 'native-async-v0.1':
+                    from .observer_capture_storage import decode_filesystem_queue_health
+                    stdout = payloads['filesystem/collector.stdout']
+                    native_terminal = payloads['filesystem/collector-terminal.json']
+                    health = decode_filesystem_queue_health(stdout,
+                        events_written=json.loads(native_terminal)['events_written'])
+                    health.update(collector_stdout_sha256=_hash(stdout), collector_terminal_sha256=_hash(native_terminal))
+                    if (_json(payloads, 'filesystem/collector-output-health.json') != health
+                            or terminal.get('filesystem_output_health') != health
+                            or (not health['clean'] and terminal.get('capture_lifecycle_complete') is True)):
+                        raise ValueError('filesystem queue health replay disagrees')
+                elif any(line.startswith(b'AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 ')
+                         for line in payloads['filesystem/collector.stdout'].splitlines()):
+                    raise ValueError('filesystem output mode replay disagrees')
             sources = {}
             for channel in _CHANNELS:
                 config, metadata = _source_config(payloads, channel, profile, binding)
@@ -222,7 +244,7 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
                 if not checked_context or count != report['records_written'] or size != report['bytes_read']:
                     raise ValueError('archive restored transport counts disagree')
                 for basename in ('context.jsonl', 'runtime-provenance.json', 'collector-terminal.json',
-                        'terminal.json', 'collector.stderr'):
+                        'terminal.json', 'collector.stderr', 'collector.stdout', 'collector-output-health.json'):
                     key = channel + '/' + basename
                     if key in payloads:
                         write_new(directory / basename, payloads[key])

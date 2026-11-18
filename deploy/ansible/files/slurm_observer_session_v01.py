@@ -62,6 +62,12 @@ def session_plan(session_id: str, release: dict) -> dict:
             raise ValueError('invalid service argument')
         return '"' + value.replace('\\', '\\\\').replace('"', '\\"').replace('%', '%%') + '"'
     units = {}
+    recording = release['capture_profile'].get('recording_policy')
+    cpu_setting = ''
+    if recording is not None:
+        from src.ambit.observer_capture_storage import decode_recording_policy
+        recording = decode_recording_policy(recording)
+        cpu_setting = 'CPUAffinity=' + ' '.join(map(str, recording['cpu_affinity'])) + '\n'
     for role, command in commands.items():
         units[role] = ('[Unit]\nDescription=AMBIT independent observer ' + role + '\n'
             '[Service]\nType=simple\nUser=root\nGroup=root\nUMask=0077\n'
@@ -69,6 +75,7 @@ def session_plan(session_id: str, release: dict) -> dict:
             # order. Systemd may KILL remaining observer children after the
             # complete bounded owner cleanup allowance; work is in other units.
             'Restart=no\nKillMode=mixed\nTimeoutStopSec=' + str(stop_grace) + '\nRuntimeMaxSec=' + str(runtime_max) + '\n'
+            + cpu_setting +
             'StandardOutput=append:' + str(root / (role + '-owner.log')) + '\n'
             'StandardError=append:' + str(root / (role + '-owner.stderr')) + '\n'
             'ExecStart=' + ' '.join(quote(item) for item in command) + '\n')
@@ -218,6 +225,14 @@ def check_ready(plan: dict, release: dict) -> dict:
         raise ValueError('observer notice endpoint is unavailable')
     if continuous:
         verify_storage_ready(plan, release, binding, storage_ready, owners['capture'])
+    recording = release['capture_profile'].get('recording_policy')
+    if recording is not None:
+        desired = recording['cpu_affinity']
+        if binding.get('observer_cpu_affinity') != desired or binding.get('observer_cpu_affinity_source') != 'live-linux':
+            raise ValueError('observer CPU allowance binding disagrees')
+        for pid in (*owners.values(), *binding['collector_pids'].values()):
+            if sorted(os.sched_getaffinity(pid)) != desired:
+                raise ValueError('observer owner or collector CPU allowance disagrees')
     return dict(session_id=plan['session_id'], owners=owners, collectors=children,
                 verification='setup-ready-not-source-semantic-qualification',
                 scientific_measurement=False)
@@ -255,6 +270,12 @@ def verify_storage_ready(plan: dict, release: dict, binding: dict, checkpoint: d
         expected |= {'--record-fd', '--ready-fd'} if 'recording_worker' in module else {'--report'}
         if 'delivery_worker' in module and '--ready-fd' in options:
             expected.add('--ready-fd')
+        recording = profile.get('recording_policy')
+        if ('recording_worker' in module and configuration.parent.name == 'filesystem'
+                and recording is not None and recording['filesystem_prefetch_bytes'] == 0):
+            expected.add('--prefetch-bytes')
+            if options.get('--prefetch-bytes') != '0':
+                raise ValueError('filesystem recording prefetch disagrees with operator policy')
         if '--ready-fd' in options and (not options['--ready-fd'].isdigit() or int(options['--ready-fd']) < 3):
             raise ValueError('invalid storage readiness descriptor')
         if (set(options) != expected or options['--configuration'] != str(configuration)
@@ -273,6 +294,8 @@ def verify_storage_ready(plan: dict, release: dict, binding: dict, checkpoint: d
                 or before.rsplit(') ', 1)[1].split()[19] !=
                     (proc / 'stat').read_text().rsplit(') ', 1)[1].split()[19]):
             raise ValueError('storage actor is not the live owned process')
+        if recording is not None and sorted(os.sched_getaffinity(pid)) != recording['cpu_affinity']:
+            raise ValueError('storage actor CPU allowance disagrees')
 
 
 def require_reviewed_stack(original: bytes, plan: dict, *, previous_release: dict | None = None) -> None:

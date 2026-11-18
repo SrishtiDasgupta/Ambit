@@ -1,5 +1,69 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Optional immutable operator recording policy and queue health — 2026-11-18
+
+Continuous profilev0.4 optionally admits `recording_policy`, included in the
+releasev0.2 identity recipe. Absent policy reproduces historical recipes/behavior;
+legacy profilev0.3 rejects it. Policy schema `ambit.observer-recording-policy/v0.1`
+is closed: `schema_version`, canonical nonempty `cpu_affinity`,
+`filesystem_output_mode` (synchronous-v0.1/native-async-v0.1),
+`filesystem_prefetch_bytes` (respectively16777216/0). Unknown fields and ambiguous
+CPU/mode/memory choices fail. Only trusted operator staging accepts this policy;
+its JSON bytes are separately pinned. It is not a task-contract capability.
+
+Capture binding adds actual `observer_cpu_affinity` and source label when policy
+is present. Real Linux capture/readiness must match the declared mask; explicitly
+synthetic non-Linux process fixtures retain a test-only source and no live mask.
+Recording-ready commands bind filesystem prefetch0; all other channel defaults
+remain. Raw native ABIs, schema versions, source role attribution and task utility
+are unchanged. No workflow resource/permission selector is introduced.
+
+Filesystem native queue stdout is retained in `filesystem/collector.stdout`.
+`ambit.observer-filesystem-output-health/v0.1` sidecar stores validated queue
+counters, handoff-only `clean`, false measurement/memory-durability flags and
+stdout/native-terminal SHA256s. Capture terminal optionally includes this object.
+Counter failure remains failure; absent/invalid telemetry is an error, not zero
+loss. Manifest custody includes both files. Archive materialization recomputes the
+health object, checks prefetch/CPU binding and rejects resealed disagreement,
+then preserves stdout/sidecar in reconstructed evidence. Byte replay is separate
+from kernel semantic quality, complete source coverage and scientific measurement.
+
+## Administrative final helper snapshot availability — 2026-11-18
+
+Final CPU/priority snapshots now add `available=true` for successfully observed
+attributes. Known exited children instead retain PID, `initial_started_ticks`,
+actual `returncode`, `available=false`, `final_attributes_verified=false`, reason
+and optional inspection error. They do not expose startup affinity as final fact.
+Comparison summaries add `all_final_helper_snapshots_available`; cases add
+`owned_helper_returncodes_after_load`. Startup snapshot layout and strict live
+checks are unchanged. These are additive administrative report changes only;
+native terminals/ABIs, loss counters, capture profile and scientific flags remain
+unchanged. Retained reports are not rewritten.
+
+## Larger explicit diagnostic observer CPU allowance — 2026-11-18
+
+Administrative `cpu_capacity_comparison.observer_cpus` accepts canonical masks
+of at least two available CPUs; `producer_cpus` remains exactly two, disjoint,
+sorted and unique. Existing two/two requests are unchanged. Missing requested
+CPUs fail without fallback. No native ABI/profile/stream normalization changes.
+Capacity report v0.1 retains actual host CPU count in each case; corrected future
+limits prose no longer assumes a four-vCPU guest. Retained capacity002 report is
+not rewritten; doc44 records the16CPU label erratum. Scientific flags stay false.
+
+## Administrative archive-worker priority comparison — 2026-11-18
+
+Pressure requests optionally accept `delivery_priority_comparison: true`, mutually
+exclusive with affinity/capacity comparisons. Absence preserves the four existing
+pressure cases. Selected comparison emits
+`ambit.observer-delivery-priority-comparison/v0.1` with four ordered continuous
+delivery cells (nice0/10/10/0). Cases add `delivery_priority` and owned helper
+scheduling snapshots (PID/start ticks, thread policies/nice, cgroup/autogroup and
+affinity). Noncomparison snapshots are null. Linux per-thread controls are read
+back and multithreaded delivery adjustment is refused. Native raw ABI, source
+terminal/queue semantics, installed capture profile and normalization are unchanged.
+The report explicitly retains scientific/full-workflow/original-cause flags false;
+diagnostic completion does not mean source completeness. No rebuild required.
+
 ## Recording input-readiness wait — 2026-11-18
 
 Idle waiting now uses owned input readiness, with the unchanged5ms worker timeout

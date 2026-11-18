@@ -19,6 +19,53 @@ from .observer_storage_io import read_bytes, write_new
 from .slurm_observer_service import _canonical
 from .process_channel_runtime_linux import _read_ready
 
+
+def decode_recording_policy(value: dict) -> dict:
+    """Explicit trusted-operator resources and filesystem handoff; never task input."""
+    keys = {'schema_version', 'cpu_affinity', 'filesystem_output_mode', 'filesystem_prefetch_bytes'}
+    if (not isinstance(value, dict) or set(value) != keys
+            or value['schema_version'] != 'ambit.observer-recording-policy/v0.1'
+            or not isinstance(value['cpu_affinity'], list) or not value['cpu_affinity']
+            or any(type(cpu) is not int or not 0 <= cpu <= 1048575 for cpu in value['cpu_affinity'])
+            or value['cpu_affinity'] != sorted(set(value['cpu_affinity']))
+            or value['filesystem_output_mode'] not in ('synchronous-v0.1', 'native-async-v0.1')
+            or type(value['filesystem_prefetch_bytes']) is not int
+            or value['filesystem_prefetch_bytes'] != (
+                0 if value['filesystem_output_mode'] == 'native-async-v0.1' else DEFAULT_PREFETCH_BYTES)):
+        raise ValueError('invalid operator recording policy')
+    return dict(value, cpu_affinity=list(value['cpu_affinity']))
+
+
+def decode_filesystem_queue_health(payload: bytes, *, events_written: int) -> dict:
+    """Retain native queue failures; clean here covers this handoff only."""
+    prefix = b'AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 '
+    lines = [line[len(prefix):] for line in payload.splitlines() if line.startswith(prefix)]
+    if len(lines) != 1:
+        raise ValueError('filesystem queue health requires exactly one native report')
+    value = json.loads(lines[0])
+    numeric = {'capacity_bytes', 'accepted_bytes', 'written_bytes', 'maximum_queued_bytes',
+        'overflow_failures', 'write_failed', 'shutdown_timeouts', 'shutdown_milliseconds',
+        'poll_wait_calls', 'poll_wait_nanoseconds', 'poll_clock_errors'}
+    if (not isinstance(value, dict) or set(value) != numeric | {'schema_version', 'memory_bytes_are_durable'}
+            or value['schema_version'] != 'ambit.filesystem-async-output/v0.1'
+            or value['memory_bytes_are_durable'] is not False
+            or any(type(value[key]) is not int or not 0 <= value[key] < 2**64 for key in numeric)
+            or value['capacity_bytes'] != 16777216 or value['shutdown_milliseconds'] != 5000
+            or value['maximum_queued_bytes'] > min(value['capacity_bytes'], value['accepted_bytes'])
+            or value['written_bytes'] > value['accepted_bytes'] or value['accepted_bytes'] % 672
+            or value['write_failed'] not in (0, 1)
+            or (value['write_failed'] == 0 and value['written_bytes'] != value['accepted_bytes'])
+            or (value['shutdown_timeouts'] and value['write_failed'] == 0)
+            or type(events_written) is not int or events_written < 0
+            or value['written_bytes'] // 672 != events_written):
+        raise ValueError('filesystem queue health counters disagree')
+    clean = (all(value[key] == 0 for key in
+        ('overflow_failures', 'write_failed', 'shutdown_timeouts', 'poll_clock_errors'))
+        and value['written_bytes'] == events_written * 672)
+    return dict(schema_version='ambit.observer-filesystem-output-health/v0.1', clean=clean,
+        counters=value, memory_bytes_are_durable=False, measurement_complete=False)
+
+
 def decode_storage_policy(value: dict) -> dict:
     keys = {'spool', 'archive', 'workers', 'segment_bytes', 'segment_seconds',
         'minimum_free_bytes', 'delivery_grace_seconds', 'worker_stop_seconds'}
@@ -77,7 +124,8 @@ class CaptureStorage:
 
     def __init__(self, profile: dict, destination: Path, binding: dict, *, trusted_uid: int,
                  defer_delivery_until_finish: bool = False,
-                 prefetch_bytes: int = DEFAULT_PREFETCH_BYTES) -> None:
+                 prefetch_bytes: int = DEFAULT_PREFETCH_BYTES,
+                 prefetch_by_channel: dict[str, int] | None = None) -> None:
         # Explicit administrative diagnostic option, never selected by a measured
         # workflow or production profile. Normal capture still starts immediately.
         if type(defer_delivery_until_finish) is not bool:
@@ -85,6 +133,12 @@ class CaptureStorage:
         if type(prefetch_bytes) is not int or prefetch_bytes not in (0, DEFAULT_PREFETCH_BYTES):
             raise ValueError('invalid recording prefetch selection')
         self.prefetch_bytes = prefetch_bytes
+        if prefetch_by_channel is not None and (not isinstance(prefetch_by_channel, dict)
+                or set(prefetch_by_channel) != {'filesystem'}
+                or any(type(value) is not int or value not in (0, DEFAULT_PREFETCH_BYTES)
+                       for value in prefetch_by_channel.values())):
+            raise ValueError('invalid channel recording prefetch selection')
+        self.prefetch_by_channel = dict(prefetch_by_channel or {})
         self.defer_delivery_until_finish = defer_delivery_until_finish
         self._delivery_started = False
         self.profile, self.destination, self.binding, self.uid = profile, destination, binding, trusted_uid
@@ -189,8 +243,9 @@ class CaptureStorage:
             command = module_command('src.ambit.observer_recording_worker') + [
                 '--configuration', str(path), '--configuration-sha256', hashlib.sha256(raw).hexdigest(),
                 '--record-fd', str(descriptor), '--ready-fd', str(write_ready), '--trusted-uid', str(self.uid)]
-            if self.prefetch_bytes != DEFAULT_PREFETCH_BYTES:
-                command += ['--prefetch-bytes', str(self.prefetch_bytes)]
+            prefetch_bytes = self.prefetch_by_channel.get(channel, self.prefetch_bytes)
+            if prefetch_bytes != DEFAULT_PREFETCH_BYTES:
+                command += ['--prefetch-bytes', str(prefetch_bytes)]
             self.readers[channel] = _spawn(command, directory, 'recording-owner', pass_fds=(descriptor, write_ready))
             self.reader_commands[channel] = command
             self.reader_configurations[channel] = hashlib.sha256(raw).hexdigest()

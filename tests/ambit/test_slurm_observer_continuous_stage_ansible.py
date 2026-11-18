@@ -46,3 +46,11 @@ def test_optional_policy_argv_is_one_pinned_argument_pair_without_legacy_fallbac
         observer_release_policy_stat={'stat': {'checksum': 'a' * 64}},
         observer_release_filesystem_ring_capacity_bytes=4194304))
     assert candidate == continuous + ['--filesystem-ring-capacity-bytes', '4194304']
+    recording = render(expression, dict(base, observer_release_storage_policy={},
+        observer_release_policy_stat={'stat': {'checksum': 'a' * 64}},
+        observer_release_filesystem_ring_capacity_bytes=4194304,
+        observer_release_recording_policy={},
+        observer_release_recording_policy_stat={'stat': {'checksum': 'b' * 64}}))
+    assert recording == candidate + ['--recording-policy',
+        base['observer_release_incoming'] + '/recording-policy.json',
+        '--recording-policy-sha256', 'b' * 64]

@@ -1,6 +1,434 @@
 # AMBIT Deployment Design
 
+## Recording integration focused checks pass — 2026-11-18
+
+The user reports the eight focused modules listed below pass, including the new
+operator-policy, six-pipe, archive-health/reseal, release roundtrip and staging/
+session/zipapp checks. This is user-run portable verification, not new native
+deployment qualification. Transfer committed source via private, pull on WL and
+build `20261118-recording-integration-001`; report actual runtime/provenance hashes
+before staging. Existing filesystem2c42148a... is reused. Native readiness and
+full deterministic/agentic diagnostic runs remain the next gates.
+
+## Operator recording-policy integration: tests before rebuild/deployment — 2026-11-18
+
+Normal observer integration is implemented in code, not installed yet. It selects
+per-host CPU allowance and filesystem async/prefetch0 through an immutable,
+operator-only recording policy; retains native queue stdout/health across archive
+replay; and refuses missing/mismatched/failed telemetry as clean. Legacy/default
+profiles are unchanged. See doc44 semantics and doc19 compatibility.
+
+Run focused checks from the Mac before committing/deploying:
+
+```bash
+python -m pytest -q tests/ambit/test_observer_recording_policy.py \
+  tests/ambit/test_slurm_observer_continuous_capture.py \
+  tests/ambit/test_observer_capture_replay.py \
+  tests/ambit/test_slurm_observer_continuous_release.py \
+  tests/ambit/test_slurm_observer_release.py \
+  tests/ambit/test_slurm_observer_continuous_stage_ansible.py \
+  tests/ambit/test_slurm_observer_session.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+YAML parses/diff checks pass; Python/native execution remains pending. After
+passing, transfer committed source through private and pull on White Lion before
+building. Do not build an archive from an older checkout. Observer build on WL:
+
+```bash
+./scripts/prepare_slurm_observer_v01.sh 20261118-recording-integration-001
+```
+
+This updates Python implementation; the unchanged notice SO is built reproducibly
+by the same script. Reuse existing filesystem2c42148a... async collector, BPFf9513fa6...
+and declared4MiB ring. New runtime hash must be reported before exact staging
+inputs are frozen; do not invent a hash or reuse old5621aace... installed runtime.
+Prepared policy sample is `temp/observer-recording-policy-login-20261118-001.json`
+(CPU2–15, native-async-v0.1, filesystem prefetch0). It is not active configuration.
+Ansible stage now accepts `observer_release_recording_policy`, validates live CPU
+availability and pins a separate0400 policy file before the new release is built.
+
+Fresh stage/session/recording/archive identities must precede the new pair. Existing
+paired launch keeps its ordinary Slurm/Apptainer chain and node1/2/3/small exclusion.
+Check post-reboot helper hashes, space, fresh paths and full observation window;
+do not restart an old expired session or blindly enable the legacy capture server.
+Node1 resizing/software qualification is separate and does not block this pair.
+Do not freeze scientific comparisons before end-to-end loss/attribution review.
+
+Old unused capacity004 request is superseded: the current source pins changed,
+so it is not a deployment or workflow-readiness command. No further artificial
+burst rerun is required just to obtain an overall clean control exit.
+
+## Capacity003 retained evidence supports archive replay without another burst — 2026-11-18
+
+Inspected all four retained cells. Large helper-mask split-1/split-2 each retain
+100000 fixture records with clean native/queue health, verified helper snapshots,
+EOF/no pending bytes and reported complete archive delivery. Overall failure is
+in shared-2 final inspection; shared controls remain incomplete. Exact failed
+helper was not recorded. Preserve original files and finish checks using the
+existing successful cases rather than automatically rerunning capacity004.
+
+Prepared read-only existing-library archive replay. It verifies runtime86549cf0...,
+five metadata pins per case from the Mac retained export, stream context/terminal,
+every segment descriptor/payload hash and full ordered records. No archive is
+created or modified; FilesystemArchive uses create=False. Expected100000 records
+of672 bytes must agree with native/recording counters. Native event semantics are
+not decoded by this byte replay. Run from the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/obs-capacity003-archive-20261118-001.yml \
+  -e @temp/obs-capacity003-archive-20261118-001-inputs.json
+```
+
+Output `temp/obs-capacity003-archive-20261118-001.json` is fresh derivative evidence
+only. YAML parses; native replay is pending. Previously listed helper-exit
+regressions remain pending user results; preserve missing final attributes and
+source losses. No rebuild or workflow jobs for this check. After validation, return
+to actual paired workflow recording with an explicitly matched observer setup;
+this synthetic filesystem result alone does not qualify other channels.
+
+## Capacity003 blocked by final helper-exit inspection — 2026-11-18
+
+User traceback proves final `owned_placement` attempted to inspect a helper after
+its process identity became unavailable. This does not establish which helper
+exited, why, which cells were reached or their source completeness. Preserve003.
+Prepared read-only retained-file inspection (no retry or metadata recovery):
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/obs-capacity003-retained-20261118-001.yml
+```
+
+It saves terminal/stdout/stderr, load, recording and storage-report bytes with
+hashes for the exact failed root, reports missing cases, and writes only a fresh
+Mac diagnostic. Source files remain unchanged. Native inspection is pending.
+
+Separately fixed the diagnostic's final CPU/priority inspection to distinguish
+owned child exit from live identity/affinity disagreement. Startup remains strict.
+Exited helpers retain their actual return code and initial start identity; final
+attributes remain unavailable, never copied from startup as if observed. Native
+source health is still read and loss retained. A successfully read wrong lifetime
+or live mismatch still fails. Summary explicitly reports whether every final
+helper snapshot was available; diagnostic completion does not imply completeness.
+Regressions precede behavior and use actual Linux children exiting before/during
+inspection, live wrong-affinity/lifetime refusals and loss-preserving summaries.
+
+```bash
+python -m pytest -q tests/ambit/test_observer_pressure_helper_exit.py \
+  tests/ambit/test_observer_pressure_cpu_placement.py \
+  tests/ambit/test_observer_delivery_priority.py \
+  tests/ambit/test_observer_ingestion_pressure_probe.py
+```
+
+Linux child checks skip on Mac and require user execution on Linux before claiming
+that regression covered there. Fresh capacity004 request is prepared with unchanged
+binary pins, workload and CPU masks, but do not use it until retained003 evidence
+and regressions are reviewed. No collector rebuild, service change or loss fix.
+
+## Capacity002 reviewed; prepare remaining-CPU comparison003 — 2026-11-18
+
+Capacity002 gives shared61362/53304 versus split97182/100000 written records.
+Both split runs avoid native queue overflow; split-1 still reports2818 kernel
+reservation losses. All identity/affinity snapshots and accepted-byte drainage
+agree. No completeness gate closes. Actual guest16CPU; the retained report's
+four-vCPU prose is stale labeling, now corrected for future reports.
+
+Next allow the observer helpers CPUs2–15, holding producers0–1. The diagnostic
+request previously required exactly two helper CPUs; extended only that validation
+to an explicit canonical mask of at least two available CPUs. Producer allowance,
+load operations, native/runtime binaries, buffers, archive workers and default
+priority are unchanged. No node1 participation or installed service changes.
+First run:
+
+```bash
+python -m pytest -q tests/ambit/test_observer_pressure_cpu_placement.py \
+  tests/ambit/test_observer_ingestion_pressure_probe.py \
+  tests/ambit/test_observer_delivery_priority.py
+```
+
+After passing, run the fresh request once from the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-capacity-20261118-003-inputs.json
+```
+
+Reuses runtime86549cf0.../native2c42148a...,4MiB kernel ring,16MiB native queue,
+prefetch0. Shared helpers use0–1; split helpers use2–15, repeated in ABBA order.
+No rebuild or WL checkout transfer is required for this Mac administrative change.
+YAML/diff checks pass; new Python tests and native outcomes remain pending.
+Allowing14 CPUs does not force fourteen-way execution or reserve physical cores.
+Inspect all source/transport counters, helper affinity and closure before promotion.
+
+## Post-resize retention checks pass; prepare controlled capacity002 — 2026-11-18
+
+Operator confirms16CPU/~195GiB guest was intentional. Node1 was also changed and
+may need software requalification; retain its existing exclusion. No node1 change
+is required for login-only pressure tests. Follow-up001 preserves29133 files,
+all55 ledger paths/states, all local byte totals and eight old partials;50 storage
+reports remain complete/error-free. No inventory errors or truncation. This is
+metadata/ledger retention verification, not a fresh hash of every payload.
+Controller-capture unit remains present with exact pre-resize digest8c1b4010...;
+it is disabled/inactive with successful exit. Do not enable it just to reproduce
+a pre-reboot listener state. Native coordinator/admission services are active.
+Guest affinity0–15 and inspected user.slice cpu.max=max100000 show no reported
+ancestor quota restriction for this diagnostic; physical CPU pinning is unproved.
+
+Prepared exact temporary archive cleanup (Mac backup rehashed before unlink):
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/login-resize-backup-cleanup-20261118-001.yml
+```
+
+It removes only `/var/tmp/ambit-login-resize-backup-20261118-001/ambit-login-before-resize.tar.gz`
+after matching the verified Mac copy's SHA256/size. Originals and Mac backup remain.
+Expected recovery1.3275GB restores the2GiB pressure-test headroom. YAML parses;
+cleanup execution is pending. Resize confirmation is an operator/cloud action,
+not performed by this procedure. After confirmation and adequate space:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-capacity-20261118-002-inputs.json
+```
+
+Reuse runtime86549cf0.../native2c42148a..., unchanged4MiB ring and prefetch0. Four
+continuous cases have producer CPUs[0,1] throughout; observers use[0,1]/[2,3]/[2,3]/[0,1].
+No priority override, VM service change or workflow job is involved. Affinity is
+not physical exclusivity; twelve other guest CPUs remain outside these helper
+allowances and can host system work. Both controls run on the same resized VM;
+this does not isolate the historical VM resize from increased RAM/cache/kernel
+or migration effects. Capacity001 is an older prepared request with obsolete
+binaries and must not be used for this comparison. No rebuild required.
+
+## Post-resize report: access restored, hardware selection requires review — 2026-11-18
+
+After001 boot ID changes; NFS/EESSI directory access, user lookup, Lmod, Slurm
+controller/partition commands pass and queue is empty. Checked fstab/IPA/SSSD/
+Slurm/plugstack digests match before001. Guest reports16 CPUs with affinity0–15
+and MemTotal204055752KiB, rather than proposed4vCPU/18GiB. Operator selection is
+being clarified; no claim of physical CPU exclusivity or effective quota follows.
+Controller-capture listener formerly active is absent from the loaded-unit list;
+other two native services are active. Do not infer unit file deletion or start
+the listener blindly. Prepared `temp/login-resize-followup-20261118-001.yml`
+rechecks stores, exact service state/file identity and effective cgroup ancestors.
+Original controller-capture unit extracted from verified backup hashes to
+8c1b4010240265a3acd44ce24bbd2843240ce85b04e9f960c082dc8d7904ba84.
+Post-resize local free space2027884544 bytes includes the still-retained1.33GB
+remote backup copy. Mac copy remains verified. No backup cleanup, service start,
+resize confirmation or new capacity test performed by the agent.
+
+## Resize clearance withdrawn: verified external backup required — 2026-11-18
+
+Preservation completed: user-run backup receipt reports source comparison and
+download verification pass. Independently rehashed Mac archive1327529855 bytes:
+`0c9cb06cc567791ace39c1203b1a3010683b5f8509468b0a2342572fc1005da0`.
+Receipt and archive reside outside Git in the private directory below. Originals
+remain. This supersedes pending preservation status below, and protects the
+listed source roots even if local stores do not survive resize. No restore drill,
+resize, post-reboot mount/service check or CPU-capacity result has occurred.
+
+The user states local stores may not remain. Earlier process/ledger clearance
+must not be treated as approval to resize: preservation of configuration does
+not establish preservation of every local evidence path. Treat all local AMBIT
+state as at risk until backed up elsewhere. Inspection is not a backup, and the
+273MB pending ledger figure is not the full set of local-only evidence.
+
+Prepared `temp/login-resize-backup-20261118-001.yml` archives all of `/var/lib/ambit`,
+`/opt/ambit`, retained workflow qualification installation and `/etc` with ownership,
+ACL/xattr/sparse metadata, without following filesystem mounts. A fresh protected
+remote directory is outside source trees; output is bounded to2GiB or free space
+minus1GiB, whichever is smaller. If compression exceeds that bound or original
+files change, the operation fails and resize remains blocked; originals remain.
+It checks gzip integrity and compares archive file contents/metadata with original
+paths before fetching over the existing privileged SSH connection without become
+slurp buffering. Independently hashed Mac bytes must match the source SHA256.
+
+Mac archive/receipts are outside Git at
+`~/ambit-private-backups/login-resize-20261118-001`, with directory0700/file0600.
+The archive contains credentials and must remain private. No original file is
+deleted, no services stopped, no restore or resize performed. YAML parsing and
+local diff checks pass; native archive creation, source comparison and download
+verification are pending. Do not claim preservation until the completed receipt
+has been inspected. Use the Mac wrapper and explicit login limit:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/login-resize-backup-20261118-001.yml
+```
+
+## Login resize checks prepared, resize not performed — 2026-11-18
+
+Local-store001 report now inspected:29133 files, untruncated inventory, no reported
+inspection errors. All55 delivery databases pass SQLite quick_check;50 retained
+storage reports state archive completion with no storage errors. Main continuous
+ledger and latest priority comparison ledgers have zero pending bytes. Five
+older diagnostic ledgers retain272689472 unacknowledged bytes: failed
+obs-store-20261117-001 (689472) and four offline profile001/002 variants
+(68000000 each). Eight partial files total100796 bytes, all under old failed/fault
+diagnostics. Preserve these exact local files; no repair/delivery/deletion was run.
+Metadata does not independently verify archive bytes or establish capture quality.
+These local leftovers are on the disk covered by the operator's disk-preserving
+resize assurance, not an active in-memory queue. Retain disk and all evidence;
+do not substitute rebuild/recreate or call every local object backed up on NFS.
+
+Local-store follow-up is required before proceeding: process/configuration checks
+alone did not establish spool/ledger/archive status. Prepared read-only
+`temp/login-local-stores-20261118.yml` inventories local boundaries, partials,
+delivery state counts/backlog and retained storage reports. SQLite connections
+are mode=ro/query-only; nonempty journal/WAL/SHM sidecars are reported instead of
+recovery. No payload is removed or transferred; archive bytes are not independently
+reverified by this inventory. Run from the Mac wrapper with login limit and review
+`temp/login-local-stores-20261118-001.json` before resize. Local stores should be
+retained on the preserved disk even when archived; no blanket cleanup is authorized.
+
+Before001 report inspected: queue empty, native collector scan empty; NFS user
+access, identity lookup, Lmod and Slurm commands pass. Controller is on
+white-lion-mgmt, not login. SSSD/munge and installed AMBIT listener/coordinator
+services are active; old obs-live sessions17-001/17-002/18-002 are already failed.
+Do not erase their failures or treat them as new resize regressions. EESSI is
+mounted as fuse; initial access probe incorrectly assumed `.cvmfspublished` is
+visible. Corrected after-check reads the repository directory instead, also
+records MemTotal and recognizes runpy literal module bootstraps. Original
+before001 is retained unchanged; no claim of passing its EESSI file probe.
+
+FlexCluster's operator guidance supplied by the user states login disk/enrollment
+and software configuration are preserved on flavor resize, with mounts to be
+checked before confirmation. Do not substitute rebuild/recreate for resize.
+Proposed target remains compute-inhpc.large (4vCPU/18GiB); RAM, boot identity and
+live process state do not survive reboot. This is not a CPU capacity result.
+
+Read-only Mac procedure `temp/login-resize-check-20261118.yml` saves distinct
+before/after reports. Checks include boot ID/CPU allowance, protected config
+hashes (not contents), actual NFS access as user_srishti, EESSI access/mount,
+FreeIPA-backed user lookup/SSSD, Lmod, Slurm controller/partition access, jobs,
+AMBIT units and relevant active processes. It performs no resize, shutdown or
+signals, and does not automatically pronounce the node safe. YAML parsing passes;
+native results are pending. Start with:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/login-resize-check-20261118.yml -e resize_check_phase=before
+```
+
+Review `temp/login-resize-before-20261118-001.json` before any resize. If active
+recording remains, identify the exact owned session and use its existing clean
+stop path with archive closure review; never generic pkill or forced reboot.
+Retained unarchived local evidence must remain intact. Review other-user jobs
+and login dependencies before any disruption. No blind service-stop command is
+prepared without the live report. After an approved actual resize, use the same
+command with `resize_check_phase=after` and compare preserved config/mount sources,
+identity, services and actual CPU allowance before confirming it. Failed access
+or service checks require resolution before confirmation/testing. Retain the
+2CPU baseline; prospective4CPU comparison must keep producer allowance2CPU and
+record the RAM change and VM migration as possible confounders.
+
+## Login capacity block and exact duplicate retirement — 2026-11-18
+
+Priority comparison `obs-pressure-20261118-delivery-nice-001` stopped at the2GiB
+capacity check before creating any case. User reports local available2086694912
+bytes and NFS26256343040 bytes. Preserve that attempt; fresh input for the retry is
+`temp/obs-pressure-delivery-priority-20261118-002-inputs.json` (same binaries).
+
+Read-only root audit shows three586051584-byte qualification SIFs. Current paired
+playbooks use `qmpi-20261113-225448/workflow.sif`; both older authored qualification
+deployments and the retained qualification pin image SHA256a603452f... (full pin
+in the cleanup file). Prepared Mac-only procedure
+`temp/retire-login-duplicate-images-20261118-001.yml` verifies exact protected
+ancestry, all three hashes/sizes, absence of user jobs and open obsolete images,
+then saves metadata locally before unlinking only the001/002 obsolete SIF files.
+It leaves the current SIF and all raw/qualification metadata intact. Expected
+allocated recovery is approximately1.17GB, subject to actual filesystem behavior.
+Do not infer11.4GB recoverable from sparse `/var/log/lastlog` logical size.
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/retire-login-duplicate-images-20261118-001.yml
+```
+
+Cleanup is prepared and YAML-parsed, not executed by the agent. Inspect resulting
+free space before running priority retry002; never repeat attempt001.
+
+## Archive-worker priority comparison, existing binaries — 2026-11-18
+
+The ready-control/candidate requests below are completed IDs; do not rerun them.
+Doc44 records ordinary loss and the clean deferred candidate. The next diagnostic
+changes only owned archive-worker nice values, in order0/10/10/0. This is relative
+CPU weight, not a quota, exclusive CPU or I/O priority. Collector/recorder/load
+priority, affinity, buffers, BPF, runtime and installed services stay unchanged.
+No fixture records are selected for dropping. No artificial ledger hold is used.
+
+First run portable and Linux-gated regressions (the Linux checks skip on Mac):
+
+```bash
+python -m pytest -q tests/ambit/test_observer_delivery_priority.py \
+  tests/ambit/test_observer_ingestion_pressure_probe.py \
+  tests/ambit/test_observer_pressure_cpu_placement.py
+```
+
+After passing, run the fresh diagnostic once from the Mac:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-delivery-priority-20261118-001-inputs.json
+```
+
+The local input reuses runtime86549cf0... and native candidate2c42148a... with
+prefetch0, stage `obs-stage-20261118-cont-002` and unchanged4MiB kernel ring.
+No rebuild or White Lion checkout update is needed: the wrapper copies the new
+source-pinned administrative probe from the Mac. Report is
+`temp/obs-pressure-20261118-delivery-nice-001-white-lion-login.json`.
+
+Each case uses fresh namespaces and the unchanged four25000-open producers.
+Retained child identity, ordinary scheduling, shared helper cgroup/autogroup,
+thread priorities and unchanged delivery affinity are verified. Only owned,
+single-threaded delivery workers may be adjusted. Before/after snapshots and
+native source/queue counters are retained. A scheduling-group mismatch is refused.
+Helpers keep their selected priority through closure and existing owned cleanup;
+parent priority is never modified. Inspect all repetitions, rates, source health
+and archive closure. Implementation and YAML/diff inspection are complete;
+Python tests and native outcomes remain pending. No production promotion.
+
 ## Native handoff candidate on the existing VM — 2026-11-18
+
+Readiness runtime is built: SHA256
+`86549cf07c482998e060d835318c1e976890890df1cbc624ccb3f7299956c683`,
+under `slurm-observer-20261118-input-readiness-001`. Prepared fresh requests
+`temp/obs-pressure-ready-control-20261118-001-inputs.json` and
+`temp/obs-pressure-ready-candidate-20261118-001-inputs.json`. Both use that runtime,
+the same stage/BPF ring, unrestricted2CPU allowance and no CPU override. Control
+reuses c1aa40c4... with default prefetch; candidate reuses corrected2c42148a...
+with native handoff/prefetch0. Run sequentially from the Mac, stopping if control
+orchestration fails:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-ready-control-20261118-001-inputs.json
+
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-ready-candidate-20261118-001-inputs.json
+```
+
+Use either ID only once. No further Git transfer, rebuild or installed service
+change is needed for these fresh Mac inputs. Build success is not improved
+coverage; inspect full operation counts and native/queue/storage health.
 
 **Current action:** saved wait callers confirm21 fixed recorder waits,108.97ms
 in the profiled pass, separately from123.27ms future-condition waits. Replaced

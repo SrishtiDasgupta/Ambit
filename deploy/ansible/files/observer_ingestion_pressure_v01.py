@@ -7,6 +7,7 @@ to this diagnostic; it is never applied to an existing capture.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 import hashlib
@@ -46,10 +47,14 @@ def validate_request(value: dict) -> None:
     required = {'probe_id', 'output_parent', 'archive_parent', 'profile'}
     if (not isinstance(value, dict) or not required <= set(value)
             or set(value) - required - {'collector_candidate', 'cpu_placement_comparison',
-                'cpu_capacity_comparison', 'native_handoff_candidate'}
+                'cpu_capacity_comparison', 'native_handoff_candidate', 'delivery_priority_comparison'}
             or not isinstance(value['probe_id'], str)
             or re.fullmatch(r'obs-pressure-[a-z0-9-]{1,35}', value['probe_id']) is None):
         raise ValueError('invalid pressure probe request')
+    if 'delivery_priority_comparison' in value and (
+            value['delivery_priority_comparison'] is not True
+            or 'cpu_placement_comparison' in value or 'cpu_capacity_comparison' in value):
+        raise ValueError('delivery priority requires explicit true selection without CPU placement changes')
     if 'native_handoff_candidate' in value and (value['native_handoff_candidate'] is not True
             or 'collector_candidate' not in value):
         raise ValueError('native handoff requires explicit true selection and a pinned collector candidate')
@@ -58,9 +63,10 @@ def validate_request(value: dict) -> None:
     if 'cpu_capacity_comparison' in value:
         control = value['cpu_capacity_comparison']
         if (not isinstance(control, dict) or set(control) != {'producer_cpus', 'observer_cpus'}
-                or any(not isinstance(mask, list) or len(mask) != 2
+                or any(not isinstance(mask, list) or len(mask) < 2
                     or any(type(cpu) is not int or not 0 <= cpu <= 1048575 for cpu in mask)
                     or mask != sorted(set(mask)) for mask in control.values())
+                or len(control['producer_cpus']) != 2
                 or set(control['producer_cpus']) & set(control['observer_cpus'])):
             raise ValueError('invalid CPU capacity comparison')
     if 'cpu_placement_comparison' in value:
@@ -112,6 +118,69 @@ def summarize(cases: list[dict]) -> dict:
         scope='private-cgroup-filesystem-ingestion-only')
 
 
+def delivery_priority_cells() -> list[dict]:
+    return [dict(cell=name, delivery_nice=nice) for name, nice in
+            (('ordinary-1', 0), ('lower-delivery-1', 10),
+             ('lower-delivery-2', 10), ('ordinary-2', 0))]
+
+
+def summarize_delivery_priority(cases: list[dict]) -> dict:
+    cells = delivery_priority_cells()
+    if (len(cases) != len(cells) or any(case.get('case') != 'segmented'
+            or case.get('delivery_priority') != cell for case, cell in zip(cases, cells))):
+        raise ValueError('delivery priority cases disagree or are reordered')
+    return dict(schema_version='ambit.observer-delivery-priority-comparison/v0.1',
+        cases=cases, verification='priority-diagnostic-complete', scientific_measurement=False,
+        all_final_helper_snapshots_available=all(bool(case.get('owned_helper_scheduling_after'))
+            and all(facts.get('available') is True for facts in case['owned_helper_scheduling_after'].values())
+            for case in cases),
+        full_workflow_qualified=False, original_capture_loss_cause_established=False,
+        workflow_jobs_submitted=0, scope='owned-archive-workers-relative-CPU-priority-only',
+        limits=['nice is relative CPU scheduling weight, not a CPU quota or reservation',
+                'I/O service and unrelated system/hypervisor work remain uncontrolled',
+                'unpaced producers do not guarantee identical event arrival timing',
+                'no measured workflow or installed service priority is changed'])
+
+
+def owned_scheduling(handle: subprocess.Popen) -> dict:
+    before = owned_usage(handle)
+    if not before['available']:
+        raise ValueError('owned scheduling identity unavailable')
+    root = Path('/proc') / str(handle.pid)
+    task_ids = sorted(int(path.name) for path in (root / 'task').iterdir())
+    nice = os.getpriority(os.PRIO_PROCESS, handle.pid)
+    tasks = [dict(tid=tid, nice=os.getpriority(os.PRIO_PROCESS, tid),
+                  policy=os.sched_getscheduler(tid)) for tid in task_ids]
+    cgroup = (root / 'cgroup').read_text()
+    try:
+        autogroup = (root / 'autogroup').read_text().strip()
+    except FileNotFoundError:
+        autogroup = None
+    after = owned_usage(handle)
+    if (not after['available'] or before['started_ticks'] != after['started_ticks']
+            or task_ids != sorted(int(path.name) for path in (root / 'task').iterdir())):
+        raise ValueError('owned scheduling identity changed')
+    return dict(pid=handle.pid, started_ticks=before['started_ticks'], nice=nice,
+        tasks=tasks, cgroup=cgroup, autogroup=autogroup,
+        affinity_cpus=sorted(os.sched_getaffinity(handle.pid)))
+
+
+def lower_owned_delivery_priority(handle: subprocess.Popen, nice: int) -> dict:
+    if type(nice) is not int or nice not in (0, 10):
+        raise ValueError('unsupported delivery nice value')
+    before = owned_scheduling(handle)
+    if (before['nice'] != 0 or len(before['tasks']) != 1
+            or before['tasks'][0]['policy'] != os.SCHED_OTHER):
+        raise ValueError('delivery priority requires an ordinary single-threaded child')
+    os.setpriority(os.PRIO_PROCESS, handle.pid, nice)
+    after = owned_scheduling(handle)
+    if (after['started_ticks'] != before['started_ticks'] or after['nice'] != nice
+            or after['tasks'] != [dict(tid=handle.pid, nice=nice, policy=os.SCHED_OTHER)]
+            or any(after[key] != before[key] for key in ('cgroup', 'autogroup', 'affinity_cpus'))):
+        raise ValueError('delivery priority readback disagrees')
+    return after
+
+
 def placement_cells(placement: dict, available: set[int]) -> list[dict]:
     producer, other = placement['producer_cpu'], placement['other_cpu']
     if not {producer, other} <= available:
@@ -124,7 +193,7 @@ def placement_cells(placement: dict, available: set[int]) -> list[dict]:
 def capacity_cells(control: dict, available: set[int]) -> list[dict]:
     producer, observer = control['producer_cpus'], control['observer_cpus']
     if not set(producer + observer) <= available:
-        raise ValueError('CPU capacity comparison requires four available CPUs; no smaller-host fallback')
+        raise ValueError('CPU capacity comparison requires all requested CPUs; no smaller-host fallback')
     return [dict(cell=cell, producer_cpus=list(producer), observer_cpus=list(mask))
         for cell, mask in (('shared-1', producer), ('split-1', observer),
                           ('split-2', observer), ('shared-2', producer))]
@@ -141,13 +210,16 @@ def summarize_placement(cases: list[dict], cells: list[dict], *, capacity: bool 
         raise ValueError('CPU placement cases disagree or are reordered')
     return dict(schema_version=('ambit.observer-cpu-capacity-control/v0.1' if capacity else
         'ambit.observer-cpu-placement/v0.1'), cases=cases,
+        all_final_helper_snapshots_available=all(bool(case.get('owned_helper_placement_after'))
+            and all(facts.get('available') is True for facts in case['owned_helper_placement_after'].values())
+            for case in cases),
         verification='placement-diagnostic-complete', scientific_measurement=False,
         original_capture_loss_cause_established=False, full_workflow_qualified=False,
         workflow_jobs_submitted=0, additional_cpu_capacity_tested=False,
         additional_cpu_availability_tested=capacity,
         physical_cpu_exclusivity_established=False,
         scope='owned-diagnostic-process-placement-only',
-        limits=[('shared control has two-CPU generators and observers on the same four-vCPU guest; '
+        limits=[('shared control has two-CPU generators and observers on the same guest; '
                  'it is not a replay of the historical two-vCPU guest' if capacity else
                  'artificial shared-CPU control is not the previous unrestricted baseline'),
                 'fixed producer affinity does not guarantee identical event arrival timing',
@@ -185,6 +257,34 @@ def owned_placement(handle: subprocess.Popen, cpu: int | list[int]) -> dict:
         raise ValueError('owned CPU placement identity or affinity disagrees')
     return dict(pid=handle.pid, started_ticks=before['started_ticks'], affinity_cpus=actual,
         scope='owned-main-thread-snapshot', inspected_monotonic_nanoseconds=time.monotonic_ns())
+
+
+def final_owned_snapshot(handle: subprocess.Popen, initial: dict, inspect: Callable[[], dict]) -> dict:
+    """An exited child has no final live attributes; retain its exit and source health."""
+    if (initial.get('pid') != handle.pid or type(initial.get('started_ticks')) is not int
+            or initial['started_ticks'] <= 0):
+        raise ValueError('initial helper identity disagrees')
+
+    def exited(error: Exception | None = None) -> dict:
+        result = dict(available=False, pid=handle.pid,
+            initial_started_ticks=initial['started_ticks'], returncode=handle.returncode,
+            final_attributes_verified=False, reason='owned helper exited before final inspection')
+        if error is not None:
+            result['inspection_error'] = f'{type(error).__name__}: {error}'
+        return result
+
+    if handle.poll() is not None:
+        return exited()
+    try:
+        facts = inspect()
+    except (OSError, ValueError) as error:
+        if handle.poll() is not None:
+            return exited(error)
+        raise
+    # A successfully observed different lifetime is an error even if it exits later.
+    if facts.get('pid') != initial['pid'] or facts.get('started_ticks') != initial['started_ticks']:
+        raise ValueError('final helper lifetime disagrees')
+    return dict(facts, available=True)
 
 
 def read_cgroup_identity(executable: Path, target: Path) -> int:
@@ -382,7 +482,8 @@ def seal_case(directory: Path) -> str:
 
 
 def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
-             session: str, placement: dict | None = None, native_handoff: bool = False) -> dict:
+             session: str, placement: dict | None = None, native_handoff: bool = False,
+             delivery_priority: dict | None = None) -> dict:
     from src.ambit.filesystem_channel_runtime import (
         FilesystemChannelRuntimeConfiguration, _context, _runtime_provenance,
     )
@@ -473,6 +574,21 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
         delivery_workers_during_load = sum(name.startswith('delivery-') for name in helpers)
         if label == 'segmented-deferred-delivery' and delivery_workers_during_load != 0:
             raise ValueError('deferred diagnostic started delivery during capture')
+        scheduling = None
+        if delivery_priority is not None:
+            if label != 'segmented' or delivery_workers_during_load != profile['storage']['workers']:
+                raise ValueError('delivery priority requires all continuous delivery workers')
+            scheduling = {name: owned_scheduling(handle) for name, handle in helpers.items()}
+            baseline = scheduling['recording']
+            if any(facts['nice'] != 0
+                    or facts['cgroup'] != baseline['cgroup']
+                    or facts['autogroup'] != baseline['autogroup']
+                    or any(task['nice'] != 0 or task['policy'] != os.SCHED_OTHER
+                           for task in facts['tasks']) for facts in scheduling.values()):
+                raise ValueError('priority comparison requires shared scheduling groups and ordinary helpers')
+            for name, handle in helpers.items():
+                if name.startswith('delivery-'):
+                    scheduling[name] = lower_owned_delivery_priority(handle, delivery_priority['delivery_nice'])
         usage_before = {name: owned_usage(handle) for name, handle in helpers.items()}
         placement_before = None if placement is None else {
             name: owned_placement(handle, placement_role(placement, 'observer')) for name, handle in helpers.items()}
@@ -500,8 +616,15 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
             if child.wait(timeout=max(.001, deadline - time.monotonic())) != 0:
                 raise ValueError('private pressure load failed')
         usage_after = {name: owned_usage(handle) for name, handle in helpers.items()}
+        scheduling_after = None if scheduling is None else {
+            name: final_owned_snapshot(handle, scheduling[name],
+                lambda h=handle: owned_scheduling(h))
+            for name, handle in helpers.items()}
         placement_after = None if placement is None else {
-            name: owned_placement(handle, placement_role(placement, 'observer')) for name, handle in helpers.items()}
+            name: final_owned_snapshot(handle, placement_before[name],
+                lambda h=handle: owned_placement(h, placement_role(placement, 'observer')))
+            for name, handle in helpers.items()}
+        helper_exits = {name: handle.poll() for name, handle in helpers.items()}
         activity = {name: usage_delta(usage_before[name], usage_after[name], os.sysconf('SC_CLK_TCK'))
             for name in helpers}
         collector.terminate()
@@ -559,6 +682,9 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
                 or storage_report['streams']['filesystem'].get('prefetch_capacity_bytes') != 0):
             raise ValueError('native handoff comparison retained the downstream prefetch queue')
         result = dict(case=label, expected_fixture_opens=100000, loads=loads,
+            owned_helper_returncodes_after_load=helper_exits,
+            delivery_priority=delivery_priority, owned_helper_scheduling_before=scheduling,
+            owned_helper_scheduling_after=scheduling_after,
             cpu_placement=placement, owned_helper_placement_before=placement_before,
             owned_helper_placement_after=placement_after,
             filesystem_collector_sha256=profile['filesystem_collector_sha256'],
@@ -616,6 +742,9 @@ def run(value: dict) -> dict:
     validate_request(value)
     if sys.platform != 'linux' or os.geteuid() != 0:
         raise ValueError('pressure probe requires the trusted Linux administrator')
+    if value.get('delivery_priority_comparison', False) and (
+            os.getpriority(os.PRIO_PROCESS, 0) != 0 or os.sched_getscheduler(0) != os.SCHED_OTHER):
+        raise ValueError('delivery priority comparison requires an ordinary nice-0 owner')
     initial_affinity = os.sched_getaffinity(0)
     cells = None if 'cpu_placement_comparison' not in value else placement_cells(
         value['cpu_placement_comparison'], initial_affinity)
@@ -638,7 +767,16 @@ def run(value: dict) -> dict:
     root = Path(value['output_parent']) / value['probe_id']
     root.mkdir(mode=0o700)
     write_new(root / 'request.json', _canonical(value))
-    if cells is None:
+    if value.get('delivery_priority_comparison', False):
+        cases = []
+        for index, cell in enumerate(delivery_priority_cells()):
+            directory = root / cell['cell']
+            directory.mkdir(mode=0o700)
+            cases.append(run_case(directory, Path(value['archive_parent']), profile,
+                label='segmented', session=value['probe_id'] + f'-n{index + 1}',
+                native_handoff=value.get('native_handoff_candidate', False), delivery_priority=cell))
+        report = summarize_delivery_priority(cases)
+    elif cells is None:
         cases = [run_case(root, Path(value['archive_parent']), profile,
             label=label, session=value['probe_id'],
             native_handoff=value.get('native_handoff_candidate', False)) for label in CASES]

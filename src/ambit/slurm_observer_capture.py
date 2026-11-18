@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable
+from contextlib import ExitStack
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -74,6 +75,8 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
             *(role + '_sha256' for role in _ROLES)}
     if continuous:
         keys.add('storage')
+        if 'recording_policy' in value:
+            keys.add('recording_policy')
         # Absent means the historical 256KiB setting. Never rewrite old profiles.
         if 'filesystem_ring_capacity_bytes' in value:
             keys.add('filesystem_ring_capacity_bytes')
@@ -99,6 +102,9 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
         from .observer_capture_storage import decode_storage_policy
         value['storage'] = decode_storage_policy(value['storage'])
         filesystem_ring_capacity(value)
+        if 'recording_policy' in value:
+            from .observer_capture_storage import decode_recording_policy
+            value['recording_policy'] = decode_recording_policy(value['recording_policy'])
     return value
 
 
@@ -280,6 +286,15 @@ def run_passive_node_capture(
         raise ValueError('invalid passive capture session identity')
     profile = decode_capture_profile(_canonical(profile))
     continuous = profile['schema_version'] == CONTINUOUS_PROFILE
+    recording_policy = profile.get('recording_policy')
+    observer_cpus = None
+    if recording_policy is not None:
+        if sys.platform == 'linux':
+            observer_cpus = sorted(os.sched_getaffinity(0))
+            if observer_cpus != recording_policy['cpu_affinity']:
+                raise ValueError('observer CPU allowance differs from operator recording policy')
+        elif platform_fixture is None:
+            raise ValueError('operator CPU allowance requires live Linux')
     _check_artifacts(profile, trusted_uid)
     host = os.uname().nodename
     boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip() if sys.platform == 'linux' else None
@@ -314,6 +329,10 @@ def run_passive_node_capture(
         producer_instance_id=str(uuid.uuid4()), capture_cgroup=str(target),
         capture_scope='target_and_descendants', source_run_id_meaning='capture-session-not-workflow',
         collector_pids={}, workflow_attribution='not-established')
+    if recording_policy is not None:
+        binding['observer_cpu_affinity'] = observer_cpus
+        binding['observer_cpu_affinity_source'] = ('live-linux' if observer_cpus is not None
+            else 'test-only-platform-fixture')
     ready = False
     reason = 'setup-failed'
     errors = []
@@ -337,7 +356,9 @@ def run_passive_node_capture(
         _write(destination / 'profile.json', profile)
         if continuous:
             from .observer_capture_storage import CaptureStorage
-            storage = CaptureStorage(profile, destination, binding, trusted_uid=trusted_uid)
+            storage = CaptureStorage(profile, destination, binding, trusted_uid=trusted_uid,
+                prefetch_by_channel=({'filesystem': recording_policy['filesystem_prefetch_bytes']}
+                    if recording_policy is not None else None))
         for name in _CHANNELS:
             if stop_requested():
                 raise ValueError('passive capture setup was explicitly stopped')
@@ -373,12 +394,15 @@ def run_passive_node_capture(
             producer_started = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
                 if sys.platform == 'linux' else time.monotonic_ns())
             try:
-                with (directory / 'collector.stderr').open('xb') as stderr:
+                with ExitStack() as files:
+                    stderr = files.enter_context((directory / 'collector.stderr').open('xb'))
+                    stdout = (files.enter_context((directory / 'collector.stdout').open('xb'))
+                        if recording_policy is not None and name == 'filesystem' else subprocess.DEVNULL)
                     command = collector_commands(profile, binding, destination, write_fd)[name]
                     if continuous:
                         command += ['--record-output-fd', str(record_write)]
                     handles[name] = subprocess.Popen(command,
-                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=stderr,
+                        stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
                         pass_fds=(write_fd, record_write) if continuous else (write_fd,),
                         env=env, close_fds=True)
             except BaseException:
@@ -518,6 +542,31 @@ def run_passive_node_capture(
     if continuous and (any(handle.poll() is None for handle in handles.values())
             or (storage is not None and not storage.all_stopped())):
         raise ValueError('owned observer process remains unreaped; capture metadata stays unpublished')
+    filesystem_output_health = None
+    if recording_policy is not None and 'filesystem' in handles:
+        try:
+            from .observer_capture_storage import decode_filesystem_queue_health
+            fd = os.open(destination / 'filesystem/collector.stdout', os.O_WRONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            stdout = _file(destination / 'filesystem/collector.stdout', trusted_uid, maximum=1048576, read=True)
+            if recording_policy['filesystem_output_mode'] == 'native-async-v0.1':
+                native_terminal = _file(destination / 'filesystem/collector-terminal.json', trusted_uid,
+                    maximum=1048576, read=True)
+                filesystem_output_health = decode_filesystem_queue_health(stdout,
+                    events_written=json.loads(native_terminal)['events_written'])
+                filesystem_output_health.update(collector_stdout_sha256=hashlib.sha256(stdout).hexdigest(),
+                    collector_terminal_sha256=hashlib.sha256(native_terminal).hexdigest())
+                _write(destination / 'filesystem/collector-output-health.json', filesystem_output_health)
+                if not filesystem_output_health['clean']:
+                    failures.setdefault('filesystem', dict(returncode=codes.get('filesystem'),
+                        reason='filesystem-output-queue-not-clean'))
+            elif any(line.startswith(b'AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 ') for line in stdout.splitlines()):
+                raise ValueError('filesystem output mode disagrees with operator recording policy')
+        except (OSError, ValueError, KeyError) as error:
+            errors.append(dict(error_type=type(error).__name__, detail='filesystem queue health: ' + str(error)[:450]))
     observed_bytes = sum(path.lstat().st_size for path in _members(destination, trusted_uid))
     exceeded = not continuous and observed_bytes > profile['maximum_output_bytes']
     raw_sources_finalized = all(
@@ -557,6 +606,8 @@ def run_passive_node_capture(
     if continuous:
         terminal['storage'] = storage_result
         terminal['observed_output_bytes_basis'] = 'capture-metadata-only; native-segment-counters-in-storage-report'
+    if recording_policy is not None:
+        terminal['filesystem_output_health'] = filesystem_output_health
     terminal['capture_stopped_boottime_ns'] = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
         if sys.platform == 'linux' else time.monotonic_ns())
     _write(destination / 'terminal.json', terminal)
