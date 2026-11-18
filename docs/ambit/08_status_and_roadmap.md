@@ -1,5 +1,42 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Pair preparation checks pass; move to workflow execution
+
+User reports all three focused adapter modules pass. Prepare scoped commit and
+fresh production workflow build20261118-recording-pair-001; keep observer bundle
+unchanged. Fresh paired inputs bind actual new package hashes and rec001 stage.
+Verify session remains active before release; audit utility and source quality
+separately after execution. No further pressure controls planned before this run.
+
+## 2026-11-18 — Recording session starts; correct pair recipe verification
+
+All14 rec001 stage/activation receipts inspected: expected pins/settings,
+prepare/readiness/activation rc0 and six collectors per host, no workflow jobs.
+Caught pair preparation's missing recording-policy reconstruction argument before
+submission. Added supported modes, real decoders and changed-policy rejection
+regressions, then corrected mapping. User-run tests and production workflow
+package rebuild pending; active observer archive unchanged. No source completeness
+or scientific measurement claim from startup.
+
+## 2026-11-18 — Review fourteen-host preflight and correct passive upgrade staging
+
+Saved recording001 reports match all14 prior cont002 plugstack hashes. Corrected
+the first-install-only staging guard to bind an explicitly selected exact prior
+optional observer recipe; unknown/changed stacks remain refused. Added Jinja
+regressions before the guard change. YAML and diff checks pass; user-run focused
+tests and inactive staging remain next. Prepared inputs now select cont002.
+No collector/service/job changes and no additional runtime rebuild.
+
+## 2026-11-18 — Pin recording build and prepare fresh staged deployment
+
+Reported4d55d3b7... runtime repeats bit-identically, SO2f497288... unchanged.
+Prepared fresh14-host preflight, login/compute stage inputs and later activation
+plan; no native deployment performed. Replaced theoretical maximum staging
+reservation with measured source-copy bytes plus1GiB, preserving per-file bounds
+and exact publication pins. Tests added before guard change; user run pending.
+Node1 remains excluded. Full workflow observation follows reviewed staging and
+readiness, not merely artifact build success.
+
 ## 2026-11-18 — Focused recording integration checks pass
 
 User reports the eight requested integration modules pass. Preparing scoped

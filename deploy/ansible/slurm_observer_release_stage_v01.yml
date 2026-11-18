@@ -8,6 +8,7 @@
   vars:
     observer_release_stage_id: obs-stage-20261117-001
     observer_release_preflight_id: obs-path-preflight-20261117-001
+    observer_release_previous_stage_id: ''
     observer_release_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
     observer_release_incoming: '/var/lib/ambit/deployment/slurm-observer/{{ observer_release_stage_id }}'
     observer_release_report: '{{ playbook_dir }}/../../temp/{{ observer_release_stage_id }}-{{ inventory_hostname }}.json'
@@ -39,6 +40,7 @@
           - observer_release_hosts | unique | length == observer_release_hosts | length
           - observer_release_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - observer_release_preflight_id is match('^obs-path-preflight-[a-z0-9-]{1,48}$')
+          - observer_release_previous_stage_id == '' or observer_release_previous_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - observer_release_overrides is mapping
           - observer_release_overrides.keys() | list | sort == observer_release_override_roles | sort
           - observer_release_storage_policy is not defined or observer_release_storage_policy is mapping
@@ -54,12 +56,30 @@
       ansible.builtin.set_fact:
         observer_release_preflight: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_release_preflight_id + "-" + inventory_hostname + ".json") | from_json }}'
 
+    - name: Bind the explicitly selected previous stage for a passive upgrade
+      ansible.builtin.set_fact:
+        observer_release_previous_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_release_previous_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+      when: observer_release_previous_stage_id | length > 0
+
+    - name: Require the exact previous passive release recipe
+      ansible.builtin.assert:
+        that:
+          - observer_release_previous_release.schema_version in ['ambit.slurm-observer-release/v0.1', 'ambit.slurm-observer-release/v0.2']
+          - observer_release_previous_release.activation == 'disabled'
+          - observer_release_previous_release.release_id is match('^[0-9a-f]{64}$')
+          - observer_release_previous_release.plugstack == 'optional /opt/ambit/slurm-observer/' + observer_release_previous_release.release_id + '/observer.so notice-socket=/run/ambit-slurm-observer/s\n'
+      when: observer_release_previous_stage_id | length > 0
+
     - name: Require a successful inventory of the reviewed existing AMBIT slot
       ansible.builtin.assert:
         that:
           - observer_release_preflight.host == inventory_hostname
           - observer_release_preflight.verification == 'diagnostic-read-only'
-          - observer_release_preflight.plugstack.reviewed_legacy_slot
+          - >-
+            (observer_release_previous_stage_id == '' and observer_release_preflight.plugstack.reviewed_legacy_slot) or
+            (observer_release_previous_stage_id != '' and
+             observer_release_preflight.plugstack.uid == 0 and observer_release_preflight.plugstack.mode == '0444' and
+             observer_release_preflight.plugstack.sha256 == (observer_release_previous_release.plugstack | hash('sha256')))
           - observer_release_preflight.jobs_submitted == 0
           - not observer_release_preflight.services_changed
 
@@ -139,16 +159,40 @@
       ansible.builtin.assert:
         that: [not observer_release_old_incoming.stat.exists]
 
+    - name: Measure actual source bytes through the same account used for copying
+      ansible.builtin.command:
+        argv: >-
+          {{ (['/usr/sbin/runuser', '-u', 'user_srishti', '--']
+              if item.value.path.startswith('/nfshome/') else [])
+             + ['/usr/bin/stat', '--dereference', '--format=%s', '--', item.value.path] }}
+      timeout: 20
+      changed_when: false
+      loop: '{{ observer_release_sources | dict2items }}'
+      register: observer_release_source_sizes
+
+    - name: Require nonempty bounded source artifacts before copying
+      ansible.builtin.assert:
+        that:
+          - item.stdout | trim | int > 0
+          - item.stdout | trim | int <= 67108864
+      loop: '{{ observer_release_source_sizes.results }}'
+      loop_control:
+        label: '{{ item.item.key }}'
+
+    - name: Bind the actual incoming and installed copy budget
+      ansible.builtin.set_fact:
+        observer_release_source_bytes: '{{ observer_release_source_sizes.results | map(attribute="stdout") | map("int") | sum }}'
+
     - name: Check local capacity before copying fifteen small native and Python artifacts
       ansible.builtin.command:
         argv: [/usr/bin/df, -B1, '--output=avail', /opt/ambit/slurm-observer]
       changed_when: false
       register: observer_release_capacity
 
-    - name: Reserve both bounded copies plus one GiB of local staging headroom
+    - name: Reserve two actual artifact copies plus one GiB of local staging headroom
       ansible.builtin.assert:
         that:
-          - observer_release_capacity.stdout_lines[-1] | trim | int > 2 * 15 * 67108864 + 1073741824
+          - observer_release_capacity.stdout_lines[-1] | trim | int > 2 * (observer_release_source_bytes | int) + 1073741824
 
     - name: Create the private incoming directory
       ansible.builtin.file:

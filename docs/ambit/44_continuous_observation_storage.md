@@ -1,5 +1,21 @@
 # Continuous observation storage and concurrent transfer
 
+## Native build reported; stage actual bytes, not all theoretical maxima — 2026-11-18
+
+Recording integration runtime4d55d3b7... is reported reproducible; native notice
+SO remains2f497288... (doc07 full pins). Login/compute stage plans are prepared
+with explicit differing filesystem modes, a common new stage ID, and fresh local/
+per-host NFS paths. Nothing is activated. Fresh post-resize path inventory is next.
+
+Staging disk admission now measures source file sizes using the same root/NFS-owner
+access path as copying, retains the64MiB per-file bound and reserves two actual
+copies plus1GiB. This replaces the fixed theoretical3GiB reservation for15maximum
+size files. Actual copied sizes/hashes still gate release publication; source
+mutation is not admitted. Guards do not establish sustained recording capacity or
+protect against all unrelated concurrent disk use. YAML parses; new boundary and
+oversize regressions are pending user execution. No native/Python rebuild for this
+deployment-only adjustment.
+
 ## Normal capture integration implemented; native deployment pending — 2026-11-18
 
 The successful private-cgroup test was not the installed workflow observation

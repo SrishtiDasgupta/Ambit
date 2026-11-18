@@ -1,5 +1,14 @@
 # Instrument correction plan — 2026-11-13
 
+Current action — 2026-11-18: rec001 stage/startup receipts reviewed on all14 hosts;
+six collectors per host ready, no workflows submitted. User reports all three
+pair-adapter regression modules pass after recording-policy identity correction.
+Commit/transfer the correction and build the production workflow archive under
+fresh label20261118-recording-pair-001. Observer archive4d55d3b7... is unchanged.
+Prepare a fresh pair against rec001, then run within the verified active recording
+window; otherwise establish a fresh session first. Inspect task outcomes and all
+source loss/coverage independently. No new pressure experiment or node1 admission.
+
 Current checkpoint — 2026-11-18: user reports eight focused recording integration
 modules pass. Commit scoped observer work, push private/pull WL and rebuild
 observer package once under recording-integration-001. Freeze actual hashes,

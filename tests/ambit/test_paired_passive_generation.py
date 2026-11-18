@@ -53,8 +53,10 @@ def test_new_pair_cannot_silently_reintroduce_registration_source():
     with pytest.raises(ValueError): pair.validate_configuration(cfg)
 
 
-@pytest.mark.parametrize('continuous', [False, True])
-def test_controller_profiles_use_exact_reviewed_release_and_real_decoders(continuous):
+@pytest.mark.parametrize('continuous,recording_mode', [
+    (False, None), (True, None), (True, 'synchronous-v0.1'), (True, 'native-async-v0.1'),
+])
+def test_controller_profiles_use_exact_reviewed_release_and_real_decoders(continuous, recording_mode):
     import json
     from src.ambit.slurm_observer_release import ARTIFACTS, build_release
     from src.ambit.controller_process_capture import decode_controller_process_profile
@@ -67,6 +69,10 @@ def test_controller_profiles_use_exact_reviewed_release_and_real_decoders(contin
         options = dict(storage_policy=dict(spool='/var/lib/ambit/spool', archive='/nfshome/observer-archive',
             workers=2, segment_bytes=16777216, segment_seconds=30, minimum_free_bytes=1073741824,
             delivery_grace_seconds=30, worker_stop_seconds=5), filesystem_ring_capacity_bytes=4194304)
+    if recording_mode is not None:
+        options['recording_policy'] = dict(schema_version='ambit.observer-recording-policy/v0.1',
+            cpu_affinity=list(range(2, 16)), filesystem_output_mode=recording_mode,
+            filesystem_prefetch_bytes=0 if recording_mode == 'native-async-v0.1' else 16777216)
     release = build_release({role: f'{i:064x}' for i, role in enumerate(ARTIFACTS, 1)}, **options)
     profiles = pair.controller_profiles_from_release(release)
     assert set(profiles) == {'process', 'filesystem', 'executable', 'network'}
@@ -84,6 +90,7 @@ def test_controller_profiles_use_exact_reviewed_release_and_real_decoders(contin
     for profile in profiles.values():
         text = json.dumps(profile)
         assert 'handoff' not in text and 'fanotify' not in text and 'register-run' not in text
+        assert 'recording_policy' not in profile and 'cpu_affinity' not in profile
     if continuous:
         # These are compatibility inputs for passive launcher validation, not
         # configuration commands for the independently armed whole-host sensor.
@@ -92,6 +99,11 @@ def test_controller_profiles_use_exact_reviewed_release_and_real_decoders(contin
         import copy
         changed = copy.deepcopy(release)
         changed['capture_profile']['filesystem_ring_capacity_bytes'] = 262144
+        with pytest.raises(ValueError, match='release'):
+            pair.controller_profiles_from_release(changed)
+    if recording_mode is not None:
+        changed = copy.deepcopy(release)
+        changed['capture_profile']['recording_policy']['cpu_affinity'] = [0, 1]
         with pytest.raises(ValueError, match='release'):
             pair.controller_profiles_from_release(changed)
 

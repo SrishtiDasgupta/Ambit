@@ -1,5 +1,14 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Pair profile mapping preserves recording-bound release identity — 2026-11-18
+
+`controller_profiles_from_release` now includes the optional recording policy in
+exact release reconstruction. Legacy/default recipe mappings remain unchanged;
+policy-bound releases map through the same existing controller profile decoders.
+Operator CPU/output settings are not propagated into controller inputs. Altered
+recording policy without matching release identity is refused. No schema change
+or new native qualification; regression execution remains pending.
+
 ## Optional immutable operator recording policy and queue health — 2026-11-18
 
 Continuous profilev0.4 optionally admits `recording_policy`, included in the

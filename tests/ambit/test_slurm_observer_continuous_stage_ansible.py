@@ -1,6 +1,9 @@
 """Render actual staging expressions for legacy and continuous candidates."""
 from pathlib import Path
+import hashlib
+import re
 
+import pytest
 from jinja2 import StrictUndefined
 from jinja2.nativetypes import NativeEnvironment
 import yaml
@@ -54,3 +57,66 @@ def test_optional_policy_argv_is_one_pinned_argument_pair_without_legacy_fallbac
     assert recording == candidate + ['--recording-policy',
         base['observer_release_incoming'] + '/recording-policy.json',
         '--recording-policy-sha256', 'b' * 64]
+
+
+def test_capacity_uses_both_observed_copies_and_keeps_one_gib_headroom():
+    play = yaml.safe_load(SOURCE.read_text())[0]
+    task = next(t for t in play['tasks'] if t['name'] ==
+        'Reserve two actual artifact copies plus one GiB of local staging headroom')
+    expression = task['ansible.builtin.assert']['that'][0]
+    evaluate = NativeEnvironment(undefined=StrictUndefined).compile_expression(expression)
+    sizes = [12 * 1024 * 1024, 1048576, 262144]
+    needed = 2 * sum(sizes) + 1073741824
+    for available in (needed - 1, needed, needed + 1):
+        assert bool(evaluate(observer_release_source_bytes=sum(sizes),
+            observer_release_capacity={'stdout_lines': [str(available)]})) is (available > needed)
+    assert needed < 2 * 1024**3
+
+
+@pytest.mark.parametrize('size', [0, -1, 67108865])
+def test_measured_size_does_not_weaken_the_existing_per_file_bound(size):
+    play = yaml.safe_load(SOURCE.read_text())[0]
+    task = next(t for t in play['tasks'] if t['name'] == 'Require nonempty bounded source artifacts before copying')
+    environment = NativeEnvironment(undefined=StrictUndefined)
+    context = {'item': {'stdout': str(size)}}
+    assert not all(bool(environment.compile_expression(condition)(**context))
+                   for condition in task['ansible.builtin.assert']['that'])
+
+
+def test_stage_upgrade_requires_exact_prior_optional_stack_not_a_legacy_flag_override():
+    play = yaml.safe_load(SOURCE.read_text())[0]
+    task = next(t for t in play['tasks'] if t['name'] ==
+        'Require a successful inventory of the reviewed existing AMBIT slot')
+    environment = NativeEnvironment(undefined=StrictUndefined)
+    environment.filters['hash'] = lambda value, algorithm: hashlib.new(algorithm, value.encode()).hexdigest()
+    condition = next(value for value in task['ansible.builtin.assert']['that'] if 'reviewed_legacy_slot' in value)
+    accept = environment.compile_expression(condition)
+    stack = 'optional /opt/ambit/slurm-observer/' + 'a' * 64 + '/observer.so notice-socket=/run/ambit-slurm-observer/s\n'
+    prior = {'plugstack': stack}
+    inventory = {'plugstack': {'reviewed_legacy_slot': False,
+                              'sha256': hashlib.sha256(stack.encode()).hexdigest(), 'uid': 0, 'mode': '0444'}}
+    context = dict(observer_release_preflight=inventory, observer_release_previous_release=prior,
+                   observer_release_previous_stage_id='obs-stage-known')
+    assert accept(**context) is True
+    assert accept(**dict(context, observer_release_previous_stage_id='')) is False
+    changed = {'plugstack': dict(inventory['plugstack'], sha256='f' * 64)}
+    assert accept(**dict(context, observer_release_preflight=changed)) is False
+    changed_mode = {'plugstack': dict(inventory['plugstack'], mode='0644')}
+    assert accept(**dict(context, observer_release_preflight=changed_mode)) is False
+    legacy = {'plugstack': {'reviewed_legacy_slot': True}}
+    assert accept(observer_release_preflight=legacy, observer_release_previous_stage_id='') is True
+
+
+def test_previous_release_check_rejects_required_or_foreign_plugin_lines():
+    play = yaml.safe_load(SOURCE.read_text())[0]
+    task = next(t for t in play['tasks'] if t['name'] == 'Require the exact previous passive release recipe')
+    evaluate = NativeEnvironment(undefined=StrictUndefined)
+    evaluate.tests['match'] = lambda value, pattern: re.fullmatch(pattern, value) is not None
+    release_id = 'a' * 64
+    line = 'optional /opt/ambit/slurm-observer/' + release_id + '/observer.so notice-socket=/run/ambit-slurm-observer/s\n'
+    prior = dict(schema_version='ambit.slurm-observer-release/v0.2', release_id=release_id,
+                 activation='disabled', plugstack=line)
+    for candidate, valid in ((prior, True), (dict(prior, plugstack=line.replace('optional ', 'required ')), False),
+                              (dict(prior, plugstack=line + 'optional /tmp/foreign.so\n'), False)):
+        assert all(bool(evaluate.compile_expression(condition)(observer_release_previous_release=candidate))
+                   for condition in task['ansible.builtin.assert']['that']) is valid

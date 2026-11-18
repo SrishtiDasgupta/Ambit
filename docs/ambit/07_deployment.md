@@ -1,5 +1,103 @@
 # AMBIT Deployment Design
 
+## Pair preparation regression checks pass; workflow archive rebuild next — 2026-11-18
+
+User reports all three pair-preparation modules listed below pass. Only the
+production workflow archive needs rebuilding for the adapter correction, using
+fresh label `20261118-recording-pair-001` after committed source reaches WL.
+Do not rebuild or restage observer runtime4d55d3b7... for this change. Prepare a
+fresh diagnostic pair after reviewing actual build hashes, and check the active
+recording window before once-only submission. Active rec001 startup receipts
+establish setup, not ongoing health or source completeness.
+
+## Recording session ready on all fourteen hosts; pair adapter compatibility fix — 2026-11-18
+
+Inspected rec001 stage and activation receipts for login/nodes4–16. Staged override
+hashes and recording settings match prepared inputs. Prepare/readiness/activation
+rc0, six collectors per host, all_hosts_activated=true, release identities match
+staging, jobs_submitted=0. This establishes reported startup, not source completeness.
+
+Before pair preparation, inspection found `controller_profiles_from_release`
+reconstructs release identity without its new recording policy. Corrected that
+argument so exact policy-bound recipes are accepted, while changed policy bytes
+still disagree with the retained release. Parameterized existing real profile
+decoder tests over legacy, continuous-default, synchronous and async policies;
+added altered-CPU-policy rejection and checked operator settings stay outside
+controller profiles. Run user-side tests:
+
+```bash
+python -m pytest -q tests/ambit/test_paired_passive_generation.py \
+  tests/ambit/test_lammps_paired_diagnostic.py \
+  tests/ambit/test_lammps_paired_passive_ansible.py
+```
+
+After passing, commit/transfer through private and rebuild only the production
+workflow archive with a fresh label. Observer runtime4d55d3b7... and active rec001
+session need no rebuild for this adapter-only fix. Retain the two-hour observer
+window; never submit against an expired session. Fresh pair preparation must use
+the corrected production archive and reviewed rec001 stage.
+
+## Recording preflight reviewed; exact previous-release upgrade required — 2026-11-18
+
+Inspected all14 saved recording-001 host reports. Each installed plugstack hash
+matches that host's retained cont002 stage recipe; inspected source artifacts
+have no reported errors. No deployment or activation follows from this read-only
+check. Staging now accepts an explicitly selected previous passive release via
+`observer_release_previous_stage_id`: root-owned0444 plugstack bytes must hash to
+the exact retained optional observer line. Required or appended foreign plugin
+lines remain rejected. The original reviewed legacy-install path stays supported.
+Both prepared rec001 stage inputs select cont002. Added regression cases for
+exact upgrade, missing prior selection, changed bytes/mode and foreign/required
+lines. Run the focused staging module before staging. No runtime rebuild or
+repeat path preflight is needed for this Mac-side playbook change.
+
+## Recording integration build pinned; fresh deployment inputs prepared — 2026-11-18
+
+User reports build `slurm-observer-20261118-recording-integration-001` reproducible
+across both archives. Runtime SHA256
+`4d55d3b78bd6954226d093f41cef3d04f22c1e5cead7b894edcb7dad453b5102`,
+unchanged hook `2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8`,
+provenance `ed64e4b1f94ed6a6a7d1b535ec14fd0ac53b6d3e9cca4f4fe7597861d0607c26`.
+Code commit2d06ff90. Exact protected-copy hashes are rechecked during staging;
+no source/production qualification follows merely from the reported build.
+
+Prepared fresh path preflight `obs-path-preflight-20261118-recording-001` over
+login plus nodes4–16, then shared stage ID `obs-stage-20261118-rec-001` with
+separate login/compute input files. Login uses filesystem2c42148a... and operator
+CPU2–15/native-async/prefetch0. Compute retains filesystem17f787c2... and its prior
+explicit defaults, while receiving the new Python runtime; compute async mode is
+not claimed qualified by the login-only burst. All sources retain exact pins,
+the4MiB filesystem ring and new per-host spool/archive namespaces. Node1/2/3/small
+remain excluded. Activation inputs reference the reviewed previous cont002/live002
+receipts, verified present/successful for all14 hosts; activation remains pending.
+
+One staging-only guard was overly conservative: it reserved two full15x64MiB
+sets regardless of actual files. It now measures every source via the same account
+used for copying, refuses empty/oversized files, and reserves two actual copies
+plus1GiB. Per-file copy bound and post-copy exact hash/size/ownership checks remain.
+New regression cases precede behavior; run before staging:
+
+```bash
+python -m pytest -q tests/ambit/test_slurm_observer_continuous_stage_ansible.py
+```
+
+This YAML/test change does not require rebuilding the reported Python artifact.
+Fresh read-only inventory from the Mac (no services or jobs started):
+
+```bash
+AMBIT_ANSIBLE_LIMIT='white-lion-login:compute:!white-lion-node1:!white-lion-node2:!white-lion-node3:!white-lion-node-small' \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/slurm_observer_path_preflight_v01.yml \
+  -e @temp/obs-path-preflight-20261118-recording-001-inputs.json
+```
+
+Review these reports before running prepared
+`temp/obs-stage-20261118-rec-001-login-inputs.json` and
+`temp/obs-stage-20261118-rec-001-compute-inputs.json`. They use distinct exact host
+limits; both produce the common stage ID's per-host receipts for the later pair.
+Do not activate until all staged identities are inspected. The prepared activation
+input is `temp/obs-live-20261118-rec-001-inputs.json`; it has not been executed.
+
 ## Recording integration focused checks pass — 2026-11-18
 
 The user reports the eight focused modules listed below pass, including the new

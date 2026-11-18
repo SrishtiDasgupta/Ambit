@@ -1,5 +1,38 @@
 # AMBIT Production Readiness and Release Gates
 
+## Pair adapter regression checks reported passing — 2026-11-18
+
+User reports all three focused pair preparation modules pass. Production workflow
+archive rebuild and fresh paired workflow execution remain pending. No observer
+rebuild is required. Rec001 startup was verified, but session lifetime and ongoing
+health must be checked before release. No whole-workflow measurement claim yet.
+
+## Fourteen-host startup passes; pair preparation compatibility correction — 2026-11-18
+
+Reviewed rec001 receipts: all14 prepare/readiness/activation rc0, six collectors
+per host and exact staged identities, no submitted jobs. Full workflow capture
+quality remains open. Pair profile mapping omitted recording-policy identity
+when reconstructing a release; corrected argument and added supported-policy /
+changed-policy decoder regressions. User-run tests and production workflow
+archive rebuild remain pending; independent observer archive is unchanged.
+
+## Recording preflight matches retained release; stage upgrade check corrected — 2026-11-18
+
+All14 saved recording001 plugstack hashes match their prior cont002 receipts.
+Staging accepts only the explicitly bound prior optional recipe with unchanged
+root ownership/mode and exact digest, alongside the original legacy path.
+New upgrade regression cases await user execution. Stage and activation remain
+pending; this is no new native capture or workflow qualification.
+
+## Updated recording runtime built; stage/activation still pending — 2026-11-18
+
+User reports reproducible runtime4d55d3b7... and unchanged hook2f497288... from
+recording-integration-001. Fresh per-host inventory/stage inputs are prepared;
+login selects tested native queue/CPU allowance, compute defaults remain explicit.
+Actual-size staging reservation retains bounded-copy/hash protection and needs
+its focused regression run. No installed integration, active capture, full paired
+workflow or scientific readiness claim yet.
+
 ## Operator recording integration passes reported focused checks — 2026-11-18
 
 User reports all eight doc07 focused modules pass. This covers implemented

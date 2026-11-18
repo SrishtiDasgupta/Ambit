@@ -128,7 +128,8 @@ def controller_profiles_from_release(release: dict) -> dict[str, dict]:
     if (not isinstance(source, dict) or not isinstance(release, dict)
             or release != build_release(release.get('artifacts'),
                 storage_policy=source.get('storage'),
-                filesystem_ring_capacity_bytes=source.get('filesystem_ring_capacity_bytes'))):
+                filesystem_ring_capacity_bytes=source.get('filesystem_ring_capacity_bytes'),
+                recording_policy=source.get('recording_policy'))):
         raise ValueError('controller profiles require an exact observer release recipe')
     source = release['capture_profile']
     bounds = {key: source[key] for key in ('readiness_timeout_seconds', 'stop_timeout_seconds')}
