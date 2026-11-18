@@ -429,14 +429,9 @@ class FilesystemOperationEvent:
             raise FilesystemSensorRecordValidationError(
                 f"reference roles do not match {self.operation.value}"
             )
-        if self.outcome is FilesystemOperationOutcome.SUCCEEDED and any(
-            item.path.resolution is FilesystemPathResolution.UNAVAILABLE
-            and item.object_identity is None
-            for item in self.references
-        ):
-            raise FilesystemSensorRecordValidationError(
-                "successful operation requires an observable path or object identity"
-            )
+        # Return status and resource observability are independent facts. A
+        # successful syscall may outlive/read-race the observer's metadata read.
+        # Keep unavailable references explicit instead of dropping the event.
         if not isinstance(self.access_modes, tuple) or not all(
             isinstance(item, FilesystemAccessMode) for item in self.access_modes
         ):

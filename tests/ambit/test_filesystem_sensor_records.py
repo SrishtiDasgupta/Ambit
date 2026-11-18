@@ -197,8 +197,10 @@ def test_path_is_not_the_same_as_kernel_object_identity() -> None:
         False,
     )
     unavailable_reference = replace(reference, path=unavailable, object_identity=None)
-    with pytest.raises(FilesystemSensorRecordValidationError, match="successful"):
-        replace(open_event(), references=(unavailable_reference,))
+    successful = replace(open_event(), references=(unavailable_reference,))
+    assert successful.outcome is FilesystemOperationOutcome.SUCCEEDED
+    assert successful.references[0].object_identity is None
+    assert successful.references[0].path.resolution is FilesystemPathResolution.UNAVAILABLE
     failed_attempt = replace(
         open_event(),
         outcome=FilesystemOperationOutcome.FAILED,

@@ -1,5 +1,55 @@
 # AMBIT Deployment Design
 
+## Unknown-resource correction passes reported focused checks — 2026-11-18
+
+User reports all five requested filesystem ABI/event/source-health/reconstructed/
+package modules pass. Commit scoped correction, then build a fresh Mac analysis
+archive without changing observer installation:
+
+```bash
+python -m src.ambit.slurm_observer_zipapp --repository-root . \
+  --output temp/observer-analysis-20261118-003.pyz
+```
+
+Bind the actual new hash before preparing fresh analysis003 reports against the
+same rec001 capture/reconstructed manifest pins. Do not overwrite analysis001/002.
+Native replay and unknown-resource counts remain pending; no new workflow needed.
+
+## Second same-evidence audit reviewed; preserve unresolved successful opens — 2026-11-18
+
+All14 analysis002 commands rc0 and capture/reconstruction pins equal the first
+reviewed audit. Filesystem semantics now pass on9 hosts; nodes7/9/10/13/16 fail
+the outcome-versus-resource-observability prerequisite. Corrected event validation
+to retain observed success with explicit unknown resource and added source report
+uncertainty counts (doc17). No errno weakening, fabricated path/identity or raw
+rewrite. Test before rebuilding analysis:
+
+```bash
+python -m pytest -q tests/ambit/test_filesystem_sensor_records.py \
+  tests/ambit/test_filesystem_sensor_abi.py \
+  tests/ambit/test_observer_source_health.py \
+  tests/ambit/test_observer_reconstructed_audit.py \
+  tests/ambit/test_slurm_observer_zipapp.py
+```
+
+Hash-bound results are saved in
+`temp/wfdiag-20261118-002-second-audit-review.json`. Network unsupported socket
+cases and credentials remain unresolved. This correction permits truthful
+semantic replay, not complete attribution or scientific admission. New analysis
+generation/report needed only after tests; no workflow or sensor restart.
+
+## Filesystem-corrected analysis002 pinned for the same saved evidence — 2026-11-18
+
+Verified Mac archive observer-analysis-20261118-002.pyz SHA256
+`64ecf025a2249c0a714d4b0878c8e499b8de005474ee9e7fb6490c1d48e5dfa2`.
+Prepared `temp/observer-saved-audit-20261118-002.yml`: fresh protected analysis
+directory/reports obs-analysis-20261118-rec-002, unchanged rec001 session/stage
+and saved reconstruction. Additional checks require both capture and reconstructed
+manifest hashes to match each host's inspected first audit before native replay.
+All14 prior pins and YAML checked. No original evidence, installed observers or
+workflows changed. Execution pending; semantic results, supported socket limits,
+credentials and attributed graph remain distinct checks.
+
 ## Filesystem correction passes reported tests; new analysis generation next — 2026-11-18
 
 User reports all seven focused Linux-flag/schema/normalization/probe/source-audit/

@@ -1,5 +1,15 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Successful filesystem occurrences may have unknown resources — 2026-11-18
+
+Event validation accepts observed SUCCEEDED/errno0 independently of path/object
+read availability. Existing UNAVAILABLE/None representations remain explicit;
+no new enum or raw ABI. Native health report adds resource uncertainty counters
+and resource_identity_complete. Transport-clean does not imply complete resource
+identity or permit authority counting against an invented target. Updated reader
+artifact hashes distinguish derived analyses; sealed sources are unchanged.
+Regression execution and saved-record replay remain pending (doc17/doc07).
+
 ## Producer Linux flags and unnamed temporary open projection — 2026-11-18
 
 Confirmed retained0x410082 successful opens exposed an overstrict exclusive-

@@ -119,6 +119,16 @@ def test_unreadable_path_is_preserved_as_failed_attempt_with_unavailable_path() 
     assert event.references[0].path.path is None
 
 
+def test_success_without_observed_resource_is_retained_without_invented_identity():
+    raw = replace(raw_record(result=6, enriched=False), input_path=b'', input_path_status=-errno.EFAULT)
+    event = project_filesystem_open_event(decode_filesystem_open_record(encode_filesystem_open_record(raw)),
+                                          'filesystem:test', 1)
+    assert event.outcome is FilesystemOperationOutcome.SUCCEEDED
+    assert event.errno == 0
+    assert event.references[0].path.resolution is FilesystemPathResolution.UNAVAILABLE
+    assert event.references[0].object_identity is None
+
+
 def test_noncanonical_binary_tail_is_rejected() -> None:
     encoded = bytearray(encode_filesystem_open_record(raw_record()))
     encoded[152 + len(raw_record().input_path) + 1] = 1

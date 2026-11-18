@@ -148,6 +148,33 @@ def test_saved_linux_temporary_open_survives_complete_native_source_audit(tmp_pa
     assert result['measurement_complete'] is False
 
 
+def test_successful_open_with_unknown_resource_remains_an_event_with_explicit_uncertainty(tmp_path):
+    from dataclasses import replace
+    from src.ambit.filesystem_sensor_abi import encode_filesystem_open_record
+    from tests.ambit.test_filesystem_sensor_abi import raw_record
+    root, _ = reconstructed(tmp_path)
+    path = root / 'filesystem/filesystem.raw'
+    raw = replace(raw_record(result=6, enriched=False), input_path=b'', input_path_status=-14)
+    path.chmod(0o600)
+    path.write_bytes(encode_filesystem_open_record(raw))
+    path.chmod(0o400)
+    terminal = root / 'filesystem/collector-terminal.json'
+    counters = json.loads(terminal.read_bytes())
+    counters['objects_enriched'] = 0
+    terminal.chmod(0o600)
+    terminal.write_bytes(encoded(counters))
+    terminal.chmod(0o400)
+    result = audit(root, seal(root), tmp_path / 'health.json')
+    source = result['sources']['filesystem']
+    assert result['all_sources_replayed'] is True
+    assert source['event_count'] == 1
+    assert source['object_identity_unavailable_count'] == 1
+    assert source['path_and_object_unavailable_count'] == 1
+    assert source['successful_unresolved_resource_count'] == 1
+    assert source['resource_identity_complete'] is False
+    assert result['measurement_complete'] is False
+
+
 @pytest.mark.parametrize('mutation', ['wrong-pin', 'corrupt', 'extra', 'symlink', 'resealed-foreign', 'counts', 'records'])
 def test_custody_and_binding_failure_never_publish_a_report(tmp_path, mutation):
     root, pin = reconstructed(tmp_path)

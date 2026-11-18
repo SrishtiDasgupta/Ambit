@@ -1,5 +1,19 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Unknown-successful-resource regression suite passes
+
+User reports all five focused modules pass. Prepare scoped commit and separate
+Mac analysis003 archive for immutable rec001 evidence. Inspect resulting resource
+uncertainty counts before graph attribution. No new sensor or workflow execution.
+
+## 2026-11-18 — Same-evidence audit confirms temporary-file fix; retain unknown successful targets
+
+All14 analysis002 commands complete; input pins match first audit. Filesystem
+decodes on9 hosts; five expose successful-outcome/visible-resource conflation.
+Added binary/event/audit regressions before removing that prerequisite, retaining
+unknown references and reporting their counts. No identity invented or raw data
+rewritten. New tests/replay pending; next graph must preserve unresolved targets.
+
 ## 2026-11-18 — Filesystem correction checks pass; prioritize graph before complete credentials
 
 User reports all seven requested modules pass. Prepare fresh analysis generation

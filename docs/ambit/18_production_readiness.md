@@ -1,5 +1,21 @@
 # AMBIT Production Readiness and Release Gates
 
+## Unknown-resource representation checks reported passing — 2026-11-18
+
+User reports all five requested focused modules pass. Fresh analysis003 archive
+and same-evidence replay remain next. Counts of unresolved resources, network
+unsupported operations and credential gaps must remain explicit; test success
+does not establish recovered resource identity or complete workflow observation.
+
+## Filesystem flag correction validates nine hosts; unknown-resource rule corrected in code — 2026-11-18
+
+Reviewed14 analysis002 reports with unchanged evidence hashes. Nine filesystem
+streams decode clean; five fail a validator that conflates syscall success with
+resource visibility. Corrected representation and explicit identity-uncertainty
+counts; five focused regression modules await execution. No claim that previously
+missing path/object metadata has been recovered. Unsupported network types,
+credential finalization, incomplete argv and workflow attribution remain open.
+
 ## Filesystem correction reported passing; attribution diagnostics next — 2026-11-18
 
 User reports all seven focused filesystem correction modules pass. New analysis

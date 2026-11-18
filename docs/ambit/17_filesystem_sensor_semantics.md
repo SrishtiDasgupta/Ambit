@@ -1,5 +1,27 @@
 # AMBIT Filesystem Sensor Semantics
 
+## Outcome is independent of resource observability — 2026-11-18
+
+Second saved audit accepts the temporary-file flags and decodes nine hosts.
+Nodes7/9/10/13/16 expose the remaining rule `successful operation requires an
+observable path or object identity`. A syscall result is native outcome evidence;
+failed metadata reads do not invalidate that outcome or establish its target.
+Removed that event-validation prerequisite. References still explicitly encode
+UNAVAILABLE path and no object identity; errno/outcome consistency remains strict.
+
+The native source report now includes object_identity_unavailable_count,
+path_and_object_unavailable_count, successful_unresolved_resource_count and
+resource_identity_complete. Successful unresolved events contribute to occurrence
+counts, never to a known resource or an inferred absence. A clean transport/source
+status does not assert complete resource identity, just as arguments_complete is
+separate from executable stream health. Full measurement remains false. Graph and
+authority consumers must preserve unresolved references and must not treat a
+placeholder observed ID as proof that unknown resources are identical.
+
+Added binary projection, event validation and sealed native-audit regressions;
+user execution and fresh saved-data replay are pending. Original raw records and
+prior derived reports remain unchanged. No extra capture or sensor change.
+
 ## Retained O_TMPFILE interpretation correction — 2026-11-18
 
 Read-only verification on all14 rec001 reconstructions found a successful open

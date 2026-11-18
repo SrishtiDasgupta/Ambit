@@ -15,7 +15,9 @@ from .network_channel_capture import NetworkChannelComponentRole
 from .network_channel_dynamic_capture import DynamicNetworkComponent
 from .schemas.process_sensor_records import ProcessSensorContext, ProcessLifecycleEvent
 from .schemas.trusted_successful_exec import TrustedSuccessfulExecContext
-from .schemas.filesystem_sensor_records import FilesystemSensorContext, FilesystemOperationEvent
+from .schemas.filesystem_sensor_records import (
+    FilesystemSensorContext, FilesystemOperationEvent, FilesystemPathResolution, FilesystemOperationOutcome,
+)
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
 from .storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
 from .storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_record, validate_filesystem_sensor_stream
@@ -118,6 +120,21 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
                 if clock is not None and clock > terminal['capture_stopped_boottime_ns']:
                     raise ValueError('native record exceeds capture interval')
             reports[channel] = finish(channel, records[-1], count)
+            if channel == 'filesystem':
+                missing_objects = missing_resources = successful_unresolved = 0
+                for event in records:
+                    if not isinstance(event, FilesystemOperationEvent):
+                        continue
+                    absent = any(ref.object_identity is None for ref in event.references)
+                    unknown = any(ref.object_identity is None and
+                        ref.path.resolution is FilesystemPathResolution.UNAVAILABLE for ref in event.references)
+                    missing_objects += int(absent)
+                    missing_resources += int(unknown)
+                    successful_unresolved += int(unknown and event.outcome is FilesystemOperationOutcome.SUCCEEDED)
+                reports[channel].update(object_identity_unavailable_count=missing_objects,
+                    path_and_object_unavailable_count=missing_resources,
+                    successful_unresolved_resource_count=successful_unresolved,
+                    resource_identity_complete=missing_objects == 0)
             if channel == 'success':
                 health = records[-1]
                 reports[channel]['arguments_complete'] = (
