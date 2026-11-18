@@ -1,5 +1,45 @@
 # Instrument correction plan — 2026-11-13
 
+Next checkpoint: native ingestion-pressure comparison is now wired; the user
+reports its portable probe checks pass. After the updated Python archive is
+built, run only the login diagnostic in doc07. Compare direct/segmented outputs
+under identical private load, plus a separately declared ledger-contention
+positive control. Use counters/timings to choose a cause-based ingestion fix;
+do not promote this diagnostic to a workflow result or resume the full pair yet.
+
+Loss investigation update: second scan demonstrates the missing-identity record
+and login temporary-file case. The130 lost filesystem events were counted at
+kernel ring reservation; there are no loss timestamps in that historical ABI.
+Do not treat another buffer increase as a cause-based fix. Administrative reader
+and segment-stage timing metadata plus a real locked-ledger/full-pipe regression
+are now implemented, awaiting portable tests. Next use a short native pressure
+calibration to test burst/drain/local-commit behavior, then correct the demonstrated
+bottleneck while preserving durability and explicit loss. This remains P0-A/P1,
+not a new sensor family or a reason to resume classification/G.
+
+Retained-data follow-up: all32 selected job/step/rank launch roots are now
+corroborated by native process evidence and successful step accounting. This
+closes the root-identification check, not all process/resource attribution.
+The filesystem temporary-file flag defect is demonstrated by raw node15 records;
+login also has130 genuine filesystem reservation losses and3 connect pending
+misses. Keep loss separate from semantic repair. Finish the targeted raw
+first-rejection scan for the still-undemonstrated missing-identity case, then
+implement regression-backed mapping/accounting corrections and replay retained
+data. No new workload submission or claim of measurement completeness.
+
+Active checkpoint — 2026-11-18: the fresh deterministic/agentic pair completed
+and its exported task/controller evidence and all14 archive replay reports have
+now been inspected. Task completion is corroborated; observation completeness is
+not. [Audit45](45_paired_observation_audit_20261118.md) supersedes the earlier
+next-deployment/next-pair instructions below. Stay in P0-A/P1: inspect retained
+filesystem rejection cases and network terminals; add demonstrated regressions
+and replay corrections; establish actual job/step/rank/process attribution; then
+repair credential finalization and workflow-relevant argument truncation where
+a new capture is required. Do not add a sensor family, launch intervention,
+G/classification or oracle work. No replacement pair before the saved evidence
+has been used to identify these failures. Archive byte integrity is established
+by the14 reconstruction reports; clean native semantics and full graph are not.
+
 Immediate blocker — 2026-11-18: four-host clean recording and independent control
 replay passed, but14-host session001 activation was withheld after a node13
 delivery worker encountered a source directory before its owner lock existed.

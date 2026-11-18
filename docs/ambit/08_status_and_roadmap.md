@@ -1,5 +1,66 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Wire the controlled native ingestion-pressure comparison
+
+Following the user's report that the requested timing/transport/storage/reader
+tests ran, implemented the login-only administrative pressure comparison.
+Three private cases keep the same existing collector,4MiB ring and100000 fixture
+opens, comparing direct recording, segmented recording and an injected lock in
+the test's own ledger. Added portable request/load/manifest tests and complete
+source-bound deployment instructions. The user reports the new portable checks
+pass; native controls have not run. No measured workflow is paused, submitted or modified; production storage
+behavior is unchanged apart from the previously added diagnostic timings.
+
+## 2026-11-18 — Missing identity reproduced; instrument the candidate drain bottleneck
+
+Inspected both second-scan receipts. Node4 has a successful raw open without
+readable path/object identity; login has another temporary-file flag case. The
+loss counter increments before reservation submission, independently of these
+decoder rejections. Added optional poll/seal/sync/enqueue timings and a regression
+using actual SQLite write-lock contention, real pipe saturation and exact archive
+replay. This diagnoses a synchronous ingestion bottleneck; it does not prove
+the cause of the original130 drops or fix native loss. Tests are not yet run;
+no source semantics, native ABI, buffer size or workflow behavior changed.
+
+## 2026-11-18 — Native rank roots verified; actual loss separated from decoder failure
+
+Inspected14 fresh retained-gap reports and independent Slurm accounting. Exact
+rank sets0–7 are corroborated in both steps of each job:32 launch roots, none
+unresolved, with all jobs/steps completed0:0. Full descendant/resource attribution
+is still pending. Original terminals expose130 login filesystem reservation
+losses and3 login connect pending misses; login DNS itself is clean despite the
+grouped replay rejection. Node15 raw records demonstrate the temporary-file flag
+mapping error. The bounded filesystem prefix failed to reach the missing-identity
+case; prepared a fresh targeted scan to its first rejection. Evidence and product
+behavior remain unchanged; details and limits are in audit45.
+
+## 2026-11-18 — Actual pair evidence distinguishes task success from observation gaps
+
+Independently verified all691 bounded export payload hashes/sizes and both
+controller-package inventories. Retained task stdout/restart logs and scheduler
+allocation queries corroborate completion of jobs14662/14664. The agent's first
+submission request was rejected by Slurm before its corrected request succeeded;
+the earlier one-submission controller summary must not erase this failed attempt.
+
+All14 archive reconstruction reports pass byte verification; all14 native-health
+reports remain unclean. Global filesystem interpretation fails, login has a
+network counter inconsistency, nodes11/12 have pending-update failures, both
+controller credential lifecycles are incomplete and global exec argument capture
+reports114 truncations. Full workflow attribution remains pending. Recorded
+[audit45](45_paired_observation_audit_20261118.md) and prepared a fresh read-only
+retained-data diagnostic before product fixes. No workflow, prompt, sensor or
+measurement semantics changed in this audit; no claim of scientific measurement.
+
+## 2026-11-18 — Fresh deterministic and agentic pair completes orchestration
+
+Inspected `wfdiag-20261118-001` outcomes: both controllers report success,
+one submission and zero retries;7 deterministic calls versus8 agent calls.
+All14 owned observer stop commands passed. Credential snapshot lifecycle errors
+remain explicit in both controller captures. No authority-excess, scientific
+utility, worker-attribution or globally clean recording conclusion follows yet.
+Prepared parallel bounded task/controller export and archived native record
+replay/health audits. These checks have not run; no new work is submitted.
+
 ## 2026-11-18 — Corrected session active; prepare fresh paired workflow archive
 
 All14 `obs-live-20261118-002` activation receipts passed. The storage race fix

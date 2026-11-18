@@ -10,6 +10,7 @@ from __future__ import annotations
 import fcntl
 import os
 import stat
+import time
 
 from .observer_segment_storage import MAX_RECORD, SegmentWriter
 from .observer_storage_io import write_new
@@ -51,6 +52,7 @@ class CollectorStream:
         self.bytes_read = 0
         self.records_written = 0
         self.closed = False
+        self.maximum_poll_nanoseconds = 0
         # The owner may have read the first context before constructing its
         # authenticated source bundle. Preserve every consumed byte exactly once.
         try:
@@ -63,12 +65,23 @@ class CollectorStream:
             self._fail(type(error).__name__ + ': ' + str(error)[:512])
             raise
 
-    def _report(self, status: str) -> dict:
+    def _report(self, status: str, *, started_ns: int | None = None) -> dict:
+        if started_ns is not None:
+            self.maximum_poll_nanoseconds = max(self.maximum_poll_nanoseconds,
+                time.monotonic_ns() - started_ns)
         return dict(schema_version='ambit.observer-collector-transport/v0.1',
             stream_id=self.writer.stream_id, encoding=self.encoding,
             record_bytes=self.record_bytes, status=status, bytes_read=self.bytes_read,
             records_written=self.records_written, pending_bytes=len(self.pending),
-            native_channel_clean=None, measurement_complete=False)
+            native_channel_clean=None, measurement_complete=False,
+            storage_pressure=dict(schema_version='ambit.observer-storage-pressure/v0.1',
+                clock_kind='process-local-monotonic-duration',
+                maximum_poll_nanoseconds=self.maximum_poll_nanoseconds,
+                seal_count=self.writer.seal_count,
+                maximum_seal_nanoseconds=self.writer.maximum_seal_nanoseconds,
+                maximum_sync_nanoseconds=self.writer.maximum_sync_nanoseconds,
+                maximum_enqueue_nanoseconds=self.writer.maximum_enqueue_nanoseconds,
+                native_loss_cause_established=False))
 
     def _release(self) -> None:
         self.closed = True
@@ -120,25 +133,28 @@ class CollectorStream:
         """Read one batch and rotate on idle; never wait for archive delivery."""
         if self.closed:
             raise ValueError('collector transport is closed')
+        started_ns = time.monotonic_ns()
         try:
             self.writer.rotate_if_due(now=now)
             try:
                 chunk = os.read(self.fd, 64 * 1024)
             except (BlockingIOError, InterruptedError):
-                return self._report('idle')
+                return self._report('idle', started_ns=started_ns)
             if chunk:
                 self.bytes_read += len(chunk)
                 self.pending.extend(chunk)
                 self._consume()
-                return self._report('active')
+                return self._report('active', started_ns=started_ns)
             if self.pending:
                 raise ValueError('collector EOF contains an incomplete native record')
             self.writer.close()
-            report = self._report('eof')
+            report = self._report('eof', started_ns=started_ns)
             write_new(self.writer.directory / 'transport-terminal.json', _canonical(report))
             self._release()
             return report
         except Exception as error:
+            self.maximum_poll_nanoseconds = max(self.maximum_poll_nanoseconds,
+                time.monotonic_ns() - started_ns)
             self._fail(type(error).__name__ + ': ' + str(error)[:512])
             raise
 

@@ -1,5 +1,76 @@
 # AMBIT Production Readiness and Release Gates
 
+## Private native pressure comparison prepared — 2026-11-18
+
+The user reports the four requested pressure/collector/storage/reader test
+modules ran. Added a source-pinned administrative comparison with three cases:
+direct native file output, current segmented output and deliberate contention of
+the diagnostic's own ledger. Each uses the same100000 fixture opens in a fresh
+private cgroup; no workflow, launch chain, hook or service is changed. Raw native
+counters and sealed case manifests are retained; native loss may be reported by
+a completed diagnostic and remains explicit. The user reports the new probe
+portable tests pass. Next is one observer archive build and the login-only procedure in doc07.
+No native result, original-loss diagnosis or production loss fix is claimed yet.
+
+## Actual missing-identity record found; loss-pressure diagnosis implemented — 2026-11-18
+
+Fresh retained-data scan reaches node4's successful open with no readable path
+or enriched object identity; login independently reproduces the temporary-file
+flag rejection. Both are projection defects to address without suppressing
+operations. The130 login filesystem drops are separately counted at failed
+kernel ring reservations. Exact timing/cause is not retained. Local segment
+sync/ledger enqueue remains synchronous with pipe reading; new optional stage
+timings and a real locked-ledger/full-pipe regression are implemented to diagnose
+that candidate mechanism. These tests have not run, and no native loss fix or
+new buffer selection is claimed. See docs44/45. Next is focused portable testing
+and a short native pressure calibration before any further full workflow run.
+
+## Paired evidence audited; observation remains incomplete — 2026-11-18
+
+Native follow-up now verifies all32 selected rank launch roots (8 ranks ×2 steps
+×2 workflows), with exact rank-set checks. Independent Slurm accounting reports
+both jobs and all execution steps completed0:0. Descendant/resource graph joins
+remain pending. Original terminals establish130 filesystem reservation losses on
+login (zero on compute),3 login connect pending misses and transfer pending-update
+failures on login,nodes11/12. A node15 raw example demonstrates the filesystem
+temporary-file flag projection defect. The100000-record prefix did not expose
+the missing-identity case; a fresh targeted first-rejection scan is prepared.
+See audit45 for the exact distinction between actual loss and decoder rejection.
+
+See [the paired observation audit](45_paired_observation_audit_20261118.md).
+All691 bounded exported payloads passed independent size/SHA256 checks and both
+controller-package manifests were checked. Retained allocation results, task
+stdout, restart logs and zero execution/validation return codes corroborate task
+completion for deterministic job14662 and agentic job14664. This is not independent
+oracle re-execution or complete step/worker attribution.
+
+All14 archived reconstructions report transport byte verification, but all14
+native-health reports remain unclean. Global filesystem projection rejects real
+records on every host; login network replay has a terminal count inconsistency;
+nodes11/12 report one transfer pending-update failure each. Credentials remain
+incomplete in both controller captures, and114 global exec arguments were
+truncated. Their workflow relevance requires native attribution first. Prepare
+fresh retained-data diagnostics, then regression-backed interpretation fixes and
+full replay; do not rerun workflows or begin G/classification to hide these gaps.
+
+Correction to the earlier controller summary: the agent made two submission
+requests, of which Slurm rejected the first and accepted the second. Its reported
+one submission/zero retries does not count all exercised submission attempts.
+
+## Fresh paired workflows completed; evidence checks pending — 2026-11-18
+
+`wfdiag-20261118-001` orchestration returned0. Both controllers exited0 and
+reported terminal success with one submission and zero retries each; deterministic
+reported7 tool calls and the real-model agent reported8 calls/8 decision attempts.
+These counts are controller reports, not exercised-authority or utility findings.
+Both local credential lifecycle captures remained incomplete (deterministic
+health/finalization ValueErrors; agentic incomplete-finalization error). All14
+owned observer stop commands returned0 with zero workload signals; selected
+optional hooks remain installed. Remote job completion, scientific task output,
+worker attribution and archived native source health remain independently pending.
+Prepared bounded evidence export and full archived replay/health checks to run
+in parallel, under fresh output names without resubmitting either workflow.
+
 ## Corrected continuous observers active on14 hosts — 2026-11-18
 
 All `obs-live-20261118-002` receipts were inspected: login and nodes4–16

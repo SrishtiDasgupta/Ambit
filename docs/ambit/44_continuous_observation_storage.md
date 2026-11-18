@@ -2,6 +2,50 @@
 
 Date: 2026-11-17.
 
+## Reader pressure diagnosis — 2026-11-18
+
+Native diagnostic wiring is now implemented in
+`deploy/ansible/observer_ingestion_pressure_v01.yml` and its pinned driver.
+It compares direct-file, ordinary segmented and deliberately ledger-contended
+recording using identical private-scope open loads and the existing collector.
+See doc07 for the exact build/invocation and diagnostic-only limits. The source
+checks and sealed outputs are implemented; the user reports the new probe tests
+pass. The native run has not executed. No bypass, buffer enlargement or change to the
+production commit path has been promoted as a loss fix.
+
+The paired run's original login filesystem terminal reports130 failed kernel
+ring reservations. The archive contains all successfully submitted bytes; that
+does not recover the130 unsubmitted operations. The terminal provides no loss
+timestamps, so attributing those failures to startup, disk, producer bursts or a
+particular workflow is not currently justified.
+
+Source inspection identifies a synchronous pressure path: a native collector
+writes its pipe from the ring-drain callback; `CollectorStream.poll` appends and
+seals segments on its input-reading thread; sealing synchronizes local data and
+metadata and enqueues into the shared SQLite ledger. A contended ledger can
+wait up to10 seconds. The archival copy is already independent, but local
+durability/indexing still delays this particular input reader. A filled pipe
+then delays the native ring consumer. This is a candidate mechanism, not a
+retrospective diagnosis of the130 reservations.
+
+New administrative `storage_pressure` metadata records maximum poll, segment
+seal, local file-sync and enqueue durations, plus completed seal count. Durations
+use local monotonic time; they are not cross-host event timestamps or workflow
+attribution evidence. No per-record logging or additional synchronization is
+introduced. Raw native bytes, descriptors, retention/acknowledgement rules and
+physical reserves are unchanged. Reports explicitly retain
+`native_loss_cause_established=false`. Historical reports lack this optional
+metadata and must not acquire fabricated zero timings during replay.
+
+The new pressure regression holds a real SQLite write transaction, waits for the
+reader's actual enqueue statement, fills a real nonblocking producer pipe, then
+releases the transaction and verifies exact byte/order replay from the archive.
+It characterizes synchronous backpressure and checks the diagnostic timings;
+it does not claim to fix native loss or qualify Linux throughput. The user
+reports the requested pressure/collector/storage/reader tests ran. Use a short
+native pressure calibration to compare source loss with these stage timings
+before changing the reader/commit architecture or selecting another buffer size.
+
 ## Stream bootstrap and worker readiness correction — 2026-11-18
 
 The retained node13 session001 helper stderr proves recovery encountered a

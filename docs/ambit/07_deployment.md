@@ -1,5 +1,78 @@
 # AMBIT Deployment Design
 
+## Private native ingestion-pressure diagnostic — 2026-11-18
+
+The paired session002 has stopped; do not reactivate it or submit another pair
+to diagnose its missing events. The new administrative
+`observer_ingestion_pressure_v01.yml` procedure tests only the filesystem
+collector/storage path on login, using fresh private diagnostic cgroups. It does
+not install hooks, edit services, run MPI, call Slurm or change any workflow's
+launch environment. Only its own test children/collectors/storage helpers may
+be stopped during cleanup. Temporary cgroups are removed only by nonrecursive
+`rmdir` after owned children exit; evidence remains.
+
+Before a native build, run the new probe's portable checks on the Mac:
+
+```bash
+.venv/bin/python -m pytest -q tests/ambit/test_observer_ingestion_pressure_probe.py
+```
+
+The user reports the pressure/collector/storage/reader and newly added probe
+checks pass. The probe checks verify request
+refusal, explicit diagnostic/loss semantics, actual worker execution and sealed
+case manifests; their regular-file cgroup stand-in is not Linux qualification.
+After testing and source transfer through the private Git remote, build on
+White Lion using a fresh label:
+
+```bash
+./scripts/prepare_slurm_observer_v01.sh 20261118-ingestion-pressure-001
+```
+
+This rebuilds the observer archive with the pressure timings. Existing native
+sensor/BPF artifacts are reused. No release staging, hook activation or persistent
+service restart is needed for this diagnostic. If the build label already exists,
+use a new label; never replace its contents.
+
+Create a fresh local inputs JSON containing:
+
+- `observer_pressure_id`: `obs-pressure-20261118-001` (or a fresh ID).
+- `observer_pressure_stage_id`: `obs-stage-20261118-cont-002`.
+- `observer_pressure_runtime`: the exact newly built
+  `/nfshome/user_srishti/Ambit/Ambit/build/slurm-observer-<label>/ambit-slurm-observer-v01.pyz`.
+- `observer_pressure_runtime_sha256`: the actual build output's archive digest.
+
+Do not substitute an earlier runtime hash or invent one. The play verifies the
+two reviewed timing source files inside the archive before starting any test.
+It copies as the NFS owning user into fresh root-owned input custody, verifies
+all inputs and the retained installed source profile, and requires at least2GiB
+free on local and archive filesystems before creating the test scope.
+
+Run from the Mac through the documented wrapper:
+
+```bash
+AMBIT_ANSIBLE_LIMIT=white-lion-login \
+  ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/observer_ingestion_pressure_v01.yml \
+  -e @temp/obs-pressure-20261118-001-inputs.json
+```
+
+Each of three cases uses four private load children with25000 read-only opens
+each against its own fixed fixture: direct native file output; current segmented
+recording/delivery; and segmented recording with a one-second write transaction
+held in **that test's own ledger**. This last case is an injected positive
+pressure control, not an alteration to an existing observer or workflow. All
+cases keep the selected4MiB kernel ring and existing native sensor binaries.
+Each retains original collector counters, independent load counts, runtime
+provenance and a sealed case manifest. The segmented cases additionally retain
+reader/seal/sync/enqueue timings and archived source receipts.
+
+The Mac receives `temp/<probe-id>-white-lion-login.json`. A completed diagnostic
+may report native loss; it explicitly does not qualify a workflow or establish
+the historical loss cause. Compare native counts and stage timings, and check
+`expected_operations_accounted` before interpreting any throughput difference.
+A case that cannot finish its owned load, collectors or archive publication
+fails the procedure. Preserve its ID and evidence; do not repeat it.
+
 Session `obs-live-20261118-002` is active on all14 selected hosts using
 `obs-stage-20261118-cont-002`. Before paired preparation, the workflow archive
 must include the storage-aware `controller_profiles_from_release` compatibility

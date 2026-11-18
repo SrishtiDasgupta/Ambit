@@ -405,6 +405,12 @@ class SegmentWriter:
         self.lock=threading.RLock();self.ordinal=0;self.count=0;self.segment_count=0
         self.fd=None;self.opened_at=time.monotonic();self.bytes=0;self.records=0
         self.closed=False;self.failed=False
+        # Administrative timings only. No extra per-record I/O or event identity
+        # is introduced; they cannot establish why a native record was lost.
+        self.seal_count = 0
+        self.maximum_seal_nanoseconds = 0
+        self.maximum_sync_nanoseconds = 0
+        self.maximum_enqueue_nanoseconds = 0
 
     def append(self, record: bytes) -> None:
         if not isinstance(record,bytes) or not 0<len(record)<=MAX_RECORD:
@@ -442,19 +448,34 @@ class SegmentWriter:
 
     def _seal(self) -> None:
         if self.fd is None: return
+        started = time.monotonic_ns()
         try:
-            os.fchmod(self.fd,0o400);os.fsync(self.fd);os.close(self.fd);self.fd=None
+            sync_started = time.monotonic_ns()
+            try:
+                os.fchmod(self.fd,0o400);os.fsync(self.fd);os.close(self.fd);self.fd=None
+            finally:
+                self.maximum_sync_nanoseconds = max(self.maximum_sync_nanoseconds,
+                    time.monotonic_ns() - sync_started)
             descriptor=dict(schema_version=SCHEMA,stream_id=self.stream_id,ordinal=self.ordinal,
                 first_record=self.count-self.records,record_count=self.records,bytes=self.bytes,
                 payload_sha256=self.digest.hexdigest(),source_context=self.context,measurement_complete=False)
             target=self.store.payload_path(descriptor)
             os.link(self.active,target,follow_symlinks=False);self.active.unlink();_sync(self.directory)
             _write_new(self.directory/f'{self.ordinal:020d}.segment.json',_canonical(descriptor))
-            self.store.enqueue(descriptor)
+            enqueue_started = time.monotonic_ns()
+            try:
+                self.store.enqueue(descriptor)
+            finally:
+                self.maximum_enqueue_nanoseconds = max(self.maximum_enqueue_nanoseconds,
+                    time.monotonic_ns() - enqueue_started)
             self.ordinal+=1;self.segment_count+=1
+            self.seal_count += 1
         except BaseException:
             self.failed=True
             raise
+        finally:
+            self.maximum_seal_nanoseconds = max(self.maximum_seal_nanoseconds,
+                time.monotonic_ns() - started)
 
     def close(self) -> dict:
         with self.lock:

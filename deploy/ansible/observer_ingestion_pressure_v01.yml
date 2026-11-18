@@ -1,0 +1,161 @@
+---
+- name: Diagnose native filesystem ingestion pressure in fresh private test scopes
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    observer_pressure_root: '/var/lib/ambit/qualification-evidence/{{ observer_pressure_id }}'
+    observer_pressure_mac: '{{ playbook_dir }}/../../temp/{{ observer_pressure_id }}-{{ inventory_hostname }}.json'
+    observer_pressure_selected: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_pressure_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+    observer_pressure_configuration:
+      probe_id: '{{ observer_pressure_id }}'
+      output_parent: /var/lib/ambit/qualification-evidence
+      archive_parent: /nfshome
+      profile: '{{ observer_pressure_selected.capture_profile }}'
+  tasks:
+    - name: Require one explicit diagnostic host and pinned fresh Python build
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - observer_pressure_id is match('^obs-pressure-[a-z0-9-]{1,35}$')
+          - observer_pressure_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - observer_pressure_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/slurm-observer-[A-Za-z0-9._-]+/ambit-slurm-observer-v01.pyz$')
+          - observer_pressure_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - observer_pressure_selected.schema_version == 'ambit.slurm-observer-release/v0.2'
+          - observer_pressure_selected.capture_profile.filesystem_ring_capacity_bytes == 4194304
+
+    - name: Inspect fresh remote input and result destinations
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop:
+        - '{{ observer_pressure_root }}'
+        - '{{ observer_pressure_root }}-inputs'
+      register: observer_pressure_old
+
+    - name: Inspect fresh Mac result destination
+      ansible.builtin.stat:
+        path: '{{ observer_pressure_mac }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: observer_pressure_old_mac
+
+    - name: Refuse diagnostic ID or receipt reuse
+      ansible.builtin.assert:
+        that:
+          - not observer_pressure_old_mac.stat.exists
+          - observer_pressure_old.results | selectattr('stat.exists') | list | length == 0
+
+    - name: Create only the fresh private administrative input directory
+      ansible.builtin.file:
+        path: '{{ observer_pressure_root }}-inputs'
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Copy bounded runtime bytes as their NFS owning user without Ansible user switching
+      ansible.builtin.shell: |
+        set -euo pipefail
+        set -o noclobber
+        umask 077
+        /usr/bin/timeout 60 /usr/sbin/runuser -u user_srishti -- /usr/bin/head -c 67108865 -- {{ observer_pressure_runtime | quote }} > {{ (observer_pressure_root + '-inputs/runtime.pyz') | quote }}
+      args:
+        executable: /bin/bash
+
+    - name: Protect copied runtime before verification or execution
+      ansible.builtin.file:
+        path: '{{ observer_pressure_root }}-inputs/runtime.pyz'
+        owner: root
+        group: root
+        mode: '0444'
+
+    - name: Stage exact diagnostic implementation
+      ansible.builtin.copy:
+        src: files/observer_ingestion_pressure_v01.py
+        dest: '{{ observer_pressure_root }}-inputs/probe.py'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Stage the request separately from any selected observer release
+      ansible.builtin.copy:
+        content: '{{ observer_pressure_configuration | to_json }}'
+        dest: '{{ observer_pressure_root }}-inputs/configuration.json'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Verify source pins and run only private administrative pressure controls
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib,json,os,runpy,stat,sys,zipfile
+            from pathlib import Path
+            root,runtime_pin,probe_pin,configuration_pin,reader_pin,writer_pin,release_id=sys.argv[1:]
+            root=Path(root)
+            for parent in (root,*root.parents):
+                info=parent.lstat()
+                if not stat.S_ISDIR(info.st_mode) or info.st_uid!=0 or info.st_mode&0o022:
+                    raise ValueError('unsafe pressure input ancestry')
+            for name,pin in (('runtime.pyz',runtime_pin),('probe.py',probe_pin),('configuration.json',configuration_pin)):
+                fd=os.open(root/name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+                try:
+                    before=os.fstat(fd)
+                    if not stat.S_ISREG(before.st_mode) or before.st_uid!=0 or before.st_nlink!=1 or stat.S_IMODE(before.st_mode)!=0o444:
+                        raise ValueError('unsafe pressure input')
+                    digest=hashlib.sha256()
+                    with os.fdopen(os.dup(fd),'rb') as source:
+                        for block in iter(lambda:source.read(1048576),b''):digest.update(block)
+                    after=os.fstat(fd)
+                    fields=('st_dev','st_ino','st_size','st_mtime_ns','st_ctime_ns')
+                    if any(getattr(before,key)!=getattr(after,key) for key in fields) or digest.hexdigest()!=pin:
+                        raise ValueError('pressure input changed or pin disagrees')
+                finally:os.close(fd)
+            with zipfile.ZipFile(root/'runtime.pyz') as archive:
+                for name,pin in (('src/ambit/observer_collector_stream.py',reader_pin),('src/ambit/observer_segment_storage.py',writer_pin)):
+                    if hashlib.sha256(archive.read(name)).hexdigest()!=pin:
+                        raise ValueError('pressure runtime does not contain the reviewed timing implementation')
+            sys.path.insert(0,str(root/'runtime.pyz'))
+            from src.ambit.slurm_observer_release import verify_release
+            selected=verify_release(Path('/opt/ambit/slurm-observer')/release_id)
+            configuration=json.loads((root/'configuration.json').read_bytes())
+            if selected['capture_profile']!=configuration['profile']:
+                raise ValueError('pressure source profile differs from retained installed release')
+            sys.argv=[str(root/'probe.py'),'--configuration',str(root/'configuration.json'),'--configuration-sha256',configuration_pin]
+            runpy.run_path(str(root/'probe.py'),run_name='__main__')
+          - '{{ observer_pressure_root }}-inputs'
+          - '{{ observer_pressure_runtime_sha256 }}'
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/files/observer_ingestion_pressure_v01.py", rstrip=False) | hash("sha256") }}'
+          - '{{ observer_pressure_configuration | to_json | hash("sha256") }}'
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/observer_collector_stream.py", rstrip=False) | hash("sha256") }}'
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/observer_segment_storage.py", rstrip=False) | hash("sha256") }}'
+          - '{{ observer_pressure_selected.release_id }}'
+      async: 600
+      poll: 2
+      register: observer_pressure_execution
+
+    - name: Save diagnostic counters without promoting them to a measurement
+      ansible.builtin.copy:
+        content: '{{ observer_pressure_execution.stdout }}'
+        dest: '{{ observer_pressure_mac }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report the diagnostic and its limits
+      ansible.builtin.debug:
+        msg:
+          - 'report={{ observer_pressure_mac }}'
+          - 'no workflow jobs submitted; no Slurm, Apptainer, SPANK or service configuration changed'
+          - 'the final case deliberately contends its own test ledger; original loss cause remains unproved'

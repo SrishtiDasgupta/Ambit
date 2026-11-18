@@ -1,5 +1,18 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Optional storage pressure diagnostics — 2026-11-18
+
+Collector transport v0.1 and recording-report v0.2 may include the optional
+administrative `storage_pressure` object, versioned separately as
+`ambit.observer-storage-pressure/v0.1`. It contains nonnegative integer maximum
+poll/seal/sync/enqueue durations in nanoseconds, completed seal count, clock kind
+`process-local-monotonic-duration`, and `native_loss_cause_established=false`.
+This is no native record, source identity, segment or authority schema change.
+Historical reports without this object remain supported; absence is unknown
+timing, not zero stall. It does not change native clean/incomplete decisions.
+New regression checks use real SQLite contention, pipe saturation and exact
+archive replay; portable execution and subsequent native calibration are pending.
+
 Paired passive preparation accepts exact legacy and storage-aware observer release
 recipes. `controller_profiles_from_release` rebuilds the declared storage policy
 and optional buffer selection before mapping immutable artifact paths. The mapped
