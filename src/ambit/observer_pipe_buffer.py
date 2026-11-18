@@ -83,7 +83,22 @@ class CollectorPipeBuffer:
     def read(self) -> bytes:
         with self.condition:
             if self.chunks:
-                chunk = self.chunks.popleft()
+                # A producer's individual write/read sizes are not an output
+                # batch boundary. Consume up to64KiB already queued, without
+                # waiting for new bytes, so backlog becomes full storage writes
+                # rather than thousands of tiny poll/append transactions.
+                parts = []
+                remaining = 65536
+                while self.chunks and remaining:
+                    head = self.chunks.popleft()
+                    if len(head) > remaining:
+                        parts.append(head[:remaining])
+                        self.chunks.appendleft(head[remaining:])
+                        remaining = 0
+                    else:
+                        parts.append(head)
+                        remaining -= len(head)
+                chunk = b''.join(parts)
                 self.queued -= len(chunk)
                 self.condition.notify_all()
                 return chunk

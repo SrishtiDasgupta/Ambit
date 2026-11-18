@@ -1,5 +1,18 @@
 # Paired observation audit — 2026-11-18
 
+## Pressure003 remains incomplete
+
+The fresh native pressure report accounts for100000 operations in each case.
+It reports0 direct-file losses,45761 segmented losses and47188 losses under
+deliberate ledger contention. Both segmented queues hit16MiB; this is not a
+clean-source result. Ordinary storage wrote about5 records per batch because
+the buffer returned one small original pipe chunk at a time. A correction now
+combines only already queued bytes into up-to64KiB consumer batches. The user
+reports the five requested portable modules pass; native verification remains
+pending. See doc44 for counts, timing and limits.
+None of these stress counts establishes the earlier paired workflows' loss rate
+or retroactively repairs their missing events.
+
 ## Native pressure comparison completed; correction awaits verification
 
 Inspected `temp/obs-pressure-20261118-002-white-lion-login.json`. All three

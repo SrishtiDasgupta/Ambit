@@ -1,5 +1,12 @@
 # Instrument correction plan — 2026-11-13
 
+Immediate checkpoint: pressure003 improved segmented loss counts but both
+segmented queues still saturated. Corrected the buffer's one-small-chunk delivery
+to combine up to64KiB already queued, preserving the16MiB bound and all raw bytes.
+The user reports the five requested pipe-buffer and adjacent ingestion/recording
+test modules pass. Next is a fresh Python build and same-recipe native pressure comparison. No workflow rerun or
+clean-source claim until that gate passes; do not compensate by hiding counters.
+
 Current next step: pressure002 completed and demonstrates a storage drain
 bottleneck under a controlled burst (details doc44). Bounded independent pipe
 read-ahead and batched writes are now implemented; the user reports the seven

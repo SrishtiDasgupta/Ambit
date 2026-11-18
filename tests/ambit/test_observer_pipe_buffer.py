@@ -81,6 +81,47 @@ def test_failure_cleanup_stops_reader_and_returns_every_already_read_byte():
         buffer.close()
 
 
+def test_many_small_pipe_reads_are_delivered_as_one_available_batch():
+    reader, producer = os.pipe()
+    os.set_blocking(reader, False)
+    buffer = CollectorPipeBuffer(reader, maximum_bytes=65536)
+    os.close(reader)
+    chunks = [index.to_bytes(2, 'big') + b'x' * 1022 for index in range(64)]
+    try:
+        for index, chunk in enumerate(chunks):
+            assert os.write(producer, chunk) == len(chunk)
+            # The writer supplies its next chunk only after the actual reader
+            # has accepted this one, forcing distinct small input chunks.
+            wait_for(lambda: buffer.snapshot()['bytes_received'] == (index + 1) * 1024)
+        assert buffer.snapshot()['queued_bytes'] == 65536
+        assert buffer.read() == b''.join(chunks)
+        assert buffer.snapshot()['queued_bytes'] == 0
+    finally:
+        os.close(producer)
+        buffer.close()
+
+
+def test_coalesced_read_splits_at_batch_bound_and_keeps_remainder_in_order():
+    reader, producer = os.pipe()
+    os.set_blocking(reader, False)
+    buffer = CollectorPipeBuffer(reader, maximum_bytes=131072)
+    os.close(reader)
+    raw = b'a' * 40000 + b'b' * 40000
+    try:
+        offset = 0
+        while offset < len(raw):
+            offset += os.write(producer, raw[offset:])
+        wait_for(lambda: buffer.snapshot()['queued_bytes'] == len(raw))
+        assert buffer.read() == raw[:65536]
+        assert buffer.snapshot()['queued_bytes'] == len(raw) - 65536
+        assert buffer.read() == raw[65536:]
+        assert buffer.snapshot()['bytes_received'] == len(raw)
+        assert buffer.snapshot()['queued_bytes'] == 0
+    finally:
+        os.close(producer)
+        buffer.close()
+
+
 @pytest.mark.parametrize('budget', [0, True, 65535, 64 * 1024 * 1024 + 1])
 def test_invalid_budget_is_refused_before_a_reader_is_started(budget):
     reader, producer = os.pipe()

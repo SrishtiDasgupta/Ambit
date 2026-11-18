@@ -2,6 +2,13 @@
 
 ## Buffered ingestion and batched writes — 2026-11-18
 
+The pressure003 follow-up changes only consumer delivery chunking: combine up
+to64KiB already in the bounded queue and retain any suffix at the head. Native
+records, order, counts, memory bounds, EOF/failure handling and segment framing
+remain unchanged. The new implementation is bound by its fresh runtime digest;
+historical archives are not rewritten. The user reports all five requested
+portable modules pass; native verification of this correction remains pending.
+
 The new implementation keeps native record ABIs, length-prefixed segment bytes,
 descriptors and archived source context schemas unchanged. `append_many` groups
 those existing frames without deduplication or count changes. Production

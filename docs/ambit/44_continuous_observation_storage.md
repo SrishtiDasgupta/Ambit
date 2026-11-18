@@ -2,6 +2,33 @@
 
 Date: 2026-11-17.
 
+## Pressure003: partial improvement, queue batching correction pending — 2026-11-18
+
+Inspected `obs-pressure-20261118-003-white-lion-login.json` and checked all
+native submitted/lost/written counts against the independent100000-open loads.
+Direct output reports zero losses in this trial; ordinary segmented output
+reports45761 (previous64807), and deliberate ledger contention47188
+(previous68968). Both segmented queues reached the unchanged16MiB budget and
+recorded waiting. Ordinary maximum poll101.51ms/seal92.08ms and forced
+enqueue346.40ms remain explicit. This is a partial improvement, not a passed
+clean-source gate. Different load durations and a single trial prohibit treating
+the counts as a general performance ratio or the earlier workflows' loss rate.
+
+The ordinary case wrote54239 records using10755 storage write batches (about5
+records per write). Inspection found that the pipe buffer returned one original
+small read chunk at a time even when it had a large backlog, undermining the
+batched writer. Corrected it to combine up to64KiB of **already queued** bytes
+per consumer read. This introduces no fill timer, waiting for events, larger
+memory budget or changed record/segment format. A split chunk retains its suffix
+at the head of the queue, preserving byte order and exact counts.
+
+New real-pipe tests force64 separate1024-byte reads into the queue, require their
+single available64KiB delivery, and check an80000-byte queue across the batch
+boundary. The user reports all five requested pipe-buffer/pressure/transport/
+reader/continuous-capture test modules pass. Next is a fresh Python bundle and
+same-recipe native comparison; native sensor
+code remains unchanged. Do not promote pressure003 or rerun workflows as clean.
+
 ## Native pressure002 result and bounded ingestion correction — 2026-11-18
 
 Inspected the completed, source-bound native diagnostic on login. Each private

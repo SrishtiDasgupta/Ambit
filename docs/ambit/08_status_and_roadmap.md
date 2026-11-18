@@ -1,5 +1,23 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — Available-byte batching correction passes portable checks
+
+The user reports all five requested pipe-buffer, pressure, collector transport,
+recording-worker and continuous-capture test modules pass. These cover coalescing
+distinct small pipe chunks and preserving the suffix at the64KiB batch boundary.
+Next is a fresh observer Python bundle and the unchanged native pressure cases
+under a fresh ID. No native improvement, clean-source promotion or workflow
+rerun is claimed; memory bounds and native artifacts remain unchanged.
+
+## 2026-11-18 — Pressure003 still loses records; correct queued chunk delivery
+
+Inspected pressure003:0 direct losses,45761 segmented and47188 forced-ledger,
+with all100000 attempts accounted for and both16MiB queues saturated. Ordinary
+storage averaged about5 records/write. Corrected the missed small-chunk consumer
+boundary to combine up to64KiB already queued, with real-pipe separate-chunk and
+boundary/order regressions. These checks/native repetition are pending. No larger
+buffer, changed native sensor, workflow run or clean-source promotion.
+
 ## 2026-11-18 — Bounded ingestion correction passes portable checks
 
 The user reports all seven requested pipe-buffer, pressure, transport, segment

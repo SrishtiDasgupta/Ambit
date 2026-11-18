@@ -1,5 +1,18 @@
 # AMBIT Production Readiness and Release Gates
 
+## Pressure003 improves counts but does not pass; small-chunk correction passes portable tests — 2026-11-18
+
+All100000 operations per case remain accounted for. Native losses were0 direct,
+45761 segmented and47188 ledger-contended; both segmented queues filled16MiB.
+Ordinary storage averaged about5 records per write despite queued backlog.
+The buffer still returned one small producer chunk per consumer call. Corrected
+it to combine already queued bytes up to64KiB without waiting for more input or
+increasing memory. The user reports all five requested pipe-buffer, pressure,
+transport, reader and continuous-capture test modules pass. Next is a fresh
+Python bundle/native comparison; native improvement is not yet established.
+This is partial progress, not a clean-source, workflow or universal throughput
+claim. No C/BPF, workflow or production activation changes are made.
+
 ## Pressure002 demonstrates ingestion bottleneck; correction unverified — 2026-11-18
 
 All three native100000-open diagnostic loads are accounted for by submitted
