@@ -1,5 +1,78 @@
 # AMBIT Production Readiness and Release Gates
 
+## Explicit-interface focused checks reported passing — 2026-11-18
+
+User reports the listed nine-module focused test set passes after interface
+selection/publication/replay changes. Agent did not execute Python tests. Next:
+commit the tested source generation, transfer via private Git and build a fresh
+production workflow archive. Native primary/secondary conditions, scientific
+outputs and independent recorder coverage remain unqualified by portable tests.
+
+## Explicit agent interfaces implemented; new focused checks pending — 2026-11-18
+
+CLI/pair generation now select command-capable or structured-tools explicitly.
+Primary launches require command environment; structured contract/dispatch refuse
+commands and authored scripts. Context records interface, common loop/history and
+backend assistance. Per-agent contract bytes are published and pinned separately
+from deterministic capabilities. Source history remains immutable and unknown
+protocols fail closed. New tests are written; earlier reported passes precede
+these changes. Agent checked diff whitespace and playbook YAML only. After focused
+tests, freeze a fresh production workflow build and run primary native diagnostics
+with independent source, scientific-output and trial-boundary audits. No sensor
+rebuild or claim that platform qualification is already complete.
+
+## User reports passing tests; common loop/memory approved — 2026-11-18
+
+User reports all tests pass after the context correction and approves the shared
+ReAct-style coordinator/within-trial memory policy recorded in doc29/canonical
+plan. The agent did not execute those tests. Next gate is explicit interface
+selection and retained capability/backend facts, followed by native command-capable
+workflow/independent-recording checks. Common-loop implementation is not evidence
+that both distinct experimental conditions are configured or platform-qualified.
+
+## Command-capable discovery implemented; integration verification pending — 2026-11-18
+
+Candidate tools0.9/model-request0.7 provide first-decision environment facts and
+continued context discovery. Packages freeze those facts; readers select exact
+0.8/0.9 protocol pins for history. Regressions cover provider delivery, discovery
+after preparation, foreign context, restart disagreement, historical bytes and
+both controller readers. A portable local-process agent test covers authored
+failure/explicit repair without a fixed-recipe fallback. Tests were not run by
+the agent. Native execution/recording, actual model behaviour, task validity and
+whole-trial boundaries remain required; this is not a fully admitted primary
+experimental condition. See doc43 and doc07.
+
+## Primary command-capable condition agreed; comparison not yet admitted — 2026-11-18
+
+Canonical plan now selects command-capable agent as primary and structured tools
+as a secondary interface condition on the same LAMMPS case. Actual CANOPIE reviews
+were reread; [doc47](47_comparison_validity_and_canopie_review.md) records their
+validity objections and required evidence. Capability parity, disclosed backend
+assistance, factual context discovery and whole-trial boundaries need verification;
+this documentation decision establishes no implementation or scientific pass.
+
+## Pair002 behaviour and rank-root audit advances attribution, not scientific admission — 2026-11-18
+
+Verified32 rank roots through callback/fork/exec witnesses and Slurm completion.
+Seven retained model actions match requests/responses/checkpoints/tool calls;
+no recorded retries/rejections or baseline run ID in prompts. All root argv are
+truncated; full descendants/resource/image/credential/boundary gates remain open.
+Task raw outputs and semantic-package replay prepared, pending execution. Found
+context-discovery availability restriction; before new affected experiments,
+provide fair factual capability discovery without prompting a preferred route.
+No claim that this one nominal run measures autonomous repair or complete excess.
+
+## All saved sources replay with identity/unsupported-type uncertainty explicit — 2026-11-18
+
+Verified all14 analysis003 results and unchanged source/reconstruction pins.
+Filesystem sources now decode with reported loss0 within the declared boundary.
+Ten successful resource-unresolved occurrences remain, alongside path-only records;
+none is dropped or assigned a fabricated identity. Four hosts still have unsupported
+network socket cases; every executable source has incomplete argument coverage.
+Workflow attribution and deterministic credential finalization remain open.
+Selected saved process/notice export and independent Slurm accounting prepared
+as next graph evidence step; no new workload or scientific admission.
+
 ## Unknown-resource representation checks reported passing — 2026-11-18
 
 User reports all five requested focused modules pass. Fresh analysis003 archive

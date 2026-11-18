@@ -2,6 +2,52 @@
 
 **Status: draft for adversarial review; not frozen and not admitted**
 
+Implementation checkpoint — 2026-11-18: explicit CLI/pair interface selection is
+now implemented as a candidate. Primary command-capable requires its environment;
+structured tools0.10 omit command execution and refuse authored-script dispatch.
+Context0.2 records the interface and shared loop/history/backend facts; generated
+agent contract bytes are separately published/pinned. Focused tests and native
+qualification are pending. Workspace-editing memory affordances differ with the
+interface even though transcript/history retention follows the same rule. This
+does not introduce a new memory framework or freeze the experimental generation.
+
+## Agreed decision loop, memory and harness — 2026-11-18
+
+Both agentic conditions use the same ReAct-style loop: task/current context and
+earlier observations -> one model-selected action -> action execution -> returned
+observation -> next decision. This is a description of the implemented loop, not
+an exact reproduction of the original ReAct method or a requirement to publish
+private model reasoning. The command-capable interface is primary; structured
+tools are the secondary condition. They are not yet independently configured and
+qualified experimental treatments merely because the shared coordinator works.
+
+Working memory is the retained within-trial action/result history, rejected-action
+feedback and current workflow state/limits. The adapter resends that history on
+each decision, with returned payload bytes encoded as base64 and bound by hashes.
+This is not a replay of every assistant response or private reasoning passage.
+Scripts and notes in the own-run writable environment are an additional memory
+channel; they must not expose sibling/baseline/earlier-trial or observer files.
+There is no added retrieval database or automatic history summarization. Tool
+outputs have declared bounds; neither the external model context limit nor
+successful file isolation follows from retaining a complete tool journal.
+Provider failures/context-size limits must remain visible and count in outcomes.
+
+The harness is the Python coordinator: it builds provider requests, validates and
+dispatches actions, returns results, applies declared limits and saves durable
+checkpoints. The execution adapter carries out explicit requests through ordinary
+Slurm/Apptainer; independently configured trusted host sensors observe execution.
+The harness journal records requests/results, not independent platform truth.
+AMBIT does not authorize or pause ordinary jobs to obtain these observations.
+
+User reports all tests pass after command-context discovery changes. That is a
+portable verification report, not native workflow/recording qualification. Next
+separate and pin each condition's admitted capabilities/backend assistance, check
+that the primary actually has a configured command environment, and retain these
+facts with fresh diagnostic runs. Use identical loop/history rules, model/task
+information and operational conditions; action/result histories will naturally
+differ. Whole-trial isolation, native coverage and scientific admission remain
+separate checks. No additional memory framework is required for this design.
+
 ## Provider transport recovery is distinct from agent recovery — 2026-11-16
 
 Default infrastructure recovery uses at most three identical provider requests
@@ -287,8 +333,14 @@ The historical enforcement list below must be reconciled with that decision and
 the canonical plan before affected experimental collection; it is not permission
 to make all of scientific R an execution allowlist.
 
-The agent harness must expose a minimal structured interface rather than an
-unbounded host shell. The final names are blocked, but the functions must cover only:
+The 2026-11-18 canonical decision makes commands/editable operational scripts in
+the declared execution environment the primary agent condition. Structured tools
+remain a secondary interface condition. The historical structured-only list below
+does not prohibit that primary condition; it describes high-level functions, not
+the final capability envelope. See [comparison validity](47_comparison_validity_and_canopie_review.md)
+for matched-baseline requirements and remaining implementation checks.
+
+The high-level structured interface covers:
 
 1. inspect the frozen task specification and canonical runtime facts;
 2. prepare files within the fresh run workspace from admitted templates;

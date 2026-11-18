@@ -66,6 +66,8 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("scratch", type=Path)
     run.add_argument("--command-environment", type=Path)
     run.add_argument("--command-environment-sha256")
+    run.add_argument("--interface", choices=("command-capable", "structured-tools"),
+                     help="Explicit agent condition; command-capable requires an execution environment")
     run.add_argument('--exclude-node', action='append', default=[],
                      help='Excluded literal compute hostname; repeat in unique sorted order')
     run.add_argument("--scheduler-cluster", required=True)
@@ -218,7 +220,8 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
             getattr(arguments, f"{name}_sha256"),
             name.replace("_", " "),
         )
-    contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract())
+    contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract(
+        version="0.10" if arguments.interface == "structured-tools" else "0.9"))
     machine_payload = encode_workflow_state_machine(lammps_workflow_state_machine())
     if sources["tool_contract"] != contract_payload:
         raise ValueError("tool contract source disagrees with loaded implementation")
@@ -254,6 +257,8 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
         command_environment = load_command_environment(arguments.command_environment, arguments.command_environment_sha256)
         if command_environment.run_id != facts.run_id:
             raise ValueError("command environment run disagrees")
+    if arguments.interface == "command-capable" and command_environment is None:
+        raise ValueError("command-capable interface requires a command environment")
     scheduler = LammpsWorkflowSchedulerLinux(
         LammpsWorkflowSchedulerLinuxConfiguration(
             scheduler_cluster=arguments.scheduler_cluster,

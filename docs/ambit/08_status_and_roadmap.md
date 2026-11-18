@@ -1,5 +1,73 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-18 — User reports explicit-interface tests passing
+
+The requested focused nine-module test command passes according to the user.
+Prepare the scoped commit and fresh primary workflow build; no native deployment,
+model call or workflow submission was performed by the agent. Existing recording,
+scientific validity and trial-boundary audits remain required.
+
+## 2026-11-18 — Make interface selection explicit and replayable
+
+Added CLI/pair condition selection, structured contract0.10, script-bypass refusal
+and context0.2 capability/loop/history/backend disclosure. New pairs default
+explicitly to primary commands; per-agent contract is published and pinned without
+changing worker boundary or deterministic capability source. Existing config and
+context forms retain historical readers. Regression tests written before changes
+and expanded for provider messages, package replay and actual contract publication.
+Diff checks and Ruby YAML parse pass; Python/native tests were not run by agent.
+Next is focused user checks and fresh primary workflow build/native observation.
+
+## 2026-11-18 — Accept shared agent loop/memory and reported test pass
+
+User reports all tests pass and agrees both agentic interfaces share the same
+ReAct-style model/action/observation loop and own-trial history/workspace memory.
+Recorded coordinator/execution/independent-observer boundaries in doc29 and the
+canonical plan. No new database, memory summarizer or orchestration framework.
+Explicit condition selection/capability evidence and native workflow checks remain
+next; no new build, cluster action or scientific admission performed here.
+
+## 2026-11-18 — Implement factual command context and historical protocol replay
+
+Candidate tool contract0.9 expands read-only context availability; model request0.7
+carries frozen environment facts from turn1. Agent packages retain those bytes;
+both controller readers select exact historical0.8 or current0.9 protocol pins.
+Tests written before behaviour changes and expanded for real local script
+authoring/failure/repair, snapshots, provider delivery, foreign context, restart
+refusal and historical protocol/package replay. No Python/tests, native build,
+cluster deployment or workflow was run by the agent. This fixes discovery, not
+the remaining source-coverage/scientific-admission obligations.
+
+## 2026-11-18 — Reread CANOPIE reviews and define the primary interface comparison
+
+Recorded user's primary command-capable agent and secondary structured-tool
+condition in canonical plan. Doc47 maps actual review criticisms to admission
+checks, including contamination, task/reference validity, counting, budgets and
+selective reporting. Deterministic comparison requires common capabilities and
+information plus disclosed backend work; no claim of inherent model superiority.
+Next correction is factual context discovery after pending saved-output checks.
+Documentation only; no tests, workflow submission or native qualification run.
+
+## 2026-11-18 — Review full model/tool chain and corroborate32 rank roots
+
+All selected export bytes verify. Accounting completes jobs14666/14667 and32
+rank-entry witnesses join unique native fork/exec lifetimes; parent/child callback
+order is concurrent. Seven provider actions match transcript/tool payload/checkpoint
+records and retained prompt histories. Agent chose fixed backend route; no repair
+or authored command. Found command-context discovery becomes unavailable after
+prepare. Doc46 records findings/limits, and fresh scientific-output/semantic-package
+export is prepared. No new run, prompt change or scientific completeness claim.
+
+## 2026-11-18 — All fourteen saved source sets replay; move to attributed graph evidence
+
+Reviewed analysis003 results with identical evidence pins: all sources replay,
+filesystem18152845 occurrences retained with declared-boundary loss0. Ten
+successful opens have unknown resources; unsupported socket types remain on four
+hosts and argv/credentials remain incomplete. Saved review binds report hashes.
+Prepared selected process/success/notice export plus independent sacct for14666/
+14667; no new collection. Graph membership must be corroborated before interpreting
+whole-host counts as workflow authority.
+
 ## 2026-11-18 — Unknown-successful-resource regression suite passes
 
 User reports all five focused modules pass. Prepare scoped commit and separate

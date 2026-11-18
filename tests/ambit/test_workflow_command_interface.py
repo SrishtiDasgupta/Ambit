@@ -22,7 +22,7 @@ def test_execution_context_does_not_mislabel_extended_facts_as_the_old_schema():
     harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=CommandBackend())
     response = harness.execute(call(harness, WorkflowToolName.GET_RUN_CONTEXT))
     document = json.loads(response.payload)
-    assert document['schema_version'] == 'ambit.workflow-execution-context/v0.1'
+    assert document['schema_version'] == 'ambit.workflow-execution-context/v0.2'
     assert document['runtime_facts']['run_id'] == runtime_facts().run_id
     assert document['command_environment'] is None
 

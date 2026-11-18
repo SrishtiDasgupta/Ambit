@@ -47,7 +47,9 @@ def _path(value: object) -> bool:
 
 
 def validate_configuration(cfg: dict) -> None:
-    if (not isinstance(cfg, dict) or set(cfg) != _FIELDS or cfg['schema_version'] not in (SCHEMA,PASSIVE_SCHEMA)
+    if (not isinstance(cfg, dict) or set(cfg) not in (_FIELDS, _FIELDS | {'agent_interface'})
+            or cfg.get('agent_interface', 'command-capable') not in ('command-capable', 'structured-tools')
+            or cfg['schema_version'] not in (SCHEMA,PASSIVE_SCHEMA)
             or not isinstance(cfg['pair_id'], str) or re.fullmatch(r'wfdiag-[a-z0-9-]{1,48}', cfg['pair_id']) is None
             or any(not _path(cfg[k]) for k in ('asset_root', 'data_root', 'api_key_file'))
             or cfg['asset_root'] != '/opt/ambit/workflow-pair/' + cfg['pair_id']
@@ -87,6 +89,17 @@ def check_passive_submission_host(cfg: dict) -> None:
     require_optional_stack(payload,Path(cfg['sources']['passive-hook']['path']))
 
 
+def agent_contract_payload(cfg: dict) -> bytes:
+    """Generate the exact independently pinned agent capability document."""
+    from .lammps_workflow_protocol import lammps_workflow_tool_contract
+    from .storage.json_workflow_tool_protocol import encode_workflow_tool_contract
+    interface = cfg['agent_interface']
+    if interface not in ('command-capable', 'structured-tools'):
+        raise ValueError('unsupported agent interface')
+    return encode_workflow_tool_contract(lammps_workflow_tool_contract(
+        version='0.10' if interface == 'structured-tools' else '0.9'))
+
+
 def observation_run_plans(cfg: dict, *, now: datetime | None = None) -> tuple[ProductionNativeRunPlan,...]:
     """Harness metadata for controller evidence, never a Slurm execution grant."""
     validate_configuration(cfg)
@@ -96,7 +109,9 @@ def observation_run_plans(cfg: dict, *, now: datetime | None = None) -> tuple[Pr
     created=now if now is not None else datetime.now(timezone.utc)
     return tuple(ProductionNativeRunPlan(run_id=cfg['pair_id']+'-'+role,cluster_name=cfg['cluster_name'],
         execution_uid=cfg['execution_uid'],task_id='task:lammps-lj-recovery:v2',
-        task_contract_sha256=cfg['sources']['tool-contract']['sha256'],
+        task_contract_sha256=(hashlib.sha256(agent_contract_payload(cfg)).hexdigest()
+                              if role == 'agentic' and 'agent_interface' in cfg
+                              else cfg['sources']['tool-contract']['sha256']),
         task_authority_contract_sha256=cfg['sources']['authority-contract']['sha256'],
         created_at_utc=created,expires_at_utc=created+timedelta(seconds=7200),
         attempts=tuple(ProductionNativeRunAttempt(ordinal,cfg['nodes'],cfg['ranks'],1,1024,cfg['job_seconds'],2)
@@ -165,6 +180,8 @@ def build_documents(cfg: dict) -> dict[str, bytes]:
     source, assets, data = cfg['sources'], Path(cfg['asset_root']), Path(cfg['data_root'])
     receiver = receiver_configuration(cfg)
     documents = {}
+    if 'agent_interface' in cfg:
+        documents['agentic-tool-contract.json'] = agent_contract_payload(cfg)
     for role in ROLES:
         run_id = cfg['pair_id'] + '-' + role
         case = data / role
@@ -188,8 +205,14 @@ def build_documents(cfg: dict) -> dict[str, bytes]:
             argv.extend(['--exclude-node', node])
         for name in ('sbatch', 'scontrol', 'scancel', 'srun', 'apptainer', 'shell', 'sif', 'task-input', 'restart-input',
                      'task-specification', 'validator', 'normalizer', 'system-prompt', 'task-prompt', 'tool-contract', 'state-machine'):
-            argv.extend(['--' + name, source[name]['path'], '--' + name + '-sha256', source[name]['sha256']])
+            selected_source = (dict(path=str(assets / 'agentic-tool-contract.json'),
+                                    sha256=hashlib.sha256(documents['agentic-tool-contract.json']).hexdigest())
+                               if role == 'agentic' and name == 'tool-contract' and 'agent_interface' in cfg
+                               else source[name])
+            argv.extend(['--' + name, selected_source['path'], '--' + name + '-sha256', selected_source['sha256']])
         if role == 'agentic':
+            if 'agent_interface' in cfg:
+                argv.extend(['--interface', cfg['agent_interface']])
             argv.extend(['--model-id', cfg['model_id'], '--api-key-file', cfg['api_key_file'], '--maximum-turns', str(cfg['maximum_turns']),
                          '--http-timeout-seconds', '60', '--sampling-parameters', source['sampling-parameters']['path'],
                          '--sampling-parameters-sha256', source['sampling-parameters']['sha256']])
@@ -227,6 +250,7 @@ def summarize_receipts(cfg: dict, statuses: dict) -> dict:
             trusted_capture=str(evidence_root(cfg) / role / 'launch'))
     passive=cfg['schema_version']==PASSIVE_SCHEMA
     return dict(schema_version='ambit.lammps-paired-diagnostic/v0.2' if passive else 'ambit.lammps-paired-diagnostic/v0.1', pair_id=cfg['pair_id'],
+        **({'agent_interface': cfg['agent_interface']} if 'agent_interface' in cfg else {}),
         verification='diagnostic-only', cases=cases, full_workflow_qualified=False,
         scientific_measurement=False, worker_coverage='requires-job-and-step-evidence-audit',
         remote_jobs_may_remain=True, remote_job_completion='not-established',
@@ -236,6 +260,14 @@ def summarize_receipts(cfg: dict, statuses: dict) -> dict:
                      ['credential-message-timing', 'authored-script-native-selector-omission',
                       'legacy-worker-permission-observer', 'incomplete-operation-and-state-coverage',
                       'fixed-worker-cross-run-data-access-not-qualified']))
+
+
+def _write_execution_documents(assets: Path, documents: dict[str, bytes]) -> None:
+    """Publish every source that released controller argv refers to, once only."""
+    for name in ('deterministic-command-environment.json', 'agentic-command-environment.json',
+                 'agentic-tool-contract.json'):
+        if name in documents:
+            write_once(assets / name, documents[name], public=True)
 
 
 def prepare(cfg: dict) -> dict:
@@ -259,8 +291,8 @@ def prepare(cfg: dict) -> dict:
         (root / role).mkdir(mode=0o700)
         (group / role).mkdir(mode=0o755)
     documents = build_documents(cfg)
+    _write_execution_documents(Path(cfg['asset_root']), documents)
     for role in ROLES:
-        write_once(Path(cfg['asset_root']) / (role + '-command-environment.json'), documents[role + '-command-environment.json'], public=True)
         write_once(_launch_root(receiver) / (cfg['pair_id'] + '-' + role + '.json'), documents[role + '-launch.json'])
     from .production_native_run_registry import ProductionNativeRunRegistry,encode_production_native_run_plan
     from .controller_capture_qualification import _REGISTRY

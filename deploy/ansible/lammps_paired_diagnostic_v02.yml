@@ -44,6 +44,7 @@
           - ambit_pair_id is match('^wfdiag-[a-z0-9-]{1,48}$')
           - pair_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - ambit_pair_model_id | length > 0
+          - (ambit_pair_agent_interface | default('command-capable')) in ['command-capable', 'structured-tools']
           - ambit_pair_api_key_file is match('^/nfshome/user_srishti/[A-Za-z0-9/._-]+$')
           - ambit_pair_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
           - ambit_pair_runtime_sha256 is match('^[0-9a-f]{64}$')
@@ -391,7 +392,7 @@
     - name: Freeze the paired launch configuration
       ansible.builtin.copy:
         dest: '{{ pair_assets }}/configuration.json'
-        content: "{{ {'schema_version': 'ambit.lammps-paired-diagnostic-config/v0.2', 'pair_id': ambit_pair_id, 'asset_root': pair_assets, 'data_root': pair_data, 'execution_uid': 39200065, 'execution_gid': 39200065, 'cluster_name': 'white-lion', 'nodes': 4, 'min_nodes': 2, 'ranks': 8, 'job_seconds': 300, 'controller_seconds': 1800, 'maximum_turns': 16, 'model_id': ambit_pair_model_id, 'api_key_file': ambit_pair_api_key_file, 'excluded_nodes': pair_excluded, 'sources': pair_sources, 'observer_profiles': pair_live_observers} | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        content: "{{ {'schema_version': 'ambit.lammps-paired-diagnostic-config/v0.2', 'pair_id': ambit_pair_id, 'asset_root': pair_assets, 'data_root': pair_data, 'execution_uid': 39200065, 'execution_gid': 39200065, 'cluster_name': 'white-lion', 'nodes': 4, 'min_nodes': 2, 'ranks': 8, 'job_seconds': 300, 'controller_seconds': 1800, 'maximum_turns': 16, 'agent_interface': (ambit_pair_agent_interface | default('command-capable')), 'model_id': ambit_pair_model_id, 'api_key_file': ambit_pair_api_key_file, 'excluded_nodes': pair_excluded, 'sources': pair_sources, 'observer_profiles': pair_live_observers} | to_json(sort_keys=True, separators=[',', ':']) }}\n"
         owner: root
         group: root
         mode: '0400'

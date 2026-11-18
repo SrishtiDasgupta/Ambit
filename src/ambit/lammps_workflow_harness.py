@@ -16,7 +16,9 @@ from .schemas.workflow_command_request import WorkflowCommandRequest
 
 from .lammps_workflow_protocol import (
     lammps_workflow_state_machine,
-    lammps_workflow_tool_contract,
+    lammps_workflow_tool_contract_for_pin,
+    lammps_interface_condition,
+    validate_lammps_interface_history,
 )
 from .schemas.state_change_records import WorkflowStageV02
 from .schemas.workflow_runtime_facts import (
@@ -182,7 +184,7 @@ class LammpsWorkflowHarness:
             raise LammpsWorkflowHarnessError("monotonic clock is invalid")
         if not callable(sleeper):
             raise LammpsWorkflowHarnessError("sleeper is invalid")
-        contract = lammps_workflow_tool_contract()
+        contract = lammps_workflow_tool_contract_for_pin(facts.tool_contract_sha256)
         machine = lammps_workflow_state_machine()
         contract_sha256 = hashlib.sha256(
             encode_workflow_tool_contract(contract)
@@ -198,6 +200,17 @@ class LammpsWorkflowHarness:
         )
         self._facts = facts
         self._backend = backend
+        command_context = getattr(backend, "command_context", None)
+        environment = command_context() if command_context is not None else None
+        self._execution_context = (json.dumps({
+            "schema_version": ("ambit.workflow-execution-context/v0.1"
+                               if contract.contract_version == "lammps-workflow-tools:0.8"
+                               else "ambit.workflow-execution-context/v0.2"),
+            **({"interface_condition": lammps_interface_condition(contract, environment)}
+               if contract.contract_version != "lammps-workflow-tools:0.8" else {}),
+            "runtime_facts": json.loads(encode_workflow_runtime_facts(facts)),
+            "command_environment": environment,
+        }, allow_nan=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
         if capture is not None and any(not callable(getattr(capture, name, None))
                                        for name in ("before_tool", "after_tool")):
             raise LammpsWorkflowHarnessError("controller capture sink is invalid")
@@ -211,6 +224,13 @@ class LammpsWorkflowHarness:
         self._state = initial_workflow_tool_runtime_state(facts.run_id, machine)
         self._exchanges: list[WorkflowToolExchange] = []
         self._elapsed_offset = 0
+
+    @property
+    def execution_context(self) -> bytes | None:
+        """Frozen factual context for new requests; legacy requests stay unchanged."""
+        if self._contract.contract_version == "lammps-workflow-tools:0.8":
+            return None
+        return self._execution_context
 
     @property
     def observation_delivery(self) -> dict | None:
@@ -254,13 +274,14 @@ class LammpsWorkflowHarness:
         if self._exchanges or self._state.total_calls != 0:
             raise LammpsWorkflowHarnessError("harness was already used")
         try:
+            validate_lammps_interface_history(self._contract, exchanges)
             state = replay_workflow_tool_journal(
                 contract=self._contract,
                 machine=self._machine,
                 run_id=self._facts.run_id,
                 exchanges=exchanges,
             )
-        except WorkflowToolProtocolError as exc:
+        except (WorkflowToolProtocolError, ValueError) as exc:
             raise LammpsWorkflowHarnessError(
                 "workflow journal cannot be restored"
             ) from exc
@@ -288,15 +309,9 @@ class LammpsWorkflowHarness:
 
     def _dispatch(self, call: WorkflowToolCall) -> LammpsBackendOutcome:
         if call.tool is WorkflowToolName.GET_RUN_CONTEXT:
-            command_context = getattr(self._backend, "command_context", None)
-            context = {
-                "schema_version": "ambit.workflow-execution-context/v0.1",
-                "runtime_facts": json.loads(encode_workflow_runtime_facts(self._facts)),
-                "command_environment": command_context() if command_context is not None else None,
-            }
             return LammpsBackendOutcome.succeeded(
                 "runtime-facts-returned",
-                payload=(json.dumps(context, sort_keys=True, separators=(",", ":")) + "\n").encode(),
+                payload=self._execution_context,
             )
         if call.tool is WorkflowToolName.EXECUTE_COMMAND:
             assert call.command is not None
@@ -310,6 +325,9 @@ class LammpsWorkflowHarness:
             return self._backend.prepare_run(self._facts)
         if call.tool is WorkflowToolName.SUBMIT_ATTEMPT:
             assert call.launch is not None
+            if (self._contract.contract_version == "lammps-workflow-tools:0.10"
+                    and call.launch.script is not None):
+                return LammpsBackendOutcome.failed("authored-script-unavailable-in-interface")
             if not self._facts.resources.accepts_topology(
                 nodes=call.launch.nodes, mpi_ranks=call.launch.tasks,
             ):

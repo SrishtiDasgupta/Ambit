@@ -2,6 +2,53 @@
 
 ## Canonical ISC 2027 Research and Implementation Plan
 
+### Primary agent interface and comparison validity — 2026-11-18
+
+Implementation checkpoint: candidate CLI/pair configuration now selects either
+interface explicitly and retains its capability/loop/history/backend facts.
+Portable regressions and native checks remain gates; a configuration change is
+not scientific admission. See doc43/doc07 for current execution/verification.
+
+User-approved loop and memory decision: both agentic conditions use the same
+iterative model/action/observation coordinator and within-trial history policy.
+Describe this as ReAct-style rather than an exact reproduction of a named agent
+method. Each decision receives prior own-run actions, returned observations,
+rejection feedback, current state and remaining limits. Own-run scripts/notes
+may provide external memory; no cross-trial memory, retrieval database or automatic
+history summarizer is introduced. The harness coordinates model requests/actions,
+budgets and durable restart evidence; independent host sensors establish platform
+observations. Provider-internal state is not established by our request logs.
+The precise implementation and remaining condition-separation checks are in
+[the prompt protocol](docs/ambit/29_agent_prompt_and_task_protocol.md).
+
+The primary agentic condition is command-capable within the declared execution
+environment, including editable operational scripts. Retain the structured-tool
+agent as a secondary interface condition on the same LAMMPS workflow, not as a new
+scientific application. This decision supersedes older structured-tools-only
+requirements. It does not authorize an unrestricted host shell or change AMBIT's
+passive observation role.
+
+The primary comparator is a frozen deterministic bounded policy with access to the
+same command/script capabilities, initial task information, feedback, scientific
+inputs, runtime profile and resource envelope. A direct nominal implementation
+remains a feasibility/runtime reference. Equal capability does not require equal
+action sequences or raw tool-call counts. Record backend-generated execution and
+repair separately; neither policy receives hidden diagnosis or recovery credited
+to its decision-maker. Freeze deterministic rules before evaluation and record
+development separately from held-out trials.
+
+The two agentic conditions hold model and operational conditions fixed and vary
+the interface/backend assistance. If that assistance differs, interpret the result
+as the effect of the declared interface package, not syntax alone. A comparison
+that changes both decision-maker and interface cannot isolate either effect.
+No claim of inherent agent superiority or guaranteed positive excess follows.
+
+The CANOPIE review response, admission checks and immediate implementation order
+are recorded in [comparison validity and review audit](docs/ambit/47_comparison_validity_and_canopie_review.md).
+Current diagnostic runs are not retrospectively relabelled as these frozen
+experimental conditions. Observation, attribution, task validity, trial isolation
+and scientific R/G/classification gates remain separate and required.
+
 ### Continuous evidence storage preserves observation boundaries — 2026-11-17
 
 The agreed storage design is
@@ -1063,7 +1110,9 @@ or the ten-page limit is insufficient.
    and recovery path, without generated decisions.
 3. **Iterative agent controller**
    Uses a fixed tool interface, system prompt, sampling policy, action budget, retry
-   policy, and stopping rule.
+   policy, and stopping rule. The primary interface is command-capable; the
+   secondary structured-tool condition measures sensitivity to the declared
+   interface/backend assistance, under the 2026-11-18 decision above.
 
 These are implementation treatments, not proxies for practitioners, naive users, or
 humans. The old practitioner and naive baselines are retired.

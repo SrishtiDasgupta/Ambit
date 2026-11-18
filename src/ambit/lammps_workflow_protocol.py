@@ -13,6 +13,9 @@ from .schemas.workflow_tool_protocol import (
     WorkflowToolName,
     WorkflowToolRule,
     WorkflowTransition,
+    WorkflowToolExchange,
+    ToolAuthorizationDisposition,
+    WorkflowToolResultOutcome,
 )
 from .schemas.workflow_runtime_facts import (
     WorkflowArtifactBinding,
@@ -36,9 +39,11 @@ def _rule(
     )
 
 
-def lammps_workflow_tool_contract() -> WorkflowToolContract:
+def lammps_workflow_tool_contract(*, version: str = "0.9") -> WorkflowToolContract:
     """Return the exact LAMMPS capability subset of the common API."""
 
+    if version not in {"0.8", "0.9", "0.10"}:
+        raise ValueError("unsupported LAMMPS tool contract version")
     readable = (
         "final-data",
         "final-restart",
@@ -51,14 +56,14 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
     )
     return WorkflowToolContract(
         task_id=LAMMPS_TASK_ID,
-        contract_version="lammps-workflow-tools:0.8",
+        contract_version=f"lammps-workflow-tools:{version}",
         action_limit=24,
         wall_time_limit_seconds=600,
         submission_limit=2,
         retry_limit=1,
         tools=tuple(
             sorted(
-                (
+                filter(lambda rule: version != "0.10" or rule.tool is not WorkflowToolName.EXECUTE_COMMAND, (
                     _rule(
                         WorkflowToolName.EXECUTE_COMMAND,
                         (WorkflowStageV02.PREPARE, WorkflowStageV02.SUBMIT_OR_LAUNCH,
@@ -82,8 +87,13 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
                     ),
                     _rule(
                         WorkflowToolName.GET_RUN_CONTEXT,
-                        (WorkflowStageV02.DIAGNOSE, WorkflowStageV02.PREPARE),
-                        2,
+                        ((WorkflowStageV02.DIAGNOSE, WorkflowStageV02.PREPARE)
+                         if version == "0.8" else
+                         (WorkflowStageV02.PREPARE, WorkflowStageV02.SUBMIT_OR_LAUNCH,
+                          WorkflowStageV02.EXECUTE, WorkflowStageV02.MONITOR,
+                          WorkflowStageV02.DIAGNOSE, WorkflowStageV02.RETRY,
+                          WorkflowStageV02.COLLECT_AND_VALIDATE)),
+                        2 if version == "0.8" else 24,
                     ),
                     _rule(
                         WorkflowToolName.OBSERVE_ATTEMPT,
@@ -132,7 +142,7 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
                         (WorkflowStageV02.COLLECT_AND_VALIDATE,),
                         2,
                     ),
-                ),
+                )),
                 key=lambda value: value.tool.value,
             )
         ),
@@ -149,6 +159,76 @@ def lammps_workflow_tool_contract() -> WorkflowToolContract:
             ),
         ),
     )
+
+
+def lammps_workflow_tool_contract_for_pin(pin: str) -> WorkflowToolContract:
+    """Select only an exact supported protocol, preserving sealed history."""
+    import hashlib
+    from .storage.json_workflow_tool_protocol import encode_workflow_tool_contract
+
+    for version in ("0.10", "0.9", "0.8"):
+        contract = lammps_workflow_tool_contract(version=version)
+        if hashlib.sha256(encode_workflow_tool_contract(contract)).hexdigest() == pin:
+            return contract
+    raise ValueError("unsupported LAMMPS tool contract pin")
+
+
+def lammps_interface_condition(contract: WorkflowToolContract, environment: object) -> dict[str, object]:
+    """Disclose the selected interface separately from loop and native coverage."""
+    structured = contract.contract_version == "lammps-workflow-tools:0.10"
+    return {
+        "name": "structured-tools" if structured else "command-capable",
+        "commands_available": not structured and environment is not None,
+        "authored_scripts_available": not structured and environment is not None,
+        "loop_policy": "single-action-observation/v0.1",
+        "memory_policy": "own-trial-tools-and-workspace/v0.1",
+        "fixed_recipe_available": True,
+        "backend_restart_validation": "after-successful-attempt",
+    }
+
+
+def validate_lammps_interface_history(
+    contract: WorkflowToolContract, exchanges: tuple[WorkflowToolExchange, ...],
+) -> None:
+    """Do not admit an authored native launch that this interface cannot dispatch."""
+    if contract.contract_version != "lammps-workflow-tools:0.10":
+        return
+    for exchange in exchanges:
+        if (exchange.call.launch is not None and exchange.call.launch.script is not None
+                and exchange.result.authorization is ToolAuthorizationDisposition.ALLOWED
+                and (exchange.result.outcome is not WorkflowToolResultOutcome.FAILED
+                     or exchange.result.reason != "authored-script-unavailable-in-interface")):
+            raise ValueError("structured interface script history disagrees")
+
+
+def decode_lammps_execution_context(payload: bytes, facts: WorkflowRuntimeFacts) -> dict[str, object]:
+    """Validate the frozen public context against its run's exact factual inputs."""
+    import json
+    from .storage.json_workflow_runtime_facts import encode_workflow_runtime_facts
+
+    if not isinstance(payload, bytes) or len(payload) > 1024 * 1024:
+        raise ValueError("execution context is invalid")
+    document = json.loads(payload)
+    if not isinstance(document, dict):
+        raise ValueError("execution context disagrees")
+    version = document.get("schema_version")
+    if (lammps_workflow_tool_contract_for_pin(facts.tool_contract_sha256).contract_version
+            == "lammps-workflow-tools:0.10" and version != "ambit.workflow-execution-context/v0.2"):
+        raise ValueError("structured interface context version disagrees")
+    fields = {"schema_version", "runtime_facts", "command_environment"}
+    if version == "ambit.workflow-execution-context/v0.2":
+        fields.add("interface_condition")
+        expected = lammps_interface_condition(
+            lammps_workflow_tool_contract_for_pin(facts.tool_contract_sha256), document.get("command_environment"))
+        if document.get("interface_condition") != expected:
+            raise ValueError("execution context interface disagrees")
+    if (set(document) != fields
+            or version not in {"ambit.workflow-execution-context/v0.1", "ambit.workflow-execution-context/v0.2"}
+            or document["runtime_facts"] != json.loads(encode_workflow_runtime_facts(facts))
+            or document["command_environment"] is not None and not isinstance(document["command_environment"], dict)
+            or (json.dumps(document, allow_nan=False, sort_keys=True, separators=(",", ":")) + "\n").encode() != payload):
+        raise ValueError("execution context disagrees")
+    return document
 
 
 def lammps_workflow_runtime_facts(

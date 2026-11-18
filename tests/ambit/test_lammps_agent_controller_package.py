@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import signal
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -50,8 +51,15 @@ def nominal_actions() -> list[LammpsAgentAction]:
     ]
 
 
-def run_package(tmp_path: Path):
-    harness = LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend())
+def legacy_facts():
+    from src.ambit.lammps_workflow_protocol import lammps_workflow_tool_contract
+    from src.ambit.storage.json_workflow_tool_protocol import encode_workflow_tool_contract
+    return replace(runtime_facts(), tool_contract_sha256=hashlib.sha256(
+        encode_workflow_tool_contract(lammps_workflow_tool_contract(version="0.8"))).hexdigest())
+
+
+def run_package(tmp_path: Path, *, legacy: bool = False):
+    harness = LammpsWorkflowHarness(facts=legacy_facts() if legacy else runtime_facts(), backend=Backend())
     return run_lammps_agent_controller_package(
         harness=harness,
         model=ScriptedModel(nominal_actions()),
@@ -139,6 +147,7 @@ def test_seals_and_independently_replays_complete_agent_evidence(
     assert verify_lammps_agent_controller_package(result.destination) == result
     assert {item.name for item in result.destination.iterdir()} == {
         "SHA256SUMS",
+        "execution-context.json",
         "agent-transcript.jsonl",
         "controller-result.json",
         "checkpoints",
@@ -353,7 +362,7 @@ def test_qualification_kill_occurs_after_durable_decision_checkpoint(
 
 
 def test_replays_pre_failure_evidence_v01_package(tmp_path: Path) -> None:
-    result = run_package(tmp_path)
+    result = run_package(tmp_path, legacy=True)
     root = result.destination
     controller_path = root / "controller-result.json"
     manifest_path = root / "SHA256SUMS"
@@ -479,7 +488,7 @@ def test_replays_pre_token_accounting_failure_v02_package(tmp_path: Path) -> Non
             )
 
     result = run_lammps_agent_controller_package(
-        harness=LammpsWorkflowHarness(facts=runtime_facts(), backend=Backend()),
+        harness=LammpsWorkflowHarness(facts=legacy_facts(), backend=Backend()),
         model=BrokenModel(),
         model_configuration=configuration(),
         system_prompt=SYSTEM_PROMPT,

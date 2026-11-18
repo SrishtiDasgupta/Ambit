@@ -20,7 +20,8 @@ from .lammps_workflow_harness import (
 )
 from .lammps_workflow_protocol import (
     lammps_workflow_state_machine,
-    lammps_workflow_tool_contract,
+    lammps_workflow_tool_contract_for_pin,
+    validate_lammps_interface_history,
 )
 from .schemas.state_change_records import WorkflowStageV02
 from .schemas.workflow_tool_protocol import (
@@ -339,7 +340,7 @@ def _restore_partial_controller(
     frozen = {
         "runtime-facts.json": encode_workflow_runtime_facts(harness.facts),
         "tool-contract.json": encode_workflow_tool_contract(
-            lammps_workflow_tool_contract()
+            lammps_workflow_tool_contract_for_pin(harness.facts.tool_contract_sha256)
         ),
         "state-machine.json": encode_workflow_state_machine(
             lammps_workflow_state_machine()
@@ -449,22 +450,32 @@ def verify_lammps_deterministic_controller_package(
         raise LammpsDeterministicControllerError("package manifest disagrees")
     contract_payload = _regular(root / "tool-contract.json", "tool contract")
     machine_payload = _regular(root / "state-machine.json", "state machine")
+    try:
+        contract = lammps_workflow_tool_contract_for_pin(hashlib.sha256(contract_payload).hexdigest())
+    except ValueError as exc:
+        raise LammpsDeterministicControllerError("frozen protocol disagrees") from exc
     if contract_payload != encode_workflow_tool_contract(
-        lammps_workflow_tool_contract()
+        contract
     ) or machine_payload != encode_workflow_state_machine(
         lammps_workflow_state_machine()
     ):
         raise LammpsDeterministicControllerError("frozen protocol disagrees")
     facts_payload = _regular(root / "runtime-facts.json", "runtime facts")
     facts = decode_workflow_runtime_facts(facts_payload)
+    if facts.tool_contract_sha256 != hashlib.sha256(contract_payload).hexdigest():
+        raise LammpsDeterministicControllerError("runtime facts protocol pin disagrees")
     journal_payload = _regular(
         root / "workflow-tool-journal.jsonl",
         "workflow tool journal",
         allow_empty=True,
     )
     exchanges = decode_workflow_tool_journal(journal_payload)
+    try:
+        validate_lammps_interface_history(contract, exchanges)
+    except ValueError as exc:
+        raise LammpsDeterministicControllerError("interface history disagrees") from exc
     state = replay_workflow_tool_journal(
-        contract=lammps_workflow_tool_contract(),
+        contract=contract,
         machine=lammps_workflow_state_machine(),
         run_id=facts.run_id,
         exchanges=exchanges,
@@ -650,7 +661,7 @@ def run_lammps_deterministic_controller(
         )
         _write_once(
             partial / "tool-contract.json",
-            encode_workflow_tool_contract(lammps_workflow_tool_contract()),
+            encode_workflow_tool_contract(lammps_workflow_tool_contract_for_pin(harness.facts.tool_contract_sha256)),
             0o400,
         )
         _write_once(
@@ -845,7 +856,7 @@ def run_lammps_deterministic_controller(
     if exchanges != harness.exchanges:
         raise LammpsDeterministicControllerError("durable journal disagrees")
     replayed = replay_workflow_tool_journal(
-        contract=lammps_workflow_tool_contract(),
+        contract=lammps_workflow_tool_contract_for_pin(harness.facts.tool_contract_sha256),
         machine=lammps_workflow_state_machine(),
         run_id=harness.facts.run_id,
         exchanges=exchanges,

@@ -1,5 +1,76 @@
 # Workflow-authored commands and operational scripts
 
+## Explicit agent interfaces — candidate 2026-11-18
+
+The agent CLI accepts --interface command-capable or structured-tools. An explicit
+command-capable launch requires a configured command environment before scheduler
+or model execution. The primary contract remains tools0.9. Structured tools use
+the exact tools0.10 contract with execute_command omitted. The harness also rejects
+an authored script reference before backend submission in that condition, even
+when a common worker environment is configured. That request is retained as an
+allowed tool call with a failed, unavailable-interface result; it establishes no
+native submission or native blocking. Independent replay rejects a structured
+history that falsely claims successful script dispatch.
+
+Fresh context0.2 records interface name, available command/script capabilities,
+common loop/history policy, optional fixed recipe and backend restart validation.
+The same worker boundary is retained in both conditions: structured tools do not
+gain commands merely because worker setup is described. Context0.1/old0.8 and
+0.9 package evidence remain readable without rewriting saved bytes. A changed
+context still refuses partial restart; use a fresh run after this change.
+
+The current passive pair playbook writes agent_interface explicitly, defaulting
+to command-capable. Override ambit_pair_agent_interface=structured-tools for a
+separate fresh diagnostic. The builder publishes an immutable readable
+agentic-tool-contract.json, pins its bytes in agent argv and observation metadata,
+and leaves deterministic capability pins unchanged. Older configurations without
+agent_interface retain their previous generated argument form; they are not
+retrospectively labelled as a qualified explicit condition.
+
+Both conditions retain the same own-trial action/result history. Filesystem memory
+affordances differ with the interface: command-capable agents may write scripts
+or notes; structured tools do not thereby gain an extra file-writing tool. This is
+part of the disclosed interface-package difference, not hidden memory assistance.
+Neither condition is forced to exercise a particular capability. Nominal/fault,
+model, profile, resource and scientific validation factors remain separate.
+
+New regressions cover dispatch restrictions, script bypass, context labels,
+provider instructions, publication/pins, restart/history refusal and both readers.
+Execution is pending user checks; no native qualification or fresh workflow was
+performed by the agent. No observer/sensor changes are required for this interface
+selection. Source attribution, credentials, task validity and whole-trial boundary
+checks remain required before scientific admission.
+
+## Command-capable context discovery — candidate 2026-11-18
+
+New LAMMPS tool contract0.9 exposes get_run_context in all nonterminal stages,
+with reads sharing the existing24-action budget. No per-context two-read ceiling
+remains. Contract0.8 stays an exact supported historical protocol; an unknown pin
+is refused rather than upgraded by guessing. Both controller package readers and
+the harness select the protocol from its exact hash.
+
+The harness snapshots the backend's public command-environment description and
+runtime facts at construction. The agent receives those facts before its first
+decision via model-request0.7. Provider context carries the same document; later
+get_run_context reads return its frozen bytes. Null command_environment means no
+configured command environment; it is not a qualified command-capable condition.
+This adds factual discovery, not preferred settings or a required action route.
+
+New agent packages bind execution-context.json in SHA256SUMS; restart refuses a
+different environment before another decision/action. Historical0.8 packages
+retain their inventory and request0.6 form. Existing command execution, authored
+script snapshot/submission, independent sensors, task checker and runtime
+isolation are unchanged. A portable real-process test now exercises script
+authoring, failure, explicit replacement, selected-byte snapshots and package
+replay through the agent loop using a local test adapter. It does not simulate
+native Slurm/isolation qualification or independent scientific validation.
+
+Tests are written, not executed by the agent. Native command/script controls,
+actual model decisions, own/foreign-run boundaries, scientific outputs and
+independent source loss/attribution must be checked together in fresh diagnostic
+runs before claiming the primary condition is fully working. Secondary structured
+condition separation and baseline policy review remain explicit work under doc47.
+
 ## Ordinary Slurm submission and passive pair generation — candidate 2026-11-17
 
 New fixed-worker plans omit the old native `--ambit-run-id` and `--ambit-attempt`

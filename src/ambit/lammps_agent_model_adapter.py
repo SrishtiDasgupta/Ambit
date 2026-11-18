@@ -25,6 +25,7 @@ from .lammps_agent_controller import (
 from .lammps_workflow_protocol import (
     lammps_workflow_state_machine,
     lammps_workflow_tool_contract,
+    lammps_workflow_tool_contract_for_pin,
 )
 from .schemas.workflow_tool_protocol import WorkflowToolName
 from .storage.json_workflow_runtime_facts import encode_workflow_runtime_facts
@@ -38,6 +39,7 @@ from .storage.jsonl_workflow_tool_journal import encode_workflow_tool_journal
 LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06 = (
     "ambit.lammps-agent-model-request/v0.6"
 )
+LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V07 = "ambit.lammps-agent-model-request/v0.7"
 LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V07 = (
     "ambit.lammps-agent-model-response/v0.7"
 )
@@ -182,8 +184,11 @@ def encode_lammps_agent_model_request(request: LammpsAgentRequest) -> bytes:
     if not isinstance(request, LammpsAgentRequest):
         raise TypeError("request must be a LammpsAgentRequest")
     configuration = request.model_configuration
+    contract = lammps_workflow_tool_contract_for_pin(request.runtime_facts.tool_contract_sha256)
     payload = _canonical(
         {
+            **({"execution_context": _document(request.execution_context, "execution context")}
+               if request.execution_context is not None else {}),
             "model_configuration": {
                 "model_id": configuration.model_id,
                 "provider": configuration.provider,
@@ -211,7 +216,9 @@ def encode_lammps_agent_model_request(request: LammpsAgentRequest) -> bytes:
                 "runtime facts",
             ),
             "runtime_state": _runtime_state(request),
-            "schema_version": LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06,
+            "schema_version": (LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V07
+                               if request.execution_context is not None
+                               else LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06),
             "state_machine": _document(
                 encode_workflow_state_machine(lammps_workflow_state_machine()),
                 "state machine",
@@ -219,7 +226,7 @@ def encode_lammps_agent_model_request(request: LammpsAgentRequest) -> bytes:
             "system_prompt": _text(request.system_prompt, "system prompt"),
             "task_prompt": _text(request.task_prompt, "task prompt"),
             "tool_contract": _document(
-                encode_workflow_tool_contract(lammps_workflow_tool_contract()),
+                encode_workflow_tool_contract(contract),
                 "tool contract",
             ),
             "turn": request.turn,

@@ -22,6 +22,7 @@ from .lammps_agent_controller import (
 )
 from .lammps_agent_model_adapter import (
     LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06,
+    LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V07,
     LAMMPS_AGENT_MODEL_RESPONSE_SCHEMA_V07,
 )
 
@@ -208,6 +209,8 @@ def _provider_request(
     sampling: dict[str, object],
 ) -> bytes:
     context = {
+        **({"execution_context": request["execution_context"]}
+           if "execution_context" in request else {}),
         "decision_budget": request["decision_budget"],
         "validation_feedback": request["validation_feedback"],
         "observations": request["observations"],
@@ -220,6 +223,7 @@ def _provider_request(
     }
     system = request["system_prompt"]
     task = request["task_prompt"]
+    structured = request["tool_contract"].get("contract_version") == "lammps-workflow-tools:0.10"
     if not isinstance(system, str) or not isinstance(task, str):
         raise LammpsBlabladorTransportError("prompt text is invalid")
     system_message = (
@@ -230,15 +234,21 @@ def _provider_request(
         + "validation_feedback reports earlier proposals that were rejected without execution; "
         + "each rejected proposal consumes one model decision and elapsed time. "
         + "Choose a corrected action within the remaining limits. Respond with exactly those action fields. "
-        + "command must be null except "
+        + ("This is the structured-tools interface. command must be null; execute_command "
+           "and authored-script submission are unavailable. command_environment describes "
+           "the common worker setup and does not grant extra actions. " if structured else
+        "command must be null except "
         + "for execute_command, where it has exactly argv (array, absolute executable), "
         + "cwd (/work or /scratch, or a subdirectory), stdin_base64 (canonical base64), "
         + "and timeout_seconds (positive integer within the disclosed environment and remaining run limits). "
-        + "Read get_run_context for the trusted command_environment; null means unavailable. "
+        + ("execution_context contains the trusted command_environment from the start; "
+           "get_run_context returns the same facts. A null command_environment means unavailable. "
+           if "execution_context" in request else
+           "Read get_run_context for the trusted command_environment; null means unavailable. ")
         + "Commands run inside that environment, never directly on the host. You may author/edit "
         + "operational scripts in /work and /scratch, including explicit shell commands. "
         + "Scientific /inputs and /checker mounts remain read-only. Commands do not implicitly "
-        + "submit the fixed LAMMPS attempt or advance its state. A failed/unknown command is not automatically retried. "
+        + "submit the fixed LAMMPS attempt or advance its state. A failed/unknown command is not automatically retried. ")
         + "observation must be null except "
         + "for observe_attempt, where it has exactly wait_seconds (finite, 0..60). "
         + "It waits that long then issues one status query, returning even if the "
@@ -260,7 +270,9 @@ def _provider_request(
         + "Placement is uniform: ranks per node equals tasks / nodes, so tasks must "
         + "be at least nodes and exactly divisible by nodes. The runtime facts "
         + "declare the resource limits; the task input/specification defines any "
-        + "scientific rank requirement. No topology is selected automatically. To submit an authored "
+        + "scientific rank requirement. No topology is selected automatically. "
+        + ("Submission uses the disclosed fixed LAMMPS recipe, with backend restart validation "
+           "after successful execution. " if structured else "To submit an authored "
         + "script, add script: {path: '/work/run.sh', sha256: '<exact SHA256>'}. "
         + "Write/edit this UTF-8 POSIX shell script through execute_command and compute its digest. "
         + "Submission snapshots that version and runs it once per requested rank inside the declared "
@@ -272,7 +284,8 @@ def _provider_request(
         + "An edit does not resubmit; a retry requires an explicit new submit_attempt with its digest. Select the "
         + "requested uniform process topology explicitly; the backend will not "
         + "choose or correct it. Other launch settings remain frozen runtime "
-        + "conditions. artifact_ids must be a JSON array; operation_id and "
+        + "conditions. ")
+        + "artifact_ids must be a JSON array; operation_id and "
         + "attempt_id must be a string or null. artifact_ids must be empty "
         + "except for read_artifact, which accepts exactly one artifact ID per call. "
         + "operation_id must be null except for "
@@ -406,11 +419,14 @@ class LammpsBlabladorTransport:
                 "model configuration is invalid"
             )
         request = _decode_document(payload, "canonical model request")
-        if set(request) != _REQUEST_FIELDS or _canonical(request) != payload:
+        schema = request.get("schema_version")
+        fields = (_REQUEST_FIELDS | {"execution_context"}
+                  if schema == LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V07 else _REQUEST_FIELDS)
+        if set(request) != fields or _canonical(request) != payload:
             raise LammpsBlabladorTransportError(
                 "canonical model request field set or encoding is invalid"
             )
-        if request["schema_version"] != LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06:
+        if schema not in {LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V06, LAMMPS_AGENT_MODEL_REQUEST_SCHEMA_V07}:
             raise LammpsBlabladorTransportError(
                 "canonical model request schema disagrees"
             )

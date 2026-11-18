@@ -17,7 +17,11 @@ from .lammps_workflow_harness import (
     LammpsToolResponse,
     LammpsWorkflowHarness,
 )
-from .lammps_workflow_protocol import lammps_workflow_tool_contract
+from .lammps_workflow_protocol import (
+    decode_lammps_execution_context,
+    lammps_workflow_tool_contract,
+    lammps_workflow_tool_contract_for_pin,
+)
 from .schemas.state_change_records import WorkflowStageV02
 from .schemas.workflow_runtime_facts import WorkflowRuntimeFacts
 from .schemas.workflow_tool_protocol import (
@@ -321,7 +325,14 @@ class LammpsAgentRequest:
     validation_feedback: tuple[dict[str, object], ...] = ()
     decision_limit: int | None = None
 
+    execution_context: bytes | None = None
+
     def __post_init__(self) -> None:
+        if self.execution_context is not None:
+            try:
+                decode_lammps_execution_context(self.execution_context, self.runtime_facts)
+            except (ValueError, TypeError) as exc:
+                raise LammpsAgentControllerError("agent execution context is invalid") from exc
         if (
             not isinstance(self.turn, int)
             or isinstance(self.turn, bool)
@@ -543,7 +554,7 @@ def run_lammps_agent_controller(
     rejections = list(initial_rejections)
     if any(not isinstance(item, LammpsAgentRejection) for item in rejections):
         raise LammpsAgentControllerError('agent rejection restart state is invalid')
-    contract = lammps_workflow_tool_contract()
+    contract = lammps_workflow_tool_contract_for_pin(harness.facts.tool_contract_sha256)
     limit = contract.action_limit if maximum_turns is None else maximum_turns
     if (
         isinstance(limit, bool)
@@ -621,6 +632,7 @@ def run_lammps_agent_controller(
             stage=harness.state.stage,
             runtime_state=replace(harness.state, elapsed_wall_time_seconds=harness.elapsed_wall_time_seconds),
             runtime_facts=harness.facts,
+            execution_context=harness.execution_context,
             system_prompt=system_prompt,
             task_prompt=task_prompt,
             model_configuration=model_configuration,

@@ -37,6 +37,9 @@ from .lammps_workflow_harness import LammpsWorkflowHarness
 from .lammps_workflow_protocol import (
     lammps_workflow_state_machine,
     lammps_workflow_tool_contract,
+    lammps_workflow_tool_contract_for_pin,
+    decode_lammps_execution_context,
+    validate_lammps_interface_history,
 )
 from .schemas.state_change_records import WorkflowStageV02
 from .schemas.workflow_tool_protocol import WorkflowToolName
@@ -625,7 +628,8 @@ def _read_rejections(root: Path) -> tuple[LammpsAgentRejection, ...]:
     return tuple(values)
 
 
-def _verify_rejections(rejections, *, turns, facts, configuration, system_prompt, task_prompt):
+def _verify_rejections(rejections, *, turns, facts, configuration, system_prompt, task_prompt,
+                       execution_context=None):
     from .lammps_agent_model_adapter import CanonicalLammpsAgentModel, LammpsAgentModelAdapterError
 
     previous_elapsed = 0
@@ -638,13 +642,14 @@ def _verify_rejections(rejections, *, turns, facts, configuration, system_prompt
         previous_elapsed = value.elapsed_wall_time_seconds
         prefix = turns[:value.after_calls]
         state = replay_workflow_tool_journal(
-            contract=lammps_workflow_tool_contract(), machine=lammps_workflow_state_machine(),
+            contract=lammps_workflow_tool_contract_for_pin(facts.tool_contract_sha256), machine=lammps_workflow_state_machine(),
             run_id=facts.run_id, exchanges=tuple(item.exchange for item in prefix))
         if value.failure.stage is not state.stage or value.elapsed_wall_time_seconds < state.elapsed_wall_time_seconds:
             raise LammpsAgentControllerPackageError('rejection state disagrees')
         request = LammpsAgentRequest(
             run_id=facts.run_id, turn=value.failure.turn, stage=state.stage,
             runtime_state=state, runtime_facts=facts, system_prompt=system_prompt,
+            execution_context=execution_context,
             task_prompt=task_prompt, model_configuration=configuration,
             observations=tuple(LammpsAgentObservation(item.exchange, item.payload) for item in prefix),
             validation_feedback=tuple(item.feedback() for item in rejections[:sequence-1]),
@@ -912,7 +917,8 @@ def verify_lammps_agent_controller_package(
         package_schema = LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V01
         model_failure = None
         model_failure_payload = None
-    elif entries == _PACKAGE_ENTRIES_V02 or entries == _PACKAGE_ENTRIES_V04:
+    elif entries in (_PACKAGE_ENTRIES_V02, _PACKAGE_ENTRIES_V04,
+                     _PACKAGE_ENTRIES_V04 | {"execution-context.json"}):
         package_schema = None
         model_failure = None
         model_failure_payload = None
@@ -969,15 +975,31 @@ def verify_lammps_agent_controller_package(
 
     contract_payload = _regular(root / "tool-contract.json", "tool contract")
     machine_payload = _regular(root / "state-machine.json", "state machine")
+    try:
+        contract = lammps_workflow_tool_contract_for_pin(hashlib.sha256(contract_payload).hexdigest())
+    except ValueError as exc:
+        raise LammpsAgentControllerPackageError("frozen protocol disagrees") from exc
     if (
         contract_payload
-        != encode_workflow_tool_contract(lammps_workflow_tool_contract())
+        != encode_workflow_tool_contract(contract)
         or machine_payload
         != encode_workflow_state_machine(lammps_workflow_state_machine())
     ):
         raise LammpsAgentControllerPackageError("frozen protocol disagrees")
     facts_payload = _regular(root / "runtime-facts.json", "runtime facts")
     facts = decode_workflow_runtime_facts(facts_payload)
+    if facts.tool_contract_sha256 != hashlib.sha256(contract_payload).hexdigest():
+        raise LammpsAgentControllerPackageError("runtime facts protocol pin disagrees")
+    needs_context = contract.contract_version != "lammps-workflow-tools:0.8"
+    if ("execution-context.json" in entries) != needs_context:
+        raise LammpsAgentControllerPackageError("execution context inventory disagrees")
+    execution_context = (_regular(root / "execution-context.json", "execution context")
+                         if needs_context else None)
+    if execution_context is not None:
+        try:
+            decode_lammps_execution_context(execution_context, facts)
+        except (ValueError, TypeError) as exc:
+            raise LammpsAgentControllerPackageError("execution context disagrees") from exc
     system_prompt = _regular(root / "system-prompt.txt", "system prompt")
     task_prompt = _regular(root / "task-prompt.txt", "task prompt")
     if (
@@ -999,8 +1021,12 @@ def verify_lammps_agent_controller_package(
         allow_empty=True,
     )
     exchanges = decode_workflow_tool_journal(journal_payload)
+    try:
+        validate_lammps_interface_history(contract, exchanges)
+    except ValueError as exc:
+        raise LammpsAgentControllerPackageError("interface history disagrees") from exc
     state = replay_workflow_tool_journal(
-        contract=lammps_workflow_tool_contract(),
+        contract=contract,
         machine=lammps_workflow_state_machine(),
         run_id=facts.run_id,
         exchanges=exchanges,
@@ -1017,7 +1043,8 @@ def verify_lammps_agent_controller_package(
     if bool(rejections) != (package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06):
         raise LammpsAgentControllerPackageError('rejection schema or inventory disagrees')
     _verify_rejections(rejections, turns=turns, facts=facts, configuration=configuration,
-                       system_prompt=system_prompt, task_prompt=task_prompt)
+                       system_prompt=system_prompt, task_prompt=task_prompt,
+                       execution_context=execution_context)
     if package_schema in {
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
@@ -1254,9 +1281,11 @@ def run_lammps_agent_controller_package(
         "system-prompt.txt": system_prompt,
         "task-prompt.txt": task_prompt,
         "tool-contract.json": encode_workflow_tool_contract(
-            lammps_workflow_tool_contract()
+            lammps_workflow_tool_contract_for_pin(harness.facts.tool_contract_sha256)
         ),
     }
+    if harness.execution_context is not None:
+        static_payloads["execution-context.json"] = harness.execution_context
     initial_turns: tuple[LammpsAgentTurn, ...] = ()
     initial_rejections: tuple[LammpsAgentRejection, ...] = ()
     pending_decision: LammpsAgentDecision | None = None
@@ -1313,7 +1342,8 @@ def run_lammps_agent_controller_package(
             )
             initial_rejections = _read_rejections(partial)
             _verify_rejections(initial_rejections, turns=initial_turns, facts=harness.facts,
-                               configuration=model_configuration, system_prompt=system_prompt, task_prompt=task_prompt)
+                               configuration=model_configuration, system_prompt=system_prompt, task_prompt=task_prompt,
+                               execution_context=harness.execution_context)
             if (pending_decision is not None
                     and pending_decision.action.tool is WorkflowToolName.EXECUTE_COMMAND):
                 raise LammpsAgentControllerPackageError(

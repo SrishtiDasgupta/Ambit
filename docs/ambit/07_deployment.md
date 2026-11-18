@@ -1,5 +1,105 @@
 # AMBIT Deployment Design
 
+## Explicit agent interface: next focused gate — 2026-11-18
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_lammps_agent_interfaces.py \
+  tests/ambit/test_lammps_command_context.py \
+  tests/ambit/test_workflow_command_interface.py \
+  tests/ambit/test_lammps_agent_controller_cli.py \
+  tests/ambit/test_lammps_agent_controller_package.py \
+  tests/ambit/test_lammps_deterministic_controller.py \
+  tests/ambit/test_lammps_blablador_transport.py \
+  tests/ambit/test_lammps_paired_diagnostic.py \
+  tests/ambit/test_paired_passive_generation.py
+```
+
+Tests were not executed by the agent. Fresh passive pair staging now defaults to
+explicit command-capable. To prepare the secondary condition, use a fresh pair ID
+and add -e ambit_pair_agent_interface=structured-tools to the existing wrapper
+invocation. Keep model/task/profile/resource factors matched. New generated
+agentic-tool-contract.json must exist and match argv/intent/package pins before
+release; tests include actual local immutable publication. Do not repeat prior
+IDs or reuse a partial package whose frozen context has changed. After checks,
+use a fresh production workflow build and its actual reported hashes; this needs
+no sensor rebuild. Native execution, independent recording and scientific/whole-
+trial boundary checks remain separate, not implied by a portable pass.
+
+## Primary command context: portable gate before a new workflow build — 2026-11-18
+
+Run locally using the project environment:
+
+```bash
+python -m pytest -q \
+  tests/ambit/test_lammps_command_context.py \
+  tests/ambit/test_workflow_command_interface.py \
+  tests/ambit/test_workflow_command_execution.py \
+  tests/ambit/test_workflow_script_submission.py \
+  tests/ambit/test_lammps_agent_controller.py \
+  tests/ambit/test_lammps_agent_controller_package.py \
+  tests/ambit/test_lammps_agent_model_adapter.py \
+  tests/ambit/test_lammps_blablador_transport.py \
+  tests/ambit/test_lammps_deterministic_controller.py \
+  tests/ambit/test_lammps_workflow_harness.py \
+  tests/ambit/test_json_workflow_tool_protocol.py \
+  tests/ambit/test_workflow_run_boundaries.py
+```
+
+This candidate changes tool contract0.9, provider request0.7 and agent package
+context, not sensors. Historical0.8 bytes must still match pinned digest
+db730f03d5a7dd1391078348bf36bfbc8c1ca35958ec92e523201f10ae28f480.
+Tests are pending user execution. The real-process portable test uses a local
+adapter and does not establish Slurm/Apptainer/recording admission. After passing,
+use a fresh production workflow build/ID through the documented wrapper; freeze
+actual output hashes, preserve prior runs, and check both native command/script
+execution and independent observation. Do not rebuild unrelated sensor binaries
+for this context-only correction. Source loss/identity, scientific-output and
+whole-trial boundary audits remain separate gates.
+
+## Pair002 rank roots and model/tool trace reviewed; raw-output validation prepared — 2026-11-18
+
+Doc46 records32 independently corroborated rank roots and seven consistent model/
+tool exchanges. Accounting confirms two completed jobs/two MPI steps each; actual
+allocations ran consecutively. The agent selected the disclosed fixed recipe and
+did no authored command or repair. Found command-context discovery stage restriction;
+no protocol or prompt change yet. Existing export omitted12 scientific log/data/
+restart files. Prepared private Mac play
+`temp/wfdiag-20261118-002-validation-export.yml` to include those bytes, verify
+source manifests and independently replay both sealed packages through their
+original e3b28e45... runtime. No new model call or workload. Fresh output
+`temp/wfdiag-20261118-002-validation-export.json`; YAML parses, execution pending.
+
+## Third same-evidence audit passes semantic replay on all hosts; graph inputs next — 2026-11-18
+
+Reviewed14 analysis003 receipts: rc0, selected ff8c5cdd... analysis hash, and capture/
+reconstruction manifest pins equal the first audit. All six sources replay on all
+hosts. All filesystem sources are transport/source-clean within entry-admitted
+open coverage,18152845 records, reported ring/write/ABI/pending losses0. Resource
+metadata remains incomplete:308894 events lack kernel object identity;75 lack both
+path and object, including10 successful opens (two each on nodes7/9/10/13/16).
+These are whole-host totals, not attributed workflow measurements. Ten hosts have
+all-source clean status; four retain unsupported-type network failures.
+
+Saved hash-bound review `temp/wfdiag-20261118-002-third-audit-review.json`.
+Prepared read-only `temp/observer-graph-inputs-20261118-001.yml`: export selected
+verified process/success streams, capture metadata and sealed callback receipts
+from all14 hosts, and query sacct for jobs14666/14667 on login as their owner.
+No filesystem raw export or new capture; per-host private Mac results include
+errors. Bounds refuse oversized selected files rather than silently omit them.
+YAML parses; execution pending. These inputs are for independently corroborated
+workflow graph links, not identity inference from paths/names/time proximity.
+
+## Analysis003 archive verified and same-evidence audit prepared — 2026-11-18
+
+Verified local observer-analysis-20261118-003.pyz SHA256
+`ff8c5cddfa4e86317131e251d2066e27a6424a9673b2e98953a68cb93125de9b`.
+Fresh private operational play `temp/observer-saved-audit-20261118-003.yml` uses
+new obs-analysis-rec003 directories/reports, unchanged rec001 source release,
+and the same capture/reconstruction manifest pins as the first reviewed audit.
+YAML/hash checks pass. Native execution and resource uncertainty counts pending;
+no source rewrite, observer activation or workflow submission is part of this step.
+
 ## Unknown-resource correction passes reported focused checks — 2026-11-18
 
 User reports all five requested filesystem ABI/event/source-health/reconstructed/

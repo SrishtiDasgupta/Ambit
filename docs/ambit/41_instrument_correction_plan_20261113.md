@@ -1,6 +1,51 @@
 # Instrument correction plan — 2026-11-13
 
+## Immediate next gate — explicit interfaces, 2026-11-18
+
+User reported context tests passing. The next implementation is now present:
+explicit primary/secondary selection, capability checks and saved interface/loop/
+memory/backend facts. New focused tests are pending (doc07). Once passing, commit
+the scoped interface work, transfer through private Git, build a fresh workflow
+archive and use the existing passive observer procedure for primary diagnostics.
+Secondary uses a different fresh ID and the structured selector. No new sensors,
+memory framework or pressure-test campaign. Actual model choices, scientific
+outputs, recorder loss/attribution and whole-trial boundaries remain audited;
+previous fixed-route runs do not establish authored-command behaviour.
+
+## Current implementation checkpoint — 2026-11-18
+
+User authorized proceeding with the primary command-capable path now. Context
+discovery correction is implemented as a candidate: first-decision facts,
+nonterminal context reads, immutable package context and exact historical protocol
+selection. Doc43 describes tests/limits; doc07 lists the focused check. Finish
+portable checks, then pin a fresh workflow build and qualify actual command/script
+execution together with passive observation. Do not claim old fixed-route pair002
+demonstrated command use. Its saved scientific-output checks remain pending and
+can proceed independently. Existing credential/attribution/isolation gates and
+baseline/secondary-interface review are not waived by this correction.
+
+## Comparison decision and review-based checks — 2026-11-18
+
+Primary agent condition: commands/editable scripts in the declared environment.
+Secondary condition: structured-tool agent on the same scientific workflow. The
+deterministic bounded policy must have the primary condition's capabilities and
+information; document and freeze its rules before held-out evaluation. These are
+existing interface/comparison corrections, not new application or sensor TODOs.
+The [review audit](47_comparison_validity_and_canopie_review.md) maps all three
+CANOPIE reviews to evidence still required. Finish saved scientific/package checks,
+then correct context discovery and audit capabilities/backend assistance before
+new affected trials. Existing attribution/credential/isolation/R/G gates remain.
+
 ## Immediate order after pair002 native diagnostics — 2026-11-18
+
+Latest audit checkpoint: analysis003 replays all sources on14 hosts; rank-root
+review corroborates32 starts and accounting completes both jobs. Doc46 records
+the seven model actions and exact prompt/response/tool evidence. Before another
+affected trial, correct command-context discoverability without steering agent
+choices: initial context omits environment details, while get_run_context is
+unavailable after preparation except diagnosis. Protocol/prompt changes are not
+implemented yet. Finish pending raw scientific-output and sealed semantic-package
+checks on the saved run first. Credentials and graph/resource uncertainty remain.
 
 1. Reanalyse the saved pair002 filesystem records with the tested Linux flag
    correction, using a new analysis artifact/hash/report. No new workflow run.
