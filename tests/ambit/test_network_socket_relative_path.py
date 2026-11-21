@@ -110,3 +110,68 @@ int main(void) {
     subprocess.run([compiler,'-std=c11','-Wall','-Wextra','-Werror','-pedantic','-I',str(sensor),
                     str(unit),'-o',str(binary)],check=True)
     subprocess.run([str(binary)],cwd=tmp_path,check=True)
+
+
+def test_relative_names_use_the_observed_filesystem_object_across_chdir():
+    from dataclasses import replace
+    from src.ambit.schemas.network_operation_records import derive_network_endpoint_identity
+    from src.ambit.schemas.network_sensor_records import (
+        NetworkAddressFamily, NetworkSocketEndpoint, NetworkTransport, NetworkUnixAddressType,
+        UnixSocketPathContext,
+    )
+
+    boot = '00000000-0000-4000-8000-000000000001'
+    first = UnixSocketPathContext(11, 21, 31, 41, 51, 61, 71, 100)
+    second = replace(first, directory_inode=32, socket_inode=22)
+    endpoint = NetworkSocketEndpoint(NetworkAddressFamily.UNIX, NetworkTransport.UNIX_STREAM,
+                                     b'service.sock', None, NetworkUnixAddressType.PATHNAME, False, first)
+    identity = derive_network_endpoint_identity(8, endpoint, path_boot_id=boot)
+    assert identity != derive_network_endpoint_identity(
+        8, replace(endpoint, unix_path_context=second), path_boot_id=boot)
+    assert identity == derive_network_endpoint_identity(
+        8, replace(endpoint, address=b'alias.sock'), path_boot_id=boot)
+    with pytest.raises(ValueError, match='path context'):
+        derive_network_endpoint_identity(8, replace(endpoint, unix_path_context=None))
+
+
+def test_path_context_round_trips_through_native_and_normalized_records():
+    from dataclasses import replace
+
+    from src.ambit.network_operation_normalizer import normalize_network_event
+    from src.ambit.network_socket_record_decoder import (
+        decode_network_socket_record, encode_network_socket_path_record,
+        NETWORK_SOCKET_OPERATION_RECORD_BYTES_V04, SOCKET_PATH_CONTEXT_SENSOR_VERSION,
+        socket_record_bytes,
+    )
+    from src.ambit.schemas.network_sensor_records import NetworkOperation, UnixSocketPathContext
+    from src.ambit.storage.jsonl_network_operations import (
+        decode_network_operation_record, encode_network_operation_record,
+    )
+    from tests.ambit.test_network_operation_normalizer import _context
+
+    path = UnixSocketPathContext(11, 21, 31, 41, 51, 61, 71, 15)
+    remote = NetworkSocketEndpoint(NetworkAddressFamily.UNIX, NetworkTransport.UNIX_STREAM,
+                                   b'service.sock', None, NetworkUnixAddressType.PATHNAME, False, path)
+    connect = record(transport=remote.transport, remote_endpoint=remote)
+    send = replace(connect, entry_boot_ns=30, exit_boot_ns=40, operation=NetworkOperation.SEND,
+                   bytes_transferred=7, remote_endpoint=replace(remote, address=b'peer.sock'))
+    context = replace(_context(), sensor_version=SOCKET_PATH_CONTEXT_SENSOR_VERSION)
+    normalized = []
+    for sequence, operation in enumerate((connect, send), 1):
+        wire = encode_network_socket_path_record(operation)
+        assert len(wire) == socket_record_bytes(context) == NETWORK_SOCKET_OPERATION_RECORD_BYTES_V04
+        decoded = decode_network_socket_record(wire)
+        assert decoded == operation
+        event = decoded.to_network_socket_event(sensor_instance_id=context.sensor_instance_id, sequence=sequence)
+        assert decode_network_sensor_record(encode_network_sensor_record(event)) == event
+        canonical = normalize_network_event(run_id='relative-unix-test', context=context, event=event,
+                                            artifact_id='sha256:' + 'b' * 64)
+        assert decode_network_operation_record(encode_network_operation_record(canonical)) == canonical
+        normalized.append(canonical)
+    assert normalized[0].remote_endpoint.observed_identity == normalized[1].remote_endpoint.observed_identity
+    assert [operation.bytes_transferred for operation in normalized] == [None, 7]
+    with pytest.raises(ValueError, match='pathname witness'):
+        encode_network_socket_path_record(replace(connect, result_errno=2))
+    after_send_entry = replace(send.remote_endpoint, unix_path_context=replace(path, lookup_boot_ns=31))
+    with pytest.raises(ValueError, match='pathname witness'):
+        encode_network_socket_path_record(replace(send, remote_endpoint=after_send_entry))

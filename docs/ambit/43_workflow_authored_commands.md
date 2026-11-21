@@ -1,5 +1,278 @@
 # Workflow-authored commands and operational scripts
 
+## Prepared inputs and direct MPI launch — 2026-11-19
+
+In configuration v0.9, both policies use contract
+`lammps-workflow-tools:0.15`. `execute_command` prepares and hashes files
+on the login side. `submit_attempt` receives `launch.nodes`,
+`launch.tasks` and `launch.application`. The application contains an
+absolute executable inside the container, a list of arguments and a list
+of `{path, sha256}` file references from the private authoring `/work`.
+The adapter checks the selected bytes and records one snapshot per input
+in the attempt workspace before invoking Slurm. The accepted receipt lists
+the application arguments and worker paths. Worker copies are bound
+read-only under `/job`, with relative subdirectories preserved. A failed
+file check returns before Slurm and allows the controller to correct the request.
+
+The generated batch wrapper runs once. The application argv goes directly
+to each rank through the existing Slurm PMI2 and Apptainer launch.
+Protected scientific inputs remain at `/inputs`, outputs go to `/work`,
+and the frozen checker runs in its separate step. The command and worker
+workspaces are separate. Within the attempt, ranks share the worker
+`/work` and `/scratch`. The model chooses its input, invocation and
+response to diagnostics. The deterministic recovery policy stages its
+existing LAMMPS inputs and uses the same application request type.
+
+The plan retains the application request, generated batch bytes and file
+digests. Replay verifies the staged copies against their digests.
+Configurations v0.7 and v0.8 and their records keep the prior per-rank
+script behavior.
+
+### Consistent paths for prepared inputs
+
+Configuration v0.10 pins tool contract v0.16 for both policies. A
+selected path can be relative to the authoring root or absolute under
+`/work`. For example, `inputs/job.in` and `/work/inputs/job.in` select
+the same file, staged read-only at `/job/inputs/job.in`. Resolution
+starts from the pinned authoring directory regardless of earlier
+command working directories. The request and receipt preserve the
+submitted spelling and required digest. The adapter checks file bytes
+before submission and rejects traversal, symlinks and overlapping
+destinations. Both spellings of the same file count as one destination.
+Replaying a v0.15 trial still applies its absolute-path rule.
+
+### Files to copy and inputs already available
+
+Configuration v0.11 pins tool contract v0.17 for both policies. Its
+model-facing descriptions define `files` as the list of workspace
+files to copy. An empty list needs no copies. Each listed file's
+digest still identifies the bytes to stage under `/job`. Workers can
+use supplied read-only files at the destinations listed in the run's
+command environment. Application arguments and written inputs use
+worker paths.
+
+When submission validation rejects a path that exactly matches one of
+those destinations, the harness identifies the field and explains
+that the application can reference the mounted file directly. It
+records the original request and refuses it before Slurm. An unknown
+path receives the ordinary path rule. The model chooses whether and
+how to correct the request. Earlier pinned contracts retain their
+original wording and rejection behavior.
+
+The model-facing field descriptions and actionable validation
+feedback follow practices documented by Pi, Hermes and PydanticAI.
+Explicit input staging follows the same principle as declaring
+file inputs in Nextflow. [Pi tool schemas](https://docs.pi.dev/latest/extensions#tool-parameter-schemas-and-typebox),
+[Hermes tools runtime](https://hermes-agent.nousresearch.com/docs/developer-guide/tools-runtime),
+[PydanticAI tool validation](https://pydantic.dev/docs/ai/tools-toolsets/tools-advanced/#tool-execution-retries-and-failures),
+[Nextflow file inputs](https://docs.seqera.io/nextflow/process#input-files-path).
+
+### Tool choices by stage
+
+Configuration v0.12 pins tool contract v0.18. For the native tool
+selector, the `tool` field lists the same choices as `stage_tools`.
+The list uses the current stage, the remaining controller time and
+the rule that prevents repeating an uncertain submission. During
+preparation the model can call `prepare_run`. A successful
+preparation advances the state and makes `submit_attempt` available.
+The harness checks every actual call again before dispatch.
+
+The saved v0.17 request from trial `-004` offered the complete list in
+the selector and a smaller list in the context. The model supplied a
+valid launch object, selected submission before preparation and
+received a refusal before Slurm. The older request format remains
+available for its pinned contract. [Trial audit](61_prepared_file_recovery_pair_20261119.md#agent-only-retry-with-clarified-submission-fields)
+
+### Harness audit and per-tool arguments
+
+Configuration v0.13 pins tool contract v0.19. The model's action
+schema now uses the same argument rules as the harness. The adapter
+checks authorization against the current run state and returns the
+field and reason before dispatch. The dispatch path checks again.
+The original invalid proposal and feedback remain in the replayable
+journal. A missing attempt output returns a normal tool failure with
+the diagnostic route.
+
+| Tool | Reviewed behavior |
+| --- | --- |
+| `get_run_context` | No action-specific fields. Returns the frozen runtime context. |
+| `prepare_run` | No action-specific fields. Initializes the run and advances its stage. |
+| `execute_command` | Requires the command object. Uses the authoring workspace and its declared command deadline. |
+| `submit_attempt` | Requires the declared submit operation and prepared launch. Uses a fresh job ID supplied by Slurm. Checks the requested file digests. |
+| `observe_attempt` | Requires a bound attempt and the observation object. The payload identifies the attempt and worker output directory. |
+| `cancel_attempt` | Requires a bound attempt. Cancellation acceptance is separate from the subsequent job state. |
+| `read_artifact` | Requires one declared artifact. Attempt outputs require a bound attempt ID. Run-level artifacts use null. |
+| `inspect_path` | Requires the inspection object and a path relative to the selected root. Use null for the attempt ID and the reported worker directory in the path. |
+| `validate_run` | Requires the declared validator operation. The independent checker returns the scientific verdict. |
+| `complete_run` | Seals the reported outcome at the admitted stage. |
+
+The portable recovery test uses a scripted model, simulated
+scheduler receipts and the real submission adapter and checker. It
+covers authoring, hashing, staging, a failed worker launch, a missing
+log, rejected inspection arguments, reading worker stdout, editing
+and resubmitting, a passing or incomplete verdict, and sealed
+journal replay. The schema tests cover all ten actions. Recovery
+from an uncertain submission remains prohibited at the controller
+and scheduler boundaries.
+
+A single synthetic request from the White Lion login node on 2026-11-20
+sent the v0.19 tool schema to the pinned GPT-OSS-120B endpoint. The
+provider returned HTTP 200 and selected `inspect_path` with a null
+attempt ID and the requested root-relative path. The check performed
+no workflow actions and submitted no Slurm job.
+
+White Lion job `14701` exposed a different error from the earlier
+tool refusals. The authored input issued `log /job/log.lammps`.
+LAMMPS reported the read-only filesystem in `task.stdout` and
+called `MPI_Abort`. The input was the controller's choice. The
+container still makes staged inputs read-only and starts in writable
+`/work`. The revised instructions explicitly cover output paths
+set inside application inputs. The task prompt states the verified
+placement requirement of four two-CPU nodes for its eight MPI ranks.
+
+In the next native qualification, distinguish tool refusal and
+correction, Slurm refusal, job execution failure, checker verdict,
+and observation health. The first-refusal stop used in `-005` was a
+diagnostic setting. The subsequent v0.19 trial allowed corrections
+within its pinned action deadline. The agent used the tool interface
+through seven accepted Slurm jobs and sealed an independently checked
+scientific failure. Its final authored input omitted time integration.
+[Native trial evidence](61_prepared_file_recovery_pair_20261119.md#agent-only-trial-with-the-audited-harness)
+
+### Shared continuation input
+
+Paired configuration v0.14 keeps prepared-file tool contract v0.19.
+Both roles receive the same read-only `/inputs/continue-template.in`,
+`/inputs/recompute.in`, original input, and two checkpoints. Preparation
+requires the template to reproduce each tested continuation byte for byte
+by substituting only the `read_restart` path. The deterministic controller
+stages those verified expansions using its existing newest-first policy.
+The agent renders its chosen continuation or copies the recomputation
+input, then uses the same prepared-file submission interface. The frozen
+prompt specifies `-in /job/<staged-input> -log /work/log.lammps` and leaves
+recovery choices to the agent. Replay checks the staged input digest
+and the observed checkpoint opens separately from scientific success.
+
+### White Lion continuation control
+
+Job `14697` staged one copy of the selected continuation input before
+submission. The batch step ran once. The simulation step `14697.0`
+launched eight ranks on nodes 4–7 and advanced from step 2,000 to 3,000.
+The independent checker passed for the 256-atom output. The supplied
+checkpoint digest agreed before and after execution.
+
+AMBIT joined eight rank lifetimes in each of the simulation and checker
+steps. It independently observed the simulation opening
+`/job/continuation.in` and `/inputs/step-2000.restart` on node 4.
+The separate checker step `14697.1` opened `/work/final.restart`.
+Node 5 reported 611 dropped filesystem records across its observation
+window. The gaps limit completeness claims for that host.
+The control used a known-good input through the production tools.
+The source receipt and worker replay are under
+`temp/prepared-application-control-20261119-002-*`. The earlier control
+setup stopped at the authoring-directory permission check before Slurm.
+
+The White Lion build labelled `20261119-prepared-application-003` adds
+the deterministic policy wiring to the control build. The build check
+verified that every other archive member was byte-identical.
+
+For the first matched recovery pair, build
+`20261119-prepared-application-004` also pins the exact generated
+v0.15 tool contract in the deterministic observation plan. Both
+policies use that shared runtime. The build verified byte identity for
+every archive member except the plan-generation module.
+
+### Per-command timeout feedback
+
+The prepared-file model instructions and tool argument schema include
+the timeout limit from the pinned command environment. Larger requests
+return the requested timeout, maximum and correction before starting
+the command. The matched recovery trial exposed this validation
+failure as a generic error. The corrected path passed a scripted
+test and a zero-job White Lion check.
+[Trial and verification](61_prepared_file_recovery_pair_20261119.md)
+
+### Tool argument feedback
+
+The workflow harness carries the failed field and its validation rule
+back to the model. Nested fields include their list indexes. The file
+path message comes from the existing submission validator. Feedback
+for digests, command input, resource counts, inspections and observation
+waits follows the same path. The model receives the rejected request
+and decides how to respond. Local verification used a scripted provider
+and a simulated scheduler to confirm that a rejected request produced
+no submission and a corrected request produced one.
+
+## Earlier script-only authored recovery — 2026-11-19
+
+Doc60 exposed a disagreement between the task prompt and the shared
+submission tools. The earlier authored recovery config v0.8 selected
+the agent-only tool contract `lammps-workflow-tools:0.14`. The agent
+instruction and action schema require `launch.script` with a `/work`
+path and the current SHA-256. The harness refuses an omitted reference
+before dispatch. The scheduler adapter verifies and snapshots the named
+script before creating an attempt directory or calling Slurm. Missing files
+and stale digests leave the controller in the same stage so it can correct
+the request. An uncertain Slurm response still blocks further submission.
+
+The agent can use `execute_command` to run `/usr/bin/sha256sum` on
+its script. The provider message shows bounded UTF-8 previews of command
+stdout and stderr, status results, and diagnostic file contents. Large
+previews show the tail and mark truncation. A successful status query
+provides paths relative to the controller workspace for that attempt's batch
+and worker files. `read_artifact` accepts the attempt ID for the LAMMPS and
+batch logs. `inspect_path` reads worker stdout and stderr and supports byte
+offsets. The exact original tool payloads remain in the transcript.
+
+Each request lists the tools allowed at the current stage. After a confirmed
+job failure the agent can read diagnostics, inspect or edit its own files,
+submit again explicitly, or finish. A `validate_run` verdict is final and
+`complete_run` seals it. The measured prompt lists the scientific goal,
+inputs, output names and limits. Inspection, script content, launch and
+recovery decisions stay with the model.
+
+The scripted model uses the production harness and scheduler adapter with
+a fake Slurm gateway and command runner. It tests omitted and malformed
+references, missing files, stale digests, failure diagnostics, explicit
+replacement, and both terminal checker verdicts. This verifies the
+interface locally. [Retained failed trial](60_agent_authored_recovery_20261119.md)
+
+## Time-bounded testing policy — 2026-11-19
+
+[Doc52](52_time_bounded_testing_20261119.md) removes arbitrary action/submission
+count cutoffs for the explicit time-bounded testing condition. It does not change
+the script boundary or ordinary Slurm/MPI/Apptainer launch chain. Attempt-plan
+v0.8 retains a distinct immutable directory and request identity for every
+submission request; known refusal permits a later explicit request, while an
+uncertain submission still requires reconciliation. Old bounded conditions and
+retained plans keep their historical meanings.
+
+## Independent agentic and deterministic entry points — 2026-11-19
+
+Use `lammps_agentic_diagnostic_v01.yml` to prepare and
+`lammps_agentic_run_v01.yml` to release only the agent. The corresponding
+`lammps_deterministic_diagnostic_v01.yml` and `lammps_deterministic_run_v01.yml`
+select only the deterministic controller. Invoke each through
+`deploy/ansible/run_white_lion_ansible.sh`, using the existing explicit host scope,
+fresh run/session/storage identities and pinned input files. The shared underlying
+preparation/execution machinery does not imply that both policies run.
+
+These entry points freeze config v0.3 with one workflow_roles entry by default.
+Either single-policy entry point can opt in to config v0.4 and the same
+30-minute action deadline and count-free tool contract. The deterministic
+policy keeps its prescribed topology selection and normal route. The launchers reject
+overriding that entry point to another policy; release also compares the requested
+selection with the already pinned configuration before starting work. Old paired
+entry points retain their explicit paired behavior. Agent repetitions must use the
+agent-only entry point rather than rerun the baseline automatically. Task, action
+backend, independent checker and observation boundaries remain separate.
+
+## Current scope — 2026-11-19
+
+The Nov19 results-first decision governs current work: command-capable agent versus deterministic bounded policy, nominal LAMMPS, one profile/model. Structured-agent, checkpoint-continuation and additional profile/model comparisons are deferred. Existing command/script capabilities and historical qualifications below do not themselves establish complete workflow attribution, trial isolation or scientific admission. Do not start new interface features or repeat older next-step campaigns before auditing the current run.
+
+See the [governing canonical decision](../../agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision) and [active TODOs](41_instrument_correction_plan_20261113.md).
+
 ## Explicit agent interfaces — candidate 2026-11-18
 
 The agent CLI accepts --interface command-capable or structured-tools. An explicit

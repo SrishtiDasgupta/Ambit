@@ -1,5 +1,24 @@
 # Agent Prompt and Task Protocol
 
+## Current harness correction — 2026-11-19
+
+[Doc51](51_model_reply_format_recovery_design_20261119.md) adds factual format
+feedback for malformed proposals after identity/usage checks. Rejections execute
+nothing and consume the existing decision/time limits. The feedback gives the
+format category and missing documented fields; it does not recommend scientific
+actions or change the task prompt. This supersedes terminal treatment of every
+completed invalid reply in the historical development notes below. Provider
+identity, credential and evidence failures remain closed.
+
+## Active evaluation scope — 2026-11-19
+
+The [canonical decision](../../agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision)
+limits immediate evaluation to command-capable agent versus deterministic bounded
+policy on nominal LAMMPS, one profile/model. Existing neutral prompt, exact-context,
+own-run history, capability disclosure and trial-separation requirements remain.
+The structured condition and multiple models/profiles below are deferred protocol
+options. No new prompting/loop/memory implementation is authorized by this revision.
+
 **Status: draft for adversarial review; not frozen and not admitted**
 
 ## Thirty-attempt development path — candidate 2026-11-19

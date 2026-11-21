@@ -1,6 +1,7 @@
 #include "vmlinux.h"
 
 #include <bpf/bpf_endian.h>
+#include <bpf/bpf_core_read.h>
 #include <bpf/bpf_helpers.h>
 #include <bpf/bpf_tracing.h>
 
@@ -21,7 +22,9 @@
 #define NETLINK_RAW_V03 3U
 #define NETLINK_DGRAM_V03 4U
 #define CONNECTED_STATE_V03 1U
+#define TCP_LISTEN_STATE_V03 10U
 #define NETLINK_CONNECTED_V03 1U
+#define EISCONN_V03 106
 #define OP_BIND_V03 1U
 #define OP_LISTEN_V03 2U
 #define OP_CONNECT_V03 3U
@@ -69,6 +72,11 @@ struct pending_v03 {
     ambit_netop3_u8 peer_absence_verified;
     struct endpoint_v03 local;
     struct endpoint_v03 remote;
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+    struct ambit_unix_socket_path_context_v01 remote_path;
+    ambit_netop3_u64 lookup_mount_namespace;
+    ambit_netop3_u32 lookup_fs_sequence;
+#endif
     ambit_netop3_u8 comm[AMBIT_NETWORK_SOCKET_COMM_BYTES_V03];
 };
 
@@ -77,11 +85,19 @@ struct detail_v03 {
     ambit_netop3_u64 socket_cookie;
     ambit_netop3_u16 transport;
     ambit_netop3_u16 netlink_protocol;
+    ambit_netop3_u16 family;
+    ambit_netop3_u8 sock_state;
+    ambit_netop3_u8 destination_port_present;
 };
 
 struct socket_key_v03 {
     ambit_netop3_u32 tgid;
     ambit_netop3_i32 fd;
+};
+
+struct connected_key_v03 {
+    ambit_netop3_u64 socket_cookie;
+    ambit_netop3_u64 network_namespace_inode;
 };
 
 struct bound_v03 {
@@ -96,6 +112,8 @@ struct sockaddr_scratch_v03 {
 
 struct socketpair_pending_v03 {
     ambit_netop3_u64 descriptors_address;
+    struct connected_key_v03 first;
+    struct connected_key_v03 second;
 };
 
 /* The first 16 bytes of the Linux userspace msghdr ABI on the supported
@@ -155,11 +173,89 @@ struct {
 } ambit_netop3_lifecycle_bound SEC(".maps");
 
 struct {
-    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
     __uint(max_entries, 4096);
-    __type(key, struct socket_key_v03);
+    __type(key, struct connected_key_v03);
     __type(value, struct endpoint_v03);
 } ambit_netop3_lifecycle_connected SEC(".maps");
+
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 4096);
+    __type(key, struct connected_key_v03);
+    __type(value, struct ambit_unix_socket_path_context_v01);
+} ambit_netop3_unix_path_peers SEC(".maps");
+
+static __always_inline int pathname_peer(const struct pending_v03 *pending)
+{
+    return pending->remote.family == AF_UNIX_V03 && pending->remote.length != 0U
+        && pending->remote.kind == AMBIT_NETWORK_SOCKET_ENDPOINT_PATHNAME_V03;
+}
+
+static __always_inline void remember_lookup_scope(struct pending_v03 *pending)
+{
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+
+    if (pending->entry_capture_failed || !pathname_peer(pending) || pending->remote.address[0] == '/')
+        return;
+    if (BPF_CORE_READ_INTO(&pending->lookup_fs_sequence, task, fs, seq.seqcount.sequence) != 0
+        || (pending->lookup_fs_sequence & 1U) != 0U)
+        return;
+    pending->lookup_mount_namespace = BPF_CORE_READ(task, nsproxy, mnt_ns, ns.inum);
+}
+
+static __always_inline void remember_unix_path(struct pending_v03 *pending, struct sock *peer)
+{
+    struct task_struct *task = (struct task_struct *)bpf_get_current_task();
+    struct path socket_path = {}, directory = {};
+    struct inode *socket_inode, *directory_inode;
+    struct mount *socket_mount, *directory_mount;
+    ambit_netop3_u32 sequence;
+    /* Ubuntu's build headers predate bpf_core_field_offset(). Kind 0 is
+     * the CO-RE byte-offset relocation for the embedded vfsmount. */
+    const unsigned long mount_offset = __builtin_preserve_field_info(((struct mount *)0)->mnt, 0);
+    struct ambit_unix_socket_path_context_v01 *witness = &pending->remote_path;
+
+    /* Capture the selected peer under the stream-connect hook while the kernel
+     * holds it. The address string may name a symlink or an alias. */
+    if (pending->lookup_mount_namespace == 0U || peer == 0
+        || BPF_CORE_READ(peer, __sk_common.skc_family) != AF_UNIX_V03)
+        return;
+    /* A task sharing fs_struct may change cwd/root during lookup. Keep the
+     * operation unresolved if those inputs cannot be proved stable. */
+    if (BPF_CORE_READ_INTO(&sequence, task, fs, seq.seqcount.sequence) != 0
+        || sequence != pending->lookup_fs_sequence
+        || BPF_CORE_READ(task, nsproxy, mnt_ns, ns.inum) != pending->lookup_mount_namespace)
+        return;
+    if (BPF_CORE_READ_INTO(&socket_path, (struct unix_sock *)peer, path) != 0
+        || BPF_CORE_READ_INTO(&directory, task, fs, pwd) != 0
+        || socket_path.dentry == 0 || socket_path.mnt == 0
+        || directory.dentry == 0 || directory.mnt == 0)
+        return;
+    socket_inode = BPF_CORE_READ(socket_path.dentry, d_inode);
+    directory_inode = BPF_CORE_READ(directory.dentry, d_inode);
+    if (socket_inode == 0 || directory_inode == 0)
+        return;
+    socket_mount = (struct mount *)((char *)socket_path.mnt - mount_offset);
+    directory_mount = (struct mount *)((char *)directory.mnt - mount_offset);
+    witness->mount_namespace_inode = pending->lookup_mount_namespace;
+    witness->socket_inode = BPF_CORE_READ(socket_inode, i_ino);
+    witness->directory_inode = BPF_CORE_READ(directory_inode, i_ino);
+    witness->socket_mount_id = BPF_CORE_READ(socket_mount, mnt_id);
+    witness->directory_mount_id = BPF_CORE_READ(directory_mount, mnt_id);
+    if (BPF_CORE_READ_INTO(&witness->socket_device, socket_inode, i_sb, s_dev) != 0
+        || BPF_CORE_READ_INTO(&witness->directory_device, directory_inode, i_sb, s_dev) != 0
+        || BPF_CORE_READ_INTO(&sequence, task, fs, seq.seqcount.sequence) != 0
+        || sequence != pending->lookup_fs_sequence || witness->socket_inode == 0U
+        || witness->directory_inode == 0U || witness->socket_mount_id == 0U
+        || witness->directory_mount_id == 0U) {
+        __builtin_memset(witness, 0, sizeof(*witness));
+        return;
+    }
+    witness->lookup_boot_ns = bpf_ktime_get_boot_ns();
+}
+#endif
 
 /* socketpair(2) creates an already-connected pair without calling
  * connect(2).  Keep a short-lived, hook-verified descriptor pointer until
@@ -240,10 +336,8 @@ static __always_inline ambit_netop3_u32 peer_failure_context_key(
         | ((ambit_netop3_u32)pending->remote.family << 16U);
 }
 
-static __always_inline void note_peer_read_failure(
-    ambit_netop3_u32 reason, const struct pending_v03 *pending)
+static __always_inline void note_peer_context(ambit_netop3_u32 key)
 {
-    const ambit_netop3_u32 key = peer_failure_context_key(reason, pending);
     ambit_netop3_u64 *observed = bpf_map_lookup_elem(
         &ambit_netop3_lifecycle_peer_read_contexts, &key);
     if (observed != 0) {
@@ -253,6 +347,26 @@ static __always_inline void note_peer_read_failure(
         (void)bpf_map_update_elem(&ambit_netop3_lifecycle_peer_read_contexts,
             &key, &initial, BPF_NOEXIST);
     }
+}
+
+static __always_inline void note_peer_read_failure(
+    ambit_netop3_u32 reason, const struct pending_v03 *pending)
+{
+    note_peer_context(peer_failure_context_key(reason, pending));
+}
+
+/* High bit distinguishes shutdown snapshots from transfer read diagnostics.
+ * Store kernel state from the verified socket hook, plus the actual syscall
+ * result from the exit. This evidence does not relax the loss gate. */
+static __always_inline ambit_netop3_u32 shutdown_peer_context_key(
+    const struct pending_v03 *pending, const struct detail_v03 *detail, long result)
+{
+    const ambit_netop3_u32 error = result < 0 ? (ambit_netop3_u32)-result : 0U;
+
+    return (1U << 31U) | (pending->peer_absence_verified != 0U ? 1U << 30U : 0U)
+        | (detail->destination_port_present != 0U ? 1U << 29U : 0U)
+        | (((ambit_netop3_u32)detail->family & 0xffU) << 20U)
+        | ((ambit_netop3_u32)detail->sock_state << 12U) | (error & 0xfffU);
 }
 
 struct {
@@ -547,27 +661,55 @@ static __always_inline int connect_address_from_kernel(
     return family == 0U ? 0 : endpoint_from_kernel_address(&pending->remote, address, size);
 }
 
-static __always_inline void update_connected_peer(struct pending_v03 *pending, long result)
+static __always_inline void restore_connected_peer(struct pending_v03 *pending,
+    const struct detail_v03 *detail)
 {
-    struct socket_key_v03 key = {.tgid = pending->tgid, .fd = pending->socket_fd};
+    const struct connected_key_v03 key = {
+        .socket_cookie = detail->socket_cookie,
+        .network_namespace_inode = detail->network_namespace_inode,
+    };
+    const struct endpoint_v03 *connected =
+        bpf_map_lookup_elem(&ambit_netop3_lifecycle_connected, &key);
+
+    if (connected != 0)
+        __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
+}
+
+static __always_inline void update_connected_peer(struct pending_v03 *pending,
+    const struct connected_key_v03 *key, long result)
+{
     struct ambit_network_socket_operation_counters_v03 *count = counts();
     ambit_netop3_i32 removed;
 
-    if (pending->operation != OP_CONNECT_V03 && pending->operation != OP_DISCONNECT_V01)
+    if ((pending->operation != OP_CONNECT_V03 && pending->operation != OP_DISCONNECT_V01)
+        || key->socket_cookie == 0U || key->network_namespace_inode == 0U)
         return;
     /* A disconnect has no target peer; a failed connect leaves current state
      * unestablished. Never keep a prior association as fresh evidence. */
     /* The verifier can replace the helper by the map's int-returning native
      * operation. Read errno at its signed 32-bit width: a zero-extended
      * -ENOENT register value is ordinary absence, not an update failure. */
-    removed = (ambit_netop3_i32)bpf_map_delete_elem(&ambit_netop3_lifecycle_connected, &key);
+    removed = (ambit_netop3_i32)bpf_map_delete_elem(&ambit_netop3_lifecycle_connected, key);
     if (removed != 0 && removed != -2 && count != 0) /* -ENOENT is ordinary absence. */
         count->pending_update_failures++;
     if (pending->operation == OP_CONNECT_V03 && result == 0
         && pending->entry_capture_failed == 0U
-        && bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &key,
+        && bpf_map_update_elem(&ambit_netop3_lifecycle_connected, key,
             &pending->remote, BPF_ANY) != 0 && count != 0)
         count->pending_update_failures++;
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+    /* EISCONN leaves the already-established stream on the same kernel socket. */
+    if (pending->operation == OP_CONNECT_V03 && result == -EISCONN_V03)
+        return;
+    removed = (ambit_netop3_i32)bpf_map_delete_elem(&ambit_netop3_unix_path_peers, key);
+    if (removed != 0 && removed != -2 && count != 0)
+        count->pending_update_failures++;
+    if (pending->operation == OP_CONNECT_V03 && result == 0
+        && pending->entry_capture_failed == 0U && pending->remote_path.lookup_boot_ns != 0U
+        && bpf_map_update_elem(&ambit_netop3_unix_path_peers, key,
+            &pending->remote_path, BPF_ANY) != 0 && count != 0)
+        count->pending_update_failures++;
+#endif
 }
 
 static __always_inline void unnamed_unix_endpoint(struct endpoint_v03 *endpoint)
@@ -916,6 +1058,12 @@ static __always_inline int remember_detail(struct socket *socket)
     detail.socket_cookie = bpf_get_socket_cookie(socket->sk);
     detail.network_namespace_inode = socket->sk->__sk_common.skc_net.net->ns.inum;
     family = socket->sk->__sk_common.skc_family;
+    if (pending->operation == OP_SHUTDOWN_V03) {
+        detail.family = family;
+        detail.sock_state = socket->sk->__sk_common.skc_state;
+        detail.destination_port_present = (family == AF_INET_V03 || family == AF_INET6_V03)
+            && socket->sk->__sk_common.skc_dport != 0U;
+    }
     if (detail.socket_cookie == 0U) {
         count->pending_update_failures++;
         count->detail_capture_failures++;
@@ -965,17 +1113,33 @@ static __always_inline int remember_detail(struct socket *socket)
         count->detail_capture_failures++;
         return 0;
     }
-    if ((pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03)
-        && pending->remote.family == 0U) {
-        /* Inherited descriptors can predate cgroup admission. Resolve a
-         * connected peer from the kernel at this in-scope security hook. */
-        (void)endpoint_from_kernel_connected_peer(&pending->remote, socket->sk);
-        if (pending->remote.family == 0U)
+    if (pending->remote.family == 0U
+        && (pending->operation == OP_SEND_V03 || pending->operation == OP_RECEIVE_V03
+            || pending->operation == OP_SHUTDOWN_V03 || pending->operation == OP_ACCEPT_V03)) {
+        /* The live socket is authoritative. Only a cache entry for the same
+         * kernel socket can fill a missing peer. Descriptor numbers can be
+         * reused by the same process for unrelated socket families. */
+        if (endpoint_from_kernel_connected_peer(&pending->remote, socket->sk) != 0) {
+            __builtin_memset(&pending->remote, 0, sizeof(pending->remote));
+            restore_connected_peer(pending, &detail);
+        }
+        if (pending->remote.family == 0U
+            && (pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03))
             pending->peer_absence_verified = known_peer_absent(socket->sk) != 0 ? 1U : 0U;
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+        if (detail.transport == UNIX_STREAM_V03 && pathname_peer(pending)
+            && (pending->operation == OP_SEND_V03 || pending->operation == OP_RECEIVE_V03)) {
+            const struct connected_key_v03 key = {
+                .socket_cookie = detail.socket_cookie,
+                .network_namespace_inode = detail.network_namespace_inode,
+            };
+            const struct ambit_unix_socket_path_context_v01 *path =
+                bpf_map_lookup_elem(&ambit_netop3_unix_path_peers, &key);
+            if (path != 0)
+                __builtin_memcpy(&pending->remote_path, path, sizeof(*path));
+        }
+#endif
     }
-    if ((pending->operation == OP_RECEIVE_V03 || pending->operation == OP_ACCEPT_V03)
-        && pending->remote.family == 0U)
-        (void)endpoint_from_kernel_connected_peer(&pending->remote, socket->sk);
     if (bpf_map_update_elem(&ambit_netop3_lifecycle_details, &tid, &detail, BPF_ANY) != 0) {
         count->pending_update_failures++;
         count->detail_capture_failures++;
@@ -997,6 +1161,16 @@ static __always_inline int peerless_failure(
         && (pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03);
 }
 
+static __always_inline int listener_shutdown(
+    const struct pending_v03 *pending, const struct detail_v03 *detail, long result)
+{
+    return pending->operation == OP_SHUTDOWN_V03 && result == 0
+        && pending->remote.family == 0U && detail->transport == TCP_V03
+        && detail->sock_state == TCP_LISTEN_STATE_V03 && !detail->destination_port_present
+        && (detail->family == AF_INET_V03 || detail->family == AF_INET6_V03)
+        && pending->local.family == detail->family && pending->local.port != 0U;
+}
+
 static __always_inline int emit(struct trace_event_raw_sys_exit *context)
 {
     struct ambit_network_socket_operation_counters_v03 *count = counts();
@@ -1004,6 +1178,7 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
     struct pending_v03 *pending;
     struct detail_v03 *detail;
     struct ambit_network_socket_operation_record_v03 *output;
+    int listener_closed;
     if (count == 0)
         return 0;
     pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
@@ -1019,9 +1194,16 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
     if (pending == 0 || detail == 0)
         goto cleanup;
     count->exits_observed++;
+    listener_closed = listener_shutdown(pending, detail, context->ret);
     /* State must retire even if later event publication loses a ring slot.
      * Such loss remains visible; it must not also create a stale peer. */
-    update_connected_peer(pending, context->ret);
+    if (pending->operation == OP_CONNECT_V03 || pending->operation == OP_DISCONNECT_V01) {
+        const struct connected_key_v03 key = {
+            .socket_cookie = detail->socket_cookie,
+            .network_namespace_inode = detail->network_namespace_inode,
+        };
+        update_connected_peer(pending, &key, context->ret);
+    }
     if (pending->operation == OP_ACCEPT_V03
         || pending->operation == OP_RECEIVE_V03) {
         ambit_netop3_u32 peer_size = 0U;
@@ -1032,48 +1214,11 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
             count->peer_resolution_misses++;
             goto cleanup;
         }
-        if (pending->operation == OP_ACCEPT_V03 && pending->peer_address == 0U) {
-            /* The accepted socket hook supplied the peer from new_socket.
-             * accept4(fd, NULL, NULL, flags) deliberately has no user output
-             * address. Its absent buffer is not an observation failure. */
+        if (pending->peer_address == 0U) {
+            /* The hook supplied any known connected peer. A receive can be
+             * complete without a remote endpoint when no buffer was supplied. */
         } else if (pending->operation == OP_RECEIVE_V03 && context->ret < 0) {
-            if (pending->remote.family == 0U) {
-                struct socket_key_v03 key = {
-                    .tgid = pending->tgid,
-                    .fd = pending->socket_fd,
-                };
-                struct endpoint_v03 *connected = bpf_map_lookup_elem(
-                    &ambit_netop3_lifecycle_connected, &key);
-
-                /* A failed receive has no trustworthy user peer buffer.
-                 * Preserve verified connected state when available; its
-                 * absence is part of the operation evidence, not loss. */
-                if (connected != 0)
-                    __builtin_memcpy(&pending->remote, connected,
-                        sizeof(*connected));
-            }
-        } else if (pending->peer_address == 0U && pending->remote.family == 0U) {
-            struct socket_key_v03 key = {
-                .tgid = pending->tgid,
-                .fd = pending->socket_fd,
-            };
-            struct endpoint_v03 *connected = bpf_map_lookup_elem(
-                &ambit_netop3_lifecycle_connected, &key);
-
-            /* recvfrom(NULL, NULL) on a connected socket has no user peer
-             * buffer.  Reuse the endpoint captured at connect rather than
-             * fabricating an unrelated unnamed Unix endpoint. */
-            if (pending->operation != OP_RECEIVE_V03) {
-                count->pending_misses++;
-                count->peer_resolution_misses++;
-                count->peer_connected_state_misses++;
-                goto cleanup;
-            }
-            /* A receive can be complete without a remote endpoint when the
-             * caller deliberately omitted its source-address buffer. */
-            if (connected != 0)
-                __builtin_memcpy(&pending->remote, connected,
-                    sizeof(*connected));
+            /* A failed receive has no trustworthy user peer buffer. */
         } else if (pending->peer_message != 0U) {
             ambit_netop3_u64 peer_address;
             int name_status;
@@ -1135,9 +1280,9 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
             goto cleanup;
         }
         if (pending->operation == OP_ACCEPT_V03) {
-            struct socket_key_v03 accepted_key = {
-                .tgid = pending->tgid,
-                .fd = (ambit_netop3_i32)context->ret,
+            const struct connected_key_v03 accepted_key = {
+                .socket_cookie = detail->socket_cookie,
+                .network_namespace_inode = detail->network_namespace_inode,
             };
             pending->socket_fd = (ambit_netop3_i32)context->ret;
             /* An accepted TCP socket is connected even though this process
@@ -1150,7 +1295,9 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         }
     }
     if ((pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03)
-        && pending->remote.family == 0U && !peerless_failure(pending, context->ret)) {
+        && pending->remote.family == 0U && !peerless_failure(pending, context->ret) && !listener_closed) {
+        if (pending->operation == OP_SHUTDOWN_V03)
+            note_peer_context(shutdown_peer_context_key(pending, detail, context->ret));
         count->pending_misses++;
         count->peer_resolution_misses++;
         count->peer_connected_state_misses++;
@@ -1163,7 +1310,13 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         count->peer_endpoint_parse_failures++;
         goto cleanup;
     }
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+    struct ambit_network_socket_operation_record_v04 *frame =
+        bpf_ringbuf_reserve(&ambit_netop3_lifecycle_events, sizeof(*frame), 0U);
+    output = frame == 0 ? 0 : &frame->operation;
+#else
     output = bpf_ringbuf_reserve(&ambit_netop3_lifecycle_events, sizeof(*output), 0U);
+#endif
     if (output == 0) {
         count->ring_reservation_failures++;
         goto cleanup;
@@ -1172,9 +1325,21 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
     output->abi_version = AMBIT_NETWORK_SOCKET_OPERATION_ABI_V03;
     output->record_type = pending->operation == OP_DISCONNECT_V01
         ? AMBIT_NETWORK_SOCKET_DISCONNECT_RECORD_V01
+        : listener_closed ? AMBIT_NETWORK_SOCKET_LISTENER_SHUTDOWN_RECORD_V01
         : peerless_failure(pending, context->ret) ? AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01
         : AMBIT_NETWORK_SOCKET_OPERATION_RECORD_V03;
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+    __builtin_memset(&frame->remote_path, 0, sizeof(frame->remote_path));
+    if (detail->transport == UNIX_STREAM_V03 && pathname_peer(pending)
+        && (((pending->operation == OP_SEND_V03 || pending->operation == OP_RECEIVE_V03)
+                && pending->remote_path.lookup_boot_ns <= pending->entry_boot_ns)
+            || (pending->operation == OP_CONNECT_V03 && context->ret == 0)))
+        __builtin_memcpy(&frame->remote_path, &pending->remote_path, sizeof(frame->remote_path));
+    output->abi_version = AMBIT_NETWORK_SOCKET_OPERATION_ABI_V04;
+    output->record_size = sizeof(*frame);
+#else
     output->record_size = sizeof(*output);
+#endif
     output->entry_boot_ns = pending->entry_boot_ns;
     output->exit_boot_ns = bpf_ktime_get_boot_ns();
     output->cgroup_id = pending->cgroup_id;
@@ -1258,6 +1423,14 @@ int BPF_PROG(on_security_socketpair_v03, struct socket *first,
     if (pending == 0 || first->sk->__sk_common.skc_family != AF_UNIX_V03
         || second->sk->__sk_common.skc_family != AF_UNIX_V03)
         return 0;
+    pending->first.socket_cookie = bpf_get_socket_cookie(first->sk);
+    pending->first.network_namespace_inode = first->sk->__sk_common.skc_net.net->ns.inum;
+    pending->second.socket_cookie = bpf_get_socket_cookie(second->sk);
+    pending->second.network_namespace_inode = second->sk->__sk_common.skc_net.net->ns.inum;
+    if (pending->first.socket_cookie == 0U || pending->second.socket_cookie == 0U
+        || pending->first.network_namespace_inode == 0U
+        || pending->second.network_namespace_inode == 0U)
+        return 0;
     /* socketpair is represented only after the LSM hook has verified two
      * AF_UNIX sockets; other families remain unrepresented and fail closed. */
     (void)bpf_map_update_elem(&ambit_netop3_lifecycle_socketpair_verified, &tid,
@@ -1287,18 +1460,9 @@ int on_exit_socketpair_v03(struct trace_event_raw_sys_exit *context)
         && bpf_probe_read_user(descriptors, sizeof(descriptors),
             (const void *)pending->descriptors_address) == 0
         && descriptors[0] >= 0 && descriptors[1] >= 0) {
-        struct socket_key_v03 first = {
-            .tgid = (ambit_netop3_u32)(bpf_get_current_pid_tgid() >> 32),
-            .fd = descriptors[0],
-        };
-        struct socket_key_v03 second = {
-            .tgid = first.tgid,
-            .fd = descriptors[1],
-        };
-
-        if (bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &first,
+        if (bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &pending->first,
                 &peer, BPF_ANY) != 0
-            || bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &second,
+            || bpf_map_update_elem(&ambit_netop3_lifecycle_connected, &pending->second,
                 &peer, BPF_ANY) != 0) {
             if (count != 0)
                 count->pending_update_failures++;

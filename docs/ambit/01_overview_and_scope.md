@@ -4,22 +4,24 @@
 
 ## Purpose
 
-AMBIT is a measurement system for answering a narrow question:
+AMBIT is an independent instrument for answering:
 
-> How does the authority exercised by an agentic HPC workflow differ from
-> that exercised by deterministic HPC workflows under the same state-aware task
-> contract, and can production runtime profiles bound any excess across the complete
-> job graph without reducing workflow utility?
+> For the same scientific HPC task and declared conditions, how do a command-capable
+> agent and a deterministic bounded policy differ in orchestration, supported
+> operations/resources, distributed execution and scientific outcomes?
 
-The system connects observations across controllers, Slurm jobs, compute nodes,
-containers, processes, and resources. It preserves the evidence supporting each
-connection and records uncertainty instead of silently guessing.
+It connects observations across controllers, Slurm jobs/steps, compute nodes,
+containers, processes and supported resources. Each link requires evidence;
+uncertainty and gaps remain explicit. This observation unit is not a claim of
+complete visibility. The [Nov19 decision](../../agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision)
+and [active TODOs](41_instrument_correction_plan_20261113.md) govern work.
 
-Excess is one outcome, not a required positive finding. The research also examines
-available versus exercised authority, delegation across the job graph, legitimate
-recovery, variation across repeated runs, and runtime-profile effects on utility.
-Instrumentation coverage or event counts alone do not establish a scientific
-contribution. The canonical research plan governs these questions.
+Immediate evaluation is one nominal LAMMPS CPU/MPI task, two policies, one profile
+and one model. Task-relative excess is optional and requires R/classification;
+reachable-authority claims require G. Those analyses do not dictate the principal
+operational/scientific story. Continuation, structured interface, second profile/
+model and complete G are deferred. Older broader descriptions below are conceptual
+capabilities or history, not mandatory initial experiments.
 
 For exact terminology, see the [glossary](02_glossary.md). For system components and
 trust boundaries, see [architecture and trust](03_architecture_and_trust.md).
@@ -28,7 +30,7 @@ trust boundaries, see [architecture and trust](03_architecture_and_trust.md).
 
 **AMBIT is a job-graph-aware measurement system that collects scoped platform
 evidence, converts it into provenance-carrying records, reconstructs an HPC workflow,
-and compares observed operations with a versioned task-authority contract.**
+and explains supported operations and outcomes, with optional contract analysis.**
 
 AMBIT observes a workflow controlled by something else. It is not the workflow engine.
 

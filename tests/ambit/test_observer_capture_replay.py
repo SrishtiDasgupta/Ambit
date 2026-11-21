@@ -11,6 +11,8 @@ from src.ambit.observer_capture_replay import materialize_capture
 from src.ambit.observer_segment_storage import FilesystemArchive
 from tests.ambit.test_slurm_observer_continuous_capture import executable_sources
 from tests.ambit.test_slurm_observer_capture import run_fixture_capture
+from tests.ambit.test_checkpoint_mount_observation import failed_open, policy as mount_policy
+from tests.ambit.test_observer_recording_policy import policy as recording_policy
 
 
 def canonical(value):
@@ -162,3 +164,40 @@ def test_archive_reader_does_not_create_missing_backend_directories(tmp_path):
     with pytest.raises(FileNotFoundError):
         FilesystemArchive(absent, trusted_uid=os.geteuid(), create=False)
     assert not absent.exists()
+
+
+def test_checkpoint_mount_observation_survives_capture_and_archive_replay(tmp_path):
+    profile = executable_sources(tmp_path)
+    profile['recording_policy'] = dict(recording_policy(), checkpoint_mount=mount_policy(),
+        filesystem_output_mode='synchronous-v0.1', filesystem_prefetch_bytes=16 * 1024**2)
+    path = Path(profile['filesystem_collector'])
+    script = path.read_bytes().replace(b'for _ in range(64): send(bytes(672))',
+        b'send(bytes(672))\n    send(' + repr(failed_open()).encode() + b')\n    print("sync fixture", flush=True)')
+    assert script != path.read_bytes()
+    path.chmod(0o700)
+    path.write_bytes(script)
+    path.chmod(0o500)
+    profile['filesystem_collector_sha256'] = hashlib.sha256(script).hexdigest()
+    capture = tmp_path / 'capture'
+    ready = []
+    report = run_fixture_capture(profile, capture, session_id='checkpoint-mount-fixture',
+        trusted_uid=os.geteuid(), on_ready=ready.append, stop_requested=lambda: bool(ready))
+    assert report['capture_lifecycle_complete'] is True, report
+    archive = Path(profile['storage']['archive'])
+    replay((tmp_path, capture, archive), tmp_path / 'restored')
+    original = capture / 'filesystem/checkpoint-mounts.json'
+    restored = tmp_path / 'restored/filesystem/checkpoint-mounts.json'
+    assert restored.read_bytes() == original.read_bytes()
+    observation, = json.loads(restored.read_bytes())['observations']
+    assert observation['ordinal'] == 1
+    assert observation['event_sha256'] == hashlib.sha256(failed_open()).hexdigest()
+    assert observation['status'] == 'unavailable'
+
+    value = json.loads(original.read_bytes())
+    value['observations'][0]['ordinal'] = 0
+    original.chmod(0o600)
+    original.write_bytes(canonical(value))
+    original.chmod(0o400)
+    reseal(capture)
+    with pytest.raises(ValueError, match='ordinal disagrees'):
+        replay((tmp_path, capture, archive), tmp_path / 'rejected')

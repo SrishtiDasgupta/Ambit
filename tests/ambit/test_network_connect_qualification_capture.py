@@ -23,6 +23,9 @@ from src.ambit.network_socket_operation_v03 import (
     encode_network_socket_operation_record_v03,
 )
 from src.ambit.schemas.network_sensor_records import NetworkOperation, NetworkSensorStatus
+from src.ambit.storage.jsonl_network_sensor_records import (
+    decode_network_sensor_stream, encode_network_sensor_record,
+)
 from tests.ambit.test_network_connect_qualification_records import record
 from tests.ambit.test_network_sensor_records import context
 from tests.ambit.test_network_socket_operation_v03 import ipv4, record as v03_record
@@ -76,6 +79,25 @@ def test_finalizer_represents_a_complete_but_lossy_observation_as_failed() -> No
 
     assert stream[-1].status is NetworkSensorStatus.FAILED
     assert stream[-1].error_code == "collector-terminal-incomplete"
+
+
+def test_finalizer_preserves_retained_events_with_accounted_unmatched_exits() -> None:
+    ctx = replace(context(), target_cgroup_id=42, started_boot_ns=1)
+    payload = encode_network_socket_operation_record_v03(v03_record())
+    loss = dict(disposition="detected-incomplete", pending_misses=2,
+                syscall_entries_observed=3, syscall_exits_observed=3, kernel_operations_observed=3)
+    records = build_network_socket_operation_v03_stream(ctx, payload, terminal(**loss))
+    assert len(records) == 4
+    health = records[-1]
+    assert health.status is NetworkSensorStatus.FAILED
+    assert health.socket_exits_observed == 3
+    assert health.events_written == 1
+    assert health.ring_reservation_failures == 0
+    assert health.unmatched_socket_exits == 2
+    assert decode_network_sensor_stream(b"".join(map(encode_network_sensor_record, records))) == records
+    loss['pending_misses'] = 1
+    with pytest.raises(ValueError, match='accounting'):
+        build_network_socket_operation_v03_stream(ctx, payload, terminal(**loss))
 
 
 def test_v02_finalizer_preserves_a_refused_connect_as_a_failed_event() -> None:

@@ -22,6 +22,7 @@ import uuid
 
 
 CASES = ('direct-file', 'segmented', 'segmented-deferred-delivery', 'segmented-ledger-contention')
+RING_COMPARISON = (4_194_304, 16_777_216, 16_777_216, 4_194_304)
 WORKER = r'''
 import json,os,sys,time
 cgroup,fixture,count=sys.argv[1:4]
@@ -47,10 +48,15 @@ def validate_request(value: dict) -> None:
     required = {'probe_id', 'output_parent', 'archive_parent', 'profile'}
     if (not isinstance(value, dict) or not required <= set(value)
             or set(value) - required - {'collector_candidate', 'cpu_placement_comparison',
-                'cpu_capacity_comparison', 'native_handoff_candidate', 'delivery_priority_comparison'}
+                'cpu_capacity_comparison', 'native_handoff_candidate', 'delivery_priority_comparison',
+                'ring_capacity_comparison'}
             or not isinstance(value['probe_id'], str)
             or re.fullmatch(r'obs-pressure-[a-z0-9-]{1,35}', value['probe_id']) is None):
         raise ValueError('invalid pressure probe request')
+    if 'ring_capacity_comparison' in value and (
+            value['ring_capacity_comparison'] is not True
+            or set(value) != required | {'ring_capacity_comparison'}):
+        raise ValueError('ring comparison changes only the filesystem ring capacity')
     if 'delivery_priority_comparison' in value and (
             value['delivery_priority_comparison'] is not True
             or 'cpu_placement_comparison' in value or 'cpu_capacity_comparison' in value):
@@ -767,7 +773,18 @@ def run(value: dict) -> dict:
     root = Path(value['output_parent']) / value['probe_id']
     root.mkdir(mode=0o700)
     write_new(root / 'request.json', _canonical(value))
-    if value.get('delivery_priority_comparison', False):
+    if value.get('ring_capacity_comparison', False):
+        cases = []
+        for index, ring in enumerate(RING_COMPARISON, 1):
+            directory = root / f'ring-{index}'
+            directory.mkdir(mode=0o700)
+            cases.append(run_case(directory, Path(value['archive_parent']),
+                {**profile, 'filesystem_ring_capacity_bytes': ring},
+                label='segmented', session=value['probe_id'] + f'-r{index}'))
+        report = dict(schema_version='ambit.filesystem-ring-capacity-comparison/v0.1',
+            cases=cases, host=os.uname().nodename, scope='private-four-producer-openat-bursts',
+            workflow_jobs_submitted=0, scientific_measurement=False)
+    elif value.get('delivery_priority_comparison', False):
         cases = []
         for index, cell in enumerate(delivery_priority_cells()):
             directory = root / cell['cell']

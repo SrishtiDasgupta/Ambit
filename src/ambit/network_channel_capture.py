@@ -14,6 +14,8 @@ from .network_dns_calibration_capture import (
     build_dns_calibration_stream_v01,
 )
 from .schemas.network_sensor_records import (
+    NETWORK_SENSOR_SCHEMA_V02,
+    NETWORK_SENSOR_SCHEMA_V05,
     NetworkNameResolutionEvent,
     NetworkOperation,
     NetworkSensorContext,
@@ -179,6 +181,7 @@ def build_production_network_channel_stream(
         if failed_roles
         else None
     )
+    unmatched_exits = sum(item.unmatched_socket_exits for item in terminals)
     terminal = NetworkSensorHealth(
         sensor_instance_id=context.sensor_instance_id,
         status=status,
@@ -206,6 +209,8 @@ def build_production_network_channel_stream(
             item.userspace_write_failures for item in terminals
         ),
         error_code=error_code,
+        schema_version=NETWORK_SENSOR_SCHEMA_V05 if unmatched_exits else NETWORK_SENSOR_SCHEMA_V02,
+        unmatched_socket_exits=unmatched_exits,
     )
     started = NetworkSensorHealth(
         context.sensor_instance_id,

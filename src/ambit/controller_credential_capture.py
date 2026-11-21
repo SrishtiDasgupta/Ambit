@@ -6,6 +6,8 @@ use, authorization, continuous coverage, or coverage of descendants.
 
 from __future__ import annotations
 
+import errno as error_numbers
+
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -214,9 +216,26 @@ def capture_controller_credentials(*, store: ControllerCaptureStore, run_id: str
         # Do not retain exception text that could contain sensitive procfs contents.
         if not (destination / "SHA256SUMS").exists():
             errno = getattr(exc, 'errno', None)
-            store._write(destination / 'failure.json', _canonical({
+            failure = {
                 'failure_code': 'credential-snapshot-incomplete', 'sampling_phase': phase,
-                'error_type': type(exc).__name__[:80], 'errno': errno if type(errno) is int else None}))
+                'error_type': type(exc).__name__[:80], 'errno': errno if type(errno) is int else None}
+            # A missing classification file or failed write is not evidence
+            # about process lifetime. Record only a closed cause for the enrolled
+            # subject's procfs paths. Never keep the exception text or filename.
+            if phase in {'observe-before', 'native-capture', 'observe-after'}:
+                subject_root = backend.proc_root / str(enrolled.pid)
+                cause = exc
+                for _ in range(8):
+                    if (isinstance(cause, (FileNotFoundError, ProcessLookupError))
+                            and cause.errno in {error_numbers.ENOENT, error_numbers.ESRCH}
+                            and cause.filename in {str(subject_root / name) for name in
+                                                    ('stat', 'status', 'cgroup', 'exe', 'environ')}):
+                        failure['procfs_subject_unavailable'] = True
+                        break
+                    cause = cause.__cause__
+                    if cause is None:
+                        break
+            store._write(destination / 'failure.json', _canonical(failure))
             store._sync_directories(destination, destination.parent)
         raise
     return {**report, "manifest_sha256": hashlib.sha256(marker).hexdigest()}

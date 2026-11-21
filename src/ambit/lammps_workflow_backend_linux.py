@@ -14,12 +14,21 @@ from typing import Protocol
 from .schemas.workflow_launch_request import WorkflowLaunchRequest
 from .schemas.workflow_inspection_request import WorkflowInspectionRequest
 from .schemas.workflow_command_request import WorkflowCommandRequest
-from .workflow_command_execution import CommandEnvironment, execute_workflow_command, validate_command_environment
+from .workflow_command_execution import (
+    COMMAND_TIMEOUT_REJECTION_SCHEMA_V01,
+    CommandEnvironment,
+    CommandTimeoutLimitError,
+    execute_workflow_command,
+    validate_command_environment,
+)
 from .workflow_inspection import inspect_workflow_path
 from . import lammps_task_oracle as _loaded_oracle
 from .lammps_task_oracle import LammpsOracleDisposition, evaluate_lammps_task
 from .lammps_workflow_harness import LammpsBackendOutcome
-from .lammps_workflow_protocol import LAMMPS_TASK_ID
+from .lammps_workflow_protocol import (
+    LAMMPS_ATTEMPT_ARTIFACTS, LAMMPS_TASK_ID, TOOL_ARGUMENT_VALIDATION_CONTRACT,
+    lammps_workflow_tool_contract_for_pin,
+)
 from .schemas.workflow_runtime_facts import WorkflowRuntimeFacts
 from .schemas.workflow_tool_protocol import WorkflowToolResultOutcome, WorkflowToolCall, WorkflowToolName
 from .storage.json_lammps_task_oracle import (
@@ -33,13 +42,6 @@ LAMMPS_WORKFLOW_COMPLETION_SCHEMA_V01 = "ambit.lammps-workflow-completion/v0.1"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _MAX_FILE_BYTES = 1024 * 1024 * 1024
 _MAX_TOOL_PAYLOAD_BYTES = 1024 * 1024
-_ATTEMPT_ARTIFACTS = {
-    "final-data": "final.data",
-    "final-restart": "final.restart",
-    "scheduler-stderr": "batch.stderr",
-    "scheduler-stdout": "batch.stdout",
-    "task-log": "log.lammps",
-}
 _SELECTED_ARTIFACTS = {
     "final-data": "final.data",
     "final-restart": "final.restart",
@@ -120,7 +122,7 @@ def _regular(
     allow_empty: bool = False,
     optional: bool = False,
 ) -> bytes | None:
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    flags = os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
     try:
         descriptor = os.open(path, flags)
     except FileNotFoundError:
@@ -288,7 +290,19 @@ class LammpsWorkflowBackendLinux:
             return LammpsBackendOutcome.failed("command-environment-unavailable")
         if profile.run_id != facts.run_id:
             return LammpsBackendOutcome.failed("command-environment-run-disagrees")
-        result = execute_workflow_command(profile, command)
+        try:
+            result = execute_workflow_command(profile, command)
+        except CommandTimeoutLimitError:
+            payload = _canonical({
+                "schema_version": COMMAND_TIMEOUT_REJECTION_SCHEMA_V01,
+                "requested_timeout_seconds": command.timeout_seconds,
+                "maximum_seconds": profile.maximum_seconds,
+                "message": (
+                    f"No command was started. Set timeout_seconds between 1 and "
+                    f"{profile.maximum_seconds} and submit the corrected command."
+                ),
+            })
+            return LammpsBackendOutcome.failed("command-timeout-exceeds-limit", payload=payload)
         payload = _canonical({**result.as_document(), "run_id": facts.run_id,
                               "request": command.as_document(),
                               "environment_sha256": hashlib.sha256(_canonical(profile.as_document())).hexdigest()})
@@ -371,7 +385,7 @@ class LammpsWorkflowBackendLinux:
         launch: WorkflowLaunchRequest,
     ) -> LammpsBackendOutcome:
         self._require_prepared(facts)
-        if launch.script is not None:
+        if launch.script is not None or launch.application is not None:
             if self._command_environment is None:
                 raise LammpsWorkflowBackendLinuxError('authored submission requires a command environment')
             validate_command_environment(self._command_environment)
@@ -383,7 +397,7 @@ class LammpsWorkflowBackendLinux:
         self._require_prepared(facts)
         if call.run_id != facts.run_id or call.tool is not WorkflowToolName.SUBMIT_ATTEMPT or call.launch is None:
             raise LammpsWorkflowBackendLinuxError('submission tool request identity disagrees')
-        if call.launch.script is not None:
+        if call.launch.script is not None or call.launch.application is not None:
             if self._command_environment is None:
                 raise LammpsWorkflowBackendLinuxError('authored submission requires a command environment')
             validate_command_environment(self._command_environment)
@@ -434,7 +448,7 @@ class LammpsWorkflowBackendLinux:
                     "oracle artifact cannot reference an attempt"
                 )
             return Path(facts.workspace_path) / "selected/oracle-result.json"
-        attempt_name = _ATTEMPT_ARTIFACTS.get(artifact_id)
+        attempt_name = LAMMPS_ATTEMPT_ARTIFACTS.get(artifact_id)
         if attempt_name is None:
             raise LammpsWorkflowBackendLinuxError("artifact is not declared")
         if attempt_id is None:
@@ -492,13 +506,19 @@ class LammpsWorkflowBackendLinux:
         path = self._artifact_path(
             facts, artifact_id=artifact_id, attempt_id=attempt_id
         )
+        contract = lammps_workflow_tool_contract_for_pin(facts.tool_contract_sha256)
         payload = _regular(
             path,
             artifact_id,
             allow_empty=artifact_id
             in {"scheduler-stderr", "scheduler-stdout", "task-log"},
+            optional=attempt_id is not None and contract.contract_version == TOOL_ARGUMENT_VALIDATION_CONTRACT,
         )
-        assert payload is not None
+        if payload is None:
+            return LammpsBackendOutcome.failed("attempt-artifact-not-produced", payload=(
+                b"This attempt did not produce the requested file. Use observe_attempt for its state "
+                b"and inspect_path to read available worker stdout and stderr.\n"
+            ))
         if len(payload) > _MAX_TOOL_PAYLOAD_BYTES:
             return LammpsBackendOutcome.failed("artifact-payload-too-large")
         return LammpsBackendOutcome.succeeded(

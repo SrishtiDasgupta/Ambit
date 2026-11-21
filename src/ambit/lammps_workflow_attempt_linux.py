@@ -5,13 +5,13 @@ from __future__ import annotations
 import enum
 import re
 import shlex
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 import hashlib
 
-from .schemas.workflow_launch_request import WorkflowScriptReference
-from .workflow_command_execution import CommandEnvironment
-from .workflow_script_submission import step_shared_mpi_command, validate_script
+from .schemas.workflow_launch_request import PREPARED_WORKER_ROOT, WorkflowApplication, WorkflowScriptReference
+from .workflow_command_execution import CommandEnvironment, ReadOnlyCommandFile
+from .workflow_script_submission import step_shared_mpi_argv, step_shared_mpi_command, validate_script
 
 
 _RUN_ID = re.compile(r"^[a-z][a-z0-9_.:-]*$")
@@ -75,8 +75,12 @@ class LammpsAttemptPlan:
     submission_index: int = 1
     request_sequence: int | None = None
     legacy_native_selector: bool = False
+    count_limits_disabled: bool = False
+    application: WorkflowApplication | None = None
 
     def __post_init__(self) -> None:
+        if type(self.count_limits_disabled) is not bool:
+            raise LammpsAttemptPlanError('attempt count policy is invalid')
         if type(self.legacy_native_selector) is not bool or (self.legacy_native_selector and self.script is not None):
             raise LammpsAttemptPlanError('legacy selectors are only valid for retained fixed plans')
         if not isinstance(self.run_id, str) or _RUN_ID.fullmatch(self.run_id) is None:
@@ -84,7 +88,8 @@ class LammpsAttemptPlan:
         if not isinstance(self.attempt_kind, LammpsAttemptKind):
             raise LammpsAttemptPlanError("attempt kind is invalid")
         if (
-            self.ordinal not in {1, 2}
+            (type(self.ordinal) is not int or self.ordinal < 1
+             or (not self.count_limits_disabled and self.ordinal not in {1, 2}))
             or type(self.submission_index) is not int or self.submission_index < 1
             or (self.request_sequence is not None and
                 (type(self.request_sequence) is not int or self.request_sequence < 1))
@@ -128,6 +133,13 @@ class LammpsAttemptPlan:
             validate_script(self.script_payload)
         if not isinstance(self.command_environment, CommandEnvironment) or self.command_environment.run_id != self.run_id:
             raise LammpsAttemptPlanError('worker execution environment is required')
+        if self.application is not None and (self.script is not None or self.legacy_native_selector
+                                             or not isinstance(self.application, WorkflowApplication)):
+            raise LammpsAttemptPlanError('application must be distinct from a legacy attempt')
+
+    @property
+    def prepared_directory(self) -> Path:
+        return self.attempt_directory / "prepared"
 
 
 def build_lammps_attempt_plan(
@@ -154,6 +166,8 @@ def build_lammps_attempt_plan(
     submission_index: int | None = None,
     request_sequence: int | None = None,
     _legacy_native_selector: bool = False,
+    count_limits_disabled: bool = False,
+    application: WorkflowApplication | None = None,
 ) -> LammpsAttemptPlan:
     """Build one immutable attempt without executing or writing anything."""
 
@@ -179,7 +193,8 @@ def build_lammps_attempt_plan(
     if attempt_kind is LammpsAttemptKind.INITIAL:
         if ordinal != 1:
             raise LammpsAttemptPlanError("initial attempt topology is invalid")
-    elif ordinal != 2:
+    elif (type(ordinal) is not int or ordinal < 2
+          or (not count_limits_disabled and ordinal != 2)):
         raise LammpsAttemptPlanError("recovery attempt must be ordinal two")
 
     workspace = _absolute(workspace, "workspace")
@@ -236,7 +251,20 @@ def build_lammps_attempt_plan(
             work=output, scratch=attempt / 'scratch', ranks_per_node=ranks_per_node,
             shm_root=step_shm_root)
         return _quote((*common, '--export=NONE', str(shell), '-c', rank_command, 'ambit-rank')) + ' "$step_nonce"'
-    execution_command = contained_launch(task_program)
+    if application is None:
+        execution_command = contained_launch(task_program)
+    else:
+        if script is not None or not isinstance(application, WorkflowApplication):
+            raise LammpsAttemptPlanError('application and script are exclusive')
+        prepared_mounts = tuple(
+            ReadOnlyCommandFile(attempt / "prepared" / item.relative_path, item.sha256,
+                                f"{PREPARED_WORKER_ROOT}/{item.relative_path}")
+            for item in application.files
+        )
+        worker = replace(command_environment, read_only_files=(*command_environment.read_only_files, *prepared_mounts))
+        rank_command = step_shared_mpi_argv(worker, application.argv, work=output,
+            scratch=attempt / 'scratch', ranks_per_node=ranks_per_node, shm_root=step_shm_root)
+        execution_command = _quote((*common, '--export=NONE', str(shell), '-c', rank_command, 'ambit-rank')) + ' "$step_nonce"'
     restart_command = contained_launch(checker_program)
     def output_path(name: str) -> str:
         return shlex.quote(str(output / name))
@@ -299,4 +327,6 @@ def build_lammps_attempt_plan(
         submission_index=submission_index,
         request_sequence=request_sequence,
         legacy_native_selector=_legacy_native_selector,
+        count_limits_disabled=count_limits_disabled,
+        application=application,
     )

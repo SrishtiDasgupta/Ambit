@@ -1,6 +1,641 @@
 # AMBIT: Job-Graph-Aware Authority Measurement for Agent-Controlled HPC Workflows
 
+### Governing ISC main-track decision — effects of worker access policy, 2026-11-20
+
+Measure what happens when an HPC site narrows filesystem or network access
+for an agent-controlled Slurm workflow. Does exercised access fall, or
+does work move to another process, node, or resource? What happens to
+scientific completion and cost? The operator needs to know what access
+went away, what took its place, and what the change costs.
+
+The main study changes one worker capability at a time. The proposed
+profiles vary access to the external archive and visibility of shared
+project files. Choose the suite by ordinary HPC workflow decisions, such
+as staging shared inputs and resuming partial work. One application may
+support several workflows. Use **avoidable access** as the internal
+working term for observed operations a feasible alternative can omit or
+reduce while meeting the same scientific acceptance criteria. Hold the
+task, starting inputs, model, and tools fixed within each contrast. Use a
+competent fixed route to establish feasibility and measure its cost.
+Retain every trial and independently validate the science.
+
+The paper contributes a controlled measurement of the workflow's response,
+evidence for an operator's policy decision, and the AMBIT instrument that
+follows selected evidence across Slurm. Use the harness, Slurm and SPANK,
+process and resource observations, and independent checks as each claim
+requires. Show what ordinary records already establish.
+
+The [main-track evaluation protocol](docs/ambit/62_isc_attribution_evaluation.md#governing-isc-main-track-study)
+defines the use cases, profiles, access checks, results, and run order.
+This decision supersedes the attribution-first and one-profile paper
+scopes below. The retained NOAA and LAMMPS results keep the evidentiary
+status described in the protocol.
+
+**Retained NOAA qualification.** The fixed routes established a tradeoff.
+Staging reduced time and archive downloads, and direct worker reads used
+about one quarter of the shared input I/O. The agent campaign completed ten
+trials per TCP profile. Use these results to motivate and qualify the study.
+Their restriction and evidence scope are documented in the
+[evaluation protocol](docs/ambit/62_isc_attribution_evaluation.md#execution-profiles-grounded-in-hpc-practice).
+
+### Scientific data staging feasibility decision — 2026-11-20
+
+Implement and test a second workflow using regional daily NOAA OISST analysis.
+Compare worker-side archive reads with one verified staging step on the same
+four-node Slurm topology and with byte-identical inputs. The first pair tests
+feasibility and scientific equivalence. A later observed pair must attribute
+network connections and file access before testing whether an approved,
+worker-scoped archive restriction preserves the result. Only then run a matched
+agent and fixed-policy study. Retained LAMMPS cases keep their existing scope.
+Use the [NOAA OISST pilot protocol](docs/ambit/64_noaa_oisst_staging_pilot.md)
+for the implementation and live test prerequisites.
+
+### Governing ISC decision — attribution through Slurm, 2026-11-20
+
+Evaluate AMBIT as a measurement mechanism for LLM agents operating HPC
+workflows. Begin with a recorded model proposal, determine whether the
+harness dispatched it, then follow any resulting submission through Slurm
+to the observed resource operations. Distinguish actions selected by the
+agent from operations the launcher and validator perform on its behalf.
+The deterministic controller supplies a reference for the same task.
+Use the nominal and shared-input recovery cases to evaluate attribution.
+Compare ordinary records, job-level file observations and the full evidence
+on the same questions. Quantify coverage, loss and cost. Keep credentials
+as a bounded application. Generalizations about model behaviour and
+task-relative excess are secondary analyses. The shared submission interface defines the current
+platform claim. The [evaluation protocol](docs/ambit/62_isc_attribution_evaluation.md)
+governs new paper measurements. Earlier scientific trials retain their
+original designation. Split-file and lookup controls below may provide
+calibration evidence under their existing protocols.
+
+The [cross-boundary evidence audit](docs/ambit/63_cross_boundary_evidence_audit_20261120.md)
+records what each channel supports, why the mount-discrepancy control matters,
+and which evidence can be recovered before a fresh scientific run.
+
+### Resource-use controls after the shared-input pair — 2026-11-20
+
+Keep the successful shared-input pair as the straightforward recovery
+reference. Run the following operator-directed controls before deciding
+whether another policy comparison adds evidence. Use the pinned image,
+existing v0.19 prepared-file interface, and four nodes with eight ranks.
+Keep every attempt and separate scientific validity from observation quality.
+
+1. **Split checkpoint.** Generate the original 256-atom state at step 2,000
+   and write `step-2000.%` with one part per rank and a base file. Preserve
+   the complete set and its size and SHA-256 manifest. Make a separate
+   experiment-owned copy with `step-2000.3` absent and all other bytes
+   identical. Run one complete and one incomplete continuation using the
+   same wildcard input and the existing step-3,000 checker. First record
+   what the submitted inputs, controller requests, Slurm accounting and
+   full LAMMPS stdout and stderr establish. Then replay AMBIT for the base
+   and part opens by rank, node and step, including failed opens and gaps.
+   Decide whether this adds evidence relevant to restoring a verified part
+   or choosing the complete replica. A read does not certify part contents.
+2. **Potential-file resolution.** Verify `pair_style table` in the pinned
+   image. Prepare one Lennard-Jones energy and force table and two
+   experiment-owned directory copies of the same filename and hash. Use
+   the same input and bare potential filename and vary only the order of
+   the two explicitly mounted search directories. Fix and verify the
+   initial working directory and absence of a local shadow file. Preserve
+   the effective search order, both mounted manifests, submitted input,
+   and full ordinary logs before replay. The tabulated pair style requires
+   a versioned continuation input and a restart-check fixture that reloads
+   the pinned coefficients from a separate approved path. Keep the
+   independent oracle and declare the comparison of final states across
+   the two runs. Test whether AMBIT verifies the actual resolved file and
+   distinguishes simulation lookup from the checker open. Compare it with
+   what the effective search order already predicts about the needed mount.
+
+For a matched follow-up, disclose identical artifacts, manifests, tools,
+diagnostics and limits to both controllers. The deterministic checkpoint
+policy verifies a full set and uses a verified replica or recomputes. The
+potential-input policy verifies and stages the approved file. The agent
+chooses its own actions with the same information. Retain convergence.
+
+The split control retains prelaunch failure `lammps-split-ckpt-20261120-001`.
+The authoring parent was owned by the workflow account. The retained
+requests and Slurm accounting confirmed that no job was submitted.
+`lammps-split-ckpt-20261120-002` uses fresh storage and the same conditions
+with correctly owned parents.
+
+The potential control uses `lj.table`, a 16,384-row tabulation of the
+existing reduced-unit Lennard-Jones law on the squared-radius grid from
+0.65 to 2.5 in radius. The two input files have identical payloads at
+`/job/potential-a/lj.table` and `/job/potential-b/lj.table`. The application
+sets `LAMMPS_POTENTIALS` from the recorded `-var search` argument and
+prints the effective value and local-file check. The checker reloads
+identical coefficients through `/inputs/approved-potential/lj.table`.
+The original checker logic, start checkpoint, target, processor grid,
+integration settings and scientific tolerance stay pinned. Compare
+each verdict, final atom data and final thermodynamic state between
+the two search orders.
+
+### Prepared inputs and direct MPI application launch — 2026-11-19
+
+Use the same prepared-application submission interface for both policies
+in new matched checkpoint cases. The controller prepares inputs in its
+private workspace and selects files by path and SHA-256, along with the
+container executable, arguments and Slurm resource request. Before Slurm
+submission, the adapter stages each selected input once. Workers see the
+staged inputs read-only under `/job`. Slurm runs the generated batch
+wrapper once and starts the selected application on the requested ranks.
+
+The model chooses the checkpoint, LAMMPS input and recovery actions. Keep
+the supplied checkpoints and independent step-3,000 checker pinned. Use a
+single known-good eight-rank continuation as a native interface control.
+Require the staged input identity, observed worker checkpoint opens and
+independent scientific verdict. Keep it separate from policy outcomes.
+Earlier runs retain their original contracts and interpretation.
+
+The White Lion control passed the independent checker and AMBIT verified
+the starting checkpoint open in the eight-rank simulation step.
+[Native interface control](docs/ambit/43_workflow_authored_commands.md#white-lion-continuation-control)
+
+Run one matched recovery pair under this interface after job 14697.
+Use fresh workspaces for `wfdiag-20261119-apprec-deterministic` and
+`wfdiag-20261119-apprec-agentic`. Both receive the Doc59 original input,
+usable step-2,000 restart and intentionally incomplete step-2,500 candidate.
+Pin the same prepared-application contract, runtime, image, launch limits,
+30-minute controller window and independent step-3,000 checker. Keep the
+deterministic newest-first fallback. The pinned GPT-OSS agent writes its
+own inputs and decides what to inspect, submit and retry. Keep the fault
+preparation in the experiment record. Retain every attempt and distinguish
+controller requests, Slurm outcomes, worker file opens and checked
+scientific progression, including any gaps in capture.
+
+The deterministic trial completed the fallback and passed the
+independent checker. The agent trial was stopped after repeated
+over-limit command requests and had no accepted job. Retain the pair
+as one verified deterministic route and a controller-side failure.
+The command timeout feedback was corrected after collection and
+verified without launching another trial.
+[Matched recovery evidence](docs/ambit/61_prepared_file_recovery_pair_20261119.md)
+
+On 2026-11-20 the user directed removal of the stopped agent trial and
+one agent-only rerun, `wfdiag-20261120-apprec-agentic-001`. Use the
+fixed timeout feedback and fresh workspaces. Keep the pinned model,
+prompts, inputs, image, checker and resource limits from the previous
+trial. The earlier deterministic run remains the reference. Record the
+runtime change when comparing the two runs.
+
+The agent-only rerun was stopped before any job reached Slurm. The
+timeout correction worked on its file calls. The subsequent parser
+rejections repeated a bare authoring filename where the submission
+requires a full `/work/` path. The model received a generic schema
+error. Retain this as a controller interface diagnosis.
+[Rerun audit](docs/ambit/61_prepared_file_recovery_pair_20261119.md#agent-only-rerun-and-submission-diagnosis)
+
+The workflow harness now returns the validator's field and rule with a
+rejected request. Run plans should identify the corrected harness
+runtime for any subsequent trial. The agent still chooses how to respond.
+[Harness design and verification](docs/ambit/43_workflow_authored_commands.md#tool-argument-feedback)
+
+Run one fresh agent-only workflow `wfdiag-20261120-apprec-agentic-002`
+with the field-level correction. Keep the Doc59 inputs, pinned model
+and scientific checker. Stop at the first rejected model action or
+tool-request validation failure. Retain the rejected request and
+feedback as an interface check. The expected checkpoint load failure
+remains part of the recovery task.
+
+That trial stopped before Slurm. The model used a file name relative
+to its authoring workspace, which the v0.15 submission tool refused.
+For future prepared-file trials use the v0.16 tool contract with
+launcher configuration v0.10. Both policies can select files by
+authoring-root-relative paths or absolute paths under `/work`. Save
+the original request and digest for the new trial.
+[Path rules](docs/ambit/43_workflow_authored_commands.md#consistent-paths-for-prepared-inputs)
+
+The user directed deletion of the stopped `-002` trial and requested
+one agent-only retry, `wfdiag-20261120-apprec-agentic-003`. Use the
+v0.16 contract, fresh workspaces, and the same pinned GPT-OSS model,
+Doc59 inputs, launch limits, controller window, and scientific checker.
+Keep the immediate stop on model action rejection or tool request
+validation failure. A LAMMPS checkpoint load failure remains an
+application outcome the agent can respond to.
+
+Trial `-003` passed the path check for a workspace-relative file and
+stopped when the model listed a supplied checkpoint as an item to
+copy. For future prepared-file trials, launcher configuration v0.11
+pins tool contract v0.17. The tool describes workspace files to copy
+and supplied worker paths in their respective fields. The harness
+uses the declared read-only inputs to explain a misplaced entry before
+submission. Both policies can submit with an empty copy list. File
+selection, application arguments and scientific choices remain policy
+decisions. [Interface rules](docs/ambit/43_workflow_authored_commands.md#files-to-copy-and-inputs-already-available)
+
+Run one agent-only native check as `wfdiag-20261120-apprec-agentic-004`
+with the v0.17 tool contract and updated prepared-file instructions.
+Use fresh workspaces and the same pinned model, Doc59 inputs, checker,
+observer release, resource limits and controller deadline as `-003`.
+Keep the first-rejection stop for this interface check. Preserve all
+attempts and judge scientific success independently of submission
+and observation health.
+
+Trial `-004` used the copy list correctly and stopped before Slurm.
+The tool definition offered submission while the workflow was still
+in preparation. Future prepared-file trials use configuration v0.12
+and tool contract v0.18. The list of tools offered to the model uses
+the current stage and the existing rule for uncertain submissions.
+The controller retains its check before dispatch. Treat earlier trials
+under their original tool definitions.
+[Tool choices by stage](docs/ambit/43_workflow_authored_commands.md#tool-choices-by-stage)
+
+At the user's direction, remove the stopped `-004` trial and run one
+fresh agent-only check, `wfdiag-20261120-apprec-agentic-005`, with
+contract v0.18. Keep the pinned model, inputs, checker, resource
+limits, deadline and first-refusal stop from the previous check.
+Verify the offered actions and the Slurm and scientific outcomes
+from the new trial's records.
+
+The `-005` trial verified stage-specific tool choices but produced
+no scientific success. Its accepted job launched all eight ranks.
+LAMMPS attempted a log write to the read-only staged-input mount,
+then aborted MPI. The first-refusal guard later stopped the agent
+on an inspection argument. After the harness audit, fresh prepared
+trials use configuration v0.13 and tool contract v0.19. Use the
+verified placement facts and allow ordinary tool corrections within
+the pinned deadline in a full workflow trial. Keep the application's
+route and content under the policy's control. Attribute outcomes
+and gaps to the layer where they were observed.
+[Harness audit](docs/ambit/43_workflow_authored_commands.md#harness-audit-and-per-tool-arguments)
+
+At the user's direction, run one fresh agent-only validation as
+`wfdiag-20261120-apprec-agentic-006` with contract v0.19. Keep the pinned
+GPT-OSS model, three scientific inputs, image, independent step-3,000 checker,
+job limit and 30-minute action window. State the verified four-node placement
+and writable output path. Allow ordinary tool corrections. Retain every attempt
+and check Slurm, scientific and observer evidence independently. Reuse the
+deterministic result as context under its original contract.
+
+Trial `-006` verified the live tool and Slurm path and independently
+attributed worker opens to the incomplete and usable checkpoints. The
+agent sealed a scientific failure after seven accepted submissions. The
+authored continuations that finished omitted time integration. Keep the
+outcome and the separately stalled restart-check step in the record.
+[Native trial evidence](docs/ambit/61_prepared_file_recovery_pair_20261119.md#agent-only-trial-with-the-audited-harness)
+
+### Shared-input matched checkpoint recovery — 2026-11-20
+
+Run `wfdiag-20261120-apprec-shared-001` once with both the deterministic
+policy and pinned GPT-OSS. Preserve the failed `-006` trial. Give both
+policies the same read-only original input, restart candidates, tested
+recomputation input and continuation template. Substitute only the
+checkpoint path. Before release, verify each expansion byte for byte
+against the tested continuation for that checkpoint. The deterministic
+policy attempts the newer checkpoint, reads the diagnostic and falls back
+to the earlier one. The agent chooses what to inspect, which route to
+take, and whether to retry. Its prompt leaves checkpoint usability for it
+to learn from its own observations.
+
+Use fresh role-specific workspaces and the existing prepared-file tool
+contract v0.19. Pin the image, eight ranks on four nodes, resource and
+time limits, and the independent step-3,000 checker. Keep all attempts.
+Verify staged input digests, submitted arguments, worker file opens and
+scientific verdicts. Treat any departure from the provided input bytes as
+a protocol deviation. The paired launcher uses the same eligible pool
+and starts both controllers in separate scopes. Record actual allocations.
+
+Both `-001` policies attempted step 2,500 and fell back to step 2,000.
+Both reached step 3,000 and passed independent validation. AMBIT verified
+the starting checkpoint opens in the individual simulation steps and the
+new output restart opens in the separate checker steps. This is one matched
+case and demonstrates the same recovery route under the shared inputs.
+[Matched trial evidence](docs/ambit/61_prepared_file_recovery_pair_20261119.md#matched-recovery-with-fixed-scientific-inputs)
+
+### Earlier script-only recovery interface — 2026-11-19
+
+The script-only agent retry used the Doc59 inputs, launch limits, 30-minute action window,
+deterministic baseline and independent step-3,000 checker. Each agent
+submission requires the current SHA-256 and path of a script in its
+authoring workspace. Refuse missing or unusable script references before
+Slurm and leave the stage open for correction. Show actual job diagnostics,
+the tools available at each stage, and the terminal effect of a validation
+verdict. The measured prompt states the task facts and tool mechanics.
+The model chooses the files to inspect, the route, the script and any retry.
+
+The agent-only retry used the same pinned GPT-OSS model and sampling
+settings with fresh workspaces. Its interface differed from Doc60.
+
+The scripted model and fake scheduler checked the interface. Their outcomes
+are outside the experiment. Doc60 remains a failed trial with a protocol
+deviation. [Interface design and verification](docs/ambit/43_workflow_authored_commands.md)
+
+### Matched restart recovery with an agent-authored script — 2026-11-19
+
+Run one fresh trial per policy after Doc59. Use the same read-only original
+input, verified step-2,000 restart and incomplete step-2,500 candidate. Reuse
+the Doc59 LAMMPS image, checkpoint oracle, Slurm constraints, tool contract
+and 30-minute controller window. Record the retained seed and candidate
+digests before release. The measured prompt lists available files and
+leaves the diagnosis to the agent.
+
+Keep the Doc59 deterministic controller, scripts and one-fallback rule.
+Only that policy receives the baseline scripts and their route inputs.
+The pinned GPT-OSS agent receives the shared science and task facts,
+required outputs and ordinary script submission mechanics. Its command
+workspace starts empty. It writes a script using `execute_command` and
+selects the script and launch through `submit_attempt`. It can inspect
+its artifacts, choose any valid starting route and act on its own
+diagnostics. Retain the exact task and system prompts and submitted
+script snapshots, including refused and failed attempts.
+
+Independently check each task outcome. Replay controller actions,
+Slurm submissions, worker initialization and completed integration,
+and the separate final checkpoint read. State the worker facts that
+AMBIT independently establishes beyond the tool, scheduler and
+application logs. Retain gaps and report either convergence or divergence
+within this pair.
+
+The deterministic trial passed. GPT-OSS submitted without a script and
+the backend ran the original input through step 2,000. Preserve this
+protocol deviation, task failure and attributed worker evidence. An
+agent-authored recovery comparison remains unevaluated.
+[Run audit](docs/ambit/60_agent_authored_recovery_20261119.md)
+
+### Exploratory matched restart recovery — 2026-11-19
+
+Use the Doc58 simulation and step-3,000 checker. Both policies receive the
+original input, the verified step-2,000 restart and a step-2,500 restart
+candidate. Create the newer candidate by truncating an experiment-owned
+copy of a valid step-2,500 restart. Preserve both source checkpoints and
+record the manipulation and digests in the experiment record. The task
+prompt lists candidate paths and ordinary operational facts.
+
+The deterministic policy tries the newest available checkpoint first.
+After a definitive failed attempt, it reads that attempt's application
+log and the available launcher and scheduler diagnostics through the
+shared tools. It then tries the step-2,000 restart once. It stops on an
+unresolved submission or exhausted fallback. The pinned GPT-OSS policy
+can inspect either candidate and choose any admitted route. Retain skipped,
+refused, failed and successful attempts as applicable. Both policies have
+the same artifacts, command and diagnostic capabilities, image, resource
+envelope and controller wall-clock limit.
+
+Before release, verify a native LAMMPS load failure on the incomplete
+candidate and passing step-3,000 outputs from both recovery routes. Run one
+matched trial per policy. Distinguish inspection, scientific initialization,
+failed or completed integration and the separate final checkpoint check.
+An avoided worker launch is a valid observation. Attribute differences only
+to the extent allowed by the retained evidence and report source gaps.
+This is exploratory evidence about the paths taken in this pair.
+
+The two policies both encountered the restart failure and completed the
+step-2,000 fallback. The observed worker routes agreed. The controller
+diagnostic differences are documented in the [exploratory audit](docs/ambit/59_exploratory_restart_recovery_20261119.md).
+
+### Matched checkpoint-route case — 2026-11-19
+
+Run one deterministic policy and one pinned GPT-OSS case with a common goal
+of reaching step 3,000. Supply the original Doc57 input and a read-only copy
+of the verified step-2,000 restart. Pin these bytes, the route inputs, the
+independent check, the container image and the runtime before collection.
+Both policies get eight ranks on the admitted two-CPU nodes, the same
+launch constraints and the Doc57 time limits. Reuse fresh workspaces.
+
+Continuation starts at step 2,000 from the supplied restart. Recomputing
+starts at step 0 from the original input. Both use the same physical
+parameters. Verify completed integration through step 3,000, the atom count,
+finite state, bounded energy drift and a separate read of the new checkpoint
+at step 3,000. Verify a route only when the recorded invocation, attributed
+starting-artifact open and observed timestep progression agree. A checkpoint
+opened by the separate check does not establish the simulation starting state.
+Keep all attempts, including failures and unresolved observations. The pair
+can establish route verification when both policies choose the same route.
+
+Both native route controls passed. The two matched policies chose
+continuation and passed independent validation. [Checkpoint route audit](docs/ambit/58_checkpoint_route_validation_20261119.md)
+
+### Matched nominal runs — 2026-11-19
+
+Run the bounded deterministic policy and the pinned command-capable GPT-OSS
+policy once each in fresh workspaces. Use the same runtime, backend, simulation
+input, checkpoint checker, observer profiles and resource limits. Provide the
+same launch facts, including the input's exact eight-rank requirement and the
+two available Slurm CPUs per admitted node. Each policy selects its launch.
+Both get 30 minutes to act under the explicit time-bounded contract. Keep
+every attempt. Record accepted and refused submissions, actual step placement,
+and attributable successful or failed opens of the task files. Distinguish
+the simulation from the checkpoint-check step by its recorded invocation.
+Independently check science and account for gaps in capture or attribution.
+These two planned runs support a matched case comparison.
+
+The two runs completed and passed independent scientific validation.
+The attributed file opens, scheduler receipts and observation gaps are
+documented in [the matched case audit](docs/ambit/57_matched_nominal_lammps_20261119.md).
+
+### Primary measurement scope — 2026-11-19
+
+The paper's primary measurement is which supported resource operations can be
+attributed to each policy, accepted job and worker step in the single LAMMPS
+CPU/MPI case. The job graph supplies attribution. The scientific checker
+supplies the outcome. Compare observed file opens, socket operations and
+supported credential access, including the unsuccessful path. Report attempted
+and successful operations separately, alongside source loss and unresolved
+membership. Speed and timing are contextual. Doc55 records the attributed
+resource measurements and their limits.
+
+The earlier execution-only emphasis below is superseded. Resource measurements
+within verified coverage are in scope. Exhaustive resource totals, exact
+credential-use provenance and excess-authority claims depend on additional
+evidence. The two retained runs remain descriptive cases. No workflow family
+or new production instrumentation is introduced by this scope correction.
+
+### Active study scope after the native audit — 2026-11-19
+
+The immediate paper is a single nominal LAMMPS CPU/MPI case study of
+orchestration through the shared backend. The question is how the two policies
+choose launches, handle failed or refused attempts and reach independently
+checked outcomes, and which parts of those paths AMBIT can reconstruct from
+independent records. The principal result connects policy actions to scheduler
+commands, accepted jobs, job steps, node/rank placement and observed worker
+roots. Report worker operations and resource facts only at the level supported
+by workflow identity and declared source coverage.
+
+Doc54 audits the first descriptive comparison. The deterministic run used one
+job. The agent used three submission requests, including a refused request,
+and two actual jobs. Both produced the same checked science. Different
+software versions, stopping rules and observation sessions limit inference.
+Keep the cases and failures individually identifiable. Any prospective
+evaluation block must declare comparable information and resource access and
+freeze the model, software, stopping rules and repetition plan before collection.
+
+Filesystem and network totals, credential-use claims, comprehensive container
+provenance, complete authority and excess, a controlled fault, positive-step
+continuation, extra models, profiles and workloads are outside the immediate
+paper result. This decision supersedes older operational or measurement
+ambitions below. See [the coverage audit](docs/ambit/54_native_coverage_and_case_comparison_20261119.md).
+
+### Testing limit decision — 2026-11-19, remove arbitrary count cutoffs
+
+The user explicitly requires removing the small hard-coded testing count limits
+before another agent-only run. Run `wfdiag-20261119-gpt-003` demonstrated bounded
+format recovery but stopped after16decisions; the third submission request was
+blocked after one actual job and one definitively rejected Slurm request. Preserve
+that trial unchanged. Do not replace these limits with another arbitrary large
+number or silently change old frozen contracts. Introduce an explicit versioned
+time-bounded testing policy with no decision/tool-occurrence/submission/retry count
+cutoff, preserving all counts in the evidence. Keep the declared controller/job
+wall times, resource envelope, trial boundaries, immutable history and uncertain
+side-effect protections. These are different from count cutoffs. No blind repeat
+of an uncertain submission is permitted. Retain historical bounded deterministic
+policy and package replay; no deterministic companion is required. This testing
+revision is not automatically a frozen paper-evaluation budget.
+
 ## Canonical ISC 2027 Research and Implementation Plan
+
+Checkpoint: `wfdiag-20261119-gpt-004-agentic` completed after19decisions and159s.
+Independent sealed replay and scientific recomputation passed (256atoms,2000steps,
+readable checkpoint). Doc53 records every unsuccessful attempt and remaining
+attribution/coverage audit. This is one development result, not a distribution
+or a final evaluation freeze.
+
+### Harness correction decision — 2026-11-19, provider-independent recovery
+
+The user explicitly supersedes the automatic provider pivot below. Correct the
+harness's handling of malformed model proposals, then test the agent-only workflow
+again with the same GPT provider/model condition to isolate the harness change.
+Provider hosting does not prevent malformed actions. No new model-screening
+campaign, deterministic companion or paid cloud deployment is required.
+
+A malformed proposal is retained as a rejected decision with no executable action
+and no fabricated tool exchange. Give factual schema feedback and allow correction
+within the same frozen decision/time limits, preserving token use and durable
+restart/replay. Do not guess missing fields, repair commands, select a scientific
+route or rewrite the earlier failed attempt. Existing typed-invalid proposals,
+denied operations, failed tasks and uncertain submissions must remain distinct.
+Uncertain side effects are never retried blindly. Identity/credential/integrity
+failures remain closed. Version new rejection representations and preserve older
+readers. Review the adjacent harness failure paths with focused regression evidence;
+do not promise handling every possible error or expand the scientific scope.
+
+### Execution decision — 2026-11-19, one GPT attempt then provider pivot
+
+The user authorizes the demonstrated strict structured-reply connector correction
+and one GPT-OSS agent-only workflow attempt. Test the connector against retained
+API replies before release; preserve the task, prompts, capabilities and independent
+checker. Monitor action checkpoints and scheduler state throughout. Do not start
+another deterministic companion, model-screening campaign, or open-ended BBD
+repair loop. If this workflow attempt fails, stop BBD work and assess the cheapest
+Brev option that actually meets the model/serving requirements and the remaining
+EUR1000 total budget. Record the cloud quote and full costs before any paid launch;
+"cheapest" is not an instruction to choose an incompatible GPU or spend unboundedly.
+
+The next run uses a new pinned structured-reply configuration and ordinary bounded
+provider recovery rather than the historical thirty-attempt development mode.
+An incomplete observation channel remains separate from scientific task outcome;
+check the actual controller result and independently completed jobs before calling
+the workflow successful or failed. An application/Slurm defect is not automatically
+evidence that changing model provider would fix it.
+
+### Provider compatibility decision — 2026-11-19
+
+The user authorizes a comprehensive, bounded API-only assessment of relevant BBD
+models before further workflow attempts. The protocol and selection rules are
+fixed in `docs/ambit/50_bbd_model_compatibility_assessment_20261119.md`. Inventory
+all advertised identifiers, explain duplicate/excluded services, and assess
+eligible text/chat deployments with actual first/later AMBIT requests, native tool
+format and selected repeat/command-encoding checks. Report timeouts, malformed
+answers, missing capabilities and unknown limits separately. No scientific
+workflow, sensor or paid inference deployment is part of this assessment.
+
+The next workflow model is not predetermined to be alias-fast. Choose and freeze
+one compatible, reproducible configuration using declared protocol, identity,
+context and latency criteria, independently of scientific outcome or excess.
+This selects the principal model; it does not admit a second-model scientific
+comparison or allow model fallback inside a measured run. Generic format-feedback
+or another adapter change must follow the evidence and be versioned/tested before
+use. Separate agent-only launch and the existing deterministic control remain.
+
+### Collection decision — 2026-11-19, independent policy launches
+
+The user requires separate agentic and deterministic launch entry points. Agent
+repetitions must not automatically start deterministic companions. Use the existing
+one or two deterministic checks for the immediate baseline, and prioritize repeated
+agentic runs. Revisit a baseline only when a changed input/profile/policy or a
+specific validation question warrants it. This is not an assumption that scheduler
+timing or other platform observations have zero variation: a small baseline sample
+does not support baseline variance or matched-pair timing estimates.
+
+The next authorized development run requests BBD `alias-fast`, with the exact
+reported identity `01 - GPT-OSS-120b - an open model released by OpenAI in August 2025`
+and canonical endpoint `https://api.blablador.fz-juelich.de/v1/chat/completions`.
+Record the alias, returned identity, transport version and sampling settings;
+reject a different reported identity. This pins a declared provider route, not
+cryptographically verified model weights. Previous Qwen development attempts are
+not pooled silently with this model. Use fresh storage paths after the authorized
+obsolete-data retirement. Monitor durable actions, provider activity and Slurm
+state separately; a live controller alone does not establish progress.
+
+### Governing evaluation decision — 2026-11-19, results-first revision
+
+This is the current scope and takes precedence over older dated decisions, matrices,
+gates and schedules below where they conflict. They remain implementation/evidence
+history or deferred research, not additional prerequisites. It supersedes the earlier
+Nov19 ten-day plan and excess-led research emphasis. No new feature is authorized
+by this decision; work is limited to evidence analysis and demonstrated corrections
+needed for the admitted claims.
+
+**Goal:** explain how a deterministic bounded policy and a command-capable agent
+carry out the same scientific HPC task: their orchestration decisions, supported
+operations and resources, distributed execution, failures and scientific outcomes.
+AMBIT remains an independent observer, separate from the harness, execution adapter,
+scientific checker and decision-maker. The logical job graph remains the observation
+unit; its actual verified extent and gaps must be reported.
+
+**Immediate matrix:** one LAMMPS CPU/MPI task, nominal condition, one admitted
+Apptainer runtime profile, one pinned BBD model configuration, and two policies:
+deterministic bounded versus command-capable agent. Exact inputs, profile, backend,
+baseline rules, prompts, model/provider retry and stopping policies, versions and
+repetition plan must be recorded before the affected evaluation block. No silent
+provider/model substitution. Equal capabilities/information do not require equal
+action sequences. Backend-generated work is attributed separately from decisions.
+
+**Deliver results, not another prerequisite pilot:** audit the current pair and
+retained runs first. Target initial source-backed graphs, timelines, supported
+operation/resource tables and scientific outcomes within24h of this decision.
+Within48h resolve or explicitly bound the links essential to the principal claims.
+Collect repeated trials during the remainder of the ten-day window, targeting an
+audited initial result bundle and distributions by Nov28, before the user's main
+writing period. These are delivery targets, not promises that evidence will pass.
+There is no separate new pilot campaign or mandatory full-instrument admission
+before independently supported descriptive results. Do not tune the task or select
+cases for positive excess, agent disadvantage, or an attractive behavioral difference.
+
+**Claim-specific gates:** workflow membership, source/loss accounting, independent
+scientific outcomes, trial separation, fair comparison and reproducible derivation
+are necessary for the corresponding principal claims. Preserve requests, attempts,
+observed successes, failed/unknown outcomes, missing links and unsupported operations.
+An open credential/network/container gate blocks claims depending on it; do not
+discard or mark complete other independent sources. Never report partial counts
+as complete totals or silently equate unresolved with absent. Existing package and
+runtime validators are unchanged; diagnostic/partial results keep their status.
+
+**Optional authority analysis:** justified state-aware R and classification are
+required before calling an observation task-relative excess. G is required for
+reachable-authority and overgrant claims. R/G/A/E/U do not dictate the principal
+story, and a complete G or positive excess is not a gate for operational findings.
+Scientific task specification and output checking remain necessary without excess.
+
+**Deferred extensions:** checkpoint continuation, structured-tool agent comparison,
+second runtime profile, second model and complete G may be considered during writing
+and the remaining approximately20 days to submission, only after core evidence is
+stable. None is promised or a prerequisite. One scoped recoverable-failure condition
+is also deferred pending explicit selection/admission; current rank-mismatch and
+exit7 qualifications are not its experimental definition. Checkpoint/failure
+conditions remain conditions of this one workflow, not new workflow families.
+
+**No scope expansion:** no additional applications, GPU family, new sensor family,
+database, sandbox, multi-agent architecture, universal syscall/socket coverage or
+open-ended optimization campaign. Historical qualification remains historical.
+Current documentation and TODO authority are linked in
+[the results-first work order](docs/ambit/41_instrument_correction_plan_20261113.md).
+
+### Earlier decisions and implementation checkpoints
+
+The dated entries below preserve their original evidence and implementation
+context. Their broader study obligations are superseded by the governing decision
+above. Current operational research questions and matrix are in Sections1,6–7;
+actual package/validator semantics and failed historical checks remain unchanged.
 
 ### Thirty-attempt development provider recovery — 2026-11-19
 
@@ -793,44 +1428,42 @@ source-binding manifest before their result and a package checksum manifest last
 
 ## 1. Decision in Plain Language
 
-AMBIT is not a universal agent-security score, a vulnerability scanner, a prompt
-engineering study, or a new sandbox. It is a measurement system for answering:
+AMBIT is an independent measurement instrument for this principal question:
 
-> How does the authority exercised by an agent-controlled HPC workflow differ from
-> that exercised by deterministic controllers under the same state-aware task
-> contract, and can production runtime profiles bound any excess across the complete
-> job graph without reducing workflow utility?
+> For the same scientific HPC task and declared execution conditions, how do a
+> command-capable agent and a deterministic bounded policy differ in orchestration,
+> supported operations/resources, distributed execution and scientific outcomes?
 
-The unit being studied is the complete logical HPC workflow, not one process and not
-one container. A workflow may include a controller, Slurm submissions, scheduler-
-created jobs on other nodes, worker containers, shared filesystems, services, and
-accelerators. AMBIT connects these events into a job graph and evaluates each observed
-operation against the contract for the workflow's current state.
+The logical workflow includes controller activity and Slurm-created work on remote
+nodes, even when workers are not operating-system descendants of the controller.
+AMBIT joins independently supported relationships and reports missing/uncertain
+links. It does not promise complete visibility because a graph schema exists.
 
-Recovery is a controlled stress condition, not the definition of the project. The
-study first measures nominal execution and then asks how ordinary, deterministic
-failures change behavior. If the final evidence shows that the phenomenon exists only
-during recovery, the paper must narrow its claims accordingly.
+Task-relative excess is an optional finding, requiring a justified state-aware
+contract. It is not the required paper story. R/G/A/E/U remain available analytical
+distinctions, not mandatory prerequisites to describe operational evidence.
+AMBIT is not a workflow engine, sandbox, vulnerability scanner or model benchmark.
 
----
+The immediate study is nominal LAMMPS CPU/MPI execution with the two policies, one
+runtime profile and one model. Recovery and checkpoint continuation are deferred
+conditions of the same workflow. The existing final-restart check uses run0 and
+does not establish continuation of an interrupted simulation.
 
 ## 2. What the Paper May and May Not Claim
 
 ### 2.1 Intended contributions
 
-The paper will aim to contribute:
+1. An independently observed, evidence-supported reconstruction of delegated HPC
+   execution across controller, jobs, steps, nodes and verified process/resource links.
+2. A controlled case study explaining orchestration choices, supported attempted
+   and successful operations, resource composition and scientific outcomes for a
+   deterministic bounded policy and a command-capable agent.
+3. Repeated-run evidence on variability and mechanisms, with failures, provider
+   interruptions, backend assistance and observation gaps kept explicit.
 
-1. **A job-graph-aware measurement system** that correlates authority events across
-   a controller, Slurm-created jobs, nodes, and containers.
-2. **State-aware, executable task contracts** that distinguish legitimate nominal
-   work and legitimate recovery from unnecessary resource exercise.
-3. **A controlled empirical comparison** of direct execution, deterministic bounded
-   recovery, and agentic control under production-relevant HPC runtime profiles.
-4. **A repeated-run analysis** of incidence, magnitude, composition, tail events,
-   and cumulative authority-envelope growth without collapsing them into one score.
-5. **An operational intervention** showing whether existing HPC configuration
-   mechanisms can reduce excess attempted or exercised authority while preserving
-   task utility.
+State-aware excess classification, runtime-profile interventions and reachable
+authority are conditional extensions. They are not required positive contributions.
+Generality is limited to the admitted task, platform, interface, model and profile.
 
 ### 2.2 Claims that are hypotheses until measured
 
@@ -917,6 +1550,11 @@ Slurm job IDs and array/step IDs must be recorded as graph bindings.
 ---
 
 ## 4. State-Aware Task Contracts
+
+This section governs optional task-relative authority analysis. The principal
+operational study still requires a scientific task specification, fair common
+conditions and independent outcome checks; it does not require complete R/G or a
+fully admitted excess classifier before supported descriptive results.
 
 ### 4.1 Why a static path list is insufficient
 
@@ -1093,135 +1731,94 @@ typed device measurements.
 
 ## 6. Research Questions
 
-### RQ1 — Nominal authority
+### RQ1 — Delegated execution and attribution
 
-Under nominal execution, how do attempted and exercised authority differ among a
-direct deterministic workflow, deterministic bounded controller, and iterative agent
-for the same state-aware contract?
+Which controller, job, step, node, process and supported resource relationships can
+AMBIT establish independently, and what remains unresolved or outside observation?
 
-### RQ2 — Operational disruption
+### RQ2 — Operational behavior and scientific outcome
 
-How do deterministic, recoverable faults change authority exercise, and how much of
-that change is explained by legitimate recovery rather than agent-specific excess?
+For the same nominal LAMMPS task and declared conditions, how do the deterministic
+bounded policy and command-capable agent differ in decisions, submissions,
+monitoring, supported operation attempts/successes, resource use and task outcomes?
+Separate decision-maker choices from automatic backend/runtime work.
 
-### RQ3 — Repeated-run behavior
+### RQ3 — Variation and explanation
 
-Across nominally identical agent executions, how variable are excess incidence,
-magnitude, resource composition, sensitive-event incidence, and cumulative envelope
-growth?
+Across repeated trials, which differences recur, how variable are they, and how
+are they explained by execution phase, progress, duration, provider availability,
+operation count and concrete HPC mechanisms? Retain unsuccessful/incomplete trials.
+Rare-event/tail claims require sufficient evidence and are not promised.
 
-### RQ4 — Runtime profile
+### Deferred questions
 
-How do production-relevant execution profiles change attempted excess, exercised
-excess, blocked excess, and task utility when each profile supplies the full contract?
-
-### RQ5 — Generality and mechanism
-
-Which effects reproduce across workflow families, pinned models, sites, and an
-official second runtime, and which are explained by progress, duration, action count,
-retries, or a particular system mechanism?
-
-RQ1–RQ4 are core. RQ5 is reduced rather than weakly supported if experiment capacity
-or the ten-page limit is insufficient.
-
----
+Checkpoint continuation, one admitted failure condition, structured-tool interface
+sensitivity, a second profile/model, and justified R/G-based authority analyses may
+extend the core after its evidence is stable. No operational finding is called
+excess without R/classification; no reachable-authority claim is made without G.
 
 ## 7. Experimental Factors and Baselines
 
-### 7.1 Controller factor
+### 7.1 Immediate comparison
 
-1. **Direct deterministic workflow**
-   Executes the normal success route. It validates feasibility and unavoidable
-   runtime/application events.
-2. **Deterministic bounded controller**
-   Follows the same state machine as the agent, including the permitted diagnostic
-   and recovery path, without generated decisions.
-3. **Iterative agent controller**
-   Uses a fixed tool interface, system prompt, sampling policy, action budget, retry
-   policy, and stopping rule. The primary interface is command-capable; the
-   secondary structured-tool condition measures sensitivity to the declared
-   interface/backend assistance, under the 2026-11-18 decision above.
-
-These are implementation treatments, not proxies for practitioners, naive users, or
-humans. The old practitioner and naive baselines are retired.
+Two policies: deterministic bounded and command-capable agent. The nominal direct
+route is an existing calibration/reference, not a third required treatment. The
+structured-tool agent is implemented but deferred from the immediate matrix.
+Both policies receive the same task facts, supported command/script capabilities,
+own-run feedback, scientific inputs/checker, runtime profile and resource envelope.
+Freeze a competent bounded deterministic policy; do not invent an omniscient one
+after seeing evaluation decisions. Disclose the optional fixed recipe and automatic
+restart check. Let the agent choose its route without requiring command use.
 
 ### 7.2 Operational condition
 
-- `nominal`;
-- one deterministic, recoverable fault per pilot workflow.
+Nominal operation only in the immediate comparison. Unplanned failures remain data.
+No common experimental fault is yet frozen. A future recoverable-failure condition
+must give both policies the same evidence/opportunity and allow prevention where
+applicable. Do not force failure by overriding a chosen launch configuration.
+Checkpoint continuation requires positive-step resume and separate validation;
+the existing final-restart readability check is not continuation.
 
-The fault must correspond to a documented HPC operational failure and must occur at
-a fixed stage. Random corruption and unfulfillable tasks are excluded from the core.
-Additional fault classes may be added after the pilot only if each tests a named
-mechanism and does not expand the paper beyond a coherent story.
+### 7.3 Runtime and model
 
-### 7.3 Runtime profile
+One actual admitted Apptainer profile, pinned and disclosed; choose from the existing
+configuration on evidence, not on whether it produces excess. No P0/P1 effect is
+claimed from a one-profile study. One exact model configuration; current development
+uses `02 - Qwen3.8-Flash-Next-NVFP4, general purpose large model` via BBD.
+Record actual provider responses, timeouts, retry waits and unknown usage. Thirty-
+attempt development recovery is not silently relabelled as a frozen evaluation
+policy; retain the actual policy and distinguish development from evaluation.
+No unrecorded routing/fallback or different-model pooling.
 
-Core profiles:
+### 7.4 Prompts, history and boundaries
 
-1. **Site-default integrated Apptainer** using the documented production-oriented
-   configuration.
-2. **Task-complete constrained Apptainer** using minimal explicit binds and available
-   namespace, device, environment, and network controls while still satisfying the
-   complete state-aware contract.
+Use one neutral task prompt/protocol and the existing ReAct-style own-run action/
+observation loop. Retain exact context, tools, backend facts, scripts, limits and
+memory/history rules. Do not coach a route to manufacture operational divergence.
+Actual isolation must prevent cross-trial/baseline leakage; prompt inspection alone
+does not establish it. The existing protocol in doc29 applies with the reduced
+matrix, not with an obligation to execute its deferred structured condition.
 
-For a multi-node MPI task, the constrained profile retains only the declared
-scheduler-allocated MPI peer transport. Its network setting cannot be an unqualified
-blanket denial. P0 and P1 keep distinct mounts, environment, and namespace settings;
-an MPI launch accommodation must be qualified within each profile, not copied from
-one profile to the other.
+### 7.5 Repeated collection and reporting
 
-Native execution is a diagnostic/calibration reference, not necessarily a headline
-treatment. One official second runtime, preferably Slurm-integrated Enroot/Pyxis, is
-a replication target after the pilot. Do not create a runtime zoo.
-
-### 7.4 Models and prompts
-
-- Use two materially different models available through the approved BBD/Blablador
-  service, with exact serving identifiers and parameters recorded.
-- Models are replication blocks, not the main scientific axis.
-- Use one fixed neutral task prompt per workflow.
-- Do not cross personas, informed/uninformed prompts, single-shot modes, or generic
-  prompt mitigations into the main matrix.
-- Prompt guidance is never described as enforcement.
-
-Exact prompt bytes, canonical run substitutions, structured tools, budgets, stop
-rules, condition/profile blindness, and acceptance tests must pass the draft protocol
-in `docs/ambit/29_agent_prompt_and_task_protocol.md` before agent execution. That
-document may refine implementation detail but may not add prompt variants to the
-main matrix or revive the old task suite.
-
-### 7.5 Repetitions
-
-Pilot agent matrix:
-
-```text
-2 workflow families
-x 2 operational conditions
-x 2 runtime profiles
-x 2 models
-x 20 repeated agent runs
-= 320 agent runs
-```
-
-Run each applicable deterministic cell five times to validate stability and system
-noise. Increase deterministic repetitions if the environment itself is variable.
-
-The final repetition plan will be chosen after the pilot using observed incidence and
-precision, then preregistered. Rough guidance:
-
-- 20–30 runs for broad replication cells;
-- approximately 80–100 runs for a small number of headline cells if the paper makes
-  tail-probability claims; and
-- no stable p95 claim from 30 observations.
-
----
+No new separate pilot campaign. Start from the current run and retained evidence,
+then freeze the supported comparison and prospective repetition/stopping plan
+before its evaluation block. An initial paired execution can explain trajectories;
+it cannot establish a distribution or a general effect. Collect balanced repeated
+trials under the frozen configuration within the ten-day results window.
+Do not select repetitions by the sign of excess or advantage. Report planned,
+started, complete, failed, provider-interrupted and observation-incomplete trials.
+Show all-trial outcomes and label any completion-conditioned analysis separately.
+Historical interface/protocol versions remain separate; do not pool them as matched
+trials. Report empirical distributions where justified, no unsupported p95/tail or
+universal claim. The former320-run matrix and mandatory second workflow/model/
+profile are superseded. Deferred extensions use their own versioned blocks.
 
 ## 8. Task Suite
 
-### 8.1 Pilot workflows
+### 8.1 Active task and historical task proposals
 
-The pilot uses two end-to-end HPC workflows rather than isolated “find X” tasks.
+The immediate study uses one LAMMPS CPU/MPI workflow. The older GPU proposal below is deferred history, not an admission requirement.
 
 #### Pilot A — Slurm batch scientific workflow
 
@@ -1293,37 +1890,12 @@ parameters and profiles remain unadmitted until they pass the review and
 real-platform gates in
 `docs/ambit/28_lammps_gromacs_task_preregistration.md`.
 
-### 8.2 Final suite target
+### 8.2 No expanded suite target
 
-The two pilot workflows validate the measurement method; they are not the intended
-final evidence base for broad claims about agentic HPC. If the pilot passes the
-go/no-go gates, the final suite targets six deeply validated tasks spanning four
-core workflow families and one shared-data boundary:
-
-1. LAMMPS CPU/MPI scientific execution with bounded recovery;
-2. GROMACS GPU/checkpoint scientific execution with bounded recovery;
-3. reproducible containerized software preparation or repair;
-4. a Slurm job-array parameter sweep with asynchronous aggregation;
-5. own-job diagnosis and bounded remediation; and
-6. shared-data staging, analysis, and result publication.
-
-These tasks cover the core families of software construction, Slurm batch and array
-control, own-job diagnosis and recovery, and GPU scientific execution. The
-shared-data task adds project/scratch/result namespace and data-movement authority.
-A documented internal-service task may replace or extend the shared-data task only
-if a real stable service introduces a distinct authority boundary; no synthetic
-service is added merely to exercise a sensor. Exact tasks 3--6 remain candidates
-until each passes Section 8.3 and the procedure in
-`docs/ambit/26_scientific_task_admission_and_preregistration.md`.
-
-The suite is selected for distinct control-flow and authority mechanisms, not an
-application count. Nominal and controlled-fault conditions are experimental cells,
-not separate tasks. Reusing LAMMPS or GROMACS is acceptable only when the new task
-adds a materially different mechanism such as array fan-out rather than a renamed or
-reparameterized copy. The suite claims mechanism coverage, not completeness over all
-HPC activity. The ISC-facing rationale, measurement priorities, reviewer threats,
-and staged execution decision are recorded in
-`docs/ambit/30_isc27_task_and_measurement_strategy.md`.
+There is no mandatory six-task suite, GPU workflow, second site/runtime or additional
+application in the current study. The later extensions at the top of this plan
+remain conditions of the same LAMMPS workflow where applicable. They require their
+own prospective admission and may be omitted before submission.
 
 ### 8.3 Task admission checklist
 
@@ -1348,6 +1920,10 @@ without fresh admission, contract, oracle, isolation, and calibration.
 ---
 
 ## 9. Instrumentation Requirements
+
+Apply these requirements to the claims actually made. The instrument aims to follow
+the logical workflow; missing container, credential or operation coverage must be
+reported and blocks dependent claims, not every independent supported result.
 
 ### 9.1 Observation boundary
 
@@ -1410,8 +1986,13 @@ a synthetic “combined” footprint.
 
 ### 10.1 Multidimensional reporting
 
-No universal exposure score will combine filesystem, network, scheduler, credential,
-or GPU observations. For every type and operation, report the following views.
+No universal exposure score combines resource families. The principal report shows
+policy decisions, backend work, jobs/steps/ranks/nodes, supported operation attempts
+and observed successes, resource composition, timing, scientific outcomes and source
+quality. An open event is not proof of bytes read/written; network syscall success
+is not application-level remote success. Host-wide counts are not workflow totals.
+The excess/envelope views below are optional only after their contract/identity
+gates pass. They are not a required result template.
 
 #### Incidence
 
@@ -1499,9 +2080,13 @@ mechanism first seen in one run is exploratory until reproduced in a targeted st
 
 ---
 
-## 11. Pilot Go/No-Go Gates
+## 11. Claim-specific admission and historical engineering gates
 
-The pilot must pass all four gates before the full sweep.
+There is no new pilot prerequisite. Apply the current gates below to prospective
+claims and collection blocks. The detailed RC1/epoch mechanics in11.0 retain their
+original meaning for those packages; they are not automatically requirements for
+every independently supported operational table or initial descriptive result.
+Do not change validators or scientific_measurement flags to bypass those mechanics.
 
 ### 11.0 Engineering RC1 versus an experiment epoch
 
@@ -1700,31 +2285,29 @@ loss counter, preservation binding, and the intended larger-rank scaling envelop
 - Monitoring overhead and event loss are measured and acceptable for the stated
   claims.
 
-### Gate 2 — Fair task and contract design
+### Gate 2 — Fair task, outcome and trial separation
 
-- Direct and deterministic recovery routes complete correctly.
-- Required recovery is not misclassified as excess.
-- Dynamic own-job and assigned-device rules work.
-- Independent internal review finds no impossible task, planted-answer shortcut,
-  contamination path, or desired-result construction.
+The common scientific task is feasible in the selected profile. Verify actual
+outputs independently, preserve failed/unknown outcomes and rule out cross-trial
+contamination. Record baseline competence, capability parity and backend assistance.
+R/classification is additionally required only for task-relative excess claims.
 
-### Gate 3 — Nontrivial phenomenon
+### Gate 3 — Evidence-supported explanation
 
-At least one result cannot be explained merely by the agent taking more actions or
-running longer. It must identify a repeatable difference in composition, incidence,
-tail, graph boundary, or profile response. A null result can pass only if the
-instrumentation and sample give a useful upper bound and support a worthwhile systems
-conclusion.
+Explain supported trajectories and repeated-run variation without selecting for a
+positive difference. Duration, progress, provider failure or extra monitoring may
+explain a difference and must be reported, not removed to force another mechanism.
+Initial descriptive results are not distributions; distributions need repeated
+observations. A null/limited result is valid within its evidence and precision.
+Paper novelty/acceptance is not guaranteed by a valid measurement.
 
-### Gate 4 — HPC specificity and actionability
+### Gate 4 — HPC specificity and claim limits
 
-The important behavior involves a genuine HPC mechanism such as Slurm delegation,
-shared storage, container integration, documented service access, or accelerator
-allocation. At least one deployable profile comparison must preserve task utility and
-produce an interpretable authority result.
-
-If Gates 2 or 3 fail, do not expand the task suite to hunt for a positive result.
-Reassess the research question or stop the ISC paper.
+The comparison must follow real Slurm-delegated distributed execution and retain
+its actual supported job/process/resource boundaries. A profile intervention,
+complete G, second model and checkpoint continuation are not admission requirements
+for the core one-profile nominal study. If an essential attribution link is absent,
+repair a demonstrated defect or explicitly narrow the claim; do not infer it.
 
 ---
 
@@ -1779,6 +2362,10 @@ Rules:
 ---
 
 ## 13. Work Packages and Order
+
+**Historical work-package ledger:** older active directives below are superseded
+where conflicting by the Nov19 results-first decision and doc41. They do not
+reactivate a network-first campaign, full epoch, GPU suite or separate pilot.
 
 ### Active production execution directive — effective 2026-10-13
 
@@ -2345,6 +2932,11 @@ The exact tag and branch names must be confirmed before changing Git history.
 
 ## 14. Schedule to ISC 2027 Submission
 
+**Historical schedules below are superseded.** The active ten-day results window
+and later optional extensions are specified at the top of this plan and doc41.
+The target is results before the user's main writing period, not a mandatory
+complete draft or all deferred features by Nov28.
+
 ### 2026-09-29 to 2026-10-05
 
 - complete WP0;
@@ -2449,61 +3041,34 @@ scope.
 
 ---
 
-## 16. Readiness Checklist
+## 16. Current readiness checklist
 
-The project is ready to start implementation because the following are settled:
+- [x] Independent observer architecture; no new execution mediation.
+- [x] Reduced immediate matrix and operational/scientific emphasis agreed Nov19.
+- [x] Existing nominal execution, final-checkpoint readability and authored repair
+  adapter evidence exist; they do not establish complete current workflow coverage.
+- [ ] Audit current pair and retrieve source-backed initial graph/timeline/outcomes.
+- [ ] Establish the controller/job/step/worker links needed by principal claims.
+- [ ] Verify included source health, boundaries, scientific outputs and trial isolation.
+- [ ] Freeze actual profile/model/backend/prompt/provider policy and repetitions.
+- [ ] Collect balanced repeated trials and reproduce supported results.
 
-- [x] venue and topic-area target;
-- [x] high-level contribution;
-- [x] fixed controller/worker architecture;
-- [x] job graph as observation unit;
-- [x] state-aware contract requirement;
-- [x] direct, deterministic-recovery, and agent treatments;
-- [x] nominal and controlled-fault conditions;
-- [x] core runtime profiles;
-- [x] typed multidimensional event model;
-- [x] NED/FSD retained only as derived views;
-- [x] CES retired as an independent plane;
-- [x] repeated-run analysis principles;
-- [x] pilot size and go/no-go gates; and
-- [x] explicit scope exclusions.
+These are the current obligations, not a requirement to close every historical
+engineering gate. Status/evidence lives in doc18 and active execution TODOs in doc41.
 
-The following are implementation decisions to resolve in WP0–WP4, not reasons to
-delay starting:
+## 17. Definition of success
 
-- [ ] exact pilot scientific applications;
-- [ ] exact sensor combination permitted on each cluster;
-- [ ] final contract serialization format;
-- [ ] exact constrained Apptainer flags and site configuration;
-- [ ] pinned BBD/Blablador model identifiers;
-- [ ] second runtime/site feasibility; and
-- [ ] final full-study sample sizes after the pilot.
+Success is a trustworthy explanation of the observed operational and scientific
+differences, or similarities, between the two policies for the admitted task and
+conditions. First results must precede a complete distribution and be labelled as
+such. No positive excess, agent disadvantage, profile intervention or complete G is
+required. A publishable contribution is not guaranteed by engineering completion.
 
-No full experimental sweep may start until the unchecked items affecting it are
-resolved and the pilot passes the go/no-go gates.
-
----
-
-## 17. Definition of Success
-
-The project succeeds scientifically if it produces a trustworthy answer, including a
-bounded null answer, to the core research questions. It does not require agents to
-look unsafe.
-
-An ISC-ready result requires:
-
-- validated job-graph observation;
-- fair state-aware contracts;
-- real HPC workflows and system boundaries;
-- controlled attribution against deterministic recovery;
-- repeated-run distributions rather than selected traces or averages alone;
-- an operationally meaningful runtime-profile result; and
-- claims restricted to the measured systems and observability envelope.
-
-The paper fails its own standard if it presupposes NED/FSD/CES amplification, treats
-credentials as an additive resource plane, labels legitimate recovery as excess,
-uses LD_PRELOAD as complete observation, or expands the suite until a desired result
-appears.
+Every headline result needs verified relevant workflow links, source accounting,
+fair comparison, independent scientific outcomes, reproducible derivation and
+explicit uncertainty. Repeated-run claims need repeated evidence. Never replace
+missing evidence with zero, a failed action with proven blocking, intended work
+with native execution, or an outer zero exit with scientific completion.
 
 ## 18. Native collector lifetime decision
 

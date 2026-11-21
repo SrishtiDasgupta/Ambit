@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from src.ambit.schemas.workflow_launch_request import WorkflowLaunchRequest
+from src.ambit.schemas.workflow_observation_request import WorkflowObservationRequest
 
 import hashlib
 from pathlib import Path
@@ -328,6 +329,7 @@ def test_complete_backend_drives_fast_nominal_harness_route(tmp_path: Path) -> N
             tool=tool,
             operation_id=operation,
             launch=WorkflowLaunchRequest(nodes=1, tasks=2) if tool is WorkflowToolName.SUBMIT_ATTEMPT else None,
+            observation=WorkflowObservationRequest(wait_seconds=0) if tool is WorkflowToolName.OBSERVE_ATTEMPT else None,
             attempt_id=attempt,
         )
 

@@ -109,6 +109,12 @@ typedef ambit_netq_u64 ambit_collector_u64;
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+#define AMBIT_FRAME_SIZE(record) sizeof(struct ambit_network_socket_operation_record_v04)
+#define AMBIT_FRAME_ABI AMBIT_NETWORK_SOCKET_OPERATION_ABI_V04
+#endif
+
 #if defined(AMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR)
 #include <linux/magic.h>
 #include <sys/vfs.h>
@@ -125,6 +131,7 @@ typedef ambit_netq_u64 ambit_collector_u64;
  */
 struct output_state {
     int descriptor;
+    ambit_collector_u64 records_received;
     ambit_collector_u64 records_written;
     ambit_collector_u64 abi_records_rejected;
     ambit_collector_u64 write_failures;
@@ -294,19 +301,55 @@ static int valid_record(
     || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+    const struct ambit_network_socket_operation_record_v04 *frame = (const void *)record;
+    const struct ambit_unix_socket_path_context_v01 *path;
+
+    if (size != sizeof(*frame))
+        return 0;
+    path = &frame->remote_path;
+    if (path->lookup_boot_ns == 0U) {
+        if (!zero_tail((const unsigned char *)path, 0U, sizeof(*path)))
+            return 0;
+    } else if (path->mount_namespace_inode == 0U || path->socket_inode == 0U
+        || path->directory_inode == 0U || path->socket_mount_id == 0U
+        || path->directory_mount_id == 0U || path->lookup_boot_ns > record->exit_boot_ns
+        || record->transport_protocol != 1U || record->remote_address_family != 1U
+        || record->remote_endpoint_kind != AMBIT_NETWORK_SOCKET_ENDPOINT_PATHNAME_V03
+        || record->record_type != AMBIT_COLLECTOR_RECORD_TYPE
+        || (record->operation == 3U && path->lookup_boot_ns < record->entry_boot_ns)
+        || (record->operation != 3U && path->lookup_boot_ns > record->entry_boot_ns)
+        || (record->operation != 5U && record->operation != 6U
+            && (record->operation != 3U || record->result_errno != 0U))) {
+        return 0;
+    }
+    return record->abi_version == AMBIT_FRAME_ABI
+#else
     return size == sizeof(*record)
         && record->abi_version == AMBIT_COLLECTOR_ABI
+#endif
         && ((record->record_type == AMBIT_COLLECTOR_RECORD_TYPE && record->operation != 8U)
             || (record->record_type == AMBIT_NETWORK_SOCKET_DISCONNECT_RECORD_V01 && record->operation == 8U)
             || (record->record_type == AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01
-                && (record->operation == 5U || record->operation == 7U) && record->result_errno != 0U))
+                && (record->operation == 5U || record->operation == 7U) && record->result_errno != 0U)
+            || (record->record_type == AMBIT_NETWORK_SOCKET_LISTENER_SHUTDOWN_RECORD_V01
+                && record->operation == 7U && record->result_errno == 0U
+                && record->transport_protocol == 6U
+                && (record->local_address_family == 2U || record->local_address_family == 10U)
+                && record->local_port != 0U))
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+        && record->record_size == AMBIT_FRAME_SIZE(record)
+#else
         && record->record_size == sizeof(*record)
+#endif
         && record->entry_boot_ns != 0U && record->exit_boot_ns != 0U
         && record->entry_boot_ns <= record->exit_boot_ns
         && record->cgroup_id != 0U && record->network_namespace_inode != 0U
         && record->pid != 0U && record->tgid != 0U && record->socket_fd >= 0
         && record->result_errno <= 4095U && record->socket_cookie != 0U
-        && ((record->operation != 8U && record->record_type != AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01)
+        && ((record->operation != 8U
+            && record->record_type != AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01
+            && record->record_type != AMBIT_NETWORK_SOCKET_LISTENER_SHUTDOWN_RECORD_V01)
             || (record->remote_address_family == 0U
             && record->remote_endpoint_kind == 0U && record->remote_port == 0U
             && record->remote_address_length == 0U
@@ -354,7 +397,8 @@ static int valid_record(
                     record->remote_endpoint_kind, record->remote_port,
                     record->remote_address_length, record->remote_address,
                     record->transport_protocol, record->operation == 6U || record->operation == 8U
-                        || record->record_type == AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01,
+                        || record->record_type == AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01
+                        || record->record_type == AMBIT_NETWORK_SOCKET_LISTENER_SHUTDOWN_RECORD_V01,
                     /* Port zero is a captured attempted destination for a
                      * failed connect/send, not proof of a connected peer. */
                     record->result_errno != 0U
@@ -435,10 +479,16 @@ static void report_rejected_record(
     || defined(AMBIT_NETWORK_SOCKET_SHUTDOWN_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_CONNECT_STRESS_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_SCOPE_COLLECTOR_V03)
-    if (record == NULL || size != sizeof(*record)) {
+    const size_t expected_size =
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+        AMBIT_FRAME_SIZE(record);
+#else
+        sizeof(*record);
+#endif
+    if (record == NULL || size != expected_size) {
         (void)fprintf(stderr,
             AMBIT_COLLECTOR_NAME ": rejected record size=%zu expected=%zu\\n",
-            size, sizeof(*record));
+            size, expected_size);
         return;
     }
     (void)fprintf(stderr,
@@ -468,7 +518,7 @@ static void report_rejected_record(
         size_t index;
 
         (void)fprintf(stderr, AMBIT_COLLECTOR_NAME ": rejected_record_hex=");
-        for (index = 0U; index < sizeof(*record); index++)
+        for (index = 0U; index < expected_size; index++)
             (void)fprintf(stderr, "%02x", (unsigned int)bytes[index]);
         (void)fputc('\n', stderr);
     }
@@ -485,6 +535,9 @@ static int receive_record(void *opaque, void *data, size_t size)
     struct output_state *output = opaque;
     const struct AMBIT_COLLECTOR_RECORD *record = data;
 
+    /* libbpf can return an error after invoking earlier callbacks in this
+     * poll. Count callbacks, including the record that triggered the error. */
+    output->records_received++;
     if (!valid_record(record, size)) {
         output->abi_records_rejected++;
         if (output->abi_records_rejected <= 8U)
@@ -537,8 +590,7 @@ static int pending_operations(struct bpf_object *object)
     return found ? 0 : -1;
 }
 
-static int drain_admitted_calls(struct bpf_object *object, struct ring_buffer *ring,
-    ambit_collector_u64 *received)
+static int drain_admitted_calls(struct bpf_object *object, struct ring_buffer *ring)
 {
     struct timespec now;
     ambit_collector_u64 started;
@@ -559,8 +611,6 @@ static int drain_admitted_calls(struct bpf_object *object, struct ring_buffer *r
         consumed = ring_buffer__poll(ring, 20);
         if (consumed < 0 && consumed != -EINTR)
             return 79;
-        if (consumed > 0)
-            *received += (ambit_collector_u64)consumed;
         if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
             return 81;
         current = (ambit_collector_u64)now.tv_sec * 1000000000ULL
@@ -742,7 +792,7 @@ static void report_family_counts(int descriptor, const char *label)
     free(per_cpu);
 }
 
-static void report_length_counts(int descriptor, const char *label)
+static void report_length_counts(int descriptor, const char *label, int peer_context)
 {
     ambit_collector_u32 current;
     ambit_collector_u32 next;
@@ -766,10 +816,19 @@ static void report_length_counts(int descriptor, const char *label)
         if (bpf_map_lookup_elem(descriptor, &next, per_cpu) == 0) {
             for (index = 0; index < possible_cpus; ++index)
                 total += per_cpu[index];
-            (void)fprintf(stderr,
-                "%s: %s length=%u count=%llu\n",
-                AMBIT_COLLECTOR_NAME, label, (unsigned int)next,
-                (unsigned long long)total);
+            if (peer_context && (next & (1U << 31U)) != 0U) {
+                (void)fprintf(stderr,
+                    "%s: shutdown-peer-context family=%u state=%u errno=%u "
+                    "destination_port_present=%u peer_absence_verified=%u count=%llu\n",
+                    AMBIT_COLLECTOR_NAME, (unsigned int)((next >> 20U) & 0xffU),
+                    (unsigned int)((next >> 12U) & 0xffU), (unsigned int)(next & 0xfffU),
+                    (unsigned int)((next >> 29U) & 1U), (unsigned int)((next >> 30U) & 1U),
+                    (unsigned long long)total);
+            } else {
+                (void)fprintf(stderr, "%s: %s length=%u count=%llu\n",
+                    AMBIT_COLLECTOR_NAME, label, (unsigned int)next,
+                    (unsigned long long)total);
+            }
         }
         current = next;
         have_current = 1;
@@ -874,7 +933,6 @@ int main(int argc, char **argv)
     const char *raw_path;
     const char *terminal_path;
 #endif
-    ambit_collector_u64 received = 0U;
     int config_fd;
     int counters_fd;
     int events_fd;
@@ -1060,7 +1118,6 @@ int main(int argc, char **argv)
             runtime_status = 76;
             break;
         }
-        received += (ambit_collector_u64)consumed;
     }
 
 cleanup:
@@ -1089,7 +1146,7 @@ cleanup:
     }
 #endif
     if (object != NULL && ring != NULL) {
-        const int drained = drain_admitted_calls(object, ring, &received);
+        const int drained = drain_admitted_calls(object, ring);
 
         if (drained != 0) {
             (void)fprintf(stderr, "%s: admitted-call drain failed status=%d\n",
@@ -1119,8 +1176,6 @@ cleanup:
 
         do {
             consumed = ring_buffer__consume(ring);
-            if (consumed > 0)
-                received += (ambit_collector_u64)consumed;
         } while (consumed > 0);
         if (consumed < 0 && runtime_status == 0)
             runtime_status = 79;
@@ -1131,7 +1186,7 @@ cleanup:
     if (ambit_record_output_sync_v01(output.descriptor, record_output_fd != 0) != 0
         || close(output.descriptor) != 0)
         output.write_failures++;
-    clean = clean_result(runtime_status, &counts, &output, received);
+    clean = clean_result(runtime_status, &counts, &output, output.records_received);
 #if defined(AMBIT_COLLECTOR_HAS_V03_LOSS_DETAILS)
     if (!clean) {
         (void)fprintf(stderr,
@@ -1160,12 +1215,12 @@ cleanup:
         report_family_counts(connect_recovery_families_fd,
             "connect-recovery-family");
         report_length_counts(connect_recovery_lengths_fd,
-            "connect-recovery-length");
-        report_length_counts(peer_read_contexts_fd, "peer-read-context");
+            "connect-recovery-length", 0);
+        report_length_counts(peer_read_contexts_fd, "peer-read-context", 1);
 #endif
     }
 #endif
-    if (write_terminal(terminal_path, runtime_status, &counts, &output, received, clean) == 0
+    if (write_terminal(terminal_path, runtime_status, &counts, &output, output.records_received, clean) == 0
         && clean)
         status = 0;
     ring_buffer__free(ring);

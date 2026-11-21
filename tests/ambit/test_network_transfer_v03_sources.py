@@ -227,22 +227,15 @@ int main(void) {
 
 
 def test_peerless_transfers_reuse_connected_endpoint_or_preserve_absence() -> None:
-    receive_source = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    lifecycle = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
     send_source = (SENSOR / "network_socket_transfer_v03.bpf.c").read_text()
     collector_source = (
         SENSOR / "network_connect_qualification_collector_v01.c"
     ).read_text()
-    for source, operation in (
-        (receive_source, "pending->operation == OP_RECEIVE_V03"),
-        (send_source, "operation == OP_SEND_V03"),
-    ):
-        assert operation in source
-        assert "bpf_map_lookup_elem(" in source
-        assert "&ambit_netop3_lifecycle_connected, &key" in source
-        assert "__builtin_memcpy(&pending->remote, connected" in source
-    assert "A receive can be complete without a remote endpoint" in receive_source
-    assert "pending->operation != OP_RECEIVE_V03 || connected == 0" not in receive_source
-    assert "if (connected != 0)" in send_source
+    assert "A receive can be" in lifecycle
+    assert "complete without a remote endpoint" in lifecycle
+    assert "restore_connected_peer(pending, &detail)" in lifecycle
+    assert "&ambit_netop3_lifecycle_connected" not in send_source
     assert "record->operation == 6U" in collector_source
     assert (
         "record->transport_protocol, record->operation == 6U"
@@ -277,10 +270,10 @@ def test_inherited_connected_peers_are_derived_at_the_socket_security_hook() -> 
     assert "&netlink_socket->dst_group" in lifecycle
     assert "group_index > 32U" in lifecycle
     assert "1U << (group_index - 1U)" in lifecycle
-    assert "Inherited descriptors can predate cgroup admission" in lifecycle
+    assert "endpoint_from_kernel_connected_peer(&pending->remote, socket->sk)" in lifecycle
     assert "pending->operation == OP_SHUTDOWN_V03" in lifecycle
     assert "pending->remote.family == 0U" in lifecycle
-    assert "prior in-scope connect" in shutdown
+    assert "return matched() ? remember_detail(socket) : 0;" in shutdown
 
 
 def test_unverified_syscall_candidates_do_not_create_join_loss() -> None:
@@ -354,8 +347,8 @@ def test_fixed_width_sockaddr_decoders_accept_larger_logical_lengths() -> None:
 
 def test_accept_preserves_peer_endpoint_for_later_server_transfers() -> None:
     source = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
-    assert "struct socket_key_v03 accepted_key" in source
-    assert ".fd = (ambit_netop3_i32)context->ret" in source
+    assert "struct connected_key_v03 accepted_key" in source
+    assert ".socket_cookie = detail->socket_cookie" in source
     assert "&accepted_key, &pending->remote, BPF_ANY" in source
 
 

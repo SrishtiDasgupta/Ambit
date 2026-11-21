@@ -1,0 +1,87 @@
+---
+- name: Export the sealed NOAA network records for offline analysis
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+
+  vars:
+    network_hosts: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    network_temp: '{{ playbook_dir }}/../../temp'
+    network_replay_id: 'obs-replay-oisst-{{ ambit_oisst_join_label }}'
+    network_replay: '{{ lookup("ansible.builtin.file", network_temp + "/" + network_replay_id + "-" + inventory_hostname + ".json") | from_json }}'
+    network_report: '{{ network_temp }}/ambit-oisst-{{ ambit_oisst_join_label }}/network-replay-inputs-{{ inventory_hostname }}.json'
+
+  tasks:
+    - name: Bind the collected hosts and original replay manifest
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == network_hosts | sort
+          - network_hosts | sort in [['white-lion-login'],
+              ['white-lion-node4', 'white-lion-node5', 'white-lion-node6', 'white-lion-node7']]
+          - ambit_oisst_join_label is match('^[a-z0-9-]{1,30}$')
+          - network_replay.output == ('/var/lib/ambit/observer-sessions/' + network_replay_id)
+          - network_replay.output_manifest_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Read only verified network streams and their capture metadata
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import base64
+            import hashlib
+            import json
+            import os
+            from pathlib import Path
+            import stat
+            import sys
+
+            root, pin, host = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+            if os.uname().nodename != host:
+                raise ValueError('inventory host differs from source host')
+            def read(path, maximum):
+                if root.resolve(strict=True) != root or path.parent.resolve(strict=True) != path.parent:
+                    raise ValueError('unexpected alias in replay path')
+                with os.fdopen(os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as f:
+                    info = os.fstat(f.fileno())
+                    if not stat.S_ISREG(info.st_mode) or info.st_uid or stat.S_IMODE(info.st_mode) != 0o400 or info.st_size > maximum:
+                        raise ValueError('replay input is not a bounded sealed file')
+                    return f.read(maximum + 1)
+
+            def sha(data):
+                return hashlib.sha256(data).hexdigest()
+
+            manifest = read(root / 'SHA256SUMS', 65536)
+            if sha(manifest) != pin:
+                raise ValueError('replay manifest disagrees with operator receipt')
+            pins = {name: digest for digest, name in (line.split('  ', 1) for line in manifest.decode('ascii').splitlines())}
+            paths = ['capture-profile.json', 'capture-binding.json', 'capture-terminal.json', 'replay.json']
+            for channel in ('network-connect', 'network-dns', 'network-transfer'):
+                paths.extend(f'{channel}/{leaf}' for leaf in ('context.jsonl', 'events.raw', 'terminal.json'))
+            records = {}
+            for name in paths:
+                payload = read(root / name, 67108864)
+                if sha(payload) != pins[name]:
+                    raise ValueError('replay member disagrees with manifest: ' + name)
+                records[name] = base64.b64encode(payload).decode('ascii')
+            print(json.dumps({'host': host, 'manifest_base64': base64.b64encode(manifest).decode('ascii'),
+                              'manifest_sha256': pin, 'payloads': records}, sort_keys=True))
+          - '{{ network_replay.output }}'
+          - '{{ network_replay.output_manifest_sha256 }}'
+          - '{{ inventory_hostname }}'
+      changed_when: false
+      no_log: true
+      register: network_evidence
+
+    - name: Preserve the unchanged source bytes for offline analysis on the Mac
+      ansible.builtin.copy:
+        content: '{{ network_evidence.stdout }}'
+        dest: '{{ network_report }}'
+        force: false
+        mode: '0600'
+      no_log: true
+      delegate_to: localhost
+      become: false

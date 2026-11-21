@@ -53,6 +53,7 @@ struct ring_buffer { int identity; };
 struct bpf_object { int identity; };
 struct counters { uint64_t kernel; };
 static int active,admitting=1,exiting=1,inflight=1,queued=1,submitted=1,polls,clock_ticks;
+static ambit_collector_u64 received;
 static int detach_error=FAULT==1,drain_error=FAULT==2;
 static int bpf_link__destroy(struct bpf_link *link) {
     assert(link!=NULL && active>0); active--;
@@ -70,7 +71,7 @@ static int bpf_link__destroy(struct bpf_link *link) {
 }
 static int ring_buffer__consume(struct ring_buffer *ring) {
     assert(ring!=NULL && active==0);
-    if(queued>0) { queued--; return 1; }
+    if(queued>0) { queued--; received++; return 1; }
     return 0;
 }
 static int map_fd(struct bpf_object *object,const char *name) {
@@ -91,7 +92,7 @@ static int ring_buffer__poll(struct ring_buffer *ring,int timeout) {
     /* The call entered before shutdown; its result arrives only after entry
      * hooks are removed. Removing its return hook first would lose it. */
     if(inflight && FAULT!=4) { inflight=0; queued++; submitted++; }
-    if(queued) { queued--; return 1; }
+    if(queued) { queued--; received++; return 1; }
     return 0;
 }
 static int test_clock_gettime(clockid_t id,struct timespec *value) {
@@ -107,7 +108,6 @@ static int aggregate_counters(int fd,struct counters *value) {
 #endif
 int main(void) {
     int ready_fd=-1,runtime_status=FAULT==3?91:0;
-    ambit_collector_u64 received=0;
     struct counters counts={0};
     struct bpf_object backing_object={0},*object=&backing_object;
     struct ring_buffer backing_ring={0},*ring=&backing_ring;

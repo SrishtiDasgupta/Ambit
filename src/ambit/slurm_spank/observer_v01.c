@@ -68,7 +68,7 @@ static void emit_notice(spank_t sp, const char *action, int rank, int current_pi
     const char *clock_kind;
     enum ambit_observer_notice_result result;
 
-    if (!configured || !spank_remote(sp))
+    if (!configured || spank_context() != (allocation_end ? S_CTX_JOB_SCRIPT : S_CTX_REMOTE))
         return;
     if (getpid() != emitter_pid) {
         emitter_pid = getpid();

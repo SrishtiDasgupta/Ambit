@@ -19,8 +19,9 @@ import time
 import uuid
 
 from .filesystem_sensor_abi import FILESYSTEM_SENSOR_RECORD_BYTES_V01
+from .checkpoint_mount_observation import ARTIFACT, CheckpointMountRecorder, decode_policy
 from .network_dns_dynamic_capture import DNS_DYNAMIC_RECORD_BYTES
-from .network_socket_operation_v03 import NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03
+from .network_socket_record_decoder import socket_record_bytes
 from .observer_collector_stream import CollectorStream
 from .observer_pipe_buffer import DEFAULT_PREFETCH_BYTES
 from .observer_segment_storage import MAX_RECORD, SegmentStore, SegmentWriter
@@ -45,13 +46,18 @@ def decode_configuration(payload: bytes) -> dict:
         'spool', 'segment_bytes', 'segment_seconds', 'minimum_free_bytes', 'readiness_seconds'}
     expected_keys = {'source_host', 'boot_id', 'cluster_name', 'collector_pid', 'collector_sha256',
         'target_cgroup_id', 'target_cgroup_path', 'producer_instance_id', 'bpf_sha256', 'capture_profile_sha256'}
-    if (not isinstance(config, dict) or set(config) != keys or _canonical(config) != payload
+    if (not isinstance(config, dict) or not keys <= set(config) <= keys | {'checkpoint_mount'}
+            or _canonical(config) != payload
             or config['schema_version'] != 'ambit.observer-recording-configuration/v0.1'
             or config['channel'] not in CHANNELS or not isinstance(config['expectation'], dict)
             or set(config['expectation']) != expected_keys
             or not isinstance(config['session_id'], str)
             or re.fullmatch('[A-Za-z0-9][A-Za-z0-9._-]{0,69}', config['session_id']) is None):
         raise ValueError('invalid observer recording configuration')
+    if 'checkpoint_mount' in config:
+        if config['channel'] != 'filesystem':
+            raise ValueError('checkpoint mount observation requires the filesystem stream')
+        decode_policy(config['checkpoint_mount'])
     for name in ('source_directory', 'spool'):
         path = config[name]
         if (not isinstance(path, str) or not path.startswith('/') or path == '/'
@@ -137,9 +143,9 @@ def source_bundle(config: dict, metadata: dict[str, bytes], initial_context: byt
     context = dict(source_host=expected['source_host'], boot_id=expected['boot_id'],
         producer_instance_id=identity, channel=channel, capture_session_id=config['session_id'],
         source_context_sha256=hashlib.sha256(payload).hexdigest(), storage_generation_id=generation)
-    size = {'filesystem': FILESYSTEM_SENSOR_RECORD_BYTES_V01, 'network-dns': DNS_DYNAMIC_RECORD_BYTES,
-        'network-connect': NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03,
-        'network-transfer': NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03}.get(channel)
+    size = {'filesystem': FILESYSTEM_SENSOR_RECORD_BYTES_V01, 'network-dns': DNS_DYNAMIC_RECORD_BYTES}.get(channel)
+    if channel in ('network-connect', 'network-transfer'):
+        size = socket_record_bytes(native)
     return context, payload, 'jsonl' if size is None else 'fixed', size
 
 
@@ -150,7 +156,7 @@ def run_recording(config: dict, descriptor: int, ready_fd: int, *, trusted_uid: 
     directory = Path(config['source_directory'])
     directory_fd = _directory(directory, trusted_uid)
     os.close(directory_fd)
-    for name in ('recording-report.json', 'recording-failure.json', 'recording-bootstrap-tail.bin'):
+    for name in ('recording-report.json', 'recording-failure.json', 'recording-bootstrap-tail.bin', ARTIFACT):
         if os.path.lexists(directory / name):
             raise ValueError('refusing existing recording result')
     info = os.fstat(descriptor)
@@ -188,8 +194,11 @@ def run_recording(config: dict, descriptor: int, ready_fd: int, *, trusted_uid: 
         writer = SegmentWriter(store, context, context_payload=bundle,
             segment_bytes=config['segment_bytes'], interval_seconds=config['segment_seconds'],
             asynchronous_publication=True)
+        mount_recorder = (CheckpointMountRecorder(config['checkpoint_mount'], context)
+                          if 'checkpoint_mount' in config else None)
         stream = CollectorStream(descriptor, writer, encoding=encoding, record_bytes=size,
-            initial_bytes=bytes(prefix), prefetch_bytes=prefetch_bytes)
+            initial_bytes=bytes(prefix), prefetch_bytes=prefetch_bytes,
+            observe_fixed_block=mount_recorder.ingest if mount_recorder is not None else None)
         prefix.clear()
         write_new(directory / 'recording-source.json', _canonical(dict(
             schema_version='ambit.observer-recording-source/v0.1', source_context=context,
@@ -203,6 +212,8 @@ def run_recording(config: dict, descriptor: int, ready_fd: int, *, trusted_uid: 
         while not stop.is_set():
             result = stream.poll()
             if result['status'] == 'eof':
+                if mount_recorder is not None:
+                    write_new(directory / ARTIFACT, _canonical(mount_recorder.finish(writer.stream_id)))
                 result['schema_version'] = 'ambit.observer-recording-report/v0.2'
                 result['source_context'] = context
                 result['prefetch_capacity_bytes'] = prefetch_bytes

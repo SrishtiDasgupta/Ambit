@@ -1,5 +1,23 @@
 # Slurm-native distributed capture
 
+## Passive observer allocation end
+
+The observation-only SPANK plugin emits numeric step and rank callbacks from
+Slurm's remote step context. Its allocation-end callback runs in Slurm's
+separate job-script epilog context and supplies the job ID without a step or
+rank. The earlier emitter accepted only the remote context, which explains
+the absent allocation-end notices in the retained ISC runs. Those runs use
+Slurm accounting for the allocation boundary.
+
+The corrected callback still uses the same best-effort datagram and returns
+success to Slurm. On White Lion, qualify a new build by reconciling both the
+step notices and the allocation-end notice with one known allocation and the
+trusted receiver's host, boot and emitter evidence. Check that the epilog
+notice has the right job ID and null step and rank fields. Include a case
+with an unavailable receiver and verify the job still finishes. The epilog
+notice records a callback and has no independent delivery-completeness claim.
+[Callback](../../src/ambit/slurm_spank/observer_v01.c#L71) · [Slurm contexts](https://slurm.schedmd.com/spank.html)
+
 ## Reuse authenticated connections for evidence transfer — 2026-11-16
 
 Retained job 14556 receipts show 123,444,064–150,221,371 bytes per node,

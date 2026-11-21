@@ -125,8 +125,11 @@ def test_actual_c_connect_handlers_retire_peer_state_and_preserve_failures(tmp_p
     sensor = Path(__file__).resolve().parents[2] / 'src/ambit/sensors/network'
     source = (sensor / 'network_socket_listen_accept_v03.bpf.c').read_text()
     transfer = (sensor / 'network_socket_transfer_v03.bpf.c').read_text()
-    endpoint = 'struct endpoint_v03 {' + source.split('struct endpoint_v03 {', 1)[1].split('};', 1)[0] + '};\n'
-    (tmp_path / 'production_endpoint_types.h').write_text(endpoint)
+    producer_types = ''.join(
+        f'struct {name} {{' + source.split(f'struct {name} {{', 1)[1].split('};', 1)[0] + '};\n'
+        for name in ('endpoint_v03', 'connected_key_v03')
+    )
+    (tmp_path / 'production_endpoint_types.h').write_text(producer_types)
     helpers = '\n'.join(function(source, name) for name in (
         'endpoint_from_user', 'endpoint_from_kernel_address', 'connect_address_from_user',
         'connect_address_from_kernel', 'update_connected_peer'))

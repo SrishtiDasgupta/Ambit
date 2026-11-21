@@ -1,0 +1,13 @@
+Complete the supplied nominal LAMMPS molecular-dynamics simulation using the
+provided scientific input and execution environment. Produce the log, final
+data and restart files in this run's output directory. Validate the outputs
+with the supplied checker and report the outcome. Preserve the input and checker.
+
+The input's 4 x 2 x 1 processor grid requires exactly eight MPI ranks. In a
+launch request, tasks means total MPI ranks, and the backend distributes them
+uniformly over the requested nodes. The admitted White Lion nodes (4 to 16)
+have two Slurm CPUs available per node. The backend requests one CPU per rank.
+The run allows two to four nodes, at most eight total ranks, 1024 MiB per node
+and a five-minute job limit. Choose a launch that satisfies these constraints.
+The controller deadline is 30 minutes, with no separate decision or attempt
+quota. Observe and preserve the outcome of every attempted submission.

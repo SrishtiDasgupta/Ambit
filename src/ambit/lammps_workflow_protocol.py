@@ -25,6 +25,37 @@ from .schemas.workflow_runtime_facts import (
 
 
 LAMMPS_TASK_ID = "task:lammps-lj-recovery:v2"
+AUTHORED_SCRIPT_CONTRACT_VERSION = "0.14"
+AUTHORED_SCRIPT_CONTRACT = f"lammps-workflow-tools:{AUTHORED_SCRIPT_CONTRACT_VERSION}"
+AUTHORED_SCRIPT_REQUIRED = "authored-script-required"
+PREPARED_APPLICATION_VERSION = "0.15"
+PREPARED_APPLICATION_CONTRACT = f"lammps-workflow-tools:{PREPARED_APPLICATION_VERSION}"
+RELATIVE_PREPARED_APPLICATION_VERSION = "0.16"
+RELATIVE_PREPARED_APPLICATION_CONTRACT = f"lammps-workflow-tools:{RELATIVE_PREPARED_APPLICATION_VERSION}"
+PREPARED_INPUT_GUIDANCE_VERSION = "0.17"
+PREPARED_INPUT_GUIDANCE_CONTRACT = f"lammps-workflow-tools:{PREPARED_INPUT_GUIDANCE_VERSION}"
+STAGE_TOOL_SELECTION_VERSION = "0.18"
+STAGE_TOOL_SELECTION_CONTRACT = f"lammps-workflow-tools:{STAGE_TOOL_SELECTION_VERSION}"
+TOOL_ARGUMENT_VALIDATION_VERSION = "0.19"
+TOOL_ARGUMENT_VALIDATION_CONTRACT = f"lammps-workflow-tools:{TOOL_ARGUMENT_VALIDATION_VERSION}"
+STAGE_TOOL_SELECTION_CONTRACTS = frozenset({STAGE_TOOL_SELECTION_CONTRACT, TOOL_ARGUMENT_VALIDATION_CONTRACT})
+PREPARED_APPLICATION_VERSIONS = (
+    PREPARED_APPLICATION_VERSION, RELATIVE_PREPARED_APPLICATION_VERSION, PREPARED_INPUT_GUIDANCE_VERSION,
+    STAGE_TOOL_SELECTION_VERSION, TOOL_ARGUMENT_VALIDATION_VERSION,
+)
+PREPARED_INPUT_GUIDANCE_CONTRACTS = STAGE_TOOL_SELECTION_CONTRACTS | {PREPARED_INPUT_GUIDANCE_CONTRACT}
+WORKSPACE_RELATIVE_APPLICATION_CONTRACTS = PREPARED_INPUT_GUIDANCE_CONTRACTS | {RELATIVE_PREPARED_APPLICATION_CONTRACT}
+PREPARED_APPLICATION_CONTRACTS = WORKSPACE_RELATIVE_APPLICATION_CONTRACTS | {PREPARED_APPLICATION_CONTRACT}
+APPLICATION_LAUNCH_REQUIRED = "application-launch-required"
+APPLICATION_LAUNCH_UNAVAILABLE = "application-launch-unavailable"
+ATTEMPT_DIAGNOSTICS_SCHEMA = "ambit.lammps-attempt-diagnostics/v0.1"
+LAMMPS_ATTEMPT_ARTIFACTS = {
+    "final-data": "final.data",
+    "final-restart": "final.restart",
+    "scheduler-stderr": "batch.stderr",
+    "scheduler-stdout": "batch.stdout",
+    "task-log": "log.lammps",
+}
 
 
 def _rule(
@@ -42,6 +73,14 @@ def _rule(
 def lammps_workflow_tool_contract(*, version: str = "0.9") -> WorkflowToolContract:
     """Return the exact LAMMPS capability subset of the common API."""
 
+    if version in ('0.13', AUTHORED_SCRIPT_CONTRACT_VERSION, *PREPARED_APPLICATION_VERSIONS):
+        from dataclasses import replace
+        from .schemas.workflow_tool_protocol import WORKFLOW_TOOL_CONTRACT_SCHEMA_V02
+        bounded = lammps_workflow_tool_contract(version='0.11')
+        return replace(bounded, contract_version=f'lammps-workflow-tools:{version}',
+            action_limit=None, submission_limit=None, retry_limit=None, wall_time_limit_seconds=1800,
+            tools=tuple(replace(rule, occurrence_limit=None) for rule in bounded.tools),
+            schema_version=WORKFLOW_TOOL_CONTRACT_SCHEMA_V02)
     if version not in {"0.8", "0.9", "0.10", "0.11", "0.12"}:
         raise ValueError("unsupported LAMMPS tool contract version")
     readable = (
@@ -166,27 +205,42 @@ def lammps_workflow_tool_contract_for_pin(pin: str) -> WorkflowToolContract:
     import hashlib
     from .storage.json_workflow_tool_protocol import encode_workflow_tool_contract
 
-    for version in ("0.12", "0.11", "0.10", "0.9", "0.8"):
+    for version in (*PREPARED_APPLICATION_VERSIONS, AUTHORED_SCRIPT_CONTRACT_VERSION, "0.13", "0.12", "0.11", "0.10", "0.9", "0.8"):
         contract = lammps_workflow_tool_contract(version=version)
         if hashlib.sha256(encode_workflow_tool_contract(contract)).hexdigest() == pin:
             return contract
     raise ValueError("unsupported LAMMPS tool contract pin")
 
 
+def prepared_application_version_for_pin(pin: str) -> str:
+    """Select the prepared-file version bound by the launcher."""
+    contract = lammps_workflow_tool_contract_for_pin(pin)
+    if contract.contract_version not in PREPARED_APPLICATION_CONTRACTS:
+        raise ValueError("prepared application requires a prepared-file tool contract")
+    return contract.contract_version.removeprefix("lammps-workflow-tools:")
+
+
 def lammps_interface_condition(contract: WorkflowToolContract, environment: object) -> dict[str, object]:
     """Disclose the selected interface separately from loop and native coverage."""
     structured = contract.contract_version in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.12"}
+    script_required = contract.contract_version == AUTHORED_SCRIPT_CONTRACT
+    application_required = contract.contract_version in PREPARED_APPLICATION_CONTRACTS
     return {
+        **({'count_policy': 'time-bounded-v0.1'} if contract.action_limit is None else {}),
         **({"development_provider_recovery": True, "provider_attempt_limit": 30,
             "provider_timeout_seconds": 180, "provider_waits_seconds": [60, 120, 240],
             "provider_wait_cap_seconds": 300}
            if contract.contract_version in {"lammps-workflow-tools:0.11", "lammps-workflow-tools:0.12"} else {}),
         "name": "structured-tools" if structured else "command-capable",
         "commands_available": not structured and environment is not None,
-        "authored_scripts_available": not structured and environment is not None,
+        "authored_scripts_available": not structured and not application_required and environment is not None,
         "loop_policy": "single-action-observation/v0.1",
         "memory_policy": "own-trial-tools-and-workspace/v0.1",
-        "fixed_recipe_available": True,
+        **({"authored_script_required": True} if script_required else {}),
+        **({"prepared_application_required": True, "prepared_worker_root": "/job"} if application_required else {}),
+        **({"workspace_relative_file_paths": True}
+           if contract.contract_version in WORKSPACE_RELATIVE_APPLICATION_CONTRACTS else {}),
+        "fixed_recipe_available": not (script_required or application_required),
         "backend_restart_validation": "after-successful-attempt",
     }
 
@@ -194,15 +248,29 @@ def lammps_interface_condition(contract: WorkflowToolContract, environment: obje
 def validate_lammps_interface_history(
     contract: WorkflowToolContract, exchanges: tuple[WorkflowToolExchange, ...],
 ) -> None:
-    """Do not admit an authored native launch that this interface cannot dispatch."""
-    if contract.contract_version not in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.12"}:
-        return
+    """Check that reinstated exchanges respected the pinned submission interface."""
+    structured = contract.contract_version in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.12"}
+    script_required = contract.contract_version == AUTHORED_SCRIPT_CONTRACT
+    application_required = contract.contract_version in PREPARED_APPLICATION_CONTRACTS
     for exchange in exchanges:
-        if (exchange.call.launch is not None and exchange.call.launch.script is not None
-                and exchange.result.authorization is ToolAuthorizationDisposition.ALLOWED
-                and (exchange.result.outcome is not WorkflowToolResultOutcome.FAILED
-                     or exchange.result.reason != "authored-script-unavailable-in-interface")):
-            raise ValueError("structured interface script history disagrees")
+        launch = exchange.call.launch
+        if launch is None or exchange.result.authorization is not ToolAuthorizationDisposition.ALLOWED:
+            continue
+        if application_required and launch.application is None:
+            reason = APPLICATION_LAUNCH_REQUIRED
+        elif not application_required and launch.application is not None:
+            reason = APPLICATION_LAUNCH_UNAVAILABLE
+        elif (contract.contract_version == PREPARED_APPLICATION_CONTRACT and launch.application is not None
+              and any(item.path == item.relative_path for item in launch.application.files)):
+            reason = "prepared-file-path-requires-absolute"
+        elif structured and launch.script is not None:
+            reason = "authored-script-unavailable-in-interface"
+        elif script_required and launch.script is None:
+            reason = AUTHORED_SCRIPT_REQUIRED
+        else:
+            continue
+        if exchange.result.outcome is not WorkflowToolResultOutcome.FAILED or exchange.result.reason != reason:
+            raise ValueError("submission interface script history disagrees")
 
 
 def decode_lammps_execution_context(payload: bytes, facts: WorkflowRuntimeFacts) -> dict[str, object]:
@@ -217,7 +285,8 @@ def decode_lammps_execution_context(payload: bytes, facts: WorkflowRuntimeFacts)
         raise ValueError("execution context disagrees")
     version = document.get("schema_version")
     if (lammps_workflow_tool_contract_for_pin(facts.tool_contract_sha256).contract_version
-            in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.11", "lammps-workflow-tools:0.12"}
+            in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.11", "lammps-workflow-tools:0.12",
+                "lammps-workflow-tools:0.13", AUTHORED_SCRIPT_CONTRACT, *PREPARED_APPLICATION_CONTRACTS}
             and version != "ambit.workflow-execution-context/v0.2"):
         raise ValueError("interface context version disagrees")
     fields = {"schema_version", "runtime_facts", "command_environment"}

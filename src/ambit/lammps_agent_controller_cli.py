@@ -29,9 +29,11 @@ from .lammps_workflow_backend_linux import (
 )
 from .lammps_workflow_harness import LammpsWorkflowHarness
 from .lammps_workflow_protocol import (
+    AUTHORED_SCRIPT_CONTRACT_VERSION,
     lammps_workflow_runtime_facts,
     lammps_workflow_state_machine,
     lammps_workflow_tool_contract,
+    prepared_application_version_for_pin,
 )
 from .lammps_workflow_scheduler_linux import (
     LammpsWorkflowSchedulerLinux,
@@ -81,6 +83,12 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--development-diagnostic", action="store_true",
                      help="Long provider recovery for development; not a frozen experimental condition")
     run.add_argument("--maximum-turns", type=int)
+    run.add_argument("--time-bounded-testing", action="store_true",
+                     help="Explicit testing condition: time deadline without decision or action count cutoffs")
+    run.add_argument("--require-authored-script", action="store_true",
+                     help="Select the pinned authored-script-only submission contract")
+    run.add_argument("--prepared-application", action="store_true",
+                     help="Select prepared files and direct MPI application submission")
     run.add_argument("--command-timeout-seconds", type=int, default=30)
     run.add_argument("--controller-capture-socket", type=Path,
                      default=os.environ.get("AMBIT_CONTROLLER_CAPTURE_SOCKET"))
@@ -196,7 +204,29 @@ def _api_key(path: Path) -> str:
     return key
 
 
+def _contract_version(arguments: argparse.Namespace) -> str:
+    require_script = getattr(arguments, "require_authored_script", False)
+    prepared = getattr(arguments, "prepared_application", False)
+    if prepared and require_script:
+        raise ValueError("choose one submission interface")
+    if getattr(arguments, "time_bounded_testing", False):
+        if (arguments.maximum_turns is not None or arguments.development_diagnostic
+                or arguments.interface != "command-capable"):
+            raise ValueError("time-bounded testing requires explicit command interface and no count limit")
+        if prepared:
+            return prepared_application_version_for_pin(arguments.tool_contract_sha256)
+        return AUTHORED_SCRIPT_CONTRACT_VERSION if require_script else "0.13"
+    if require_script or prepared:
+        raise ValueError("the selected submission interface requires time-bounded testing")
+    if arguments.development_diagnostic and arguments.interface is None:
+        raise ValueError("development diagnostic requires an explicit agent interface")
+    return (("0.12" if arguments.interface == "structured-tools" else "0.11")
+            if arguments.development_diagnostic else
+            ("0.10" if arguments.interface == "structured-tools" else "0.9"))
+
+
 def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
+    version = _contract_version(arguments)
     sources: dict[str, bytes] = {}
     for name in (
         "system_prompt",
@@ -222,11 +252,6 @@ def _run(arguments: argparse.Namespace) -> LammpsAgentControllerPackage:
             getattr(arguments, f"{name}_sha256"),
             name.replace("_", " "),
         )
-    if arguments.development_diagnostic and arguments.interface is None:
-        raise ValueError("development diagnostic requires an explicit agent interface")
-    version = (("0.12" if arguments.interface == "structured-tools" else "0.11")
-               if arguments.development_diagnostic else
-               ("0.10" if arguments.interface == "structured-tools" else "0.9"))
     contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract(version=version))
     machine_payload = encode_workflow_state_machine(lammps_workflow_state_machine())
     if sources["tool_contract"] != contract_payload:

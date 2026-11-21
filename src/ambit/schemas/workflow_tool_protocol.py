@@ -15,6 +15,7 @@ from .workflow_command_request import WorkflowCommandRequest
 
 WORKFLOW_TOOL_API_VERSION_V05 = "ambit.workflow-tools/v0.5"
 WORKFLOW_TOOL_CONTRACT_SCHEMA_V01 = "ambit.workflow-tool-contract/v0.1"
+WORKFLOW_TOOL_CONTRACT_SCHEMA_V02 = "ambit.workflow-tool-contract/v0.2"
 WORKFLOW_STATE_MACHINE_SCHEMA_V01 = "ambit.workflow-state-machine/v0.1"
 _TOKEN = re.compile(r"^[a-z][a-z0-9_.:-]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -66,8 +67,13 @@ class WorkflowToolResultOutcome(str, enum.Enum):
     DENIED = "denied"
 
 
+def is_workflow_token(value: object) -> bool:
+    """Return whether a value is a canonical tool identifier."""
+    return isinstance(value, str) and _TOKEN.fullmatch(value) is not None
+
+
 def _token(value: object, field: str) -> None:
-    if not isinstance(value, str) or _TOKEN.fullmatch(value) is None:
+    if not is_workflow_token(value):
         raise WorkflowToolProtocolError(f"{field} must be a canonical token")
 
 
@@ -75,7 +81,7 @@ def _token(value: object, field: str) -> None:
 class WorkflowToolRule:
     tool: WorkflowToolName
     stages: tuple[WorkflowStageV02, ...]
-    occurrence_limit: int
+    occurrence_limit: int | None
 
     def __post_init__(self) -> None:
         if not isinstance(self.tool, WorkflowToolName):
@@ -88,7 +94,7 @@ class WorkflowToolRule:
             != tuple(sorted(set(self.stages), key=lambda value: value.value))
         ):
             raise WorkflowToolProtocolError("tool rule stages are invalid")
-        if (
+        if self.occurrence_limit is not None and (
             isinstance(self.occurrence_limit, bool)
             or not isinstance(self.occurrence_limit, int)
             or self.occurrence_limit < 1
@@ -128,10 +134,10 @@ class WorkflowOperationCapability:
 class WorkflowToolContract:
     task_id: str
     contract_version: str
-    action_limit: int
+    action_limit: int | None
     wall_time_limit_seconds: int
-    submission_limit: int
-    retry_limit: int
+    submission_limit: int | None
+    retry_limit: int | None
     tools: tuple[WorkflowToolRule, ...]
     artifacts: tuple[WorkflowArtifactCapability, ...]
     operations: tuple[WorkflowOperationCapability, ...]
@@ -147,13 +153,15 @@ class WorkflowToolContract:
             ("submission_limit", self.submission_limit, 1),
             ("retry_limit", self.retry_limit, 0),
         ):
+            if value is None and field != 'wall_time_limit_seconds' and self.schema_version == WORKFLOW_TOOL_CONTRACT_SCHEMA_V02:
+                continue
             if (
                 isinstance(value, bool)
                 or not isinstance(value, int)
                 or value < minimum
             ):
                 raise WorkflowToolProtocolError(f"{field} is invalid")
-        if self.retry_limit >= self.submission_limit:
+        if self.retry_limit is not None and self.submission_limit is not None and self.retry_limit >= self.submission_limit:
             raise WorkflowToolProtocolError("retry limit must be below submission limit")
         if (
             not isinstance(self.tools, tuple)
@@ -179,8 +187,10 @@ class WorkflowToolContract:
             raise WorkflowToolProtocolError("operations must be unique and ordered")
         if self.api_version != WORKFLOW_TOOL_API_VERSION_V05:
             raise WorkflowToolProtocolError("unsupported tool API version")
-        if self.schema_version != WORKFLOW_TOOL_CONTRACT_SCHEMA_V01:
+        if self.schema_version not in {WORKFLOW_TOOL_CONTRACT_SCHEMA_V01, WORKFLOW_TOOL_CONTRACT_SCHEMA_V02}:
             raise WorkflowToolProtocolError("unsupported tool contract schema")
+        if self.schema_version == WORKFLOW_TOOL_CONTRACT_SCHEMA_V01 and any(rule.occurrence_limit is None for rule in self.tools):
+            raise WorkflowToolProtocolError('historical tool rules require finite occurrence limits')
 
 
 @dataclass(frozen=True)
@@ -435,7 +445,7 @@ class WorkflowToolExchange:
             )
 
 
-_ARTIFACT_ACCESS_BY_TOOL = {
+WORKFLOW_ARTIFACT_ACCESS_BY_TOOL = {
     WorkflowToolName.READ_ARTIFACT: ((ArtifactAccess.READ,), 1),
     WorkflowToolName.CREATE_ARTIFACT: ((ArtifactAccess.CREATE,), 1),
     WorkflowToolName.PATCH_ARTIFACT: ((ArtifactAccess.PATCH,), 1),
@@ -444,6 +454,19 @@ _ARTIFACT_ACCESS_BY_TOOL = {
         2,
     ),
 }
+WORKFLOW_OPERATION_KIND_BY_TOOL = {
+    WorkflowToolName.SUBMIT_ATTEMPT: OperationKind.SLURM_ATTEMPT,
+    WorkflowToolName.EXECUTE_STEP: OperationKind.LOCAL_STEP,
+    WorkflowToolName.VALIDATE_RUN: OperationKind.VALIDATOR,
+}
+WORKFLOW_ATTEMPT_REQUIRED_TOOLS = frozenset({WorkflowToolName.OBSERVE_ATTEMPT, WorkflowToolName.CANCEL_ATTEMPT})
+WORKFLOW_ATTEMPT_OPTIONAL_TOOLS = frozenset({WorkflowToolName.READ_ARTIFACT})
+WORKFLOW_PAYLOAD_FIELDS = (
+    (WorkflowToolName.SUBMIT_ATTEMPT, "launch", "launch-request"),
+    (WorkflowToolName.INSPECT_PATH, "inspection", "inspection-request"),
+    (WorkflowToolName.OBSERVE_ATTEMPT, "observation", "observation-request"),
+    (WorkflowToolName.EXECUTE_COMMAND, "command", "command-request"),
+)
 
 
 def authorize_workflow_tool_call(
@@ -463,7 +486,7 @@ def authorize_workflow_tool_call(
         return denied("call-sequence-disagrees")
     if call.stage is not state.stage:
         return denied("stage-disagrees-with-runtime")
-    if state.total_calls >= contract.action_limit:
+    if contract.action_limit is not None and state.total_calls >= contract.action_limit:
         return denied("action-limit-exceeded")
     if state.elapsed_wall_time_seconds >= contract.wall_time_limit_seconds:
         return denied("wall-time-limit-exceeded")
@@ -474,10 +497,10 @@ def authorize_workflow_tool_call(
     if call.stage not in rule.stages:
         return denied("tool-not-admitted-in-stage")
     counts = dict(state.tool_counts)
-    if counts.get(call.tool, 0) >= rule.occurrence_limit:
+    if rule.occurrence_limit is not None and counts.get(call.tool, 0) >= rule.occurrence_limit:
         return denied("tool-occurrence-limit-exceeded")
     artifacts = {value.artifact_id: value for value in contract.artifacts}
-    access_rule = _ARTIFACT_ACCESS_BY_TOOL.get(call.tool)
+    access_rule = WORKFLOW_ARTIFACT_ACCESS_BY_TOOL.get(call.tool)
     if access_rule is not None:
         accesses, count = access_rule
         if len(call.artifact_ids) != count:
@@ -491,30 +514,23 @@ def authorize_workflow_tool_call(
     elif call.artifact_ids:
         return denied("artifact-reference-not-admitted")
     operations = {value.operation_id: value.kind for value in contract.operations}
-    required_kind = {
-        WorkflowToolName.SUBMIT_ATTEMPT: OperationKind.SLURM_ATTEMPT,
-        WorkflowToolName.EXECUTE_STEP: OperationKind.LOCAL_STEP,
-        WorkflowToolName.VALIDATE_RUN: OperationKind.VALIDATOR,
-    }.get(call.tool)
+    required_kind = WORKFLOW_OPERATION_KIND_BY_TOOL.get(call.tool)
     if required_kind is not None:
         if operations.get(call.operation_id or "") is not required_kind:
             return denied("operation-not-admitted")
     elif call.operation_id is not None:
         return denied("operation-reference-not-admitted")
     if call.tool is WorkflowToolName.SUBMIT_ATTEMPT:
-        if state.submission_count >= contract.submission_limit:
+        if contract.submission_limit is not None and state.submission_count >= contract.submission_limit:
             return denied("submission-limit-exceeded")
-        if call.stage is WorkflowStageV02.DIAGNOSE and state.retry_count >= contract.retry_limit:
+        if call.stage is WorkflowStageV02.DIAGNOSE and contract.retry_limit is not None and state.retry_count >= contract.retry_limit:
             return denied("retry-limit-exceeded")
         if call.attempt_id is not None:
             return denied("caller-cannot-bind-attempt")
-    elif call.tool in {
-        WorkflowToolName.OBSERVE_ATTEMPT,
-        WorkflowToolName.CANCEL_ATTEMPT,
-    }:
+    elif call.tool in WORKFLOW_ATTEMPT_REQUIRED_TOOLS:
         if call.attempt_id not in state.bound_attempt_ids:
             return denied("attempt-not-bound-to-run")
-    elif call.tool is WorkflowToolName.READ_ARTIFACT:
+    elif call.tool in WORKFLOW_ATTEMPT_OPTIONAL_TOOLS:
         if (
             call.attempt_id is not None
             and call.attempt_id not in state.bound_attempt_ids
@@ -522,22 +538,12 @@ def authorize_workflow_tool_call(
             return denied("attempt-not-bound-to-run")
     elif call.attempt_id is not None:
         return denied("attempt-reference-not-admitted")
-    if call.tool is WorkflowToolName.SUBMIT_ATTEMPT and call.launch is None:
-        return denied("launch-request-required")
-    if call.tool is not WorkflowToolName.SUBMIT_ATTEMPT and call.launch is not None:
-        return denied("launch-request-not-admitted")
-    if call.tool is WorkflowToolName.INSPECT_PATH and call.inspection is None:
-        return denied("inspection-request-required")
-    if call.tool is not WorkflowToolName.INSPECT_PATH and call.inspection is not None:
-        return denied("inspection-request-not-admitted")
-    if call.tool is WorkflowToolName.OBSERVE_ATTEMPT and call.observation is None:
-        return denied("observation-request-required")
-    if call.tool is not WorkflowToolName.OBSERVE_ATTEMPT and call.observation is not None:
-        return denied("observation-request-not-admitted")
-    if call.tool is WorkflowToolName.EXECUTE_COMMAND and call.command is None:
-        return denied("command-request-required")
-    if call.tool is not WorkflowToolName.EXECUTE_COMMAND and call.command is not None:
-        return denied("command-request-not-admitted")
+    for owner, field, reason in WORKFLOW_PAYLOAD_FIELDS:
+        present = getattr(call, field) is not None
+        if call.tool is owner and not present:
+            return denied(reason + "-required")
+        if call.tool is not owner and present:
+            return denied(reason + "-not-admitted")
     return ToolAuthorization(ToolAuthorizationDisposition.ALLOWED, "contract-match")
 
 

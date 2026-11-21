@@ -21,6 +21,41 @@ Two obligations:
 1. declare what it **cannot** see (`blind_to`)
 2. **self-verify inside every composition** before its data is trusted
 
+#### LD_PRELOAD *and* eBPF — both, permanently
+
+Not a migration. Neither backend is complete, and the pair is the point.
+
+| Blind to | LD_PRELOAD | eBPF |
+|---|---|---|
+| static binaries, direct syscalls | misses | sees |
+| **Go binaries** (never call libc) | misses | sees |
+| glibc 2.36 inlined syscalls | misses | sees |
+| unprivileged environments | works | often unavailable |
+| old kernels, no BTF | works | unavailable |
+| high event rates | works | ring-buffer drops, **silently** |
+| path semantics (`*at()` + dirfd) | sees the call as written | must reconstruct |
+
+Row two is worth noticing: our own probe is a Go binary, so LD_PRELOAD cannot
+see it. One instrument is never enough.
+
+**Availability decides it in practice.** The submitted paper records that
+kernel-level validation was unavailable under LRZ's unprivileged execution
+model. If `CAP_BPF` is not grantable on the cluster, LD_PRELOAD is the only
+option *there*, while on a cloud VM with root eBPF is strictly better. Two
+backends means the same experiment runs in both places.
+
+**And the disagreement is itself the measurement.** With one instrument you
+cannot know what you missed and `blind_to` stays a declaration. With two, the
+delta between them is an empirical lower bound on blindness. That is S4, and it
+is what makes S1–S3 believable.
+
+On AgentSight: read their kprobe set rather than reinventing it, but do not
+adopt the system. It is a product with a TLS interceptor and an LLM observer
+attached, its attribution is temporal proximity within a 100–500 ms window plus
+argument matching (a guess, where we want exact span context), and its backend
+neither declares blind spots nor self-verifies per cell — the one thing this
+seam requires.
+
 ### Seam C — agent adapter
 
 OTel-shaped spans, so third-party instrumentors drop in and existing trace
@@ -71,6 +106,22 @@ Line-delimited JSON so the same records work streamed and at rest.
 5. What identifies an agent when the framework has no notion of one?
 6. **New:** what is a layer, what does it declare, and which compositions are
    legal?
+
+## Language split
+
+| Component | Language | Why |
+|---|---|---|
+| `probe/` | **Go** | `CGO_ENABLED=0` gives one static file with no libc dependency — runs in distroless, musl, or a stripped sandbox. Cross-compiles to the cluster in one env var. |
+| `capture/` | **C** | An `LD_PRELOAD` hook must *be* a `.so` exporting libc's symbols and calling `dlsym(RTLD_NEXT, ...)`. Nothing else can be that. Existing Phase 1 hooks carry over unchanged. |
+| everything else | **Python** | CLI, seams, records, diffing — matches existing tooling. |
+
+The probe never links the capture hook. It only reports *whether* `LD_PRELOAD`
+is set — one `getenv`. Keeping them separate is what lets the probe run in
+sandboxes where the hook does not work at all, which is precisely the case we
+need to detect.
+
+When eBPF arrives it is C for the kernel program plus Go or Python for the
+loader — a third component, not an extension of either.
 
 ## Casualties from the current tree
 

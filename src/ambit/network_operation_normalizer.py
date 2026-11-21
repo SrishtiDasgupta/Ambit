@@ -11,6 +11,7 @@ from .schemas.network_operation_records import (
     NETWORK_OPERATION_NORMALIZER_VERSION,
     NETWORK_DISCONNECT_NORMALIZER_VERSION,
     NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION,
+    NETWORK_LISTENER_SHUTDOWN_NORMALIZER_VERSION,
     NETWORK_OPERATION_SCHEMA_V02,
     CanonicalNetworkOperation,
     NetworkCanonicalOperationRecord,
@@ -38,6 +39,7 @@ from .schemas.network_sensor_records import (
     NetworkSocketEndpoint,
     NetworkSocketEvent,
     NETWORK_SENSOR_SCHEMA_V04,
+    NETWORK_SENSOR_SCHEMA_V06,
 )
 from .storage.jsonl_network_sensor_records import validate_network_sensor_stream
 
@@ -77,18 +79,20 @@ def _initiator(
 
 
 def _endpoint(
-    namespace: int, value: NetworkSocketEndpoint | None
+    boot_id: str, namespace: int, value: NetworkSocketEndpoint | None
 ) -> NetworkEndpointResource | None:
     if value is None:
         return None
-    return NetworkEndpointResource(
-        derive_network_endpoint_identity(namespace, value), namespace, value
-    )
+    path_boot_id = boot_id if value.unix_path_context is not None else None
+    return NetworkEndpointResource(derive_network_endpoint_identity(namespace, value,
+        path_boot_id=path_boot_id), namespace, value, path_boot_id)
 
 
 def _socket_producer_version(event: NetworkSocketEvent) -> str:
     if event.schema_version == NETWORK_SENSOR_SCHEMA_V04:
         return NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION
+    if event.schema_version == NETWORK_SENSOR_SCHEMA_V06:
+        return NETWORK_LISTENER_SHUTDOWN_NORMALIZER_VERSION
     return NETWORK_DISCONNECT_NORMALIZER_VERSION if event.operation is NetworkOperation.DISCONNECT else NETWORK_OPERATION_NORMALIZER_VERSION
 
 
@@ -116,8 +120,8 @@ def _socket(
     initiator = _initiator(context, event)
     operation = _OPERATIONS[event.operation]
     namespace = event.common.network_namespace_inode
-    local = _endpoint(namespace, event.local_endpoint)
-    remote = _endpoint(namespace, event.remote_endpoint)
+    local = _endpoint(context.boot_id, namespace, event.local_endpoint)
+    remote = _endpoint(context.boot_id, namespace, event.remote_endpoint)
     socket_identity = derive_network_socket_identity(
         context.boot_id, namespace, event.socket_cookie
     )
@@ -180,6 +184,21 @@ def _resolution(
     )
 
 
+def normalize_network_event(
+    *,
+    run_id: str,
+    artifact_id: str,
+    context: NetworkSensorContext,
+    event: NetworkSocketEvent | NetworkNameResolutionEvent,
+) -> NetworkCanonicalOperationRecord:
+    """Project one retained observation without making a coverage claim."""
+    if isinstance(event, NetworkSocketEvent):
+        return _socket(run_id=run_id, artifact_id=artifact_id, context=context, event=event)
+    if isinstance(event, NetworkNameResolutionEvent):
+        return _resolution(run_id=run_id, artifact_id=artifact_id, context=context, event=event)
+    raise NetworkOperationNormalizationError("expected a network operation event")
+
+
 def normalize_network_operations(
     *, run_id: str, artifact_id: str, records: Iterable[NetworkSensorRecord],
 ) -> tuple[NetworkCanonicalOperationRecord, ...]:
@@ -205,13 +224,8 @@ def normalize_network_operations(
         )
     result: list[NetworkCanonicalOperationRecord] = []
     for record in stream:
-        if isinstance(record, NetworkSocketEvent):
-            result.append(_socket(
-                run_id=run_id, artifact_id=artifact_id,
-                context=context, event=record,
-            ))
-        elif isinstance(record, NetworkNameResolutionEvent):
-            result.append(_resolution(
+        if isinstance(record, (NetworkSocketEvent, NetworkNameResolutionEvent)):
+            result.append(normalize_network_event(
                 run_id=run_id, artifact_id=artifact_id,
                 context=context, event=record,
             ))

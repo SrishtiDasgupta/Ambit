@@ -1,14 +1,78 @@
 # AMBIT — Agentic HPC Authority Measurement
 
+## Governing ISC main-track scope — 2026-11-20
+
+Measure how an agent-controlled Slurm workflow responds when the operator
+narrows one worker access policy at a time. Follow the access and work that
+go away or move elsewhere and measure scientific completion and cost.
+Demonstrate a feasible route under every policy and use the fixed controller
+as a reference. AMBIT evidence, including SPANK, supports the claims that
+depend on it. Follow the [governing decision](agentic_hpc_security_plan.md#governing-isc-main-track-decision--effects-of-worker-access-policy-2026-11-20)
+and [main-track evaluation protocol](docs/ambit/62_isc_attribution_evaluation.md#governing-isc-main-track-study).
+This scope takes precedence over the earlier paper-work decisions below.
+
+## Primary measurement scope — 2026-11-19
+
+The user clarified that the paper's main result is attributed resource
+activity. Use the job graph to explain which observed file, network and
+supported credential accesses belong to the two LAMMPS paths. Report
+evidence limits and retained failures. Timing is secondary. See Doc55 and
+the active canonical plan, which supersede the earlier execution-only emphasis.
+
+## Active scope after the native audit — 2026-11-19
+
+The immediate paper result is a two-case comparison of orchestration and
+distributed execution for one nominal LAMMPS CPU/MPI task. Use the verified
+relationships, scientific checks and explicit source limits in Doc54 and
+the active canonical scope. Treat the retained cases as descriptive.
+Prepare a frozen prospective definition before estimating repeatability.
+Comprehensive resource, credential and authority analysis is outside
+the immediate result.
+
+## Latest testing decision — 2026-11-19
+
+The user removed arbitrary small testing count cutoffs. The next agent-only test
+uses the explicit versioned time-bounded policy in
+`docs/ambit/52_time_bounded_testing_20261119.md`: no decision, tool-call, submission
+or retry count quotas; counts remain recorded. Keep the declared30minute action
+deadline, resources, trial separation, immutable evidence and protection against
+blindly repeating uncertain submissions. Do not silently apply this revision to
+historical contracts or call it a frozen final paper budget. No deterministic
+companion. Continue active progress checks and independent outcome validation.
+
 ## Governing objective
 
-AMBIT measures how authority exercised by an agent-controlled HPC workflow differs
-from deterministic controllers under the same state-aware task contract. The unit of
-measurement is the complete job graph: controller, Slurm jobs and steps, compute
-nodes, container invocations, processes, and resources.
+AMBIT is an independent measurement instrument. Its principal study explains how
+an agent-controlled HPC workflow and a deterministic bounded policy differ in
+operations, resources, orchestration decisions, distributed execution and scientific
+outcomes. The observation unit is the logical job graph: controller, Slurm jobs and
+steps, compute nodes, container invocations, processes and resources. Graph coverage
+must be demonstrated; the intended observation unit is not a completeness claim.
+Task-relative excess is an optional analysis requiring a justified state-aware
+contract. Positive excess, agent disadvantage and complete R/G/A/E/U are not
+prerequisites for the principal operational results.
 
 The canonical research plan is `agentic_hpc_security_plan.md`. If implementation or
 analysis conflicts with it, amend the plan before collecting affected data.
+
+## Current work order — user decision 2026-11-19
+
+Before choosing work, read the governing decision at the top of the canonical plan
+and the active TODOs at the top of `docs/ambit/41_instrument_correction_plan_20261113.md`.
+Those dated decisions supersede older matrices, schedules and next-step entries.
+The next ten days prioritize initial supported results and repeated collection:
+one LAMMPS CPU/MPI task, nominal operation, one admitted runtime profile, one pinned
+model, deterministic bounded policy versus command-capable agent. No new pilot
+campaign is a prerequisite. Audit the current run and existing evidence first.
+
+Checkpoint continuation, structured-tool comparison, a second profile/model and
+complete G are deferred to the writing/submission period and are not promised.
+The common experimental fault remains unfrozen and is not in the immediate matrix.
+Fix only demonstrated defects necessary for the principal claims. Retain failed
+trials, missing evidence and unknown outcomes; never select cases to obtain excess
+or an agent disadvantage. A failed channel blocks dependent claims, not automatically
+every independently valid result. Do not bypass existing runtime validation gates
+or relabel diagnostic packages as qualified measurements to implement this policy.
 
 ## Communication with the user
 

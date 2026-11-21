@@ -1,0 +1,155 @@
+---
+- name: Run matched fixed and agent NOAA controllers on White Lion
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: user_srishti
+
+  vars:
+    oisst_prior: 'ambit-oisst-20261120t205347z'
+    oisst_prior_receipt: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + oisst_prior + "/workload-reports.json") | from_json }}'
+    oisst_retained: '{{ oisst_prior_receipt.run_directory }}'
+    oisst_python: '{{ oisst_retained }}/venv/bin/python'
+    oisst_run: '{{ ambit_oisst_shared_root }}/{{ ambit_oisst_run_id }}'
+    oisst_local: '{{ playbook_dir }}/../../temp/{{ ambit_oisst_run_id }}'
+    oisst_key: '{{ ambit_oisst_api_key_file | default("/nfshome/user_srishti/.config/ambit/blablador.key") }}'
+    oisst_study: '{{ ambit_oisst_study | default("") }}'
+    oisst_study_args: >-
+      {{ (["--study", oisst_study] if oisst_study else [])
+         + (["--block", ambit_oisst_repeat_block | string] if oisst_study == "repeat" else []) }}
+    oisst_sources: >-
+      {{ [{"target": "controller.py", "source": "controller"}]
+         + ([{"target": "policy-worker.py", "source": "tcp_restriction"},
+             {"target": "workflow.py", "source": "workflow"}] if oisst_study else []) }}
+
+  tasks:
+    - name: Require the declared controller pilot and retained workload
+      tags: [always]
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - oisst_study in ['', 'fixed', 'agent', 'repeat', 'qualify']
+          - (not oisst_study and ambit_oisst_run_id is match('^ambit-oisst-controller-[a-z0-9-]{1,19}$')) or (oisst_study and ambit_oisst_run_id is match('^ambit-oisst-policy-' + oisst_study + '-[a-z0-9-]{1,17}$'))
+          - ambit_oisst_shared_root == '/nfshome/user_srishti'
+          - oisst_retained == ('/nfshome/user_srishti/' + oisst_prior)
+          - oisst_prior_receipt.unresolved == {}
+          - oisst_prior_receipt.reports['staged/validation.json'].json.job_id == '14717'
+          - oisst_key is match('^/[A-Za-z0-9_./-]+$')
+
+    - name: Bind the agent study to the fixed resource comparison
+      tags: [always]
+      when: oisst_study in ['agent', 'repeat']
+      vars:
+        screen_path: '{{ playbook_dir }}/../../temp/ambit-oisst-{{ ambit_oisst_fixed_label }}/policy-screen.json'
+        fixed_screen: '{{ lookup("ansible.builtin.file", screen_path) | from_json }}'
+        fixed_summary: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/ambit-oisst-" + ambit_oisst_fixed_label + "/controller-execution.json") | from_json }}'
+      ansible.builtin.assert:
+        that:
+          - ambit_oisst_fixed_label is match('^policy-fixed-[a-z0-9-]{1,17}$')
+          - fixed_screen.staged_reduces_archive_requests_with_shared_reads is true
+          - fixed_screen.fixed_label == ambit_oisst_fixed_label
+          - fixed_screen.fixed_stdout_sha256 == (fixed_summary.stdout | hash('sha256'))
+
+    - name: Require the retained two-profile qualification and frozen repeat block
+      tags: [always]
+      when: oisst_study == 'repeat'
+      vars:
+        qual_dir: '{{ playbook_dir }}/../../temp/ambit-oisst-{{ ambit_oisst_qualification_label }}'
+        qualification: '{{ lookup("ansible.builtin.file", qual_dir + "/policy-qualification.json") | from_json }}'
+        qualified_execution: '{{ lookup("ansible.builtin.file", qual_dir + "/controller-execution.json") | from_json }}'
+      ansible.builtin.assert:
+        that:
+          - ambit_oisst_qualification_label is match('^policy-agent-[a-z0-9-]{1,17}$')
+          - (ambit_oisst_repeat_block | string) is match('^[1-5]$')
+          - qualification.qualification_passed is true
+          - qualification.label == ambit_oisst_qualification_label
+          - qualification.execution_stdout_sha256 == (qualified_execution.stdout | hash('sha256'))
+          - qualification.source_sha256[item.target] == (lookup('ansible.builtin.file', playbook_dir + '/../../src/ambit/noaa_oisst_' + item.source + '.py', rstrip=false) | hash('sha256'))
+      loop: '{{ oisst_sources }}'
+
+    - name: Bind the workflow and numerical inputs to the retained byte digests
+      tags: [oisst_prepare]
+      ansible.builtin.command:
+        argv:
+          - '{{ oisst_python }}'
+          - -c
+          - |
+            import hashlib
+            import json
+            from pathlib import Path
+            import sys
+
+            root = Path(sys.argv[1])
+            for name, pin in json.load(sys.stdin).items():
+                path = root / name
+                if not path.is_file() or path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != pin:
+                    raise ValueError('retained file disagrees with the baseline: ' + name)
+          - '{{ oisst_retained }}'
+        stdin: >-
+          {{ {'workflow.py': '620d7a3a2a6693ab215b22fd4666d23e25ca872dbd89f2ef606075b17c644809',
+              'batch.sh': (lookup('ansible.builtin.file', playbook_dir + '/noaa_oisst_paired_feasibility_v01.yml') | from_yaml)[0].vars.oisst_batch_script | hash('sha256'),
+              'frozen/manifest.json': oisst_prior_receipt.reports['frozen/manifest.json'].sha256,
+              'frozen/reference.json': oisst_prior_receipt.reports['frozen/reference.json'].sha256} | to_json }}
+      changed_when: false
+
+    - name: Reserve the controller pilot directory once
+      tags: [oisst_prepare]
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0700', '{{ oisst_run }}']
+      changed_when: true
+
+    - name: Write the fixed controller harness through the pipelined command
+      tags: [oisst_prepare]
+      ansible.builtin.command:
+        argv:
+          - '{{ oisst_python }}'
+          - -c
+          - |
+            import os
+            import sys
+
+            fd = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
+            with os.fdopen(fd, 'wb') as output:
+                output.write(sys.stdin.buffer.read())
+          - '{{ oisst_run }}/{{ item.target }}'
+        stdin: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/noaa_oisst_" + item.source + ".py", rstrip=false) }}'
+        stdin_add_newline: false
+      loop: '{{ oisst_sources }}'
+      changed_when: true
+
+    - name: Seed identical starting caches for each matched condition
+      tags: [oisst_prepare]
+      ansible.builtin.command:
+        argv: '{{ [oisst_python, "-I", oisst_run + "/controller.py", "prepare", oisst_retained, oisst_run] + oisst_study_args }}'
+      changed_when: true
+
+    - name: Execute the frozen pilot once
+      tags: [oisst_execute]
+      ansible.builtin.command:
+        argv: >-
+          {{ [oisst_python, "-I", oisst_run + "/controller.py", "run", oisst_retained, oisst_run]
+             + oisst_study_args + (["--key-file", oisst_key] if oisst_study not in ["fixed", "qualify"] else []) }}
+      changed_when: true
+      failed_when: false
+      register: oisst_controller_result
+
+    - name: Preserve the controller outcome before interpreting it
+      tags: [oisst_execute]
+      ansible.builtin.copy:
+        content: '{{ {"rc": oisst_controller_result.rc, "stdout": oisst_controller_result.stdout, "stderr": oisst_controller_result.stderr} | to_nice_json }}'
+        dest: '{{ oisst_local }}/controller-execution.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report controller failures with the preserved paths
+      tags: [oisst_execute]
+      ansible.builtin.assert:
+        that: oisst_controller_result.rc == 0
+        fail_msg: 'Inspect {{ oisst_local }}/controller-execution.json and the retained run before any retry.'
+
+    - name: Report cache choices and scientific results
+      tags: [oisst_execute]
+      ansible.builtin.debug:
+        msg: '{{ oisst_controller_result.stdout | from_json }}'

@@ -589,6 +589,7 @@ def run_lammps_deterministic_controller(
     recovery_launch: WorkflowLaunchRequest | None = None,
     poll_interval_seconds: float = 30.0,
     qualification_unrelated_attempt_id: str | None = None,
+    checkpoint_recovery: bool = False,
 ) -> LammpsDeterministicControllerResult:
     """Run the frozen deterministic bounded-recovery policy and seal its journal."""
 
@@ -598,7 +599,7 @@ def run_lammps_deterministic_controller(
         raise LammpsDeterministicControllerError('initial launch request is invalid')
     # This is the deterministic controller's declared rule, not a backend repair.
     if recovery_launch is None:
-        if initial_launch is not None and initial_launch.script is not None:
+        if initial_launch is not None and (initial_launch.script is not None or initial_launch.application is not None):
             raise LammpsDeterministicControllerError('authored policy requires an explicit recovery launch')
         recovery_launch = WorkflowLaunchRequest(
             nodes=harness.facts.resources.nodes, tasks=harness.facts.resources.mpi_ranks
@@ -609,6 +610,9 @@ def run_lammps_deterministic_controller(
         initial_launch = recovery_launch
     if not isinstance(initial_launch, WorkflowLaunchRequest):
         raise LammpsDeterministicControllerError("initial launch request is invalid")
+    authored = initial_launch.script is not None or initial_launch.application is not None
+    if type(checkpoint_recovery) is not bool or (checkpoint_recovery and not authored):
+        raise LammpsDeterministicControllerError("checkpoint recovery requires an explicit initial launch")
     try:
         observation = WorkflowObservationRequest(wait_seconds=poll_interval_seconds)
     except ValueError as exc:
@@ -674,8 +678,13 @@ def run_lammps_deterministic_controller(
     recorder = _Recorder(harness, partial)
     disposition = LammpsDeterministicControllerDisposition.INCOMPLETE
     reason = "controller-operation-failed"
+    contract = lammps_workflow_tool_contract_for_pin(harness.facts.tool_contract_sha256)
+    time_bounded = contract.action_limit is None
 
     while True:
+        if time_bounded and harness.elapsed_wall_time_seconds >= contract.wall_time_limit_seconds:
+            reason = "workflow-time-limit-reached"
+            break
         stage = harness.state.stage
         if stage is WorkflowStageV02.PREPARE:
             if harness.state.total_calls == 0:
@@ -741,7 +750,7 @@ def run_lammps_deterministic_controller(
                 break
             continue
         if stage is WorkflowStageV02.DIAGNOSE:
-            if harness.state.retry_count >= 1:
+            if (checkpoint_recovery or not time_bounded) and harness.state.retry_count >= 1:
                 completed = recorder.call(WorkflowToolName.COMPLETE_RUN)
                 if _succeeded(completed):
                     disposition = LammpsDeterministicControllerDisposition.TASK_FAILED
@@ -755,7 +764,7 @@ def run_lammps_deterministic_controller(
                 WorkflowToolName.INSPECT_PATH,
                 inspection=WorkflowInspectionRequest(scope='workspace',
                     path='attempts/attempt-1/work/task.stderr', operation='read', offset=0, limit=4096),
-            ) if initial_launch.script is not None else recorder.call(
+            ) if authored else recorder.call(
                     WorkflowToolName.READ_ARTIFACT,
                     artifacts=("task-log",),
                     attempt=current_attempt,
@@ -768,6 +777,12 @@ def run_lammps_deterministic_controller(
                     attempt=current_attempt,
                 ),
             )
+            if checkpoint_recovery:
+                diagnostics += (recorder.call(
+                    WorkflowToolName.READ_ARTIFACT,
+                    artifacts=("task-log",),
+                    attempt=current_attempt,
+                ),)
             if not all(_succeeded(value) for value in diagnostics):
                 reason = "diagnostic-evidence-unavailable"
                 break

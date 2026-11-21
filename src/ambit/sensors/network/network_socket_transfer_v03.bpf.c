@@ -24,7 +24,7 @@ struct {
     __uint(type, BPF_MAP_TYPE_HASH);
     __uint(max_entries, 4096);
     __type(key, ambit_netop3_u32);
-    __type(value, ambit_netop3_u8);
+    __type(value, struct connected_key_v03);
 } ambit_netop3_transfer_connect_verified SEC(".maps");
 
 static __always_inline int begin_transfer(
@@ -66,20 +66,7 @@ static __always_inline int begin_transfer(
     __builtin_memset(pending, 0, sizeof(*pending));
     identity(pending, operation, (ambit_netop3_i32)context->args[0]);
     if (operation == OP_SEND_V03) {
-        if (peer_address == 0U) {
-            struct socket_key_v03 key = {
-                .tgid = pending->tgid,
-                .fd = pending->socket_fd,
-            };
-            struct endpoint_v03 *connected = bpf_map_lookup_elem(
-                &ambit_netop3_lifecycle_connected, &key);
-
-            /* sendto(NULL, 0) on a connected socket has no user peer
-             * buffer. Reuse the endpoint captured at connect rather than
-             * fabricating an unrelated unnamed Unix endpoint. */
-            if (connected != 0)
-                __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
-        } else if (endpoint_from_user(&pending->remote,
+        if (peer_address != 0U && endpoint_from_user(&pending->remote,
                 (const void *)peer_address, (ambit_netop3_u32)peer_length) != 0) {
             count->pending_update_failures++;
             count->entry_capture_failures++;
@@ -134,7 +121,7 @@ int BPF_PROG(on_security_connect_for_transfer_v03, struct socket *socket,
     (void)ctx;
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     struct pending_v03 *pending;
-    const ambit_netop3_u8 verified = 1U;
+    struct connected_key_v03 key;
 
     if (!matched() || socket == 0 || socket->sk == 0)
         return 0;
@@ -142,8 +129,14 @@ int BPF_PROG(on_security_connect_for_transfer_v03, struct socket *socket,
     if (pending != 0) {
         pending->entry_capture_failed = (length <= 0
             || connect_address_from_kernel(pending, address, (ambit_netop3_u32)length) != 0) ? 1U : 0U;
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+        if (pending->operation == OP_CONNECT_V03)
+            remember_lookup_scope(pending);
+#endif
+        key.socket_cookie = bpf_get_socket_cookie(socket->sk);
+        key.network_namespace_inode = socket->sk->__sk_common.skc_net.net->ns.inum;
         (void)bpf_map_update_elem(&ambit_netop3_transfer_connect_verified,
-            &tid, &verified, BPF_ANY);
+            &tid, &key, BPF_ANY);
     }
     return 0;
 }
@@ -153,18 +146,35 @@ int on_exit_connect_for_transfer_v03(struct trace_event_raw_sys_exit *context)
 {
     const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
     struct pending_v03 *pending;
-    ambit_netop3_u8 *verified;
+    struct connected_key_v03 *verified;
 
     if (!matched())
         return 0;
     pending = bpf_map_lookup_elem(&ambit_netop3_transfer_connect_pending, &tid);
     verified = bpf_map_lookup_elem(&ambit_netop3_transfer_connect_verified, &tid);
     if (pending != 0 && verified != 0)
-        update_connected_peer(pending, context->ret);
+        update_connected_peer(pending, verified, context->ret);
     (void)bpf_map_delete_elem(&ambit_netop3_transfer_connect_pending, &tid);
     (void)bpf_map_delete_elem(&ambit_netop3_transfer_connect_verified, &tid);
     return 0;
 }
+
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+SEC("fentry/security_unix_stream_connect")
+int BPF_PROG(on_unix_stream_connect_for_transfer_path, struct sock *socket, struct sock *other, struct sock *newsk)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+
+    (void)ctx; (void)socket; (void)newsk;
+    if (!matched() || bpf_map_lookup_elem(&ambit_netop3_transfer_connect_verified, &tid) == 0)
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_transfer_connect_pending, &tid);
+    if (pending != 0 && pending->operation == OP_CONNECT_V03 && !pending->entry_capture_failed)
+        remember_unix_path(pending, other);
+    return 0;
+}
+#endif
 
 SEC("tracepoint/syscalls/sys_enter_sendto")
 int on_enter_sendto_v03(struct trace_event_raw_sys_enter *context)

@@ -1,14 +1,125 @@
 # ISC 2027 Task and Measurement Strategy
 
-**Status: governed research strategy; task identities beyond the two pilots remain
-unadmitted**  
-**Decision date: 2026-10-26**  
+## Current mechanism study — 2026-11-20
+
+The [governing decision](../../agentic_hpc_security_plan.md#governing-isc-decision--attribution-through-slurm-2026-11-20)
+and [evaluation protocol](62_isc_attribution_evaluation.md) supersede the
+policy-comparison emphasis below. Agent and deterministic executions are
+cases for evaluating measurement across scheduler delegation.
+
+## Primary paper result — attributed resource operations
+
+Explain which recorded filesystem, network and credential accesses can be tied
+to each LAMMPS execution path. Use the verified job graph to connect resource
+evidence to the controller and worker steps, and use the independent checker
+for scientific outcomes. The first resource comparison and its known gaps
+are in [Doc55](55_resource_measurements_20261119.md).
+
+## Active paper scope after the native audit — 2026-11-19
+
+Study orchestration of one nominal LAMMPS CPU/MPI task through the shared
+backend. The two audited cases support comparison of decisions, refused and
+accepted submissions, ranked execution, recovery and validated scientific
+output. The agent had command access and used built-in workflow tools in
+this run. Report that actual behavior. The cases used different software
+versions and stopping rules, so attribute any population-level comparison
+to a separately frozen prospective collection block. Whole-workflow resource
+and authority totals are outside the immediate result. See
+[the evidence and limits](54_native_coverage_and_case_comparison_20261119.md).
+
+## Governing strategy revision — 2026-11-19
+
+The [canonical results-first decision](../../agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision)
+supersedes the older strategy/matrices below: nominal LAMMPS CPU/MPI, deterministic
+bounded versus command-capable agent, one profile/model, with initial supported
+results then repeated collection in ten days. Explain decisions, supported operations/
+resources, distributed execution and scientific outcomes. Excess is optional;
+R/G/A/E/U do not prescribe the story. Structured-agent comparison, continuation,
+second profile/model and complete G are deferred, not required. No additional
+application suite or common fault is admitted. Older sections are retained history.
+
+**Status: governed research strategy; one active experimental workflow (T1 LAMMPS)**
+
+**Decision dates: 2026-10-26; experimental breadth narrowed 2026-11-14**
+
 **Target: ISC High Performance 2027 Research Papers**
+
+**Interface decision — 2026-11-18:** the command-capable agent is primary;
+the structured-tool agent is a secondary interface condition on the same LAMMPS
+case. Match the primary deterministic comparator's capabilities and information,
+disclose backend assistance, and interpret the secondary comparison at the level
+of the declared interface package. See [review and comparison checks](47_comparison_validity_and_canopie_review.md).
+This does not enlarge the active application suite or establish scientific admission.
 
 [Previous: Agent prompt and task protocol](29_agent_prompt_and_task_protocol.md) ·
 [Canonical plan](../../agentic_hpc_security_plan.md) ·
 [Scientific task admission](26_scientific_task_admission_and_preregistration.md) ·
 [Production readiness](18_production_readiness.md)
+
+## Active single-workflow decision — 2026-11-14
+
+The current study uses the Slurm/Apptainer LAMMPS CPU/MPI lifecycle: prepare,
+submit, monitor, inspect, validate, and diagnose/recover under the admitted common
+fault. Apply that same case to the planned deterministic baselines and agentic
+policy, both declared runtime profiles, nominal/fault conditions and repetitions.
+Equal capabilities, genuine agent decisions and the task/oracle admission gates
+remain required. The common experimental fault is not fixed by this decision.
+
+This replaces the earlier six-task target, mandatory second GPU pilot and proposed
+four-headline-task paper. T2--T6 remain deferred alternatives; their detailed tables
+below are retained planning history, not work needed before the first study.
+The choice reflects readiness and useful HPC mechanisms, not verified popularity.
+The paper must present a deeply validated single-workflow case study and bound
+generalization accordingly. Generic instrument interfaces remain generic.
+
+The next scope audit must identify required observation facts for this case and
+separate them from unrelated capability ambitions. Unsupported actions or state
+remain explicit; neither the failed credential qualification nor other coverage
+gates become passed merely because the workload set is smaller. Any changed
+scientific requirement must be recorded before affected collection.
+
+## Measurement semantics regression audit — 2026-11-11
+
+The current native-run classification interface calls `native_run_task_authority`
+and `task_authority_stream_package`, which use `task_authority_stream` and the
+shared `_AuthorityClassifier`. That path produces classification, not final
+R/G/A/E/U measurement. The retained run `20261109-027` pipeline checkpoint ends
+at `federation-and-evaluation-pending`; current controller qualification reports
+also explicitly set `scientific_measurement=false`. These receipts do not show
+execution of the final measurement boundary.
+
+The existing finalization path is `task_authority_package` (batch timeline
+evaluation), then `authority_measurement_package._decode_and_measure`, then
+`authority_measurement.measure_task_authority`. The scientific LAMMPS wrapper
+replays that package and requires qualified measurement. It does not consume the
+stream classifier as an already-complete measurement. This distinction was checked
+before modifying measurement behaviour; the three suspected defects concern the
+batch measurement projection, while stream classification already shares the
+classifier's occurrence/ambiguity decisions.
+
+Static review found that projection rebuilt excess from distinct unit sets and
+discarded classifier-level occurrence violations; interpreted lack of observed
+success as blocked; and omitted classifier ambiguity from final uncertainty.
+Small regressions now exercise classifier-to-measurement and codec output, plus
+stream/batch decision agreement. They have not been executed by the agent; no
+empirical reproduction or passing regression result is claimed here.
+
+Measurement v0.2 retains distinct R/G/A/E unit sets and separately records all
+outside-contract observation IDs and the occurrence-limit subset. A repeated
+over-budget action can reuse an already-permitted unit: its unit-set excess may
+be zero while its occurrence-violation count is positive. Both dimensions must be
+reported. `failed_authority` contains observed failed units; blocked excess is
+`(F - R) - E`, never inferred from an unknown outcome. "Blocked" does not establish
+why a failure occurred. Unknown outcome IDs and all unresolved classifier IDs
+remain explicit and prevent qualified measurement. Final CLI and scientific
+qualification summaries include both unit and occurrence counts.
+
+The canonical plan's core-set section was amended with this distinction. The
+measurement codec requires v0.2; the scientific qualification receipt and epoch
+gate require v0.2. Existing sealed packages remain unchanged and use their original
+runtime for historical replay. The package provenance container still binds the
+exact measurement bytes and measurer digest; a new result needs a fresh output
+and implementation pin. No oracle behaviour or collected raw trace is changed.
 
 ## 1. Decision
 

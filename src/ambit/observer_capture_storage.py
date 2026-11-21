@@ -23,7 +23,7 @@ from .process_channel_runtime_linux import _read_ready
 def decode_recording_policy(value: dict) -> dict:
     """Explicit trusted-operator resources and filesystem handoff; never task input."""
     keys = {'schema_version', 'cpu_affinity', 'filesystem_output_mode', 'filesystem_prefetch_bytes'}
-    if (not isinstance(value, dict) or set(value) != keys
+    if (not isinstance(value, dict) or not keys <= set(value) <= keys | {'checkpoint_mount'}
             or value['schema_version'] != 'ambit.observer-recording-policy/v0.1'
             or not isinstance(value['cpu_affinity'], list) or not value['cpu_affinity']
             or any(type(cpu) is not int or not 0 <= cpu <= 1048575 for cpu in value['cpu_affinity'])
@@ -33,7 +33,11 @@ def decode_recording_policy(value: dict) -> dict:
             or value['filesystem_prefetch_bytes'] != (
                 0 if value['filesystem_output_mode'] == 'native-async-v0.1' else DEFAULT_PREFETCH_BYTES)):
         raise ValueError('invalid operator recording policy')
-    return dict(value, cpu_affinity=list(value['cpu_affinity']))
+    result = dict(value, cpu_affinity=list(value['cpu_affinity']))
+    if 'checkpoint_mount' in result:
+        from .checkpoint_mount_observation import decode_policy
+        result['checkpoint_mount'] = decode_policy(result['checkpoint_mount'])
+    return result
 
 
 def decode_filesystem_queue_health(payload: bytes, *, events_written: int) -> dict:
@@ -261,6 +265,8 @@ class CaptureStorage:
             segment_bytes=self.policy['segment_bytes'], segment_seconds=self.policy['segment_seconds'],
             minimum_free_bytes=self.policy['minimum_free_bytes'],
             readiness_seconds=profile['readiness_timeout_seconds'])
+        if channel == 'filesystem' and 'checkpoint_mount' in profile.get('recording_policy', {}):
+            config['checkpoint_mount'] = profile['recording_policy']['checkpoint_mount']
         raw = _canonical(config)
         path = directory / 'recording-configuration.json'
         write_new(path, raw)

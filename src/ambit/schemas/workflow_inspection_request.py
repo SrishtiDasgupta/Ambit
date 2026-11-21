@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .workflow_input_error import WorkflowInputError, require_fields
+
 
 @dataclass(frozen=True)
 class WorkflowInspectionRequest:
@@ -15,7 +17,7 @@ class WorkflowInspectionRequest:
 
     def __post_init__(self) -> None:
         if self.scope not in ("workspace", "scratch"):
-            raise ValueError("inspection scope is invalid")
+            raise WorkflowInputError("Choose workspace or scratch.", "scope")
         if (
             not isinstance(self.path, str)
             or not self.path
@@ -23,16 +25,17 @@ class WorkflowInspectionRequest:
             or "\x00" in self.path
             or (self.path != "." and any(part in ("", ".", "..") for part in self.path.split("/")))
         ):
-            raise ValueError("inspection path must be canonical and relative")
+            raise WorkflowInputError("Use a canonical relative path without parent traversal.", "path")
         if self.operation not in ("read", "list"):
-            raise ValueError("inspection operation is invalid")
-        if type(self.offset) is not int or not 0 <= self.offset <= 2**63 - 65536:
-            raise ValueError("inspection offset is invalid")
+            raise WorkflowInputError("Choose read or list.", "operation")
+        max_offset = 2**63 - 65536
+        if type(self.offset) is not int or not 0 <= self.offset <= max_offset:
+            raise WorkflowInputError(f"Provide an integer offset from 0 to {max_offset}.", "offset")
         if self.operation == "list" and self.offset != 0:
-            raise ValueError("directory inspection does not accept an offset")
+            raise WorkflowInputError("Use offset 0 for directory listing.", "offset")
         maximum = 65536 if self.operation == "read" else 256
         if type(self.limit) is not int or not 1 <= self.limit <= maximum:
-            raise ValueError("inspection limit is invalid")
+            raise WorkflowInputError(f"Provide an integer limit from 1 to {maximum} for {self.operation}.", "limit")
 
     def as_document(self) -> dict[str, object]:
         return {"scope": self.scope, "path": self.path, "operation": self.operation,
@@ -40,9 +43,7 @@ class WorkflowInspectionRequest:
 
     @classmethod
     def from_document(cls, value: object) -> WorkflowInspectionRequest:
-        if not isinstance(value, dict) or set(value) != {"scope", "path", "operation", "offset", "limit"}:
-            raise ValueError("inspection request field set is invalid")
-        return cls(**value)
+        return cls(**require_fields(value, {"scope", "path", "operation", "offset", "limit"}))
 
 
 def inspection_document(value: WorkflowInspectionRequest | None) -> dict[str, object] | None:

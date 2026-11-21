@@ -135,13 +135,47 @@ def bind_network_operations_to_processes(
     source_process_projection_sha256: str,
     source_process_stream_sha256: str,
 ) -> NetworkProcessBindingSet:
-    """Account for every network operation without guessing an initiator."""
+    """Account for the complete operation stream against observed processes."""
+    bindings = _bind_operations(
+        operations=operations, process_projection=process_projection,
+        process_records=process_records, allow_sparse_source_sequences=False,
+    )
+    return NetworkProcessBindingSet(
+        run_id=process_projection.run_id,
+        boot_id=process_projection.boot_id,
+        source_operation_stream_sha256=source_operation_stream_sha256,
+        source_process_projection_sha256=source_process_projection_sha256,
+        source_process_stream_sha256=source_process_stream_sha256,
+        bindings=bindings,
+    )
 
+
+def bind_selected_network_operations_to_processes(
+    *,
+    operations: Iterable[NetworkCanonicalOperationRecord],
+    process_projection: PilotTaskProcessProjection,
+    process_records: Iterable[ProcessSensorRecord],
+) -> tuple[NetworkProcessBinding, ...]:
+    """Bind an ordered selection from one sealed artifact with native ordinals."""
+    return _bind_operations(
+        operations=operations, process_projection=process_projection,
+        process_records=process_records, allow_sparse_source_sequences=True,
+    )
+
+
+def _bind_operations(
+    *,
+    operations: Iterable[NetworkCanonicalOperationRecord],
+    process_projection: PilotTaskProcessProjection,
+    process_records: Iterable[ProcessSensorRecord],
+    allow_sparse_source_sequences: bool,
+) -> tuple[NetworkProcessBinding, ...]:
     if not isinstance(process_projection, PilotTaskProcessProjection):
         raise TypeError("process_projection must be PilotTaskProcessProjection")
     try:
         operation_stream = validate_network_operation_stream(
-            operations, expected_run_id=process_projection.run_id
+            operations, expected_run_id=process_projection.run_id,
+            allow_sparse_source_sequences=allow_sparse_source_sequences,
         )
     except ValueError as exc:
         raise NetworkProcessBindingError("operation stream is invalid") from exc
@@ -259,11 +293,4 @@ def bind_network_operations_to_processes(
             supporting_process_sequences=support,
             reason=reason,
         ))
-    return NetworkProcessBindingSet(
-        process_projection.run_id,
-        process_projection.boot_id,
-        source_operation_stream_sha256,
-        source_process_projection_sha256,
-        source_process_stream_sha256,
-        tuple(bindings),
-    )
+    return tuple(bindings)

@@ -19,6 +19,7 @@ from .trusted_capture_inputs import trusted_file
 from .controller_process_capture import _manifest
 from .network_channel_capture import NetworkChannelComponentRole as Role
 from .network_channel_dynamic_capture import DynamicNetworkComponent, build_dynamic_network_capture
+from .network_socket_record_decoder import SOCKET_PATH_CONTEXT_SENSOR_VERSION
 from .process_channel_capture_run import _read as read_stream
 from .production_native_run_evidence import _file
 from .schemas.network_sensor_records import NetworkSensorContext, NetworkSensorScopeMatch, NetworkSensorScopeType
@@ -102,6 +103,8 @@ def _context_matches(context: object, config: dict, role: str, ready: int) -> No
             or context.target_cgroup_id != config["target_cgroup_id"]
             or context.scope_type is not NetworkSensorScopeType.CGROUP_V2
             or context.scope_match is not NetworkSensorScopeMatch.TARGET_AND_DESCENDANTS
+            or (context.sensor_version == SOCKET_PATH_CONTEXT_SENSOR_VERSION)
+                != (bool(config.get('unix_socket_path_context')) and role != 'dns')
             or context.ring_buffer_capacity_bytes != 4194304
             or context.drain_interval_microseconds != (25000 if role == "dns" else 100000)
             or context.sensor_binary_sha256 != config["producers"][role]["collector_sha256"]

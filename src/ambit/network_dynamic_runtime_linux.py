@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .controller_capture_linux import observe_controller_process
+from .network_socket_record_decoder import SOCKET_PATH_CONTEXT_SENSOR_VERSION
 from .production_native_run_evidence import _file
 from .schemas.network_sensor_records import NetworkSensorContext, NetworkSensorScopeMatch, NetworkSensorScopeType
 
@@ -40,8 +41,9 @@ def collector_context(role: str, config: dict, *, pid: int, uid: int, node_name:
     """
     if role not in ('dns', 'socket-connect-shutdown', 'socket-lifecycle-transfer'):
         raise ValueError('dynamic network producer role is invalid')
+    version = SOCKET_PATH_CONTEXT_SENSOR_VERSION if config.get('unix_socket_path_context') and role != 'dns' else 'dynamic-v1'
     return NetworkSensorContext('dynamic-network:' + str(uuid.uuid4()), config['cluster_name'],
-        node_name, pid, uid, boot_id, 'ambit-network-' + role, 'dynamic-v1',
+        node_name, pid, uid, boot_id, 'ambit-network-' + role, version,
         config['producers'][role]['collector_sha256'], kernel_release, btf_sha256,
         'ambit.network-capture/v0.2', NetworkSensorScopeType.CGROUP_V2,
         NetworkSensorScopeMatch.TARGET_AND_DESCENDANTS, 4194304,

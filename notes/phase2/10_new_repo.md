@@ -23,7 +23,7 @@ ambit/
 │   ├── fields.go
 │   └── README.md               what each field means, and how it can be wrong
 │
-├── ambit/
+├── src/ambit/                  src-layout, see note below
 │   ├── cli.py                  ambit probe · ambit delegate · ambit diff
 │   ├── records/
 │   │   ├── schema.py
@@ -38,7 +38,8 @@ ambit/
 │   │   ├── base.py
 │   │   ├── local.py            fork/exec, systemd-run — the laptop path
 │   │   ├── slurm.py
-│   │   └── kubernetes.py
+│   │   ├── kubernetes.py
+│   │   └── ray.py
 │   └── report/
 │       └── confinement.py      the parent/child diff
 │
@@ -58,14 +59,52 @@ Arriving later, and only when built: `capture/` (the C hooks carried over from
 Phase 1), `compose/` (the composition engine), `policy/` (the importer and
 emitter).
 
-## Why Go for the probe
+### Why `src/ambit/` and not `ambit/ambit/`
 
-It must run inside arbitrary containers, including ones whose libc it has never
-met. `CGO_ENABLED=0 go build` gives a static binary with no build dependency on
-the target, and it cross-compiles to whatever the cluster runs. C would work
-but static linking against glibc is a fight you do not need on day one.
+Both are valid Python layouts. `src/` is preferred because it stops Python
+importing the package from the working directory without installing it — the
+bug class where tests pass locally and fail in CI. It also removes the
+`ambit/ambit/` nesting, which reads as a mistake even when it is not.
 
-Everything else is Python, matching the existing tooling.
+```toml
+[tool.setuptools.packages.find]
+where = ["src"]
+```
+
+**Go stays at root** in `probe/`. Go's convention is directory-per-package with
+no `src/`, and forcing one language's layout onto the other is worse than
+letting each follow its own.
+
+### Not in this repo
+
+No planning notes, no competitive analysis, no sweep configs, no audit cells,
+no paper. Those live in the LRZ repo. This one is a tool, and the first thing a
+reader should see is something they can run.
+
+## Language split — Go, C, Python
+
+| Component | Language | Why |
+|---|---|---|
+| `probe/` | **Go** | Must run inside arbitrary containers, including ones whose libc it has never met. `CGO_ENABLED=0 go build` gives a static binary with no build dependency on the target, and cross-compiles to the cluster in one env var. C would work but static glibc linking is a fight you do not need on day one. |
+| `capture/` | **C** | Not a choice. An `LD_PRELOAD` hook must *be* a `.so` exporting libc's symbols and calling `dlsym(RTLD_NEXT, ...)` — you are impersonating libc. Phase 1's hooks carry over unchanged. |
+| everything else | **Python** | CLI, seams, records, diffing. Matches existing tooling. |
+
+The probe never links the capture hook — it only reports whether `LD_PRELOAD`
+is set, one `getenv`. That separation is what lets the probe run in sandboxes
+where the hook does not work at all, which is exactly the case worth detecting.
+
+eBPF, when it arrives, is C for the kernel program plus a Go or Python loader.
+A third component, not an extension of either.
+
+## Git before GitHub
+
+`git init` is local and needs nothing. Build, commit, and attach the remote
+when GitHub is reachable:
+
+```bash
+git remote add origin git@github.com:<you>/ambit.git
+git push -u origin main
+```
 
 ## Conventions to hold from commit one
 

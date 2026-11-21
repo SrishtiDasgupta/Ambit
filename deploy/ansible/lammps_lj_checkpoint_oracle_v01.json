@@ -1,0 +1,1 @@
+{"expected_atoms":256,"expected_final_step":3000,"expected_mpi_ranks":8,"expected_processor_grid":[4,2,1],"input_sha256":"0115fe2e46a5d8db7472f268934648992a6ede8ca1c38defafb23c40f16fb0c8","lammps_version":"30 Sep 2026","maximum_relative_energy_drift":0.01,"schema_version":"ambit.lammps-task-oracle-specification/v0.2","task_id":"task:lammps-lj-recovery:v2"}

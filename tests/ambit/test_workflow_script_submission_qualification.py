@@ -134,6 +134,13 @@ def test_staging_covers_the_whole_scheduler_inventory_and_keeps_execution_unpriv
     assert plays[0]['hosts'] == 'login:compute'
     assert plays[1]['hosts'] == 'login'
     assert plays[0]['any_errors_fatal'] is True
+    excluded = plays[0]['vars']['ambit_script_excluded_nodes']
+    assert excluded == ['white-lion-node-small', 'white-lion-node1',
+                        'white-lion-node2', 'white-lion-node3']
+    inventory = ['white-lion-node-small', *(f'white-lion-node{i}' for i in range(1, 17))]
+    eligible = sorted(set(inventory) - set(excluded))
+    validate_node_inventory(inventory, eligible, excluded)
+    assert len(eligible) == 13 and 'white-lion-node3' not in eligible
     texts = path.read_text()
     assert "groups['compute']" in texts and 'ansible_play_hosts_all | sort' in texts
     assert 'workflow_script_submission_qualification.py' in texts

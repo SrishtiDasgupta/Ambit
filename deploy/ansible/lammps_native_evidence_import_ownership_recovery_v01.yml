@@ -17,6 +17,11 @@
       LANG: C
       PYTHONPATH: "{{ ambit_lammps_native_import_recovery_runtime_zipapp }}"
       PYTHONDONTWRITEBYTECODE: "1"
+    ambit_lammps_native_import_recovery_statuses:
+      - native-evidence-imported-authority-preregistered-not-measured
+      - native-evidence-imported-rank-bound-not-measured
+      - native-evidence-imported-invocation-preregistered-not-measured
+      - native-evidence-imported-live-applicability-not-measured
 
   tasks:
     - name: Require one exact native import ownership-recovery request
@@ -101,11 +106,15 @@
         that:
           - ambit_lammps_native_import_recovery_replay.rc == 0
           - >-
-            (ambit_lammps_native_import_recovery_replay.stdout | from_json).status ==
-            'native-evidence-imported-rank-bound-not-measured'
+            (ambit_lammps_native_import_recovery_replay.stdout | from_json).status in
+            ambit_lammps_native_import_recovery_statuses
           - >-
             (ambit_lammps_native_import_recovery_replay.stdout | from_json).verification ==
             'pass'
+          - >-
+            (ambit_lammps_native_import_recovery_replay.stdout |
+             from_json).authority_coverage == 'not-derived'
+        fail_msg: "{{ ambit_lammps_native_import_recovery_replay.stdout }}"
 
     - name: Recover verified native import ownership
       ansible.builtin.file:

@@ -124,12 +124,11 @@ def _inputs(
     controller_root = tmp_path / "controller"
     controller_root.mkdir()
     controller = run_lammps_deterministic_controller(
-        harness=LammpsWorkflowHarness(
+        harness=LammpsWorkflowHarness(sleeper=lambda _: None,
             facts=replace(runtime_facts(), run_id=RUN_ID),
             backend=SlurmBackend(["attempt-completed"]),
         ),
         destination=controller_root / "controller-evidence",
-        sleep=lambda _: None,
         poll_interval_seconds=0.01,
     )
     oracle = tmp_path / "oracle-result.json"

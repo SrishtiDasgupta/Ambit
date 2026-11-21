@@ -1,0 +1,29 @@
+Complete the supplied LAMMPS simulation through step 3000 and produce outputs
+that pass the scientific checker. The original input and the two restart
+candidates are available. You may inspect them, continue from a usable
+restart, or recompute from the original input. Preserve all supplied files.
+The backend runs a separate checkpoint check after successful simulation.
+
+The original input is /inputs/input.lammps. The restart candidates are
+/inputs/step-2500.restart and /inputs/step-2000.restart. These are read-only
+paths in the command and worker containers. The command workspace has
+three ready submission scripts. Supply the path and SHA-256 for the script
+you choose in the launch script reference. A submission without a script
+runs the original step-2000 input.
+
+Continue from /inputs/step-2500.restart using /work/continue-2500.sh
+SHA-256 f3ab5b1c2ad4b142876c81839c828497a46abeca481d8e34826cef236e3e8ed3
+
+Continue from /inputs/step-2000.restart using /work/continue.sh
+SHA-256 2b9c9a1c3df3ee7dbcb620ac4f9dc07b8a9a99f8f972c5f6986cf8b24de4ebd4
+
+Recompute from /inputs/input.lammps using /work/recompute.sh
+SHA-256 4ea6f254ccaa159ba5f1159c3c82a58aea791e248e61c0e27c05bfcc216338e4
+
+The fixed 4 x 2 x 1 processor grid requires eight MPI ranks. The backend
+uses one CPU per rank and distributes ranks uniformly. Eligible White Lion
+nodes 4 to 16 have two Slurm CPUs each, so eight ranks fit on four nodes.
+The admitted envelope is two to four nodes, up to eight ranks total,
+1024 MiB per node and five minutes per job. The controller window is
+30 minutes. Prepare the workspace before submitting a job. Use the
+records from your own actions to decide what to do and validate the result.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+from dataclasses import asdict
 import enum
 import json
 import os
@@ -16,6 +17,7 @@ from ..schemas.canonical_records import CanonicalRecordEnvelope, RecordType
 from ..schemas.network_operation_records import (
     NETWORK_OPERATION_SCHEMA_V02,
     NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION,
+    NETWORK_LISTENER_SHUTDOWN_NORMALIZER_VERSION,
     CanonicalNetworkOperation,
     NetworkCanonicalOperationRecord,
     NetworkEndpointResource,
@@ -34,6 +36,7 @@ from ..schemas.network_sensor_records import (
     NetworkSocketEndpoint,
     NetworkTransport,
     NetworkUnixAddressType,
+    UnixSocketPathContext,
 )
 from ..schemas.operation_records import CorrelationStatus
 
@@ -80,7 +83,7 @@ def _endpoint_data(value: NetworkEndpointResource | None) -> dict[str, object] |
     if value is None:
         return None
     endpoint = value.endpoint
-    return {
+    data = {
         "observed_identity": value.observed_identity,
         "network_namespace_inode": value.network_namespace_inode,
         "family": endpoint.family.value,
@@ -93,17 +96,22 @@ def _endpoint_data(value: NetworkEndpointResource | None) -> dict[str, object] |
         ),
         "truncated": endpoint.truncated,
     }
+    if endpoint.unix_path_context is not None:
+        data["unix_path_context"] = asdict(endpoint.unix_path_context)
+        data["path_boot_id"] = value.path_boot_id
+    return data
 
 
 def _parse_endpoint(value: object, label: str) -> NetworkEndpointResource | None:
     if value is None:
         return None
+    context_fields = {'unix_path_context', 'path_boot_id'} if isinstance(value, dict) and 'unix_path_context' in value else set()
     data = _exact(
         value,
         {
             "observed_identity", "network_namespace_inode", "family", "transport",
             "address", "port", "unix_address_type", "truncated",
-        },
+        } | context_fields,
         label,
     )
     unix_type = data["unix_address_type"]
@@ -120,7 +128,9 @@ def _parse_endpoint(value: object, label: str) -> NetworkEndpointResource | None
                 else _enum(NetworkUnixAddressType, unix_type, "Unix address type")
             ),
             data["truncated"],
+            UnixSocketPathContext(**data["unix_path_context"]) if context_fields else None,
         ),
+        data.get("path_boot_id"),
     )
 
 
@@ -286,7 +296,9 @@ def _decode_socket(
         "correlation_status", "socket_fd", "socket_cookie", "socket_identity",
         "local_endpoint", "remote_endpoint", "native_errno", "bytes_transferred",
     }
-    if body.get('operation') == CanonicalNetworkOperation.DISCONNECT.value or envelope.producer_version == NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION:
+    if body.get('operation') == CanonicalNetworkOperation.DISCONNECT.value or envelope.producer_version in (
+        NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION, NETWORK_LISTENER_SHUTDOWN_NORMALIZER_VERSION,
+    ):
         expected.add('transport')
     _exact(body, expected, "socket payload")
     if body["kind"] != "socket-operation":
@@ -389,12 +401,14 @@ def decode_network_operation_record(payload: bytes) -> NetworkCanonicalOperation
 
 
 def validate_network_operation_stream(
-    records: Iterable[NetworkCanonicalOperationRecord], *, expected_run_id: str
+    records: Iterable[NetworkCanonicalOperationRecord], *, expected_run_id: str,
+    allow_sparse_source_sequences: bool = False,
 ) -> tuple[NetworkCanonicalOperationRecord, ...]:
     result = tuple(records)
     if not isinstance(expected_run_id, str) or not expected_run_id.strip():
         raise NetworkOperationStreamError("expected_run_id must be non-empty")
     identities: set[str] = set()
+    previous_sequence = 0
     for expected_sequence, record in enumerate(result, 1):
         if not isinstance(
             record, (NetworkSocketOperationRecord, NetworkNameResolutionOperationRecord)
@@ -402,7 +416,12 @@ def validate_network_operation_stream(
             raise NetworkOperationStreamError("stream record type is invalid")
         if record.envelope.run_id != expected_run_id:
             raise NetworkOperationStreamError("run identity disagrees")
-        if record.envelope.source_sequence != expected_sequence:
+        sequence = record.envelope.source_sequence
+        if allow_sparse_source_sequences:
+            if sequence is None or sequence <= previous_sequence:
+                raise NetworkOperationStreamError("selected source sequences must strictly increase")
+            previous_sequence = sequence
+        elif sequence != expected_sequence:
             raise NetworkOperationStreamError("source sequence must be contiguous")
         if record.envelope.record_id in identities:
             raise NetworkOperationStreamError("record identity is duplicated")

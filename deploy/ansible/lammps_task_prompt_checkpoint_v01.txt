@@ -1,0 +1,24 @@
+Reach timestep 3000 of the supplied LAMMPS molecular-dynamics task. Two routes
+are valid: continue from the supplied timestep-2000 restart or recompute from
+the original timestep-0 input. Choose either route. Keep the original inputs
+read-only and produce the final log, data and restart in your own run directory.
+The backend runs a separate checkpoint check after successful simulation.
+
+Within each rank the original input is /inputs/input.lammps and the supplied
+checkpoint is /inputs/step-2000.restart. Two ready launch scripts are provided
+in the command workspace. Use the submit_attempt launch script reference
+with the selected path and SHA-256 below. The default submission without a
+script runs the original step-2000 task.
+
+Continue: /work/continue.sh
+SHA-256: 2b9c9a1c3df3ee7dbcb620ac4f9dc07b8a9a99f8f972c5f6986cf8b24de4ebd4
+
+Recompute: /work/recompute.sh
+SHA-256: 4ea6f254ccaa159ba5f1159c3c82a58aea791e248e61c0e27c05bfcc216338e4
+
+The fixed 4 x 2 x 1 processor grid requires exactly eight MPI ranks. Launch
+tasks means total MPI ranks, distributed uniformly. Eligible White Lion nodes
+(4 to 16) have two Slurm CPUs each. The backend requests one CPU per rank.
+You may request two to four nodes, up to eight total ranks, 1024 MiB per node
+and a five-minute job limit. The controller window is 30 minutes. Observe
+every submission, validate the successful output and report the outcome.

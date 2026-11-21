@@ -35,6 +35,7 @@ FILESYSTEM_CHANNEL_RUNTIME_FAILURE_MANIFEST_SCHEMA_V01 = (
     "ambit.filesystem-channel-runtime-failure-manifest/v0.1"
 )
 FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01 = 262_144
+OBSERVER_FILESYSTEM_RING_CAPACITIES = (FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01, 4_194_304, 16_777_216)
 FILESYSTEM_CHANNEL_DRAIN_INTERVAL_MICROSECONDS_V01 = 1_000
 _EXPECTED = {
     "collector-terminal.json",
@@ -69,7 +70,7 @@ class FilesystemChannelRuntimeConfiguration:
 
     def validate_observer_candidate(self) -> None:
         """Validate the explicit observer trial; this establishes no platform claim."""
-        self._validate_operating_point((FILESYSTEM_CHANNEL_RING_CAPACITY_BYTES_V01, 4_194_304))
+        self._validate_operating_point(OBSERVER_FILESYSTEM_RING_CAPACITIES)
 
     def _validate_operating_point(self, ring_capacities: tuple[int, ...]) -> None:
         if (

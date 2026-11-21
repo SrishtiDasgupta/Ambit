@@ -1,0 +1,236 @@
+---
+- name: Run NOAA OISST feasibility checks on the same four White Lion compute nodes
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: "{{ ambit_oisst_user | default('user_srishti') }}"
+
+  vars:
+    oisst_run: "{{ ambit_oisst_shared_root }}/{{ ambit_oisst_run_id }}"
+    oisst_base_python: "{{ ambit_oisst_python | default('/usr/bin/python3') }}"
+    oisst_python: >-
+      {{ (oisst_run + '/venv/bin/python') if (ambit_oisst_bootstrap | default(false) | bool)
+         else oisst_base_python }}
+    oisst_routes: [direct, staged]
+    oisst_nodes: "{{ ambit_oisst_nodes | default(['white-lion-node4', 'white-lion-node5', 'white-lion-node6', 'white-lion-node7']) }}"
+    oisst_batch_script: |
+      #!/bin/bash
+      set -euo pipefail
+      umask 077
+      exec /usr/bin/srun --nodes=4 --ntasks=8 --ntasks-per-node=2 --kill-on-bad-exit=1 "$@"
+    oisst_input_contents:
+      workflow.py: "{{ lookup('ansible.builtin.file', playbook_dir + '/../../src/ambit/noaa_oisst_workflow.py', rstrip=false) }}"
+      requirements.txt: "{{ lookup('ansible.builtin.file', playbook_dir + '/files/noaa_oisst_requirements_v01.txt', rstrip=false) }}"
+      batch.sh: '{{ oisst_batch_script }}'
+
+  tasks:
+    - name: Check the submission host and experiment inputs
+      tags: [always]
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'white-lion-login'
+          - ambit_oisst_run_id is match('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
+          - ambit_oisst_shared_root is match('^/[A-Za-z0-9_./-]+$')
+          - "'..' not in ambit_oisst_shared_root.split('/')"
+          - oisst_base_python is match('^/[A-Za-z0-9_./-]+$')
+          - oisst_nodes | length == 4
+          - oisst_nodes | unique | length == 4
+          - oisst_nodes | select('match', '^white-lion-node[0-9]+$') | list | length == 4
+
+    - name: Reserve a new shared run directory
+      tags: [oisst_prepare]
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0700', '{{ oisst_run }}']
+      changed_when: true
+
+    - name: Write the private run inputs
+      tags: [oisst_prepare]
+      ansible.builtin.command:
+        argv:
+          - '{{ oisst_base_python }}'
+          - -c
+          - |
+            import os
+            import sys
+
+            fd = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT | os.O_EXCL, int(sys.argv[2], 8))
+            with os.fdopen(fd, 'wb') as output:
+                output.write(sys.stdin.buffer.read())
+          - '{{ oisst_run }}/{{ item.name }}'
+          - '{{ item.mode }}'
+        stdin: '{{ oisst_input_contents[item.name] }}'
+        stdin_add_newline: false
+      loop:
+        - {name: workflow.py, mode: '0400'}
+        - {name: batch.sh, mode: '0500'}
+        - {name: requirements.txt, mode: '0400'}
+      when: item.name != 'requirements.txt' or (ambit_oisst_bootstrap | default(false) | bool)
+      changed_when: true
+
+    - name: Prepare the private scientific Python environment
+      tags: [oisst_prepare]
+      when: ambit_oisst_bootstrap | default(false) | bool
+      block:
+        - name: Create a shared virtual environment for this run
+          ansible.builtin.command:
+            argv: ['{{ oisst_base_python }}', '-m', 'venv', '{{ oisst_run }}/venv']
+          changed_when: true
+
+        - name: Install the verified binary dependencies
+          ansible.builtin.command:
+            argv:
+              - '{{ oisst_python }}'
+              - -m
+              - pip
+              - install
+              - --disable-pip-version-check
+              - --no-cache-dir
+              - '--only-binary=:all:'
+              - --require-hashes
+              - -r
+              - '{{ oisst_run }}/requirements.txt'
+          changed_when: true
+
+    - name: Check the selected workload interpreter
+      tags: [oisst_prepare, oisst_execute]
+      ansible.builtin.command:
+        argv: ['{{ oisst_python }}', '-c', 'import netCDF4, numpy; print(netCDF4.__version__, numpy.__version__)']
+      register: oisst_interpreter
+      changed_when: false
+
+    - name: Generate inputs and scientific reference before submission
+      tags: [oisst_prepare]
+      ansible.builtin.command:
+        argv:
+          - '{{ oisst_python }}'
+          - '{{ oisst_run }}/workflow.py'
+          - freeze
+          - '{{ oisst_run }}/frozen'
+          - "{{ ambit_oisst_first_date | default('2023-05-01') }}"
+          - "{{ ambit_oisst_last_date | default('2023-05-08') }}"
+      changed_when: true
+
+    - name: Create separate input and result directories
+      tags: [oisst_prepare]
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0700', '{{ oisst_run }}/{{ item }}']
+      loop: '{{ oisst_routes + ["inputs"] }}'
+      changed_when: true
+
+    - name: Reserve the execution attempt once
+      tags: [oisst_execute]
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0700', '{{ oisst_run }}/execution-started']
+      changed_when: true
+
+    - name: Submit the direct-read allocation
+      tags: [oisst_execute]
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sbatch
+          - --parsable
+          - --wait
+          - --nodes=4
+          - --ntasks=8
+          - --ntasks-per-node=2
+          - --time=00:08:00
+          - '--nodelist={{ oisst_nodes | join(",") }}'
+          - --job-name=ambit-oisst-direct
+          - '--output={{ oisst_run }}/direct/slurm-%j.out'
+          - '{{ oisst_run }}/batch.sh'
+          - '{{ oisst_python }}'
+          - '{{ oisst_run }}/workflow.py'
+          - worker
+          - '{{ oisst_run }}/frozen/manifest.json'
+          - '{{ oisst_run }}/direct'
+          - direct
+      register: oisst_direct
+      changed_when: true
+      failed_when: false
+
+    - name: Report the direct-read submission before staging
+      tags: [oisst_execute]
+      ansible.builtin.debug:
+        msg: '{{ oisst_direct | dict2items | selectattr("key", "in", ["rc", "stdout", "stderr"]) | items2dict }}'
+
+    - name: Fetch and checksum the staged copy on the submission host
+      tags: [oisst_execute]
+      ansible.builtin.command:
+        argv:
+          - '{{ oisst_python }}'
+          - '{{ oisst_run }}/workflow.py'
+          - stage
+          - '{{ oisst_run }}/frozen/manifest.json'
+          - '{{ oisst_run }}/inputs'
+      changed_when: true
+
+    - name: Submit the staged-input allocation
+      tags: [oisst_execute]
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sbatch
+          - --parsable
+          - --wait
+          - --nodes=4
+          - --ntasks=8
+          - --ntasks-per-node=2
+          - --time=00:08:00
+          - '--nodelist={{ oisst_nodes | join(",") }}'
+          - --job-name=ambit-oisst-staged
+          - '--output={{ oisst_run }}/staged/slurm-%j.out'
+          - '{{ oisst_run }}/batch.sh'
+          - '{{ oisst_python }}'
+          - '{{ oisst_run }}/workflow.py'
+          - worker
+          - '{{ oisst_run }}/frozen/manifest.json'
+          - '{{ oisst_run }}/staged'
+          - staged
+          - --staged
+          - '{{ oisst_run }}/inputs'
+      register: oisst_staged
+      changed_when: true
+      failed_when: false
+
+    - name: Validate completed jobs and retain the independent result in each route directory
+      tags: [oisst_execute]
+      ansible.builtin.command:
+        argv:
+          - '{{ oisst_python }}'
+          - '{{ oisst_run }}/workflow.py'
+          - validate
+          - '{{ oisst_run }}/frozen/manifest.json'
+          - '{{ oisst_run }}/{{ item.route }}'
+          - '{{ item.route }}'
+          - '{{ oisst_run }}/frozen/reference.json'
+          - '8'
+          - --hosts
+          - '4'
+          - --job
+          - '{{ item.job.split(";")[0] | trim }}'
+      loop:
+        - {route: direct, rc: '{{ oisst_direct.rc }}', job: '{{ oisst_direct.stdout }}'}
+        - {route: staged, rc: '{{ oisst_staged.rc }}', job: '{{ oisst_staged.stdout }}'}
+      when: item.rc | int == 0
+      register: oisst_validation
+      changed_when: true
+      failed_when: false
+
+    - name: Report the separate scheduler and scientific outcomes
+      tags: [oisst_execute]
+      ansible.builtin.debug:
+        msg:
+          evidence_directory: '{{ oisst_run }}'
+          interpreter_versions: '{{ oisst_interpreter.stdout }}'
+          direct: '{{ oisst_direct | dict2items | selectattr("key", "in", ["rc", "stdout", "stderr"]) | items2dict }}'
+          staged: '{{ oisst_staged | dict2items | selectattr("key", "in", ["rc", "stdout", "stderr"]) | items2dict }}'
+          validation: '{{ oisst_validation.results | map(attribute="rc", default="skipped") | list }}'
+
+    - name: Require both routes to complete and validate
+      tags: [oisst_execute]
+      ansible.builtin.assert:
+        that:
+          - oisst_direct.rc == 0
+          - oisst_staged.rc == 0
+          - oisst_validation.results | map(attribute='rc', default=1) | list == [0, 0]
+        fail_msg: Both routes did not pass. Preserve the run directory for diagnosis.

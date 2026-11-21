@@ -1,0 +1,100 @@
+---
+- name: Export sealed NOAA qualification sources for offline replay
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    archive_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    archive_temp: '{{ playbook_dir }}/../../temp'
+    archive_local: '{{ archive_temp }}/ambit-oisst-{{ ambit_oisst_join_label }}/sealed-inputs'
+    archive_stage: '{{ lookup("ansible.builtin.file", archive_temp + "/" + ambit_oisst_join_stage + "-" + inventory_hostname + ".json") | from_json }}'
+    archive_replay: '{{ lookup("ansible.builtin.file", archive_temp + "/obs-replay-oisst-" + ambit_oisst_join_label + "-" + inventory_hostname + ".json") | from_json }}'
+    archive_audit: '{{ lookup("ansible.builtin.file", archive_temp + "/obs-audit-oisst-" + ambit_oisst_join_label + "-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - name: Bind the five hosts and stopped qualification generation
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == archive_hosts | sort
+          - ambit_oisst_join_label is match('^policy-qualify-[a-z0-9-]{1,15}$')
+          - ambit_oisst_join_stage is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - archive_stage.release_id == archive_audit.release_id
+          - archive_audit.host == inventory_hostname
+          - archive_replay.source_capture_manifest_sha256 == archive_audit.manifests.capture.sha256
+          - archive_replay.output_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - archive_audit.manifests.notices.sha256 is match('^[0-9a-f]{64}$')
+          - archive_stage.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
+
+    - name: Create the private local archive destination
+      ansible.builtin.file:
+        path: '{{ archive_local }}'
+        state: directory
+        mode: '0700'
+      run_once: true
+      delegate_to: localhost
+      become: false
+
+    - name: Copy verified replay and SPANK members into a fresh private archive
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/files/noaa_oisst_archive_v01.py", rstrip=false) }}'
+          - '{{ ambit_oisst_join_label }}'
+          - '{{ inventory_hostname }}'
+          - '/opt/ambit/slurm-observer/{{ archive_stage.release_id }}/runtime.pyz'
+          - '{{ archive_stage.artifacts["runtime.pyz"] }}'
+          - '{{ archive_replay.output_manifest_sha256 }}'
+          - '{{ archive_audit.manifests.notices.sha256 }}'
+      register: archive_result
+
+    - name: Preserve archive pins before transport
+      ansible.builtin.copy:
+        content: '{{ archive_result.stdout }}'
+        dest: '{{ archive_local }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Keep the sealed observer and byte replay receipts with the archive
+      ansible.builtin.copy:
+        content: '{{ {"observer": archive_audit, "replay": archive_replay} | to_json }}'
+        dest: '{{ archive_local }}/{{ inventory_hostname }}-source-receipts.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Fetch the private archive into the private local directory
+      ansible.builtin.fetch:
+        src: '{{ (archive_result.stdout | from_json).path }}'
+        dest: '{{ archive_local }}/{{ inventory_hostname }}.tar.gz'
+        flat: true
+
+    - name: Check the exact SHA256 before any offline analysis
+      ansible.builtin.stat:
+        path: '{{ archive_local }}/{{ inventory_hostname }}.tar.gz'
+        follow: false
+        checksum_algorithm: sha256
+      register: archive_local_file
+      delegate_to: localhost
+      become: false
+
+    - name: Keep local exported payloads private
+      ansible.builtin.file:
+        path: '{{ archive_local }}/{{ inventory_hostname }}.tar.gz'
+        mode: '0400'
+      delegate_to: localhost
+      become: false
+
+    - name: Require transport integrity
+      ansible.builtin.assert:
+        that:
+          - archive_local_file.stat.isreg
+          - archive_local_file.stat.checksum == (archive_result.stdout | from_json).sha256
+          - archive_local_file.stat.size == (archive_result.stdout | from_json).bytes

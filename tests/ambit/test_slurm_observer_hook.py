@@ -17,8 +17,7 @@ from tests.ambit.test_slurm_observer_notice import endpoint
 ROOT = Path(__file__).resolve().parents[2]
 
 
-@pytest.fixture(scope='module')
-def hook_caller(tmp_path_factory):
+def build_hook_caller(tmp_path_factory, *, record=False):
     compiler = shutil.which('cc')
     if compiler is None:
         pytest.skip('C compiler is unavailable')
@@ -32,7 +31,9 @@ def hook_caller(tmp_path_factory):
 #define ESPANK_SUCCESS 0
 typedef void *spank_t;
 typedef enum { S_JOB_ID, S_JOB_STEPID, S_TASK_ID, S_TASK_GLOBAL_ID, S_TASK_PID, S_JOB_ARGV } spank_item_t;
+typedef enum { S_CTX_LOCAL, S_CTX_REMOTE, S_CTX_JOB_SCRIPT } spank_context_t;
 int spank_remote(spank_t);
+spank_context_t spank_context(void);
 int spank_get_item(spank_t, spank_item_t, ...);
 ''')
     driver = root / 'driver.c'
@@ -49,14 +50,18 @@ int slurm_spank_task_init_privileged(spank_t, int, char **);
 int slurm_spank_exit(spank_t, int, char **);
 int slurm_spank_job_epilog(spank_t, int, char **);
 static char *task_arguments[] = { "/bin/sh", "-c", "printf native-shell-choice", NULL };
-int spank_remote(spank_t sp) { (void)sp; return 1; }
+static spank_context_t context = S_CTX_REMOTE;
+int spank_remote(spank_t sp) { (void)sp; return context == S_CTX_REMOTE; }
+spank_context_t spank_context(void) { return context; }
 int spank_get_item(spank_t sp, spank_item_t item, ...)
 {
     va_list args;
     (void)sp;
+    if (context == S_CTX_JOB_SCRIPT && item != S_JOB_ID)
+        return -1;
     va_start(args, item);
     switch (item) {
-    case S_JOB_ID: *va_arg(args, uint32_t *) = 42; break;
+    case S_JOB_ID: *va_arg(args, uint32_t *) = context == S_CTX_JOB_SCRIPT ? 43 : 42; break;
     case S_JOB_STEPID: *va_arg(args, uint32_t *) = 0; break;
     case S_TASK_ID: case S_TASK_GLOBAL_ID: *va_arg(args, int *) = 0; break;
     case S_TASK_PID: *va_arg(args, pid_t *) = getpid(); break;
@@ -89,6 +94,14 @@ int main(int argc, char **argv)
         slurm_spank_exit(NULL, 1, options) != 0 ||
         slurm_spank_job_epilog(NULL, 1, options) != 0)
         return 22;
+    context = S_CTX_LOCAL;
+    if (slurm_spank_init_post_opt(NULL, 1, options) != 0 ||
+        slurm_spank_job_epilog(NULL, 1, options) != 0)
+        return 22;
+    context = S_CTX_JOB_SCRIPT;
+    if (slurm_spank_init_post_opt(NULL, 1, options) != 0 ||
+        slurm_spank_job_epilog(NULL, 1, options) != 0)
+        return 22;
     if (strcmp(task_arguments[0], "/bin/sh") != 0 ||
         strcmp(task_arguments[2], "printf native-shell-choice") != 0)
         return 26; /* Observation must not rewrite application argv. */
@@ -100,19 +113,46 @@ int main(int argc, char **argv)
     return 0;
 }
 ''')
-    output = root / 'caller'
     source = ROOT / 'src/ambit/slurm_spank'
+    transport = source / 'observer_notice_v01.c'
+    if record:
+        transport = root / 'recording_transport.c'
+        transport.write_text('''
+#include <stdio.h>
+#include "observer_notice_v01.h"
+
+enum ambit_observer_notice_result ambit_observer_notice_send(
+    const char *socket_path, const void *payload, size_t length, int *diagnostic_errno)
+{
+    (void)socket_path;
+    (void)diagnostic_errno;
+    return fwrite(payload, 1, length, stdout) == length
+        ? AMBIT_OBSERVER_NOTICE_LOCALLY_QUEUED : AMBIT_OBSERVER_NOTICE_DROPPED_OR_UNCERTAIN;
+}
+''')
+    output = root / 'caller'
     result = subprocess.run([compiler, '-std=c11', '-Wall', '-Wextra', '-Werror', '-pedantic',
-        '-I', str(root), str(driver), str(source / 'observer_v01.c'),
-        str(source / 'observer_notice_v01.c'), '-o', str(output)], capture_output=True, text=True)
+        '-I', str(root), '-I', str(source), str(driver), str(source / 'observer_v01.c'),
+        str(transport), '-o', str(output)], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     return output
+
+
+@pytest.fixture(scope='module')
+def hook_caller(tmp_path_factory):
+    return build_hook_caller(tmp_path_factory)
+
+
+@pytest.fixture(scope='module')
+def recording_hook_caller(tmp_path_factory):
+    return build_hook_caller(tmp_path_factory, record=True)
 
 
 def call_hooks(hook_caller, path, work):
     result = subprocess.run([str(hook_caller), path, str(work)], capture_output=True, timeout=3)
     assert result.returncode == 0, result.stderr
     assert work.read_bytes() == b'actual-work-result\n'
+    return result.stdout
 
 
 def test_real_callbacks_do_not_require_an_observer(hook_caller, endpoint, tmp_path):
@@ -123,24 +163,22 @@ def test_invalid_observer_configuration_does_not_deny_native_work(hook_caller, t
     call_hooks(hook_caller, 'relative-invalid-path', tmp_path / 'work')
 
 
-def test_hook_reports_shell_entry_without_parsing_or_authorizing_it(hook_caller, endpoint, tmp_path):
-    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as receiver:
-        receiver.bind(endpoint)
-        # No receiver read/reply occurs until all callbacks and work complete.
-        call_hooks(hook_caller, endpoint, tmp_path / 'work')
-        receiver.settimeout(0.1)
-        notices = [json.loads(receiver.recv(65536)) for _ in range(5)]
-        assert [item['action'] for item in notices] == [
-            'step-open', 'rank-fork', 'rank-entry', 'step-close', 'allocation-end']
-        entry = notices[2]
-        assert entry['argv_status'] == 'complete'
-        assert [bytes.fromhex(item) for item in entry['argv_hex']] == [
-            b'/bin/sh', b'-c', b'printf native-shell-choice']
-        assert entry['task_pid'] == entry['emitter_pid']
-        assert all(item['job_id'] == 42 for item in notices)
-        assert [item['notice_sequence'] for item in notices] == [1, 2, 3, 4, 5]
-        with pytest.raises(socket.timeout):
-            receiver.recv(65536)
+def test_hook_emits_only_notices_for_the_slurm_context(recording_hook_caller, tmp_path):
+    payload = call_hooks(recording_hook_caller, '/unused/socket', tmp_path / 'work')
+    notices = [json.loads(line) for line in payload.splitlines()]
+    assert [item['action'] for item in notices] == [
+        'step-open', 'rank-fork', 'rank-entry', 'step-close', 'allocation-end']
+    entry = notices[2]
+    assert entry['argv_status'] == 'complete'
+    assert [bytes.fromhex(item) for item in entry['argv_hex']] == [
+        b'/bin/sh', b'-c', b'printf native-shell-choice']
+    assert entry['task_pid'] == entry['emitter_pid']
+    assert [item['job_id'] for item in notices] == [42, 42, 42, 42, 43]
+    epilog = notices[-1]
+    assert epilog['step_id'] is None
+    assert epilog['task_pid'] is None
+    assert epilog['argv_status'] == 'not-requested'
+    assert [item['notice_sequence'] for item in notices] == [1, 2, 3, 4, 5]
 
 
 def test_saturated_observer_does_not_deny_any_callback(hook_caller, endpoint, tmp_path):

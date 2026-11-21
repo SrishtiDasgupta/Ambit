@@ -33,6 +33,11 @@ layer can even observe the channel*.
 | CI runners | API or filesystem, varies | sometimes |
 | Cloud functions | HTTPS | yes |
 
+**Phase 2 ships four:** `local` (the laptop demo), `slurm`, `kubernetes`,
+`ray`. That set is deliberate — it spans both sides of the visibility column
+and both platforms, which is the minimum for the claim to generalise beyond
+HPC. See `09_delegation_build.md` §4.1.
+
 Ray is the interesting case: a **user-space** delegator. No kernel boundary, no
 scheduler, just a library making network calls to a head node. So it is in
 principle policeable by OpenShell's existing proxy — and nobody writes that
@@ -141,6 +146,11 @@ Identical runs observed simultaneously by LD_PRELOAD, eBPF, seccomp-unotify,
 fanotify, audit, and a PATH shim (their instrument). Report pairwise
 disagreement against stack tightness. Hunt for systematic structure:
 disagreement growing with static binaries, Go and Rust tooling, and tightening.
+
+**This is why both LD_PRELOAD and eBPF are permanent, not a migration.** With
+one instrument you cannot know what you missed, and `blind_to` stays a
+declaration. With two, the delta between them is an empirical lower bound on
+blindness. The blind-spot matrix is in `06_architecture.md`, Seam B.
 
 ### Negative result
 

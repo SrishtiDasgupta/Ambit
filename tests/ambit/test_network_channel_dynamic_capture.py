@@ -74,6 +74,20 @@ def test_socket_loss_cannot_be_hidden_by_clean_dns():
     assert result.dns.status is NetworkSensorStatus.STOPPED
 
 
+def test_unmatched_connect_exits_preserve_other_dynamic_sources():
+    from tests.ambit.test_network_connect_qualification_capture import terminal as socket_terminal
+    inputs = list(sources())
+    index = next(i for i, source in enumerate(inputs) if source.role is Role.SOCKET_CONNECT_SHUTDOWN)
+    inputs[index] = replace(inputs[index], terminal_payload=socket_terminal(
+        disposition="detected-incomplete", pending_misses=2, syscall_entries_observed=3,
+        syscall_exits_observed=3, kernel_operations_observed=3))
+    result = build_dynamic_network_capture(tuple(inputs))
+    assert result.failed_roles == (Role.SOCKET_CONNECT_SHUTDOWN,)
+    assert dict(result.socket_terminals)[Role.SOCKET_CONNECT_SHUTDOWN].unmatched_socket_exits == 2
+    assert result.dns.status is NetworkSensorStatus.STOPPED
+    assert len(result.events) == 3
+
+
 def test_old_dns_terminal_is_not_accepted_as_dynamic_dns():
     inputs = list(sources())
     inputs[2] = replace(inputs[2], terminal_payload=components()[2].terminal_payload)

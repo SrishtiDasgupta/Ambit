@@ -11,7 +11,7 @@ import stat
 import sys
 from pathlib import Path
 
-from .schemas.workflow_launch_request import WorkflowLaunchRequest, WorkflowScriptReference
+from .schemas.workflow_launch_request import WorkflowApplication, WorkflowLaunchRequest, WorkflowScriptReference
 from .controller_capture_transport import ControllerCaptureClient
 from .observation_delivery import emit_observation_delivery
 from .workflow_command_execution import load_command_environment
@@ -27,9 +27,11 @@ from .lammps_workflow_backend_linux import (
 )
 from .lammps_workflow_harness import LammpsWorkflowHarness
 from .lammps_workflow_protocol import (
+    PREPARED_APPLICATION_VERSION,
     lammps_workflow_runtime_facts,
     lammps_workflow_state_machine,
     lammps_workflow_tool_contract,
+    prepared_application_version_for_pin,
 )
 from .lammps_workflow_scheduler_linux import (
     LammpsWorkflowSchedulerLinux,
@@ -64,6 +66,11 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--command-environment-sha256")
     run.add_argument("--development-diagnostic", action="store_true",
                      help="Use the same long development window as the agent")
+    run.add_argument("--time-bounded-testing", action="store_true",
+                     help="Use the shared 30-minute controller contract without count cutoffs")
+    run.add_argument("--prepared-application", action="store_true")
+    run.add_argument("--checkpoint-recovery", action="store_true",
+                     help="Read application logs and use the configured checkpoint fallback once")
     run.add_argument('--exclude-node', action='append', default=[],
                      help='Excluded literal compute hostname; repeat in unique sorted order')
     run.add_argument("--scheduler-cluster", required=True)
@@ -76,6 +83,7 @@ def parser() -> argparse.ArgumentParser:
     for phase in ('initial', 'recovery'):
         run.add_argument(f'--{phase}-script', help='Exact /work POSIX script selected by this deterministic policy')
         run.add_argument(f'--{phase}-script-sha256')
+        run.add_argument(f'--{phase}-application', help='Exact JSON application and prepared files')
     run.add_argument("--poll-interval-seconds", type=float, default=30.0)
     run.add_argument("--command-timeout-seconds", type=int, default=30)
     run.add_argument("--controller-capture-socket", type=Path,
@@ -166,8 +174,15 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
             getattr(arguments, f"{name}_sha256"),
             name.replace("_", " "),
         )
-    contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract(
-        version="0.11" if arguments.development_diagnostic else "0.9"))
+    if arguments.time_bounded_testing and arguments.development_diagnostic:
+        raise ValueError("time-bounded testing conflicts with the long development window")
+    prepared = getattr(arguments, "prepared_application", False)
+    if prepared and not arguments.time_bounded_testing:
+        raise ValueError("prepared application requires the time-bounded contract")
+    version = (prepared_application_version_for_pin(arguments.tool_contract_sha256)
+               if prepared else "0.13" if arguments.time_bounded_testing else
+               "0.11" if arguments.development_diagnostic else "0.9")
+    contract_payload = encode_workflow_tool_contract(lammps_workflow_tool_contract(version=version))
     machine_payload = encode_workflow_state_machine(lammps_workflow_state_machine())
     if sources["tool_contract"] != contract_payload:
         raise ValueError("tool contract source disagrees with loaded implementation")
@@ -249,16 +264,31 @@ def _run(arguments: argparse.Namespace) -> LammpsDeterministicControllerResult:
                       if arguments.initial_script is not None else None)
     recovery_script = (WorkflowScriptReference(arguments.recovery_script, arguments.recovery_script_sha256)
                        if arguments.recovery_script is not None else None)
+    initial_spec = getattr(arguments, "initial_application", None)
+    recovery_spec = getattr(arguments, "recovery_application", None)
+    if prepared:
+        if not initial_spec or not recovery_spec or command_environment is None or initial_script is not None:
+            raise ValueError("prepared policy requires initial and recovery applications and the command environment")
+        require_absolute = version == PREPARED_APPLICATION_VERSION
+        initial_application = WorkflowApplication.from_document(json.loads(initial_spec), require_absolute_files=require_absolute)
+        recovery_application = WorkflowApplication.from_document(json.loads(recovery_spec), require_absolute_files=require_absolute)
+    else:
+        if initial_spec is not None or recovery_spec is not None:
+            raise ValueError("application references require the prepared application contract")
+        initial_application = recovery_application = None
     try:
         return run_lammps_deterministic_controller(
             harness=harness,
             destination=arguments.destination,
             initial_launch=WorkflowLaunchRequest(
-                nodes=arguments.initial_nodes, tasks=arguments.initial_mpi_ranks, script=initial_script
+                nodes=arguments.initial_nodes, tasks=arguments.initial_mpi_ranks, script=initial_script,
+                application=initial_application,
             ),
             recovery_launch=(WorkflowLaunchRequest(nodes=facts.resources.nodes, tasks=facts.resources.mpi_ranks,
-                                                  script=recovery_script) if recovery_script is not None else None),
+                                                  script=recovery_script, application=recovery_application)
+                             if recovery_script is not None or recovery_application is not None else None),
             poll_interval_seconds=arguments.poll_interval_seconds,
+            checkpoint_recovery=arguments.checkpoint_recovery,
             qualification_unrelated_attempt_id=(arguments.qualification_unrelated_attempt_id),
         )
     finally:

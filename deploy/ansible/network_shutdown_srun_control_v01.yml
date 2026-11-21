@@ -1,0 +1,157 @@
+---
+- import_playbook: network_shutdown_diagnostic_build_v01.yml
+
+- name: Check shutdown peer accounting around one four-node Slurm step
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+
+  vars:
+    shutdown_nodes: [white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    shutdown_login: white-lion-login
+    shutdown_root: '/var/lib/ambit/observer-sessions/shutdown-control-{{ ambit_shutdown_build_id }}'
+    shutdown_receipt: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/network-shutdown-build-" + ambit_shutdown_build_id + ".json") | from_json }}'
+    shutdown_base: '/nfshome/user_srishti/Ambit/Ambit/build/shutdown-diag-src-{{ ambit_shutdown_build_id }}/build/network-socket-subtree-{{ ambit_shutdown_build_id }}'
+    shutdown_probe: '{{ (lookup("ansible.builtin.file", playbook_dir + "/../../temp/obs-stage-20261119-fast-001-" + inventory_hostname + ".json") | from_json).capture_profile.cgroup_probe }}'
+
+  tasks:
+    - name: Require the same four compute hosts and an empty queue
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all | sort == (shutdown_nodes + [shutdown_login]) | sort
+
+    - name: Check the Slurm queue before attaching the diagnostic
+      ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader]
+      when: inventory_hostname == shutdown_login
+      register: shutdown_queue
+      changed_when: false
+      failed_when: false
+
+    - name: Require the queue check to pass for every host
+      ansible.builtin.assert:
+        that:
+          - hostvars[shutdown_login].shutdown_queue.rc == 0
+          - hostvars[shutdown_login].shutdown_queue.stdout | length == 0
+
+    - name: Observe one minimal step with bounded diagnostic lifetimes
+      block:
+        - name: Start the privately owned collector with an automatic deadline
+          when: inventory_hostname in shutdown_nodes
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/python3.10
+              - -I
+              - -c
+              - |
+                import base64, hashlib, json, os, select, struct, subprocess, sys, time
+                from pathlib import Path
+
+                out, base = Path(sys.argv[1]), Path(sys.argv[2])
+                pins = {p: h for h, p in (line.split('  ', 1) for line in sys.stdin.read().splitlines()
+                                          if '  ' in line)}
+                os.umask(0o077)
+                out.mkdir(mode=0o700)
+                for name in ('ambit-network-shutdown-subtree-v01', 'network_socket_shutdown_subtree.bpf.o'):
+                    path = base / name
+                    payload = subprocess.check_output(
+                        ['/usr/bin/sudo', '-n', '-u', 'user_srishti', '--', '/bin/cat', str(path)], timeout=10)
+                    if hashlib.sha256(payload).hexdigest() != pins[str(path)]:
+                        raise ValueError('diagnostic build pin disagrees')
+                    with (out / name).open('xb') as stream:
+                        stream.write(payload)
+                    (out / name).chmod(0o500 if name.startswith('ambit') else 0o400)
+                collector = out / 'ambit-network-shutdown-subtree-v01'
+                program = out / 'network_socket_shutdown_subtree.bpf.o'
+                cgroup = '/sys/fs/cgroup'
+                cgid = subprocess.check_output([sys.argv[3], '--cgroup', cgroup], text=True, timeout=5).split()[1]
+                read_fd, write_fd = os.pipe()
+                with (out / 'collector.stderr').open('xb') as stderr:
+                    proc = subprocess.Popen([str(collector), str(program), cgroup, cgid,
+                        str(out / 'events.raw'), str(out / 'terminal.json'), str(write_fd)],
+                        stderr=stderr, stdout=subprocess.DEVNULL, pass_fds=(write_fd,))
+                    os.close(write_fd)
+                    try:
+                        if not select.select([read_fd], [], [], 15)[0] or os.read(read_fd, 1) != b'1' or proc.poll() is not None:
+                            raise ValueError('shutdown collector did not become ready')
+                        (out / 'ready').touch(exist_ok=False)
+                        deadline = time.monotonic() + 100
+                        while proc.poll() is None and not (out / 'stop').exists() and time.monotonic() < deadline:
+                            time.sleep(0.1)
+                    finally:
+                        os.close(read_fd)
+                        if proc.poll() is None:
+                            proc.terminate()
+                        try:
+                            rc = proc.wait(timeout=10)
+                        except subprocess.TimeoutExpired:
+                            proc.kill()
+                            rc = proc.wait()
+                listener_records = []
+                with (out / 'events.raw').open('rb') as events:
+                    while (record := events.read(352)):
+                        if len(record) != 352:
+                            raise ValueError('collector ended inside a native record')
+                        if struct.unpack_from('<H', record, 2)[0] == 4:
+                            listener_records.append(base64.b64encode(record).decode('ascii'))
+                print(json.dumps({'collector_returncode': rc, 'terminal': json.loads((out / 'terminal.json').read_bytes()),
+                    'stderr': (out / 'collector.stderr').read_text()[-16000:],
+                    'listener_records': listener_records}, sort_keys=True))
+              - '{{ shutdown_root }}'
+              - '{{ shutdown_base }}'
+              - '{{ shutdown_probe }}'
+            stdin: '{{ shutdown_receipt.stdout }}'
+          async: 130
+          poll: 0
+          register: shutdown_capture
+
+        - name: Require readiness on every compute node before submitting
+          when: inventory_hostname in shutdown_nodes
+          ansible.builtin.wait_for:
+            path: '{{ shutdown_root }}/ready'
+            timeout: 30
+
+        - name: Run one scheduler-only control on the observed four nodes
+          when: inventory_hostname == shutdown_login
+          become_user: user_srishti
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/timeout
+              - '80'
+              - /usr/bin/sbatch
+              - --parsable
+              - --wait
+              - --nodes=4
+              - --ntasks=8
+              - --ntasks-per-node=2
+              - --time=00:01:00
+              - --nodelist=white-lion-node4,white-lion-node5,white-lion-node6,white-lion-node7
+              - '--output=/nfshome/user_srishti/ambit-shutdown-control-{{ ambit_shutdown_build_id }}-%j.out'
+              - '--wrap=exec /usr/bin/srun --nodes=4 --ntasks=8 --ntasks-per-node=2 /usr/bin/true'
+          register: shutdown_job
+          changed_when: true
+      always:
+        - name: Signal the owning diagnostic process to finalize
+          when: inventory_hostname in shutdown_nodes and shutdown_capture.ansible_job_id is defined
+          ansible.builtin.command:
+            argv: [/usr/bin/touch, '{{ shutdown_root }}/stop']
+          failed_when: false
+
+        - name: Retrieve the finalized diagnostics
+          when: inventory_hostname in shutdown_nodes and shutdown_capture.ansible_job_id is defined
+          ansible.builtin.async_status:
+            jid: '{{ shutdown_capture.ansible_job_id }}'
+          register: shutdown_result
+          until: shutdown_result.finished
+          retries: 12
+          delay: 2
+          failed_when: false
+
+        - name: Copy the local summaries, including failed controls
+          ansible.builtin.copy:
+            content: '{{ {"host": inventory_hostname, "job": shutdown_job | default({}), "diagnostic": shutdown_result | default({})} | to_nice_json }}'
+            dest: '{{ playbook_dir }}/../../temp/network-shutdown-control-{{ ambit_shutdown_build_id }}-{{ inventory_hostname }}.json'
+            mode: '0600'
+            force: false
+          delegate_to: localhost
+          become: false

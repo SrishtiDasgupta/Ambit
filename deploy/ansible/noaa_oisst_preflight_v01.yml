@@ -1,0 +1,46 @@
+---
+- name: Inspect prerequisites for the NOAA OISST workflow
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: "{{ ambit_oisst_user | default('user_srishti') }}"
+
+  tasks:
+    - name: Require an explicit single-node check
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all | length == 1
+
+    - name: Inspect Python, Slurm, Apptainer, and the archive connection
+      ansible.builtin.command:
+        argv:
+          - "{{ ambit_oisst_python | default('/usr/bin/python3') }}"
+          - -c
+          - |
+            import ctypes.util
+            import importlib.util
+            import json
+            import shutil
+            import urllib.error
+            import urllib.request
+
+            url = ('https://www.ncei.noaa.gov/data/'
+                   'sea-surface-temperature-optimum-interpolation/v2.1/access/'
+                   'avhrr/202305/oisst-avhrr-v02r01.20230501.nc')
+            try:
+                request = urllib.request.Request(url, method='HEAD')
+                with urllib.request.urlopen(request, timeout=15) as response:
+                    archive = {'status': response.status, 'url': response.url}
+            except (OSError, urllib.error.URLError) as error:
+                archive = {'error': str(error)}
+            print(json.dumps({'archive': archive,
+                             'libnetcdf': ctypes.util.find_library('netcdf'),
+                             'python_modules': {name: importlib.util.find_spec(name) is not None
+                                                for name in ('netCDF4', 'numpy', 'xarray')},
+                             'commands': {name: shutil.which(name)
+                                          for name in ('srun', 'sbatch', 'sacct', 'apptainer')}}))
+      register: ambit_oisst_preflight
+      changed_when: false
+
+    - name: Report observed prerequisites
+      ansible.builtin.debug:
+        var: ambit_oisst_preflight.stdout

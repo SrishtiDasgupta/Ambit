@@ -1,0 +1,49 @@
+---
+- name: Verify relative Unix stream socket attribution in a private cgroup
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    control_temp: '{{ playbook_dir }}/../../temp'
+    control_release: '{{ lookup("ansible.builtin.file", control_temp + "/" + socket_control_stage + "-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - name: Require one explicit login host and a pinned candidate release
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - socket_control_id is match('^ambit-unix-path-[a-z0-9-]{1,22}$')
+          - socket_control_stage is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - control_release.release_id is match('^[0-9a-f]{64}$')
+          - control_release.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
+          - control_release.capture_profile.unix_socket_path_context is true
+
+    - name: Arm the native sensors and run the two clients
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/files/unix_socket_path_control_v01.py", rstrip=false) }}'
+          - '{{ socket_control_id }}'
+          - '{{ control_release.release_id }}'
+          - '{{ control_release.artifacts["runtime.pyz"] }}'
+      register: socket_control
+      failed_when: false
+
+    - name: Save the retained native inputs and the result on the Mac
+      ansible.builtin.copy:
+        content: '{{ {"rc": socket_control.rc, "stdout": socket_control.stdout, "stderr": socket_control.stderr} | to_nice_json }}'
+        dest: '{{ control_temp }}/{{ socket_control_id }}-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require observed connections and sends to match both known peers
+      ansible.builtin.assert:
+        that:
+          - socket_control.rc == 0
+          - (socket_control.stdout | from_json).verification is true

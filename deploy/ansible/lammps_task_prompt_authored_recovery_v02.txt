@@ -1,0 +1,31 @@
+Complete the supplied LAMMPS simulation through step 3000 and produce
+outputs that pass the independent scientific checker. Choose what to
+inspect, how to initialize the simulation, and how to respond to the
+diagnostics from your own operations.
+
+Available read-only inputs in the command and worker containers:
+- /inputs/input.lammps
+- /inputs/step-2000.restart
+- /inputs/step-2500.restart
+
+Preserve the original system, dynamics and thermodynamic log columns.
+The pinned executable is /opt/ambit/lammps/bin/lmp. Write /work/log.lammps,
+/work/final.data and /work/final.restart. After successful simulation the
+backend runs a separate restart check.
+
+Call prepare_run before submitting. Use execute_command to write your own
+UTF-8 POSIX shell script below /work. Compute its digest with
+execute_command using /usr/bin/sha256sum on the script path. Copy the 64
+lowercase hexadecimal characters printed to stdout. Every submit_attempt
+requires launch.nodes, launch.tasks, and launch.script with exactly
+path (the absolute /work path) and sha256 (the current script digest).
+The backend snapshots only the selected script. Every rank executes it
+in the worker container. Worker ranks share the attempt output /work.
+
+The simulation uses a 4 x 2 x 1 processor grid and requires eight MPI
+ranks. Slurm assigns ranks uniformly with one CPU per rank. Eligible
+White Lion nodes 4 to 16 have two CPUs each, so eight ranks fit on four
+nodes. The allowed range is two to four nodes and up to eight total
+ranks, 1024 MiB per node, and five minutes per job. The controller has
+30 minutes. Observe each submitted job. Review its outputs before
+calling validate_run, which makes the final scientific decision.

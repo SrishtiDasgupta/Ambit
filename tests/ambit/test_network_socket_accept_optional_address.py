@@ -27,8 +27,9 @@ def test_accept_without_address_is_retained_and_requires_actual_accepted_socket(
     detail = function(source, "remember_detail")
     assert "pending->operation == OP_ACCEPT_V03" in detail
     emit = function(source, "emit")
-    assert "pending->operation == OP_ACCEPT_V03 && pending->peer_address == 0U" in emit
+    assert "context->ret < 0 || (pending->peer_address == 0U" in emit
     assert "&& pending->remote.family == 0U" in emit
+    assert "if (pending->peer_address == 0U)" in emit
     program = r'''
 #include <assert.h>
 #include <stdint.h>

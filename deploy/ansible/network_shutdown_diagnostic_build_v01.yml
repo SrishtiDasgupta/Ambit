@@ -1,0 +1,80 @@
+---
+- name: Build a passive socket shutdown diagnostic on the White Lion login host
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: user_srishti
+
+  vars:
+    shutdown_build_parent: '/nfshome/user_srishti/Ambit/Ambit/build'
+    shutdown_build_root: '{{ shutdown_build_parent }}/shutdown-diag-src-{{ ambit_shutdown_build_id }}'
+    shutdown_build_files:
+      - scripts/prepare_network_socket_subtree_v01.sh
+      - src/ambit/sensors/collector_record_output_v01.h
+      - src/ambit/sensors/network/network_connect_qualification_collector_v01.c
+      - src/ambit/sensors/network/network_socket_listen_accept_v03.bpf.c
+      - src/ambit/sensors/network/network_socket_operation_abi_v03.h
+      - src/ambit/sensors/network/network_socket_shutdown_collector_v03.c
+      - src/ambit/sensors/network/network_socket_shutdown_v03.bpf.c
+      - src/ambit/sensors/network/network_socket_transfer_collector_v03.c
+      - src/ambit/sensors/network/network_socket_transfer_v03.bpf.c
+
+  tasks:
+    - name: Require a fresh diagnostic label and the login build host
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_shutdown_build_id is match('^[a-z0-9-]{1,32}$')
+
+    - name: Reserve the isolated source tree
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0700', '{{ shutdown_build_root }}']
+      changed_when: true
+
+    - name: Materialize the exact tracked source from the Mac workspace
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -c
+          - |
+            from pathlib import Path
+            import sys
+
+            root, relative = Path(sys.argv[1]), Path(sys.argv[2])
+            if relative.is_absolute() or '..' in relative.parts:
+                raise ValueError('invalid source path')
+            source = root / relative
+            source.parent.mkdir(parents=True, exist_ok=True)
+            with source.open('xb') as stream:
+                stream.write(sys.stdin.buffer.read())
+          - '{{ shutdown_build_root }}'
+          - '{{ item }}'
+        stdin: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../" + item, rstrip=false) }}'
+        stdin_add_newline: false
+      loop: '{{ shutdown_build_files }}'
+      changed_when: true
+
+    - name: Compile the diagnostic pair through the existing reproducible recipe
+      ansible.builtin.command:
+        argv: [/bin/sh, '{{ shutdown_build_root }}/scripts/prepare_network_socket_subtree_v01.sh', '{{ ambit_shutdown_build_id }}']
+      environment:
+        AMBIT_VMLINUX_H: '{{ shutdown_build_parent }}/vmlinux.h'
+        AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01: '{{ ambit_network_unix_path_context | default("0") | string }}'
+      register: shutdown_build
+      changed_when: true
+      failed_when: false
+
+    - name: Retain the candidate build result and pins on the Mac
+      ansible.builtin.copy:
+        content: '{{ {"host": inventory_hostname, "rc": shutdown_build.rc, "stdout": shutdown_build.stdout, "stderr": shutdown_build.stderr} | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/network-shutdown-build-{{ ambit_shutdown_build_id }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Check that the diagnostic pair compiled
+      ansible.builtin.assert:
+        that: shutdown_build.rc == 0
+        fail_msg: 'Inspect temp/network-shutdown-build-{{ ambit_shutdown_build_id }}.json.'

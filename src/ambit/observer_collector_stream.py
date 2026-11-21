@@ -7,6 +7,7 @@ the native channel was clean. No archive access occurs on this input path.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 import fcntl
 import os
 import select
@@ -31,7 +32,8 @@ class CollectorStream:
 
     def __init__(self, descriptor: int, writer: SegmentWriter, *, encoding: str,
                  record_bytes: int | None = None, initial_bytes: bytes = b'',
-                 prefetch_bytes: int = 0) -> None:
+                 prefetch_bytes: int = 0,
+                 observe_fixed_block: Callable[[bytes, int], None] | None = None) -> None:
         if (encoding not in ('jsonl', 'fixed')
                 or (encoding == 'jsonl' and record_bytes is not None)
                 or (encoding == 'fixed' and (type(record_bytes) is not int
@@ -53,6 +55,7 @@ class CollectorStream:
         self.writer = writer
         self.encoding = encoding
         self.record_bytes = record_bytes
+        self.observe_fixed_block = observe_fixed_block
         self.pending = bytearray()
         self.bytes_read = 0
         self.records_written = 0
@@ -135,8 +138,11 @@ class CollectorStream:
             available = len(self.pending) - len(self.pending) % self.record_bytes
             if available:
                 before = self.writer.count
+                block = bytes(self.pending[:available])
+                if self.observe_fixed_block is not None:
+                    self.observe_fixed_block(block, before)
                 try:
-                    self.writer.append_fixed_block(bytes(self.pending[:available]), self.record_bytes)
+                    self.writer.append_fixed_block(block, self.record_bytes)
                 finally:
                     admitted = self.writer.count - before
                     self.records_written += admitted

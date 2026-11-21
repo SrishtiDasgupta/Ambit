@@ -1,0 +1,28 @@
+Complete the supplied LAMMPS simulation through step 3000 and produce
+outputs that pass the independent scientific checker. You choose what to
+inspect, which input to run, and whether to retry or recompute. Use the
+diagnostics from your own actions to decide whether a checkpoint is usable.
+
+The shared continuation template is /inputs/continue-template.in. Render
+it into a new file under /work by replacing only @CHECKPOINT@ with the
+path of your chosen checkpoint, /inputs/step-2000.restart or
+/inputs/step-2500.restart. For recomputation, copy /inputs/recompute.in
+unchanged to a new file under /work. It includes /inputs/input.lammps.
+These supplied files are read-only. Keep all other simulation commands,
+including the integrator, processor grid, timestep, target and output
+names, exactly as provided.
+
+Use execute_command to prepare the selected input under /work and get its
+SHA-256 with /usr/bin/sha256sum. In launch.application.files list that
+prepared file and its SHA-256. The workers see it under /job with the
+same relative name. Use /opt/ambit/lammps/bin/lmp with the arguments
+-in /job/<staged-input> -log /work/log.lammps, replacing <staged-input>
+with the actual name you staged. Checkpoints and the original input are
+already available on workers under /inputs. The workers write
+/work/log.lammps, /work/final.restart and /work/final.data. The backend
+runs a separate restart check after a successful application exit.
+
+Use eight ranks on four White Lion nodes, with two ranks per node.
+The limit is 1024 MiB per node and five minutes per job. The controller
+has 30 minutes. Observe each submitted job and review the outputs before
+requesting final validation.

@@ -132,9 +132,14 @@
         that:
           - ((pair_pinned_configuration.content | b64decode | from_json).development_provider_recovery | default(false) | bool) == (ambit_pair_development_provider_recovery | default(false) | bool)
 
+    - name: Require selected policies to match the pinned configuration
+      ansible.builtin.assert:
+        that:
+          - (ambit_workflow_roles | default(['deterministic', 'agentic'])) == ((pair_pinned_configuration.content | b64decode | from_json).workflow_roles | default(['deterministic', 'agentic']))
+
     - name: Release once and retain evidence even if an outcome is unknown
       block:
-        - name: Run both policies without submission retries
+        - name: Run only the frozen selected policies without submission retries
           ansible.builtin.command:
             argv:
               - /usr/bin/python3.10

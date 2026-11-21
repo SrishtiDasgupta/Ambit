@@ -17,6 +17,7 @@ from .schemas.workflow_launch_request import decode_launch, launch_document
 from .schemas.workflow_inspection_request import decode_inspection, inspection_document
 from .schemas.workflow_observation_request import decode_observation, observation_document
 from .schemas.workflow_command_request import decode_command, command_document
+from .schemas.workflow_input_error import WorkflowInputIssue
 from .lammps_agent_controller import (
     LammpsAgentAction,
     LammpsAgentRejection,
@@ -25,6 +26,7 @@ from .lammps_agent_controller import (
     LammpsAgentControllerDisposition,
     LammpsAgentControllerResult,
     LammpsAgentDecision,
+    LammpsAgentDecisionError,
     LammpsAgentModelFailure,
     LammpsAgentModel,
     LammpsAgentModelConfiguration,
@@ -79,6 +81,12 @@ LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05 = (
 )
 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06 = (
     "ambit.lammps-agent-controller-result/v0.6"
+)
+LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07 = (
+    "ambit.lammps-agent-controller-result/v0.7"
+)
+LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08 = (
+    "ambit.lammps-agent-controller-result/v0.8"
 )
 LAMMPS_AGENT_DECISION_CHECKPOINT_SCHEMA_V05 = (
     "ambit.lammps-agent-decision-checkpoint/v0.5"
@@ -569,26 +577,37 @@ def _result_payload(
         }
     if model_failure_sha256 is not None:
         document["model_failure_sha256"] = model_failure_sha256
-    if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06:
+    if package_schema in {LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06, LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07, LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08}:
         document.update(
             decision_limit=result.decision_limit,
             rejected_decision_count=len(result.rejections),
             decision_attempt_count=len(result.turns) + len(result.rejections)
             + (1 if result.model_failure is not None else 0),
         )
+    if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08:
+        document['count_policy'] = result.count_policy
+        document['final_elapsed_wall_time_seconds'] = result.final_elapsed_wall_time_seconds
     return _canonical(document)
 
 
 def _rejection_payload(sequence: int, value: LammpsAgentRejection) -> bytes:
     return _canonical({
-        'schema_version': 'ambit.lammps-agent-rejection/v0.1', 'sequence': sequence,
+        'schema_version': ('ambit.lammps-agent-rejection/v0.4' if value.validation_issue is not None else
+                           'ambit.lammps-agent-rejection/v0.3' if value.count_policy == 'time-bounded-v0.1' else
+                           'ambit.lammps-agent-rejection/v0.2' if value.action_payload is None
+                           else 'ambit.lammps-agent-rejection/v0.1'), 'sequence': sequence,
         'after_calls': value.after_calls, 'elapsed_wall_time_seconds': value.elapsed_wall_time_seconds,
         'decision_limit': value.decision_limit,
+        **({'request_elapsed_wall_time_seconds': value.request_elapsed_wall_time_seconds}
+           if value.request_elapsed_wall_time_seconds is not None else {}),
+        **({'count_policy': value.count_policy} if value.count_policy == 'time-bounded-v0.1' else {}),
         'model_failure': json.loads(_model_failure_payload(value.failure)),
-        'action_base64': _encoded(value.action_payload),
-        'action_sha256': hashlib.sha256(value.action_payload).hexdigest(),
+        'action_base64': None if value.action_payload is None else _encoded(value.action_payload),
+        'action_sha256': None if value.action_payload is None else hashlib.sha256(value.action_payload).hexdigest(),
         'response_base64': _encoded(value.response_payload),
         'response_sha256': hashlib.sha256(value.response_payload).hexdigest(),
+        **({'validation_issue': value.validation_issue.as_document()}
+           if value.validation_issue is not None else {}),
     })
 
 
@@ -597,8 +616,6 @@ def _read_rejections(root: Path) -> tuple[LammpsAgentRejection, ...]:
     if not directory.exists():
         return ()
     paths = sorted(directory.glob('rejection-*'))
-    if len(paths) > lammps_workflow_tool_contract().action_limit:
-        raise LammpsAgentControllerPackageError('rejection count exceeds budget')
     values = []
     for sequence, path in enumerate(paths, 1):
         if path.name != f'rejection-{sequence:06d}.json':
@@ -616,9 +633,15 @@ def _read_rejections(root: Path) -> tuple[LammpsAgentRejection, ...]:
                                               expected_schema=LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V03),
                 after_calls=data['after_calls'],
                 elapsed_wall_time_seconds=data['elapsed_wall_time_seconds'],
-                action_payload=_decoded(data['action_base64'], data['action_sha256'], 'rejected action'),
+                action_payload=(None if data['schema_version'] in {'ambit.lammps-agent-rejection/v0.2', 'ambit.lammps-agent-rejection/v0.3'}
+                                and data['action_base64'] is None and data['action_sha256'] is None
+                                else _decoded(data['action_base64'], data['action_sha256'], 'rejected action')),
                 response_payload=_decoded(data['response_base64'], data['response_sha256'], 'rejected response'),
                 decision_limit=data['decision_limit'],
+                request_elapsed_wall_time_seconds=data.get('request_elapsed_wall_time_seconds'),
+                count_policy=data.get('count_policy', 'bounded-v0.1'),
+                validation_issue=(WorkflowInputIssue.from_document(data['validation_issue'])
+                                  if data['schema_version'] == 'ambit.lammps-agent-rejection/v0.4' else None),
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise LammpsAgentControllerPackageError('rejection checkpoint is invalid') from exc
@@ -630,13 +653,18 @@ def _read_rejections(root: Path) -> tuple[LammpsAgentRejection, ...]:
 
 def _verify_rejections(rejections, *, turns, facts, configuration, system_prompt, task_prompt,
                        execution_context=None):
-    from .lammps_agent_model_adapter import CanonicalLammpsAgentModel, LammpsAgentModelAdapterError
+    from .lammps_agent_model_adapter import CanonicalLammpsAgentModel
 
+    contract = lammps_workflow_tool_contract_for_pin(facts.tool_contract_sha256)
+    policy = 'time-bounded-v0.1' if contract.action_limit is None else 'bounded-v0.1'
+    if ((contract.action_limit is not None and len(rejections) > contract.action_limit)
+            or any(value.count_policy != policy for value in rejections)):
+        raise LammpsAgentControllerPackageError('rejection count policy disagrees with pinned contract')
     previous_elapsed = 0
     for sequence, value in enumerate(rejections, 1):
         if (value.after_calls > len(turns)
                 or value.failure.turn != value.after_calls + sequence
-                or value.failure.turn > value.decision_limit
+                or (value.decision_limit is not None and value.failure.turn > value.decision_limit)
                 or value.elapsed_wall_time_seconds < previous_elapsed):
             raise LammpsAgentControllerPackageError('rejection ordering disagrees')
         previous_elapsed = value.elapsed_wall_time_seconds
@@ -646,9 +674,14 @@ def _verify_rejections(rejections, *, turns, facts, configuration, system_prompt
             run_id=facts.run_id, exchanges=tuple(item.exchange for item in prefix))
         if value.failure.stage is not state.stage or value.elapsed_wall_time_seconds < state.elapsed_wall_time_seconds:
             raise LammpsAgentControllerPackageError('rejection state disagrees')
+        request_state = state
+        if value.request_elapsed_wall_time_seconds is not None:
+            if value.request_elapsed_wall_time_seconds < state.elapsed_wall_time_seconds:
+                raise LammpsAgentControllerPackageError('format rejection request time predates its tool state')
+            request_state = replace(state, elapsed_wall_time_seconds=value.request_elapsed_wall_time_seconds)
         request = LammpsAgentRequest(
             run_id=facts.run_id, turn=value.failure.turn, stage=state.stage,
-            runtime_state=state, runtime_facts=facts, system_prompt=system_prompt,
+            runtime_state=request_state, runtime_facts=facts, system_prompt=system_prompt,
             execution_context=execution_context,
             task_prompt=task_prompt, model_configuration=configuration,
             observations=tuple(LammpsAgentObservation(item.exchange, item.payload) for item in prefix),
@@ -659,13 +692,18 @@ def _verify_rejections(rejections, *, turns, facts, configuration, system_prompt
                 return value.response_payload
         try:
             CanonicalLammpsAgentModel(RetainedResponse()).decide(request)
-        except LammpsAgentModelAdapterError as error:
+        except LammpsAgentDecisionError as error:
             if (error.reason_code != value.failure.reason_code
                     or error.action_payload != value.action_payload
+                    or (value.validation_issue is not None and error.validation_issue != value.validation_issue)
                     or error.provider_request != value.failure.provider_request
                     or error.provider_response != value.failure.provider_response
                     or error.input_tokens != value.failure.input_tokens
-                    or error.output_tokens != value.failure.output_tokens):
+                    or error.output_tokens != value.failure.output_tokens
+                    or (value.action_payload is None and (
+                        error.http_status != value.failure.http_status
+                        or error.provider_attempts != value.failure.provider_attempts
+                        or error.response_payload != value.response_payload))):
                 raise LammpsAgentControllerPackageError('rejection source replay disagrees') from error
         else:
             raise LammpsAgentControllerPackageError('rejected action is valid during replay')
@@ -943,6 +981,8 @@ def verify_lammps_agent_controller_package(
             LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
             LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
             LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06,
+            LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07,
+            LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08,
         }:
             raise LammpsAgentControllerPackageError(
                 "controller result schema is invalid"
@@ -954,6 +994,8 @@ def verify_lammps_agent_controller_package(
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08,
     }:
         model_failure_payload = _regular(
             root / "model-failure.json", "model failure evidence"
@@ -962,7 +1004,7 @@ def verify_lammps_agent_controller_package(
             model_failure_payload,
             expected_schema=(
                 LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V03
-                if package_schema in {LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05, LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06}
+                if package_schema in {LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05, LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06, LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07, LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08}
                 else LAMMPS_AGENT_MODEL_FAILURE_SCHEMA_V02
                 if package_schema
                 in {
@@ -1040,8 +1082,13 @@ def verify_lammps_agent_controller_package(
         transcript_payload, exchanges=exchanges
     )
     rejections = _read_rejections(root)
-    if bool(rejections) != (package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06):
+    if package_schema != LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08 and bool(rejections) != (package_schema in {LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06, LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07}):
         raise LammpsAgentControllerPackageError('rejection schema or inventory disagrees')
+    if package_schema != LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08 and (any(item.action_payload is None for item in rejections)
+            != (package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07)):
+        raise LammpsAgentControllerPackageError('format rejection requires its explicit package schema')
+    if (contract.action_limit is None) != (package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08):
+        raise LammpsAgentControllerPackageError('testing count policy requires its explicit package schema')
     _verify_rejections(rejections, turns=turns, facts=facts, configuration=configuration,
                        system_prompt=system_prompt, task_prompt=task_prompt,
                        execution_context=execution_context)
@@ -1049,6 +1096,8 @@ def verify_lammps_agent_controller_package(
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08,
     }:
         checkpoint_turns, pending = _read_checkpoints(
             root, allow_pending=False
@@ -1080,14 +1129,19 @@ def verify_lammps_agent_controller_package(
         "total_calls",
         "transcript_sha256",
     }
-    if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06:
+    if package_schema in {LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06, LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07, LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08}:
         fields.update({'decision_limit', 'rejected_decision_count', 'decision_attempt_count'})
+    if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08:
+        fields.add('count_policy')
+        fields.add('final_elapsed_wall_time_seconds')
     if package_schema in {
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V02,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V03,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
         LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07,
+        LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08,
     }:
         fields.add("model_failure_sha256")
     if not isinstance(document, dict) or set(document) != fields:
@@ -1111,6 +1165,8 @@ def verify_lammps_agent_controller_package(
             model_failure=model_failure,
             rejections=rejections,
             decision_limit=document.get('decision_limit'),
+            count_policy=document.get('count_policy', 'bounded-v0.1'),
+            final_elapsed_wall_time_seconds=document.get('final_elapsed_wall_time_seconds'),
         )
     except (TypeError, ValueError) as exc:
         raise LammpsAgentControllerPackageError(
@@ -1150,6 +1206,8 @@ def verify_lammps_agent_controller_package(
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08,
             }
             and model_failure is not None
             else 0
@@ -1165,6 +1223,8 @@ def verify_lammps_agent_controller_package(
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08,
             }
             and model_failure is not None
             else 0
@@ -1177,6 +1237,8 @@ def verify_lammps_agent_controller_package(
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V04,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05,
                 LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07,
+                LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08,
             }
             and (
                 (controller.reason == "model-decision-unavailable")
@@ -1204,11 +1266,18 @@ def verify_lammps_agent_controller_package(
         )
     if controller.reason == "workflow-time-limit-reached" and (
         controller.disposition is not LammpsAgentControllerDisposition.INCOMPLETE
-        or max([state.elapsed_wall_time_seconds] + [r.elapsed_wall_time_seconds for r in rejections])
-        < lammps_workflow_tool_contract().wall_time_limit_seconds
+        or (controller.final_elapsed_wall_time_seconds if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08
+            else max([state.elapsed_wall_time_seconds] + [r.elapsed_wall_time_seconds for r in rejections]))
+        < contract.wall_time_limit_seconds
     ):
         raise LammpsAgentControllerPackageError("controller budget expiry disagrees")
-    if rejections:
+    if package_schema == LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08:
+        if (controller.count_policy != 'time-bounded-v0.1' or controller.decision_limit is not None
+                or any(item.decision_limit is not None for item in rejections)
+                or controller.final_elapsed_wall_time_seconds < max([state.elapsed_wall_time_seconds] + [r.elapsed_wall_time_seconds for r in rejections])
+                or controller.reason == 'agent-turn-limit-reached'):
+            raise LammpsAgentControllerPackageError('time-bounded count policy disagrees')
+    elif rejections:
         count = len(turns) + len(rejections) + (1 if model_failure is not None else 0)
         if (type(controller.decision_limit) is not int
                 or not 1 <= controller.decision_limit <= lammps_workflow_tool_contract().action_limit
@@ -1420,7 +1489,9 @@ def run_lammps_agent_controller_package(
         tool_journal_sha256=hashlib.sha256(journal_payload).hexdigest(),
         transcript_sha256=hashlib.sha256(transcript_payload).hexdigest(),
         model_failure_sha256=hashlib.sha256(model_failure_payload).hexdigest(),
-        package_schema=(LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06 if controller.rejections
+        package_schema=(LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V08 if controller.count_policy == 'time-bounded-v0.1'
+                        else LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V07 if any(item.action_payload is None for item in controller.rejections)
+                        else LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V06 if controller.rejections
                         else LAMMPS_AGENT_CONTROLLER_PACKAGE_SCHEMA_V05),
     )
     _write_or_require(partial / "controller-result.json", result_payload)

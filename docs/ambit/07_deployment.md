@@ -1,5 +1,20 @@
 # AMBIT Deployment Design
 
+## Independent policy entry points — 2026-11-19
+
+For repeated agents, invoke `lammps_agentic_diagnostic_v01.yml` (prepare only), then
+`lammps_agentic_run_v01.yml` (release once). Deterministic controls have separate
+`lammps_deterministic_diagnostic_v01.yml` and `lammps_deterministic_run_v01.yml`
+entry points. All use `run_white_lion_ansible.sh` with the existing explicit
+login/eligible-compute inventory scope, fresh IDs/storage, exact runtime/provenance
+pins and operator-prearmed observer session. No direct SSH is needed.
+
+The entry point fixes `ambit_workflow_roles` to its one policy and rejects another
+selection. Configuration v0.3 records that selection; release requires the pinned
+configuration to agree. Existing paired scripts remain available for deliberately
+requested paired checks. Shared code does not launch an unselected controller.
+Do not reuse storage configurations whose old streams were retired.
+
 ## Thirty-attempt development gate — 2026-11-19
 
 ```bash

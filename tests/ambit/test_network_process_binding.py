@@ -6,7 +6,9 @@ import json
 import pytest
 
 from src.ambit.network_operation_normalizer import normalize_network_operations
-from src.ambit.network_process_binding import bind_network_operations_to_processes
+from src.ambit.network_process_binding import (
+    bind_network_operations_to_processes, bind_selected_network_operations_to_processes,
+)
 from src.ambit.schemas.network_process_bindings import NetworkProcessBindingStatus
 from src.ambit.schemas.network_sensor_records import (
     NetworkOperation,
@@ -124,6 +126,28 @@ def test_collected_empty_network_stream_has_complete_empty_binding_set() -> None
     result = bind(())
     assert result.bindings == ()
     assert result.source_operation_stream_sha256 == "b" * 64
+
+
+def test_selected_network_operation_keeps_its_native_source_sequence():
+    from src.ambit.network_operation_normalizer import normalize_network_event
+
+    context = replace(_context(), boot_id=BOOT_ID)
+    event = NetworkSocketEvent(replace(_common(7), pid=1001, tgid=1001), 7, 99,
+        NetworkOperation.CONNECT, NetworkOperationOutcome.SUCCEEDED, 0, None,
+        _endpoint(b"192.0.2.10", 443), None, "sys_connect")
+    operation = normalize_network_event(run_id=projection().run_id, artifact_id='retained',
+                                        context=context, event=event)
+    with pytest.raises(ValueError, match="operation stream is invalid"):
+        bind((operation,))
+    def bind_selected(records):
+        return bind_selected_network_operations_to_processes(
+            operations=records, process_projection=projection(), process_records=process_stream())
+
+    binding, = bind_selected((operation,))
+    assert binding.operation_source_sequence == 7
+    assert binding.process_vertex_id == PROCESS_ID
+    with pytest.raises(ValueError, match="operation stream is invalid"):
+        bind_selected((operation, operation))
 
 
 def test_network_binding_storage_is_canonical_and_write_once(tmp_path) -> None:

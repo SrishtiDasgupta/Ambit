@@ -52,7 +52,9 @@ static int bpf_probe_read_user(void *dst,unsigned long size,const void *src) {
     if(src==NULL) return -1;
     memcpy(dst,src,size); return 0;
 }
-''' + function(source,'peer_failure_context_key') + '\n' + function(source,'note_peer_read_failure') + '\n' + function(source,'message_name_from_user').replace('= {};','= {0};') + r'''
+''' + '\n'.join(function(source, name) for name in (
+        'peer_failure_context_key', 'note_peer_context', 'note_peer_read_failure',
+    )) + '\n' + function(source,'message_name_from_user').replace('= {};','= {0};') + r'''
 int main(void) {
     struct pending_v03 p={0};
     struct user_msghdr_name_v03 header={0};

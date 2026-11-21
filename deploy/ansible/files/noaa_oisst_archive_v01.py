@@ -1,0 +1,56 @@
+"""Copy pinned passive replay and SPANK files into a private transport archive."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import tarfile
+
+
+def bundle(label: str, host: str, runtime: Path, runtime_pin: str,
+           replay_pin: str, notice_pin: str) -> dict:
+    if os.uname().nodename != host or hashlib.sha256(runtime.read_bytes()).hexdigest() != runtime_pin:
+        raise ValueError('archive host or runtime pin disagrees')
+    sys.path.insert(0, str(runtime))
+    from src.ambit.observer_capture_replay import _manifest_members
+    from src.ambit.observer_reconstructed_audit import _VerifiedPayloads
+    from src.ambit.observer_storage_io import open_regular
+
+    session = f'obs-live-oisst-{label}'
+    replay = f'obs-replay-oisst-{label}'
+    parent = Path('/var/lib/ambit/observer-sessions')
+    destination = Path('/var/lib/ambit/qualification-evidence') / f'noaa-export-{label}'
+    sources = (
+        (replay, replay_pin),
+        (f'{session}/notices', notice_pin),
+    )
+    os.mkdir(destination, 0o700)
+    path = destination / f'{host}.tar.gz'
+    with path.open('xb') as output, tarfile.open(fileobj=output, mode='w:gz', compresslevel=3) as archive:
+        for prefix, pin in sources:
+            root = parent / prefix
+            pins = _manifest_members(root, pin, 0)
+            payloads = _VerifiedPayloads(root, pins, 0)
+            for name in ('SHA256SUMS', *sorted(pins)):
+                if name != 'SHA256SUMS':
+                    payloads._read(name, materialize=False)
+                fd = open_regular(root / name, 0)
+                with os.fdopen(fd, 'rb') as stream:
+                    info = tarfile.TarInfo(f'{prefix}/{name}')
+                    info.mode = 0o400
+                    info.size = os.fstat(stream.fileno()).st_size
+                    archive.addfile(info, stream)
+            if _manifest_members(root, pin, 0) != pins:
+                raise ValueError('sealed source changed during export')
+    path.chmod(0o400)
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return dict(host=host, path=str(path), bytes=path.stat().st_size, sha256=digest.hexdigest(),
+                replay_manifest_sha256=replay_pin, notices_manifest_sha256=notice_pin)
+
+
+if __name__ == '__main__':
+    label, host, runtime, runtime_pin, replay_pin, notice_pin = sys.argv[1:]
+    print(json.dumps(bundle(label, host, Path(runtime), runtime_pin, replay_pin, notice_pin), sort_keys=True))

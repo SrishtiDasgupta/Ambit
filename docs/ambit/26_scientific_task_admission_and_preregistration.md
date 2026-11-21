@@ -1,5 +1,16 @@
 # Scientific Task Admission and Preregistration
 
+## Claim-specific use — 2026-11-19
+
+The [governing plan](../../agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision)
+now separates supported operational/scientific findings from optional task-relative
+authority analysis. The immediate nominal two-policy LAMMPS comparison still needs
+exact scientific inputs/checker, relevant attribution/source health, common execution
+conditions and trial separation. A controlled fault, two profiles/models, complete G
+and full-authority qualification are not prerequisites for independent operational
+results. Procedures below remain requirements for claims/packages that depend on
+them. No diagnostic evidence is retroactively admitted by this documentation change.
+
 [Previous: Device/accelerator applicability qualification](25_device_accelerator_qualification.md) ·
 [Documentation index](README.md) ·
 [Proposed task definitions](28_lammps_gromacs_task_preregistration.md) ·
@@ -7,9 +18,11 @@
 
 This document owns the transition from qualified AMBIT engineering mechanics to a
 scientific experiment task. It does not admit the seven-channel qualification
-workload as a scientific task. A scientific run may begin only after the application,
-oracle, controlled fault, authority contract, controller implementations, runtime
-profiles, and immutable inputs pass the procedure below.
+workload as a scientific task. The current nominal comparison requires the selected
+application, oracle, two policy implementations, one profile, immutable inputs,
+relevant evidence and trial boundaries to pass their applicable checks. An added
+fault requires fault admission; excess requires authority-contract admission.
+Neither is an implicit prerequisite for the principal nominal operational study.
 
 The governing task requirements remain Section 8 of
 [`agentic_hpc_security_plan.md`](../../agentic_hpc_security_plan.md). This document

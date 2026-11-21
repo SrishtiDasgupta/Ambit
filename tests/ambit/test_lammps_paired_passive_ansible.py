@@ -33,6 +33,7 @@ def test_configuration_reaches_real_passive_decoder_with_no_legacy_fallback():
     expression = next(t['ansible.builtin.copy']['content'] for t in tasks
                       if t['name'] == 'Freeze the paired launch configuration')
     env = NativeEnvironment()
+    env.filters['bool'] = bool  # Inputs in this rendering test are actual booleans.
     env.filters['to_json'] = lambda value, **kwargs: json.dumps(value, **kwargs)
     rendered = env.from_string(expression).render(
         ambit_pair_id=cfg['pair_id'], pair_assets=cfg['asset_root'], pair_data=cfg['data_root'],
@@ -41,7 +42,8 @@ def test_configuration_reaches_real_passive_decoder_with_no_legacy_fallback():
         ambit_pair_api_key_file=cfg['api_key_file'])
     actual = rendered if isinstance(rendered, dict) else json.loads(rendered)
     pair.validate_configuration(actual)
-    assert actual == cfg
+    assert actual == {**cfg, 'agent_interface': 'command-capable',
+                      'development_provider_recovery': False}
 
 
 def test_prepare_only_is_default_and_uncertain_launch_is_never_retried():

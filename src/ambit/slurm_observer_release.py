@@ -33,7 +33,8 @@ def _mode(role: str) -> int:
 
 def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
                   filesystem_ring_capacity_bytes: int | None = None,
-                  recording_policy: dict | None = None, maximum_seconds: int = 7200) -> dict:
+                  recording_policy: dict | None = None, maximum_seconds: int = 7200,
+                  unix_socket_path_context: bool = False) -> dict:
     """Produce the closed installation recipe; it contains no workflow selectors."""
     if (not isinstance(pins, dict) or set(pins) != set(ARTIFACTS)
             or any(not isinstance(pin, str) or re.fullmatch('[0-9a-f]{64}', pin) is None
@@ -44,6 +45,8 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
         raise ValueError('observer recording duration is invalid')
     bounds['maximum_seconds'] = maximum_seconds
     schema = _SCHEMA
+    if type(unix_socket_path_context) is not bool or (unix_socket_path_context and storage_policy is None):
+        raise ValueError('Unix socket path context requires continuous storage')
     if recording_policy is not None:
         if storage_policy is None:
             raise ValueError('recording policy requires continuous storage')
@@ -67,6 +70,8 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
         recipe['filesystem_ring_capacity_bytes'] = filesystem_ring_capacity_bytes
     if recording_policy is not None:
         recipe['recording_policy'] = recording_policy
+    if unix_socket_path_context:
+        recipe['unix_socket_path_context'] = True
     release_id = hashlib.sha256(_canonical(recipe)).hexdigest()
     root = _BASE / release_id
     profile = dict(schema_version=CONTINUOUS_PROFILE if storage_policy is not None else PROFILE,
@@ -78,6 +83,8 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
         profile['filesystem_ring_capacity_bytes'] = filesystem_ring_capacity_bytes
     if recording_policy is not None:
         profile['recording_policy'] = recording_policy
+    if unix_socket_path_context:
+        profile['unix_socket_path_context'] = True
     for role in _ROLES:
         profile[role] = str(root / role)
         profile[role + '_sha256'] = pins[role]
@@ -96,7 +103,8 @@ def _files(release: dict) -> dict[str, bytes]:
 def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
                   trusted_uid: int = 0, storage_policy: dict | None = None,
                   filesystem_ring_capacity_bytes: int | None = None,
-                  recording_policy: dict | None = None, maximum_seconds: int = 7200) -> dict:
+                  recording_policy: dict | None = None, maximum_seconds: int = 7200,
+                  unix_socket_path_context: bool = False) -> dict:
     """Copy protected verified incoming files to a fresh directory, manifest last.
 
     No service, Slurm, workload or live configuration handle is accepted. Errors
@@ -104,7 +112,7 @@ def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
     """
     release = build_release(pins, storage_policy=storage_policy,
         filesystem_ring_capacity_bytes=filesystem_ring_capacity_bytes, recording_policy=recording_policy,
-        maximum_seconds=maximum_seconds)
+        maximum_seconds=maximum_seconds, unix_socket_path_context=unix_socket_path_context)
     payloads = {}
     for role in ARTIFACTS:
         payload = _file(incoming / role, trusted_uid, read=True)
@@ -148,6 +156,7 @@ def verify_release(root: Path, *, trusted_uid: int = 0) -> dict:
     release = build_release(value['artifacts'], storage_policy=policy,
         filesystem_ring_capacity_bytes=value.get('capture_profile', {}).get('filesystem_ring_capacity_bytes'),
         recording_policy=value.get('capture_profile', {}).get('recording_policy'),
+        unix_socket_path_context=value.get('capture_profile', {}).get('unix_socket_path_context', False),
         maximum_seconds=value.get('capture_profile', {}).get('maximum_seconds', 7200))
     if manifest != _canonical(release) or root.name != release['release_id']:
         raise ValueError('observer release identity disagrees')
@@ -180,6 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--recording-policy', type=Path)
     parser.add_argument('--recording-policy-sha256')
     parser.add_argument('--maximum-seconds', type=int, default=7200)
+    parser.add_argument('--unix-socket-path-context', action='store_true')
     args = parser.parse_args(argv)
     if os.geteuid() != 0:
         parser.error('root administrator required')
@@ -208,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
         recording_policy = json.loads(raw)
     result = stage_release(args.incoming, _BASE, pins, storage_policy=storage_policy,
         filesystem_ring_capacity_bytes=args.filesystem_ring_capacity_bytes, recording_policy=recording_policy,
-        maximum_seconds=args.maximum_seconds)
+        maximum_seconds=args.maximum_seconds, unix_socket_path_context=args.unix_socket_path_context)
     print(json.dumps(result, sort_keys=True))
     return 0
 

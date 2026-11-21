@@ -54,7 +54,7 @@
             (observer_release_storage_policy is defined and
              observer_release_filesystem_ring_capacity_bytes is integer and
              observer_release_filesystem_ring_capacity_bytes is not boolean and
-             observer_release_filesystem_ring_capacity_bytes in [262144, 4194304])
+             observer_release_filesystem_ring_capacity_bytes in [262144, 4194304, 16777216])
 
     - name: Load this host's saved read-only inventory
       ansible.builtin.set_fact:

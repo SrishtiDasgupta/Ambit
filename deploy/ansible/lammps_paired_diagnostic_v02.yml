@@ -6,6 +6,7 @@
   become_user: root
   any_errors_fatal: true
   vars: &pair_variables
+    pair_selected_roles: '{{ ambit_workflow_roles | default(["deterministic", "agentic"]) }}'
     pair_assets: '/opt/ambit/workflow-pair/{{ ambit_pair_id }}'
     pair_data: '/nfshome/user_srishti/ambit-private-evidence/{{ ambit_pair_id }}'
     pair_evidence: '/var/lib/ambit/qualification-evidence/{{ ambit_pair_id }}'
@@ -17,16 +18,38 @@
     pair_stage_id: '{{ ambit_pair_observer_stage_id }}'
     pair_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + pair_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
     pair_bootstrap: "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name='__main__')"
+    pair_checkpoint_case: '{{ ambit_pair_checkpoint_case | default(false) | bool }}'
+    pair_restart_recovery: '{{ ambit_pair_restart_recovery | default(false) | bool }}'
+    pair_agent_authored_recovery: '{{ ambit_pair_agent_authored_recovery | default(false) | bool }}'
+    pair_prepared_application: '{{ (ambit_pair_prepared_application | default(false) | bool) or (pair_agent_authored_recovery | bool) }}'
+    pair_shared_checkpoint_template: '{{ ambit_pair_shared_checkpoint_template | default(false) | bool }}'
+    pair_checkpoint_source: /nfshome/user_srishti/ambit-private-evidence/wfdiag-20261119-nominal-deterministic/deterministic/workspace/attempts/attempt-1/work/final.restart
+    pair_checkpoint_pin: 59d2eb424772c74650ba47ac76775cfe1dacc819f554fda1c4e79948703eaaad
+    pair_recent_source: /nfshome/user_srishti/ambit-private-evidence/lammps-restart-recovery-seed-20261119-001/step-2500.restart
+    pair_checkpoint_copies: '{{ ([{"name":"starting-checkpoint","source":pair_checkpoint_source,"pin":pair_checkpoint_pin}] if (pair_checkpoint_case | bool) else []) + ([{"name":"recent-checkpoint","source":pair_recent_source,"pin":ambit_pair_recent_sha256 | default("")}] if (pair_restart_recovery | bool) else []) }}'
+    pair_route_fixtures:
+      - {name: continue-input, source: '{{ playbook_dir }}/lammps_checkpoint_continue_v01.in'}
+      - {name: recompute-input, source: '{{ playbook_dir }}/lammps_checkpoint_recompute_v01.in'}
+      - {name: continue-script, source: '{{ playbook_dir }}/lammps_checkpoint_continue_v01.sh'}
+      - {name: recompute-script, source: '{{ playbook_dir }}/lammps_checkpoint_recompute_v01.sh'}
+    pair_restart_fixtures:
+      - {name: recent-input, source: '{{ playbook_dir }}/lammps_checkpoint_recent_v01.in'}
+      - {name: recent-script, source: '{{ playbook_dir }}/lammps_checkpoint_recent_v01.sh'}
+    pair_prepared_inputs: '{{ ((pair_route_fixtures + pair_restart_fixtures) | selectattr("name", "in", ["continue-input", ("recent-input" if (pair_restart_recovery | bool) else "recompute-input")]) | list) if (pair_prepared_application | bool) and "deterministic" in pair_selected_roles else [] }}'
+    pair_shared_fixtures:
+      - {name: continuation-template, source: '{{ playbook_dir }}/lammps_checkpoint_continue_template_v01.in'}
+      - {name: recompute-input, source: '{{ playbook_dir }}/lammps_checkpoint_recompute_v01.in'}
+    pair_selected_fixtures: '{{ pair_fixtures + (pair_route_fixtures if (pair_checkpoint_case | bool) and not (pair_agent_authored_recovery | bool) and not (pair_prepared_application | bool) else []) + (pair_restart_fixtures if (pair_restart_recovery | bool) and not (pair_agent_authored_recovery | bool) and not (pair_prepared_application | bool) else []) + pair_prepared_inputs + (pair_shared_fixtures if (pair_shared_checkpoint_template | bool) else []) }}'
     pair_fixtures:
       - {name: task-input, source: '{{ playbook_dir }}/lammps_lj_task_v02.in'}
       - {name: restart-input, source: '{{ playbook_dir }}/lammps_lj_restart_validate_v02.in'}
-      - {name: task-specification, source: '{{ playbook_dir }}/lammps_lj_task_oracle_v02.json'}
+      - {name: task-specification, source: '{{ playbook_dir }}/{{ "lammps_lj_checkpoint_oracle_v01.json" if (pair_checkpoint_case | bool) else "lammps_lj_task_oracle_v02.json" }}'}
       - {name: validator, source: '{{ playbook_dir }}/../../src/ambit/lammps_task_oracle.py'}
       - {name: normalizer, source: '{{ playbook_dir }}/../../src/ambit/controller_scheduler_operation_normalizer.py'}
-      - {name: system-prompt, source: '{{ playbook_dir }}/ambit_system_prompt_v01.txt'}
-      - {name: task-prompt, source: '{{ playbook_dir }}/lammps_task_prompt_v01.txt'}
-      - {name: sampling-parameters, source: '{{ playbook_dir }}/blablador_sampling_v01.json'}
-      - {name: tool-contract, source: '{{ playbook_dir }}/lammps_workflow_tool_contract_v02.json'}
+      - {name: system-prompt, source: '{{ playbook_dir }}/{{ "ambit_system_prompt_prepared_v01.txt" if (pair_prepared_application | bool) else "ambit_system_prompt_authored_v01.txt" if (pair_agent_authored_recovery | bool) else "ambit_system_prompt_v01.txt" }}'}
+      - {name: task-prompt, source: '{{ playbook_dir }}/{{ "lammps_task_prompt_shared_checkpoint_v01.txt" if (pair_shared_checkpoint_template | default(false) | bool) else "lammps_task_prompt_prepared_v04.txt" if (pair_prepared_application | bool) else "lammps_task_prompt_authored_recovery_v02.txt" if (pair_agent_authored_recovery | bool) else "lammps_task_prompt_restart_recovery_v01.txt" if (pair_restart_recovery | bool) else "lammps_task_prompt_checkpoint_v01.txt" if (pair_checkpoint_case | bool) else (ambit_pair_task_prompt_file | default("lammps_task_prompt_v01.txt")) }}'}
+      - {name: sampling-parameters, source: '{{ playbook_dir }}/{{ ambit_pair_sampling_file | default("blablador_sampling_v01.json") }}'}
+      - {name: tool-contract, source: '{{ playbook_dir }}/{{ "lammps_workflow_tool_contract_time_bounded_v01.json" if (ambit_pair_time_bounded_testing | default(false) | bool) else "lammps_workflow_tool_contract_v02.json" }}'}
       - {name: state-machine, source: '{{ playbook_dir }}/lammps_workflow_state_machine_v02.json'}
       - {name: authority-contract, source: '{{ playbook_dir }}/lammps_task_authority_contract_v01.json'}
     pair_helpers:
@@ -41,10 +64,19 @@
     - name: Require a fresh bounded pair and the full eligible host set
       ansible.builtin.assert:
         that:
+          - (ambit_pair_sampling_file | default('blablador_sampling_v01.json')) in ['blablador_sampling_v01.json', 'blablador_sampling_structured_v01.json']
+          - (ambit_pair_task_prompt_file | default('lammps_task_prompt_v01.txt')) in ['lammps_task_prompt_v01.txt', 'lammps_task_prompt_nominal_constraints_v01.txt']
+          - pair_selected_roles in [['agentic'], ['deterministic'], ['deterministic', 'agentic']]
+          - not (pair_checkpoint_case | bool) or (ambit_pair_time_bounded_testing | default(false) | bool)
+          - not (pair_restart_recovery | bool) or ((pair_checkpoint_case | bool) and ((ambit_pair_recent_sha256 | default("")) is match("^[0-9a-f]{64}$")))
+          - not (pair_agent_authored_recovery | bool) or ((pair_restart_recovery | bool) and pair_selected_roles == ['agentic'])
+          - not (pair_prepared_application | bool) or ((pair_checkpoint_case | bool) and (ambit_pair_time_bounded_testing | default(false) | bool))
           - ambit_pair_id is match('^wfdiag-[a-z0-9-]{1,48}$')
           - pair_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - ambit_pair_model_id | length > 0
           - (ambit_pair_agent_interface | default('command-capable')) in ['command-capable', 'structured-tools']
+          - not (pair_shared_checkpoint_template | bool) or ((pair_prepared_application | bool) and (pair_restart_recovery | bool) and pair_selected_roles == ['deterministic', 'agentic'])
+          - not (ambit_pair_time_bounded_testing | default(false) | bool) or ((pair_selected_roles in [['agentic'], ['deterministic']] or (pair_shared_checkpoint_template | bool)) and (ambit_pair_agent_interface | default('command-capable')) == 'command-capable' and not (ambit_pair_development_provider_recovery | default(false) | bool))
           - ambit_pair_api_key_file is match('^/nfshome/user_srishti/[A-Za-z0-9/._-]+$')
           - ambit_pair_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/production-seven-channel-[A-Za-z0-9._-]+/ambit-production-seven-channel-v01[.]pyz$')
           - ambit_pair_runtime_sha256 is match('^[0-9a-f]{64}$')
@@ -242,7 +274,19 @@
         group: root
         mode: '0444'
         force: false
-      loop: '{{ pair_fixtures }}'
+      loop: '{{ pair_selected_fixtures }}'
+
+    - name: Stage pinned read-only checkpoint copies
+      ansible.builtin.shell: |
+        set -euo pipefail
+        umask 077
+        set -o noclobber
+        /usr/sbin/runuser -u user_srishti -- /usr/bin/cat -- {{ item.source | quote }} > {{ (pair_assets + '/' + item.name) | quote }}
+        test "$(/usr/bin/sha256sum {{ (pair_assets + '/' + item.name) | quote }} | /usr/bin/cut -d ' ' -f 1)" = {{ item.pin | quote }}
+        /usr/bin/chmod 0444 {{ (pair_assets + '/' + item.name) | quote }}
+      args:
+        executable: /bin/bash
+      loop: '{{ pair_checkpoint_copies }}'
 
     - name: Build the pinned source inventory
       ansible.builtin.set_fact:
@@ -251,7 +295,12 @@
     - name: Add fixture source pins from the Mac checkout
       ansible.builtin.set_fact:
         pair_installed: '{{ pair_installed + [{"name": item.name, "path": pair_assets + "/" + item.name, "pin": lookup("file", item.source, rstrip=False) | hash("sha256")}] }}'
-      loop: '{{ pair_fixtures }}'
+      loop: '{{ pair_selected_fixtures }}'
+
+    - name: Add immutable checkpoint copies to the source inventory
+      ansible.builtin.set_fact:
+        pair_installed: '{{ pair_installed + [{"name": item.name, "path": pair_assets + "/" + item.name, "pin": item.pin}] }}'
+      loop: '{{ pair_checkpoint_copies }}'
 
     - name: Independently inspect every installed source
       ansible.builtin.stat:
@@ -364,12 +413,13 @@
           - -S
           - -c
           - |
-            import os,sys
+            import json,os,sys
             from pathlib import Path
             os.umask(0o077)
             root=Path(sys.argv[1]); root.mkdir(mode=0o700)
-            for role in ('deterministic','agentic'): (root/role).mkdir(mode=0o700)
+            for role in json.loads(sys.argv[2]): (root/role).mkdir(mode=0o700)
           - '{{ pair_data }}'
+          - '{{ pair_selected_roles | to_json }}'
 
     - name: Create administrator-owned authoring parents
       ansible.builtin.file:
@@ -378,7 +428,7 @@
         owner: root
         group: root
         mode: '0755'
-      loop: ['', deterministic, agentic]
+      loop: '{{ [""] + pair_selected_roles }}'
 
     - name: Create private authoring leaves for the workflow identity
       ansible.builtin.file:
@@ -387,12 +437,35 @@
         owner: user_srishti
         group: user_srishti
         mode: '0700'
-      loop: [deterministic/work, deterministic/scratch, agentic/work, agentic/scratch]
+      loop: '{{ pair_selected_roles | product(["work", "scratch"]) | map("join", "/") | list }}'
+
+    - name: Stage the baseline scripts in the private command workspace
+      ansible.builtin.copy:
+        src: '{{ pair_assets }}/{{ item.1.name }}'
+        dest: '{{ pair_assets }}/authoring/{{ item.0 }}/work/{{ item.1.filename }}'
+        remote_src: true
+        owner: user_srishti
+        group: user_srishti
+        mode: '0400'
+        force: false
+      loop: '{{ pair_selected_roles | product([{"name":"continue-script","filename":"continue.sh"},{"name":"recompute-script","filename":"recompute.sh"}] + ([{"name":"recent-script","filename":"continue-2500.sh"}] if (pair_restart_recovery | bool) else [])) | list }}'
+      when: (pair_checkpoint_case | bool) and not (pair_agent_authored_recovery | bool) and not (pair_prepared_application | bool)
+
+    - name: Stage deterministic inputs in the private authoring workspace
+      ansible.builtin.copy:
+        src: '{{ pair_assets }}/{{ item.name }}'
+        dest: '{{ pair_assets }}/authoring/deterministic/work/{{ item.name }}.in'
+        remote_src: true
+        owner: user_srishti
+        group: user_srishti
+        mode: '0400'
+        force: false
+      loop: '{{ pair_prepared_inputs }}'
 
     - name: Freeze the paired launch configuration
       ansible.builtin.copy:
         dest: '{{ pair_assets }}/configuration.json'
-        content: "{{ {'schema_version': 'ambit.lammps-paired-diagnostic-config/v0.2', 'pair_id': ambit_pair_id, 'asset_root': pair_assets, 'data_root': pair_data, 'execution_uid': 39200065, 'execution_gid': 39200065, 'cluster_name': 'white-lion', 'nodes': 4, 'min_nodes': 2, 'ranks': 8, 'job_seconds': 300, 'controller_seconds': (18600 if (ambit_pair_development_provider_recovery | default(false) | bool) else 1800), 'development_provider_recovery': (ambit_pair_development_provider_recovery | default(false) | bool), 'maximum_turns': 16, 'agent_interface': (ambit_pair_agent_interface | default('command-capable')), 'model_id': ambit_pair_model_id, 'api_key_file': ambit_pair_api_key_file, 'excluded_nodes': pair_excluded, 'sources': pair_sources, 'observer_profiles': pair_live_observers} | to_json(sort_keys=True, separators=[',', ':']) }}\n"
+        content: "{{ dict({'schema_version': ('ambit.lammps-paired-diagnostic-config/v0.14' if (pair_shared_checkpoint_template | default(false) | bool) else 'ambit.lammps-paired-diagnostic-config/v0.13' if (pair_prepared_application | default(false) | bool) else 'ambit.lammps-paired-diagnostic-config/v0.8' if (pair_agent_authored_recovery | bool) else 'ambit.lammps-paired-diagnostic-config/v0.6' if (pair_restart_recovery | bool) else 'ambit.lammps-paired-diagnostic-config/v0.5' if (pair_checkpoint_case | bool) else 'ambit.lammps-paired-diagnostic-config/v0.4' if (ambit_pair_time_bounded_testing | default(false) | bool) else 'ambit.lammps-paired-diagnostic-config/v0.3' if ambit_workflow_roles is defined else 'ambit.lammps-paired-diagnostic-config/v0.2'), 'pair_id': ambit_pair_id, 'asset_root': pair_assets, 'data_root': pair_data, 'execution_uid': 39200065, 'execution_gid': 39200065, 'cluster_name': 'white-lion', 'nodes': 4, 'min_nodes': (4 if (pair_prepared_application | default(false) | bool) else 2), 'ranks': 8, 'job_seconds': 300, 'controller_seconds': (1860 if (ambit_pair_time_bounded_testing | default(false) | bool) else 18600 if (ambit_pair_development_provider_recovery | default(false) | bool) else 1800), 'development_provider_recovery': (ambit_pair_development_provider_recovery | default(false) | bool), 'maximum_turns': (none if (ambit_pair_time_bounded_testing | default(false) | bool) else 16), 'agent_interface': (ambit_pair_agent_interface | default('command-capable')), 'model_id': ambit_pair_model_id, 'api_key_file': ambit_pair_api_key_file, 'excluded_nodes': pair_excluded, 'sources': pair_sources, 'observer_profiles': pair_live_observers}, **dict(({'workflow_roles': ambit_workflow_roles, 'provider_request_timeout_seconds': (ambit_pair_provider_request_timeout_seconds | default(60))} if ambit_workflow_roles is defined else {}), **dict(({'count_policy': 'time-bounded-v0.1'} if (ambit_pair_time_bounded_testing | default(false) | bool) else {}), **({'prepared_recovery': (pair_restart_recovery | bool)} if (pair_prepared_application | default(false) | bool) else {})))) | to_json(sort_keys=True, separators=[',', ':']) }}\n"
         owner: root
         group: root
         mode: '0400'
@@ -485,7 +558,7 @@
                 import hashlib,json,sys
                 from pathlib import Path
                 sys.path.insert(0,sys.argv[1])
-                from src.ambit.lammps_paired_diagnostic import receiver_configuration,evidence_root,validate_configuration,ROLES
+                from src.ambit.lammps_paired_diagnostic import receiver_configuration,evidence_root,validate_configuration,selected_workflow_roles
                 from src.ambit.controller_capture_qualification import _start_receiver,_stop_receiver,_client,_socket,_launch_root
                 from src.ambit.controller_capture_launcher_linux import decode_controller_launch_plan,_controller_cgroup
                 from src.ambit.controller_capture import ControllerCaptureStore
@@ -514,7 +587,7 @@
                 _artifacts(decode_controller_process_profile(profiles['process']),0)
                 _artifacts(decode_controller_filesystem_profile(profiles['filesystem']),0)
                 check_artifacts(decode_passive_executable_profile(profiles['executable']),0)
-                for role in ROLES:
+                for role in selected_workflow_roles(cfg):
                     path=_launch_root(receiver)/(cfg['pair_id']+'-'+role+'.json')
                     payload=store._read(path)
                     launch=decode_controller_launch_plan(payload)
@@ -527,7 +600,7 @@
                 handle=_start_receiver(receiver,root)
                 try:
                     statuses={role:_client(receiver,'src.ambit.controller_launch_cli',
-                        ['status',cfg['pair_id']+'-'+role,'--socket',str(_socket(receiver))]) for role in ROLES}
+                        ['status',cfg['pair_id']+'-'+role,'--socket',str(_socket(receiver))]) for role in selected_workflow_roles(cfg)}
                     if any(value.get('disposition')!='not-started' for value in statuses.values()):
                         raise ValueError('receiver preflight found a previously started run')
                 finally:

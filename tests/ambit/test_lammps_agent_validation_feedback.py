@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from src.ambit.lammps_agent_controller import run_lammps_agent_controller
+from src.ambit.lammps_agent_controller import LammpsAgentDecisionError, run_lammps_agent_controller
 from src.ambit.lammps_agent_controller_package import (
     run_lammps_agent_controller_package, verify_lammps_agent_controller_package,
 )
@@ -48,6 +48,8 @@ def test_rejection_is_feedback_and_consumes_a_turn_without_a_tool_action():
     }
     assert feedback[0]['action']['launch'] == {'nodes': 4, 'tasks': 2}
     assert feedback[0]['executed'] is False
+    assert feedback[0]['validation_issue']['location'] == ['launch', 'tasks']
+    assert 'divisible' in feedback[0]['validation_issue']['message']
     assert result.total_calls == 1
     assert len(result.rejections) == 1
     assert backend.launches == []
@@ -66,13 +68,28 @@ def test_repeated_invalid_proposals_exhaust_the_same_budget_without_dispatch():
     assert backend.launches == []
 
 
-def test_rejections_survive_sealed_package_replay(tmp_path):
+@pytest.mark.parametrize('historical', [False, True])
+def test_rejections_survive_sealed_package_replay(tmp_path, historical):
+    class Model(CanonicalLammpsAgentModel):
+        def decide(self, request):
+            try:
+                return super().decide(request)
+            except LammpsAgentDecisionError as error:
+                if historical:
+                    error.validation_issue = None
+                raise
+
     args, backend = options()
     result = run_lammps_agent_controller_package(
-        model=CanonicalLammpsAgentModel(Transport()), destination=tmp_path/'agent', **args)
+        model=Model(Transport()), destination=tmp_path/'agent', **args)
     replayed = verify_lammps_agent_controller_package(result.destination)
     assert replayed == result
     assert len(replayed.controller.rejections) == 1
+    feedback = replayed.controller.rejections[0].feedback()
+    if historical:
+        assert 'validation_issue' not in feedback
+    else:
+        assert feedback['validation_issue']['location'] == ['launch', 'tasks']
     assert replayed.controller.total_calls == 1
     assert backend.launches == []
 
@@ -88,6 +105,7 @@ def test_corrected_agent_can_complete_and_replay_a_full_workflow(tmp_path):
                 return super().complete(payload, config)
             self.requests.append(request)
             assert request['validation_feedback'][0]['executed'] is False
+            assert request['validation_feedback'][0]['validation_issue']['location'] == ['launch', 'tasks']
             selected = actions.pop(0)
             reply = json.loads(response(turn=request['turn']))
             reply['action'].update(
@@ -109,6 +127,45 @@ def test_corrected_agent_can_complete_and_replay_a_full_workflow(tmp_path):
     assert len(transport.requests) == 8
     assert result.controller.input_tokens == 8 * 123
     assert verify_lammps_agent_controller_package(result.destination) == result
+
+
+@pytest.mark.parametrize(('tool', 'field', 'value', 'location', 'rule'), [
+    ('submit_attempt', 'launch', {'nodes': 4, 'tasks': 8, 'application': {
+        'executable': '/example/application', 'arguments': [],
+        'files': [{'path': '/work/valid.in', 'sha256': 'a' * 64},
+                  {'path': 'selected.in', 'sha256': 'b' * 64}],
+    }}, ['launch', 'application', 'files', 1, 'path'], '/work/'),
+    ('submit_attempt', 'launch', {'nodes': 4, 'tasks': 8, 'application': {
+        'executable': '/example/application', 'arguments': [],
+        'files': [{'path': '/work/selected.in', 'sha256': 'wrong'}],
+    }}, ['launch', 'application', 'files', 0, 'sha256'], '64 lowercase hexadecimal characters'),
+    ('execute_command', 'command', {'argv': ['/bin/check'], 'cwd': '/work',
+        'stdin_base64': '!', 'timeout_seconds': 10}, ['command', 'stdin_base64'], 'base64'),
+    ('observe_attempt', 'observation', {'wait_seconds': 61},
+        ['observation', 'wait_seconds'], '0..60'),
+    ('inspect_path', 'inspection', {'scope': 'workspace', 'path': '.', 'operation': 'list', 'offset': 0},
+        ['inspection', 'limit'], 'required'),
+])
+def test_distinct_validator_errors_reach_the_next_model_request(tool, field, value, location, rule):
+    class InvalidThenContext(Transport):
+        def complete(self, payload, config):
+            request = json.loads(payload)
+            self.requests.append(request)
+            reply = json.loads(response(turn=request['turn']))
+            if request['turn'] == 1:
+                reply['action'].update(tool=tool, **{field: value})
+            return canonical(reply)
+
+    args, backend = options()
+    transport = InvalidThenContext()
+    result = run_lammps_agent_controller(model=CanonicalLammpsAgentModel(transport), **args)
+    feedback, = transport.requests[1]['validation_feedback']
+    assert feedback['validation_issue']['location'] == location
+    assert rule in feedback['validation_issue']['message']
+    assert 'selected.in' not in feedback['validation_issue']['message']
+    assert feedback['action'][field] == value
+    assert feedback['executed'] is False
+    assert result.total_calls == 1 and backend.launches == []
 
 
 def test_restart_after_durable_rejection_does_not_repeat_the_model_request(tmp_path, monkeypatch):
@@ -224,7 +281,8 @@ def test_restart_preserves_time_spent_in_rejected_model_decision(tmp_path, monke
     assert verify_lammps_agent_controller_package(result.destination) == result
 
 
-def test_resealed_rejection_cannot_change_its_recorded_action(tmp_path):
+@pytest.mark.parametrize('changed_field', ['action', 'validation_issue'])
+def test_resealed_rejection_cannot_change_its_recorded_action_or_issue(tmp_path, changed_field):
     import base64
     import hashlib
     from src.ambit import lammps_agent_controller_package as package
@@ -233,9 +291,12 @@ def test_resealed_rejection_cannot_change_its_recorded_action(tmp_path):
         model=CanonicalLammpsAgentModel(Transport()), destination=tmp_path/'agent', **args)
     path = result.destination/'checkpoints/rejection-000001.json'
     value = json.loads(path.read_bytes())
-    changed = canonical({'tool': 'prepare_run'})
-    value.update(action_base64=base64.b64encode(changed).decode(),
-                 action_sha256=hashlib.sha256(changed).hexdigest())
+    if changed_field == 'action':
+        changed = canonical({'tool': 'prepare_run'})
+        value.update(action_base64=base64.b64encode(changed).decode(),
+                     action_sha256=hashlib.sha256(changed).hexdigest())
+    else:
+        value['validation_issue']['location'] = ['launch', 'nodes']
     path.chmod(0o600)
     path.write_bytes(canonical(value))
     path.chmod(0o400)

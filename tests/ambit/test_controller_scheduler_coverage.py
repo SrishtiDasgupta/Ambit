@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -43,6 +44,17 @@ def test_failed_query_keeps_failed_outcome_and_confirmed_attribution(tmp_path, m
     result = replay_scheduler_coverage(sources=(source,), **args)
     assert result['confirmed_operation_count'] == 1
     assert result['operations'][0]['outcome'] == 'failed'
+
+
+def test_private_gateway_observation_is_read_with_its_own_custody_rules(tmp_path, monkeypatch):
+    import stat
+    source, args = fixture(tmp_path, monkeypatch)
+    binding = json.loads((source.directory / 'source-binding.json').read_bytes())
+    path = Path(binding['gateway']) / 'observation.json'
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    with pytest.raises(ValueError, match='unsafe controller capture source'):
+        args['store']._read(path)
+    assert replay_scheduler_coverage(sources=(source,), **args)['confirmed_operation_count'] == 1
 
 
 def test_no_operations_cannot_prove_scheduler_non_applicability(tmp_path, monkeypatch):

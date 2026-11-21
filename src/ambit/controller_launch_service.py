@@ -47,15 +47,19 @@ class ControllerLaunchService:
         if profile["run_id"] != run_id or profile["schema_version"] != "ambit.controller-launch-plan/v0.6":
             raise ValueError("live controller proposals require the exact v0.6 profile")
         digest = hashlib.sha256(source).hexdigest()
-        with self._lock:
-            lock = self._proposal_locks.setdefault(run_id, threading.Lock())
-        with lock:
+        with self._proposal_lock(run_id):
+            if (Path(profile["output_directory"]) / "task-exit.json").exists():
+                raise ValueError("controller proposal arrived after observed exit")
             session, _records = self.store._load(run_id)
             if session.enrollment["launch_plan_sha256"] != digest:
                 raise ValueError("controller proposal launch binding disagrees")
             return handle_controller_capture_request(store=self.store, peer_pid=peer_pid, peer_uid=peer_uid, payload=payload,
                 after_record=lambda selected, request, receipt: capture_controller_credential_boundary(
                     store=self.store, launch_plan=path, launch_plan_sha256=digest, request=request, receipt=receipt))
+
+    def _proposal_lock(self, run_id: str) -> threading.Lock:
+        with self._lock:
+            return self._proposal_locks.setdefault(run_id, threading.Lock())
 
     def inventory_request(self, *, payload: bytes, peer_pid: int, peer_uid: int) -> bytes:
         value = json.loads(payload)
@@ -73,7 +77,8 @@ class ControllerLaunchService:
     def _launch(self, path: Path, digest: str) -> dict[str, object]:
         try:
             return launch_controller(store=self.store, launch_plan=path, launch_plan_sha256=digest,
-                                     runtime=self.runtime, stop_event=self.stopped)
+                                     runtime=self.runtime, stop_event=self.stopped,
+                                     proposal_lock=self._proposal_lock(path.stem))
         except Exception as error:
             try:
                 self._report_launch_exception(path, digest, error)

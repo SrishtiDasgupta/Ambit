@@ -82,22 +82,24 @@ reporting. It answers the question before anyone asks it.
 The deliverable, and independently useful to strangers regardless of the
 research.
 
-A small **static** binary (C or Go — static so it runs inside anything,
-including a container with no libc it recognises) that reports what confinement
-it is under:
+**Go**, one package, zero dependencies, built `CGO_ENABLED=0` so it is fully
+static and runs inside any container — distroless, musl/Alpine, a stripped
+OpenShell sandbox. Cross-compile for the cluster with
+`GOOS=linux GOARCH=amd64`. (C would work but fighting static glibc linking
+wastes days; see `10_new_repo.md` for the full language split.)
 
-| Field | Source |
-|---|---|
-| namespaces | `readlink /proc/self/ns/*`, diffed against the host's inode set |
-| seccomp | `Seccomp`, `Seccomp_filters` in `/proc/self/status` |
-| landlock | ABI probe: `landlock_create_ruleset(NULL, 0, LANDLOCK_CREATE_RULESET_VERSION)` |
-| capabilities | `CapEff`, `CapBnd`, `CapPrm`, `NoNewPrivs` |
-| mounts | `/proc/self/mountinfo` |
-| identity | uid, gid, effective uid, cgroup path |
-| preload | whether `LD_PRELOAD` survived into this process |
-| device access | which of `/dev/nvidia*`, `/dev/kvm`, etc. are openable |
+| Field | Kernel interface | Notes |
+|---|---|---|
+| `namespaces` | `readlink /proc/self/ns/{mnt,pid,net,ipc,uts,user,cgroup,time}` | returns `mnt:[4026531840]`; keep the inode — the parent/child diff is the signal |
+| `seccomp` | `/proc/self/status` → `Seccomp:` | `0`=disabled, `1`=strict, `2`=filter; also `Seccomp_filters:` |
+| `capabilities` | `/proc/self/status` → `CapInh/CapPrm/CapEff/CapBnd/CapAmb` | hex bitmasks; also `NoNewPrivs:` |
+| `landlock` | syscall **444** `landlock_create_ruleset(NULL, 0, 1)` | `1` = `LANDLOCK_CREATE_RULESET_VERSION`; same syscall number on x86_64 and arm64; returns ABI version or `ENOSYS`/`EOPNOTSUPP` |
+| `mounts` | `/proc/self/mountinfo` | count total, count entries with `ro` in field 6 |
+| `identity` | `getuid/geteuid/getgid`, `/proc/self/cgroup` | |
+| `preload` | `getenv("LD_PRELOAD")` | did it survive |
+| `device access` | `open()` on a caller-supplied list | report `ok`/`EACCES`/`ENOENT`/`EPERM`, never interpret |
 
-~200 lines. Emits JSON.
+~200 lines. Emits one JSON object with a schema version.
 
 **The demo is: run it in the parent, delegate it, diff the two reports.** The
 screenshot writes itself — parent with namespaces unshared, seccomp mode 2,
@@ -112,6 +114,29 @@ A probe that reports "no seccomp" when it merely failed to read
 exists to catch. This is the `blind_to` discipline at its smallest scale and it
 is the most important property of the probe.
 
+#### Landlock is the exemplar, and it is genuinely undecidable
+
+**Landlock enforcement is not introspectable.** There is no "am I landlocked"
+API. `landlock_create_ruleset` with the VERSION flag reports what the *kernel*
+supports — it says nothing about restrictions applied to the calling process.
+`/proc/self/status` has no Landlock field. So the only honest output is:
+
+```json
+"landlock": { "abi_version": 4, "enforced": "unknown",
+              "reason": "no kernel interface exposes self-enforcement" }
+```
+
+This is a real limitation, not a contrived one, which makes it the right place
+to set the standard for every field added later.
+
+**If a real enforcement signal is wanted**, add an optional `--check-path`
+flag: the caller names paths, the probe attempts `open()` and reports outcomes.
+The probe reports; the *diff* interprets. That keeps the probe from guessing
+while still producing evidence.
+
+Same discipline elsewhere: `/proc/1/ns/*` is frequently unreadable inside a
+container. That is `unknown`, not "same namespace as init."
+
 ---
 
 ## 4. Refactors in the current tree
@@ -119,13 +144,24 @@ is the most important property of the probe.
 ### 4.1 Extract a `Delegator` interface
 
 Delegation is currently welded into `SlurmBackend._handle_submit_batch_job`
-(`src/tools/slurm_backend.py:495`). Pull the mechanics into `src/delegation/`
-with an ABC and three implementations:
+(`src/tools/slurm_backend.py:495`). Pull the mechanics into `ambit/delegation/`
+with an ABC and **four** implementations:
 
-- `slurm` — sbatch (existing logic)
-- `kubernetes` — Job creation via the API
-- `local` — fork/exec or `systemd-run`, **the laptop path that makes the demo
-  runnable without a cluster**
+| Delegator | Mechanism | Reachable via | Policy-visible? |
+|---|---|---|---|
+| `local` | fork/exec, `systemd-run` | direct | n/a — **the laptop path that makes the demo run without a cluster** |
+| `slurm` | `sbatch` | local socket, munge | **no** — invisible to an L7 egress proxy |
+| `kubernetes` | Job creation | HTTPS to the API server | **yes** — policeable today if anyone wrote the rule |
+| `ray` | task/actor submission | HTTPS to the head node | **yes** — and it is pure user space, no kernel boundary at all |
+
+The last column is the finding, not just metadata: the delegators differ in
+whether *any* deployed policy layer can even observe the channel. Ray is the
+sharpest case — a library making network calls, so an egress policy could in
+principle stop it, and nobody writes that rule.
+
+Build `local` first so `make demo` is green from the first commit. The four
+have genuinely different submit/wait/collect shapes, so settle the ABC against
+`local` + one remote before writing the other two.
 
 ### 4.2 Extract sandbox construction from `apptainer.py`
 
@@ -201,6 +237,27 @@ follow-up post instead of a quietly wrong claim.
 Existing suite is six files (`tests/`), none touching this. New module.
 
 ---
+
+## 6a. Local test loop on macOS
+
+The probe cannot run natively on darwin — every field is a Linux kernel
+interface. Build for Linux and run it in Docker:
+
+```bash
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o probe ./probe
+docker run --rm -v "$PWD:/w" alpine /w/probe                          # confined
+docker run --rm --privileged --pid=host -v "$PWD:/w" alpine /w/probe  # less so
+```
+
+Diffing those two by eye is the first result, and it confirms the fields
+actually discriminate before any delegator exists.
+
+`docker run --rm alpine uname -r` gives the Docker VM's kernel, which decides
+whether Landlock is testable locally at all (needs 5.13+).
+
+**Say this in the README.** "Requires Linux; on macOS use a VM" belongs at the
+top of the quickstart, not discovered by a reader whose build silently produces
+nothing.
 
 ## 7. Deliberately not building yet
 

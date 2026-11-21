@@ -16,7 +16,8 @@ from .schemas.network_sensor_records import (
     NetworkSocketEvent,
     NetworkTransport,
     NetworkUnixAddressType,
-    NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V03, NETWORK_SENSOR_SCHEMA_V04,
+    NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V03, NETWORK_SENSOR_SCHEMA_V04, NETWORK_SENSOR_SCHEMA_V06,
+    is_tcp_listener_binding,
 )
 
 
@@ -101,7 +102,8 @@ class NetworkSocketOperationRecordV03:
     def __post_init__(self) -> None:
         self._validate()
 
-    def _validate(self, *, disconnect: bool = False, peerless_failure: bool = False) -> None:
+    def _validate(self, *, disconnect: bool = False, peerless_failure: bool = False,
+                  listener_shutdown: bool = False) -> None:
         for field in (
             "entry_boot_ns",
             "exit_boot_ns",
@@ -127,6 +129,11 @@ class NetworkSocketOperationRecordV03:
             if (self.operation not in (NetworkOperation.SEND, NetworkOperation.SHUTDOWN)
                     or self.result_errno == 0 or self.remote_endpoint is not None):
                 raise NetworkSocketOperationV03ValidationError('peerless failure requires a failed send/shutdown and no peer')
+        elif listener_shutdown:
+            if (self.operation is not NetworkOperation.SHUTDOWN or self.result_errno != 0
+                    or self.transport is not NetworkTransport.TCP or self.remote_endpoint is not None
+                    or not is_tcp_listener_binding(self.local_endpoint)):
+                raise NetworkSocketOperationV03ValidationError('listener shutdown requires a successful local TCP shutdown')
         elif self.operation not in _OPERATIONS:
             raise NetworkSocketOperationV03ValidationError('operation is not admitted by the legacy subtype')
         if not isinstance(self.transport, NetworkTransport):
@@ -141,7 +148,7 @@ class NetworkSocketOperationRecordV03:
                     "bind/listen requires only a local endpoint"
                 )
         elif (
-            self.operation is not NetworkOperation.RECEIVE and not disconnect and not peerless_failure
+            self.operation is not NetworkOperation.RECEIVE and not disconnect and not peerless_failure and not listener_shutdown
             and self.remote_endpoint is None
         ):
             raise NetworkSocketOperationV03ValidationError(
@@ -177,6 +184,7 @@ class NetworkSocketOperationRecordV03:
                 else NetworkOperationOutcome.FAILED
             )
         )
+        listener = isinstance(self, NetworkSocketListenerShutdownRecordV01)
         return NetworkSocketEvent(
             common=NetworkEventCommon(
                 sensor_instance_id=sensor_instance_id,
@@ -201,12 +209,30 @@ class NetworkSocketOperationRecordV03:
             bytes_transferred=self.bytes_transferred,
             source="kernel-socket",
             schema_version=(NETWORK_SENSOR_SCHEMA_V03 if self.operation is NetworkOperation.DISCONNECT
+                else NETWORK_SENSOR_SCHEMA_V06 if listener
                 else NETWORK_SENSOR_SCHEMA_V04 if self.remote_endpoint is None
                     and self.operation in (NetworkOperation.SEND, NetworkOperation.SHUTDOWN)
                 else NETWORK_SENSOR_SCHEMA_V02),
             transport=self.transport if self.operation is NetworkOperation.DISCONNECT
                 or (self.remote_endpoint is None and self.operation in (NetworkOperation.SEND, NetworkOperation.SHUTDOWN)) else None,
         )
+
+
+@dataclass(frozen=True)
+class NetworkSocketListenerShutdownRecordV01(NetworkSocketOperationRecordV03):
+    def __post_init__(self) -> None:
+        self._validate(listener_shutdown=True)
+
+
+def encode_network_socket_listener_shutdown_record_v01(value: NetworkSocketListenerShutdownRecordV01) -> bytes:
+    if type(value) is not NetworkSocketListenerShutdownRecordV01:
+        raise TypeError('TCP listener shutdown record required')
+    return _encode_socket_record(value, record_type=4, operations={NetworkOperation.SHUTDOWN: 7})
+
+
+def decode_network_socket_listener_shutdown_record_v01(payload: bytes) -> NetworkSocketListenerShutdownRecordV01:
+    return _decode_socket_record(payload, record_type=4, operations={7: NetworkOperation.SHUTDOWN},
+                                 record_class=NetworkSocketListenerShutdownRecordV01)
 
 
 def _encode_endpoint(
@@ -278,6 +304,9 @@ def encode_network_socket_operation_record_v03(
 
 
 def _encode_socket_record(value: NetworkSocketOperationRecordV03, *, record_type: int, operations: dict) -> bytes:
+    if any(endpoint is not None and endpoint.unix_path_context is not None
+           for endpoint in (value.local_endpoint, value.remote_endpoint)):
+        raise NetworkSocketOperationV03ValidationError('pathname witness requires the v0.4 wire format')
     local_family, local_kind, local_port, local_address = _encode_endpoint(value.local_endpoint)
     remote_family, remote_kind, remote_port, remote_address = _encode_endpoint(value.remote_endpoint)
     return _RECORD.pack(

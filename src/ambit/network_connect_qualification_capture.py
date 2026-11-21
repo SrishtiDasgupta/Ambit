@@ -20,8 +20,10 @@ from .network_socket_operation_v03 import (
     NetworkSocketOperationV03ValidationError,
     decode_network_socket_operation_record_v03,
 )
-from .network_socket_record_decoder import decode_network_socket_record
+from .network_socket_record_decoder import decode_network_socket_record, socket_record_bytes
 from .schemas.network_sensor_records import (
+    NETWORK_SENSOR_SCHEMA_V02,
+    NETWORK_SENSOR_SCHEMA_V05,
     NetworkSensorContext,
     NetworkSensorHealth,
     NetworkSensorRecord,
@@ -131,10 +133,19 @@ def _build_network_connect_qualification_stream(
     rejected = _integer(terminal["abi_records_rejected"], "abi_records_rejected")
     write_failures = _integer(terminal["userspace_write_failures"], "userspace_write_failures")
     ring_failures = _integer(terminal["ring_reservation_failures"], "ring_reservation_failures")
+    pending_misses = _integer(terminal["pending_misses"], "pending_misses")
+    kernel_operations = _integer(terminal["kernel_operations_observed"], "kernel_operations_observed")
+    unaccounted_exits = exits - submitted - ring_failures
+    unmatched_exits = 0
+    if unaccounted_exits:
+        if (unaccounted_exits <= 0 or unaccounted_exits != pending_misses
+                or kernel_operations != exits or terminal["disposition"] != "detected-incomplete"):
+            raise NetworkConnectQualificationCaptureError("terminal exit accounting is inconsistent")
+        unmatched_exits = unaccounted_exits
     incomplete = (
         terminal["disposition"] != "clean"
         or _integer(terminal["runtime_status"], "runtime_status") != 0
-        or _integer(terminal["kernel_operations_observed"], "kernel_operations_observed") != exits
+        or kernel_operations != exits
         or entries < exits
         or submitted != exits
         or received != submitted
@@ -142,7 +153,7 @@ def _build_network_connect_qualification_stream(
         or rejected != 0
         or write_failures != 0
         or ring_failures != 0
-        or _integer(terminal["pending_misses"], "pending_misses") != 0
+        or pending_misses != 0
         or _integer(terminal["pending_update_failures"], "pending_update_failures") != 0
     )
     terminal_boot_ns = max(
@@ -163,6 +174,8 @@ def _build_network_connect_qualification_stream(
         events_written=written,
         userspace_write_failures=write_failures,
         error_code="collector-terminal-incomplete" if incomplete else None,
+        schema_version=NETWORK_SENSOR_SCHEMA_V05 if unmatched_exits else NETWORK_SENSOR_SCHEMA_V02,
+        unmatched_socket_exits=unmatched_exits,
     )
     try:
         return validate_network_sensor_stream((
@@ -240,7 +253,7 @@ def build_network_socket_operation_stream(context: NetworkSensorContext, raw_pay
                                          terminal_payload: bytes) -> tuple[NetworkSensorRecord, ...]:
     """Admit explicit peer-operation and disconnect subtypes without coercion."""
     return _build_network_connect_qualification_stream(context, raw_payload, terminal_payload,
-        record_bytes=NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03, decoder=decode_network_socket_record)
+        record_bytes=socket_record_bytes(context), decoder=decode_network_socket_record)
 
 
 def build_network_connect_qualification_stream_from_files(

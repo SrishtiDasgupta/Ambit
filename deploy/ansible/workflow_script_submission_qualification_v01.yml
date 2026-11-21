@@ -10,7 +10,7 @@
     ambit_script_root: '{{ ambit_script_parent }}/{{ ambit_script_id }}'
     ambit_script_evidence: '/nfshome/user_srishti/ambit-private-evidence/workflow-script-qualification-{{ ambit_script_id }}'
     ambit_script_local: '{{ playbook_dir }}/../../temp/workflow-script-{{ ambit_script_id }}'
-    ambit_script_excluded_nodes: [white-lion-node-small, white-lion-node1, white-lion-node2]
+    ambit_script_excluded_nodes: [white-lion-node-small, white-lion-node1, white-lion-node2, white-lion-node3]
     ambit_script_eligible_nodes: '{{ groups["compute"] | difference(ambit_script_excluded_nodes) | sort }}'
     ambit_script_image: /nfshome/user_srishti/ambit-private-evidence/lammps-mpi-sif-build-20261026-004/ambit-lammps-mpi-qualification-v01.sif
     ambit_script_image_sha256: a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4

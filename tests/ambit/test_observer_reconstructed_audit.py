@@ -58,7 +58,7 @@ def audit(root, pin, output, **kwargs):
         capture_manifest_sha256=CAPTURE_PIN, trusted_uid=os.geteuid(), **kwargs)
 
 
-def recording_reconstruction(tmp_path, *, overflow=False):
+def recording_reconstruction(tmp_path, *, overflow=False, checkpoint=False):
     from tests.ambit.test_observer_recording_policy import policy, queue
     from src.ambit.observer_capture_storage import decode_filesystem_queue_health
     root, _ = reconstructed(tmp_path)
@@ -76,12 +76,28 @@ def recording_reconstruction(tmp_path, *, overflow=False):
     terminal['filesystem_output_health'] = health
     changes = {'capture-profile.json': encoded(profile), 'capture-terminal.json': encoded(terminal),
         'filesystem/collector.stdout': stdout, 'filesystem/collector-output-health.json': encoded(health)}
+    if checkpoint:
+        from src.ambit.checkpoint_mount_observation import CheckpointMountRecorder
+        from tests.ambit.test_checkpoint_mount_observation import policy as mount_policy
+        binding = json.loads((root / 'capture-binding.json').read_bytes())
+        context = {'source_host': binding['source_host'], 'boot_id': binding['boot_id']}
+        profile['recording_policy']['checkpoint_mount'] = mount_policy()
+        changes['capture-profile.json'] = encoded(profile)
+        changes['capture-storage-report.json'] = encoded({'streams': {'filesystem': {'source_context': context}}})
+        changes['filesystem/checkpoint-mounts.json'] = encoded(
+            CheckpointMountRecorder(mount_policy(), context).finish('b' * 64))
     for name, payload in changes.items():
         path = root / name
         if path.exists(): path.chmod(0o600)
         path.write_bytes(payload)
         path.chmod(0o400)
     return root, seal(root)
+
+
+def test_file_audit_reports_declared_checkpoint_mount_observations(tmp_path):
+    root, pin = recording_reconstruction(tmp_path, checkpoint=True)
+    result = audit(root, pin, tmp_path / 'health.json')
+    assert result['checkpoint_mount_observations'] == dict(matched=0, omitted=0, sampled=0, unavailable=0)
 
 
 @pytest.mark.parametrize('overflow', [False, True])

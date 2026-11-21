@@ -22,6 +22,11 @@ for command_name in clang cc pkg-config sha256sum cmp mktemp; do
     command -v "$command_name" >/dev/null 2>&1 || exit 1
 done
 pkg-config --exists libbpf
+case "${AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01:-0}" in
+    0) set -- ;;
+    1) set -- -DAMBIT_NETWORK_UNIX_PATH_CONTEXT_V01=1 ;;
+    *) echo "AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01 must be 0 or 1" >&2; exit 2 ;;
+esac
 mkdir -p "$project_root/build"
 temporary=$(mktemp -d "$project_root/build/.network-socket-subtree.XXXXXX")
 trap 'rm -rf -- "$temporary"' EXIT HUP INT TERM
@@ -32,6 +37,7 @@ for build_pass in first second; do
     for role in transfer shutdown; do
         clang -g -O2 -target bpf -D__TARGET_ARCH_x86 -Wall -Wextra -Werror \
             -DAMBIT_NETOP3_SUBTREE=1 -DAMBIT_NETOP3_RING_BYTES=4194304 \
+            "$@" \
             "-fdebug-prefix-map=$temporary=/ambit/build" \
             "-fdebug-prefix-map=$project_root=/ambit/source" \
             -I "$temporary" -I "$source_directory" \
@@ -41,6 +47,7 @@ for build_pass in first second; do
         # shellcheck disable=SC2086
         cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
             -DAMBIT_NETWORK_SOCKET_SUBTREE_COLLECTOR=1 \
+            "$@" \
             "-fdebug-prefix-map=$project_root=/ambit/source" -I "$source_directory" \
             "$source_directory/network_socket_${role}_collector_v03.c" \
             -o "$temporary/$build_pass/ambit-network-${role}-subtree-v01" $libbpf_flags
@@ -68,6 +75,7 @@ done
     printf 'schema=ambit.network-socket-subtree-build/v0.1\nbuild_label=%s\n' "$build_label"
     echo "collector_record_output_v01.h_sha256=$(sha256sum "$project_root/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     printf 'scope=kernel-cgroup-subtree\nring_capacity_bytes=4194304\n'
+    printf 'unix_path_context=%s\n' "${AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01:-0}"
     sha256sum "$vmlinux_header" ./*.bpf.o ./ambit-network-*-subtree-v01 ./runtime-source-SHA256SUMS
     clang --version
     cc --version

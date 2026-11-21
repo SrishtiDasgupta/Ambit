@@ -1,0 +1,164 @@
+---
+- name: Stage pinned NOAA network and reader artifacts without activation
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+
+  vars:
+    listener_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    listener_temp: '{{ playbook_dir }}/../../temp'
+    listener_previous_stage: obs-stage-20261119-fast-001
+    listener_build_id: '{{ observer_listener_build_id | default("peer-20261120-003") }}'
+    listener_build: '{{ lookup("ansible.builtin.file", listener_temp + "/network-shutdown-build-" + listener_build_id + ".json") | from_json }}'
+    listener_previous: '{{ lookup("ansible.builtin.file", listener_temp + "/" + listener_previous_stage + "-" + inventory_hostname + ".json") | from_json }}'
+    listener_runtime: '{{ observer_listener_runtime | default(listener_temp + "/ambit-network-listener-peer-20261120-003-runtime.pyz") }}'
+    listener_runtime_sha256: '{{ observer_listener_runtime_sha256 | default("d0758cab1a126e52df6756c44b675dd411cd1c1661ac09a20ba70279e70b3164") }}'
+    listener_incoming: '/var/lib/ambit/deployment/slurm-observer/{{ observer_listener_stage_id }}'
+
+  tasks:
+    - name: Require the reviewed build and explicit staging scope
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == listener_hosts | sort
+          - listener_hosts | length == 5 or ((observer_listener_unix_path_context | default(false) | bool) and listener_hosts == ['white-lion-login'])
+          - not (observer_listener_unix_path_context | default(false) | bool) or observer_listener_build_id is defined
+          - observer_listener_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - listener_build_id is match('^[a-z0-9-]{1,32}$')
+          - listener_runtime_sha256 is match('^[0-9a-f]{64}$')
+          - observer_listener_filesystem_ring_bytes is not defined or observer_listener_filesystem_ring_bytes | int == 16777216
+          - listener_build.host == 'white-lion-login'
+          - listener_build.rc == 0
+          - listener_previous.schema_version == 'ambit.slurm-observer-release/v0.2'
+          - listener_previous.release_id is match('^[0-9a-f]{64}$')
+
+    - name: Check the local reader against the tested digest
+      ansible.builtin.stat:
+        path: '{{ listener_runtime }}'
+        follow: false
+        checksum_algorithm: sha256
+      delegate_to: localhost
+      become: false
+      register: listener_local_runtime
+
+    - name: Require the exact local reader
+      ansible.builtin.assert:
+        that:
+          - listener_local_runtime.stat.isreg | default(false)
+          - listener_local_runtime.stat.checksum == listener_runtime_sha256
+
+    - name: Reserve a new protected incoming directory
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import os, stat, sys
+            from pathlib import Path
+
+            path = Path(sys.argv[1])
+            for parent in path.parents:
+                info = parent.lstat()
+                if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+                    raise ValueError('unsafe release staging directory: ' + str(parent))
+            os.mkdir(path, 0o700)
+          - '{{ listener_incoming }}'
+      changed_when: true
+
+    - name: Copy the tested reader into the new staging directory
+      ansible.builtin.copy:
+        src: '{{ listener_runtime }}'
+        dest: '{{ listener_incoming }}/runtime.pyz'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Stage the exact native replacements and retain the prior observer profile
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import hashlib, json, os, re, shutil, stat, subprocess, sys
+            from pathlib import Path
+
+            incoming, reader_pin, host = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+            if os.uname().nodename != host:
+                raise ValueError('actual and inventory hosts disagree')
+            reader = incoming / 'runtime.pyz'
+            if hashlib.sha256(reader.read_bytes()).hexdigest() != reader_pin:
+                raise ValueError('observer reader pin disagrees')
+            sys.path.insert(0, str(reader))
+            from src.ambit.slurm_observer_capture import _file
+            from src.ambit.slurm_observer_release import _BASE, stage_release, verify_release
+
+            inputs = json.load(sys.stdin)
+            prior = inputs['previous']
+            old_root = _BASE / prior['release_id']
+            if verify_release(old_root) != prior:
+                raise ValueError('saved previous release disagrees with installed release')
+            live_stack = Path('/etc/slurm/plugstack.conf')
+            info = live_stack.lstat()
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or stat.S_IMODE(info.st_mode) != 0o444
+                    or live_stack.read_bytes() != prior['plugstack'].encode()):
+                raise ValueError('live plugstack disagrees with the reviewed previous release')
+
+            artifacts = dict(prior['artifacts'], **{'runtime.pyz': reader_pin})
+            proof = dict(line.split('  ', 1)[::-1] for line in inputs['build'].splitlines() if '  ' in line)
+            build_id = inputs['build_id']
+            build_dir = Path('/nfshome/user_srishti/Ambit/Ambit/build') / (
+                'shutdown-diag-src-' + build_id) / 'build' / ('network-socket-subtree-' + build_id)
+            native = {'network_connect_shutdown_collector': 'ambit-network-shutdown-subtree-v01',
+                      'network_connect_shutdown_bpf': 'network_socket_shutdown_subtree.bpf.o'}
+            if inputs['replace_transfer']:
+                native.update(network_lifecycle_transfer_collector='ambit-network-transfer-subtree-v01',
+                              network_lifecycle_transfer_bpf='network_socket_transfer_subtree.bpf.o')
+            budget = reader.stat().st_size
+            for role in artifacts.keys() - {'runtime.pyz'}:
+                if role in native:
+                    path = str(build_dir / native[role])
+                    artifacts[role] = proof[path]
+                    command = ['/usr/sbin/runuser', '-u', 'user_srishti', '--', '/usr/bin/head', '-c', '67108865', '--', path]
+                    payload = subprocess.run(command, check=True, stdout=subprocess.PIPE, timeout=30).stdout
+                else:
+                    payload = _file(old_root / role, 0, read=True)
+                if not 0 < len(payload) <= 67108864 or hashlib.sha256(payload).hexdigest() != artifacts[role]:
+                    raise ValueError('observer artifact pin disagrees: ' + role)
+                budget += len(payload)
+                with (incoming / role).open('xb') as stream:
+                    stream.write(payload)
+                (incoming / role).chmod(0o444)
+            if shutil.disk_usage(_BASE).free < budget + 1073741824:
+                raise ValueError('insufficient local space for staged observer release')
+            profile = prior['capture_profile']
+            recording = profile.get('recording_policy')
+            if recording is not None and not set(recording['cpu_affinity']) <= os.sched_getaffinity(0):
+                raise ValueError('recording CPU affinity is unavailable')
+            receipt = stage_release(incoming, _BASE, artifacts, storage_policy=profile['storage'],
+                recording_policy=recording, maximum_seconds=profile['maximum_seconds'],
+                unix_socket_path_context=inputs['unix_path_context'],
+                filesystem_ring_capacity_bytes=inputs['ring'] or profile.get('filesystem_ring_capacity_bytes'))
+            print(json.dumps(receipt, sort_keys=True))
+          - '{{ listener_incoming }}'
+          - '{{ listener_runtime_sha256 }}'
+          - '{{ inventory_hostname }}'
+        stdin: '{{ {"previous": listener_previous, "build": listener_build.stdout, "build_id": listener_build_id,
+                    "replace_transfer": (observer_listener_build_id is defined),
+                    "unix_path_context": (observer_listener_unix_path_context | default(false) | bool),
+                    "ring": (observer_listener_filesystem_ring_bytes | default(0) | int)} | to_json }}'
+      register: listener_staged
+
+    - name: Save the exact candidate stage receipt on the Mac
+      ansible.builtin.copy:
+        content: '{{ listener_staged.stdout | from_json | to_nice_json }}'
+        dest: '{{ listener_temp }}/{{ observer_listener_stage_id }}-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

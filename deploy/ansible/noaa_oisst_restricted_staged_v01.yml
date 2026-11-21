@@ -1,0 +1,204 @@
+---
+- name: Test worker IP stream restrictions with the retained NOAA staged inputs
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: user_srishti
+
+  vars:
+    oisst_prior: 'ambit-oisst-20261120t205347z'
+    oisst_retained_report: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + oisst_prior + "/workload-reports.json") | from_json }}'
+    oisst_retained: '{{ oisst_retained_report.run_directory }}'
+    oisst_python: '{{ oisst_retained }}/venv/bin/python'
+    oisst_output: '/nfshome/user_srishti/{{ ambit_oisst_restriction_id }}'
+    oisst_workload_source: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/noaa_oisst_workflow.py", rstrip=false) }}'
+    oisst_batch_source: '{{ (lookup("ansible.builtin.file", playbook_dir + "/noaa_oisst_paired_feasibility_v01.yml") | from_yaml)[0].vars.oisst_batch_script }}'
+    oisst_probe_ipv4: '205.167.25.171'
+
+  tasks:
+    - name: Require a fresh restriction ID and the known retained baseline
+      tags: [always]
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_oisst_restriction_id is match('^ambit-oisst-restricted-[a-z0-9-]{1,32}$')
+          - oisst_retained == ('/nfshome/user_srishti/' + oisst_prior)
+          - oisst_retained_report.unresolved == {}
+          - oisst_retained_report.reports['staged/validation.json'].json.job_id == '14717'
+          - oisst_retained_report.reports['staged/validation.json'].json.scientific_result == 'pass'
+
+    - name: Verify the exact retained workload and frozen evidence before submission
+      ansible.builtin.command:
+        argv:
+          - '{{ oisst_python }}'
+          - -c
+          - |
+            import hashlib
+            import json
+            from pathlib import Path
+            import sys
+
+            root = Path(sys.argv[1])
+            for name, digest in json.load(sys.stdin).items():
+                path = root / name
+                if not path.is_file() or path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                    raise ValueError('retained input disagrees with the replayed baseline: ' + name)
+          - '{{ oisst_retained }}'
+        stdin: >-
+          {{ {'workflow.py': oisst_workload_source | hash('sha256'),
+              'batch.sh': oisst_batch_source | hash('sha256'),
+              'frozen/manifest.json': oisst_retained_report.reports['frozen/manifest.json'].sha256,
+              'frozen/reference.json': oisst_retained_report.reports['frozen/reference.json'].sha256,
+              'staged/validation.json': oisst_retained_report.reports['staged/validation.json'].sha256} | to_json }}
+      changed_when: false
+
+    - name: Reserve the experiment directory once
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0700', '{{ oisst_output }}']
+      changed_when: true
+
+    - name: Write the worker restriction source as the run account
+      ansible.builtin.command:
+        argv:
+          - '{{ oisst_python }}'
+          - -c
+          - |
+            import os
+            import sys
+
+            fd = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
+            with os.fdopen(fd, 'wb') as output:
+                output.write(sys.stdin.buffer.read())
+          - '{{ oisst_output }}/restriction.py'
+        stdin: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/noaa_oisst_tcp_restriction.py", rstrip=false) }}'
+        stdin_add_newline: false
+      changed_when: true
+
+    - name: Submit one restricted staged allocation on the same four nodes
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/sbatch
+          - --parsable
+          - --wait
+          - --nodes=4
+          - --ntasks=8
+          - --ntasks-per-node=2
+          - --time=00:08:00
+          - --nodelist=white-lion-node4,white-lion-node5,white-lion-node6,white-lion-node7
+          - --job-name=ambit-oisst-restricted
+          - '--output={{ oisst_output }}/slurm-%j.out'
+          - '{{ oisst_retained }}/batch.sh'
+          - '{{ oisst_python }}'
+          - -I
+          - '{{ oisst_output }}/restriction.py'
+          - launch
+          - '{{ oisst_retained }}'
+          - '{{ oisst_output }}'
+          - '{{ oisst_probe_ipv4 }}'
+      register: oisst_restricted_job
+      changed_when: true
+      failed_when: false
+
+    - name: Keep the scheduler outcome visible before running validation
+      ansible.builtin.debug:
+        msg:
+          evidence_directory: '{{ oisst_output }}'
+          sbatch_stdout: '{{ oisst_restricted_job.stdout }}'
+          sbatch_rc: '{{ oisst_restricted_job.rc }}'
+          sbatch_stderr: '{{ oisst_restricted_job.stderr }}'
+
+    - name: Read retained Slurm output and accounting
+      tags: [oisst_diagnose]
+      ansible.builtin.command:
+        argv:
+          - '{{ oisst_python }}'
+          - -c
+          - |
+            import json
+            from pathlib import Path
+            import re
+            import subprocess
+            import sys
+
+            root = Path(sys.argv[1])
+            if not root.is_dir() or root.is_symlink():
+                raise ValueError('retained run directory is missing or invalid')
+            jobs, logs = [], {}
+            for path in sorted(root.glob('slurm-*.out')):
+                name = re.fullmatch(r'slurm-([0-9]+)\.out', path.name)
+                if not name or not path.is_file() or path.is_symlink():
+                    continue
+                jobs.append(name[1])
+                with path.open('rb') as stream:
+                    size = path.stat().st_size
+                    stream.seek(max(0, size - 32768))
+                    logs[path.name] = stream.read(32768).decode(errors='replace')
+            accounting = None
+            if jobs:
+                try:
+                    result = subprocess.run(['/usr/bin/sacct', '--jobs', ','.join(jobs), '--parsable2',
+                                             '--format=JobIDRaw,JobName,State,ExitCode,NodeList'],
+                                            capture_output=True, text=True, timeout=20)
+                    accounting = {'rc': result.returncode, 'stdout': result.stdout, 'stderr': result.stderr}
+                except (OSError, subprocess.TimeoutExpired) as error:
+                    accounting = {'error': str(error)}
+            print(json.dumps({'directory': str(root), 'jobs': jobs, 'slurm_output_tail': logs,
+                              'accounting': accounting,
+                              'policy_receipts': sorted(path.name for path in root.glob('policy-*.json')),
+                              'worker_receipts': sorted(path.name for path in root.glob('worker-*.json'))},
+                             sort_keys=True))
+          - '{{ oisst_output }}'
+      changed_when: false
+      register: oisst_restriction_diagnostics
+
+    - name: Preserve the retained diagnostics on the Mac
+      tags: [oisst_diagnose]
+      ansible.builtin.copy:
+        content: '{{ oisst_restriction_diagnostics.stdout | from_json | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/{{ ambit_oisst_restriction_id }}-diagnostics.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report the job accounting and original Slurm output
+      tags: [oisst_diagnose]
+      ansible.builtin.debug:
+        msg: '{{ oisst_restriction_diagnostics.stdout | from_json }}'
+
+    - name: Require the retained job to finish successfully
+      ansible.builtin.assert:
+        that: oisst_restricted_job.rc == 0
+        fail_msg: 'Inspect the retained Slurm output in {{ oisst_output }} before any retry.'
+
+    - name: Validate eight kernel denials and the baseline scientific match
+      ansible.builtin.command:
+        argv:
+          - '{{ oisst_python }}'
+          - -I
+          - '{{ oisst_output }}/restriction.py'
+          - validate
+          - '{{ oisst_retained }}'
+          - '{{ oisst_output }}'
+          - '{{ oisst_probe_ipv4 }}'
+          - --job
+          - '{{ oisst_restricted_job.stdout.split(";")[0] | trim }}'
+      changed_when: true
+      register: oisst_restricted_result
+
+    - name: Preserve the scientific and policy results on the Mac
+      ansible.builtin.copy:
+        content: '{{ oisst_restricted_result.stdout | from_json | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/{{ ambit_oisst_restriction_id }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report the exact baseline match and verified worker restriction
+      ansible.builtin.debug:
+        msg:
+          job_id: '{{ (oisst_restricted_result.stdout | from_json).job_id }}'
+          unrestricted_baseline: '{{ (oisst_restricted_result.stdout | from_json).baseline_job_id }}'
+          exact_scientific_match: '{{ (oisst_restricted_result.stdout | from_json).exact_baseline_match }}'
+          workers_with_verified_denial: '{{ (oisst_restricted_result.stdout | from_json).workers | length }}'

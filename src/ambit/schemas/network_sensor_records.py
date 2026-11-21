@@ -15,6 +15,8 @@ NETWORK_SENSOR_SCHEMA_V01 = "ambit.network-sensor/v0.1"
 NETWORK_SENSOR_SCHEMA_V02 = "ambit.network-sensor/v0.2"
 NETWORK_SENSOR_SCHEMA_V03 = "ambit.network-sensor/v0.3"
 NETWORK_SENSOR_SCHEMA_V04 = "ambit.network-sensor/v0.4"
+NETWORK_SENSOR_SCHEMA_V05 = "ambit.network-sensor/v0.5"
+NETWORK_SENSOR_SCHEMA_V06 = "ambit.network-sensor/v0.6"
 NETWORK_CAPTURE_CONTRACT_V01 = "ambit.network-capture/v0.1"
 NETWORK_CAPTURE_CONTRACT_V02 = "ambit.network-capture/v0.2"
 
@@ -303,6 +305,28 @@ class NetworkEventCommon:
 
 
 @dataclass(frozen=True)
+class UnixSocketPathContext:
+    """A kernel-witnessed pathname peer and the caller's lookup directory."""
+
+    mount_namespace_inode: int
+    socket_inode: int
+    directory_inode: int
+    socket_mount_id: int
+    socket_device: int
+    directory_mount_id: int
+    directory_device: int
+    lookup_boot_ns: int
+
+    def __post_init__(self) -> None:
+        for name in ('mount_namespace_inode', 'socket_inode', 'directory_inode', 'lookup_boot_ns'):
+            _integer(getattr(self, name), name, 1, _MAX_U64)
+        for name in ('socket_mount_id', 'directory_mount_id'):
+            _integer(getattr(self, name), name, 1, _MAX_U32)
+        for name in ('socket_device', 'directory_device'):
+            _integer(getattr(self, name), name, 0, _MAX_U32)
+
+
+@dataclass(frozen=True)
 class NetworkSocketEndpoint:
     family: NetworkAddressFamily
     transport: NetworkTransport
@@ -310,6 +334,7 @@ class NetworkSocketEndpoint:
     port: int | None
     unix_address_type: NetworkUnixAddressType | None
     truncated: bool
+    unix_path_context: UnixSocketPathContext | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.family, NetworkAddressFamily):
@@ -318,6 +343,13 @@ class NetworkSocketEndpoint:
             raise NetworkSensorRecordValidationError("transport is invalid")
         if not isinstance(self.truncated, bool):
             raise NetworkSensorRecordValidationError("truncated must be boolean")
+        if self.unix_path_context is not None and (
+                not isinstance(self.unix_path_context, UnixSocketPathContext)
+                or self.family is not NetworkAddressFamily.UNIX
+                or self.unix_address_type is not NetworkUnixAddressType.PATHNAME
+                or self.transport is not NetworkTransport.UNIX_STREAM
+                or self.truncated):
+            raise NetworkSensorRecordValidationError("invalid Unix stream pathname context")
         if self.family in (NetworkAddressFamily.IPV4, NetworkAddressFamily.IPV6):
             if self.transport not in (NetworkTransport.TCP, NetworkTransport.UDP):
                 raise NetworkSensorRecordValidationError(
@@ -445,6 +477,12 @@ def _validate_outcome(
         )
 
 
+def is_tcp_listener_binding(endpoint: NetworkSocketEndpoint | None) -> bool:
+    return (isinstance(endpoint, NetworkSocketEndpoint) and endpoint.transport is NetworkTransport.TCP
+            and endpoint.family in (NetworkAddressFamily.IPV4, NetworkAddressFamily.IPV6)
+            and bool(endpoint.port))
+
+
 @dataclass(frozen=True)
 class NetworkSocketEvent:
     common: NetworkEventCommon
@@ -461,7 +499,8 @@ class NetworkSocketEvent:
     transport: NetworkTransport | None = None
 
     def __post_init__(self) -> None:
-        if self.schema_version not in (NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V03, NETWORK_SENSOR_SCHEMA_V04):
+        if self.schema_version not in (NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V03,
+                                       NETWORK_SENSOR_SCHEMA_V04, NETWORK_SENSOR_SCHEMA_V06):
             raise NetworkSensorRecordValidationError("unsupported schema")
         if self.schema_version == NETWORK_SENSOR_SCHEMA_V03:
             if (self.operation is not NetworkOperation.DISCONNECT
@@ -473,6 +512,12 @@ class NetworkSocketEvent:
                     or self.errno == 0 or self.outcome not in (NetworkOperationOutcome.FAILED,NetworkOperationOutcome.DENIED)
                     or not isinstance(self.transport,NetworkTransport) or self.remote_endpoint is not None):
                 raise NetworkSensorRecordValidationError('v0.4 requires a failed peerless send/shutdown with explicit transport')
+        elif self.schema_version == NETWORK_SENSOR_SCHEMA_V06:
+            if (self.operation is not NetworkOperation.SHUTDOWN or self.errno != 0
+                    or self.outcome is not NetworkOperationOutcome.SUCCEEDED
+                    or self.remote_endpoint is not None or self.transport is not NetworkTransport.TCP
+                    or not is_tcp_listener_binding(self.local_endpoint)):
+                raise NetworkSensorRecordValidationError('v0.6 requires a successful local TCP listener shutdown')
         elif self.operation is NetworkOperation.DISCONNECT or self.transport is not None:
             raise NetworkSensorRecordValidationError('disconnect requires v0.3; legacy transport is endpoint-derived')
         if not isinstance(self.common, NetworkEventCommon):
@@ -491,12 +536,19 @@ class NetworkSocketEvent:
                 raise NetworkSensorRecordValidationError(f"{field} is invalid")
             if endpoint is not None and self.transport is not None and endpoint.transport is not self.transport:
                 raise NetworkSensorRecordValidationError('endpoint transport disagrees')
+        path_context = None if self.remote_endpoint is None else self.remote_endpoint.unix_path_context
+        if (self.local_endpoint is not None and self.local_endpoint.unix_path_context is not None) or (
+                path_context is not None and (
+                    self.operation not in (NetworkOperation.CONNECT, NetworkOperation.SEND, NetworkOperation.RECEIVE)
+                    or path_context.lookup_boot_ns > self.common.boot_ns
+                    or (self.operation is NetworkOperation.CONNECT and self.errno != 0))):
+            raise NetworkSensorRecordValidationError('Unix pathname witness disagrees with socket operation')
         if self.operation in (NetworkOperation.BIND, NetworkOperation.LISTEN):
             if self.local_endpoint is None or self.remote_endpoint is not None:
                 raise NetworkSensorRecordValidationError(
                     "bind/listen requires only a local endpoint"
                 )
-        elif self.schema_version != NETWORK_SENSOR_SCHEMA_V04 and self.operation in (
+        elif self.schema_version not in (NETWORK_SENSOR_SCHEMA_V04, NETWORK_SENSOR_SCHEMA_V06) and self.operation in (
             NetworkOperation.CONNECT,
             NetworkOperation.ACCEPT,
             NetworkOperation.SEND,
@@ -586,9 +638,10 @@ class NetworkSensorHealth:
     userspace_write_failures: int
     error_code: str | None
     schema_version: str = NETWORK_SENSOR_SCHEMA_V02
+    unmatched_socket_exits: int = 0
 
     def __post_init__(self) -> None:
-        if self.schema_version != NETWORK_SENSOR_SCHEMA_V02:
+        if self.schema_version not in (NETWORK_SENSOR_SCHEMA_V02, NETWORK_SENSOR_SCHEMA_V05):
             raise NetworkSensorRecordValidationError("unsupported schema")
         _text(self.sensor_instance_id, "sensor_instance_id")
         if not isinstance(self.status, NetworkSensorStatus):
@@ -608,6 +661,12 @@ class NetworkSensorHealth:
         )
         for field in counters:
             _integer(getattr(self, field), field, 0, _MAX_U64)
+        _integer(self.unmatched_socket_exits, "unmatched_socket_exits", 0, self.socket_exits_observed)
+        if self.schema_version == NETWORK_SENSOR_SCHEMA_V05:
+            if not self.unmatched_socket_exits or self.status is not NetworkSensorStatus.FAILED:
+                raise NetworkSensorRecordValidationError("unmatched socket exits require failed terminal health")
+        elif self.unmatched_socket_exits:
+            raise NetworkSensorRecordValidationError("unmatched socket exits require the extended health schema")
         if self.status is NetworkSensorStatus.STARTED and any(
             getattr(self, field) for field in counters
         ):
@@ -632,10 +691,10 @@ class NetworkSensorHealth:
             NetworkSensorStatus.FAILED,
         )
         if terminal and observed != (
-            self.events_submitted + self.ring_reservation_failures
+            self.events_submitted + self.ring_reservation_failures + self.unmatched_socket_exits
         ):
             raise NetworkSensorRecordValidationError(
-                "terminal observed count must equal submitted plus reservation loss"
+                "terminal observed count disagrees with submitted events and recorded losses"
             )
         if self.userspace_events_received > self.events_submitted:
             raise NetworkSensorRecordValidationError(

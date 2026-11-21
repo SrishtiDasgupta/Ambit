@@ -1,0 +1,5 @@
+include /inputs/input.lammps
+run 3000 upto
+
+write_restart final.restart
+write_data final.data

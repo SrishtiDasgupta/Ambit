@@ -1,0 +1,14 @@
+---
+- name: Refuse selecting another policy through the deterministic entry point
+  hosts: login
+  gather_facts: false
+  vars:
+    ambit_workflow_roles: [deterministic]
+  tasks:
+    - name: Require exactly the deterministic policy
+      ansible.builtin.assert:
+        that:
+          - ambit_workflow_roles == ['deterministic']
+- import_playbook: lammps_paired_diagnostic_v02.yml
+  vars:
+    ambit_workflow_roles: [deterministic]

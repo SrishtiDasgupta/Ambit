@@ -262,3 +262,90 @@ def test_request_rejects_non_utf8_prompt_before_transport() -> None:
 
     with pytest.raises(LammpsAgentModelAdapterError, match="UTF-8"):
         encode_lammps_agent_model_request(changed)
+
+
+def reply_rejection(*, content='{"artifact_ids":[],"operation_id":null,"attempt_id":null,"command":null,"launch":null,"inspection":null,"observation":null}') -> bytes:
+    value = json.loads(response())
+    del value['action']
+    value['schema_version'] = 'ambit.lammps-agent-model-reply-rejection/v0.1'
+    value['rejection'] = {'code': 'action-field-set', 'missing_fields': ['tool']}
+    provider_request = canonical({'model': 'model-a', 'messages': [{'role': 'system', 'content': 'fixed'}]})
+    provider_response = canonical({'model': 'model-a', 'usage': {'prompt_tokens': 123, 'completion_tokens': 17},
+        'choices': [{'finish_reason': 'stop', 'message': {'content': content}}]})
+    for name, payload in [('request', provider_request), ('response', provider_response)]:
+        value['provider_' + name + '_base64'] = base64.b64encode(payload).decode()
+        value['provider_' + name + '_sha256'] = hashlib.sha256(payload).hexdigest()
+    return canonical(value)
+
+
+def test_generic_non_blablador_reply_rejection_retains_bound_exchange_without_action() -> None:
+    from src.ambit.lammps_agent_controller import LammpsAgentDecisionError
+    payload = reply_rejection()
+    with pytest.raises(LammpsAgentDecisionError) as failure:
+        CanonicalLammpsAgentModel(Transport(payload)).decide(request())
+    assert failure.value.reason_code == 'model-reply-format-invalid'
+    assert failure.value.action_payload is None
+    assert failure.value.response_payload == payload
+    assert failure.value.input_tokens == 123
+    assert failure.value.output_tokens == 17
+    assert failure.value.provider_request is not None
+    assert failure.value.provider_response is not None
+
+
+@pytest.mark.parametrize('field,value', [
+    ('run_id', 'other-run'), ('turn', 99), ('model_id', 'wrong-model'), ('provider', 'wrong-provider'),
+    ('input_tokens', -1), ('output_tokens', True), ('provider_request_sha256', '0' * 64),
+    ('rejection', {'code': 'action-field-set', 'missing_fields': ['unknown-secret-name']}),
+    ('rejection', {'code': 'non-json-content', 'missing_fields': ['tool']}),
+    ('rejection', {'code': 'invented', 'missing_fields': []}),
+    ('rejection', {'code': 'action-field-set', 'missing_fields': []}),
+])
+def test_reply_rejection_refuses_unbound_or_false_categories(field, value) -> None:
+    payload = json.loads(reply_rejection())
+    payload[field] = value
+    with pytest.raises(LammpsAgentModelAdapterError):
+        CanonicalLammpsAgentModel(Transport(canonical(payload))).decide(request())
+
+
+@pytest.mark.parametrize('artifacts', [None, 'task-input', [1], [{}]])
+def test_bad_artifact_list_type_is_retained_as_unmodified_typed_proposal(artifacts) -> None:
+    value = json.loads(response())
+    value['action']['artifact_ids'] = artifacts
+    payload = canonical(value)
+    transport = Transport(payload)
+    with pytest.raises(LammpsAgentModelAdapterError) as failure:
+        CanonicalLammpsAgentModel(transport).decide(request())
+    error = failure.value
+    assert error.reason_code == 'model-action-invalid'
+    assert error.action_payload == canonical(value['action'])
+    assert json.loads(error.action_payload)['artifact_ids'] == artifacts
+    assert error.response_payload == payload
+    assert error.provider_request == base64.b64decode(value['provider_request_base64'])
+    assert error.provider_response == base64.b64decode(value['provider_response_base64'])
+    assert (error.input_tokens, error.output_tokens) == (123, 17)
+    assert len(transport.requests) == 1
+
+
+@pytest.mark.parametrize('field,value,message', [
+    ('run_id', 'other-run', 'identity disagrees'),
+    ('turn', 2, 'identity disagrees'),
+    ('model_id', 'different-model', 'identity disagrees'),
+    ('provider_request_sha256', '0' * 64, 'digest disagrees'),
+    ('provider_response_sha256', '0' * 64, 'digest disagrees'),
+    ('input_tokens', -1, 'usage is invalid'),
+    ('output_tokens', True, 'usage is invalid'),
+])
+def test_bad_artifact_list_does_not_hide_identity_digest_or_usage_fault(field, value, message) -> None:
+    document = json.loads(response())
+    document['action']['artifact_ids'] = [{}]
+    document[field] = value
+    with pytest.raises(LammpsAgentModelAdapterError, match=message) as failure:
+        CanonicalLammpsAgentModel(Transport(canonical(document))).decide(request())
+    assert failure.value.reason_code == 'model-adapter-invalid'
+    assert failure.value.action_payload is None
+    assert failure.value.response_payload is None
+
+
+def test_empty_artifact_list_remains_a_valid_action() -> None:
+    decision = CanonicalLammpsAgentModel(Transport(response())).decide(request())
+    assert decision.action.artifact_ids == ()

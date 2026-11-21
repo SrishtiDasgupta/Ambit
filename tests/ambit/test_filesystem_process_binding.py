@@ -11,6 +11,7 @@ from src.ambit.filesystem_operation_normalizer import (
 )
 from src.ambit.filesystem_process_binding import (
     bind_filesystem_operations_to_processes,
+    bind_selected_filesystem_operations_to_processes,
 )
 from src.ambit.pilot_process_scope_normalizer import ProcessScopeRole
 from src.ambit.pilot_task_process_projection import (
@@ -128,6 +129,25 @@ def operations(event_value=None):
         artifact_id=ARTIFACT,
         records=stream(event_value),
     )
+
+
+def test_selected_filesystem_operation_keeps_its_native_source_sequence():
+    from src.ambit.filesystem_operation_normalizer import normalize_filesystem_open_event
+
+    record = open_event()
+    record = replace(record, common=replace(record.common, sequence=9))
+    operation = normalize_filesystem_open_event(run_id=RUN_ID, artifact_id=ARTIFACT,
+                                                context=filesystem_context(), record=record)
+    with pytest.raises(ValueError, match="operation stream is invalid"):
+        bind((operation,), ())
+    def bind_selected(records):
+        return bind_selected_filesystem_operations_to_processes(
+            operations=records, process_projection=projection(), process_records=process_stream())
+
+    binding, = bind_selected((operation,))
+    assert binding.operation_source_sequence == 9
+    with pytest.raises(ValueError, match="operation stream is invalid"):
+        bind_selected((operation, operation))
 
 
 def test_exact_task_and_process_join_is_confirmed() -> None:

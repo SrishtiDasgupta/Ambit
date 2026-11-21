@@ -78,6 +78,8 @@ def test_ownership_recovery_replays_before_metadata_change() -> None:
     assert "ansible_play_hosts_all | length == 1" in text
     assert "lammps_native_evidence_import_cli" in text
     assert "native-evidence-imported-rank-bound-not-measured" in text
+    assert "native-evidence-imported-live-applicability-not-measured" in text
+    assert "authority_coverage == 'not-derived'" in text
     assert text.index("Independently replay sealed native import") < text.index(
         "Recover verified native import ownership"
     )

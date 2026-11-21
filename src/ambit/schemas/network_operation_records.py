@@ -8,7 +8,7 @@ import hashlib
 import json
 import re
 import uuid
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Union
 
 from .canonical_records import CanonicalRecordEnvelope, RecordType
@@ -19,6 +19,7 @@ from .network_sensor_records import (
     NetworkAddressFamily,
     NetworkUnixAddressType,
     NetworkTransport,
+    is_tcp_listener_binding,
 )
 from .operation_records import CorrelationStatus
 
@@ -28,6 +29,7 @@ NETWORK_OPERATION_NORMALIZER_ID = "network-service-normalizer"
 NETWORK_OPERATION_NORMALIZER_VERSION = "0.1"
 NETWORK_DISCONNECT_NORMALIZER_VERSION = "0.2"
 NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION = "0.3"
+NETWORK_LISTENER_SHUTDOWN_NORMALIZER_VERSION = "0.4"
 _PROCESS_JOIN_KEY = re.compile(r"^linux-process-join:[0-9a-f-]{36}:[1-9][0-9]*$")
 _TASK_ID = re.compile(r"^linux-task-observation-sha256:[0-9a-f]{64}$")
 _SOCKET_ID = re.compile(r"^linux-socket-sha256:[0-9a-f]{64}$")
@@ -138,6 +140,7 @@ class NetworkEndpointResource:
     observed_identity: str
     network_namespace_inode: int
     endpoint: NetworkSocketEndpoint
+    path_boot_id: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.observed_identity, str) or _ENDPOINT_ID.fullmatch(
@@ -148,7 +151,7 @@ class NetworkEndpointResource:
         if not isinstance(self.endpoint, NetworkSocketEndpoint):
             raise NetworkOperationRecordValidationError("endpoint is invalid")
         if self.observed_identity != derive_network_endpoint_identity(
-            self.network_namespace_inode, self.endpoint
+            self.network_namespace_inode, self.endpoint, path_boot_id=self.path_boot_id
         ):
             raise NetworkOperationRecordValidationError(
                 "endpoint identity disagrees with observed fields"
@@ -190,14 +193,16 @@ class NetworkResolvedAddressResource:
             )
 
 
-def _envelope(value: CanonicalRecordEnvelope, *, disconnect: bool = False, peerless_failure: bool = False) -> None:
+def _envelope(value: CanonicalRecordEnvelope, *, disconnect: bool = False, peerless_failure: bool = False,
+              listener_shutdown: bool = False) -> None:
     if not isinstance(value, CanonicalRecordEnvelope):
         raise NetworkOperationRecordValidationError("envelope is invalid")
     if (
         value.record_type is not RecordType.OPERATION
         or value.schema_version != NETWORK_OPERATION_SCHEMA_V02
         or value.producer_id != NETWORK_OPERATION_NORMALIZER_ID
-        or value.producer_version != (NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION if peerless_failure
+        or value.producer_version != (NETWORK_LISTENER_SHUTDOWN_NORMALIZER_VERSION if listener_shutdown
+            else NETWORK_PEERLESS_FAILURE_NORMALIZER_VERSION if peerless_failure
             else NETWORK_DISCONNECT_NORMALIZER_VERSION if disconnect else NETWORK_OPERATION_NORMALIZER_VERSION)
         or value.observed_wall_time_utc is not None
         or value.clock_uncertainty_ns is not None
@@ -236,13 +241,15 @@ class NetworkSocketOperationRecord:
     transport: NetworkTransport | None = None
 
     def __post_init__(self) -> None:
+        listener_shutdown = (self.operation is CanonicalNetworkOperation.SHUTDOWN and self.remote_endpoint is None
+                             and self.transport is NetworkTransport.TCP and self.native_errno == 0)
         peerless_failure=(self.operation in (CanonicalNetworkOperation.SEND,CanonicalNetworkOperation.SHUTDOWN)
-                          and self.remote_endpoint is None and self.transport is not None)
+                          and self.remote_endpoint is None and self.transport is not None and not listener_shutdown)
         _envelope(self.envelope, disconnect=self.operation is CanonicalNetworkOperation.DISCONNECT,
-                  peerless_failure=peerless_failure)
+                  peerless_failure=peerless_failure, listener_shutdown=listener_shutdown)
         if peerless_failure and (self.native_errno == 0 or self.outcome not in (NetworkOperationOutcome.FAILED,NetworkOperationOutcome.DENIED)):
             raise NetworkOperationRecordValidationError('peerless socket operation must retain failure')
-        if self.operation is CanonicalNetworkOperation.DISCONNECT or peerless_failure:
+        if self.operation is CanonicalNetworkOperation.DISCONNECT or peerless_failure or listener_shutdown:
             if not isinstance(self.transport, NetworkTransport) or self.remote_endpoint is not None:
                 raise NetworkOperationRecordValidationError('extended socket operation requires explicit transport and no peer')
         elif self.transport is not None:
@@ -269,6 +276,19 @@ class NetworkSocketOperationRecord:
                 raise NetworkOperationRecordValidationError("endpoint resource is invalid")
             if value is not None and self.transport is not None and value.endpoint.transport is not self.transport:
                 raise NetworkOperationRecordValidationError('endpoint transport disagrees')
+            if value is not None and value.path_boot_id is not None and value.path_boot_id != self.initiator.boot_id:
+                raise NetworkOperationRecordValidationError('Unix pathname witness boot disagrees with initiator')
+        if self.local_endpoint is not None and self.local_endpoint.path_boot_id is not None:
+            raise NetworkOperationRecordValidationError('Unix pathname witness is for the connected peer')
+        if self.remote_endpoint is not None and self.remote_endpoint.path_boot_id is not None:
+            witness = self.remote_endpoint.endpoint.unix_path_context
+            if (self.operation not in (CanonicalNetworkOperation.CONNECT, CanonicalNetworkOperation.SEND,
+                                      CanonicalNetworkOperation.RECEIVE)
+                    or witness.lookup_boot_ns > self.envelope.observed_monotonic_time_ns
+                    or (self.operation is CanonicalNetworkOperation.CONNECT and self.native_errno != 0)):
+                raise NetworkOperationRecordValidationError('Unix pathname witness disagrees with operation')
+        if listener_shutdown and (self.local_endpoint is None or not is_tcp_listener_binding(self.local_endpoint.endpoint)):
+            raise NetworkOperationRecordValidationError('listener shutdown requires a local TCP binding')
         if self.local_endpoint is not None and self.remote_endpoint is not None:
             if (
                 self.local_endpoint.endpoint.family
@@ -288,7 +308,7 @@ class NetworkSocketOperationRecord:
                 )
         elif (
             self.operation not in (CanonicalNetworkOperation.RECEIVE, CanonicalNetworkOperation.DISCONNECT)
-            and self.remote_endpoint is None and not peerless_failure
+            and self.remote_endpoint is None and not peerless_failure and not listener_shutdown
         ):
             raise NetworkOperationRecordValidationError(
                 "socket operation requires a remote endpoint"
@@ -406,7 +426,7 @@ def derive_network_socket_identity(
 
 
 def _endpoint_data(endpoint: NetworkSocketEndpoint) -> dict[str, object]:
-    return {
+    value = {
         "family": endpoint.family.value,
         "transport": endpoint.transport.value,
         "address": _binary(endpoint.address),
@@ -417,11 +437,31 @@ def _endpoint_data(endpoint: NetworkSocketEndpoint) -> dict[str, object]:
         ),
         "truncated": endpoint.truncated,
     }
+    if endpoint.unix_path_context is not None:
+        value["unix_path_context"] = asdict(endpoint.unix_path_context)
+    return value
 
 
 def derive_network_endpoint_identity(
-    network_namespace_inode: int, endpoint: NetworkSocketEndpoint
+    network_namespace_inode: int, endpoint: NetworkSocketEndpoint, *,
+    path_boot_id: str | None = None,
 ) -> str:
+    witness = endpoint.unix_path_context
+    if witness is not None:
+        try:
+            if str(uuid.UUID(path_boot_id)) != path_boot_id:
+                raise ValueError
+        except (TypeError, ValueError, AttributeError) as error:
+            raise NetworkOperationRecordValidationError('pathname identity requires a canonical boot ID') from error
+        return _identity("network-endpoint", {
+            "socket_path_boot_id": path_boot_id,
+            "mount_namespace_inode": witness.mount_namespace_inode,
+            "mount_id": witness.socket_mount_id,
+            "device": witness.socket_device,
+            "inode": witness.socket_inode,
+        })
+    if path_boot_id is not None:
+        raise NetworkOperationRecordValidationError('pathname boot ID has no socket object witness')
     if (endpoint.family is NetworkAddressFamily.UNIX
             and endpoint.unix_address_type is NetworkUnixAddressType.PATHNAME
             and not endpoint.address.startswith(b'/')):
@@ -461,11 +501,14 @@ def _endpoint_resource_data(
 ) -> dict[str, object] | None:
     if value is None:
         return None
-    return {
+    fields = {
         "observed_identity": value.observed_identity,
         "network_namespace_inode": value.network_namespace_inode,
         "endpoint": _endpoint_data(value.endpoint),
     }
+    if value.path_boot_id is not None:
+        fields["path_boot_id"] = value.path_boot_id
+    return fields
 
 
 def network_socket_operation_identity_content(

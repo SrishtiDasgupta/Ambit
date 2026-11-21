@@ -1,5 +1,95 @@
 # Network-Service Sensor Semantics
 
+## Relative Unix stream peer evidence — 2026-11-21
+
+The opt-in `unix_socket_path_context` profile preserves the relative name passed
+to `connect`. At the kernel hook where the Unix stream implementation has selected
+the peer, it also records the caller's mount namespace, its lookup directory,
+and the selected socket file. The directory and socket file each carry mount ID,
+device and inode. The directory evidence is withheld if the kernel's sequence
+for shared working-directory or root changes differs across the lookup window.
+The peer file's mount comes from the selected kernel socket's bound path. It can
+differ from the mount for the caller's working directory or the lookup spelling.
+
+The connect and transfer producers observe the same connection independently.
+The transfer producer carries that context into connected sends and receives
+through a bounded cache keyed by the verified socket cookie and network namespace.
+A later `chdir` or `EISCONN` cannot assign the activity to another socket with the
+same relative name. Normalization preserves the raw name, file evidence and source
+reference. It identifies the peer by host boot, observed mount namespace and
+socket file mount/device/inode. The lookup timestamp can differ by a few
+microseconds between the two producers. A successful connection and a send retain
+their own outcomes. Only a successful transfer reports transferred bytes.
+
+The White Lion login control `ambit-unix-path-20261121-004` matched both
+connections, both sends after `chdir` and both subsequent `EPIPE` sends to their
+original peers. The two successful sends moved 4 and 5 bytes. Each client also
+produced one failed missing-path connect and one failed reconnect, with no
+resolved peer attached to either failed connect. Both collectors reported zero
+ring reservations lost and zero ABI rejects. Local replay reproduced the result
+from the byte-pinned raw sources. The fixture uses one mount namespace and two
+directories, including a symlink alias, and submits zero Slurm jobs.
+
+The witness requires a successful relative Unix stream connect observed by the
+armed producer, a stable lookup directory and a retained cache entry for transfer.
+Relative datagram destinations, inherited connections established before capture,
+and legacy records with only the spelling can still leave the peer unresolved.
+The historical NOAA records retain that gap.
+
+## Connected peer cache and callback accounting — 2026-11-21
+
+Only the live socket cookie and network namespace can select a cached peer.
+The socket hooks first attempt to read the connected peer from the kernel.
+For a failed receive, the returned peer address buffer supplies no evidence.
+A failed peerless receive can retain its socket identity and error with an
+absent peer and absent transfer bytes. The collector counts each callback
+before validation and keeps rejections visible in the terminal. A connection
+still requires separate positive send or receive evidence to support a
+transfer claim. [Observed defect and control](66_noaa_fixed_capture_qualification_20261121.md#login-transfer-failure)
+
+## Shutdown peer diagnostics — 2026-11-20
+
+The native collector's bounded peer diagnostic map now groups dropped
+shutdown observations by socket family, kernel state, errno, presence of an
+IP destination port, and whether peer absence was verified. It samples the
+socket at the security hook and the outcome at syscall exit. The terminal
+diagnostic reports aggregate counts and retains the source-loss gate and wire
+format. In four-node White Lion job `14725`, the diagnostic captured one
+IPv4 `TCP_LISTEN` socket per node with zero destination port and a successful
+shutdown. [NOAA controller replay](64_noaa_oisst_staging_pilot.md#first-matched-result--2026-11-20)
+
+The isolated build uses `network_shutdown_diagnostic_build_v01.yml`. The
+combined `network_shutdown_srun_control_v01.yml` builds the subtree variant,
+starts only the socket diagnostic on nodes 4–7, and runs eight `/usr/bin/true`
+workers in one four-node step after every recorder is ready. It leaves the
+installed AMBIT release and previous archives in place. Use one fresh build
+ID and keep all five Mac receipts even if a diagnostic records loss.
+
+The corrected producer admits a dedicated listener shutdown subtype only for
+a successful call on a kernel-observed IP TCP listener, with a bound local
+port and no peer. It keeps socket identity and local binding. Ordinary
+connected shutdowns and failed peerless calls retain their existing record
+types. Other unresolved peers remain source loss. In job `14726` the
+corrected collector retained one local listener shutdown per node, each
+with kernel process name `slurmstepd`, and all four collectors reported zero
+pending, drop, decode, or write losses. The test exercised the shutdown
+producer only. Promoting the change to the shared observer release requires
+the matching reader and producer pair.
+
+## Unmatched exit accounting — 2026-11-20
+
+In the NOAA observed pair, all four compute hosts reported two more native
+connection exits than submitted connection records and zero ring loss. The
+native terminal reports identified two pending misses on each host. The prior
+health schema did not express this distinction and rejected the combined
+network replay, including its independently recorded DNS and transfer sources.
+
+The socket finalizer now accepts a failed terminal with that exact,
+independently reported discrepancy and exposes it as `unmatched_socket_exits`.
+The source remains incomplete and the unmatched exits have no event or actor
+identity. Accounting discrepancies outside this case remain rejected. Native
+collector binaries and archive bytes are separate inputs to the repair.
+
 ## Datagram connect validator correction — 2026-11-16
 
 The paired diagnostic captured a DNS-related UDP connect record, protocol 17,
@@ -392,9 +482,10 @@ applicable, Unix address type where applicable, and an explicit truncation flag.
 | Unix | stream or datagram | Opaque pathname, abstract, or unnamed bytes | Forbidden |
 | Netlink | raw or datagram | Canonical network-byte-order `(protocol, port ID, multicast-groups)` tuple | Forbidden |
 
-Unix pathname addresses must be absolute. Abstract addresses retain the leading
-zero byte. Unnamed addresses retain an empty byte sequence. Names and Unix addresses
-are byte-safe; they are not silently decoded as UTF-8.
+Raw Unix pathname observations preserve absolute or relative spellings. A relative
+pathname needs a kernel path witness to establish a canonical endpoint identity.
+Abstract addresses retain the leading zero byte. Unnamed addresses retain an empty
+byte sequence. Names and Unix addresses preserve their original bytes.
 
 Netlink is a distinct Linux kernel/userspace address family, not an IP transport.
 The fixed 352-byte v0.3 record ABI encodes its endpoint address as a ten-byte,

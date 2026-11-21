@@ -19,7 +19,8 @@ import sys
 from .observer_capture_replay import _manifest_members
 from .filesystem_sensor_abi import FILESYSTEM_SENSOR_RECORD_BYTES_V01
 from .network_dns_dynamic_capture import DNS_DYNAMIC_RECORD_BYTES
-from .network_socket_operation_v03 import NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03
+from .network_socket_record_decoder import socket_record_bytes
+from .storage.jsonl_network_sensor_records import decode_network_sensor_record
 from .observer_source_health import audit_native_sources
 from .observer_storage_io import open_regular, valid_digest, write_new
 from .slurm_observer_capture import _CHANNELS
@@ -106,6 +107,19 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
         async_output = recording is not None and recording.get('filesystem_output_mode') == 'native-async-v0.1'
         if async_output:
             allowed.add('filesystem/collector-output-health.json')
+        mount_summary = None
+        if recording is not None and 'checkpoint_mount' in recording:
+            from .checkpoint_mount_observation import ARTIFACT, verify_report
+            mount_name = 'filesystem/' + ARTIFACT
+            allowed.add(mount_name)
+            mounts = json.loads(payloads[mount_name])
+            filesystem = restored['sources']['filesystem']
+            storage = json.loads(payloads['capture-storage-report.json'])
+            verify_report(mounts, recording['checkpoint_mount'],
+                storage['streams']['filesystem']['source_context'], filesystem['stream_id'])
+            sampled = sum(observation['status'] == 'sampled' for observation in mounts['observations'])
+            mount_summary = dict(matched=mounts['matched'], omitted=mounts['omitted'],
+                sampled=sampled, unavailable=len(mounts['observations']) - sampled)
         for channel in _CHANNELS:
             raw = channel + '/' + ('events.jsonl' if channel in ('process', 'success') else
                 'filesystem.raw' if channel == 'filesystem' else 'events.raw')
@@ -119,8 +133,11 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
             if channel in ('process', 'success'):
                 expected_count = facts[raw][1]
             else:
-                width = {'filesystem': FILESYSTEM_SENSOR_RECORD_BYTES_V01,
-                    'network-dns': DNS_DYNAMIC_RECORD_BYTES}.get(channel, NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03)
+                if channel in ('network-connect', 'network-transfer'):
+                    width = socket_record_bytes(decode_network_sensor_record(payloads[channel + '/context.jsonl']))
+                else:
+                    width = {'filesystem': FILESYSTEM_SENSOR_RECORD_BYTES_V01,
+                             'network-dns': DNS_DYNAMIC_RECORD_BYTES}[channel]
                 if facts[raw][0] % width:
                     raise ValueError('reconstruction ends in a partial transport record')
                 expected_count = facts[raw][0] // width
@@ -134,6 +151,8 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
         binding = json.loads(payloads['capture-binding.json'])
         terminal = json.loads(payloads['capture-terminal.json'])
         result = audit_native_sources(profile, binding, terminal, payloads)
+        if mount_summary is not None:
+            result['checkpoint_mount_observations'] = mount_summary
         result.update(replay_manifest_sha256=replay_manifest_sha256,
             capture_manifest_sha256=capture_manifest_sha256,
             original_capture_lifecycle_complete=restored['original_capture_lifecycle_complete'],

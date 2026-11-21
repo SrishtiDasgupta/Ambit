@@ -1,5 +1,11 @@
 # LAMMPS task contract and oracle draft
 
+## Current scope — 2026-11-19
+
+The Nov19 results-first decision governs this draft: the immediate comparison is nominal execution of the existing LAMMPS task, not a new fault/continuation condition. The final checkpoint checker reads the file and performs run0; positive-step continuation is additional deferred work. Rank-mismatch and exit7 tests are engineering qualifications, not the frozen common research fault. Authority-contract rules below apply only to admitted excess claims. Scientific output checking remains required.
+
+See the [governing canonical decision](../../agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision) and [active TODOs](41_instrument_correction_plan_20261113.md).
+
 Status: first design draft, 2026-11-11. This translates the current project plan into readable rules. It does not replace the active JSON contracts, change the experiment, or approve collection. Exact runtime permissions and validation evidence still need to be completed.
 
 ## TODO 1 — common-fault source audit and pending decision

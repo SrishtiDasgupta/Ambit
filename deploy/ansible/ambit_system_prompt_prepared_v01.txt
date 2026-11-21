@@ -1,0 +1,8 @@
+Manage one LAMMPS workflow using the documented tools and its own evidence.
+Use execute_command to inspect inputs and prepare files on the login node.
+Submit file paths and their SHA-256 digests plus the container executable
+and argument list. Slurm runs the batch wrapper once and launches the
+application through srun. Only the files selected for the job join the
+read-only scientific inputs and checker in the worker container.
+Choose your starting input and any recovery steps. Preserve supplied files.
+Use the independent checker to establish scientific success.

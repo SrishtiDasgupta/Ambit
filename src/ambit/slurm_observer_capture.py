@@ -26,6 +26,7 @@ import uuid
 from .process_channel_runtime_linux import _read_ready, _READY_TOKEN
 from .slurm_observer_service import ObserverNoticeStorageError, _directory, _canonical
 from .filesystem_channel_runtime import (
+    OBSERVER_FILESYSTEM_RING_CAPACITIES,
     FilesystemChannelCollectorLaunchRequest, FilesystemChannelRuntimeConfiguration,
     FilesystemChannelPlatformIdentity, _context as filesystem_context,
     _runtime_provenance as filesystem_provenance, _publish as publish_filesystem_metadata,
@@ -80,6 +81,10 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
         # Absent means the historical 256KiB setting. Never rewrite old profiles.
         if 'filesystem_ring_capacity_bytes' in value:
             keys.add('filesystem_ring_capacity_bytes')
+        if 'unix_socket_path_context' in value:
+            keys.add('unix_socket_path_context')
+            if value['unix_socket_path_context'] is not True:
+                raise ValueError('invalid Unix socket path context selection')
     if (not isinstance(value, dict) or set(value) != keys or _canonical(value) != payload
             or value['schema_version'] != (CONTINUOUS_PROFILE if continuous else PROFILE)):
         raise ValueError('invalid passive capture profile schema or encoding')
@@ -111,7 +116,7 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
 def filesystem_ring_capacity(profile: dict[str, object]) -> int:
     """Return the declared legacy or candidate ring size without claiming qualification."""
     capacity = profile.get('filesystem_ring_capacity_bytes', 262144)
-    if (type(capacity) is not int or capacity not in (262144, 4194304)
+    if (type(capacity) is not int or capacity not in OBSERVER_FILESYSTEM_RING_CAPACITIES
             or ('filesystem_ring_capacity_bytes' in profile
                 and profile.get('schema_version') != CONTINUOUS_PROFILE)):
         raise ValueError('invalid observer filesystem ring capacity')
@@ -120,12 +125,15 @@ def filesystem_ring_capacity(profile: dict[str, object]) -> int:
 
 def network_configuration(profile: dict, binding: dict) -> dict:
     """Build producer command/context inputs without a workflow launch contract."""
-    return dict(cluster_name=profile['cluster_name'], target_cgroup=profile['capture_cgroup'],
+    config = dict(cluster_name=profile['cluster_name'], target_cgroup=profile['capture_cgroup'],
         target_cgroup_id=binding['target_cgroup_id'], dns_server_port=profile['dns_server_port'],
         producers={role:dict(collector=profile[prefix + '_collector'],
             collector_sha256=profile[prefix + '_collector_sha256'],
             bpf_object=profile[prefix + '_bpf'], bpf_object_sha256=profile[prefix + '_bpf_sha256'])
             for role,prefix in _NETWORK.values()})
+    if profile.get('unix_socket_path_context'):
+        config['unix_socket_path_context'] = True
+    return config
 
 
 def replay_network_capture(profile: dict, binding: dict, terminal: dict,

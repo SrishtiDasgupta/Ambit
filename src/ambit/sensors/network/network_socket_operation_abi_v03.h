@@ -23,7 +23,11 @@ typedef int32_t ambit_netop3_i32;
 #define AMBIT_NETWORK_SOCKET_DISCONNECT_OPERATION_V01 8U
 /* Failed send/shutdown with known socket identity but no peer; never success. */
 #define AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01 3U
+/* Successful TCP listener shutdown with a kernel-witnessed local binding. */
+#define AMBIT_NETWORK_SOCKET_LISTENER_SHUTDOWN_RECORD_V01 4U
 #define AMBIT_NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03 352U
+#define AMBIT_NETWORK_SOCKET_OPERATION_ABI_V04 4U
+#define AMBIT_NETWORK_SOCKET_OPERATION_RECORD_BYTES_V04 400U
 #define AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03 108U
 #define AMBIT_NETWORK_SOCKET_COMM_BYTES_V03 16U
 
@@ -106,5 +110,24 @@ _Static_assert(
         == AMBIT_NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03,
     "network socket operation v0.3 ABI size changed"
 );
+
+struct ambit_unix_socket_path_context_v01 {
+    ambit_netop3_u64 mount_namespace_inode;
+    ambit_netop3_u64 socket_inode;
+    ambit_netop3_u64 directory_inode;
+    ambit_netop3_u32 socket_mount_id;
+    ambit_netop3_u32 socket_device;
+    ambit_netop3_u32 directory_mount_id;
+    ambit_netop3_u32 directory_device;
+    ambit_netop3_u64 lookup_boot_ns;
+};
+
+struct ambit_network_socket_operation_record_v04 {
+    struct ambit_network_socket_operation_record_v03 operation;
+    struct ambit_unix_socket_path_context_v01 remote_path;
+};
+
+_Static_assert(sizeof(struct ambit_network_socket_operation_record_v04)
+    == AMBIT_NETWORK_SOCKET_OPERATION_RECORD_BYTES_V04, "network socket operation v0.4 ABI size changed");
 
 #endif

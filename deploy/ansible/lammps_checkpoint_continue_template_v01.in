@@ -1,0 +1,17 @@
+units lj
+atom_style atomic
+boundary p p p
+processors 4 2 1
+
+read_restart @CHECKPOINT@
+neighbor 0.3 bin
+neigh_modify delay 0 every 1 check yes
+fix integrator all nve
+timestep 0.005
+
+thermo 100
+thermo_style custom step atoms temp pe ke etotal press
+run 3000 upto
+
+write_restart final.restart
+write_data final.data

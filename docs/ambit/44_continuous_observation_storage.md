@@ -1,5 +1,15 @@
 # Continuous observation storage and concurrent transfer
 
+## Filesystem ring capacity under a matched burst — 2026-11-21
+
+An explicit 16 MiB capacity is available for continuous observer releases.
+The White Lion node 7 control offered 100,000 opens per cell and alternated
+the 4 MiB and 16 MiB settings with the same collector and recording path.
+Reservation losses fell from 26,864–37,132 to 23,975–24,358. The two fixed
+NOAA jobs reported zero reservation losses with 16 MiB across all five hosts.
+The retained sustained-burst losses still limit complete filesystem claims
+under higher load. [Capacity and workload evidence](66_noaa_fixed_capture_qualification_20261121.md#filesystem-reservation-loss)
+
 ## Native build reported; stage actual bytes, not all theoretical maxima — 2026-11-18
 
 Recording integration runtime4d55d3b7... is reported reproducible; native notice

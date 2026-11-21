@@ -52,6 +52,10 @@ int BPF_PROG(on_security_connect_v03, struct socket *socket,
          * buffer changed between syscall entry and the socket hook. */
         pending->entry_capture_failed = (length <= 0
             || connect_address_from_kernel(pending, address, (ambit_netop3_u32)length) != 0) ? 1U : 0U;
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+        if (pending->operation == OP_CONNECT_V03)
+            remember_lookup_scope(pending);
+#endif
     }
     if (pending != 0 && pending->entry_capture_failed != 0U && address != 0 && length >= 2) {
         ambit_netop3_u16 family;
@@ -76,6 +80,23 @@ int on_exit_connect_v03(struct trace_event_raw_sys_exit *context)
     return matched() ? emit(context) : 0;
 }
 
+#if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
+SEC("fentry/security_unix_stream_connect")
+int BPF_PROG(on_unix_stream_connect_path, struct sock *socket, struct sock *other, struct sock *newsk)
+{
+    const ambit_netop3_u32 tid = (ambit_netop3_u32)bpf_get_current_pid_tgid();
+    struct pending_v03 *pending;
+
+    (void)ctx; (void)socket; (void)newsk;
+    if (!matched())
+        return 0;
+    pending = bpf_map_lookup_elem(&ambit_netop3_lifecycle_pending, &tid);
+    if (pending != 0 && pending->operation == OP_CONNECT_V03 && !pending->entry_capture_failed)
+        remember_unix_path(pending, other);
+    return 0;
+}
+#endif
+
 SEC("tracepoint/syscalls/sys_enter_shutdown")
 int on_enter_shutdown_v03(struct trace_event_raw_sys_enter *context)
 {
@@ -94,20 +115,6 @@ int on_enter_shutdown_v03(struct trace_event_raw_sys_enter *context)
         count->pending_update_failures++;
         count->entry_capture_failures++;
         return 0;
-    }
-    {
-        struct socket_key_v03 key = {
-            .tgid = pending->tgid,
-            .fd = pending->socket_fd,
-        };
-        struct endpoint_v03 *connected = bpf_map_lookup_elem(
-            &ambit_netop3_lifecycle_connected, &key);
-
-        /* Reuse a verified in-scope connect endpoint when present. Do not
-         * require a prior in-scope connect: an inherited AF_UNIX descriptor
-         * is resolved at security_socket_shutdown from its kernel peer. */
-        if (connected != 0)
-            __builtin_memcpy(&pending->remote, connected, sizeof(*connected));
     }
     if (pending->socket_fd < 0 || pending->comm_length == 0U
         || bpf_map_update_elem(&ambit_netop3_lifecycle_pending, &tid,

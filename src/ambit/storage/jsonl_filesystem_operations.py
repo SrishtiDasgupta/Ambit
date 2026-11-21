@@ -356,7 +356,8 @@ def decode_filesystem_operation_record(payload: bytes) -> FilesystemOpenOperatio
 
 
 def validate_filesystem_operation_stream(
-    records: Iterable[FilesystemOpenOperationRecord], *, expected_run_id: str
+    records: Iterable[FilesystemOpenOperationRecord], *, expected_run_id: str,
+    allow_sparse_source_sequences: bool = False,
 ) -> tuple[FilesystemOpenOperationRecord, ...]:
     result = tuple(records)
     if not result:
@@ -364,12 +365,18 @@ def validate_filesystem_operation_stream(
     if not isinstance(expected_run_id, str) or not expected_run_id.strip():
         raise FilesystemOperationStreamError("expected_run_id must be non-empty")
     ids: set[str] = set()
+    previous_sequence = 0
     for index, record in enumerate(result, 1):
         if not isinstance(record, FilesystemOpenOperationRecord):
             raise FilesystemOperationStreamError("stream record type is invalid")
         if record.envelope.run_id != expected_run_id:
             raise FilesystemOperationStreamError("run identity disagrees")
-        if record.envelope.source_sequence != index:
+        sequence = record.envelope.source_sequence
+        if allow_sparse_source_sequences:
+            if sequence is None or sequence <= previous_sequence:
+                raise FilesystemOperationStreamError("selected source sequences must strictly increase")
+            previous_sequence = sequence
+        elif sequence != index:
             raise FilesystemOperationStreamError("source sequence must be contiguous")
         if record.envelope.record_id in ids:
             raise FilesystemOperationStreamError("record identity is duplicated")

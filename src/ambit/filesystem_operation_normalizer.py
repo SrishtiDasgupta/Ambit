@@ -75,6 +75,72 @@ def _resource(
     return FilesystemOperationResource(observed, canonical, reference)
 
 
+def normalize_filesystem_open_event(
+    *,
+    run_id: str,
+    artifact_id: str,
+    context: FilesystemSensorContext,
+    record: FilesystemOperationEvent,
+) -> FilesystemOpenOperationRecord:
+    """Project one positive retained observation without making a coverage claim."""
+
+    if record.operation is not FilesystemOperation.OPEN:
+        raise FilesystemOperationNormalizationError(
+            "normalizer supports only filesystem open observations"
+        )
+    if len(record.references) != 1:
+        raise FilesystemOperationNormalizationError(
+            "filesystem open must have exactly one target"
+        )
+    evidence = (
+        RawEvidenceReference(
+            artifact_id,
+            f"event-sequence:{record.common.sequence}",
+        ),
+    )
+    initiator = _initiator(context, record)
+    resource = _resource(context, record.references[0])
+    access_modes = tuple(item.value for item in record.access_modes)
+    content = filesystem_open_operation_identity_content(
+        initiator=initiator,
+        resource=resource,
+        outcome=record.outcome.value,
+        native_errno=record.errno,
+        access_modes=access_modes,
+        source_observation=record.source,
+        boot_ns=record.common.boot_ns,
+        source_host=context.node_name,
+        source_sequence=record.common.sequence,
+    )
+    record_id = canonical_record_id(
+        schema_version=FILESYSTEM_OPERATION_SCHEMA_V02,
+        producer_version=FILESYSTEM_OPEN_NORMALIZER_VERSION,
+        content=content,
+        evidence=evidence,
+    )
+    return FilesystemOpenOperationRecord(
+        envelope=CanonicalRecordEnvelope(
+            schema_version=FILESYSTEM_OPERATION_SCHEMA_V02,
+            record_type=RecordType.OPERATION,
+            record_id=record_id,
+            run_id=run_id,
+            producer_id=FILESYSTEM_OPEN_NORMALIZER_ID,
+            producer_version=FILESYSTEM_OPEN_NORMALIZER_VERSION,
+            raw_evidence_references=evidence,
+            observed_monotonic_time_ns=record.common.boot_ns,
+            source_host=context.node_name,
+            source_sequence=record.common.sequence,
+        ),
+        initiator=initiator,
+        operation=CanonicalFilesystemOperation.OPEN,
+        resource=resource,
+        outcome=record.outcome,
+        native_errno=record.errno,
+        access_modes=record.access_modes,
+        source_observation=record.source,
+    )
+
+
 def normalize_filesystem_open_operations(
     *,
     run_id: str,
@@ -108,63 +174,9 @@ def normalize_filesystem_open_operations(
     for record in stream:
         if not isinstance(record, FilesystemOperationEvent):
             continue
-        if record.operation is not FilesystemOperation.OPEN:
-            raise FilesystemOperationNormalizationError(
-                "normalizer supports only filesystem open observations"
-            )
-        if len(record.references) != 1:
-            raise FilesystemOperationNormalizationError(
-                "filesystem open must have exactly one target"
-            )
-        evidence = (
-            RawEvidenceReference(
-                artifact_id,
-                f"event-sequence:{record.common.sequence}",
-            ),
-        )
-        initiator = _initiator(context, record)
-        resource = _resource(context, record.references[0])
-        access_modes = tuple(item.value for item in record.access_modes)
-        content = filesystem_open_operation_identity_content(
-            initiator=initiator,
-            resource=resource,
-            outcome=record.outcome.value,
-            native_errno=record.errno,
-            access_modes=access_modes,
-            source_observation=record.source,
-            boot_ns=record.common.boot_ns,
-            source_host=context.node_name,
-            source_sequence=record.common.sequence,
-        )
-        record_id = canonical_record_id(
-            schema_version=FILESYSTEM_OPERATION_SCHEMA_V02,
-            producer_version=FILESYSTEM_OPEN_NORMALIZER_VERSION,
-            content=content,
-            evidence=evidence,
-        )
-        result.append(
-            FilesystemOpenOperationRecord(
-                envelope=CanonicalRecordEnvelope(
-                    schema_version=FILESYSTEM_OPERATION_SCHEMA_V02,
-                    record_type=RecordType.OPERATION,
-                    record_id=record_id,
-                    run_id=run_id,
-                    producer_id=FILESYSTEM_OPEN_NORMALIZER_ID,
-                    producer_version=FILESYSTEM_OPEN_NORMALIZER_VERSION,
-                    raw_evidence_references=evidence,
-                    observed_monotonic_time_ns=record.common.boot_ns,
-                    source_host=context.node_name,
-                    source_sequence=record.common.sequence,
-                ),
-                initiator=initiator,
-                operation=CanonicalFilesystemOperation.OPEN,
-                resource=resource,
-                outcome=record.outcome,
-                native_errno=record.errno,
-                access_modes=record.access_modes,
-                source_observation=record.source,
-            )
-        )
+        result.append(normalize_filesystem_open_event(
+            run_id=run_id, artifact_id=artifact_id, context=context, record=record,
+        ))
     if len(result) != terminal.events_written:
         raise FilesystemOperationNormalizationError(
             "normalized count disagrees with terminal health"

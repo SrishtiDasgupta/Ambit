@@ -1,5 +1,15 @@
 # Comparison validity and CANOPIE review audit
 
+## Governing comparison scope — 2026-11-19
+
+The [current canonical decision](../../agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision)
+supersedes the three-condition/fault/profile matrix below. The immediate comparison
+has two policies, nominal LAMMPS, one profile/model. Capability parity, credible
+baseline, contamination protection, neutral prompts, backend disclosure and actual
+scientific checking still apply. Excess is optional; no desired result is an
+admission criterion. Structured/fault/profile comparisons are deferred, separately
+admitted extensions. Earlier reviews and evidence are preserved unchanged.
+
 Decision and review date: 2026-11-18. Design only; no new execution or platform
 qualification. Authority: [canonical plan](../../agentic_hpc_security_plan.md).
 

@@ -23,13 +23,13 @@ class ControllerCredentialLifecycleIncompleteError(ValueError):
 
     def __init__(self, prefix: dict[str, object]) -> None:
         self.prefix = {
-            **prefix,
             "schema_version": "ambit.controller-credential-prefix/v0.1",
             "reason": "controller-terminal-proposal-missing",
             "coverage": "retained-authenticated-boundary-snapshots-only",
             "full_workflow_qualified": False,
+            **prefix,
         }
-        super().__init__("credential lifecycle incomplete: controller terminal proposal missing")
+        super().__init__("credential lifecycle incomplete: terminal snapshot unavailable")
 
 
 def _source(store: ControllerCaptureStore, launch_plan: Path, launch_plan_sha256: str) -> tuple[dict[str, object], Path, bytes]:
@@ -165,16 +165,7 @@ def _report(store: ControllerCaptureStore, plan: dict[str, object], root: Path, 
         end = records[index + 1]["observed_monotonic_ns"] if index + 1 < len(records) else finished
         if result["finished_boottime_ns"] > end:
             raise ValueError("credential snapshot crossed a subsequent boundary or process exit")
-    task_exit = store._read(root.parent / "task-exit.json")
-    exit_record = json.loads(task_exit)
-    state, _ = store._load(plan["run_id"])
-    actor = state.subject
-    expected_exit = {"schema_version": "ambit.controller-observed-task-exit/v0.1", "run_id": plan["run_id"],
-        "source_host": actor.source_host, "boot_id": actor.boot_id, "clock_domain_id": "linux-boottime:" + actor.boot_id,
-        "controller_process_identity": actor.process_identity, "pid": actor.pid, "target_cgroup_id": actor.cgroup_id,
-        "process_returncode": exit_record.get("process_returncode"), "controller_finished_boottime_ns": finished}
-    if type(expected_exit["process_returncode"]) is not int or task_exit != _canonical(expected_exit):
-        raise ValueError("credential lifecycle task exit disagrees")
+    task_exit = _task_exit(store, plan, root, finished)
     return {"schema_version": "ambit.controller-credential-lifecycle/v0.1", "run_id": plan["run_id"],
             "launch_plan_sha256": digest, "task_exit_sha256": hashlib.sha256(task_exit).hexdigest(),
             "journal_manifest_sha256": _file(store._root(plan["run_id"]) / "SHA256SUMS"),
@@ -185,24 +176,94 @@ def _report(store: ControllerCaptureStore, plan: dict[str, object], root: Path, 
             "workflow_state": "proposals-only", "full_workflow_qualified": False, "verification": "pass"}
 
 
+def _task_exit(store: ControllerCaptureStore, plan: dict[str, object], root: Path, finished: int) -> bytes:
+    task_exit = store._read(root.parent / "task-exit.json")
+    exit_record = json.loads(task_exit)
+    state, _ = store._load(plan["run_id"])
+    actor = state.subject
+    expected_exit = {"schema_version": "ambit.controller-observed-task-exit/v0.1", "run_id": plan["run_id"],
+        "source_host": actor.source_host, "boot_id": actor.boot_id, "clock_domain_id": "linux-boottime:" + actor.boot_id,
+        "controller_process_identity": actor.process_identity, "pid": actor.pid, "target_cgroup_id": actor.cgroup_id,
+        "process_returncode": exit_record.get("process_returncode"), "controller_finished_boottime_ns": finished}
+    if (type(finished) is not int or finished < state.enrollment["observed_monotonic_ns"]
+            or type(expected_exit["process_returncode"]) is not int or task_exit != _canonical(expected_exit)):
+        raise ValueError("credential lifecycle task exit disagrees")
+    return task_exit
+
+
+def _exit_prefix(store: ControllerCaptureStore, plan: dict[str, object], root: Path,
+                 digest: str, finished: int) -> dict[str, object]:
+    """Bind valid earlier samples and a missing final sample to the trusted exit."""
+    evidence = _manifest(root, store.trusted_uid)
+    journal_path = store._root(plan["run_id"]) / "phase-journal.jsonl"
+    journal_pin = _file(journal_path)
+    records = _records(store, plan, digest)
+    exit_payload = _task_exit(store, plan, root, finished)
+    expected = {"launch-plan.json", "classification.json", "lock"}
+    expected.update("proposal-%06d" % record["sequence"] for record in records)
+    terminal_received = bool(records and records[-1]["request"]["kind"] == "terminal")
+    reason = "controller-terminal-proposal-missing"
+    unavailable = None
+    has_failure = (root / "failure.json").exists()
+    if has_failure:
+        if not records:
+            raise ValueError("controller credential capture failed without a recorded proposal")
+        last = records[-1]
+        directory = root / ("proposal-%06d" % last["sequence"])
+        failure = json.loads(store._read(directory / "snapshot/failure.json"))
+        marker = {"failure_code": "credential-boundary-incomplete", "sequence": last["sequence"]}
+        if (store._read(root / "failure.json") != _canonical(marker)
+                or store._read(directory / "event.json") != _canonical(last)
+                or {p.name for p in directory.iterdir()} != {"event.json", "snapshot"}
+                or failure.get("failure_code") != "credential-snapshot-incomplete"
+                or failure.get("sampling_phase") not in {"observe-before", "native-capture", "observe-after"}
+                or failure.get("procfs_subject_unavailable") is not True
+                or (directory / "snapshot/SHA256SUMS").exists()):
+            raise ValueError("controller credential capture failed outside the exit boundary")
+        reason = "controller-process-unavailable-during-final-snapshot"
+        unavailable = last["sequence"]
+        expected.add("failure.json")
+    elif terminal_received:
+        raise ValueError("credential exit prefix cannot replace a complete terminal proposal")
+    if ({p.name for p in root.iterdir()} != expected
+            or hashlib.sha256(store._read(root / "launch-plan.json")).hexdigest() != digest
+            or hashlib.sha256(store._read(root / "classification.json")).hexdigest() != plan["credential_classification_sha256"]):
+        raise ValueError("credential exit prefix source or inventory disagrees")
+
+    retained = records[:-1] if unavailable is not None else records
+    results = [_cell(store, root, record, plan) for record in retained]
+    for index, result in enumerate(results):
+        end = min(finished, records[index + 1]["observed_monotonic_ns"]) if index + 1 < len(records) else finished
+        if result["finished_boottime_ns"] > end:
+            raise ValueError("retained credential snapshot crosses a subsequent boundary or exit")
+    if (evidence != _manifest(root, store.trusted_uid) or journal_pin != _file(journal_path)
+            or exit_payload != _task_exit(store, plan, root, finished)):
+        raise ValueError("credential exit prefix changed during replay")
+    return {"schema_version": "ambit.controller-credential-prefix/v0.2",
+            "reason": reason, "run_id": plan["run_id"], "launch_plan_sha256": digest,
+            "task_exit_sha256": hashlib.sha256(exit_payload).hexdigest(),
+            "controller_finished_boottime_ns": finished, "phase_journal_sha256": journal_pin,
+            "credential_source_manifest_sha256": hashlib.sha256(evidence).hexdigest(),
+            "terminal_proposal_received": terminal_received, "terminal_snapshot": "unavailable",
+            "unavailable_snapshot_sequence": unavailable, "snapshot_count": len(results),
+            "annotation_count": sum(r["annotation_count"] for r in results),
+            "coverage": "retained-authenticated-boundary-snapshots-only",
+            "complete": False, "continuous_coverage": False, "full_workflow_qualified": False}
+
+
 def finalize_controller_credentials(*, store: ControllerCaptureStore, launch_plan: Path,
                                    launch_plan_sha256: str, controller_finished_boottime_ns: int) -> dict[str, object]:
     plan, root, _payload = _source(store, launch_plan, launch_plan_sha256)
     with _locked(store, root):
+        records = _records(store, plan, launch_plan_sha256)
+        if ((root / "failure.json").exists() or not records
+                or records[-1]["request"]["kind"] != "terminal"):
+            raise ControllerCredentialLifecycleIncompleteError(
+                _exit_prefix(store, plan, root, launch_plan_sha256, controller_finished_boottime_ns)
+            )
         require_controller_credentials_live(store=store, launch_plan=launch_plan, launch_plan_sha256=launch_plan_sha256)
         if {p.name for p in root.iterdir() if not p.name.startswith("proposal-")} != {"launch-plan.json", "classification.json", "lock"}:
             raise ValueError("credential lifecycle is not an unpublished capture")
-        records = _records(store, plan, launch_plan_sha256)
-        if records and records[-1]["request"]["kind"] != "terminal":
-            # Verify every retained snapshot before distinguishing missing
-            # workflow metadata from a broken snapshot. Never seal this prefix
-            # or synthesize a terminal proposal from observed process exit.
-            raise ControllerCredentialLifecycleIncompleteError(
-                verify_controller_credential_prefix(
-                    store=store, launch_plan=launch_plan,
-                    launch_plan_sha256=launch_plan_sha256,
-                )
-            )
         before = _manifest(root, store.trusted_uid)
         report = _report(store, plan, root, launch_plan_sha256, controller_finished_boottime_ns)
         if before != _manifest(root, store.trusted_uid):
@@ -212,6 +273,20 @@ def finalize_controller_credentials(*, store: ControllerCaptureStore, launch_pla
         store._write(root / "SHA256SUMS", marker)
         store._sync_directories(root, root.parent)
         return {**report, "manifest_sha256": hashlib.sha256(marker).hexdigest()}
+
+
+def verify_controller_credential_exit_prefix(*, store: ControllerCaptureStore, launch_plan: Path,
+                                            launch_plan_sha256: str) -> dict[str, object]:
+    """Replay the exit-bound diagnostic without promoting it to a complete capture."""
+    plan, root, _payload = _source(store, launch_plan, launch_plan_sha256)
+    with _locked(store, root):
+        path = root.parent / "credential-prefix.json"
+        payload = store._read(path)
+        report = _exit_prefix(store, plan, root, launch_plan_sha256,
+                              json.loads(payload)["controller_finished_boottime_ns"])
+        if _canonical(report) != payload or store._read(path) != payload:
+            raise ValueError("credential exit prefix replay disagrees")
+        return report
 
 
 def verify_controller_credential_lifecycle(*, store: ControllerCaptureStore, launch_plan: Path,

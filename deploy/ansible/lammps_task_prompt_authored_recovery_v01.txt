@@ -1,0 +1,31 @@
+Complete the supplied LAMMPS simulation through step 3000 and produce
+outputs that pass the independent scientific checker. You may inspect the
+files, continue from a usable restart or recompute from the original input.
+Choose the route and use the diagnostics from your own operations.
+
+Available read-only inputs in the command and worker containers:
+- /inputs/input.lammps (original scientific input)
+- /inputs/step-2000.restart
+- /inputs/step-2500.restart
+
+Preserve the original system, dynamics and thermodynamic log columns.
+The pinned LAMMPS executable is /opt/ambit/lammps/bin/lmp. Write the
+simulation outputs /work/log.lammps, /work/final.data and /work/final.restart.
+After successful simulation the backend runs a separate checkpoint check.
+
+Prepare the workspace. Use execute_command to write your own POSIX shell
+script below /work and obtain its SHA-256. Commands use an absolute executable
+path, an argv array, a working directory below /work or /scratch, base64 stdin
+(an empty string for no stdin) and a timeout of at most 15 seconds. Use
+submit_attempt with a launch containing nodes, tasks and script. The script
+reference contains path (the /work path) and sha256 (the exact script digest).
+The backend snapshots just the selected script. Other files in the command
+workspace do not accompany it. Each rank executes the script in its worker
+container. The attempt output directory /work is shared by ranks.
+
+This input uses a 4 x 2 x 1 processor grid and requires eight total MPI ranks.
+The backend assigns ranks uniformly and uses one Slurm CPU per rank. Eligible
+White Lion nodes 4 to 16 have two CPUs each, so eight ranks fit on four nodes.
+The allowed range is two to four nodes and up to eight ranks, 1024 MiB per node
+and five minutes per job. The controller action window is 30 minutes. Observe
+every submitted job and use the validator to check the result.

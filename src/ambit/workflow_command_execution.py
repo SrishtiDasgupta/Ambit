@@ -25,7 +25,12 @@ from .schemas.workflow_command_request import WorkflowCommandRequest
 
 
 SCHEMA = 'ambit.workflow-command-environment/v0.1'
+COMMAND_TIMEOUT_REJECTION_SCHEMA_V01 = 'ambit.workflow-command-timeout-rejection/v0.1'
 _DIGEST = re.compile(r'^[0-9a-f]{64}$')
+
+
+class CommandTimeoutLimitError(ValueError):
+    """A command requested more time than the pinned environment permits."""
 
 
 def _path(value: Path) -> None:
@@ -51,7 +56,7 @@ class ReadOnlyCommandFile:
         _digest(self.sha256)
         path = PurePosixPath(self.destination)
         if (path.as_posix() != self.destination or '..' in path.parts
-                or not any(self.destination.startswith(root + '/') for root in ('/inputs', '/checker'))
+                or not any(self.destination.startswith(root + '/') for root in ('/inputs', '/checker', '/job'))
                 or any(ch in self.destination for ch in (':', ',', '\0', '\n'))):
             raise ValueError('read-only mount destination is invalid')
 
@@ -169,7 +174,7 @@ def load_command_environment(path: Path, expected_sha256: str) -> CommandEnviron
 def build_command_invocation(profile: CommandEnvironment, request: WorkflowCommandRequest
                              ) -> tuple[tuple[str, ...], dict[str, str]]:
     if request.timeout_seconds > profile.maximum_seconds:
-        raise ValueError('command timeout exceeds execution environment limit')
+        raise CommandTimeoutLimitError('command timeout exceeds execution environment limit')
     argv = [str(profile.runtime), 'exec', '--containall', '--cleanenv', '--no-eval',
             '--no-home', '--no-mount', 'home,cwd,hostfs,bind-paths',
             '--pwd', request.cwd,
@@ -297,8 +302,8 @@ def validate_command_environment(profile: CommandEnvironment) -> None:
 def execute_workflow_command(profile: CommandEnvironment,
                              request: WorkflowCommandRequest) -> CommandProcessResult:
     """Execute as an unprivileged workflow identity; isolation failure has no fallback."""
-    validate_command_environment(profile)
     argv, environment = build_command_invocation(profile, request)
+    validate_command_environment(profile)
     return run_bounded_process(argv, environment=environment, stdin=request.stdin,
                                timeout_seconds=request.timeout_seconds,
                                maximum_output_bytes=profile.maximum_output_bytes)

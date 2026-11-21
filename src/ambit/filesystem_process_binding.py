@@ -175,13 +175,47 @@ def bind_filesystem_operations_to_processes(
     source_process_projection_sha256: str,
     source_process_stream_sha256: str,
 ) -> FilesystemProcessBindingSet:
-    """Account for every operation without guessing a process or task endpoint."""
+    """Account for the complete operation stream against observed processes."""
+    bindings = _bind_operations(
+        operations=operations, process_projection=process_projection,
+        process_records=process_records, allow_sparse_source_sequences=False,
+    )
+    return FilesystemProcessBindingSet(
+        run_id=process_projection.run_id,
+        boot_id=process_projection.boot_id,
+        source_operation_stream_sha256=source_operation_stream_sha256,
+        source_process_projection_sha256=source_process_projection_sha256,
+        source_process_stream_sha256=source_process_stream_sha256,
+        bindings=bindings,
+    )
 
+
+def bind_selected_filesystem_operations_to_processes(
+    *,
+    operations: Iterable[FilesystemOpenOperationRecord],
+    process_projection: PilotTaskProcessProjection,
+    process_records: Iterable[ProcessSensorRecord],
+) -> tuple[FilesystemProcessBinding, ...]:
+    """Bind an ordered selection from one sealed artifact with native ordinals."""
+    return _bind_operations(
+        operations=operations, process_projection=process_projection,
+        process_records=process_records, allow_sparse_source_sequences=True,
+    )
+
+
+def _bind_operations(
+    *,
+    operations: Iterable[FilesystemOpenOperationRecord],
+    process_projection: PilotTaskProcessProjection,
+    process_records: Iterable[ProcessSensorRecord],
+    allow_sparse_source_sequences: bool,
+) -> tuple[FilesystemProcessBinding, ...]:
     if not isinstance(process_projection, PilotTaskProcessProjection):
         raise TypeError("process_projection must be PilotTaskProcessProjection")
     try:
         operation_stream = validate_filesystem_operation_stream(
-            operations, expected_run_id=process_projection.run_id
+            operations, expected_run_id=process_projection.run_id,
+            allow_sparse_source_sequences=allow_sparse_source_sequences,
         )
     except ValueError as exc:
         raise FilesystemProcessBindingError("operation stream is invalid") from exc
@@ -323,11 +357,4 @@ def bind_filesystem_operations_to_processes(
             )
         )
 
-    return FilesystemProcessBindingSet(
-        run_id=process_projection.run_id,
-        boot_id=process_projection.boot_id,
-        source_operation_stream_sha256=source_operation_stream_sha256,
-        source_process_projection_sha256=source_process_projection_sha256,
-        source_process_stream_sha256=source_process_stream_sha256,
-        bindings=tuple(bindings),
-    )
+    return tuple(bindings)

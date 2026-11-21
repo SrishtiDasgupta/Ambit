@@ -1,5 +1,370 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-11-21 — Relative Unix stream peer attribution
+
+The opt-in pathname-context observer candidate captured separate socket objects
+for two identical relative names. After changing directories, both clients'
+successful and failed sends still pointed to their original connections. White
+Lion control `ambit-unix-path-20261121-004` retained raw sources and verified local
+replay. The five-host NOAA replay retained the same canonical bytes.
+[Semantics](24_network_service_sensor_semantics.md#relative-unix-stream-peer-evidence--2026-11-21)
+
+## 2026-11-21 — Fixed NOAA capture qualification
+
+Reproduced the historical login transfer rejection and repaired peer
+identity and callback accounting. The larger filesystem ring reduced
+reservation loss in the controlled burst and reported zero losses in two
+fixed NOAA runs. Jobs 14755 and 14756 passed the same scientific check.
+The archived local replay reproduced all 34 selected actor windows and
+6,412 selected operation bindings. [Qualification](66_noaa_fixed_capture_qualification_20261121.md)
+
+## 2026-11-21 — Interleaved NOAA agent TCP comparison
+
+Qualified both worker profiles and completed all twenty frozen repeat trials.
+Each produced the same independently verified scientific time series. The
+agent staged in six of ten allowed trials and all ten denied trials. Native
+evidence and independent worker proofs establish where the observed archive
+work moved. The last block's login transfer failure and the filesystem ring
+losses are retained. [Results](64_noaa_oisst_staging_pilot.md#main-track-interleaved-agent-comparison)
+
+## 2026-11-20 — NOAA TCP-policy route screen
+
+Ran two fixed pairs from identical partly complete caches. Validated jobs
+`14729`–`14732` against the retained reference and verified the allow profile
+in all 32 workers. Native replay confirms archive transfers and staged-worker
+opens. Staging used more shared input I/O, transferred fewer archive objects,
+and finished sooner in both orders. The predeclared screen did not advance
+the agent trials. [Fixed route screen](64_noaa_oisst_staging_pilot.md#main-track-fixed-route-screen)
+
+## 2026-11-20 — Matched NOAA OISST controller pilot
+
+Ran agent and fixed controllers under the same three-action interface and
+independent numerical check. Jobs `14721`–`14724` matched the retained scientific
+reference on four nodes. Both controllers used the staged route and downloaded
+only the missing inputs in the partial-cache case. The run preserved the five
+model calls and the five stopped native archives. A corrected replay
+validated all four compute DNS and transfer streams, and isolated the
+remaining gap to four unresolved shutdown peers per compute node. The
+new diagnostic identified successful local listener shutdowns in job `14725`.
+A corrected collector retained one shutdown per node with zero loss in the
+matched four-node control `14726`. The subsequent integrated fixed jobs
+`14727` and `14728` confirmed all expected NOAA transfers and staged input
+opens with zero reported network loss. Two compute nodes reported filesystem
+ring loss. [Integrated check](64_noaa_oisst_staging_pilot.md#integrated-listener-check)
+[Pilot result](64_noaa_oisst_staging_pilot.md#first-matched-result--2026-11-20)
+
+## 2026-11-20 — Scientific data staging feasibility
+
+Added a NOAA OISST workload, two fixed data routes, numerical checks, and a
+four-node White Lion feasibility play. The operator report records both routes
+passing scientific validation in jobs `14714` and `14715`. The observer-enabled
+pair `14716` and `14717` also passed. The retained native replay ties eight
+archive connections to the direct workers and eight to the staging process.
+All staged workers opened their assigned inputs. In job `14720`, all eight
+staged workers blocked new IP stream sockets and exactly reproduced `14717`.
+The failed attempt `14719` and source loss in the observed pair remain recorded.
+[Pilot protocol](64_noaa_oisst_staging_pilot.md)
+
+## 2026-11-20 — Checkpoint directory observation on failed opens
+
+The passive filesystem recorder now supports an operator-selected checkpoint
+path and preserves a live directory sample or an unavailable result for a
+matching failed open. The portable recording and archive test covers the
+sidecar's binding to the original filesystem frame. Native coverage and
+diagnosis remain open. [Evidence criteria](63_cross_boundary_evidence_audit_20261120.md#evidence-required-to-diagnose-the-mount)
+
+## 2026-11-20 — Passive SPANK epilog and evidence audit
+
+The passive SPANK emitter now handles allocation-end in Slurm's job-script
+context. The controller-to-worker audit records the retained network archive
+receipts, evidence coverage per channel, and the mount-discrepancy control.
+[Callback qualification](31_slurm_native_distributed_capture.md#passive-observer-allocation-end) · [Evidence audit](63_cross_boundary_evidence_audit_20261120.md)
+
+## 2026-11-20 — Attribution replay and ordinary-record comparison
+
+Both matched cases have been replayed against Slurm accounting. The
+study includes a source-withholding experiment, a cgroup/lifetime
+comparison, fresh worker file-object replay, and independent scientific
+rechecks. See the [protocol and results](62_isc_attribution_evaluation.md#first-measurements-20-november-2026).
+
+## 2026-11-20 — Matched checkpoint recovery verified
+
+The shared-template pair passed scientific validation for both policies.
+The two controllers followed the same recovery route. Worker records
+confirmed the checkpoint opens in each job and the output restart opens
+in the separate checker steps. The failed free-authored trial remains
+available under its original conditions.
+[Matched trial evidence](61_prepared_file_recovery_pair_20261119.md#matched-recovery-with-fixed-scientific-inputs)
+
+## 2026-11-20 — End-to-end harness audit and local recovery
+
+The audit compared each tool's scope and arguments with actual
+runtime checks. V0.19 uses shared argument rules for the schema
+and runtime authorization. The integrated test recovered from a
+failed attempt through log inspection, resubmission and independent
+validation. Retained native job output established the read-only
+log error behind the prior MPI abort.
+[Harness audit](43_workflow_authored_commands.md#harness-audit-and-per-tool-arguments)
+
+## 2026-11-20 — Model tool choices follow the workflow stage
+
+The last native trial built a valid file list and stopped on a
+submission requested before preparation. The v0.18 tool schema
+now offers the same actions as the context. Regression tests ran
+the preparation and submission sequence and checked the uncertain
+submission case.
+[Interface](43_workflow_authored_commands.md#tool-choices-by-stage)
+
+## 2026-11-20 — Prepared-file tool distinguishes existing worker inputs
+
+The model-facing tool definition now describes which files are copied
+and how to reference supplied read-only inputs. A rejected staging path
+that matches a declared worker input includes a correction. Tests
+verified a corrected submission with no files to copy and replay
+under both tool contract versions.
+[Interface](43_workflow_authored_commands.md#files-to-copy-and-inputs-already-available)
+
+## 2026-11-20 — Prepared submission accepts workspace-relative file paths
+
+The live interface check stopped before Slurm because the model gave
+a workspace-relative filename and submission required an absolute
+path. Tool contract v0.16 accepts both spellings, with the same file
+and digest checks. Scripted model and simulated scheduler tests
+passed locally. [Interface](43_workflow_authored_commands.md#consistent-paths-for-prepared-inputs)
+
+## 2026-11-20 — Workflow harness reports failed argument rules
+
+The model now receives the field and rule that failed validation.
+Scripted provider tests exercised correction and submission. Rejection
+records with and without the new details replayed locally.
+[Harness design](43_workflow_authored_commands.md#tool-argument-feedback)
+
+## 2026-11-20 — Prepared-file recovery and timeout feedback
+
+The deterministic policy recovered and passed the step-3,000 checker.
+The pinned agent was stopped before a Slurm submission. Both records
+were retained. Timeout feedback now tells the model the allowed range
+and the reason for refusal. A White Lion command check verified the
+repair without starting another trial.
+[Matched recovery evidence](61_prepared_file_recovery_pair_20261119.md)
+
+## 2026-11-19 — Prepared files and direct MPI launch verified
+
+Controller preparation now supplies digest-checked files and a direct
+application command. White Lion job 14697 used the new interface to
+reach step 3,000 and pass the independent checker. Worker replay
+established the starting file and separate checker reads.
+[Native control](43_workflow_authored_commands.md#white-lion-continuation-control)
+
+## 2026-11-19 — Authored recovery interface corrected
+
+The agent-only launcher now requires a script path and digest through a
+new pinned tool contract. Local scripted tests verified recoverable
+submission errors, actual diagnostic text from the test gateway and work
+files, and terminal validation. Native collection under the corrected
+interface stays pending. [Interface design and verification](43_workflow_authored_commands.md)
+
+## 2026-11-19 — Authored recovery trial outcomes retained
+
+The deterministic policy reproduced the passing Doc59 fallback. The
+agent's accepted scriptless request ran the original input to step
+2,000. The independent checker found incomplete scientific output.
+Exact prompts and submitted scripts are retained with the replay.
+[Run audit](60_agent_authored_recovery_20261119.md)
+
+## 2026-11-19 — Exploratory matched recovery complete
+
+Both policies attempted the newer checkpoint and then continued from
+step 2,000 to 3,000. The measured worker routes agreed. Differences in
+diagnostic calls were retained at the controller. [Results](59_exploratory_restart_recovery_20261119.md)
+
+## 2026-11-19 — Matched checkpoint route case completed
+
+Both policies reached step 3,000 from the supplied step-2,000 checkpoint.
+The audit links the starting checkpoint open and the final checkpoint read
+to separate worker steps for each policy. Native controls verified both
+admitted starting routes. [Case results](58_checkpoint_route_validation_20261119.md)
+
+## 2026-11-19 — Matched nominal cases verified
+
+Slurm accepted one job per policy. Both chose eight ranks across four nodes
+and passed the scientific check. Replayed native records linked the task
+files to separate simulation and checkpoint steps. The observer loss and
+batch-shell attribution limits are recorded with the result.
+[Matched nominal LAMMPS cases](57_matched_nominal_lammps_20261119.md)
+
+## 2026-11-19 — Credential shutdown race handled explicitly
+
+The recorder seals a verified partial diagnostic against the independently
+observed controller exit when it misses the final credential sample.
+An unrelated IO or integrity failure stays an observation error. White Lion
+passed 150 focused tests, including the controlled real Linux process exit.
+[Credential exit policy](56_credential_exit_and_snapshot_policy_20261119.md)
+
+## 2026-11-19 — Retained resource operations attributed
+
+The primary result now reports supported controller and worker filesystem and
+network activity by execution path. Both controller captures and 32 selected
+worker streams were replayed. A successful open of the configured model-key
+file establishes observed file access. Exact credential use, full application
+descendant attribution and complete resource totals remain open. See
+[the resource comparison](55_resource_measurements_20261119.md).
+
+## 2026-11-19 — Native job and worker audit complete for the two cases
+
+The agent audit corroborates six gateway client executions with exact native
+arguments, two accepted jobs and all 18 expected worker rank roots. Eight
+allocated-worker process/execution streams replayed from 80 archived segments.
+Four unallocated hosts reported filesystem reservation failures and one
+reported a network update failure. Worker filesystem and network event
+attribution remains open. The audited deterministic case independently
+has three client executions and 16 rank roots. Both scientific outcomes
+passed. [Doc54](54_native_coverage_and_case_comparison_20261119.md) records
+the evidence and narrower single-workflow study scope. Full-workflow
+measurement remains unqualified.
+
+## 2026-11-19 — Agent-only scientific completion independently checked
+
+Run `wfdiag-20261119-gpt-004-agentic` succeeded under the explicit time-bounded
+testing policy:19model decisions,17tool calls,2format rejections,3submission
+requests and2actual jobs in159controller seconds. Sealed semantic replay passed;
+independent scientific recomputation verified256atoms,2000steps and a readable
+checkpoint. All14observers stopped with rc0; no deterministic companion ran.
+[Doc53](53_agentic_run_results_20261119.md) retains the failed first job and
+rejected Slurm request. Controller capture publication succeeded without recorded
+finalization errors; supported native worker joins and sensor-loss audit remain
+next, before independent graph-coverage claims. This is one development result,
+not a frozen evaluation or complete observation qualification.
+
+## 2026-11-19 — Format recovery demonstrated; testing count cutoffs removed
+
+GPT003 recovered from two format errors and its sealed controller package passed
+independent semantic replay. It ended incomplete after16decisions: job14672 used
+two ranks and failed; Slurm refused an eight-rank/two-node request, and the next
+four-node/eight-rank request hit the two-submission-call cap. Fourteen observers
+stopped with rc0 and the queue was empty. Keep this outcome, not a success claim.
+The additional artifact-list type correction passed187focused checks. User then
+authorized removing the testing count cutoffs. Explicit null-count policy and
+scheduler/restart support passed306combined checks; a new run is pending.
+
+## 2026-11-19 — Harness format recovery replaces automatic hosting pivot
+
+The user requested a provider-independent correction after GPT run
+`wfdiag-20261119-gpt-002`: five tool calls, job14671, failed application step,
+then a missing-field reply that prematurely ended the controller. Implementation
+now separates malformed model proposals from executable actions and supplies
+bounded factual format feedback. Durable restart, raw replay, budgets, zero rejection dispatch and adjacent
+harness guards passed175focused White Lion checks before the fresh agent-only run.
+No deterministic companion or paid cloud instance is part of this correction.
+
+## 2026-11-19 — Independent launchers verified; first alias-fast run incomplete
+
+Added separate agentic/deterministic prepare and release entry points with explicit
+v0.3 policy selection, backward-compatible paired behavior, pinned selection checks
+and selected-only lifecycle/summary handling. Focused White Lion checks:59passed;
+transport canonical-endpoint/exact-alias regression checks:27passed. Reproducible
+workflow build SHA972022e1d5f71199722b694a767473947bdfb851902b8533ca8647ca39f66e0f.
+Sources were explicitly transferred after baseline hash verification; no Git push.
+
+Agent-only run `wfdiag-20261119-fast-001` received HTTP200 from the expected model,
+but first-turn prose failed the required action-JSON interface. Zero actions and
+zero submissions; incomplete controller result, no scientific outcome. No
+deterministic companion ran. All14 observers stopped. A one-call API-only JSON-mode
+check also returned prose in1.59s, so that flag was not added to production.
+The next demonstrated issue is malformed-response handling, not a provider stall,
+Slurm/MPI failure or a reason to restart deterministic campaigns. Independent
+scientific validation and worker observation are inapplicable to this zero-job
+attempt; existing credential gaps remain separately open.
+
+## 2026-11-19 — Parallel audits establish bounded core proof
+
+Two user-requested audit agents independently reviewed configured fairness/current
+agent prefix and prior deterministic scientific/native-worker evidence. Doc49
+records eight parity checks, three native scheduler-client child/argv matches,
+eight verified archived process/exec streams,16native rank roots and qualified
+LAMMPS execution evidence. Complete descendants/content/resource totals, credentials,
+whole-trial isolation and the unfinished agent outcome remain unproved. These
+results support a bounded operational study without complete G/global visibility.
+No production code or raw evidence changed; no comparative distribution claimed.
+
+## 2026-11-19 — First scoped deterministic result package and fresh agent attempt
+
+Current P0/P1 audit of deterministic wfdiag-20261119-001/job14669 verifies sealed
+controller replay, run-bound submission and independent Slurm completion, plus12
+raw-output scientific predicates. One submission/no retry, seven exchanges,32s
+job and two eight-rank steps;256 atoms/2000 steps/readable checkpoint. Controller
+occurrences11process/4exec/2874openat/168network remain scoped counts. Sixteen
+authenticated rank-entry reports are not native lifetime proof. Old recording
+metadata shows all14 archive closures incomplete,4.553GB unacknowledged at stop,
+and network-transfer exit1/pending-update failure on8 hosts including nodes6/7.
+No complete worker/resource totals or credential/container coverage claimed.
+Doc48 and private results-002 preserve source pins and supersede the initial
+derived report001 overbroad all-zero-exit sentence; source evidence is unchanged.
+Fresh pair wfdiag-20261119-002 was prepared and released once after all14 new
+observer activations passed. First read-only status confirmed agent running and
+companion deterministic job14670 completed; no new agent outcome yet established.
+Same built runtime/model/prompt/retry policy, fresh session/run identities; no
+agent-only launcher feature added. No Python test or new scientific work executed
+by the analyst for the previous-run checks.
+
+## 2026-11-19 — Retire obsolete November4 storage snapshots
+
+User authorizes obsolete-data cleanup before the current deterministic result audit.
+Inspected three exact user-owned directories, found two old tar archives and a
+four-node capacity-recovery snapshot, and found no exact-path references in active
+code/deployment/design files. Ansible confirmed an empty user queue and no process
+file/cwd/root references to these targets, then removed only those three directories.
+NFS available bytes increased from26526875648 to47796191232 (21269315584 reclaimed).
+Mac inspection and before/after retirement receipts retain exact targets/identities.
+Those historical backup copies are retired and cannot be used as still-available
+replay inputs. Current wfdiag packages, observer archives, active software and
+calibration evidence were not selected for deletion. No workflow was submitted.
+Resume the current deterministic scientific-output/coverage audit; storage cleanup
+does not establish observation or task correctness.
+
+## 2026-11-19 — Current pair interrupted by shared-storage exhaustion
+
+Read-only Ansible status and local fetched reports show deterministic job14669
+COMPLETED/0:0, with two eight-task steps on nodes4–7. Raw scientific-output
+validation remains pending. Agent process exited65; stderr reports Errno28,
+No space left on device. No agent submission appeared in checked accounting.
+The package is partial; this is not evidence of model/task incompetence or excess.
+Post-run capacity check shows NFS100% full/zero available, login root about3.28GB
+available, tmpfs empty and inode capacity available. Exact historical failing
+write path is not yet established. Both controller event-channel summaries report
+clean; credentials fail finalization. All14 observer stop receipts have rc0.
+Retain local undelivered segments; do not delete source archives or rerun this ID.
+Next: identify NFS occupancy and safe retention/reclamation, preserve partial agent
+evidence, then finish supported outcome/graph audit. No source-completeness or
+scientific qualification is inferred from successful orchestration/observer stops.
+
+## 2026-11-19 — User approves operational emphasis and results-first scope
+
+Canonical plan, AGENTS, active doc41 TODOs and claim gates now prioritize one nominal
+LAMMPS CPU/MPI task, deterministic bounded versus command-capable agent, one profile
+and one model. Principal results explain decisions, supported operations/resources,
+distributed execution and scientific outcomes. Excess/R/G/A/E/U no longer dictate
+the story. Initial supported results targeted within24h; essential attribution
+resolution/bounded claims within48h; repeated collection and results in ten days
+before the main writing period. No new prerequisite pilot campaign.
+
+Continuation, structured-agent comparison, second profile/model and complete G may
+follow during writing if core evidence is stable. The common fault is not frozen
+and is outside the immediate matrix. Preserve attempts, observed successes, failed/
+unknown outcomes and source gaps; no positive-excess or agent-disadvantage selection.
+No runtime feature, schema, validator, qualification flag or sealed evidence changed
+by this documentation revision. Older schedules/matrices below are superseded.
+
+## 2026-11-19 — Set Nov28 delivery target and stop open-ended scope growth
+
+User requests completed results, measurements and settled paper framing within
+ten days. Doc41 now gives dated gates: framing today; native paired/graph evidence
+Nov20; scientific/boundary/coverage admission and matrix freeze Nov21; repeated
+collection Nov22–25; analysis/audit Nov26–27; result bundle/full draft Nov28.
+Old next-step entries are history. Unpassed gates require explicit scope/go-no-go
+decisions, not hidden uncertainty or manufactured positive excess. The plan is a
+target with early failure gates, not a guarantee of technical or paper acceptance.
+
 ## 2026-11-19 — User reports final duration/staging checks passing
 
 Both recovery and final duration/render/mapping focused gates pass according to

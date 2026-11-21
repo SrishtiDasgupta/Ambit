@@ -1,0 +1,108 @@
+---
+- name: Preserve the small NOAA workload receipts after the capture closes
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: "{{ ambit_oisst_user | default('user_srishti') }}"
+
+  tasks:
+    - name: Check the exact retained run and reporting host
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_oisst_run_id is match('^ambit-oisst-[a-z0-9-]{1,30}$')
+          - ambit_oisst_shared_root is match('^/[A-Za-z0-9_./-]+$')
+          - "'..' not in ambit_oisst_shared_root.split('/')"
+
+    - name: Read only the known workload receipt files
+      ansible.builtin.command:
+        argv:
+          - '{{ ambit_oisst_python }}'
+          - -c
+          - |
+            import base64
+            import hashlib
+            import json
+            import re
+            import sys
+            from pathlib import Path
+
+            root = Path(sys.argv[1])
+            result = {'run_directory': str(root), 'reports': {}, 'unresolved': {}}
+            controller = root.name.startswith('ambit-oisst-controller-')
+            fixed_study = root.name.startswith('ambit-oisst-policy-fixed-')
+            agent_study = root.name.startswith('ambit-oisst-policy-agent-')
+            repeat_study = root.name.startswith('ambit-oisst-policy-repeat-')
+            qualify_study = root.name.startswith('ambit-oisst-policy-qualify-')
+            if controller or fixed_study or agent_study or repeat_study or qualify_study:
+                result['kind'] = 'controller-pilot' if controller else 'policy-study'
+                if not controller:
+                    result['study'] = ('fixed' if fixed_study else 'agent' if agent_study
+                                       else 'qualify' if qualify_study else 'repeat')
+                paths = ['summary.json']
+                if fixed_study:
+                    trials = ('fixed-direct-1', 'fixed-staged-1', 'fixed-staged-2', 'fixed-direct-2')
+                elif qualify_study:
+                    trials = ('fixed-direct-1', 'fixed-staged-1')
+                elif agent_study:
+                    trials = ('agent-allow-1', 'agent-deny-1')
+                elif repeat_study:
+                    block = int(sys.argv[2])
+                    if block not in range(1, 6):
+                        raise ValueError('invalid frozen repeat block')
+                    result['block'] = block
+                    trials = tuple(f'agent-{profile}-{number}' for number in (block * 2 - 1, block * 2)
+                                   for profile in ('allow', 'deny'))
+                else:
+                    trials = ('complete-fixed', 'complete-agent', 'partial-agent', 'partial-fixed')
+                for trial in trials:
+                    paths.extend([f'{trial}/initial.json', f'{trial}/summary.json'])
+                    paths.extend(str(path.relative_to(root)) for path in sorted((root / trial / 'journal').glob('*.json'))
+                                 if re.fullmatch(r'\d{8}\.json', path.name))
+                    for attempt in sorted((root / trial / 'attempts').glob('*')):
+                        if re.fullmatch(r'\d{8}', attempt.name) and attempt.is_dir() and not attempt.is_symlink():
+                            paths.append(str(attempt.relative_to(root) / 'validation.json'))
+                            prefix = ('worker',) if controller else ('launch', 'policy', 'worker')
+                            paths.extend(str(attempt.relative_to(root) / f'{part}-{rank}.json')
+                                         for rank in range(8) for part in prefix)
+                            if not controller:
+                                paths.extend(str(path.relative_to(root)) for path in sorted(attempt.glob('slurm-*.out'))
+                                             if re.fullmatch(r'slurm-[0-9]+\.out', path.name))
+            else:
+                paths = ['frozen/manifest.json', 'frozen/reference.json', 'inputs/staging-receipt.json']
+                for route in ('direct', 'staged'):
+                    paths.append(f'{route}/validation.json')
+                    paths.extend(f'{route}/worker-{rank}.json' for rank in range(8))
+            for name in paths:
+                path = root / name
+                try:
+                    if not path.is_file() or path.is_symlink():
+                        raise ValueError('absent or not a regular receipt')
+                    with path.open('rb') as stream:
+                        raw = stream.read(524289)
+                    if len(raw) > 524288:
+                        raise ValueError('receipt exceeds the bounded report size')
+                    parsed = json.loads(raw) if not name.endswith('.out') else {'text': raw.decode(errors='replace')}
+                    if '/journal/' in name and parsed['kind'] in ('provider-request', 'provider-response'):
+                        continue
+                    result['reports'][name] = {
+                        'sha256': hashlib.sha256(raw).hexdigest(),
+                        'bytes_base64': base64.b64encode(raw).decode('ascii'),
+                        'json': parsed,
+                    }
+                except (OSError, ValueError) as error:
+                    result['unresolved'][name] = str(error)
+            print(json.dumps(result, sort_keys=True))
+          - '{{ ambit_oisst_shared_root }}/{{ ambit_oisst_run_id }}'
+          - '{{ ambit_oisst_repeat_block | default(1) | string }}'
+      changed_when: false
+      register: oisst_workload_reports
+
+    - name: Write independent local copies of the small reports
+      ansible.builtin.copy:
+        content: '{{ oisst_workload_reports.stdout | from_json | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/{{ ambit_oisst_run_id }}/workload-reports.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

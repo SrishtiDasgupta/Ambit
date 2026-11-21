@@ -1,0 +1,54 @@
+---
+- name: Reproduce the stale socket peer in a private native control
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    control_temp: '{{ playbook_dir }}/../../temp'
+    control_before: '{{ lookup("ansible.builtin.file", control_temp + "/" + socket_control_before_stage + "-" + inventory_hostname + ".json") | from_json }}'
+    control_after: '{{ lookup("ansible.builtin.file", control_temp + "/" + socket_control_after_stage + "-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - name: Require one explicit login host and two pinned generations
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - socket_control_id is match('^noaa-socket-control-[a-z0-9-]{1,20}$')
+          - socket_control_before_stage is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - socket_control_after_stage is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - control_before.release_id is match('^[0-9a-f]{64}$')
+          - control_after.release_id is match('^[0-9a-f]{64}$')
+          - control_before.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
+          - control_after.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
+
+    - name: Run the same socket fixture with the old and corrected collector
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/files/noaa_oisst_socket_reuse_control_v01.py", rstrip=false) }}'
+          - '{{ socket_control_id }}'
+          - '{{ control_after.release_id }}'
+          - '{{ control_after.artifacts["runtime.pyz"] }}'
+          - '{{ control_before.release_id }}'
+          - '{{ control_before.artifacts["runtime.pyz"] }}'
+      register: socket_control
+      failed_when: false
+
+    - name: Keep the result of the private native control
+      ansible.builtin.copy:
+        content: '{{ {"rc": socket_control.rc, "stdout": socket_control.stdout, "stderr": socket_control.stderr} | to_nice_json }}'
+        dest: '{{ control_temp }}/{{ socket_control_id }}-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require a counted failure before and a clean failed receive after
+      ansible.builtin.assert:
+        that:
+          - socket_control.rc == 0
+          - (socket_control.stdout | from_json).verification is true

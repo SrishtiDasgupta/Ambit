@@ -1,5 +1,23 @@
 # AMBIT Design Documentation
 
+The [ISC mechanism study](62_isc_attribution_evaluation.md) records the
+2026-11-20 scope, evaluation protocol, measured comparisons and remaining
+platform work. It supersedes the earlier paper scope below.
+
+The [cross-boundary evidence audit](63_cross_boundary_evidence_audit_20261120.md)
+records the component names, seven-channel evidence, comparison sources and
+experiment priorities.
+
+## Start here — scope and work order, revised 2026-11-19
+
+Read the [canonical results-first decision](../../agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision),
+[active P0–P5 TODOs](41_instrument_correction_plan_20261113.md) and
+[claim-specific readiness](18_production_readiness.md). They supersede older C0–C8,
+14-item, pilot, matrix and full-G prerequisite instructions below. Immediate study:
+nominal LAMMPS, deterministic bounded versus command-capable agent, one profile/model.
+First supported operational/scientific results and repeated collection are the
+priority. Excess is optional; deferred extensions are not required before writing.
+
 [Project README](../../README.md)
 
 This directory is the current technical design reference for AMBIT. The documents are
@@ -225,3 +243,13 @@ The authoritative definitions and current ledger are in
 
 Older files directly under `docs/` belong to earlier project iterations unless one of
 these current documents explicitly incorporates them.
+
+- [Time-bounded agent testing](52_time_bounded_testing_20261119.md): removal of arbitrary testing count quotas, with explicit historical compatibility.
+
+- [Initial agent-only result](53_agentic_run_results_20261119.md): independently recomputed scientific completion, retained failed attempts and explicit attribution limits.
+
+- [Native coverage and two-run comparison](54_native_coverage_and_case_comparison_20261119.md) records the verified worker and scheduler links and the revised paper scope.
+
+- [Attributed resource measurements](55_resource_measurements_20261119.md) reports the controller and worker measurements, including the failed execution path.
+
+- [Controller exit and credential snapshots](56_credential_exit_and_snapshot_policy_20261119.md) explains the race and the partial evidence format.

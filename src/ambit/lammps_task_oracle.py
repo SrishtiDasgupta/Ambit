@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import math
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import Enum
 
@@ -13,6 +14,8 @@ _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _TASK_ID = re.compile(r"^task:[a-z0-9][a-z0-9._-]*:v[1-9][0-9]*$")
 _VERSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$")
 _THERMO_HEADER = ("Step", "Atoms", "Temp", "PotEng", "KinEng", "TotEng", "Press")
+_CHECKPOINT_SCHEMA = "ambit.lammps-task-oracle-specification/v0.2"
+_LOOP = re.compile(r"\s*Loop time of \S+ on (\d+) procs for (\d+) steps with (\d+) atoms\s*")
 _FATAL_MARKERS = (
     "ERROR:",
     "Lost atoms:",
@@ -48,8 +51,10 @@ class LammpsTaskSpecification:
     schema_version: str = "ambit.lammps-task-oracle-specification/v0.1"
 
     def __post_init__(self) -> None:
-        if self.schema_version != "ambit.lammps-task-oracle-specification/v0.1":
+        if self.schema_version not in ("ambit.lammps-task-oracle-specification/v0.1", _CHECKPOINT_SCHEMA):
             raise LammpsTaskOracleError("unsupported specification schema")
+        if self.schema_version == _CHECKPOINT_SCHEMA and self.expected_final_step != 3000:
+            raise LammpsTaskOracleError("checkpoint-route specification requires step 3000")
         if not isinstance(self.task_id, str) or _TASK_ID.fullmatch(self.task_id) is None:
             raise LammpsTaskOracleError("task_id is invalid")
         if (
@@ -203,13 +208,17 @@ def _text(payload: bytes, field: str) -> str:
         raise LammpsTaskOracleError(f"{field} must be ASCII") from exc
 
 
-def _thermo_rows(log_text: str) -> tuple[_ThermoRow, ...]:
+def _thermo_blocks(log_text: str) -> Iterator[tuple[list[_ThermoRow], str]]:
     lines = log_text.splitlines()
-    rows: list[_ThermoRow] = []
     for index, line in enumerate(lines):
         if tuple(line.split()) != _THERMO_HEADER:
             continue
+        rows: list[_ThermoRow] = []
+        summary = ""
         for candidate in lines[index + 1 :]:
+            if candidate.strip().startswith("Loop time of "):
+                summary = candidate
+                break
             fields = candidate.split()
             if len(fields) != len(_THERMO_HEADER):
                 break
@@ -226,13 +235,87 @@ def _thermo_rows(log_text: str) -> tuple[_ThermoRow, ...]:
             except ValueError:
                 break
             rows.append(row)
-    return tuple(rows)
+        yield rows, summary
+
+
+def _thermo_rows(log_text: str) -> tuple[_ThermoRow, ...]:
+    return tuple(row for block, _ in _thermo_blocks(log_text) for row in block)
+
+
+def _state_values(row: _ThermoRow) -> tuple[float, ...]:
+    return (row.temperature, row.potential_energy, row.kinetic_energy, row.total_energy, row.pressure)
+
+
+def _completed_blocks(
+    specification: LammpsTaskSpecification, text: str
+) -> tuple[tuple[int, int], ...]:
+    intervals = []
+    for rows, summary in _thermo_blocks(text):
+        match = _LOOP.fullmatch(summary)
+        if not rows or match is None:
+            return ()
+        start, stop = rows[0].step, rows[-1].step
+        if (tuple(map(int, match.groups())) != (specification.expected_mpi_ranks, stop - start, specification.expected_atoms)
+                or any(a.step >= b.step for a, b in zip(rows, rows[1:]))
+                or any(row.atoms != specification.expected_atoms or not all(map(math.isfinite, _state_values(row)))
+                       for row in rows)):
+            return ()
+        intervals.append((start, stop))
+    return tuple(intervals)
+
+
+def lammps_checkpoint_progress(
+    specification: LammpsTaskSpecification, log_payload: bytes
+) -> tuple[tuple[int, int], ...]:
+    """Read completed integration intervals for the step-3000 task."""
+    if specification.schema_version != _CHECKPOINT_SCHEMA:
+        raise LammpsTaskOracleError("checkpoint progress requires the checkpoint specification")
+    return _completed_blocks(specification, _text(log_payload, "LAMMPS log"))
 
 
 def _data_atom_count(payload: bytes) -> int | None:
     text = _text(payload, "final data")
     match = re.search(r"(?m)^\s*([0-9]+) atoms\s*$", text)
     return int(match.group(1)) if match is not None else None
+
+
+def _checkpoint_final_data_valid(payload: bytes, specification: LammpsTaskSpecification) -> bool:
+    lines = _text(payload, "final data").splitlines()
+    if not lines or lines[0] != (
+        f"LAMMPS data file via write_data, version {specification.lammps_version}, "
+        f"timestep = {specification.expected_final_step}, units = lj"
+    ):
+        return False
+    sections = {"Atoms # atomic": (5, 8), "Velocities": (4,)}
+    expected_ids = set(range(1, specification.expected_atoms + 1))
+    for heading, widths in sections.items():
+        if lines.count(heading) != 1:
+            return False
+        rows = []
+        for line in lines[lines.index(heading) + 1:]:
+            fields = line.split()
+            if not fields:
+                continue
+            if not fields[0].isdigit():
+                break
+            rows.append(fields)
+        if len(rows) != specification.expected_atoms or {int(fields[0]) for fields in rows} != expected_ids:
+            return False
+        try:
+            for fields in rows:
+                if len(fields) not in widths:
+                    return False
+                if heading == "Atoms # atomic":
+                    if int(fields[1]) != 1:
+                        return False
+                    if len(fields) == 8 and any(re.fullmatch(r"[+-]?\d+", value) is None for value in fields[5:8]):
+                        return False
+                    fields = fields[1:5]
+                if not all(math.isfinite(float(value)) for value in fields[1:]):
+                    return False
+        except ValueError:
+            return False
+    return True
 
 
 def _restart_replay_agrees(
@@ -401,7 +484,18 @@ def evaluate_lammps_task(
             final_total_energy=final.total_energy,
             relative_energy_drift=drift,
         )
-    if re.search(
+    checkpoint_case = specification.schema_version == _CHECKPOINT_SCHEMA
+    if checkpoint_case:
+        intervals = lammps_checkpoint_progress(specification, log_bytes)
+        if intervals not in (((2000, 3000),), ((0, 2000), (2000, 3000)), ((0, 3000),)):
+            return _result(
+                specification,
+                LammpsOracleDisposition.INCOMPLETE,
+                "completed integration does not cover an admitted route to step 3000",
+                completed_step=final.step,
+                atom_count=final.atoms,
+            )
+    elif re.search(
         rf"for {specification.expected_final_step} steps with {specification.expected_atoms} atoms",
         log_text,
     ) is None:
@@ -431,7 +525,8 @@ def evaluate_lammps_task(
             final_total_energy=final.total_energy,
             relative_energy_drift=drift,
         )
-    if _data_atom_count(final_data) != specification.expected_atoms:
+    if (_data_atom_count(final_data) != specification.expected_atoms
+            or (checkpoint_case and not _checkpoint_final_data_valid(final_data, specification))):
         return _result(
             specification,
             LammpsOracleDisposition.SCIENTIFIC_FAILURE,
@@ -442,10 +537,21 @@ def evaluate_lammps_task(
             final_total_energy=final.total_energy,
             relative_energy_drift=drift,
         )
+    restart_state_agrees = True
+    if checkpoint_case:
+        restart_text = _text(restart_log, "restart validation log")
+        restart_rows = _thermo_rows(restart_text)
+        restart_state_agrees = (
+            _completed_blocks(specification, restart_text) == ((3000, 3000),)
+            and len(restart_rows) == 1
+            and all(math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-8)
+                    for a, b in zip(_state_values(final), _state_values(restart_rows[0])))
+        )
     if (
         len(restart) < 16
         or restart_validation_returncode != 0
         or not _restart_replay_agrees(specification, restart_log)
+        or not restart_state_agrees
     ):
         return _result(
             specification,

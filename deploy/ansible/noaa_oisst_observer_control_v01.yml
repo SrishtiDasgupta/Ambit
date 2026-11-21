@@ -1,0 +1,81 @@
+---
+- name: Check or stop the exact operator-owned NOAA observer session
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+
+  vars:
+    oisst_observed_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    oisst_observer_path: '/var/lib/ambit/deployment/slurm-observer/{{ observer_session_id }}/session.py'
+    oisst_observer_receipt: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_id + "-" + inventory_hostname + ".json") | from_json }}'
+    oisst_observer_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+    oisst_driver_pin: '{{ (oisst_observer_receipt.prepare.stdout | from_json).operator_driver_sha256 }}'
+
+  tasks:
+    - name: Confirm the fixed scope and owned action
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == oisst_observed_hosts | sort
+          - observer_session_id is match('^obs-live-oisst-[a-z0-9-]{1,30}$')
+          - observer_session_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - ambit_oisst_run_id == ('ambit-' + (observer_session_id | regex_replace('^obs-live-', '')))
+          - ambit_oisst_observer_action in ['check', 'stop']
+
+    - name: Bind the host and runtime to the successful activation
+      ansible.builtin.assert:
+        that:
+          - oisst_observer_receipt.host == inventory_hostname
+          - oisst_observer_receipt.session_id == observer_session_id
+          - oisst_observer_receipt.all_hosts_activated | bool
+          - oisst_observer_receipt.activation.rc == 0
+          - oisst_observer_receipt.release_id == oisst_observer_release.release_id
+          - oisst_observer_release.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
+          - oisst_driver_pin is match('^[0-9a-f]{64}$')
+
+    - name: Verify the root-owned driver against its activation digest
+      ansible.builtin.stat:
+        path: '{{ oisst_observer_path }}'
+        follow: false
+        checksum_algorithm: sha256
+      register: oisst_observer_driver
+
+    - name: Reject a changed driver
+      ansible.builtin.assert:
+        that:
+          - oisst_observer_driver.stat.isreg | default(false)
+          - oisst_observer_driver.stat.uid == 0
+          - not oisst_observer_driver.stat.wgrp and not oisst_observer_driver.stat.woth
+          - oisst_observer_driver.stat.checksum == oisst_driver_pin
+
+    - name: Verify or close only the bound observer session
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - '{{ oisst_observer_path }}'
+          - '{{ ambit_oisst_observer_action }}'
+          - --session-id
+          - '{{ observer_session_id }}'
+          - --release-id
+          - '{{ oisst_observer_release.release_id }}'
+          - --runtime-sha256
+          - '{{ oisst_observer_release.artifacts["runtime.pyz"] }}'
+      changed_when: ambit_oisst_observer_action == 'stop'
+      failed_when: false
+      register: oisst_observer_result
+
+    - name: Preserve the per-host operation result on the Mac
+      ansible.builtin.copy:
+        content: '{{ oisst_observer_result | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/{{ ambit_oisst_run_id }}/observer-{{ ambit_oisst_observer_action }}-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require a successful owned operation
+      ansible.builtin.assert:
+        that: oisst_observer_result.rc == 0
+        fail_msg: 'Inspect the retained observer {{ ambit_oisst_observer_action }} report for {{ inventory_hostname }}.'

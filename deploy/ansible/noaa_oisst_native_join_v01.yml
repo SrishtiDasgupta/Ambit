@@ -1,0 +1,91 @@
+---
+- name: Join retained NOAA workload receipts to verified native operation records
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+
+  vars:
+    oisst_join_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    oisst_join_temp: '{{ playbook_dir }}/../../temp'
+    oisst_join_stage_id: '{{ ambit_oisst_join_stage | default("obs-stage-20261119-fast-001") }}'
+    oisst_join_report: '{{ ambit_oisst_join_report | default("native-join") }}'
+    oisst_join_stage: '{{ lookup("ansible.builtin.file", oisst_join_temp + "/" + oisst_join_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+    oisst_join_audit: '{{ lookup("ansible.builtin.file", oisst_join_temp + "/obs-audit-oisst-" + ambit_oisst_join_label + "-" + inventory_hostname + ".json") | from_json }}'
+    oisst_join_replay: '{{ lookup("ansible.builtin.file", oisst_join_temp + "/obs-replay-oisst-" + ambit_oisst_join_label + "-" + inventory_hostname + ".json") | from_json }}'
+    oisst_join_workload: '{{ lookup("ansible.builtin.file", oisst_join_temp + "/ambit-oisst-" + ambit_oisst_join_label + "/workload-reports.json") | from_json }}'
+    oisst_join_runtime: '/opt/ambit/slurm-observer/{{ oisst_join_stage.release_id }}/runtime.pyz'
+
+  tasks:
+    - name: Require the observed hosts and exact retained replay
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == oisst_join_hosts | sort
+          - ambit_oisst_join_label is match('^[a-z0-9-]{1,30}$')
+          - oisst_join_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - oisst_join_report is match('^native-join(-[a-z0-9-]{1,32})?$')
+          - oisst_join_stage.release_id is match('^[0-9a-f]{64}$')
+          - oisst_join_stage.artifacts['runtime.pyz'] is match('^[0-9a-f]{64}$')
+          - oisst_join_audit.host == inventory_hostname
+          - oisst_join_audit.release_id == oisst_join_stage.release_id
+          - oisst_join_replay.source_capture_manifest_sha256 == oisst_join_audit.manifests.capture.sha256
+          - oisst_join_replay.output == ('/var/lib/ambit/observer-sessions/obs-replay-oisst-' + ambit_oisst_join_label)
+
+    - name: Verify the pinned root-owned runtime
+      ansible.builtin.stat:
+        path: '{{ oisst_join_runtime }}'
+        follow: false
+        checksum_algorithm: sha256
+      register: oisst_join_runtime_stat
+
+    - name: Require exact installed bytes
+      ansible.builtin.assert:
+        that:
+          - oisst_join_runtime_stat.stat.isreg | default(false)
+          - oisst_join_runtime_stat.stat.uid == 0
+          - not oisst_join_runtime_stat.stat.wgrp and not oisst_join_runtime_stat.stat.woth
+          - oisst_join_runtime_stat.stat.checksum == oisst_join_stage.artifacts['runtime.pyz']
+
+    - name: Replay only the retained positive NOAA operations
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import hashlib
+            from pathlib import Path
+            import sys
+
+            runtime, pin, program = sys.argv[1:4]
+            if hashlib.sha256(Path(runtime).read_bytes()).hexdigest() != pin:
+                raise ValueError('runtime changed after verification')
+            sys.path.insert(0, runtime)
+            sys.argv = ['noaa_oisst_native_join'] + sys.argv[4:]
+            exec(compile(program, sys.argv[0], 'exec'), globals())
+          - '{{ oisst_join_runtime }}'
+          - '{{ oisst_join_stage.artifacts["runtime.pyz"] }}'
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/noaa_oisst_native_join.py", rstrip=false) }}'
+          - '{{ ambit_oisst_join_label }}'
+          - '{{ oisst_join_replay.output }}'
+        stdin: '{{ {"workload": oisst_join_workload, "observer": oisst_join_audit, "archive": oisst_join_replay} | to_json }}'
+        expand_argument_vars: false
+      changed_when: false
+      failed_when: false
+      register: oisst_join_result
+
+    - name: Save the independent derived report or failure on the Mac
+      ansible.builtin.copy:
+        content: '{{ {"rc": oisst_join_result.rc, "stdout": oisst_join_result.stdout, "stderr": oisst_join_result.stderr} | to_nice_json }}'
+        dest: '{{ oisst_join_temp }}/ambit-oisst-{{ ambit_oisst_join_label }}/{{ oisst_join_report }}-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Report unsuccessful extraction separately from unresolved joins
+      ansible.builtin.assert:
+        that: oisst_join_result.rc == 0
+        fail_msg: 'Inspect {{ oisst_join_report }}-{{ inventory_hostname }}.json in the NOAA Mac run directory.'

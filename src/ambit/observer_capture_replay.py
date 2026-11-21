@@ -16,6 +16,10 @@ import re
 import stat
 import sys
 
+from .checkpoint_mount_observation import (
+    ARTIFACT as CHECKPOINT_MOUNTS, select_failed_open, verify_observation_source, verify_report,
+)
+from .network_socket_record_decoder import SOCKET_PATH_CONTEXT_SENSOR_VERSION
 from .observer_recording_worker import decode_configuration, source_bundle
 from .observer_segment_storage import FilesystemArchive, iter_archive_records
 from .observer_storage_io import read_bytes, valid_digest, write_new
@@ -23,6 +27,7 @@ from .slurm_observer_capture import (
     CONTINUOUS_PROFILE, CONTINUOUS_SCHEMA, _CHANNELS, _NETWORK, _members, decode_capture_profile,
 )
 from .slurm_observer_service import _canonical, _directory
+from .storage.jsonl_network_sensor_records import decode_network_sensor_record
 from .trusted_control_publication import _rename_noreplace
 
 
@@ -98,11 +103,19 @@ def _source_config(payloads: dict[str, bytes], channel: str, profile: dict, bind
             or config['segment_seconds'] != profile['storage']['segment_seconds']
             or config['minimum_free_bytes'] != profile['storage']['minimum_free_bytes']):
         raise ValueError('capture source launch binding disagrees')
+    declared_mount = profile.get('recording_policy', {}).get('checkpoint_mount') if channel == 'filesystem' else None
+    if config.get('checkpoint_mount') != declared_mount:
+        raise ValueError('capture checkpoint mount policy disagrees')
     metadata = {}
     for name, pin in config['metadata'].items():
         metadata[name] = payloads[channel + '/' + name]
         if _hash(metadata[name]) != pin:
             raise ValueError('native source metadata pin disagrees')
+    if channel in _NETWORK:
+        context = decode_network_sensor_record(metadata['context.jsonl'])
+        enriched = channel != 'network-dns' and profile.get('unix_socket_path_context') is True
+        if (context.sensor_version == SOCKET_PATH_CONTEXT_SENSOR_VERSION) != enriched:
+            raise ValueError('network source record width disagrees with capture profile')
     source = _json(payloads, channel + '/recording-source.json')
     if (source.get('schema_version') != 'ambit.observer-recording-source/v0.1'
             or source.get('configuration_sha256') != _hash(raw)):
@@ -186,6 +199,16 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
                         or any(type(report.get(key)) is not int or report[key] < 0
                             for key in ('records_written', 'bytes_read'))):
                     raise ValueError('archive source/receipt binding disagrees')
+                mount_policy = config.get('checkpoint_mount')
+                mount_source = channel + '/' + CHECKPOINT_MOUNTS
+                mount_report = None
+                mount_match_count = 0
+                if mount_policy is not None:
+                    mount_report = _json(payloads, mount_source)
+                    verify_report(mount_report, mount_policy, context, report['stream_id'])
+                    mount_path = mount_policy['path'].encode('ascii')
+                elif mount_source in payloads:
+                    raise ValueError('unexpected checkpoint mount report')
                 if report['schema_version'].endswith('/v0.2'):
                     terminal_pin = report.get('storage_terminal_sha256')
                 else:
@@ -223,6 +246,14 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
                         if not checked_context:
                             check_context(record)
                             checked_context = True
+                        if mount_report is not None and select_failed_open(record, mount_path) is not None:
+                            if mount_match_count < len(mount_report['observations']):
+                                observation = mount_report['observations'][mount_match_count]
+                                if (not isinstance(observation, dict) or type(observation.get('ordinal')) is not int
+                                        or observation['ordinal'] != count):
+                                    raise ValueError('checkpoint observation record ordinal disagrees')
+                                verify_observation_source(observation, record, mount_policy)
+                            mount_match_count += 1
                         stream.write(record)
                         count += 1
                         size += len(record)
@@ -231,6 +262,10 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
                     os.fsync(stream.fileno())
                 if not checked_context or count != report['records_written'] or size != report['bytes_read']:
                     raise ValueError('archive restored transport counts disagree')
+                if mount_report is not None:
+                    if mount_match_count != mount_report['matched']:
+                        raise ValueError('checkpoint mount report count disagrees with archive')
+                    write_new(directory / CHECKPOINT_MOUNTS, payloads[mount_source])
                 for basename in ('context.jsonl', 'runtime-provenance.json', 'collector-terminal.json',
                         'terminal.json', 'collector.stderr', 'collector.stdout', 'collector-output-health.json'):
                     key = channel + '/' + basename

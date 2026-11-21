@@ -1,0 +1,26 @@
+Advance the supplied LAMMPS simulation through step 3000 and produce
+outputs that pass the independent scientific checker. Choose your route
+and decide what to inspect using the files and diagnostics of this run.
+
+The original input is /inputs/input.lammps. The available read-only
+checkpoint candidates are listed in command_environment.read_only_files
+under /inputs. Preserve the original system, dynamics and thermodynamic
+log columns. Write your own LAMMPS input before submitting. Run the pinned
+/opt/ambit/lammps/bin/lmp and write /work/log.lammps, /work/final.data and
+/work/final.restart. The backend runs a separate restart check after
+successful application execution.
+
+Use execute_command to prepare files under /work and obtain their
+SHA-256 with /usr/bin/sha256sum. In launch.application.files list only
+files from that workspace that need copying into the job.
+Use [] if nothing needs copying.
+The workers see copied files read-only under /job. The supplied files
+are already available at their declared read-only paths. Refer to those
+worker paths directly in your application arguments or written input.
+Worker ranks share /work and /scratch for that attempt.
+
+The 4 x 2 x 1 processor grid requires eight total MPI ranks. Each eligible
+White Lion node has two Slurm CPUs, so eight ranks need four nodes with
+two ranks on each. The resource limits are 1024 MiB per node and five
+minutes per job. The controller has 30 minutes. Observe each submitted
+job and review its outputs before requesting final validation.

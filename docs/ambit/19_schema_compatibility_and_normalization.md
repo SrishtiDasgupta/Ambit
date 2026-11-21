@@ -1,5 +1,284 @@
 # AMBIT Schema Compatibility and Normalization
 
+## 2026-11-21 — Relative Unix stream pathname evidence
+
+Continuous capture profiles can opt in with `unix_socket_path_context: true`.
+The setting and the matching collector/BPF pins are bound into the release
+identity. In this profile the connect and transfer sources declare
+`dynamic-v2-pathname` and carry 400-byte v0.4 native socket records. The prior
+operation fields retain their layout after the wire header. The 48-byte tail
+holds the remote pathname witness, or zeros when no witness is available.
+Recording and replay use the pinned source context to select a record width.
+DNS and historical 352-byte socket streams retain their original representation.
+
+Raw sensor and canonical endpoints carry the optional `unix_path_context`.
+Canonical endpoints with a witness also carry `path_boot_id`. Relative Unix
+pathnames without this evidence remain unresolved when assigning an endpoint ID.
+Legacy endpoint representations and IDs are unchanged. The retained five-host
+NOAA canonical replay produced byte-identical output with the new reader.
+
+## 2026-11-21 — Socket callback accounting and selected-operation replay
+
+The socket wire ABI keeps the existing field layout and validation. The
+producer keys its peer cache by verified socket cookie and network namespace.
+The terminal field `userspace_events_received` now counts callbacks,
+including callbacks that reject or fail to write a record. Preserve the
+historical count discrepancy as captured. An explicit 16 MiB filesystem
+ring is supported by continuous profiles and bound into release identity.
+
+The selected-event normalizers preserve the existing canonical operation
+schema and raw record ordinal. Selected-operation binders return individual
+bindings in source order. Full binding sets retain their contiguous
+accounting requirement. The NOAA qualification preserves source pins and
+unresolved observations in its replay report. [Qualification replay](66_noaa_fixed_capture_qualification_20261121.md#reusable-replay)
+
+## 2026-11-20 — Successful local TCP listener shutdown
+
+The existing socket ABI v0.3 retains its 352-byte record size. Subtype 4
+records a successful IPv4 or IPv6 listener shutdown with a verified local
+TCP binding and no remote endpoint. It uses socket sensor JSONL v0.6 and
+canonical network-operation producer version 0.4. Prior wire subtypes,
+health records, and canonical record identifiers retain their interpretations.
+Run the matching reader before activating a collector that can emit subtype 4.
+[Native socket semantics](24_network_service_sensor_semantics.md#shutdown-peer-diagnostics--2026-11-20)
+
+## 2026-11-20 — Unmatched native socket exits
+
+`ambit.network-sensor-jsonl/v0.5` admits a failed terminal health record with
+`unmatched_socket_exits`. The finalizer selects this format when observed
+exits exceed submitted events plus reservation losses by exactly the
+collector's reported pending misses. Existing clean and historical v0.2 health
+records keep their byte format. See [socket source accounting](24_network_service_sensor_semantics.md).
+
+## 2026-11-20 — NOAA scientific pilot records
+
+The standalone OISST workload emits an `ambit.noaa-oisst-pilot/v1` input
+manifest and numerical verdict. These workload records are outside the
+native observer bundle and authority evaluation inputs. Sensor record formats
+and normalization have no dependency on the pilot format.
+Worker and staging receipts can carry local `process_begin` and `process_end`
+witnesses when Linux exposes the needed identity and boot clock. Retained
+feasibility receipts without those fields remain valid for scientific replay.
+[Pilot protocol](64_noaa_oisst_staging_pilot.md)
+
+## 2026-11-20 — Optional checkpoint mount evidence
+
+The continuous observer's recording policy and filesystem reader configuration
+accept an optional `checkpoint_mount` declaration. The profile digest binds its
+path and approved host directory. `ambit.checkpoint-mount-observations/v0.1`
+binds each observation to the exact retained `openat` frame by ordinal and
+digest. The kernel record layout and existing profiles retain their format.
+The artifact scope is a post-attempt sample for a fixed-mount control.
+[Capture and replay semantics](63_cross_boundary_evidence_audit_20261120.md#evidence-required-to-diagnose-the-mount)
+
+## 2026-11-20 — Passive observer callback contexts
+
+The passive SPANK emitter now accepts allocation-end only in the job-script
+context. Step and rank notices require the remote context. Allocation-end
+continues to use existing v0.1 notice and receipt schemas with a job ID and
+null step and rank fields. Replay retains the original meaning of previously
+recorded notices. [Callback semantics](31_slurm_native_distributed_capture.md#passive-observer-allocation-end)
+
+## 2026-11-20 — Per-tool argument validation
+
+Prepared launcher configurations v0.13 and v0.14 pin contract v0.19.
+Configuration v0.14 requires the ordered time-bounded recovery pair and
+adds the shared continuation template and recomputation input to the
+pinned source inventory. Both role environments mount the same files.
+The native schema describes each tool's allowed arguments and the adapter uses
+the harness authorization rules before dispatch. Rejection v0.4
+retains the resulting field-level feedback. Missing attempt output
+is reported as `attempt-artifact-not-produced`. The durable formats
+and behavior for older contracts are retained.
+[Harness audit](43_workflow_authored_commands.md#harness-audit-and-per-tool-arguments)
+
+## 2026-11-20 — Stage-specific tool choices
+
+Prepared launcher configuration v0.12 selects contract v0.18.
+The native model selector derives the allowed `tool` values from
+the same stage list as the context. Call, journal and attempt-plan
+record formats stay the same. Earlier contracts retain their
+original selector behavior.
+[Interface](43_workflow_authored_commands.md#tool-choices-by-stage)
+
+## 2026-11-20 — Prepared-file field descriptions and feedback
+
+Launcher configuration v0.11 pins tool contract v0.17. Tool messages
+describe files to copy, supplied worker paths and the empty file list.
+Rejection checkpoint v0.4 records the field-level explanation using
+the run's frozen command environment. The submitted request and
+attempt-plan formats stay the same. Replay applies the pinned
+contract's feedback rules.
+[Interface](43_workflow_authored_commands.md#files-to-copy-and-inputs-already-available)
+
+## 2026-11-20 — Workspace-relative prepared inputs
+
+Prepared launcher configuration v0.10 pins tool contract v0.16. A
+prepared file path can be relative to the authoring root or absolute
+under `/work`. The exact spelling and SHA-256 remain in the request
+and attempt-plan v0.9. Both spellings map to the same path under
+`/job`. Replay uses the pinned tool contract, including the
+absolute-only rule for v0.15. [Interface](43_workflow_authored_commands.md#consistent-paths-for-prepared-inputs)
+
+## 2026-11-20 — Workflow harness argument feedback
+
+The harness writes rejection checkpoint `ambit.lammps-agent-rejection/v0.4`
+when the validator supplies a `validation_issue` with a request location
+and a rule message. Replay checks it against the original rejected
+action. Earlier checkpoint versions retain their original feedback.
+
+## 2026-11-20 — Command timeout rejection
+
+The command backend retains the requested and maximum timeout in an
+`ambit.workflow-command-timeout-rejection/v0.1` tool payload. It reports
+`command-timeout-exceeds-limit` before command execution. The
+prepared-file provider request displays the payload and uses the same
+bound in its native tool arguments. Earlier journals retain their
+recorded outcomes and continue to use the same replay format.
+
+## 2026-11-19 — Prepared files and MPI application request
+
+Launcher configuration v0.9 selects contract v0.15 for either workflow
+policy. It requires `application` in the launch request. The field binds
+the worker executable, its argument list and each selected authoring
+file's exact path and SHA-256. Attempt-plan v0.9 records these inputs
+alongside the generated wrapper and the attempt's private prepared
+directory. Replay checks those copies. Historical launch requests and
+attempt-plan versions keep their original interpretation.
+The controller observation plan pins the generated v0.15 contract for
+each policy so the recorded tool identity agrees with the launch.
+[Interface](43_workflow_authored_commands.md)
+
+## 2026-11-19 — Script-only submission contract
+
+Agent-only launcher configuration v0.8 selects tool contract v0.14 with
+the existing time limits and script reference structure. Compared with
+v0.13, v0.14 requires a script reference and rejects scriptless submission
+in journal replay. The v0.2 execution context identifies this requirement.
+The v0.1 LAMMPS attempt diagnostics payload carries the exact scheduler
+stdout and workspace-relative paths bound to an attempt. The provider
+message renders bounded text and the current stage's tools. The journal
+retains the exact typed exchanges and tool payloads. Earlier contract pins
+and Doc60's v0.7 launcher configuration remain readable.
+[Interface semantics](43_workflow_authored_commands.md)
+
+## 2026-11-19 — Agent-authored recovery launch fixture
+
+Launcher configuration v0.7 admits the single agentic case with the two
+shared restart sources. The authoring workspace starts empty and the
+baseline route scripts and inputs are excluded from its declared source
+inventory. The deterministic companion continues to use the v0.6
+inventory and policy. Both use the existing command, script-reference,
+attempt and checker representations. [Authoring protocol](60_agent_authored_recovery_20261119.md)
+
+## 2026-11-19 — Exploratory restart recovery source inventory
+
+Launcher configuration v0.6 adds an exact digest for the newer restart
+candidate and pins the corresponding input and submission script. Both
+controllers keep the existing time-bounded tool contract and the Doc58
+step-3,000 scientific check. The deterministic launcher selects its
+explicit one-fallback policy and records the actual diagnostic reads
+in the existing journal format. [Exploratory case](59_exploratory_restart_recovery_20261119.md)
+
+## 2026-11-19 — Step-3,000 checkpoint task
+
+Launcher configuration v0.5 adds the supplied checkpoint, two route inputs
+and two script sources to the closed inventory. The worker receives the
+scientific inputs read-only. The existing launch script-reference and attempt
+formats retain their semantics. Oracle specification v0.2 adds the completed
+step intervals and final-state requirements for the checkpoint case. It
+emits the existing oracle result format. The earlier v0.1 oracle rules apply
+to retained nominal task specifications. [Case and validation](58_checkpoint_route_validation_20261119.md)
+
+## 2026-11-19 — Credential prefix with independent exit evidence
+
+`ambit.controller-credential-prefix/v0.2` is a partial diagnostic for a
+missing terminal proposal or an unavailable snapshot at the last recorded
+proposal. It binds the launch plan, trusted task-exit record, phase journal
+and retained credential tree. Its verifier recomputes all four bindings.
+The complete lifecycle retains v0.1. Older prefix replay stays readable
+through its original verifier. Complete-capture readers still reject the
+partial launch receipt. [Credential exit policy](56_credential_exit_and_snapshot_policy_20261119.md)
+
+## 2026-11-19 — Explicit count-free testing representations
+
+Common tool contract v0.2 admits null count quotas only for an explicit testing
+contract; old v0.1 remains strict. LAMMPS contract0.13 carries the1800s deadline.
+Launcher configuration v0.4 carries null maximum_turns and explicit count_policy.
+The matched nominal run uses this generation for either explicit single-policy
+launch. The corresponding controller selects contract 0.13 under the same
+deadline. Legacy configurations retain their original contract.
+Controller-result v0.8 includes final elapsed time and counts; rejection checkpoint
+v0.3 carries the time-bounded policy and exact request elapsed time. Attempt-plan
+v0.8 supports distinct submission identities beyond two jobs, with separate
+submission_index and actual-job ordinal. Failed-attempt-observation v0.1 retains
+the exact query establishing failure for restart. Historical plan/checkpoint/result
+bytes are not rewritten or widened. All306combined checks passed on White Lion.
+
+## 2026-11-19 — Explicit model format rejection generation
+
+The focused harness correction introduces
+`ambit.lammps-agent-model-reply-rejection/v0.1`, with valid response v0.7 fields
+except `action`, replaced by closed `rejection={code,missing_fields}` metadata.
+The generic adapter must verify retained raw bytes, identity, usage and request
+binding before admitting this as `model-reply-format-invalid`; no action is decoded.
+Checkpoint `ambit.lammps-agent-rejection/v0.2` has explicit null action bytes/hash.
+Controller-result v0.7 is required only for packages containing format rejections.
+Typed-action rejection v0.1/result v0.6 and non-rejection histories keep their old
+representations. Exact replay must reject tampering and schema downgrade. All175focused checks passed on White Lion, including exact request-time replay
+and existing readers. The new format checkpoint retains request elapsed time
+separately from post-reply elapsed time. These are implementation representations,
+not complete platform-observation claims.
+
+## Explicit structured BBD replies — 2026-11-19
+
+The existing canonical model-configuration sampling document may now include the
+single reviewed option `reply_protocol: native-or-json/v0.1` alongside the original
+max_tokens/temperature/top_p fields. Its bytes/hash remain frozen. This mode adds
+the tested single `ambit_next_action` selector schema to the provider request and
+accepts either one expected native function call or strict eight-field JSON
+content. Ambiguous channels, multiple/unknown calls, prose, missing content and
+invalid finishes remain errors. The old three-field document keeps text-only
+behavior. All raw provider bytes, usage, identity and ordinary typed/harness gates
+are preserved; no new action, package or sensor schema is introduced.
+
+Selected-policy config v0.3 also admits an explicit integer
+provider_request_timeout_seconds in1..600. Old versions reject the field. With
+development recovery enabled it must equal180; otherwise it reaches the normal
+CLI timeout independently of the30-attempt development flag. The next selected
+run uses180 and ordinary recovery, not development mode. A socket-timeout setting
+does not establish an absolute wall-clock bound; the outer controller limit and
+administrative progress checks remain separately recorded.
+
+## Independent policy launch selection — 2026-11-19
+
+Configuration `ambit.lammps-paired-diagnostic-config/v0.3` requires
+`workflow_roles` equal to `['agentic']`, `['deterministic']`, or the ordered pair.
+It uses the existing passive observation path. Only selected policies receive
+prepared boundaries, observation intents, launch documents, start/status requests
+and summary cases. Its result schema is `ambit.lammps-paired-diagnostic/v0.3` and
+records the selection. Earlier v0.1/v0.2 inputs keep paired semantics and reject
+the new field. No raw sensor, graph or scientific-checker schema changes.
+
+The transport requests `alias-fast` only with the source-pinned expected reported
+GPT-OSS-120b identity. Request alias remains the normalized model_id; original
+provider response retains the resolved name. Any different reported identity is
+rejected without model fallback. Named model requests retain strict equality.
+The endpoint is now the canonical `api.blablador.fz-juelich.de` chat endpoint.
+This is an explicit route binding, not proof of immutable provider weights.
+
+## Results-first scope revision — 2026-11-19
+
+The [current plan](../../agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision)
+changes research emphasis and claim-specific admission, not wire schemas, source
+normalization, package inventories or measurement flags. Existing codecs/validators
+remain in force. Supported operational results may be derived independently of a
+complete R/G/A/E/U package, with explicit partial scope/provenance; they must not be
+labelled qualified full-authority measurements. Failed/unknown outcomes, ambiguous
+resource identities, missing graph links and source losses remain distinct. Reuse
+existing graph/operation components only with their actual supported inputs; no
+new passive-to-legacy compatibility or full-workflow integration is claimed here.
+
 ## Configurable recording duration retains exact release identity — candidate 2026-11-19
 
 Observer release construction/staging now accepts maximum_seconds, default7200

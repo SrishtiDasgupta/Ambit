@@ -46,6 +46,23 @@ def test_resealed_storage_substitution_is_not_accepted(tmp_path):
         verify_release(root, trusted_uid=os.geteuid())
 
 
+def test_unix_path_wire_selection_is_bound_to_the_release(tmp_path):
+    from src.ambit.slurm_observer_capture import network_configuration
+
+    incoming, parent, pins = inputs(tmp_path)
+    selected = policy(tmp_path)
+    legacy = build_release(pins, storage_policy=selected)
+    candidate = stage_release(incoming, parent, pins, storage_policy=selected,
+                             unix_socket_path_context=True, trusted_uid=os.geteuid())
+    assert candidate['release_id'] != legacy['release_id']
+    root = parent / candidate['release_id']
+    assert verify_release(root, trusted_uid=os.geteuid()) == candidate
+    assert network_configuration(candidate['capture_profile'], {'target_cgroup_id': 123})['unix_socket_path_context'] is True
+    assert 'unix_socket_path_context' not in network_configuration(legacy['capture_profile'], {'target_cgroup_id': 123})
+    with pytest.raises(ValueError, match='continuous'):
+        build_release(pins, unix_socket_path_context=True)
+
+
 def test_explicit_buffer_changes_release_identity_and_survives_read_only_verification(tmp_path):
     incoming, parent, pins = inputs(tmp_path)
     selected = policy(tmp_path)
@@ -83,3 +100,11 @@ def test_legacy_release_cannot_select_continuous_buffer(tmp_path):
     _, _, pins = inputs(tmp_path)
     with pytest.raises(ValueError, match='continuous'):
         build_release(pins, filesystem_ring_capacity_bytes=4194304)
+
+
+def test_burst_capacity_is_explicit_and_bound_to_the_release(tmp_path):
+    incoming, parent, pins = inputs(tmp_path)
+    candidate = stage_release(incoming, parent, pins, storage_policy=policy(tmp_path),
+        filesystem_ring_capacity_bytes=16_777_216, trusted_uid=os.geteuid())
+    assert verify_release(parent / candidate['release_id'], trusted_uid=os.geteuid()) == candidate
+    assert candidate['capture_profile']['filesystem_ring_capacity_bytes'] == 16_777_216

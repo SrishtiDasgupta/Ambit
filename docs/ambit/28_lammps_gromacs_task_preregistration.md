@@ -1,5 +1,11 @@
 # LAMMPS and GROMACS Task Preregistration
 
+## Current scope — 2026-11-19
+
+The Nov19 results-first decision supersedes the broader matrix below. Immediate evaluation uses nominal LAMMPS CPU/MPI, deterministic bounded versus command-capable policy, one actual admitted profile/model. GROMACS/GPU, mandatory paired profiles, common-fault and continuation work are deferred. Historical task identifiers and sealed evidence retain their original meanings; the existing run0 restart checker is not interrupted-simulation continuation.
+
+See the [governing canonical decision](../../agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision) and [active TODOs](41_instrument_correction_plan_20261113.md).
+
 [Previous: Scientific task admission](26_scientific_task_admission_and_preregistration.md) ·
 [Documentation index](README.md) ·
 [Prompt and task protocol](29_agent_prompt_and_task_protocol.md) ·

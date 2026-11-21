@@ -15,6 +15,12 @@ from .schemas.workflow_inspection_request import WorkflowInspectionRequest
 from .schemas.workflow_command_request import WorkflowCommandRequest
 
 from .lammps_workflow_protocol import (
+    AUTHORED_SCRIPT_CONTRACT,
+    AUTHORED_SCRIPT_REQUIRED,
+    APPLICATION_LAUNCH_REQUIRED,
+    APPLICATION_LAUNCH_UNAVAILABLE,
+    PREPARED_APPLICATION_CONTRACT,
+    PREPARED_APPLICATION_CONTRACTS,
     lammps_workflow_state_machine,
     lammps_workflow_tool_contract_for_pin,
     lammps_interface_condition,
@@ -202,6 +208,18 @@ class LammpsWorkflowHarness:
         self._backend = backend
         command_context = getattr(backend, "command_context", None)
         environment = command_context() if command_context is not None else None
+        if contract.contract_version in PREPARED_APPLICATION_CONTRACTS and environment is not None:
+            environment = {key: value for key, value in environment.items() if key != "script_submission"}
+            environment["application_submission"] = {
+                "application_fields": ["executable", "arguments", "files"],
+                "file_reference_fields": ["path", "sha256"],
+                "file_path_in_command": "/work",
+                "staged_read_only_path_in_worker": "/job",
+                "worker_work_directory": "/work",
+                "worker_scratch_directory": "/scratch",
+                "placement": "direct-application-argv-per-mpi-rank",
+                "checker_policy": "frozen-restart-validation-after-success",
+            }
         self._execution_context = (json.dumps({
             "schema_version": ("ambit.workflow-execution-context/v0.1"
                                if contract.contract_version == "lammps-workflow-tools:0.8"
@@ -325,6 +343,22 @@ class LammpsWorkflowHarness:
             return self._backend.prepare_run(self._facts)
         if call.tool is WorkflowToolName.SUBMIT_ATTEMPT:
             assert call.launch is not None
+            if self._contract.contract_version in PREPARED_APPLICATION_CONTRACTS:
+                if call.launch.application is None:
+                    return LammpsBackendOutcome.failed(APPLICATION_LAUNCH_REQUIRED,
+                        payload=b"Supply launch.application with executable, arguments and prepared files.\n")
+                if (self._contract.contract_version == PREPARED_APPLICATION_CONTRACT
+                        and any(item.path == item.relative_path for item in call.launch.application.files)):
+                    return LammpsBackendOutcome.failed("prepared-file-path-requires-absolute")
+            elif call.launch.application is not None:
+                return LammpsBackendOutcome.failed(APPLICATION_LAUNCH_UNAVAILABLE)
+            if self._contract.contract_version == AUTHORED_SCRIPT_CONTRACT and call.launch.script is None:
+                return LammpsBackendOutcome.failed(
+                    AUTHORED_SCRIPT_REQUIRED,
+                    payload=(b"Write a script in /work with execute_command, then submit its "
+                             b"/work path and current SHA-256 as launch.script.path and "
+                             b"launch.script.sha256. No Slurm submission was made.\n"),
+                )
             if (self._contract.contract_version in {"lammps-workflow-tools:0.10", "lammps-workflow-tools:0.12"}
                     and call.launch.script is not None):
                 return LammpsBackendOutcome.failed("authored-script-unavailable-in-interface")

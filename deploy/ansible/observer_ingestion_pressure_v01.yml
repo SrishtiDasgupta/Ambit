@@ -1,6 +1,6 @@
 ---
 - name: Diagnose native filesystem ingestion pressure in fresh private test scopes
-  hosts: login
+  hosts: login:compute
   gather_facts: false
   become: true
   become_user: root
@@ -15,9 +15,11 @@
       archive_parent: /nfshome
       profile: '{{ observer_pressure_selected.capture_profile }}'
     observer_pressure_effective_configuration: >-
-      {{ observer_pressure_configuration | combine(
-      {'cpu_placement_comparison': observer_pressure_cpu_placement})
-      if observer_pressure_cpu_placement is defined else observer_pressure_configuration }}
+      {{ observer_pressure_configuration
+         | combine({'cpu_placement_comparison': observer_pressure_cpu_placement}
+                   if observer_pressure_cpu_placement is defined else {})
+         | combine({'ring_capacity_comparison': true}
+                   if observer_pressure_ring_comparison | default(false) | bool else {}) }}
     observer_pressure_candidate_configuration: >-
       {{ observer_pressure_cpu_configuration | combine(
       {'collector_candidate': {'path': observer_pressure_root + '-inputs/collector',
@@ -37,10 +39,13 @@
     - name: Require one explicit diagnostic host and pinned fresh Python build
       ansible.builtin.assert:
         that:
-          - ansible_play_hosts_all == ['white-lion-login']
+          - ansible_play_hosts_all == ['white-lion-login'] or
+            (observer_pressure_ring_comparison | default(false) | bool
+             and ansible_play_hosts_all == ['white-lion-node7'])
           - observer_pressure_id is match('^obs-pressure-[a-z0-9-]{1,35}$')
           - observer_pressure_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
-          - observer_pressure_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/slurm-observer-[A-Za-z0-9._-]+/ambit-slurm-observer-v01.pyz$')
+          - observer_pressure_local_runtime is defined or
+            (observer_pressure_runtime is defined and observer_pressure_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/slurm-observer-[A-Za-z0-9._-]+/ambit-slurm-observer-v01.pyz$'))
           - observer_pressure_runtime_sha256 is match('^[0-9a-f]{64}$')
           - observer_pressure_selected.schema_version == 'ambit.slurm-observer-release/v0.2'
           - observer_pressure_selected.capture_profile.filesystem_ring_capacity_bytes == 4194304
@@ -93,6 +98,17 @@
         /usr/bin/timeout 60 /usr/sbin/runuser -u user_srishti -- /usr/bin/head -c 67108865 -- {{ observer_pressure_runtime | quote }} > {{ (observer_pressure_root + '-inputs/runtime.pyz') | quote }}
       args:
         executable: /bin/bash
+      when: observer_pressure_local_runtime is not defined
+
+    - name: Copy the pinned local pressure reader when supplied
+      ansible.builtin.copy:
+        src: '{{ observer_pressure_local_runtime }}'
+        dest: '{{ observer_pressure_root }}-inputs/runtime.pyz'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+      when: observer_pressure_local_runtime is defined
 
     - name: Protect copied runtime before verification or execution
       ansible.builtin.file:
@@ -209,4 +225,4 @@
         msg:
           - 'report={{ observer_pressure_mac }}'
           - 'no workflow jobs submitted; no Slurm, Apptainer, SPANK or service configuration changed'
-          - '{{ "owned archive-worker relative CPU priority comparison only; no CPU quota or reservation" if observer_pressure_delivery_priority | default(false) | bool else "owned CPU comparison only; no physical CPU exclusivity established" if (observer_pressure_cpu_placement is defined or observer_pressure_cpu_capacity is defined) else "the final case deliberately contends its own test ledger" }}; original loss cause remains unproved'
+          - '{{ "matched filesystem ring capacity comparison" if observer_pressure_ring_comparison | default(false) | bool else "owned archive-worker relative CPU priority comparison only" if observer_pressure_delivery_priority | default(false) | bool else "owned CPU comparison only" if (observer_pressure_cpu_placement is defined or observer_pressure_cpu_capacity is defined) else "the final case deliberately contends its own test ledger" }}'

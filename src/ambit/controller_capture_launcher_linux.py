@@ -13,6 +13,7 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import nullcontext
 from pathlib import Path, PurePosixPath
 
 from .controller_capture import ControllerCaptureStore, _canonical
@@ -233,7 +234,8 @@ def _incomplete_launch(store: ControllerCaptureStore, output: Path, report: dict
 
 def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
                        launch_plan_sha256: str, runtime: Path,
-                       stop_event: threading.Event | None = None) -> dict[str, object]:
+                       stop_event: threading.Event | None = None,
+                       proposal_lock: threading.Lock | None = None) -> dict[str, object]:
     """Arm process, filesystem, passive-exec and network sources before release.
 
     Released workload lifetime is independent of observer health/finalization.
@@ -401,7 +403,10 @@ def launch_controller(*, store: ControllerCaptureStore, launch_plan: Path,
             'controller_process_identity': observed.process_identity,
             'pid': child.pid, 'process_returncode': workload['process_returncode'],
             'controller_finished_boottime_ns': finished, 'target_cgroup_id': owned_cgroup_id}
-        observe(failures, 'task-exit', 'write', lambda: store._write(output / 'task-exit.json', _canonical(task_exit)))
+        # Closing proposal admission shares the receiver's lock. The controller
+        # has already exited, and a snapshot in progress can finish or record loss.
+        with proposal_lock if proposal_lock is not None else nullcontext():
+            observe(failures, 'task-exit', 'write', lambda: store._write(output / 'task-exit.json', _canonical(task_exit)))
 
     receipts = {}
     if finished is not None and workload['scope_empty'] is True:

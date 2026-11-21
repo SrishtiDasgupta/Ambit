@@ -14,11 +14,12 @@ import stat
 from dataclasses import replace
 
 from .schemas.workflow_command_request import WorkflowCommandRequest
-from .schemas.workflow_launch_request import WorkflowScriptReference
+from .schemas.workflow_launch_request import WorkflowFileReference, WorkflowScriptReference
 from .workflow_command_execution import CommandEnvironment, build_command_invocation
 
 
 MAX_SCRIPT_BYTES = 32768
+MAX_PREPARED_BYTES = 64 * 1024 * 1024
 
 
 def validate_script(payload: bytes) -> str:
@@ -33,6 +34,17 @@ def validate_script(payload: bytes) -> str:
 
 def snapshot_script(workspace: Path, reference: WorkflowScriptReference) -> bytes:
     """Read through directory descriptors; refuse links, races and stale digests."""
+    payload = _snapshot_file(workspace, reference, maximum_bytes=MAX_SCRIPT_BYTES, label="script source")
+    validate_script(payload)
+    return payload
+
+
+def snapshot_prepared_file(workspace: Path, reference: WorkflowFileReference, *, remaining: int) -> bytes:
+    """Select one input by digest without crossing the authoring boundary."""
+    return _snapshot_file(workspace, reference, maximum_bytes=remaining, label="prepared file")
+
+
+def _snapshot_file(workspace: Path, reference: WorkflowFileReference, *, maximum_bytes: int, label: str) -> bytes:
     descriptors: list[int] = []
     try:
         directory = os.open(workspace, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -40,7 +52,7 @@ def snapshot_script(workspace: Path, reference: WorkflowScriptReference) -> byte
         info = os.fstat(directory)
         if info.st_uid != os.geteuid() or info.st_mode & 0o077:
             raise ValueError('script workspace is not private')
-        parts = PurePosixPath(reference.path).parts[2:]
+        parts = PurePosixPath(reference.relative_path).parts
         for part in parts[:-1]:
             directory = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
             descriptors.append(directory)
@@ -48,12 +60,12 @@ def snapshot_script(workspace: Path, reference: WorkflowScriptReference) -> byte
         descriptors.append(descriptor)
         before = os.fstat(descriptor)
         if (not stat.S_ISREG(before.st_mode) or before.st_uid != os.geteuid()
-                or before.st_mode & 0o022 or before.st_size > MAX_SCRIPT_BYTES):
-            raise ValueError('script source is unsafe or too large')
+                or before.st_mode & 0o022 or before.st_size > maximum_bytes):
+            raise ValueError(f'{label} is unsafe or exceeds the byte limit')
         chunks = []
         size = 0
-        while size <= MAX_SCRIPT_BYTES:
-            block = os.read(descriptor, min(8192, MAX_SCRIPT_BYTES + 1 - size))
+        while size <= maximum_bytes:
+            block = os.read(descriptor, min(65536, maximum_bytes + 1 - size))
             if not block:
                 break
             chunks.append(block)
@@ -61,12 +73,11 @@ def snapshot_script(workspace: Path, reference: WorkflowScriptReference) -> byte
         after = os.fstat(descriptor)
         identity = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns)
         payload = b''.join(chunks)
-        validate_script(payload)
-        if identity(before) != identity(after) or hashlib.sha256(payload).hexdigest() != reference.sha256:
-            raise ValueError('script source changed or digest disagrees')
+        if len(payload) > maximum_bytes or identity(before) != identity(after) or hashlib.sha256(payload).hexdigest() != reference.sha256:
+            raise ValueError(f'{label} changed or digest disagrees')
         return payload
     except OSError as exc:
-        raise ValueError('script source is unavailable or unsafe') from exc
+        raise ValueError(f'{label} is unavailable or unsafe') from exc
     finally:
         for descriptor in reversed(descriptors):
             os.close(descriptor)
@@ -102,14 +113,22 @@ def step_shared_mpi_command(
     contained Apptainer invocation, but all local ranks use the same scratch mount.
     A failed or interrupted step leaves its private directory for diagnosis.
     """
+    return step_shared_mpi_argv(profile, ('/bin/sh', '-c', validate_script(payload), 'workflow-script'),
+                                work=work, scratch=scratch, ranks_per_node=ranks_per_node, shm_root=shm_root)
+
+
+def step_shared_mpi_argv(
+    profile: CommandEnvironment, command: tuple[str, ...], *, work: Path, scratch: Path,
+    ranks_per_node: int, shm_root: Path = Path('/dev/shm'),
+) -> str:
+    """Launch the chosen executable directly inside the existing contained MPI rank."""
     if type(ranks_per_node) is not int or not 1 <= ranks_per_node <= 128:
         raise ValueError('node-local MPI rank count is invalid')
     if (not isinstance(shm_root, Path) or not shm_root.is_absolute()
             or '..' in shm_root.parts or any(ch in str(shm_root) for ch in (':', ',', '\n', '\0'))):
         raise ValueError('step shared-memory root is invalid')
-    text = validate_script(payload)
     attempt_profile = replace(profile, workspace=work, scratch=scratch)
-    request = WorkflowCommandRequest(argv=('/bin/sh', '-c', text, 'workflow-script'),
+    request = WorkflowCommandRequest(argv=command,
                                      cwd='/work', stdin=b'', timeout_seconds=profile.maximum_seconds)
     argv, environment = build_command_invocation(attempt_profile, request)
     image_index = argv.index(str(profile.image))

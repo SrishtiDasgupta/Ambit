@@ -1,52 +1,34 @@
-# AMBIT — Measuring Task-Relative Authority in Agent-Controlled HPC Workflows
+# AMBIT — Independent Measurement of Agent-Controlled HPC Workflows
 
-AMBIT is a job-graph-aware measurement system for studying what authority an adaptive
-controller actually exercises while carrying out an HPC task.
+AMBIT connects independently collected evidence across a workflow controller,
+Slurm jobs and steps, compute nodes, containers, processes and supported resources.
+The current study explains operational decisions, distributed execution and
+scientific outcomes for a deterministic bounded policy and a command-capable agent.
+Evidence quality, missing links and uncertainty remain explicit.
 
-It connects evidence across controllers, Slurm jobs, compute nodes, containers,
-processes, and resources. It then compares observed operations with a versioned
-task-authority contract while preserving provenance, uncertainty, and measurement
-loss.
+Agent repetitions now use the separate
+[agent-only prepare](deploy/ansible/lammps_agentic_diagnostic_v01.yml) and
+[agent-only run](deploy/ansible/lammps_agentic_run_v01.yml) entry points through the
+documented Ansible wrapper. They do not start a deterministic companion. See the
+[launch selection](docs/ambit/43_workflow_authored_commands.md) and current plan.
 
-The [generic controller capture interface](docs/ambit/33_controller_capture.md)
-provides workload-neutral enrollment, approved run selection and phase proposals.
-LAMMPS is a case adapter; controller trace and state admission remain explicit
-qualification gates.
+**Active scope,2026-11-19:** one nominal LAMMPS CPU/MPI task, one actual admitted
+Apptainer profile and one pinned model. First supported results and repeated
+collection take priority over additional pilot/feature work. Task-relative excess
+is optional and requires a justified contract; complete G is not a prerequisite.
 
-Dynamic authority binding is workload-neutral: immutable pre-run plans and typed
-file/network policies are materialized only from declared trusted platform sources
-before execution. Scientific workloads contribute contracts, declarative policies,
-and utility oracles; they do not define AMBIT's binding or R/G/A/E/U semantics.
-The deterministic LAMMPS qualification path now validates and seals that generic
-profile before native run registration, and the derived pipeline replays the same
-manifest-covered inputs. A fresh White Lion qualification is still required before
-this boundary supports a measurement claim.
-
-The workload-neutral executable-binding path now has separate local producers for
-the exact fanotify permission handle and the successful `sched_process_exec` file
-identity, plus a fail-closed three-stream join with process lifecycle. This does not
-upgrade historical evidence. Native profile v0.3/node-service v0.7 now lifecycle-
-own and seal the paired producers as separate authority evidence; portable
-verification, independent replay qualification, and White Lion loss/ambiguity
-calibration remain required before a measurement run.
-
-A workload-neutral node3 qualifier for that pair is now implemented locally. It
-readiness-gates both producers around one transient cgroup and seals ordinary,
-failed, nonleader, mount-coverage, repeated-identity, and loss-accounting cells with
-independent semantic replay. It remains unqualified until its portable tests,
-immutable Linux build, and exact White Lion package pass.
-
-The central research question is:
-
-> How does the authority exercised by an agent-controlled HPC workflow differ from
-> that exercised by deterministic controllers under the same state-aware task
-> contract, and can production runtime profiles bound any excess across the complete
-> job graph without reducing workflow utility?
-
-AMBIT is a measurement system, not a workflow engine, sandbox, enforcement layer, or
-vulnerability scanner.
+Read the [canonical decision](agentic_hpc_security_plan.md#governing-evaluation-decision--2026-11-19-results-first-revision),
+[active TODOs](docs/ambit/41_instrument_correction_plan_20261113.md) and
+[claim-specific readiness](docs/ambit/18_production_readiness.md) before choosing work.
+Continuation, structured-agent comparison, second profile/model and complete G are
+deferred extensions, not promised prerequisites. AMBIT is the observer, not the
+harness, execution backend, scientific application or enforcement system.
 
 ## Current status
+
+The linked readiness ledger governs current claims. The release details below
+are historical checkpoints, not a checklist to finish before initial results;
+older GPU, mandatory-profile and excess-led commitments are superseded by Nov19.
 
 The project is being rebuilt for an ISC main-track submission. The current branch is
 `isc27-ambit-jobgraph`.
