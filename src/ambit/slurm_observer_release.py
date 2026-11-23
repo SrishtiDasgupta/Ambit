@@ -14,7 +14,8 @@ from pathlib import Path
 import re
 import stat
 
-from .slurm_observer_capture import PROFILE, CONTINUOUS_PROFILE, _ROLES, _file, decode_capture_profile, filesystem_ring_capacity
+from .slurm_observer_capture import (PROFILE, CONTINUOUS_PROFILE, _ROLES, _file, capture_channels,
+                                     decode_capture_profile, filesystem_ring_capacity)
 from .slurm_observer_deployment import optional_stack
 from .slurm_observer_service import _canonical, _directory
 
@@ -34,7 +35,8 @@ def _mode(role: str) -> int:
 def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
                   filesystem_ring_capacity_bytes: int | None = None,
                   recording_policy: dict | None = None, maximum_seconds: int = 7200,
-                  unix_socket_path_context: bool = False) -> dict:
+                  unix_socket_path_context: bool = False, filesystem_capture_cgroup: str | None = None,
+                  source_selection: str | None = None) -> dict:
     """Produce the closed installation recipe; it contains no workflow selectors."""
     if (not isinstance(pins, dict) or set(pins) != set(ARTIFACTS)
             or any(not isinstance(pin, str) or re.fullmatch('[0-9a-f]{64}', pin) is None
@@ -72,6 +74,15 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
         recipe['recording_policy'] = recording_policy
     if unix_socket_path_context:
         recipe['unix_socket_path_context'] = True
+    if filesystem_capture_cgroup is not None:
+        if storage_policy is None:
+            raise ValueError('filesystem capture cgroup requires continuous storage')
+        recipe['filesystem_capture_cgroup'] = filesystem_capture_cgroup
+    if source_selection is not None:
+        if storage_policy is None:
+            raise ValueError('observer source selection requires continuous storage')
+        capture_channels(dict(schema_version=CONTINUOUS_PROFILE, source_selection=source_selection))
+        recipe['source_selection'] = source_selection
     release_id = hashlib.sha256(_canonical(recipe)).hexdigest()
     root = _BASE / release_id
     profile = dict(schema_version=CONTINUOUS_PROFILE if storage_policy is not None else PROFILE,
@@ -85,6 +96,10 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
         profile['recording_policy'] = recording_policy
     if unix_socket_path_context:
         profile['unix_socket_path_context'] = True
+    if filesystem_capture_cgroup is not None:
+        profile['filesystem_capture_cgroup'] = filesystem_capture_cgroup
+    if source_selection is not None:
+        profile['source_selection'] = source_selection
     for role in _ROLES:
         profile[role] = str(root / role)
         profile[role + '_sha256'] = pins[role]
@@ -104,7 +119,8 @@ def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
                   trusted_uid: int = 0, storage_policy: dict | None = None,
                   filesystem_ring_capacity_bytes: int | None = None,
                   recording_policy: dict | None = None, maximum_seconds: int = 7200,
-                  unix_socket_path_context: bool = False) -> dict:
+                  unix_socket_path_context: bool = False, filesystem_capture_cgroup: str | None = None,
+                  source_selection: str | None = None) -> dict:
     """Copy protected verified incoming files to a fresh directory, manifest last.
 
     No service, Slurm, workload or live configuration handle is accepted. Errors
@@ -112,7 +128,8 @@ def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
     """
     release = build_release(pins, storage_policy=storage_policy,
         filesystem_ring_capacity_bytes=filesystem_ring_capacity_bytes, recording_policy=recording_policy,
-        maximum_seconds=maximum_seconds, unix_socket_path_context=unix_socket_path_context)
+        maximum_seconds=maximum_seconds, unix_socket_path_context=unix_socket_path_context,
+        filesystem_capture_cgroup=filesystem_capture_cgroup, source_selection=source_selection)
     payloads = {}
     for role in ARTIFACTS:
         payload = _file(incoming / role, trusted_uid, read=True)
@@ -157,6 +174,8 @@ def verify_release(root: Path, *, trusted_uid: int = 0) -> dict:
         filesystem_ring_capacity_bytes=value.get('capture_profile', {}).get('filesystem_ring_capacity_bytes'),
         recording_policy=value.get('capture_profile', {}).get('recording_policy'),
         unix_socket_path_context=value.get('capture_profile', {}).get('unix_socket_path_context', False),
+        filesystem_capture_cgroup=value.get('capture_profile', {}).get('filesystem_capture_cgroup'),
+        source_selection=value.get('capture_profile', {}).get('source_selection'),
         maximum_seconds=value.get('capture_profile', {}).get('maximum_seconds', 7200))
     if manifest != _canonical(release) or root.name != release['release_id']:
         raise ValueError('observer release identity disagrees')
@@ -190,6 +209,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--recording-policy-sha256')
     parser.add_argument('--maximum-seconds', type=int, default=7200)
     parser.add_argument('--unix-socket-path-context', action='store_true')
+    parser.add_argument('--filesystem-capture-cgroup')
+    parser.add_argument('--source-selection')
     args = parser.parse_args(argv)
     if os.geteuid() != 0:
         parser.error('root administrator required')
@@ -218,7 +239,8 @@ def main(argv: list[str] | None = None) -> int:
         recording_policy = json.loads(raw)
     result = stage_release(args.incoming, _BASE, pins, storage_policy=storage_policy,
         filesystem_ring_capacity_bytes=args.filesystem_ring_capacity_bytes, recording_policy=recording_policy,
-        maximum_seconds=args.maximum_seconds, unix_socket_path_context=args.unix_socket_path_context)
+        maximum_seconds=args.maximum_seconds, unix_socket_path_context=args.unix_socket_path_context,
+        filesystem_capture_cgroup=args.filesystem_capture_cgroup, source_selection=args.source_selection)
     print(json.dumps(result, sort_keys=True))
     return 0
 

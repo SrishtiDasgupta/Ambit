@@ -10,6 +10,7 @@ import os
 import re
 import socket
 import time
+from collections.abc import Mapping
 from datetime import date, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -192,26 +193,42 @@ def stage(manifest: Path, directory: Path) -> tuple[date, ...]:
 
 
 def worker(manifest: Path, directory: Path, route: str, rank: int, ranks: int, *, staged: Path | None = None,
+           shared: Path | None = None, sources: Mapping[str, str] | None = None,
            measure_inputs: bool = False) -> None:
     began = process_witness()
     entries = read_manifest(manifest)
     if not 0 <= rank < ranks <= len(entries):
         raise ValueError("invalid worker topology or too few dates for every rank")
-    if route not in {"direct", "staged"} or (route == "staged") != (staged is not None):
-        raise ValueError("only the staged route takes a staged-input directory")
+    if route == "mixed":
+        available = {"archive", *(('staged',) if staged else ()), *(('project',) if shared else ())}
+        if sources is None or set(sources) != {day.isoformat() for day, _ in entries} or set(sources.values()) - available:
+            raise ValueError("mixed route requires one available source for every input")
+    elif (route not in {"direct", "staged"} or (route == "staged") != (staged is not None)
+          or sources is not None or (shared is not None and staged is not None)):
+        raise ValueError("invalid input directories or selection for the fixed route")
     results = []
     input_object_bytes = {}
+    input_sources = {}
     for day, expected in entries[rank::ranks]:
-        if staged is None:
-            payload = download(day)
+        if sources is None:
+            source = 'staged' if staged else 'project' if shared else 'archive'
         else:
-            target = staged / input_name(day)
-            if target.is_symlink() or not target.is_file():
-                raise ValueError(f"missing or invalid staged input {target}")
+            source = sources[day.isoformat()]
+        folder = {'staged': staged, 'project': shared, 'archive': None}[source]
+        target = folder / input_name(day) if folder is not None else None
+        if target is not None and target.is_symlink():
+            raise ValueError(f"NOAA input must be a regular file: {target}")
+        if target is None or (sources is None and source == 'project' and not target.exists()):
+            payload = download(day)
+            source = "archive"
+        else:
+            if not target.is_file():
+                raise ValueError(f"missing or invalid NOAA input {target}")
             payload = target.read_bytes()
         require_digest(payload, expected, day)
         if measure_inputs:
             input_object_bytes[day.isoformat()] = len(payload)
+            input_sources[day.isoformat()] = source
         count, mean = summarize(*read_grid(payload, day))
         results.append({"date": day.isoformat(), "sha256": expected, "valid_cells": count, "mean_anomaly_c": mean})
     receipt = {
@@ -223,6 +240,7 @@ def worker(manifest: Path, directory: Path, route: str, rank: int, ranks: int, *
     }
     if measure_inputs:
         receipt["input_object_bytes"] = input_object_bytes
+        receipt["input_sources"] = input_sources
     write_json(directory / f"worker-{rank}.json", receipt)
 
 

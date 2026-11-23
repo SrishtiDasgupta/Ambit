@@ -24,17 +24,18 @@ from .storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_re
 from .storage.jsonl_network_sensor_records import decode_network_sensor_record
 from .slurm_observer_capture import (
     CONTINUOUS_PROFILE, CONTINUOUS_SCHEMA, _NETWORK, _canonical,
-    _replay_network_sources, decode_capture_profile,
+    _replay_network_sources, capture_channels, decode_capture_profile, source_capture_scope,
 )
 
 
 def _context(context: object, profile: dict, binding: dict, channel: str) -> None:
+    target_path, target_id = source_capture_scope(profile, binding, channel)
     if (context.node_name != binding['source_host'] or context.boot_id != binding['boot_id']
             or context.cluster_name != profile['cluster_name'] or context.collector_euid != 0
             or context.collector_pid != binding['collector_pids'][channel]
             or context.sensor_binary_sha256 != profile[channel + '_collector_sha256']
-            or context.target_cgroup_id != binding['target_cgroup_id']
-            or context.target_cgroup_path != profile['capture_cgroup']
+            or context.target_cgroup_id != target_id
+            or context.target_cgroup_path != target_path
             or context.scope_match.value != 'target_and_descendants'
             or context.started_boot_ns > binding['collectors_ready_boottime_ns']):
         raise ValueError('native source context disagrees with capture binding')
@@ -142,26 +143,34 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
                     and health.argv_read_failures == 0 and health.argv_truncations == 0)
         except (ValueError, TypeError, KeyError, AttributeError) as exc:
             reports[channel] = dict(status='invalid', error=str(exc))
-    try:
-        components = tuple(DynamicNetworkComponent(NetworkChannelComponentRole(role),
-            decode_network_sensor_record(payloads[channel + '/context.jsonl']),
-            payloads[channel + '/events.raw'], payloads[channel + '/terminal.json'])
-            for channel, (role, _) in _NETWORK.items())
-        network = _replay_network_sources(profile, binding, terminal, components,
-                                           session_schema=CONTINUOUS_SCHEMA)
-        for channel, (role, _) in _NETWORK.items():
-            reports[channel] = dict(status='incomplete' if role in network['failed_roles'] else 'clean',
-                health=json.loads(payloads[channel + '/terminal.json']),
-                collector_exit_code=terminal['collector_exit_codes'][channel])
-    except (ValueError, TypeError, KeyError, AttributeError) as exc:
-        for channel in _NETWORK:
-            reports[channel] = dict(status='invalid', error=str(exc))
+    channels = capture_channels(profile)
+    if 'source_selection' not in profile:
+        try:
+            components = tuple(DynamicNetworkComponent(NetworkChannelComponentRole(role),
+                decode_network_sensor_record(payloads[channel + '/context.jsonl']),
+                payloads[channel + '/events.raw'], payloads[channel + '/terminal.json'])
+                for channel, (role, _) in _NETWORK.items())
+            network = _replay_network_sources(profile, binding, terminal, components,
+                                               session_schema=CONTINUOUS_SCHEMA)
+            for channel, (role, _) in _NETWORK.items():
+                reports[channel] = dict(status='incomplete' if role in network['failed_roles'] else 'clean',
+                    health=json.loads(payloads[channel + '/terminal.json']),
+                    collector_exit_code=terminal['collector_exit_codes'][channel])
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            for channel in _NETWORK:
+                reports[channel] = dict(status='invalid', error=str(exc))
     result = dict(schema_version='ambit.observer-source-health/v0.1', sources=reports,
         all_sources_replayed=all(item['status'] != 'invalid' for item in reports.values()),
         all_sources_clean=(not terminal.get('errors') and not terminal.get('budget_exceeded', False)
                            and all(item['status'] == 'clean' for item in reports.values())),
         platform_qualified=False, measurement_complete=False, full_workflow_qualified=False,
         workflow_attribution='not-established')
+    if 'source_selection' in profile:
+        if (set(binding['collector_pids']) != set(channels) or set(terminal['collector_exit_codes']) != set(channels)
+                or set(reports) != set(channels)):
+            raise ValueError('selected observer source lifecycle inventory disagrees')
+        result.update(source_selection=profile['source_selection'], enabled_sources=list(channels),
+                      disabled_sources=list(_NETWORK))
     if queue_health is not None:
         result['filesystem_output_health'] = queue_health
         if not queue_health['clean']:

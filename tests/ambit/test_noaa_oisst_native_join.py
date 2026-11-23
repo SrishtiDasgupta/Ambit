@@ -41,6 +41,17 @@ def test_match_requires_same_lifetime_and_exact_executed_arguments():
         match_lifetime(actor, (start, reused, end), (executable,))
 
 
+def test_match_uses_active_exec_after_setup_on_the_same_pid():
+    actor, start, end, executable = samples()
+    setup_argv = b'setpriv\0prepare\0'
+    setup = replace(executable, boot_ns=92, sequence=1, argv=setup_argv, argv_bytes_total=len(setup_argv))
+    executed = replace(executable, sequence=2, cgroup_id=12)
+    assert match_lifetime(actor, (start, end), (setup, executed)) == (start, executed, end)
+    for superseded in (replace(setup, boot_ns=98), replace(setup, boot_ns=110), replace(setup, boot_ns=95)):
+        with pytest.raises(ValueError, match='exact executed command'):
+            match_lifetime(actor, (start, end), (executed, superseded))
+
+
 def test_socket_transfer_support_checks_peer_cookie_namespace_and_order():
     connect = dict(address='192.0.2.1', port=443, socket_cookie=31,
                    network_namespace=8, connect_exit_boottime_ns=105)

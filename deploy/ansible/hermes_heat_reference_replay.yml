@@ -1,0 +1,69 @@
+---
+- name: Recheck the two retained heat solutions using the prospective scientific checker
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars:
+    repository: '{{ playbook_dir }}/../..'
+    ansible_remote_tmp: '{{ lookup("ansible.builtin.env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - name: Bind each checked field to its original White Lion scientific archive
+      ansible.builtin.command:
+        chdir: '{{ repository }}'
+        argv:
+          - '{{ ambit_test_python | default(repository + "/.venv/bin/python") }}'
+          - -B
+          - -c
+          - |
+            from hashlib import sha256
+            import json
+            from math import isclose
+            from pathlib import Path
+            import tarfile
+            import tempfile
+            from src.ambit.hermes_heat_revision import check_heat
+
+            root = Path('temp/ambit-worker-profiles-heat-002')
+            receipt = json.loads(json.loads((root / 'fixed-execution.json').read_bytes())['stdout'])
+            plan = root / 'plan.json'
+            archive = root / 'scientific-artifacts.tar.gz'
+            pins = receipt['archive']
+            if sha256(archive.read_bytes()).hexdigest() != pins['sha256'] or json.loads(plan.read_bytes()) != receipt['plan']:
+                raise ValueError('retained heat archive or plan disagrees with the execution receipt')
+            rows = []
+            with tarfile.open(archive) as source:
+                for case in receipt['cases']:
+                    job, name = case['job_id'], case['case']
+                    with tempfile.TemporaryDirectory() as tmp:
+                        work = Path(tmp)
+                        seed = {'direct': 'project/seed.petsc', 'staged': 'view/job-inputs/seed.petsc'}[case['route']]
+                        for part in ('work/solution.petsc', 'work/initial.petsc', 'work/solver.json', seed):
+                            path = name + '/' + part
+                            contents = source.extractfile(path).read()
+                            if sha256(contents).hexdigest() != pins['files'][path]:
+                                raise ValueError('retained member disagrees with its receipt: ' + path)
+                            if part == seed and pins['files'][path] != receipt['plan']['seed']['sha256']:
+                                raise ValueError('seed differs from the common starting field')
+                            (work / Path(part).name).write_bytes(contents)
+                        operand = {'direct': '/shared-project/seed.petsc', 'staged': '/job-inputs/seed.petsc'}[case['route']]
+                        result = check_heat(work, plan, job, dict(grid=case['grid'], worker_seed=operand), work / 'seed.petsc')
+                        metrics = result['metrics']
+                        # Match the cross-platform comparison in heat_profile_replay._check_science.
+                        # check_heat has already applied the independent scientific thresholds.
+                        differences = {}
+                        for key, value in metrics.items():
+                            saved = case['verdict'][key]
+                            same = isclose(value, saved, rel_tol=1e-9, abs_tol=1e-13) if isinstance(value, float) else value == saved
+                            if not same:
+                                differences[key] = [saved, value]
+                        if metrics.keys() != case['verdict'].keys() or differences:
+                            raise ValueError(f'recomputed metrics differ for job {job}: {differences}')
+                        rows.append(dict(job=job, profile=case['profile'], route=case['route'],
+                                         scientific_verdict=result['scientific_result'], grid=metrics['grid'],
+                                         residual=metrics['relative_residual'], error=metrics['relative_solution_error']))
+            print(json.dumps(dict(archive_sha256=pins['sha256'], jobs=rows)))
+      changed_when: false
+      register: heat_replay
+    - ansible.builtin.debug:
+        var: heat_replay.stdout

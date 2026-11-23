@@ -69,6 +69,13 @@ workload_args=(
 if [[ $mode == policy-* ]]; then
     workload_args+=(-e "ambit_oisst_study=${mode#policy-}")
 fi
+if [[ ${AMBIT_OISST_FILESYSTEM_SCOPE:-false} == true ]]; then
+    if [[ $mode != policy-qualify ]]; then
+        echo 'The dedicated login cgroup requires the fixed NOAA qualification.' >&2
+        exit 2
+    fi
+    workload_args+=(-e "ambit_oisst_filesystem_stage=$stage")
+fi
 if [[ $mode == policy-agent || $mode == policy-repeat ]]; then
     workload_args+=(-e "ambit_oisst_fixed_label=${AMBIT_OISST_FIXED_LABEL:-policy-fixed-20261120t225425z}")
 fi

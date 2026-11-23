@@ -113,13 +113,15 @@ def replay_process_bindings(replay: Path, report: dict) -> dict:
                 selected_stream_sha256=selections, selected_bindings_matching_native_actors=supported)
 
 
-def compare_exports(run: Path, label: str) -> dict:
+def compare_exports(run: Path, label: str, *, native_report: str = 'native-join') -> dict:
     if not re.fullmatch(r'policy-qualify-[a-z0-9-]{1,15}', label) or run.name != f'ambit-oisst-{label}':
         raise ValueError('invalid fixed qualification directory')
+    if not re.fullmatch(r'native-join(-[a-z0-9-]{1,32})?', native_report):
+        raise ValueError('invalid native replay report name')
     workload = _read_json(run / 'workload-reports.json')
     results = {}
     for host in HOSTS:
-        expected = json.loads(_read_json(run / f'native-join-{host}.json')['stdout'])
+        expected = json.loads(_read_json(run / f'{native_report}-{host}.json')['stdout'])
         sealed = run / 'sealed-inputs'
         sources = _read_json(sealed / f'{host}-source-receipts.json')
         observer, replay = sources['observer'], sources['replay']
@@ -154,8 +156,9 @@ def main() -> int:
     parser.add_argument('label')
     parser.add_argument('--retained', type=Path, default=Path('temp'))
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--native-report', default='native-join')
     args = parser.parse_args()
-    report = compare_exports(args.retained / f'ambit-oisst-{args.label}', args.label)
+    report = compare_exports(args.retained / f'ambit-oisst-{args.label}', args.label, native_report=args.native_report)
     with args.output.open('x', encoding='utf-8') as stream:
         json.dump(report, stream, sort_keys=True, indent=2)
         stream.write('\n')

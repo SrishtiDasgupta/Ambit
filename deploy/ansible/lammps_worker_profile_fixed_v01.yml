@@ -1,0 +1,60 @@
+---
+- name: Run fixed LAMMPS checkpoint routes with a protected worker profile
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    prof_local: '{{ playbook_dir }}/../../temp/{{ ambit_profiles_id }}'
+    prof_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_stage_id + "-white-lion-login.json") | from_json }}'
+    prof_activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_id + "-white-lion-login.json") | from_json }}'
+  tasks:
+    - name: Require a new fixed study with its exact active capture release
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_profiles_id is match('^ambit-worker-profiles-[a-z0-9-]{1,20}$')
+          - observer_session_id == ('obs-live-' + (ambit_profiles_id | regex_replace('^ambit-', '')))
+          - observer_session_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - prof_activation.session_id == observer_session_id
+          - prof_activation.all_hosts_activated | bool
+          - prof_release.release_id == prof_activation.release_id
+          - prof_release.capture_profile.filesystem_capture_cgroup == ('/sys/fs/cgroup/ambit-noaa-' + observer_session_stage_id)
+
+    - name: Submit each fixed case once and retain access checks and science
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/files/lammps_worker_profile_fixed_v01.py", rstrip=false) }}'
+          - '{{ ambit_profiles_id }}'
+          - '{{ prof_release.capture_profile.filesystem_capture_cgroup }}'
+          - '/opt/ambit/slurm-observer/{{ prof_release.release_id }}/runtime.pyz'
+          - '{{ prof_release.artifacts["runtime.pyz"] }}'
+        expand_argument_vars: false
+        stdin: >-
+          {{ {'task': lookup('ansible.builtin.file', playbook_dir + '/lammps_checkpoint_continue_v01.in', rstrip=false),
+              'checker': lookup('ansible.builtin.file', playbook_dir + '/lammps_lj_restart_validate_v02.in', rstrip=false),
+              'specification': lookup('ansible.builtin.file', playbook_dir + '/lammps_lj_checkpoint_oracle_v01.json') | from_json,
+              'probe': lookup('ansible.builtin.file', playbook_dir + '/files/lammps_profile_worker_v01.py', rstrip=false)} | to_json }}
+      async: 1250
+      poll: 3
+      register: prof_result
+      failed_when: false
+
+    - name: Save the actual controller outcome on the Mac
+      ansible.builtin.copy:
+        content: '{{ {"rc": prof_result.rc, "stdout": prof_result.stdout, "stderr": prof_result.stderr} | to_nice_json }}'
+        dest: '{{ prof_local }}/fixed-execution.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require passing scientific and access checks after retaining the receipts
+      ansible.builtin.assert:
+        that: prof_result.rc == 0
+        fail_msg: 'Inspect the preserved execution receipt and owned evidence directory before resubmission.'

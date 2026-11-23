@@ -221,8 +221,8 @@ def model_request(history: list[dict], dates: tuple[str, ...], profile: str | No
 
 
 def model_action(history: list[dict], dates: tuple[str, ...], journal: Journal, key: str, remaining: float,
-                 profile: str | None = None) -> object:
-    request = _json_bytes(model_request(history, dates, profile))
+                 profile: str | None = None, *, request_body: dict | None = None) -> object:
+    request = _json_bytes(request_body if request_body is not None else model_request(history, dates, profile))
     journal.record('provider-request', body=_raw(request))
     connection = http.client.HTTPSConnection(PROVIDER, timeout=max(0.1, min(180, remaining)))
     try:
@@ -244,13 +244,14 @@ def model_action(history: list[dict], dates: tuple[str, ...], journal: Journal, 
 
 
 def run_turns(choose: Callable[[list[dict], float], object], dispatch: Callable[[dict], dict],
-              dates: tuple[str, ...], journal: Journal, *, deadline: float) -> dict:
+              dates: tuple[str, ...], journal: Journal, *, deadline: float,
+              validator: Callable[[object, tuple[str, ...]], dict] = validate_action) -> dict:
     history: list[dict] = []
     while time.monotonic() < deadline:
         proposal = None
         try:
             proposal = choose(history, deadline - time.monotonic())
-            action = validate_action(proposal, dates)
+            action = validator(proposal, dates)
         except ProviderError as error:
             journal.record('controller-failed', detail=str(error))
             return {'state': 'controller-failed', 'reason': str(error)}

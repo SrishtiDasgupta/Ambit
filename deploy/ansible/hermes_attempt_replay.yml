@@ -1,0 +1,26 @@
+---
+- name: Derive scoped worker measurements from preserved assignment evidence
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars:
+    root: '{{ playbook_dir }}/../..'
+    ansible_remote_tmp: '{{ lookup("ansible.builtin.env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - replay_label is match('^hermes-v03-attempts-[0-9]{3}$')
+          - assignments | length > 0
+    - ansible.builtin.assert:
+        that: item is match('^ambit-worker-profiles-noaa-(h[ca]|r[cfam])[0-9]{3}$')
+      loop: '{{ assignments }}'
+    - name: Create an exclusive output directory
+      ansible.builtin.command:
+        argv: ['/bin/mkdir', '-m', '700', '{{ root }}/temp/{{ replay_label }}']
+    - name: Reconstruct each assignment from the original archive and host streams
+      ansible.builtin.command:
+        chdir: '{{ root }}'
+        argv: ['{{ root }}/.venv/bin/python', '-B', '-m', src.ambit.hermes_revision_replay,
+               'temp/{{ item }}', '--output', 'temp/{{ replay_label }}/{{ item }}.json']
+      loop: '{{ assignments }}'

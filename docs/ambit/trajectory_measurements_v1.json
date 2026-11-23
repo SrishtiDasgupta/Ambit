@@ -1,0 +1,77 @@
+{
+  "schema": "ambit.operation-measurements/v1",
+  "measures": {
+    "jobs": {
+      "stage": "scheduler",
+      "actors": [
+        "scheduler"
+      ],
+      "operation": "accept",
+      "unit": "occurrence",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "jobs"
+    },
+    "steps": {
+      "stage": "scheduler",
+      "actors": [
+        "scheduler"
+      ],
+      "operation": "step",
+      "unit": "occurrence",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "steps"
+    },
+    "trajectory_opens": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "open",
+      "unit": "occurrence",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "trajectory_opens"
+    },
+    "frame_bytes": {
+      "stage": "workspace",
+      "actors": [
+        "harness"
+      ],
+      "operation": "artifact",
+      "unit": "bytes",
+      "outcomes": [
+        "verified"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "frame_bytes"
+    },
+    "trajectory_attempts": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "open",
+      "unit": "occurrence",
+      "outcomes": [
+        "success",
+        "failed",
+        "unresolved"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "trajectory_attempts"
+    }
+  }
+}

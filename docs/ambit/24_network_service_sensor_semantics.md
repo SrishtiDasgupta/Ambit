@@ -1,5 +1,27 @@
 # Network-Service Sensor Semantics
 
+## Unix sequenced-packet controls and the NOAA B gap — 2026-11-23
+
+The candidate adds `AF_UNIX/SOCK_SEQPACKET` to the two subtree collectors used by the study. Its distinct transport label, `unix-seqpacket`, identifies ordered local messages. It keeps Unix IPC separate from off-node archive traffic. Socket creation itself is outside the operation counts. On White Lion node3 a known process exercised unnamed pairs, abstract addresses and relative filesystem paths. The two collectors covered bind, listen, accept, connect, send, receive and connected shutdown. The controls included one-byte and zero-byte messages and a receive that returned `EAGAIN`. Ordinary Unix stream pairs supplied the comparison. [Pinned build](../../temp/network-shutdown-build-seqpacket-20261123-002.json) · [Eight controls and original wire records](../../temp/socket-type-control-seqpacket-20261123-003.json)
+
+The reader recovered all 26 sequenced-packet records and both stream records, including the correct process, cgroup, time interval, peer form, return value and transport. The canonical normalizer identified the endpoint on 23 of the 26 sequenced-packet records, including every send and receive. Three relative-path operations lacked the directory and socket-object evidence required for a stable endpoint identity. These were the server bind and listen and the client shutdown. Their raw operations remain available. A sequenced-packet receive without any observable peer remains an explicit source loss. A subsequent report must keep those endpoint identities unknown. [Reader and independent checks](../../tests/ambit/white_lion_socket_type_control.py) · [Replay summary](../../temp/socket-type-replay-seqpacket-20261123-003.json)
+
+The retained NOAA release on login and node5 used the 352-byte ABI with pathname context disabled. A second candidate built with that setting and the same 4 MiB ring also recovered all 26 sequenced-packet records and both stream controls in eight cells on node3. Twenty of the 26 sequenced-packet operations yielded a canonical endpoint identity. The additional three unresolved identities were the relative-path connect and two sends. Individual raw operation counts remain distinct from counts by identified endpoint. [NOAA-format build](../../temp/network-shutdown-build-seqpacket-v03-20261123-001.json) · [Native records](../../temp/socket-type-control-seqpacket-v03-20261123-001.json) · [Replay summary](../../temp/socket-type-replay-seqpacket-v03-20261123-001.json)
+
+The prospective reader was built twice from the pinned NOAA v0.3 study runtime, replacing the socket codec and endpoint schema. Both builds produced SHA-256 `8e8030c323f08ee271bd02da43d35d6f151669419732f1d926bfefd41f0e9d81`. Isolated replay using the packaged modules reproduced both site control receipts. Before RF006 activated the 352-byte candidate, the assignment verified that each staged manifest retained the previous filesystem capture cgroup and other observer settings. [Reader build recipe](../../scripts/prepare_noaa_socket_reader_v01.py) · [Pinned reader](../../temp/ambit-noaa-socket-seqpacket-20261123-001.pyz) · [Previous node5 release](../../temp/obs-stage-20261121-worker-profiles-001-white-lion-node5.json)
+
+RF006 exercised the 352-byte instrument on the login kernel and on nodes 4–7. All ten connect/transfer terminals closed cleanly. The strict B receipt binds the scientific and probe intervals to the eight worker ranks. [White Lion job 14886 and per-host terminals](79_hermes_revision_verification.md#fixed-b-qualification-rf006-on-23-november-2026)
+
+When a known family uses another unsupported type, an incomplete capture reports the numeric family, type, kernel protocol, operation, thread and process IDs, cgroup and entry time. The diagnostic retains at most 64 examples per collector session and reports the number without examples. It never contributes an operation to the scientific totals. An isolated pre-extension control generated 80 rejected calls, identified 64 individually and reported 16 without an example. [Diagnostic control](../../temp/socket-type-control-socktype-20261123-002.json)
+
+For these workflows, the existing IPv4/IPv6 TCP and UDP, Unix stream and datagram, and Netlink raw and datagram paths remain the starting set. NOAA and the proposed shared-input ensemble need resolver and archive attribution when a route fetches. Heat and trajectory analysis need the actual MPI runtime identified before making communication claims. A socket trace alone cannot quantify data exchanged through shared memory or RDMA. Extend coverage again when a fresh diagnostic links another type to a declared measurement. Historical B retains six of eight ranks for joint coverage and an unidentified rejection. [Historical B diagnosis](79_hermes_revision_verification.md#why-fixed-b-has-six-ranks-with-joint-network-coverage) · [Native control playbook](../../deploy/ansible/network_unsupported_type_control_v01.yml)
+
+To replay the checked site controls from the repository root, run
+
+```sh
+PYTHONPATH=. python -B tests/ambit/white_lion_socket_type_control.py replay temp/socket-type-control-seqpacket-20261123-003.json
+```
+
 ## Relative Unix stream peer evidence — 2026-11-21
 
 The opt-in `unix_socket_path_context` profile preserves the relative name passed

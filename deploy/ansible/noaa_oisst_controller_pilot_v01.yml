@@ -14,6 +14,31 @@
     oisst_local: '{{ playbook_dir }}/../../temp/{{ ambit_oisst_run_id }}'
     oisst_key: '{{ ambit_oisst_api_key_file | default("/nfshome/user_srishti/.config/ambit/blablador.key") }}'
     oisst_study: '{{ ambit_oisst_study | default("") }}'
+    oisst_filesystem_stage: '{{ ambit_oisst_filesystem_stage | default("") }}'
+    oisst_filesystem_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + oisst_filesystem_stage + "-white-lion-login.json") | from_json }}'
+    oisst_scoped_launcher: |
+      import os, pwd, stat, sys
+      from pathlib import Path
+
+      target = Path(sys.argv[1])
+      root = Path('/sys/fs/cgroup')
+      if os.geteuid() != 0 or target.parent != root or not target.name.startswith('ambit-noaa-obs-stage-'):
+          raise ValueError('invalid dedicated NOAA controller cgroup')
+      directory = os.open(target, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+      try:
+          info = os.fstat(directory)
+          if info.st_uid != 0 or info.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+              raise ValueError('untrusted NOAA controller cgroup')
+          fd = os.open('cgroup.procs', os.O_WRONLY | os.O_NOFOLLOW, dir_fd=directory)
+          with os.fdopen(fd, 'w') as membership:
+              membership.write(str(os.getpid()))
+      finally:
+          os.close(directory)
+      if Path('/proc/self/cgroup').read_text().splitlines() != ['0::/' + target.name]:
+          raise ValueError('controller process did not enter its verified cgroup')
+      user = pwd.getpwnam('user_srishti')
+      os.execv('/usr/bin/setpriv', ['setpriv', f'--reuid={user.pw_uid}', f'--regid={user.pw_gid}',
+          '--init-groups', '--reset-env', '--', *sys.argv[2:]])
     oisst_study_args: >-
       {{ (["--study", oisst_study] if oisst_study else [])
          + (["--block", ambit_oisst_repeat_block | string] if oisst_study == "repeat" else []) }}
@@ -35,6 +60,16 @@
           - oisst_prior_receipt.unresolved == {}
           - oisst_prior_receipt.reports['staged/validation.json'].json.job_id == '14717'
           - oisst_key is match('^/[A-Za-z0-9_./-]+$')
+
+    - name: Bind the login workload to the staged filesystem-only cgroup
+      tags: [oisst_execute]
+      when: oisst_filesystem_stage | length > 0
+      ansible.builtin.assert:
+        that:
+          - oisst_study == 'qualify'
+          - oisst_filesystem_stage is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - oisst_filesystem_release.capture_profile.capture_cgroup == '/sys/fs/cgroup'
+          - oisst_filesystem_release.capture_profile.filesystem_capture_cgroup == ('/sys/fs/cgroup/ambit-noaa-' + oisst_filesystem_stage)
 
     - name: Bind the agent study to the fixed resource comparison
       tags: [always]
@@ -125,10 +160,14 @@
 
     - name: Execute the frozen pilot once
       tags: [oisst_execute]
+      become_user: '{{ "root" if oisst_filesystem_stage else "user_srishti" }}'
       ansible.builtin.command:
         argv: >-
-          {{ [oisst_python, "-I", oisst_run + "/controller.py", "run", oisst_retained, oisst_run]
+          {{ (["/usr/bin/python3.10", "-I", "-S", "-B", "-c", oisst_scoped_launcher,
+               oisst_filesystem_release.capture_profile.filesystem_capture_cgroup] if oisst_filesystem_stage else [])
+             + [oisst_python, "-I", oisst_run + "/controller.py", "run", oisst_retained, oisst_run]
              + oisst_study_args + (["--key-file", oisst_key] if oisst_study not in ["fixed", "qualify"] else []) }}
+        expand_argument_vars: false
       changed_when: true
       failed_when: false
       register: oisst_controller_result

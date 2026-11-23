@@ -1,5 +1,127 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Shared-input ensemble fixed controls v1
+
+The `ambit.ensemble-fixed/v1` plan pins the GR4J workload and private reference. The `ambit.ensemble-replay/v1` receipt binds each member attempt to its numeric Slurm step and application process. The tested ensemble projection exports the common v1 attributed-operations table through the portable reader. One read by a process serving a group yields one open occurrence. The measurement file defines separate projections for jobs, steps, members, opens and staged bytes. [Measurement definitions](ensemble_measurements_v1.json) · [Replay evidence](87_shared_input_ensemble_qualification.md)
+
+## Trajectory fixed controls v1
+
+The trajectory-specific plan and replay use `ambit.trajectory-fixed/v1` and `ambit.trajectory-replay/v1`. The `trajectory/v1` reader exports the common v1 attributed-operations table with a dedicated measurement specification. Successful and attempted opens have separate coverage. The entry point rejects other workload identities and checker digest mismatches. [Five fixed controls, source coverage and replay](86_lammps_trajectory_qualification.md)
+
+## Seeded heat fixed controls v1
+
+The `ambit.seeded-heat-fixed/v1` plan binds the five assignments and their live preflight. The `ambit.seeded-heat-replay/v1` receipt binds the ordinary archives and per-host native evidence. The `seeded-heat/v1` adapter exports jobs, copy bytes and seed opens using the existing operations table and measurement definitions. Historical `heat-fixed/v1` rows retain their original automatic staging semantics. [Selection, replay and compatibility check](84_seeded_heat_qualification.md#starting-state-retained-refusal-and-replay)
+
+## NOAA fixed B decision v1
+
+Prospective fixed B bundles add an optional observer_target to the v0.3 qualification input. It binds the target stage, five artifact digests, per-host old and new manifests, filesystem scope, comparison case and expected checks. Historical bundles keep their original stage. An independent ambit.fixed-b-qualification/v1 receipt binds the ordinary verdict, per-rank recount, native source coverage and attributed-operations v1 export. [Evidence and versions](79_hermes_revision_verification.md#fixed-b-qualification-rf006-on-23-november-2026)
+
+## Unix sequenced-packet transport, 2026-11-23
+
+The socket reader accepts additive transport value 5 as `unix-seqpacket` in the existing 352- and 400-byte layouts. Prior readers reject the new value. Pin the matching reader with the producer. The existing Unix endpoint kinds and object-identity rules apply. Numeric unsupported-type examples belong to collector diagnostics and are excluded from operation normalization. Historical records retain their original interpretation. [Native checks and compatibility limits](24_network_service_sensor_semantics.md#unix-sequenced-packet-controls-and-the-noaa-b-gap--2026-11-23)
+
+## Attributed operations export v1
+
+The reviewed implementation binds detached analysis to the specification digest in the export. New NOAA socket item labels use the same boot, network namespace and cookie identity as canonical socket operations. Earlier bundles retain their original item labels and can still be read with their bound specification. Compare physical socket memberships across bundles only under matching identity conventions. [Reviewed outputs](81_attributed_operations.md#independent-validation-on-23-november-2026)
+
+The offline exporter owns the operation selection and attributed-operations manifest. The analysis reader consumes the sealed export and a versioned measurement specification. Historical Hermes and heat receipts keep their original schemas, assignments and science verdicts. [Schema identifiers, supported adapters and source limits](81_attributed_operations.md#schema-and-source-boundaries)
+
+## Prospective terminal, inputs and replay v0.3
+
+`ambit.common-agent-terminal/v0.3` adds a fixed inventory, call components
+with ordinals, and independently durable scheduler, science, policy and log
+records. Provider and backend events have a monotonic ordered journal.
+`ambit.hermes-qualification-input/v0.3` binds the common design and upstream
+qualification receipts. `ambit.hermes-attempt-replay/v0.3` exposes observed
+subtotals and covered rank identities. Its `whole_trial` is null when the
+allocation or rank coverage is incomplete. New qualification results use
+`qualification-v03.json`. RC001 and RF001–RF003 exercised these formats
+on White Lion. RF002 preserves witnessed network activity with a null
+whole-job total when one host's transfer collector reports a loss.
+Historical inputs retain their v0.2 readers.
+[Replay checks and source limits](79_hermes_revision_verification.md)
+
+For a foreground submission interrupted after Slurm prints its ID, the
+revised call history and site export read `slurm/accepted.json` directly.
+Use those identities when enumerating accepted allocations. The inherited
+`cost.confirmed_job_ids` summary reads final submission responses and
+reconciliation records and can omit an ID that exists only in the early
+receipt. [Job projection and qualification](../../src/ambit/hermes_revision_qualification.py) · [Call history](../../src/ambit/hermes_revision_replay.py)
+
+## Candidate common terminal v0.2
+
+`ambit.common-agent-terminal/v0.2` identifies the matched-route trial journal. Each call
+has its issued ID, literal command, sequence, timeout, process witness and
+result. Transfer children and Slurm intents have separate execution records.
+`ambit.hermes-qualification-input/v0.2` binds the deployable source and
+scientific fixture. Backend entries include attempts refused before dispatch.
+The transfer record includes the curl peer and the harness digest-read record.
+`ambit.hermes-qualification-replay/v0.2` carries per-case counts, scoped
+checks, source hashes and closure information. HC004 and HA001 verified these
+formats on White Lion. `observed_costs` separates provider requests, proposals,
+backend entries, site dispatches, confirmed job IDs and automatic work.
+`observed_network` separates login curl, worker science and policy probes;
+its coverage fields identify resolved processes and omitted jobs. Unstarted
+cases appear in `unavailable_cases`. The replay lists unreadable rank records
+in `observed_costs.CASE.harness.unreadable_worker_views`. Its optional
+`post_trial_reconciliations` records the matched call ID, job, state and
+two source hashes. The trial's `unresolved_submissions` count describes
+its state at closure. [Example with subsequent resolution](../../temp/ambit-worker-profiles-noaa-ha104/qualification.json)
+Legacy NOAA, heat and prepared-command records retain
+their original readers. [Qualification protocol](75_hermes_harness_qualification.md)
+
+## Opt-in filesystem attribution source set
+
+Continuous capture release v0.2 can bind `source_selection` to
+`filesystem-attribution-v1` in its immutable v0.4 capture profile. This
+selection runs only the process, successful-exec, and filesystem collectors
+with the separate SPANK notice service. Reconstruction requires these exact
+enabled native streams and audits only their native semantics. The health
+record names the intentionally disabled network sources. Profiles without
+the field retain their full source set and prior release identity.
+
+## 2026-11-22 — PETSc cavity evidence
+
+The cavity replay uses archived SPANK, process, successful-exec and filesystem
+sources. It links a rank's mount receipt to the solver exec and verifies
+seed opens against the recorded mount namespace and mount ID. The report
+retains raw source digests and record ordinals. PETSc solution vectors and
+checker verdicts are scientific artifacts. The selected-source replay verifies
+the individual archive terminals and source bindings while preserving aggregate
+archive failure. It uses the existing observer wire schemas.
+[Fixed cavity evidence contract](69_cavity_refinement_qualification_20261122.md)
+
+## 2026-11-21 — Fixed NOAA profiles with the site proxy
+
+Optional NOAA input measurement now records the source of each object as
+`project`, `staged`, or `archive`. Existing callers can continue to use the
+direct archive and staged routes. The fixed profile replay reads the same
+native schemas and preserves source digests and ordinals. A worker socket's
+peer is the local proxy. Site CONNECT decisions are separate job-scoped
+observations. [Fixed profile evidence](67_worker_execution_profiles_20261121.md#site-policy-admitted-for-the-noaa-follow-up)
+
+## 2026-11-21 — Fixed checkpoint profile replay
+
+The fixed worker-profile reader uses the existing archived filesystem,
+process, successful-exec, socket, DNS and SPANK sources. Its selected output
+retains source digests and record ordinals. A socket probe records connection
+and positive transfer evidence separately. Authenticated rank identities
+follow a Linux exec leader handover only when the process and successful-exec
+sources corroborate the transition. The qualification report consumes the
+existing source-health records and leaves the published schemas unchanged.
+[Fixed qualification replay](67_worker_execution_profiles_20261121.md#evidence-custody-and-source-limits)
+
+## 2026-11-21 — Filesystem-only continuous capture scope
+
+The optional `filesystem_capture_cgroup` profile field selects an existing,
+strict descendant of `capture_cgroup` under `/sys/fs/cgroup`. Its path is part
+of the release identity. The live observer probes the numeric identity and
+records it as `filesystem_target_cgroup_id` in the capture binding. The
+filesystem native context, recording expectation, archive replay, and source
+audit use that same path and identity. Process, successful-exec, and network
+sources still use the general capture scope. Profiles without the option use
+their original scope and representation. Filesystem wire records are unchanged.
+
 ## 2026-11-21 — Relative Unix stream pathname evidence
 
 Continuous capture profiles can opt in with `unix_socket_path_context: true`.

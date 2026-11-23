@@ -1,0 +1,41 @@
+---
+- name: Verify the observer hook and session state after the ensemble
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    tmp: '{{ playbook_dir }}/../../temp/{{ ensemble_run }}'
+    pre: '{{ lookup("file",tmp + "/preflight-" + inventory_hostname + ".json") | from_json }}'
+    stopped: '{{ lookup("file",tmp + "/observer-stop-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ensemble_run is match('^ambit-worker-profiles-ens-e[0-9]{3}$')
+          - stopped.rc == 0
+          - (stopped.stdout | from_json).verification == 'owned-observers-stopped'
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            import hashlib,json,os,sys
+            from pathlib import Path
+            pre=json.load(sys.stdin)
+            stack=hashlib.sha256(Path('/etc/slurm/plugstack.conf').read_bytes()).hexdigest()
+            occupied=any(os.path.lexists('/run/ambit-slurm-observer/'+n) for n in ('owner.json','s'))
+            if stack!=pre['stack_sha256'] or occupied:
+                raise ValueError('site does not match preflight')
+            print(json.dumps(dict(host=os.uname().nodename,stack_sha256=stack,selected_release=pre['release_id'],
+                                  owner_exists=False,socket_exists=False)))
+        stdin: '{{ pre | to_json }}'
+      changed_when: false
+      register: final
+    - ansible.builtin.copy:
+        content: '{{ final.stdout | from_json | to_nice_json }}'
+        dest: '{{ tmp }}/final-state-{{ inventory_hostname }}.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false

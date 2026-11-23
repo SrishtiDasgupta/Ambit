@@ -1,5 +1,5 @@
 ---
-- name: Check or stop the exact operator-owned NOAA observer session
+- name: Check or stop the exact operator-owned five-host observer session
   hosts: login:compute
   gather_facts: false
   become: true
@@ -17,10 +17,11 @@
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | sort == oisst_observed_hosts | sort
-          - observer_session_id is match('^obs-live-oisst-[a-z0-9-]{1,30}$')
+          - observer_session_id is match('^obs-live-(oisst-[a-z0-9-]{1,30}|worker-profiles-[a-z0-9-]{1,20})$')
           - observer_session_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - ambit_oisst_run_id == ('ambit-' + (observer_session_id | regex_replace('^obs-live-', '')))
-          - ambit_oisst_observer_action in ['check', 'stop']
+          - ambit_oisst_observer_action in ['check', 'stop', 'rollback']
+          - ambit_oisst_observer_action != 'rollback' or ambit_oisst_run_id is match('^ambit-worker-profiles-noaa-rf[0-9]{3}$')
 
     - name: Bind the host and runtime to the successful activation
       ansible.builtin.assert:
@@ -48,6 +49,36 @@
           - not oisst_observer_driver.stat.wgrp and not oisst_observer_driver.stat.woth
           - oisst_observer_driver.stat.checksum == oisst_driver_pin
 
+    - name: Check the frozen rollback target and successful stop
+      when: ambit_oisst_observer_action == 'rollback'
+      vars:
+        run_root: '{{ playbook_dir }}/../../temp/{{ ambit_oisst_run_id }}'
+        bundle: '{{ lookup("ansible.builtin.file", run_root + "/bundle.json") | from_json }}'
+        stopped: '{{ lookup("ansible.builtin.file", run_root + "/observer-stop-" + inventory_hostname + ".json") | from_json }}'
+      ansible.builtin.assert:
+        that:
+          - bundle.stage == observer_session_stage_id
+          - bundle.observer_target.hosts[inventory_hostname].release_id == oisst_observer_release.release_id
+          - bundle.observer_target.hosts[inventory_hostname].previous_release == (oisst_observer_receipt.prepare.stdout | from_json).previous_release_id
+          - stopped.rc == 0 and (stopped.stdout | from_json).session_id == observer_session_id
+          - (stopped.stdout | from_json).verification == 'owned-observers-stopped'
+
+    - name: Refuse rollback while another observer owns the host
+      when: ambit_oisst_observer_action == 'rollback'
+      ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: [/run/ambit-slurm-observer/owner.json, /run/ambit-slurm-observer/s]
+      register: owner_guard
+      failed_when: owner_guard.stat.exists
+
+    - name: Require an idle cluster before restoring the prior hook
+      when: ambit_oisst_observer_action == 'rollback'
+      ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader]
+      register: rollback_queue
+      changed_when: false
+      failed_when: rollback_queue.rc != 0 or rollback_queue.stdout | trim | length > 0
     - name: Verify or close only the bound observer session
       ansible.builtin.command:
         argv:
@@ -62,7 +93,7 @@
           - '{{ oisst_observer_release.release_id }}'
           - --runtime-sha256
           - '{{ oisst_observer_release.artifacts["runtime.pyz"] }}'
-      changed_when: ambit_oisst_observer_action == 'stop'
+      changed_when: ambit_oisst_observer_action in ['stop','rollback']
       failed_when: false
       register: oisst_observer_result
 
@@ -79,3 +110,36 @@
       ansible.builtin.assert:
         that: oisst_observer_result.rc == 0
         fail_msg: 'Inspect the retained observer {{ ambit_oisst_observer_action }} report for {{ inventory_hostname }}.'
+
+    - name: Record the final selected release and absence of session ownership
+      when: ambit_oisst_observer_action == 'rollback'
+      block:
+        - ansible.builtin.command:
+            argv:
+              - /usr/bin/python3.10
+              - -I
+              - -S
+              - -B
+              - -c
+              - |
+                import hashlib, json, os, sys
+                from pathlib import Path
+                release, session = sys.argv[1:]
+                stack = Path('/etc/slurm/plugstack.conf').read_bytes()
+                expected = f'optional /opt/ambit/slurm-observer/{release}/observer.so notice-socket=/run/ambit-slurm-observer/s\n'
+                owner, sock = [Path('/run/ambit-slurm-observer') / f for f in ('owner.json','s')]
+                if stack != expected.encode() or owner.exists() or sock.exists():
+                    raise ValueError('previous stack or final session state disagrees')
+                print(json.dumps(dict(host=os.uname().nodename, session=session, selected_release=release,
+                      stack_sha256=hashlib.sha256(stack).hexdigest(), owner_exists=False, socket_exists=False)))
+              - '{{ (oisst_observer_receipt.prepare.stdout | from_json).previous_release_id }}'
+              - '{{ observer_session_id }}'
+          register: final_state
+          changed_when: false
+        - ansible.builtin.copy:
+            content: '{{ final_state.stdout | from_json | to_nice_json }}'
+            dest: '{{ playbook_dir }}/../../temp/{{ ambit_oisst_run_id }}/final-state-{{ inventory_hostname }}.json'
+            mode: '0600'
+            force: false
+          delegate_to: localhost
+          become: false

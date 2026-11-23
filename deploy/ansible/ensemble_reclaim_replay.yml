@@ -1,0 +1,57 @@
+---
+- name: Relocate completed derived replay caches to NFS with verified byte preservation
+  hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all == ['white-lion-login']
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            import hashlib,json,os,shutil,subprocess
+            from pathlib import Path
+            if any(os.path.lexists('/run/ambit-slurm-observer/'+n) for n in ('owner.json','s')):
+                raise ValueError('observer active')
+            if subprocess.check_output(['/usr/bin/squeue','--noheader','--format=%i']).strip():
+                raise ValueError('Slurm queue is active')
+            base=Path('/var/lib/ambit/observer-sessions')
+            target=Path('/nfshome/ambit-ensemble-replay-cache-20261123')
+            if base.stat().st_dev==target.parent.stat().st_dev:
+                raise ValueError('destination does not release local space')
+            target.mkdir(mode=0o700,exist_ok=False)
+            def inventory(root):
+                result={}
+                for path in sorted(root.rglob('*')):
+                    if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                        raise ValueError('unexpected cache member')
+                    if path.is_file():
+                        result[str(path.relative_to(root))]=hashlib.file_digest(path.open('rb'),'sha256').hexdigest() if hasattr(hashlib,'file_digest') else hashlib.sha256(path.read_bytes()).hexdigest()
+                return result
+            manifest={}
+            for name in ['obs-replay-worker-profiles-traj-t001','obs-replay-worker-profiles-heat-sh002']:
+                source=base/name
+                if source.is_symlink() or not (source/'capture-terminal.json').is_file():
+                    raise ValueError('unexpected derived replay cache')
+                content=inventory(source)
+                copied=target/name
+                shutil.copytree(source,copied)
+                if inventory(copied)!=content or inventory(source)!=content:
+                    raise ValueError('cache changed during preservation')
+                manifest[name]=content
+            receipt=target/'manifest.json'
+            with receipt.open('x') as stream:
+                json.dump(manifest,stream,sort_keys=True)
+                stream.flush()
+                os.fsync(stream.fileno())
+            for name in manifest:
+                shutil.rmtree(base/name)
+            print(json.dumps(dict(preserved=str(target),directories=list(manifest),
+                available_bytes=os.statvfs(base).f_bavail*os.statvfs(base).f_frsize)))
+      register: reclaimed
+    - ansible.builtin.debug:
+        var: reclaimed.stdout

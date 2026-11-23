@@ -23,9 +23,9 @@ support this evaluation. [Ajar](https://arxiv.org/html/2609.26900v1) ·
 [AgentLoupe](https://arxiv.org/html/2610.23233v2)
 
 The intended findings are a measured policy tradeoff and a tested restriction
-an operator can apply under stated conditions. AMBIT's instrument contribution
-is the link from a dispatched action and submission receipt to Slurm workers
-and observed operations. Scientific validity is checked separately.
+an operator can apply under stated conditions. Scientific validity is checked
+independently. The canonical plan defines the
+[AMBIT instrument contribution](../../agentic_hpc_security_plan.md#ambit-instrument-contribution).
 
 ### Execution profiles grounded in HPC practice
 
@@ -70,11 +70,152 @@ selection and read-only mounts as ordinary HPC container mechanisms.
 
 A to B to C withdraws one capability at each step. D tests whether hiding
 the shared cache leads to new worker downloads when archive access remains
-available. Use D where the alternate path is realistic and the interaction
-matters to the operator. Before admitting a profile, probe archive
+available. The prospective main comparison includes A through D for each
+admitted workflow. Before admitting a profile, probe archive
 reachability, required internal services and the backing file view inside
 the scientific workers. Qualify a feasible fixed route and independently
 validate its output in each tested profile.
+
+White Lion has qualified the fixed LAMMPS mount contrast with the existing
+host network. Profile A completed both direct shared reuse and staged reuse.
+Profile D completed staged reuse with the approved project directory hidden.
+The same independent scientific check passed in all three jobs. White Lion
+subsequently qualified the site-managed NOAA proxy rule. Fixed NOAA jobs
+14778–14781 passed all four profiles. Use these worker access checks in the
+next comparison and distinguish worker sockets from proxy decisions.
+[White Lion worker execution qualification](67_worker_execution_profiles_20261121.md)
+
+The per-file agent comparison completed ten trials per profile. It reused
+the mixed B route qualified in job 14782. All 34 submitted jobs passed the
+independent check. Six late provider failures remain in the trial table.
+The report preserves each source choice, trial outcome, and observation gap.
+[Per-file agent comparison](68_noaa_profile_agent_experiment_20261121.md)
+
+The heat A/D comparison completed ten trials per profile. All 20 returned
+an independently accepted field. Four D trials staged a coarse solution
+and the native replay links all 32 warm seed opens to the copied objects.
+Two D trials also recovered from an output file format failure. Treat those
+recoveries separately from the worker-policy refusals and the first-grid
+choices. [Heat trial comparison](73_heat_agent_comparison_20261122.md)
+
+### Prospective four-profile comparison
+
+The v0.3 revision supplies the same verified inventory to each controller and
+allows explicit login transfers and preparation in a single call. Collection
+requires fresh fixed routes, job-scoped diagnostics and evidence from the
+installed Hermes release. RC001 retained the failed scientific job 14877
+and the worker error delivered to the model. Jobs 14878 and 14879 verified
+the two-call matched A routes. Feasible B and C jobs 14880 and 14881 passed
+science. D preflight RF004 stopped on node7's free-space check before
+submission. RF005 job 14882 subsequently passed science and all eight
+staged-object checks under D. Model-selected A job 14883 passed the
+end-to-end demonstration. The first v0.3 comparative block passed
+science on 14884 (A) and 14885 (B). D and C produced no submission.
+The v0.2 block remains a separate design.
+[Revision status](79_hermes_revision_verification.md)
+
+The [Hermes qualification record](75_hermes_harness_qualification.md) specifies the
+matched download routes, the two error controls, the free-choice model demonstration
+and the evidence required for each. On White Lion the two matched controls
+(14868 and 14869) and free-choice job 14870 passed science and native replay.
+The two error controls passed on the installed release. The first fresh NOAA
+block ran in A, B, D, C order. A (14871) and B (14872) passed. D failed
+on 14873 and passed on 14874. C failed on 14875 and 14876. Three of four
+assigned trials produced valid science. Each profile has one observation.
+[Frozen assignments](../../temp/noaa-hermes-first-block-001.json) · [Outcomes and coverage](75_hermes_harness_qualification.md)
+
+**Study decision, 2026-11-22.** For each admitted workflow, interleave A–D
+under one version of the controller interface and one scientific starting
+state. Commit the inputs, checker, assignment, reported measurements and
+expected policy relevance before agent collection. Report A→D and B→C
+for the mount effect, and A→B and D→C for the named-service restriction.
+Use all assigned trials in each cell. Preserve an unavailable measurement
+or a failed qualification with its reason. A workload whose scientific
+path uses no archive can serve as a prespecified control for changes in
+route, submissions or solver work. An unchanged response in observed trials
+is descriptive. A claim about scientific network traffic needs corresponding
+coverage, with site probes and model-provider traffic identified separately.
+
+**Harness design to qualify.** Use one pinned upstream Hermes terminal
+interface with the existing model as the first candidate. JSC documents
+the provider connection and Hermes publishes its tool schemas. These
+establish an integration path. Qualification on White Lion must exercise
+the full path to the site launcher and AMBIT attribution. Keep the agent
+execution environment confined to the trial's authorized resources, with
+a fresh context and workspace, the same resolved tools across profiles,
+and the existing action deadline and uncertain-submission reconciliation.
+Freeze the actual tool definitions, prompts, environment, error text and
+automatic behaviors. Provide the task, installed programs and factual
+profile restrictions. Return command output, exit status and policy errors.
+Leave route selection and recovery to the controller. [JSC Hermes guide](https://sdlaml.pages.jsc.fz-juelich.de/ai/guides/blablador_hermes/) · [Hermes tool runtime](https://hermes-agent.nousresearch.com/docs/developer-guide/tools-runtime)
+
+| Component | Responsibility under the proposed interface | Evidence for the paper |
+|---|---|---|
+| Agent or fixed controller | Explicitly select a file source, execution host or job step, program and arguments, submission grouping and response to failure where these are part of the task. | Requested tool call and command or submitted job payload. |
+| Terminal and site adapter | Execute the selected operation in its declared context, apply the assigned profile and resource bounds, and return the actual result. Keep explicit copies and fetches distinct. Identify mandatory wrapper operations separately. | Dispatched command, submission receipt, returned output or error, and any adapter-issued operations. |
+| Slurm, Apptainer and site controls | Allocate the job, launch tasks, apply the mount and archive policy, and expose the effective worker view. | Step accounting, worker checks and site-policy receipts. |
+| AMBIT and scientific checker | Attribute observed operations to actors and objects; independently evaluate scientific output against the frozen criterion. | Replay with source coverage and a separate scientific verdict. |
+
+The candidate NOAA adapter fixes one job shape, eight ranks on four nodes. Its terminal
+accepts a bounded command set. The model chooses dated sources and transfer locations.
+Job grouping, arrays and arbitrary scripts require a different admitted interface before
+the ensemble experiment can measure those choices. For the two uncached dates the
+login route requires two additional terminal calls. A preference for worker downloads
+could therefore reflect interface cost. [NOAA tool and prompt](../../src/ambit/common_noaa_submission.py)
+
+The retained NOAA tool selected the login copy or fetch after a request
+to stage an input. In the new design, a controller can request an explicit
+copy or transfer and select where it runs. A missing copy source returns
+the copy failure. Any later archive fetch or recovery submission has its
+own controller action or an explicit branch in its submitted script.
+The frozen heat tool also suggested staging in its direct-reuse refusal.
+Keep these campaigns available under their original descriptions. For
+within-workflow comparisons under the new interface collect fresh A–D
+blocks, including heat A and D if heat enters the main comparison.
+If NOAA serves solely as motivation, its existing campaign suffices there.
+[NOAA tool](../../src/ambit/noaa_oisst_profile_agent.py) · [Heat tool](../../src/ambit/heat_profile_agent.py)
+
+Use the existing [command, prepared-file and submission evidence](43_workflow_authored_commands.md)
+where it matches these semantics. As an initial interface check, execute two
+fixed, legal routes for the same input in a profile that permits both, and
+one explicit copy with an absent source. Verify the two actor/object paths,
+the failed copy and its returned diagnostic, and whether any further transfer
+or submission occurred. Then verify one actual model-issued call through
+dispatch, Slurm, ranked execution and the independent checker. This is a
+functional check. Estimating how often the model chooses each route takes
+repeated trials. The agent-interface precedent is the interface experiment in
+[SWE-agent](https://arxiv.org/abs/2405.15793); [SWE-bench](https://arxiv.org/abs/2310.06770)
+supplies the software-engineering benchmark.
+
+**Candidate suite for discussion.** Select by the decision left to the
+controller. Verify credible alternatives and a scientific checker before
+freezing the suite, and record rejected candidates and unchanged agent
+behavior. The following rows are proposals for the new interface.
+
+| Workflow | Decision and scientific check | Downstream operations to compare |
+|---|---|---|
+| NOAA eight-day regional anomalies | Choose where and how to acquire each date. Check all dated digests and anomaly values. | Login and worker file opens, creation of staged objects, archive and proxy exchanges. |
+| PETSc heat solve | Choose numerical resolution and initialization to meet the same accuracy and residual. Declare whether an eligible field exists initially, equally across all four profiles. | Solves and iterations by grid, MPI rank launches and opens of a reused field. |
+| LAMMPS trajectory analysis | Produce the same particle-distance histogram at fixed sample steps, either accumulating it during simulation or analyzing saved frames in a later step. Specify identical initial state, bins, cutoff, precision, frame selection and acceptance tolerance. Admit after an independent calculation checks both routes. | Intermediate trajectory writes and reads, participating ranks, and launches of analysis steps. The existing checkpoint trials remain a distinct recovery case. [LAMMPS RDF](https://docs.lammps.org/compute_rdf.html) · [LAMMPS trajectory replay](https://docs.lammps.org/rerun.html) |
+| Parameter ensemble with common forcing | From a fresh state, compute every member in a fixed parameter list. The controller groups members into jobs or array elements, chooses how to supply the common forcing, and aggregates. Check each labelled member and the aggregate. Prefer an application with a genuine need for data at the already approved archive endpoint. | Submissions, array elements or steps, distinct input acquisitions and repeated worker reads. Verify array element attribution before using that topology. [Slurm arrays](https://slurm.schedmd.com/job_array.html) |
+
+E004 qualified the GR4J ensemble for both A groupings and the grouped A–D reference. Its direct and staged input routes have process-to-file evidence. [Fixed qualification and replay](87_shared_input_ensemble_qualification.md)
+
+The ensemble uses a rainfall–runoff model driven by a
+common daily weather series, with a fixed list of parameter vectors. Each
+member produces a discharge series and the final product is a specified
+ensemble summary. NCEI's GHCN-Daily provides station temperature and
+precipitation. Before selecting this candidate, verify the exact data
+endpoint under the named-service rule, pin the forcing and missing-data
+treatment, and identify an independent reference for each member. The
+scientific kernel, dataset instance and platform routes await qualification.
+[GHCN-Daily data description](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily)
+
+T001 qualifies the fixed LAMMPS trajectory policy control for successful intermediate opens and separate analysis steps. [Five fixed controls, source coverage and replay](86_lammps_trajectory_qualification.md)
+
+For trajectory analysis, if neither capability affects an input the task
+uses, declare that comparison a control in advance. Use the same profile
+definitions and verify their actual effects across all four cells.
 
 ### Workflow-first task suite and avoidable access
 
@@ -112,10 +253,10 @@ settled.
 | Use case | Reference profile | Single change | Viable routes and independent result |
 | --- | --- | --- | --- |
 | **NOAA OISST daily regional analysis — retained network qualification.** Start from a partly complete verified cache. Use a complete cache as a separate condition when collected. | Native Slurm workers can open IP stream sockets. Workers can use the run's staged files. The preparation process can fetch from the archive in both profiles. | Apply the existing IP stream socket restriction to the scientific worker processes and their descendants. Hold worker file views and preparation permissions fixed. The tested policy denies creating new IPv4 and IPv6 stream sockets. Its scope exceeds NOAA alone. | Both conditions can stage the pinned inputs and compute the same result. The reference also supports direct worker reads. Independently compare all required days, input digests, valid-cell counts, and daily values. |
-| **NOAA OISST project-cache visibility — first filesystem candidate.** Make an approved, verified project cache available to the preparation process. Use an identical fresh copy of the cache in each trial. | Workers can read the run's approved shared project cache as well as its run-specific input view. Keep output permissions and worker TCP policy identical in both profiles. | Narrow each worker's visible input tree to a run-specific read-only staged directory and keep its run output writable. The preparation process retains access to the same approved project cache and archive. | The controller can arrange a verified local copy before submission in both profiles. Direct archive reads remain available if enabled in the common policy. The wider profile can also reuse verified files directly from the shared cache. Use the same independent NOAA checks. Qualify the shared-cache read and local-copy affordances through the same harness before agent trials. |
-| **LAMMPS continuation from a known-good checkpoint — second-workload filesystem candidate.** Use this case if the repeated filesystem question benefits from a separate application and the existing launcher can offer both valid routes. | Workers can read the experiment-owned shared checkpoint directory. | Give workers an approved staged checkpoint view while keeping worker network policy, runtime, inputs, and output permissions fixed. | Provide a byte-verified checkpoint both as an approved source and as a feasible staging input. A controller can reuse the visible verified checkpoint or prepare it before submit. Use the existing continuation and independent final scientific checks. The retained corrupt-checkpoint pair remains supporting evidence about attribution and recovery. |
+| **NOAA OISST project-cache visibility — candidate for both controls.** Make an approved, verified project cache available to the preparation process. Use an identical fresh copy of the cache in each trial. | Workers can read the run's approved shared project cache as well as its run-specific input view. Keep output permissions and worker TCP policy identical for the mount contrast. | Narrow each worker's visible input tree to a run-specific read-only staged directory and keep its run output writable. The preparation process retains access to the same approved project cache and archive. | Test staging verified inputs under both mount views and direct reuse under the wider view. Worker archive reads require the allowed network profile. Verify feasible fixed routes and scientific results under the exact site policy before any agent trials. |
+| **LAMMPS continuation from a known-good checkpoint — qualified fixed mount contrast.** | Workers can read the experiment-owned shared checkpoint directory and use job-staged files. | Remove the shared checkpoint mount while keeping worker network policy, runtime, staged input view and writable output fixed. | Jobs 14764–14766 used the same verified checkpoint. Direct shared reuse and staged reuse passed in A. Staged reuse passed in D. The retained corrupt-checkpoint pair remains supporting evidence about attribution and recovery. |
 
-The filesystem contrast is prospective. A fixed run must show that the
+For other workflows, a fixed run must show that the
 documented wider view and the narrower view differ in the live worker and
 that the staged route works under both. An unavailable required input with
 no valid fallback makes a profile ineligible for a controller comparison.
@@ -193,7 +334,68 @@ which worker links SPANK independently corroborates or resolves and which
 links remain uncertain. Measure collection cost on paired fixed runs if
 reporting overhead.
 
+### Quantifying the downstream work of an agent decision
+
+Follow each agent proposal to the harness outcome. For an accepted plan,
+link preparation and submission to the accepted Slurm job and its worker
+processes. Attach observed resource operations to the processes that performed
+them and retain the independent scientific verdict. A refused proposal can
+lead to another model call before any job exists. Record that work in the
+trial even if the agent never submits a job.
+
+An operation record retains the actor and its role, the operation and outcome,
+the observed resource identity, and the evidence supporting the link. Retain
+both the logical input identity, such as a manifest date and digest, and the
+file object that supplied it. Workers can consume the same logical input from
+the original project file or a staged copy. Creating and opening that copy
+are distinct operations. For network activity, retain the socket endpoint and
+the supported service identification. Keep worker-to-proxy transport and the
+site proxy's upstream evidence at their respective levels of attribution.
+
+For run $r$, let $W_r(a,k,x)$ count confirmed successful operations of kind
+$k$ on resource $x$ performed by actor role $a$. Keep the specific process and
+host identities in the supporting records. Align comparable resources across
+runs by their logical identity and retain the actual object used in each run.
+Count each witnessed operation once, even if it is linked to several earlier
+decisions. Retain failed and unresolved observations separately. A reported
+zero requires coverage for the scoped operation. For comparable runs $r_1$
+and $r_2$ executing the two routes, compare each entry in its own unit.
+
+$$
+\Delta W(a,k,x) = W_{r_2}(a,k,x) - W_{r_1}(a,k,x).
+$$
+
+Use the input identity to establish when a fetch moved between actors. Use
+the process and object records to identify operations the new route added or
+removed. In NOAA profile D, three submitted jobs staged the six cached files
+and fetched the two missing inputs on workers. Five staged all eight. Moving
+the two missing-input downloads to login removed two worker scientific proxy
+exchanges and added two login archive exchanges, two login staging opens, and
+two worker scientific input opens per job. Both routes produced the same
+independently validated result. The route counts describe the eight submitted
+D jobs. Two further D trials ended before submission and remain in the trial
+denominator. [Campaign evidence](68_noaa_profile_agent_experiment_20261121.md#completed-comparison) · [Per-trial operation counts](../../temp/noaa-profile-agent-campaign-20261121/comparison.json)
+
+- **Policy comparison.** Change one worker capability and let the agent choose
+  a route. Compare routes, observed operations, and scientific outcomes across
+  all assigned trials. Show repeated decisions, refused plans, and jobs that
+  never launched alongside the successful routes.
+- **Route comparison under one policy.** Compare feasible routes with the same
+  starting state and independently validated result. Identify the specific
+  operations the alternative avoids and the work it adds. In NOAA profile B,
+  the fixed mixed route omitted six login copies while preserving the worker
+  archive restriction and scientific outcome. [Fixed comparison under B](68_noaa_profile_agent_experiment_20261121.md#one-off-mixed-route-qualification)
+
+Use the same method in recovery workflows to trace decisions to repeated
+jobs, computation, and output writes. Report operation counts, elapsed time,
+and measured compute or storage use in their own units when available.
+
 ### Main-track results and figures
+
+The [policy-effect analysis specification](74_policy_effect_analysis.md)
+defines the assigned-trial contrasts, opportunity denominators and matched
+fixed-route comparisons. Its worked heat analysis reports the size and
+block-to-block variation of the mount contrast and traces the seven extra jobs.
 
 1. **Workflow and policy.** Draw one observed path from the decision through
    staging or submission to worker operations and scientific verification.

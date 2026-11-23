@@ -1,0 +1,68 @@
+---
+- name: Verify retained delivery samples without changing the old cavity archives
+  hosts: compute
+  gather_facts: false
+  become: true
+  vars:
+    local_audit: '{{ playbook_dir }}/../../temp/cavity-storage-audit-v01'
+    snapshot: '{{ lookup("ansible.builtin.file", local_audit + "/" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - name: Require the four holders of the large closed transfer streams
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-node4', 'white-lion-node5', 'white-lion-node6', 'white-lion-node7']
+
+    - name: Verify the first, last, and retried payloads and report overall spool size
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            from hashlib import sha256
+            import json, os, stat, subprocess, sys
+            from pathlib import Path
+            data = json.load(sys.stdin)
+            host, session = data['host'], data['session']
+            root = Path(session['paths']['archive'])
+            if host != os.uname().nodename or session['session_id'] != 'obs-live-worker-profiles-cavity-screen-002':
+                raise ValueError('unexpected witness source')
+            rows = session['queue_rows']
+            keep = {rows[0]['ordinal'], rows[-1]['ordinal']} | {r['ordinal'] for r in rows if r['attempts'] > 1 or r['last_error']}
+            verified = []
+            for ordinal in sorted(keep):
+                row = rows[ordinal]
+                descriptor = json.loads(row['descriptor'])
+                directory = root / f'{ordinal:020d}'
+                path = directory / 'payload'
+                info = path.lstat()
+                if (descriptor != json.loads((directory / 'commit.json').read_bytes()) or row['ordinal'] != ordinal
+                        or descriptor['stream_id'] != root.name or path.resolve() != path
+                        or not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_nlink != 1):
+                    raise ValueError('invalid retained payload witness')
+                digest = sha256()
+                with path.open('rb') as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                        digest.update(chunk)
+                if digest.hexdigest() != descriptor['payload_sha256'] or info.st_size != descriptor['bytes']:
+                    raise ValueError('retained payload witness digest disagrees')
+                verified.append(dict(path=str(path), ordinal=ordinal, bytes=info.st_size, allocated_bytes=info.st_blocks*512,
+                                     sha256=digest.hexdigest(), delivery_attempts=row['attempts']))
+            spool = session['paths']['spool_shared']
+            used = subprocess.check_output(['/usr/bin/du', '-sB1', '--', spool], text=True)
+            print(json.dumps(dict(host=host, protected_payloads=verified, shared_spool=spool,
+                                  shared_spool_allocated_bytes=int(used.split()[0]))))
+        stdin: '{{ {"host": inventory_hostname, "session": snapshot.sessions[1]} | to_json }}'
+      register: witness
+      changed_when: false
+
+    - name: Preserve the witness hashes locally
+      ansible.builtin.copy:
+        content: '{{ witness.stdout | from_json | to_nice_json }}'
+        dest: '{{ local_audit }}/witness-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

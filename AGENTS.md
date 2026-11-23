@@ -88,6 +88,23 @@ schemas and formal scientific artifacts should retain the terminology they need.
 When discussing progress, explain what changed, why it matters, what was actually
 tested and what comes next. Clearly distinguish completed work from remaining work.
 
+## Scientific manuscript writing
+
+Before the first manuscript draft, revision, or prose review in a session, read
+[`paper/isc27/WRITING_GUIDE.md`](paper/isc27/WRITING_GUIDE.md) in full. Write every
+draft in the formal, technically precise register of a peer-reviewed HPC systems
+paper. This applies to the abstract, introduction, contributions, and captions as
+well as the technical sections. Name the system component, operation, and consequence
+in established technical terms. State each claim at the scope supported by the evidence.
+
+Before drafting or restructuring an introduction, establish the paragraph-level
+argument. Begin with a concrete system condition, explain its consequence for the
+operator, and use that consequence to motivate the measurement. Check the framing
+against the target venue, the governing research scope, and the current methods and
+results. Reserve result claims for completed analyses. Before handing back prose,
+read the paragraph openings in sequence and replace conversational phrasing with
+precise technical statements.
+
 ## Active implementation boundary
 
 Current product code is limited to:

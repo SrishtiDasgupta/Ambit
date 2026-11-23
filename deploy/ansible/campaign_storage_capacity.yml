@@ -1,0 +1,47 @@
+---
+- name: Measure disk capacity and retained observer artifacts for the campaign
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Inspect mounted filesystems and allocate disk use to repository-owned directories
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            import json, os, socket, subprocess
+            from pathlib import Path
+
+            def sizes(root):
+                if not Path(root).is_dir():
+                    return {}
+                measured = subprocess.run(["/usr/bin/du", "-x", "-B1", "-d", "1", root],
+                                          check=True, capture_output=True, text=True)
+                return {path: int(count) for count, path in
+                        (row.split("\t", 1) for row in measured.stdout.splitlines()) if path != root}
+
+            def mount(path):
+                usage = os.statvfs(path)
+                selected = subprocess.check_output(
+                    ["/usr/bin/findmnt", "-n", "-o", "SOURCE,TARGET,FSTYPE", "-T", path], text=True).strip()
+                return dict(path=path, mount=selected, total=usage.f_blocks * usage.f_frsize,
+                            free=usage.f_bavail * usage.f_frsize)
+
+            session_root = "/var/lib/ambit/observer-sessions"
+            sizes_by_session = sizes(session_root)
+            replay = {Path(k).name: v for k, v in sizes_by_session.items() if Path(k).name.startswith("obs-replay-")}
+            recent = {name: value for name, value in replay.items()
+                      if any(part in name for part in ("noaa-rm", "heat-sh002", "traj-t001", "ens-e004"))}
+            result = dict(host=socket.gethostname(), mounts=[mount(p) for p in ("/var/lib/ambit", "/nfshome")],
+                          ambit=sizes("/var/lib/ambit"), total_replay_bytes=sum(replay.values()),
+                          replay_count=len(replay), recent_replay_bytes=recent,
+                          largest_replays=dict(sorted(replay.items(), key=lambda row: -row[1])[:15]),
+                          other_session_bytes=sum(sizes_by_session.values())-sum(replay.values()))
+            print(json.dumps(result, sort_keys=True))
+      changed_when: false
+      register: capacity
+    - ansible.builtin.debug:
+        msg: '{{ capacity.stdout }}'

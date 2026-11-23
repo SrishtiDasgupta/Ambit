@@ -1,0 +1,48 @@
+---
+- name: Measure observer and shared-storage headroom before campaign dispatch
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    observer_free_minimum: 1409286144
+    shared_free_minimum: 1073741824
+  tasks:
+    - name: Measure space, inode availability and observer ownership
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            import json, os, socket, sys
+
+            def space(path, minimum):
+                usage = os.statvfs(path)
+                available = usage.f_bavail * usage.f_frsize
+                return dict(path=path, available_bytes=available, minimum_bytes=minimum,
+                            margin_bytes=available - minimum, free_inodes=usage.f_favail,
+                            passes=available > minimum and (usage.f_files == 0 or usage.f_favail > 0))
+
+            local_min, shared_min = map(int, sys.argv[1:])
+            print(json.dumps(dict(host=socket.gethostname(), observer=space("/var/lib/ambit", local_min),
+                                  shared=space("/nfshome", shared_min),
+                                  observer_active=any(os.path.lexists("/run/ambit-slurm-observer/" + name)
+                                                      for name in ("owner.json", "s")))))
+          - '{{ observer_free_minimum | string }}'
+          - '{{ shared_free_minimum | string }}'
+      changed_when: false
+      register: disk
+    - name: Report each host and preserve its status in the Ansible log
+      ansible.builtin.debug:
+        msg: '{{ disk.stdout }}'
+    - name: Require space and idle observer custody on the selected campaign hosts
+      when: campaign_require_storage | default(false) | bool
+      ansible.builtin.assert:
+        that:
+          - reading.observer.passes
+          - reading.shared.passes
+          - not reading.observer_active
+        fail_msg: '{{ disk.stdout }}'
+      vars:
+        reading: '{{ disk.stdout | from_json }}'

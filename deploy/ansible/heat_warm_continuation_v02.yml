@@ -1,0 +1,52 @@
+---
+- name: Verify the two cold fields and submit the single remaining warm case
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    original_root: '{{ playbook_dir }}/../../temp/ambit-heat-v01'
+    local_run: '{{ original_root }}/continuation-001'
+    continuation: '{{ lookup("ansible.builtin.file", local_run + "/continuation.json") | from_json }}'
+    original_raw: '{{ lookup("ansible.builtin.file", original_root + "/execution.json", rstrip=false) }}'
+    original: '{{ (original_raw | from_json).stdout | from_json }}'
+    runner: '{{ lookup("ansible.builtin.file", local_run + "/runner.py", rstrip=false) }}'
+    sources: >-
+      {% set result = namespace(files={}) -%}
+      {% for name in ['driver.py', 'profile.py', 'worker.py', 'mount_probe.py', 'petsc.options'] -%}
+      {% set result.files = result.files | combine({name: lookup('ansible.builtin.file', original_root + '/' + name, rstrip=false)}) -%}
+      {% endfor -%}
+      {{ result.files | combine({'checker.py': lookup('ansible.builtin.file', local_run + '/checker.py', rstrip=false)}) }}
+  tasks:
+    - name: Bind the frozen comparison and single remaining case
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - original_raw | hash('sha256') == continuation.cold_execution_sha256
+          - original.link.binary_sha256 == continuation.binary_sha256
+          - runner | hash('sha256') == continuation.runner_sha256
+          - original.plan.version == 'ambit-heat-v01'
+    - name: Recheck the cold fields and execute the warm case once
+      ansible.builtin.command:
+        argv: [/usr/bin/python3.10, '-I', '-S', '-B', '-c', '{{ runner }}']
+        expand_argument_vars: false
+        stdin: '{{ {"continuation": continuation, "original": original, "sources": sources} | to_json }}'
+      async: 1100
+      poll: 5
+      register: heat_run
+      failed_when: false
+    - name: Retain the continuation job and independent verdicts
+      ansible.builtin.copy:
+        content: '{{ {"rc": heat_run.rc, "stdout": heat_run.stdout, "stderr": heat_run.stderr} | to_nice_json }}'
+        dest: '{{ local_run }}/execution.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+    - name: Require a closed artifact archive
+      ansible.builtin.assert:
+        that: heat_run.rc == 0
+    - name: Fetch the staged, interpolated, and solved fields with full receipts
+      ansible.builtin.fetch:
+        src: '{{ (heat_run.stdout | from_json).archive.path }}'
+        dest: '{{ local_run }}/scientific-artifacts.tar.gz'
+        flat: true

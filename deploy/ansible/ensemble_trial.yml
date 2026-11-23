@@ -1,0 +1,95 @@
+---
+- name: Dispatch one frozen fixed ensemble control through Hermes
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    tmp: '{{ playbook_dir }}/../../temp'
+    folder: '{{ tmp }}/{{ ensemble_run }}'
+    raw: '{{ lookup("file",folder + "/plan.json",rstrip=false) }}'
+    plan: '{{ raw | from_json }}'
+    launcher_play: '{{ lookup("file",playbook_dir + "/noaa_oisst_worker_profiles_fixed_v01.yml",rstrip=false) }}'
+    session: '{{ "obs-live-" + (ensemble_run | regex_replace("^ambit-","")) }}'
+    remote: '/nfshome/user_srishti/{{ ensemble_run }}/{{ ensemble_case }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ensemble_run is match('^ambit-worker-profiles-ens-e[0-9]{3}$')
+          - plan.schema == 'ambit.ensemble-fixed/v1' and plan.workflow == 'gr4j-shared-input/v1'
+          - plan.run_id == ensemble_run and ensemble_case in (plan.assignments | map(attribute='case') | list)
+          - raw | hash('sha256') == ensemble_pin
+          - launcher_play | hash('sha256') == plan.launcher_sha256
+          - lookup("file",playbook_dir + "/ensemble_trial.yml",rstrip=false) | hash('sha256') == plan.play_sha256
+          - (lookup("file", folder + "/preview.json") | from_json).plan_sha256 == ensemble_pin
+    - name: Verify the active observers before member dispatch
+      ansible.builtin.assert:
+        that:
+          - activation.all_hosts_activated and activation.release_id == plan.hosts[item].release
+          - check.rc == 0 and session in check.cmd
+          - "'filesystem' in (check.stdout | from_json).collectors"
+          - "'success' in (check.stdout | from_json).collectors"
+          - "'process' in (check.stdout | from_json).collectors"
+          - lookup("file",folder + "/preflight-" + item + ".json",rstrip=false) | hash('sha256') == plan.hosts[item].preflight_sha256
+      vars:
+        activation: '{{ lookup("file",tmp + "/" + session + "-" + item + ".json") | from_json }}'
+        check: '{{ lookup("file",folder + "/observer-check-" + item + ".json") | from_json }}'
+      loop: '{{ plan.hosts.keys() | list }}'
+    - ansible.builtin.stat:
+        path: '{{ item }}'
+      loop: ['{{ remote }}','{{ remote }}-records.tar.gz','/nfshome/user_srishti/{{ ensemble_run }}/package-{{ ensemble_case }}']
+      register: paths
+    - ansible.builtin.assert:
+        that: paths.results | selectattr('stat.exists') | list | length == 0
+    - name: Enter the scoped launcher and execute as the study user
+      ansible.builtin.command:
+        argv: ['/usr/bin/python3.10','-I','-S','-B','-c','{{ (launcher_play | from_yaml)[0].vars.scoped_launcher }}','{{ plan.hosts["white-lion-login"].scope }}','/usr/bin/timeout','--kill-after=60s','1860s','{{ plan.python }}','-I','-B','-c','{{ plan.entry }}','{{ ensemble_run }}','{{ ensemble_case }}','{{ ensemble_pin }}']
+        expand_argument_vars: false
+        stdin: '{{ raw }}'
+        stdin_add_newline: false
+      async: 1900
+      poll: 3
+      no_log: true
+      failed_when: false
+      register: dispatch
+    - ansible.builtin.copy:
+        content: '{{ {"rc":dispatch.rc | default(none),"stdout":dispatch.stdout | default(""),"stderr":dispatch.stderr | default(""),"msg":dispatch.msg | default("")} | to_nice_json }}'
+        dest: '{{ folder }}/{{ ensemble_case }}-execution.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false
+    - name: Seal ordinary evidence including partial completion
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            import sys,tarfile
+            from pathlib import Path
+            root=Path(sys.argv[1])
+            with tarfile.open(str(root)+'-records.tar.gz','x:gz',dereference=True) as archive:
+                for name in ('project','stage','output','setup.json','journal','dispatch-report.json','ordinary-summary.json'):
+                    if (root/name).exists():
+                        archive.add(root/name,arcname=name)
+          - '{{ remote }}'
+    - ansible.builtin.fetch:
+        src: '{{ remote }}-records.tar.gz'
+        dest: '{{ folder }}/{{ ensemble_case }}-records.tar.gz'
+        flat: true
+    - ansible.builtin.stat:
+        path: '{{ remote }}/ordinary-summary.json'
+      register: summary
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/ordinary-summary.json'
+        dest: '{{ folder }}/{{ ensemble_case }}-ordinary.json'
+        flat: true
+      when: summary.stat.exists
+    - ansible.builtin.assert:
+        that: dispatch.rc | default(1) == 0

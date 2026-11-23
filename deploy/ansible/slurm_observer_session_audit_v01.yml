@@ -96,8 +96,12 @@
                 raise ValueError('retained runtime pin disagrees')
             sys.path.insert(0,str(release_root/'runtime.pyz'))
             from src.ambit.slurm_observer_release import verify_release
-            from src.ambit.slurm_observer_capture import _file,ObserverNoticeStorageError
+            from src.ambit.slurm_observer_capture import _CHANNELS,_file,ObserverNoticeStorageError
             release=verify_release(release_root)
+            channels=_CHANNELS
+            if 'source_selection' in release['capture_profile']:
+                from src.ambit.slurm_observer_capture import capture_channels
+                channels=capture_channels(release['capture_profile'])
             root=Path('/var/lib/ambit/observer-sessions')/session
             if read(root/'plan.json',maximum=65536)!=ns['canonical'](ns['session_plan'](session,release)):
                 raise ValueError('retained operator plan disagrees')
@@ -138,6 +142,7 @@
                 report[kind+'_terminal']=inspect(kind+'-terminal',lambda kind=kind:json.loads(read(root/kind/'terminal.json',maximum=65536)))
             report['binding']=inspect('capture-binding',lambda:json.loads(read(root/'capture/binding.json',maximum=65536)))
             for channel in ('filesystem','network-dns','network-connect','network-transfer'):
+                if channel not in channels: continue
                 name='collector-terminal.json' if channel=='filesystem' else 'terminal.json'
                 report['sources'][channel]=inspect(channel+'-terminal',lambda channel=channel,name=name:json.loads(read(root/'capture'/channel/name,maximum=65536)))
             for channel in ('process','success'):
@@ -160,6 +165,7 @@
                     finally: os.close(descriptor)
                 report['sources'][channel]=inspect(channel+'-last-record',last_record)
             for channel in ('process','success','filesystem','network-dns','network-connect','network-transfer'):
+                if channel not in channels: continue
                 def stderr_tail(channel=channel):
                     # Closure manifest above binds this file's full contents;
                     # retain a bounded diagnostic view, never clear the log.

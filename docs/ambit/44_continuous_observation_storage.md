@@ -1,5 +1,45 @@
 # Continuous observation storage and concurrent transfer
 
+## Filesystem-only scope and ring pressure — 2026-11-21
+
+The continuous observer can filter filesystem opens to one pre-existing
+cgroup and its descendants. A protected controller cgroup on login or a
+verified Slurm parent on a compute node must exist before capture is armed.
+Process, exec, SPANK and network evidence can check whether relevant actors
+ran outside that filesystem scope. The filesystem producer checks membership
+before admitting an `openat` and before reserving ring space at syscall exit.
+A zero reservation-loss count covers admitted operations. Out-of-scope work
+by pre-existing services needs a separate coverage decision.
+
+The private White Lion comparison uses root, narrow, narrow, root order
+with a 16 MiB ring throughout. In each case, three in-scope processes offer
+1,000 known opens each and four sibling processes outside the target offer
+25,000 each. The sealed replay counts matching PID, cgroup and fixture path
+records. These fixtures model controller, preparation and worker activity
+without submitting a Slurm job.
+
+| Host | Root reservation failures | Narrow reservation failures | Known in-scope opens archived per case |
+| --- | --- | --- | --- |
+| Login | 0 and 0 | 0 and 0 | 3,000/3,000 in all four cases |
+| Node 7 | 12,097 and 15,298 | 0 and 0 | 3,000/3,000 in all four cases |
+
+All four narrow cells excluded the 100,000 known background opens and wrote
+exactly 3,000 records each. Node 7 root captures lost records before admission to
+the kernel ring. Login's last root cell separately overflowed the native
+userspace handoff queue. It received 99,171 ring records and wrote 99,154, with
+one overflow and a terminal write failure count of one. Only 91,693 of 100,000
+known background opens reached the archive in that cell. The other login root
+cell was clean. The two hosts used their respective installed recording modes.
+The within-host comparisons hold mode and ring size fixed. The tests establish
+scope filtering and pressure reduction for this load. An earlier in-scope
+burst on node 7 still overflowed the 16 MiB kernel ring.
+[Login control](../../temp/obs-pressure-fs-scope-20261121-003-white-lion-login.json) ·
+[Node 7 control](../../temp/obs-pressure-fs-scope-20261121-001-white-lion-node7.json)
+
+Real NOAA jobs 14757 and 14758 used the dedicated login cgroup and the Slurm
+parent on nodes 4–7. They retained all 30 expected file opens and passed the
+same scientific checks as the host-wide fixed pair. [Workflow evidence](66_noaa_fixed_capture_qualification_20261121.md#filesystem-scope-on-the-real-four-node-workflow)
+
 ## Filesystem ring capacity under a matched burst — 2026-11-21
 
 An explicit 16 MiB capacity is available for continuous observer releases.
@@ -2168,3 +2208,6 @@ patterns, not evidence that AMBIT already meets those guarantees:
 - [Kafka topic configuration](https://kafka.apache.org/39/configuration/topic-level-configs/): segment rolling and retention are separate policies. This is a design reference, not a recommendation to deploy Kafka.
 - [Linux BPF ring-buffer documentation](https://www.kernel.org/doc/html/latest/bpf/ringbuf.html): reservation can fail without blocking when capacity is exhausted. Later disk storage cannot recover an event never admitted to the buffer.
 - [SQLite synchronization modes](https://sqlite.org/pragma.html#pragma_synchronous) and [journal modes](https://sqlite.org/pragma.html#pragma_journal_mode): reuse transactional bookkeeping for local delivery progress, not a custom database for raw records. Archive backend qualification is separate from local SQLite transactions.
+## White Lion campaign replay retention — 2026-11-23
+
+Completed reconstructed replay outputs can be relocated between campaign blocks with per-file verification and the existing capture spool left in place. The preflight measures the observer and shared filesystems separately. [Measured capacity and Ansible procedure](88_white_lion_campaign_storage.md)

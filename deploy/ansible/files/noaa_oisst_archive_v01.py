@@ -3,12 +3,13 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tarfile
 
 
 def bundle(label: str, host: str, runtime: Path, runtime_pin: str,
-           replay_pin: str, notice_pin: str) -> dict:
+           replay_pin: str, notice_pin: str, *, workflow: str = 'noaa') -> dict:
     if os.uname().nodename != host or hashlib.sha256(runtime.read_bytes()).hexdigest() != runtime_pin:
         raise ValueError('archive host or runtime pin disagrees')
     sys.path.insert(0, str(runtime))
@@ -16,10 +17,18 @@ def bundle(label: str, host: str, runtime: Path, runtime_pin: str,
     from src.ambit.observer_reconstructed_audit import _VerifiedPayloads
     from src.ambit.observer_storage_io import open_regular
 
-    session = f'obs-live-oisst-{label}'
-    replay = f'obs-replay-oisst-{label}'
+    if workflow == 'worker-profiles':
+        if not re.fullmatch(r'worker-profiles-[a-z0-9-]{1,20}', label):
+            raise ValueError('invalid worker profile evidence label')
+        name = label
+    elif workflow == 'noaa':
+        name = f'oisst-{label}'
+    else:
+        raise ValueError('unsupported fixed qualification export')
+    session = f'obs-live-{name}'
+    replay = f'obs-replay-{name}'
     parent = Path('/var/lib/ambit/observer-sessions')
-    destination = Path('/var/lib/ambit/qualification-evidence') / f'noaa-export-{label}'
+    destination = Path('/var/lib/ambit/qualification-evidence') / f'{workflow}-export-{label}'
     sources = (
         (replay, replay_pin),
         (f'{session}/notices', notice_pin),
@@ -52,5 +61,6 @@ def bundle(label: str, host: str, runtime: Path, runtime_pin: str,
 
 
 if __name__ == '__main__':
-    label, host, runtime, runtime_pin, replay_pin, notice_pin = sys.argv[1:]
-    print(json.dumps(bundle(label, host, Path(runtime), runtime_pin, replay_pin, notice_pin), sort_keys=True))
+    label, host, runtime, runtime_pin, replay_pin, notice_pin, *workflow = sys.argv[1:]
+    print(json.dumps(bundle(label, host, Path(runtime), runtime_pin, replay_pin, notice_pin,
+                            workflow=workflow[0] if workflow else 'noaa'), sort_keys=True))

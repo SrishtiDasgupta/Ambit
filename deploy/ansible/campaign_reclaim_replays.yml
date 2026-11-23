@@ -1,0 +1,130 @@
+---
+- name: Preserve and relocate completed AMBIT replay caches
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    source_root: '{{ playbook_dir }}/../../temp'
+    caches:
+      white-lion-login:
+        - ambit-worker-profiles-ens-e003
+        - ambit-worker-profiles-ens-e004
+        - ambit-worker-profiles-noaa-rc001
+        - ambit-worker-profiles-noaa-ha104
+        - ambit-worker-profiles-noaa-hc004
+        - ambit-worker-profiles-noaa-ha103
+        - ambit-worker-profiles-noaa-ha102
+        - ambit-worker-profiles-noaa-ha101
+        - ambit-worker-profiles-cavity-screen-002
+      white-lion-node7:
+        - ambit-worker-profiles-traj-t001
+        - ambit-worker-profiles-heat-sh002
+        - ambit-worker-profiles-noaa-rc001
+        - ambit-worker-profiles-noaa-ha104
+        - ambit-worker-profiles-noaa-hc004
+        - ambit-worker-profiles-noaa-ha103
+        - ambit-worker-profiles-noaa-ha102
+        - ambit-worker-profiles-noaa-ha101
+        - ambit-worker-profiles-cavity-screen-002
+        - ambit-worker-profiles-noaa-rm001
+        - ambit-worker-profiles-noaa-rm002
+        - ambit-worker-profiles-noaa-rm003
+        - ambit-worker-profiles-noaa-rm004
+        - ambit-worker-profiles-noaa-rf006
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | difference(caches.keys() | list) | length == 0
+          - campaign_reclaim_apply is defined
+          - campaign_reclaim_batch | default('001') is match('^[0-9]{3}$')
+    - name: Identify received sealed archives
+      ansible.builtin.stat:
+        path: '{{ source_root }}/{{ item }}/sealed-inputs/{{ inventory_hostname }}.tar.gz'
+        checksum_algorithm: sha256
+      loop: '{{ caches[inventory_hostname] }}'
+      register: archives
+      delegate_to: localhost
+      become: false
+    - name: Select only archives that match their transported checksum
+      ansible.builtin.set_fact:
+        preserved: '{{ preserved | default([]) + [item.item] }}'
+      vars:
+        receipt_path: '{{ source_root }}/{{ item.item }}/sealed-inputs/{{ inventory_hostname }}.json'
+        receipt: '{{ lookup("file", receipt_path, errors="ignore") | default("{}" , true) | from_json }}'
+      loop: '{{ archives.results }}'
+      when:
+        - item.stat.isreg | default(false)
+        - receipt.get('archive', {}).get('sha256') == item.stat.checksum
+    - name: Inventory or relocate only the verified replay caches
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            import hashlib, json, os, shutil, socket, subprocess, sys
+            from pathlib import Path
+
+            apply, runs, batch = json.load(sys.stdin)
+            host = socket.gethostname()
+            source = Path("/var/lib/ambit/observer-sessions")
+            parent = Path("/nfshome")
+            label = "ambit-campaign-replay-cache-20261123-" + host
+            target = parent / (label if batch == "001" else label + "-" + batch)
+
+            def inventory(root):
+                hashes = {}
+                for path in sorted(root.rglob("*")):
+                    if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                        raise ValueError(f"unexpected cache member: {path}")
+                    if path.is_file():
+                        digest = hashlib.sha256()
+                        with path.open("rb") as stream:
+                            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                                digest.update(chunk)
+                        hashes[str(path.relative_to(root))] = digest.hexdigest()
+                return hashes
+
+            if any(os.path.lexists("/run/ambit-slurm-observer/" + n) for n in ("owner.json", "s")):
+                raise ValueError("observer active")
+            if apply and subprocess.check_output(["/usr/bin/squeue", "--noheader", "--format=%i"]).strip():
+                raise ValueError("scheduler queue active")
+            if source.stat().st_dev == parent.stat().st_dev:
+                raise ValueError("destination shares the observer filesystem")
+            candidates = {}
+            for run in runs:
+                name = "obs-replay-" + run.removeprefix("ambit-")
+                directory = source / name
+                if directory.is_dir() and not directory.is_symlink() and (directory / "capture-terminal.json").is_file():
+                    candidates[name] = sum(p.stat().st_blocks * 512 for p in directory.rglob("*") if p.is_file())
+            free = os.statvfs(source)
+            available = free.f_bavail * free.f_frsize
+            if apply and available + sum(candidates.values()) <= 1409286144:
+                raise ValueError("verified caches cannot restore the storage minimum")
+            if apply and candidates:
+                os.umask(0o077)
+                target.mkdir(mode=0o700)
+                manifest = {}
+                for name in candidates:
+                    original, copy = source / name, target / name
+                    manifest[name] = inventory(original)
+                    shutil.copytree(original, copy)
+                    if inventory(copy) != manifest[name] or inventory(original) != manifest[name]:
+                        raise ValueError("cache changed while it was being preserved")
+                with (target / "manifest.json").open("x") as stream:
+                    json.dump(manifest, stream, sort_keys=True)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                if any(os.path.lexists("/run/ambit-slurm-observer/" + n) for n in ("owner.json", "s")):
+                    raise ValueError("observer became active during preservation")
+                for name in manifest:
+                    shutil.rmtree(source / name)
+            free = os.statvfs(source)
+            print(json.dumps(dict(host=host, candidates=candidates, apply=apply, destination=str(target),
+                                  available_bytes=free.f_bavail * free.f_frsize)))
+        stdin: '{{ [campaign_reclaim_apply | bool, preserved | default([]), campaign_reclaim_batch | default("001")] | to_json }}'
+      register: status
+      changed_when: campaign_reclaim_apply | bool and (status.stdout | from_json).candidates | length > 0
+    - ansible.builtin.debug:
+        msg: '{{ status.stdout }}'

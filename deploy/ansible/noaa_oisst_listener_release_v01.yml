@@ -1,5 +1,5 @@
 ---
-- name: Stage pinned NOAA network and reader artifacts without activation
+- name: Stage pinned NOAA observer artifacts without activation
   hosts: login:compute
   gather_facts: false
   become: true
@@ -16,6 +16,7 @@
     listener_runtime: '{{ observer_listener_runtime | default(listener_temp + "/ambit-network-listener-peer-20261120-003-runtime.pyz") }}'
     listener_runtime_sha256: '{{ observer_listener_runtime_sha256 | default("d0758cab1a126e52df6756c44b675dd411cd1c1661ac09a20ba70279e70b3164") }}'
     listener_incoming: '/var/lib/ambit/deployment/slurm-observer/{{ observer_listener_stage_id }}'
+    listener_filesystem_scope: '{{ observer_listener_filesystem_scope | default(false) | bool }}'
 
   tasks:
     - name: Require the reviewed build and explicit staging scope
@@ -24,12 +25,13 @@
           - ansible_play_hosts_all | sort == listener_hosts | sort
           - listener_hosts | length == 5 or ((observer_listener_unix_path_context | default(false) | bool) and listener_hosts == ['white-lion-login'])
           - not (observer_listener_unix_path_context | default(false) | bool) or observer_listener_build_id is defined
+          - not listener_filesystem_scope or (listener_hosts | length == 5 and observer_listener_build_id is not defined and not (observer_listener_unix_path_context | default(false) | bool))
           - observer_listener_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - listener_build_id is match('^[a-z0-9-]{1,32}$')
           - listener_runtime_sha256 is match('^[0-9a-f]{64}$')
           - observer_listener_filesystem_ring_bytes is not defined or observer_listener_filesystem_ring_bytes | int == 16777216
-          - listener_build.host == 'white-lion-login'
-          - listener_build.rc == 0
+          - listener_filesystem_scope or listener_build.host == 'white-lion-login'
+          - listener_filesystem_scope or listener_build.rc == 0
           - listener_previous.schema_version == 'ambit.slurm-observer-release/v0.2'
           - listener_previous.release_id is match('^[0-9a-f]{64}$')
 
@@ -77,7 +79,7 @@
         mode: '0444'
         force: false
 
-    - name: Stage the exact native replacements and retain the prior observer profile
+    - name: Stage the protected candidate from the reviewed release and selected changes
       ansible.builtin.command:
         argv:
           - /usr/bin/python3.10
@@ -85,7 +87,7 @@
           - -S
           - -c
           - |
-            import hashlib, json, os, re, shutil, stat, subprocess, sys
+            import hashlib, json, os, shutil, stat, subprocess, sys
             from pathlib import Path
 
             incoming, reader_pin, host = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
@@ -110,15 +112,17 @@
                 raise ValueError('live plugstack disagrees with the reviewed previous release')
 
             artifacts = dict(prior['artifacts'], **{'runtime.pyz': reader_pin})
-            proof = dict(line.split('  ', 1)[::-1] for line in inputs['build'].splitlines() if '  ' in line)
-            build_id = inputs['build_id']
-            build_dir = Path('/nfshome/user_srishti/Ambit/Ambit/build') / (
-                'shutdown-diag-src-' + build_id) / 'build' / ('network-socket-subtree-' + build_id)
-            native = {'network_connect_shutdown_collector': 'ambit-network-shutdown-subtree-v01',
-                      'network_connect_shutdown_bpf': 'network_socket_shutdown_subtree.bpf.o'}
-            if inputs['replace_transfer']:
-                native.update(network_lifecycle_transfer_collector='ambit-network-transfer-subtree-v01',
-                              network_lifecycle_transfer_bpf='network_socket_transfer_subtree.bpf.o')
+            native = {}
+            if not inputs['filesystem_scope']:
+                proof = dict(line.split('  ', 1)[::-1] for line in inputs['build'].splitlines() if '  ' in line)
+                build_id = inputs['build_id']
+                build_dir = Path('/nfshome/user_srishti/Ambit/Ambit/build') / (
+                    'shutdown-diag-src-' + build_id) / 'build' / ('network-socket-subtree-' + build_id)
+                native.update(network_connect_shutdown_collector='ambit-network-shutdown-subtree-v01',
+                              network_connect_shutdown_bpf='network_socket_shutdown_subtree.bpf.o')
+                if inputs['replace_transfer']:
+                    native.update(network_lifecycle_transfer_collector='ambit-network-transfer-subtree-v01',
+                                  network_lifecycle_transfer_bpf='network_socket_transfer_subtree.bpf.o')
             budget = reader.stat().st_size
             for role in artifacts.keys() - {'runtime.pyz'}:
                 if role in native:
@@ -140,16 +144,40 @@
             recording = profile.get('recording_policy')
             if recording is not None and not set(recording['cpu_affinity']) <= os.sched_getaffinity(0):
                 raise ValueError('recording CPU affinity is unavailable')
+            filesystem_target = None
+            if inputs['preserve_filesystem_scope']:
+                if inputs['filesystem_scope'] or inputs['unix_path_context'] or not inputs['replace_transfer']:
+                    raise ValueError('unexpected socket-only stage options')
+                filesystem_target = Path(profile['filesystem_capture_cgroup'])
+                if profile.get('unix_socket_path_context') or inputs['ring']:
+                    raise ValueError('existing socket context or filesystem ring would change')
+            if inputs['filesystem_scope']:
+                scope_root = Path('/sys/fs/cgroup')
+                if host == 'white-lion-login':
+                    filesystem_target = scope_root / ('ambit-noaa-' + incoming.name)
+                    filesystem_target.mkdir(mode=0o755)
+                else:
+                    filesystem_target = scope_root / 'system.slice/slurmstepd.scope'
+                from src.ambit.slurm_observer_service import _directory
+                scope_fd = _directory(filesystem_target, 0)
+                os.close(scope_fd)
+                from src.ambit.filesystem_channel_runtime_linux import (
+                    FilesystemChannelLinuxSystem, FilesystemChannelLinuxSystemConfiguration,
+                )
+                FilesystemChannelLinuxSystem(FilesystemChannelLinuxSystemConfiguration(
+                    Path(profile['cgroup_probe']))).cgroup_id(filesystem_target)
             receipt = stage_release(incoming, _BASE, artifacts, storage_policy=profile['storage'],
                 recording_policy=recording, maximum_seconds=profile['maximum_seconds'],
-                unix_socket_path_context=inputs['unix_path_context'],
+                unix_socket_path_context=profile.get('unix_socket_path_context', False) if inputs['filesystem_scope'] else inputs['unix_path_context'],
+                filesystem_capture_cgroup=str(filesystem_target) if filesystem_target else None,
                 filesystem_ring_capacity_bytes=inputs['ring'] or profile.get('filesystem_ring_capacity_bytes'))
             print(json.dumps(receipt, sort_keys=True))
           - '{{ listener_incoming }}'
           - '{{ listener_runtime_sha256 }}'
           - '{{ inventory_hostname }}'
-        stdin: '{{ {"previous": listener_previous, "build": listener_build.stdout, "build_id": listener_build_id,
+        stdin: '{{ {"previous": listener_previous, "build": ("" if listener_filesystem_scope else listener_build.stdout), "build_id": listener_build_id,
                     "replace_transfer": (observer_listener_build_id is defined),
+                    "filesystem_scope": listener_filesystem_scope, "preserve_filesystem_scope": (observer_preserve_filesystem_scope | default(false) | bool),
                     "unix_path_context": (observer_listener_unix_path_context | default(false) | bool),
                     "ring": (observer_listener_filesystem_ring_bytes | default(0) | int)} | to_json }}'
       register: listener_staged

@@ -1,0 +1,66 @@
+---
+- name: Run the frozen cavity screen or fixed matrix with private verification
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    local_run: '{{ playbook_dir }}/../../temp/{{ ambit_profiles_id }}'
+    cavity_plan: '{{ lookup("ansible.builtin.file", local_run + "/plan.json") | from_json }}'
+    release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_stage_id + "-white-lion-login.json") | from_json }}'
+    activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_id + "-white-lion-login.json") | from_json }}'
+    driver: '{{ lookup("ansible.builtin.file", playbook_dir + "/files/cavity_fixed_v01.py", rstrip=false) }}'
+    cavity_run_labels:
+      screen: ambit-worker-profiles-cavity-screen-002
+      matrix: ambit-worker-profiles-cavity-matrix
+      restart-check: ambit-worker-profiles-cavity-restart-check
+  tasks:
+    - name: Require the frozen plan and the active scoped observer
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - cavity_plan.mode in cavity_run_labels
+          - ambit_profiles_id == cavity_run_labels[cavity_plan.mode]
+          - cavity_plan.observer_stage == observer_session_stage_id
+          - observer_session_id == ('obs-live-' + (ambit_profiles_id | regex_replace('^ambit-', '')))
+          - activation.all_hosts_activated | bool
+          - activation.release_id == release.release_id
+          - release.capture_profile.filesystem_capture_cgroup == ('/sys/fs/cgroup/ambit-noaa-' + observer_session_stage_id)
+
+    - name: Execute the immutable fixed assignments once
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ driver }}'
+          - '{{ ambit_profiles_id }}'
+          - '{{ release.capture_profile.filesystem_capture_cgroup }}'
+        expand_argument_vars: false
+        stdin: >-
+          {{ {'plan': cavity_plan, 'sources': {'driver.py': driver,
+              'worker.py': lookup('ansible.builtin.file', playbook_dir + '/files/cavity_worker_v01.py', rstrip=false),
+              'mount_probe.py': lookup('ansible.builtin.file', playbook_dir + '/files/lammps_profile_worker_v01.py', rstrip=false),
+              'petsc.options': lookup('ansible.builtin.file', playbook_dir + '/files/cavity_petsc_options_v01.txt', rstrip=false),
+              'reference.csv': lookup('ansible.builtin.file', playbook_dir + '/files/cavity_ghia_re400_v01.csv', rstrip=false),
+              'profile.py': lookup('ansible.builtin.file', playbook_dir + '/../../src/ambit/worker_execution_profiles.py', rstrip=false),
+              'checker.py': lookup('ansible.builtin.file', playbook_dir + '/../../src/ambit/cavity_qualification.py', rstrip=false)}} | to_json }}
+      async: 12000
+      poll: 5
+      register: cavity_result
+      failed_when: false
+
+    - name: Preserve the fixed run evidence before applying the safety gate
+      ansible.builtin.copy:
+        content: '{{ {"rc": cavity_result.rc, "stdout": cavity_result.stdout, "stderr": cavity_result.stderr} | to_nice_json }}'
+        dest: '{{ local_run }}/fixed-execution.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require verified preflight and resolved submission state
+      ansible.builtin.assert:
+        that: cavity_result.rc == 0
+        fail_msg: 'Inspect the fixed run evidence and Slurm receipts before any further submissions.'

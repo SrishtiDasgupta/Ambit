@@ -241,7 +241,7 @@ class CaptureStorage:
 
     def start_reader(self, channel: str, descriptor: int, collector_pid: int,
                      *, progress_check: Callable[[], None]) -> None:
-        from .slurm_observer_capture import _NETWORK
+        from .slurm_observer_capture import _NETWORK, source_capture_scope
         profile, binding = self.profile, self.binding
         directory = self.destination / channel
         role = {'process': 'process_collector', 'success': 'successful_exec_collector',
@@ -252,12 +252,13 @@ class CaptureStorage:
         if channel == 'filesystem':
             names.append('runtime-provenance.json')
         metadata = {name: hashlib.sha256(read_bytes(directory / name, self.uid)).hexdigest() for name in names}
+        target_path, target_id = source_capture_scope(profile, binding, channel)
         expectation = dict(source_host=binding['source_host'], boot_id=binding['boot_id'],
             cluster_name=profile['cluster_name'], collector_pid=collector_pid,
-            collector_sha256=profile[role + '_sha256'], target_cgroup_id=binding['target_cgroup_id'],
+            collector_sha256=profile[role + '_sha256'], target_cgroup_id=target_id,
             bpf_sha256=profile[role.removesuffix('_collector') + '_bpf_sha256'],
             capture_profile_sha256=hashlib.sha256(_canonical(profile)).hexdigest(),
-            target_cgroup_path=profile['capture_cgroup'],
+            target_cgroup_path=target_path,
             producer_instance_id=binding['producer_instance_id'] if channel == 'success' else None)
         config = dict(schema_version='ambit.observer-recording-configuration/v0.1', channel=channel,
             session_id=binding['session_id'], expectation=expectation, metadata=metadata,

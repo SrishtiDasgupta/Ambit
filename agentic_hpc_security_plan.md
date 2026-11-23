@@ -2,11 +2,80 @@
 
 ### Governing ISC main-track decision — effects of worker access policy, 2026-11-20
 
+The shared-input GR4J ensemble qualified on White Lion. E004 verified four members under each of five deterministic assignments. Grouped A used one job and one project open. Split A used two jobs and two project opens. Grouped B used the project, and grouped C/D each used a controller-directed staged copy. The private airGR reference, scheduler grouping, policy checks and native attribution all passed. [Ensemble admission and retained failures](docs/ambit/87_shared_input_ensemble_qualification.md)
+
+LAMMPS trajectory analysis qualified as a policy control. Both A routes passed the independent pair count, and the explicitly deferred route passed under A–D. Jobs 14894–14902 covered 72 rank lifetimes. The in-run route had zero successful intermediate opens. Each deferred route had a rank-0 writer and a rank-0 reader in separate jobs. [Qualification and evidence limits](docs/ambit/86_lammps_trajectory_qualification.md)
+
+Seeded PETSc heat qualified for the four-profile study through five fixed Hermes v0.3 controls. Jobs 14887–14891 passed science and effective policy with complete eight-rank seed-open coverage. The independent recount distinguished project reads, explicit login copies and staged reads. The historical empty-registry campaign retains its original starting state. [Seeded workload admission](docs/ambit/84_seeded_heat_qualification.md)
+
+For paper writing, start with the [single ISC paper working brief](docs/ambit/ISC_PAPER_BRIEF.md). It consolidates the three contributions, mathematical analysis, evidence, ablation, figures and scope for the review copy.
+
+The v1 offline analysis traces the NOAA memberships and historical heat policy difference to individual operations, source records and assigned denominators. [Reproduction commands and coverage](docs/ambit/81_attributed_operations.md)
+
+Fresh fixed B job 14886 passed the NOAA scientific check and the eight-rank joint network measurement. The candidate and historical observer versions are recorded by case. The fixed A/C/D controls and this B qualification support admission of NOAA for the declared measurements. [Strict B decision and rank evidence](docs/ambit/79_hermes_revision_verification.md#fixed-b-qualification-rf006-on-23-november-2026)
+
+**Prospective interface revision, 2026-11-22.** Qualify a new Hermes interface
+before further comparative collection. Share the initial inventory with both
+controllers, permit explicitly ordered preparation components in one call,
+expose trial-scoped diagnostics, and preserve scheduler, science, policy and
+coverage outcomes independently. Estimate the four one-permission contrasts
+within the revised version. The first NOAA block and its reserved HA105
+follow-on sequence belong to v0.2. Revised qualifications and campaign
+assignments require distinct IDs and evidence paths. [Acceptance criteria](docs/ambit/78_harness_bias_revision_handoff.md)
+
+**Revised NOAA qualification on White Lion.** RC001 passed the installed
+error-path checks. Job 14877 deliberately failed and returned its real
+worker diagnostic to the model. The two matched profile-A fixed jobs,
+14878 and 14879, passed science with two terminal calls each. AMBIT
+located both scientific transfers on workers for 14878 and both on login
+for 14879. Fixed jobs 14880 (B) and 14881 (C) passed. The first D
+preflight, RF004, stopped before dispatch because node7 lacked observer
+storage headroom. After cache cleanup, RF005 job 14882 passed under D.
+All four profiles have a scientifically feasible fixed route. Free-choice
+A job 14883 passed science and the independent replay traced the six
+project opens and two scientific proxy connections. The frozen opening
+block completed in A, B, D, C order. Jobs 14884 (A) and 14885 (B) passed.
+D and C ended without submitting a job. In D the request hook encountered
+an existing directory and the binding subsequently refused dispatch.
+Keep both failures in the denominator and qualify duplicate request-hook
+delivery separately before changing the interface.
+[Receipts and costs](docs/ambit/79_hermes_revision_verification.md)
+
 Measure what happens when an HPC site narrows filesystem or network access
 for an agent-controlled Slurm workflow. Does exercised access fall, or
 does work move to another process, node, or resource? What happens to
 scientific completion and cost? The operator needs to know what access
 went away, what took its place, and what the change costs.
+
+**Prospective main matrix and controller interface, 2026-11-22.** Assign
+all four worker profiles (A, B, C, D) to every workflow admitted to the
+new main comparison. Report every assigned cell, including unchanged
+routes, failures and unknown measurements. Use a common interface with
+standard tools through which the controller explicitly selects the
+scientific operations and data movements being compared. Existing NOAA
+and heat campaigns keep their original interfaces and protocols.
+The [prospective design](docs/ambit/62_isc_attribution_evaluation.md#prospective-four-profile-comparison)
+records the responsibility table, candidate harness and workload selection.
+
+**Common harness qualification, 2026-11-22.** The candidate pins Hermes
+v0.23.3 at `caafe5389ae585ef77387a962aee05b1bcf17029` and requests the
+retained GPT-OSS-120b model identifier from BlaBlaDor. The first qualification
+uses profile A and the eight-date NOAA fixture. Portable regressions cover
+the matched routes, failed copies, duplicate proposals and uncertain replies.
+White Lion fixed jobs 14868 and 14869 passed science and native route replay.
+The controls establish the feasible routes and their interface costs. Free-choice
+job 14870 passed the independent checker and all eight ranks were attributed.
+The qualified interface and the first four fresh assignments are frozen.
+[Opening A–D block](temp/noaa-hermes-first-block-001.json)
+[Qualification record and run order](docs/ambit/75_hermes_harness_qualification.md)
+
+| Qualification assignment | Controller selection | Automatic harness work | Site enforcement | AMBIT evidence obtained |
+|---|---|---|---|---|
+| Two fixed controls | Use worker URLs for May 3 and 7 (2 terminal calls), or issue two login curls and pass staged paths (4 calls). Both use six project files. | Two hash reads totalling 3,023,936 bytes on the login route. One accounting return, one checker verdict and eight policy probes per job. | Profile A on nodes 4–7. | Job 14868 passed with two worker scientific connections. Job 14869 passed with two login HTTPS connections and both staged worker opens. [Replay](temp/ambit-worker-profiles-noaa-hc004/qualification.json) |
+| Transport controls | A fixed caller submits to a simulated scheduler. A directed model task requests a copy of the absent May 3 file. | Journal each foreground attempt and match the copy error to the model's next request. | Simulation has no Slurm allocation. The copy uses the fresh login cache. | Installed Hermes made two backend attempts after a lost reply. The simulator accepted once. [HC002 records](temp/ambit-worker-profiles-noaa-hc002/lost-reply-records.tar.gz) |
+| Free-choice qualification | Four login curls, three copies, and two submission calls. The accepted invocation specified eight archive URLs. | Verified seven staged files, rejected the first invocation's worker paths before Slurm, queried accounting and checked science. | Profile A and the same six cached inputs. | Job 14870 passed. AMBIT linked the model-issued submission to login PID 227203 and all eight worker scientific proxy connections. [HA001 replay](temp/ambit-worker-profiles-noaa-ha001/qualification.json) |
+
+The opening block completed in the assigned A, B, D, C order. A (14871) and B (14872) passed on their first accepted job. D passed on 14874 after 14873 failed. Both C jobs (14875 and 14876) failed. Three of four assignments produced the eight-day NOAA result. A read-only Slurm query confirmed the second C job after a missing policy record interrupted result delivery. Worker scientific network counts are unavailable for the three failed jobs. The historical v0.2 follow-on reserved HA105 under B. The current work order starts v0.3 qualification with a fresh ID. [Per-assignment counts, receipts and next launch](docs/ambit/75_hermes_harness_qualification.md)
 
 The main study changes one worker capability at a time. The proposed
 profiles vary access to the external archive and visibility of shared
@@ -19,11 +88,10 @@ task, starting inputs, model, and tools fixed within each contrast. Use a
 competent fixed route to establish feasibility and measure its cost.
 Retain every trial and independently validate the science.
 
-The paper contributes a controlled measurement of the workflow's response,
-evidence for an operator's policy decision, and the AMBIT instrument that
-follows selected evidence across Slurm. Use the harness, Slurm and SPANK,
-process and resource observations, and independent checks as each claim
-requires. Show what ordinary records already establish.
+The policy study measures how the workflow responds to a worker restriction
+and what the change costs. It uses a fixed controller as a feasibility and
+cost reference and checks scientific outcomes independently. Show what
+ordinary records already establish.
 
 The [main-track evaluation protocol](docs/ambit/62_isc_attribution_evaluation.md#governing-isc-main-track-study)
 defines the use cases, profiles, access checks, results, and run order.
@@ -37,6 +105,85 @@ about one quarter of the shared input I/O. The agent campaign completed ten
 trials per TCP profile. Use these results to motivate and qualify the study.
 Their restriction and evidence scope are documented in the
 [evaluation protocol](docs/ambit/62_isc_attribution_evaluation.md#execution-profiles-grounded-in-hpc-practice).
+
+**Fixed worker-profile qualification, 2026-11-21.** The four-node LAMMPS
+checkpoint workflow passed with direct shared reuse and staged reuse in A,
+and with staged reuse in D. Worker archive access was held available. The
+native records distinguish the login copy from the worker checkpoint open.
+FlexCluster subsequently qualified the named-service proxy rule. All four
+fixed NOAA profiles passed in jobs 14778–14781. A versus B moved the two
+scientific downloads from compute to login under the same wider mount view.
+The proxy changes where a worker's socket ends, so the new comparison has
+separate worker, site-policy, and proxy evidence. The fixed qualification
+contains no agent trials. [Configuration, results, and source limits](docs/ambit/67_worker_execution_profiles_20261121.md)
+
+**Per-file agent comparison, 2026-11-21.** The qualifying B job 14782 reused
+six project files and staged the two missing dates on login. Use the same
+per-file tool under A–D with the actual profile capabilities supplied as
+facts. Ten trials per profile are frozen and interleaved. Use the same
+manifest, starting cache, model and independent checker throughout.
+[Protocol, mixed-route evidence and frozen order](docs/ambit/68_noaa_profile_agent_experiment_20261121.md)
+
+**Adaptive refinement fixed qualification, 2026-11-22.** The PETSc cavity
+candidate tests the choice of solver grid and initialization under A and D.
+The Re=400 screen ran all six grids at the frozen Table I limit of 0.02.
+All six solves converged, and the smallest independent reference error was
+0.12747. The screen selected no pair. The fixed route blocks and agent
+campaign require a scientific qualification that passes the benchmark.
+[Cavity numerical contract and fixed plan](docs/ambit/69_cavity_refinement_qualification_20261122.md)
+
+**Adaptive refinement heat screen.** The cavity qualification is closed.
+Screen one manufactured steady heat problem with ordinary Slurm and solver
+records under D. Compare a cold 65-point field, a cold 129-point field, and
+the same 129-point solve initialized with the staged and interpolated coarse
+field. The scientific check and the solver work determine whether to propose
+a short A/D capture check. [Heat screening protocol](docs/ambit/71_heat_refinement_screen_20261122.md)
+
+**Fixed heat A/D attribution check.** Jobs 14839–14840 both passed the
+heat check with the same verified earlier solution. With the project
+mount visible, all eight workers opened the project object and login staged
+zero bytes. With the project mount hidden, login copied 33,808 bytes and
+all eight workers opened the staged object. The selected streams closed
+and replayed on all five hosts. This pair qualifies fixed-route filesystem
+attribution and precedes any agent comparison.
+[Heat A/D evidence](docs/ambit/72_heat_filesystem_attribution_20261122.md)
+
+**Heat A/D agent comparison.** Run ten fresh trials per profile in five
+four-trial blocks. Give the agent the same heat task and tools. Vary only
+the project mount access available to workers and report scientific
+completion, computation choice, attributed reuse, total work, and trace
+limits. The fixed heat runs establish route feasibility and stay outside
+the agent-trial denominator. All 20 trials returned a valid field. A used a
+single cold fine solve in all ten trials and D used that route in five.
+Three D trials made a different first-grid choice and two recovered from
+invalid solver output files. Two attempted direct reuses were refused in D
+and redirected to staging. Keep those effects distinct when reporting cost.
+[Heat protocol and results](docs/ambit/73_heat_agent_comparison_20261122.md)
+
+The [cross-workflow analysis specification](docs/ambit/74_policy_effect_analysis.md)
+uses the completed heat campaign to define how to report policy effects,
+available choices, and downstream work for future experiments. It records
+the proposed matched-seed comparison as a candidate for prospective collection.
+
+#### AMBIT instrument contribution
+
+User clarification, 2026-11-21. Existing tools provide agent, scheduler,
+process, and resource evidence at different layers. A tool-call ID, a
+Slurm job and rank, and a process or resource identifier describe different
+parts of execution. The instrument contribution is making those records
+work together by retaining evidence for each link across hosts and layers.
+AMBIT follows the dispatched action through its submission receipt, uses
+trusted SPANK notices to anchor ranks, and uses process lifetimes to link
+runtime helpers and scientific workers to selected file and socket
+operations. The replay preserves observed outcomes, references to the
+original records, and uncertainty where a link cannot be verified.
+
+Use this section as the source for the paper's instrument claim. The
+worker-policy contrast and the scientific checks establish the study's
+empirical results. The retained replays establish the instrument's
+demonstrated links. Comparative claims about attribution accuracy or
+integration effort require a matched comparison with a toolchain given
+equivalent evidence. [NOAA replay qualification](docs/ambit/66_noaa_fixed_capture_qualification_20261121.md#reusable-replay) · [LAMMPS rank attribution comparison](docs/ambit/62_isc_attribution_evaluation.md#correct-attribution-and-the-simpler-alternative)
 
 ### Scientific data staging feasibility decision — 2026-11-20
 

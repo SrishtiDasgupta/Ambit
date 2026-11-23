@@ -142,6 +142,27 @@ def test_v03_receive_may_preserve_an_explicitly_absent_peer() -> None:
     assert decoded.remote_endpoint is None
 
 
+@pytest.mark.parametrize("operation", (NetworkOperation.SEND, NetworkOperation.RECEIVE))
+def test_unix_seqpacket_transfers_keep_transport_and_message_result(operation):
+    from src.ambit.network_socket_record_decoder import decode_network_socket_record, encode_network_socket_path_record
+
+    transport = NetworkTransport("unix-seqpacket")
+    peer = NetworkSocketEndpoint(NetworkAddressFamily.UNIX, transport, b"", None, NetworkUnixAddressType.UNNAMED, False)
+    for count, error in [(1, 0), (0, 0), (None, 11)]:
+        value = record(operation=operation, transport=transport, remote_endpoint=peer,
+                       bytes_transferred=count, result_errno=error)
+        for wire in (encode_network_socket_operation_record_v03(value), encode_network_socket_path_record(value)):
+            decoded = decode_network_socket_record(wire)
+            assert decoded == value
+            event = decoded.to_network_socket_event(
+                sensor_instance_id="network-sensor:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", sequence=1)
+            assert event.remote_endpoint.transport is transport and event.bytes_transferred == count and event.errno == error
+    with pytest.raises(ValueError):
+        replace(ipv4(41000), transport=transport)
+    with pytest.raises(ValueError):
+        record(operation=NetworkOperation.RECEIVE, transport=transport, remote_endpoint=None, bytes_transferred=1)
+
+
 @pytest.mark.parametrize(
     "operation",
     (

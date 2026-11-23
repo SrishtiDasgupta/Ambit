@@ -1,0 +1,115 @@
+---
+- name: Stage the isolated filesystem attribution release for heat workflows
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    heat_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    local_temp: '{{ playbook_dir }}/../../temp'
+    heat_stage_revision: '001'
+    heat_stage: 'obs-stage-20261122-heat-fs-{{ heat_stage_revision }}'
+    incoming: '/var/lib/ambit/deployment/slurm-observer/{{ heat_stage }}'
+    heat_base: '{{ "obs-stage-20261122-heat-fs-002" if heat_stage_revision == "ag-v01" else "obs-stage-20261121-worker-profiles-001" }}'
+    old_release: '{{ lookup("ansible.builtin.file", local_temp + "/" + heat_base + "-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - name: Require the exact host scope and retained native artifact inventory
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == heat_hosts | sort
+          - old_release.capture_profile.schema_version == 'ambit.slurm-observer-capture-profile/v0.4'
+          - heat_stage_revision in ['001', '002', 'ag-v01']
+
+    - name: Reserve a fresh admin-owned incoming directory
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, '-m', '0700', '{{ incoming }}']
+
+    - name: Copy the pinned Python capture runtime alone
+      ansible.builtin.copy:
+        src: '{{ local_temp }}/ambit-heat-fs-qualification/runtime.pyz'
+        dest: '{{ incoming }}/runtime.pyz'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+
+    - name: Check installed native pins and stage a separate release and storage plan
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            from hashlib import sha256
+            import json, os, stat, sys
+            from pathlib import Path
+            spec = json.load(sys.stdin)
+            incoming = Path(spec['incoming'])
+            runtime = incoming / 'runtime.pyz'
+            if spec['host'] != os.uname().nodename or sha256(runtime.read_bytes()).hexdigest() != spec['runtime_sha256']:
+                raise ValueError('unexpected heat capture host or incoming runtime')
+            sys.path.insert(0, str(runtime))
+            from src.ambit.slurm_observer_capture import FILESYSTEM_ATTRIBUTION, _file
+            from src.ambit.slurm_observer_release import stage_release, verify_release
+            parent = Path('/opt/ambit/slurm-observer')
+            prior = parent / spec['old_release']['release_id']
+            base = verify_release(prior)
+            if base != spec['old_release']:
+                raise ValueError('retained native bundle changed')
+            for path, floor in (('/var/lib/ambit', 1409286144), ('/nfshome', 1073741824)):
+                v = os.statvfs(path)
+                if v.f_bavail * v.f_frsize <= floor:
+                    raise ValueError(f'insufficient available observer storage at {path}')
+            pins = dict(base['artifacts'])
+            pins['runtime.pyz'] = spec['runtime_sha256']
+            for name in pins:
+                if name == 'runtime.pyz':
+                    continue
+                payload = _file(prior / name, 0, read=True)
+                if sha256(payload).hexdigest() != pins[name]:
+                    raise ValueError('native binary staged under the wrong pin')
+                with (incoming / name).open('xb') as out:
+                    out.write(payload)
+                    os.fchmod(out.fileno(), 0o444)
+            profile = base['capture_profile']
+            scope = Path(profile['filesystem_capture_cgroup'])
+            if spec['host'] == 'white-lion-login':
+                scope = Path('/sys/fs/cgroup') / ('ambit-noaa-' + spec['stage'])
+                scope.mkdir(mode=0o755)
+            info = scope.lstat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+                raise ValueError('trusted filesystem workload scope is absent or unsafe')
+            revision = spec['revision']
+            tag = 'obs-heat-20261122-' + revision + '-' + spec['host']
+            spool = Path('/var/lib/ambit/storage-qualification') / tag
+            archive = Path('/nfshome') / tag
+            if spool.exists() or archive.exists():
+                raise ValueError('heat spool or archive would reuse previous evidence')
+            storage = dict(profile['storage'], spool=str(spool), archive=str(archive))
+            if revision in ('002', 'ag-v01'):
+                storage.update(workers=1, worker_stop_seconds=30)
+            if revision == 'ag-v01' and (profile['source_selection'] != FILESYSTEM_ATTRIBUTION
+                    or profile['maximum_seconds'] != 180):
+                raise ValueError('agent observer must inherit the qualified heat profile')
+            receipt = stage_release(incoming, parent, pins, storage_policy=storage,
+                filesystem_capture_cgroup=str(scope), filesystem_ring_capacity_bytes=profile.get('filesystem_ring_capacity_bytes'),
+                recording_policy=profile.get('recording_policy'),
+                maximum_seconds=9000 if revision == 'ag-v01' else 180, source_selection=FILESYSTEM_ATTRIBUTION)
+            print(json.dumps(receipt, sort_keys=True))
+        stdin: >-
+          {{ {'host': inventory_hostname, 'incoming': incoming, 'old_release': old_release, 'stage': heat_stage,
+              'revision': heat_stage_revision,
+              'runtime_sha256': lookup('ansible.builtin.file', local_temp + '/ambit-heat-fs-qualification/runtime.sha256') | trim} | to_json }}
+        chdir: /
+      register: heat_staged
+
+    - name: Preserve each immutable candidate receipt
+      ansible.builtin.copy:
+        content: '{{ heat_staged.stdout | from_json | to_nice_json }}'
+        dest: '{{ local_temp }}/{{ heat_stage }}-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

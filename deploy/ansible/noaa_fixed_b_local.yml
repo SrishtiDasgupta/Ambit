@@ -1,0 +1,43 @@
+---
+- name: Verify or freeze the prospective fixed B assignment on the controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    repo: '{{ playbook_dir }}/../..'
+    study_python: /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - b_action in ['test','preview','freeze','publish','verify-and-publish']
+          - b_run is match('^ambit-worker-profiles-noaa-rf[0-9]{3}$')
+    - name: Exercise the real binding and phase coverage checks
+      when: b_action in ['test','verify-and-publish']
+      ansible.builtin.command:
+        chdir: '{{ repo }}'
+        argv: ['{{ study_python }}','-B','-m','pytest','-p','no:cacheprovider','-q','tests/ambit/test_noaa_fixed_b_qualification.py','tests/ambit/test_hermes_revision.py']
+      register: suite
+      changed_when: false
+    - ansible.builtin.debug:
+        var: suite.stdout
+      when: b_action in ['test','verify-and-publish']
+    - name: Preview or freeze with passing matched A as reference
+      when: b_action in ['preview','freeze']
+      ansible.builtin.command:
+        chdir: '{{ repo }}'
+        argv: "{{ [study_python,'-B','scripts/prepare_hermes_revision.py',b_run,'feasible','B','--qualification','temp/ambit-worker-profiles-noaa-rf001/qualification-v03.json','--previous-stage',b_previous,'--previous-session',b_session,'--target-stage',b_stage] + (['--preview'] if b_action=='preview' else ['--preview-sha256',b_preview_sha256]) }}"
+      register: prepared
+    - ansible.builtin.debug:
+        var: prepared.stdout
+      when: b_action in ['preview','freeze']
+    - name: Derive strict B verification and detached paper analysis
+      when: b_action in ['publish','verify-and-publish']
+      ansible.builtin.command:
+        chdir: '{{ repo }}'
+        argv: ['{{ study_python }}','-B','-m','src.ambit.noaa_fixed_b_result','temp/{{ b_run }}','--output','temp/{{ b_run }}/{{ b_output }}']
+      register: publication
+    - ansible.builtin.debug:
+        var: publication.stdout
+      when: b_action in ['publish','verify-and-publish']

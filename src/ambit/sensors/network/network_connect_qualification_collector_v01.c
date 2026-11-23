@@ -276,7 +276,8 @@ static int valid_v03_endpoint(
             || (transport == 4U && kind == 6U))
         && (kind_and_flags & 0x8000U) == 0U && port == 0U && length == 10U)
         return zero_tail(address, length, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
-    if (family != 1U || (transport != 1U && transport != 2U) || port != 0U)
+    if (family != 1U || (transport != 1U && transport != 2U
+            && transport != AMBIT_UNIX_SEQPACKET_TRANSPORT_V01) || port != 0U)
         return 0;
     if (kind == 4U && (kind_and_flags & 0x8000U) == 0U && length == 0U)
         return zero_tail(address, 0U, AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03);
@@ -314,7 +315,8 @@ static int valid_record(
     } else if (path->mount_namespace_inode == 0U || path->socket_inode == 0U
         || path->directory_inode == 0U || path->socket_mount_id == 0U
         || path->directory_mount_id == 0U || path->lookup_boot_ns > record->exit_boot_ns
-        || record->transport_protocol != 1U || record->remote_address_family != 1U
+        || (record->transport_protocol != 1U && record->transport_protocol != AMBIT_UNIX_SEQPACKET_TRANSPORT_V01)
+        || record->remote_address_family != 1U
         || record->remote_endpoint_kind != AMBIT_NETWORK_SOCKET_ENDPOINT_PATHNAME_V03
         || record->record_type != AMBIT_COLLECTOR_RECORD_TYPE
         || (record->operation == 3U && path->lookup_boot_ns < record->entry_boot_ns)
@@ -371,13 +373,16 @@ static int valid_record(
             || record->transport_protocol == 1U
             || record->transport_protocol == 2U
             || record->transport_protocol == 3U
-            || record->transport_protocol == 4U)
+            || record->transport_protocol == 4U
+            || (record->transport_protocol == AMBIT_UNIX_SEQPACKET_TRANSPORT_V01
+                && record->operation != 8U && (record->operation != 6U || record->remote_address_family == 1U)))
         /* connect selects a peer for datagram sockets too. It does not
          * imply a stream handshake or a populated local endpoint. */
         && ((record->operation != 2U
                 && record->operation != 4U && record->operation != 7U)
             || record->transport_protocol == 6U
             || record->transport_protocol == 1U
+            || record->transport_protocol == AMBIT_UNIX_SEQPACKET_TRANSPORT_V01
             || record->record_type == AMBIT_NETWORK_SOCKET_PEERLESS_FAILURE_RECORD_V01)
         && ((record->operation == 1U || record->operation == 2U)
             ? (valid_v03_endpoint(record->local_address_family,
@@ -757,6 +762,28 @@ static int clean_result(
 }
 
 #if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
+static void report_unsupported_types(int descriptor, ambit_collector_u64 total)
+{
+    struct ambit_unsupported_socket_type_v01 current, next;
+    unsigned reported = 0U;
+
+    if (total == 0U)
+        return;
+    while (descriptor >= 0 && reported < AMBIT_UNSUPPORTED_TYPE_EXAMPLES
+            && bpf_map_get_next_key(descriptor, reported ? &current : NULL, &next) == 0) {
+        (void)fprintf(stderr, "%s: unsupported-type family=%u type=%u protocol=%u operation=%u "
+            "tgid=%u tid=%u cgroup_id=%llu entry_boot_ns=%llu\n",
+            AMBIT_COLLECTOR_NAME, (unsigned)next.family, (unsigned)next.socket_type,
+            (unsigned)next.protocol, (unsigned)next.operation, (unsigned)next.tgid,
+            (unsigned)next.pid, (unsigned long long)next.cgroup_id, (unsigned long long)next.entry_boot_ns);
+        current = next;
+        reported++;
+    }
+    (void)fprintf(stderr, "%s: unsupported-type-summary total=%llu reported=%u unreported=%llu\n",
+        AMBIT_COLLECTOR_NAME, (unsigned long long)total, reported,
+        (unsigned long long)(total >= reported ? total - reported : 0U));
+}
+
 static void report_family_counts(int descriptor, const char *label)
 {
     ambit_collector_u16 current;
@@ -938,6 +965,7 @@ int main(int argc, char **argv)
     int events_fd;
 #if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
     int unsupported_families_fd = -1;
+    int unsupported_types_fd = -1;
     int connect_recovery_families_fd = -1;
     int connect_recovery_lengths_fd = -1;
     int peer_read_contexts_fd = -1;
@@ -1027,6 +1055,7 @@ int main(int argc, char **argv)
 #if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
     unsupported_families_fd = map_fd(object,
         "ambit_netop3_lifecycle_unsupported_families");
+    unsupported_types_fd = map_fd(object, "ambit_netop3_unsupported_types");
     connect_recovery_families_fd = map_fd(object,
         "ambit_netop3_lifecycle_connect_recovery_families");
     connect_recovery_lengths_fd = map_fd(object,
@@ -1212,6 +1241,7 @@ cleanup:
             (unsigned long long)counts.peer_endpoint_parse_failures);
 #if defined(AMBIT_COLLECTOR_HAS_V03_UNSUPPORTED_FAMILY_MAP)
         report_family_counts(unsupported_families_fd, "unsupported-family");
+        report_unsupported_types(unsupported_types_fd, counts.detail_unsupported_socket_type);
         report_family_counts(connect_recovery_families_fd,
             "connect-recovery-family");
         report_length_counts(connect_recovery_lengths_fd,

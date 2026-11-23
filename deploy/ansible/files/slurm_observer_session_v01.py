@@ -51,11 +51,14 @@ def session_plan(session_id: str, release: dict) -> dict:
         runtime_max = release['capture_profile']['maximum_seconds'] + stop_grace + 60
     bootstrap = 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(sys.argv.pop(1),run_name="__main__")'
     prefix = ['/usr/bin/python3.10', '-I', '-S', '-c', bootstrap, str(installed / 'runtime.pyz')]
+    notice_seconds = 7200
+    if release['capture_profile'].get('source_selection') == 'filesystem-attribution-v1':
+        notice_seconds = max(notice_seconds, release['capture_profile']['maximum_seconds'])
     commands = {
         'capture': prefix + ['src.ambit.slurm_observer_capture', '--profile', str(profile),
             '--profile-sha256', pin, '--session-id', session_id, '--output', str(root / 'capture')],
         'notices': prefix + ['src.ambit.slurm_observer_service', '--socket', str(SOCKET_PARENT / 's'),
-            '--output', str(root / 'notices'), '--maximum-bytes', '67108864', '--maximum-seconds', '7200'],
+            '--output', str(root / 'notices'), '--maximum-bytes', '67108864', '--maximum-seconds', str(notice_seconds)],
     }
     def quote(value):
         if '\n' in value or '\0' in value:
@@ -193,10 +196,15 @@ def check_ready(plan: dict, release: dict) -> dict:
     storage_ready = (json.loads(safe_read(root / 'capture/capture-ready.json', maximum=65536))
         if continuous else None)
     binding = json.loads(safe_read(root / 'capture/binding.json', maximum=65536))
-    roles = {'process': 'process_collector', 'success': 'successful_exec_collector',
+    all_roles = {'process': 'process_collector', 'success': 'successful_exec_collector',
              'filesystem': 'filesystem_collector', 'network-dns': 'network_dns_collector',
              'network-connect': 'network_connect_shutdown_collector',
              'network-transfer': 'network_lifecycle_transfer_collector'}
+    channels = tuple(all_roles)
+    if 'source_selection' in release['capture_profile']:
+        from src.ambit.slurm_observer_capture import capture_channels
+        channels = capture_channels(release['capture_profile'])
+    roles = {channel: all_roles[channel] for channel in channels}
     if (binding['session_id'] != plan['session_id'] or binding['source_host'] != os.uname().nodename
             or binding['boot_id'] != Path('/proc/sys/kernel/random/boot_id').read_text().strip()
             or binding['capture_cgroup'] != '/sys/fs/cgroup'
@@ -233,9 +241,21 @@ def check_ready(plan: dict, release: dict) -> dict:
         for pid in (*owners.values(), *binding['collector_pids'].values()):
             if sorted(os.sched_getaffinity(pid)) != desired:
                 raise ValueError('observer owner or collector CPU allowance disagrees')
-    return dict(session_id=plan['session_id'], owners=owners, collectors=children,
+    result = dict(session_id=plan['session_id'], owners=owners, collectors=children,
                 verification='setup-ready-not-source-semantic-qualification',
                 scientific_measurement=False)
+    if 'source_selection' in release['capture_profile']:
+        excluded = tuple(channel for channel in all_roles if channel not in roles)
+        executables = {Path(release['capture_profile'][all_roles[channel]]).name for channel in excluded}
+        for path in Path('/proc').glob('[0-9]*/exe'):
+            try:
+                executable = Path(os.readlink(path)).name.removesuffix(' (deleted)')
+            except (FileNotFoundError, ProcessLookupError, PermissionError):
+                continue
+            if executable in executables:
+                raise ValueError('excluded network collector is live on the host')
+        result.update(enabled_sources=list(channels), disabled_sources=list(excluded), excluded_network_collectors_live=False)
+    return result
 
 
 def verify_storage_ready(plan: dict, release: dict, binding: dict, checkpoint: dict, owner: int) -> None:
@@ -370,6 +390,22 @@ def cleanup(plan: dict, service_owner: tuple[int, int], *, restore: bool) -> dic
                 restored=restore, workload_signals_sent=0, evidence_retained=True)
 
 
+def verified_previous_release(root: Path, runtime_pin: str) -> dict:
+    archive = root / 'runtime.pyz'
+    if hashlib.sha256(safe_read(archive)).hexdigest() != runtime_pin:
+        raise ValueError('reviewed previous runtime pin disagrees')
+    # Releases can differ in their capture-profile formats. Use the reviewed
+    # verifier that published this manifest in a fresh interpreter.
+    verify = ('import json,sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); '
+              'from src.ambit.slurm_observer_release import verify_release; '
+              'print(json.dumps(verify_release(Path(sys.argv[2]))))')
+    result = json.loads(subprocess.check_output(
+        [sys.executable, '-I', '-S', '-B', '-c', verify, str(archive), str(root)], timeout=60))
+    if result['release_id'] != root.name or result['artifacts']['runtime.pyz'] != runtime_pin:
+        raise ValueError('reviewed previous release identity disagrees')
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=('prepare', 'ready', 'check', 'activate', 'rollback', 'stop'))
@@ -403,11 +439,7 @@ def main(argv: list[str] | None = None) -> int:
         previous=None
         if args.previous_release_id is not None:
             previous_root=Path('/opt/ambit/slurm-observer')/args.previous_release_id
-            if hashlib.sha256(safe_read(previous_root/'runtime.pyz')).hexdigest()!=args.previous_runtime_sha256:
-                raise ValueError('reviewed previous runtime pin disagrees')
-            previous=verify_release(previous_root)
-            if previous['artifacts']['runtime.pyz']!=args.previous_runtime_sha256:
-                raise ValueError('reviewed previous manifest/runtime disagrees')
+            previous=verified_previous_release(previous_root, args.previous_runtime_sha256)
         result = prepare(plan, release, service_owner,previous_release=previous)
     else:
         root = Path(plan['root'])

@@ -1,0 +1,253 @@
+{
+  "groups": [
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "agent": "ambit-worker-profiles-noaa-ha001/agent-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-ha001/bundle.json",
+      "group": "demonstration",
+      "historical": "hermes-v03-baseline-002/ha001.json",
+      "original": "ambit-worker-profiles-noaa-ha001/qualification.json",
+      "replay": "hermes-v03-baseline-002/ha001.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "agent": "ambit-worker-profiles-noaa-ha101/agent-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-ha101/bundle.json",
+      "campaign": "noaa-hermes-first-block-001.json",
+      "group": "comparison",
+      "historical": "hermes-v03-baseline-002/ha101.json",
+      "original": "ambit-worker-profiles-noaa-ha101/qualification.json",
+      "replay": "hermes-v03-baseline-002/ha101.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "agent": "ambit-worker-profiles-noaa-ha102/agent-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-ha102/bundle.json",
+      "campaign": "noaa-hermes-first-block-001.json",
+      "group": "comparison",
+      "historical": "hermes-v03-baseline-002/ha102.json",
+      "original": "ambit-worker-profiles-noaa-ha102/qualification.json",
+      "replay": "hermes-v03-attempts-002/ambit-worker-profiles-noaa-ha102.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "agent": "ambit-worker-profiles-noaa-ha103/agent-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-ha103/bundle.json",
+      "campaign": "noaa-hermes-first-block-001.json",
+      "group": "comparison",
+      "historical": "hermes-v03-baseline-002/ha103.json",
+      "original": "ambit-worker-profiles-noaa-ha103/qualification.json",
+      "replay": "hermes-v03-attempts-002/ambit-worker-profiles-noaa-ha103.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "agent": "ambit-worker-profiles-noaa-ha104/agent-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-ha104/bundle.json",
+      "campaign": "noaa-hermes-first-block-001.json",
+      "group": "comparison",
+      "historical": "hermes-v03-baseline-002/ha104.json",
+      "original": "ambit-worker-profiles-noaa-ha104/qualification.json",
+      "replay": "hermes-v03-attempts-002/ambit-worker-profiles-noaa-ha104.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "diagnostic": "ambit-worker-profiles-noaa-rc001/diagnostic-records.tar.gz",
+        "lost-reply": "ambit-worker-profiles-noaa-rc001/lost-reply-records.tar.gz",
+        "missing": "ambit-worker-profiles-noaa-rc001/missing-records.tar.gz",
+        "partial": "ambit-worker-profiles-noaa-rc001/partial-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-rc001/bundle.json",
+      "group": "diagnostic",
+      "replay": "ambit-worker-profiles-noaa-rc001/qualification-v03.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "login-fetch": "ambit-worker-profiles-noaa-rf001/login-fetch-records.tar.gz",
+        "worker-fetch": "ambit-worker-profiles-noaa-rf001/worker-fetch-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-rf001/bundle.json",
+      "group": "fixed-control",
+      "replay": "ambit-worker-profiles-noaa-rf001/qualification-v03.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "login-fetch": "ambit-worker-profiles-noaa-rf002/login-fetch-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-rf002/bundle.json",
+      "group": "fixed-control",
+      "replay": "ambit-worker-profiles-noaa-rf002/qualification-v03.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "agent": "ambit-worker-profiles-noaa-rm001/agent-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-rm001/bundle.json",
+      "campaign": "noaa-hermes-v03-block-001.json",
+      "group": "comparison",
+      "replay": "ambit-worker-profiles-noaa-rm001/qualification-v03.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "agent": "ambit-worker-profiles-noaa-rm002/agent-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-rm002/bundle.json",
+      "campaign": "noaa-hermes-v03-block-001.json",
+      "group": "comparison",
+      "replay": "ambit-worker-profiles-noaa-rm002/qualification-v03.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "agent": "ambit-worker-profiles-noaa-rm003/agent-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-rm003/bundle.json",
+      "campaign": "noaa-hermes-v03-block-001.json",
+      "correction": "hermes-rmcd-adapter-historical-replay.json",
+      "group": "comparison",
+      "replay": "hermes-v03-attempts-003/ambit-worker-profiles-noaa-rm003.json"
+    },
+    {
+      "adapter": "noaa-hermes/v1",
+      "archives": {
+        "agent": "ambit-worker-profiles-noaa-rm004/agent-records.tar.gz"
+      },
+      "bundle": "ambit-worker-profiles-noaa-rm004/bundle.json",
+      "campaign": "noaa-hermes-v03-block-001.json",
+      "correction": "hermes-rmcd-adapter-historical-replay.json",
+      "group": "comparison",
+      "replay": "ambit-worker-profiles-noaa-rm004/qualification-v03.json"
+    },
+    {
+      "adapter": "heat-fixed/v1",
+      "native": "ambit-worker-profiles-heat-002/attributed-operations.json",
+      "plan": "ambit-worker-profiles-heat-002/plan.json",
+      "receipt": "ambit-worker-profiles-heat-002/fixed-execution.json"
+    },
+    {
+      "adapter": "heat-campaign/v1",
+      "blocks": {
+        "ambit-worker-profiles-heat-ag21": {
+          "archive": "ambit-worker-profiles-heat-ag21/scientific-artifacts.tar.gz",
+          "receipt": "ambit-worker-profiles-heat-ag21/fixed-execution.json",
+          "replay": "ambit-worker-profiles-heat-ag21/block-replay.json"
+        },
+        "ambit-worker-profiles-heat-ag22": {
+          "archive": "ambit-worker-profiles-heat-ag22/scientific-artifacts.tar.gz",
+          "receipt": "ambit-worker-profiles-heat-ag22/fixed-execution.json",
+          "replay": "ambit-worker-profiles-heat-ag22/block-replay.json"
+        },
+        "ambit-worker-profiles-heat-ag23": {
+          "archive": "ambit-worker-profiles-heat-ag23/scientific-artifacts.tar.gz",
+          "receipt": "ambit-worker-profiles-heat-ag23/fixed-execution.json",
+          "replay": "ambit-worker-profiles-heat-ag23/block-replay.json"
+        },
+        "ambit-worker-profiles-heat-ag24": {
+          "archive": "ambit-worker-profiles-heat-ag24/scientific-artifacts.tar.gz",
+          "receipt": "ambit-worker-profiles-heat-ag24/fixed-execution.json",
+          "replay": "ambit-worker-profiles-heat-ag24/block-replay.json"
+        },
+        "ambit-worker-profiles-heat-ag25": {
+          "archive": "ambit-worker-profiles-heat-ag25/scientific-artifacts.tar.gz",
+          "receipt": "ambit-worker-profiles-heat-ag25/fixed-execution.json",
+          "replay": "ambit-worker-profiles-heat-ag25/block-replay.json"
+        }
+      },
+      "plan": "ambit-heat-profile-agent-v02/plan.json",
+      "published": "ambit-heat-profile-agent-v02/campaign-results.json"
+    }
+  ],
+  "reader_sha256": {
+    "hermes_revision_replay.py": "97746b4802bb92d14e037804d4fed820d94bd9c00240276562b4e4b232a72387",
+    "hermes_science_replay.py": "0ab4fcba3cab370702fba81b00a12894ec25b832fcc0f647a80d6d86896322d6",
+    "noaa_oisst_workflow.py": "587e60635d587e458db94cdcd598dd05d81028060b1dd24bb0c86f811b8adaed"
+  },
+  "schema": "ambit.operation-selection/v1",
+  "sources": {
+    "ambit-heat-profile-agent-v02/campaign-results.json": "b1d4a993c2343b63d493146499e54951a1360595237b0aaf09309f386d42b2a3",
+    "ambit-heat-profile-agent-v02/plan.json": "02cc5048cdc117262540df07a3b4a4fd4830d11c56d22fea67031159702d3a57",
+    "ambit-worker-profiles-heat-002/attributed-operations.json": "396955bb26a9b2c4ed1662e891c7770d92d82f4ab3ec5a0ce3767447a71bd098",
+    "ambit-worker-profiles-heat-002/fixed-execution.json": "be45254a5ae391774fafad0d4eb353bec7f39e0493053020ac55da251076c83c",
+    "ambit-worker-profiles-heat-002/plan.json": "caf9679a6535f2d205ae61db42c87ec14c32d1fe6ced20dff69c823d0760dd1c",
+    "ambit-worker-profiles-heat-ag21/block-replay.json": "6013f386cc939160f8b018458d39573f24fb6578de209ffa7d606823958bfbfd",
+    "ambit-worker-profiles-heat-ag21/fixed-execution.json": "1814a18914f546f66b5823d39edae9cf49fec60702775cd541dd9b7852a84184",
+    "ambit-worker-profiles-heat-ag21/scientific-artifacts.tar.gz": "aa53d9f917b5356aae314cf30ddd33764f853a6105b4ed387b0970e9b8361524",
+    "ambit-worker-profiles-heat-ag22/block-replay.json": "293f0d2d95fb2c4544df7554bfed7d68d589619457c14e18d062bfe19118256b",
+    "ambit-worker-profiles-heat-ag22/fixed-execution.json": "9243ef2af3e877c5bbf097ea7e57fb7c97582175c7503a93999474227b8347a9",
+    "ambit-worker-profiles-heat-ag22/scientific-artifacts.tar.gz": "8b6d7ad4e5e9e1ecc3c1b8b50a69ddbd824254b55a0a5b7d431d0a2f567f9228",
+    "ambit-worker-profiles-heat-ag23/block-replay.json": "683f3420a45b2b228a1c9200e3f33050ed2a622a17eab51d96509a1a627efb4e",
+    "ambit-worker-profiles-heat-ag23/fixed-execution.json": "84c4a22ae83de2806358593012963c104d2d0f8850cae255dff223f9e9925a40",
+    "ambit-worker-profiles-heat-ag23/scientific-artifacts.tar.gz": "c70d77de4e6ec93e77b64db93d9822562d9f40dc7ac97ec7174d311516092dd4",
+    "ambit-worker-profiles-heat-ag24/block-replay.json": "cfd7ac528f5e03ab7b7723a183489ca557acd60499ffecb0130cf42ddc29025e",
+    "ambit-worker-profiles-heat-ag24/fixed-execution.json": "aead85aa52efee7b3e232a8609fd26c27e0bd7b90fcd642b0afde6d2586c58c9",
+    "ambit-worker-profiles-heat-ag24/scientific-artifacts.tar.gz": "a54a4b951164ca171400c1842687c2573cf86ccb46f4a83dca45c6196ac7bc1e",
+    "ambit-worker-profiles-heat-ag25/block-replay.json": "08c3fff1ca99a4fd137fd8786c69027b9eecd6e92731d96ecb7068b07a46508f",
+    "ambit-worker-profiles-heat-ag25/fixed-execution.json": "5af597aeadd7f2b52622adb7cb6863a9973cf4c4427c5978499d4ef0bd12ac7e",
+    "ambit-worker-profiles-heat-ag25/scientific-artifacts.tar.gz": "97cd31282c18153adf4e71ccdc0cf044e14f8544456c8bc5dd1dc5baac4e407b",
+    "ambit-worker-profiles-noaa-ha001/agent-records.tar.gz": "77b744e8f3c812aca09bf35b0fedc079c7ea8c6a24515eccd56641d6d34ca0e4",
+    "ambit-worker-profiles-noaa-ha001/bundle.json": "f94fb14aca1808c852d5153598bbadb03a3b902acc2b7def4084f1d438695abd",
+    "ambit-worker-profiles-noaa-ha001/qualification.json": "3ee2ba1a8a7725c757b2321fb9a7a1e8b4c5e52c1c80926017f51f2dacf39f36",
+    "ambit-worker-profiles-noaa-ha101/agent-records.tar.gz": "c0a4a4c912870d7299422c7aa0e4dff5ef6a0be88e193b28a1b3e500257ec5e1",
+    "ambit-worker-profiles-noaa-ha101/bundle.json": "34b5883801c92b93831990b76030e3a99b0585837d8ea2cf9ad46000e1337624",
+    "ambit-worker-profiles-noaa-ha101/qualification.json": "ce2f7bf403074e5b96511a1efc03605364504b3b2544d1cbf4d74fcc88088851",
+    "ambit-worker-profiles-noaa-ha102/agent-records.tar.gz": "0b675ac72c3c233fe54745cdb3568b556f48cc89bd00fce39672e87f77df2b22",
+    "ambit-worker-profiles-noaa-ha102/bundle.json": "c1f94a9d98d8a6c8f288f8121e5e7a136db1fb163e898c3654e912cda577ccad",
+    "ambit-worker-profiles-noaa-ha102/qualification.json": "521e9148f7aa60b7caad44d94c4bf4997f7b804e21a80ae2decf8161e716a781",
+    "ambit-worker-profiles-noaa-ha103/agent-records.tar.gz": "31b0088f55519667ce6170d7d4f46fb9cf344e9fcefe845169d35271021427b6",
+    "ambit-worker-profiles-noaa-ha103/bundle.json": "44a77fcb6bb88c69f6b4f55fef4a81b3ad80e55d83c1a26f7718dba21a151b43",
+    "ambit-worker-profiles-noaa-ha103/qualification.json": "f2b0d2b3cf24f9844408ff511d9248794eb583cba1bdbc52ebd1b8e26f5988bb",
+    "ambit-worker-profiles-noaa-ha104/agent-records.tar.gz": "5d65d80b02db4e55b60c73de196bfa2dd401f144bf2067e6732c4ab02cda838a",
+    "ambit-worker-profiles-noaa-ha104/bundle.json": "cbdacede336850789d6468e314389010e2264fe648e62ad362dfeb8dd9a6a0d2",
+    "ambit-worker-profiles-noaa-ha104/qualification.json": "9ee3fad8000ebf3c18d169fc9d7e732cb87e05fbf0dfcb286a325d19f4a1dab7",
+    "ambit-worker-profiles-noaa-rc001/bundle.json": "cce9e0093c60d333e9619ad6f76f927825358a3f882dd67cc7247d7e35615501",
+    "ambit-worker-profiles-noaa-rc001/diagnostic-records.tar.gz": "4a79c42d7179abdd02746d684d87d26d1b58b7cb68f51f17e7273cf431540d05",
+    "ambit-worker-profiles-noaa-rc001/lost-reply-records.tar.gz": "21eb78a92258c45b7e836c17aed405b886a644ded5271f4602e212f3deb33e55",
+    "ambit-worker-profiles-noaa-rc001/missing-records.tar.gz": "4f228ab00d32130f19fefe9f4808973c8139f915b12c4d7e27b1076cf6e96bbf",
+    "ambit-worker-profiles-noaa-rc001/partial-records.tar.gz": "e3b4ec432a02b82c72ad4246428d59037141671ed5a30daf366d896f21a8c0a9",
+    "ambit-worker-profiles-noaa-rc001/qualification-v03.json": "044848a6e29950773b597b9a07ab422b3466b25bac100fb06a4ae67207bdbf8a",
+    "ambit-worker-profiles-noaa-rf001/bundle.json": "f3c049fdc9d788943a77d55467ad4c033bb1330b984f183e2f351d346fd8e4d7",
+    "ambit-worker-profiles-noaa-rf001/login-fetch-records.tar.gz": "59acee276fa9c1cf8c7f1c5e8f20e90a469cec99333c8a15256def780f98bebf",
+    "ambit-worker-profiles-noaa-rf001/qualification-v03.json": "222f6bae3b74209396c42d77d02ecc72448ad26571ce5b8f72ad8d3bf0671995",
+    "ambit-worker-profiles-noaa-rf001/worker-fetch-records.tar.gz": "719c936e6e70038252f379bc66b81c5767649337a03f1bde7e77377e5ba4c105",
+    "ambit-worker-profiles-noaa-rf002/bundle.json": "ce703a5f3c8f42269c6d3bf46167111b2223f36e75426814e17633b450aae3bc",
+    "ambit-worker-profiles-noaa-rf002/login-fetch-records.tar.gz": "5b44dd3a360b6629d313bfa0c680e4f31f354d17c36507df86c4cf7aa42f3048",
+    "ambit-worker-profiles-noaa-rf002/qualification-v03.json": "f3a02ac46e5f733520a01540daf0defd49e8c5083f8cbb439c8c9272836c7495",
+    "ambit-worker-profiles-noaa-rm001/agent-records.tar.gz": "550135c8ae7234cc3af511d3824c2c39a6223bf4a7f2a2c23877afcbd75fcd6d",
+    "ambit-worker-profiles-noaa-rm001/bundle.json": "dc87929ffe7db6fbd1bcaefae29a558dcbc2758a9e5d62dc93c112942b8a06cd",
+    "ambit-worker-profiles-noaa-rm001/qualification-v03.json": "69d2150f8da248ccc5f09886ed785b7976e07e743f5fb7cdb14fcb49355440e1",
+    "ambit-worker-profiles-noaa-rm002/agent-records.tar.gz": "0ad0636d2ea71001347bb292257baeef2110f668ecc46ad5a29689803779066a",
+    "ambit-worker-profiles-noaa-rm002/bundle.json": "6c31e6de079afa17e5e22b016f066723e41f53f1661ef01e93d5e808170869e9",
+    "ambit-worker-profiles-noaa-rm002/qualification-v03.json": "532d2d6caadd3fb002802928c7d29b9f4648bf83393dfb48186275a371c035de",
+    "ambit-worker-profiles-noaa-rm003/agent-records.tar.gz": "1f9d919ed36a1a0cd839e7fafd9ea04dc402a38048243248c36eac0a600ada75",
+    "ambit-worker-profiles-noaa-rm003/bundle.json": "47cca59ef6eaaeebbab7305783a09b3367e3745358e99f2af3d666497f8c8301",
+    "ambit-worker-profiles-noaa-rm004/agent-records.tar.gz": "30819973ad6cb4fe2d8fcdb8cb5285f584f29f9973c980500c2fe2b1f57f5414",
+    "ambit-worker-profiles-noaa-rm004/bundle.json": "96cc92c4e0c6e7dda86d02d5a14516aea6bf392af26e61f5cac38db818246cbb",
+    "ambit-worker-profiles-noaa-rm004/qualification-v03.json": "d12b49b556f79facfb43658ae237790ececc2f9ece505fc4320287b60606fc89",
+    "hermes-rmcd-adapter-historical-replay.json": "f55ee6dbb1f6f991b36948fc5b9115a0d80bbf1f708ec9a31997d190b2ec019b",
+    "hermes-v03-attempts-002/ambit-worker-profiles-noaa-ha102.json": "8c48d39dbbc72ac3dff73bdb733da087f299a7db75eb0c1274ceda4ccca9a2db",
+    "hermes-v03-attempts-002/ambit-worker-profiles-noaa-ha103.json": "b28bf9edb7b2ed10a3c21490ce6e2a4c233a9cb3f96e1dbe10a97b99710113ef",
+    "hermes-v03-attempts-002/ambit-worker-profiles-noaa-ha104.json": "4a357fa4667466d0b8f08c44dcdfd12ff019d9f5f1d63830ce602963b1cdbfd0",
+    "hermes-v03-attempts-003/ambit-worker-profiles-noaa-rm003.json": "d227c2cd7a0db3000f2bd0d69791cdbcc822bb9de27719da362fc50aa05558d8",
+    "hermes-v03-baseline-002/ha001.json": "8d62455128e299ae889383a9d25e28faa4e06c03808e5fb9c11127446783247e",
+    "hermes-v03-baseline-002/ha101.json": "191aa01f5428d06cd43f78d2b4226fd26f44e94266056c09827c5a2b210b50b2",
+    "hermes-v03-baseline-002/ha102.json": "641161aa7c0d31278cde03b613148159eb5e932af6d03f3144380892832ab9ed",
+    "hermes-v03-baseline-002/ha103.json": "0baa749a4ddfb8e47d964a3618b5fda0b2cd0351feff066b443ae75293114c18",
+    "hermes-v03-baseline-002/ha104.json": "9ee3fad8000ebf3c18d169fc9d7e732cb87e05fbf0dfcb286a325d19f4a1dab7",
+    "noaa-hermes-first-block-001.json": "e28fbb4239958329f670a223bf54939646cbb69af97cf35bcd3e2c8ed22e929c",
+    "noaa-hermes-v03-block-001.json": "c162961b7ff2365ed30322fbaab2240dcae53148949a74dc0d587f9bfd4057e5"
+  }
+}

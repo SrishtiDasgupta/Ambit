@@ -1,0 +1,103 @@
+---
+- name: Run the fixed NOAA workflow with the qualified FlexCluster worker policy
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    profile_local: '{{ playbook_dir }}/../../temp/{{ ambit_profiles_id }}'
+    profile_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_stage_id + "-white-lion-login.json") | from_json }}'
+    profile_activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_id + "-white-lion-login.json") | from_json }}'
+    host_reference: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/noaa-worker-profile-preflight-white-lion-login.json") | from_json }}'
+    pilot: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/ambit-oisst-20261120t205347z/workload-reports.json") | from_json }}'
+    profile_agent: '{{ ambit_profiles_id is match("^ambit-worker-profiles-noaa-ag0[1-5]$") }}'
+    profile_campaign_raw: '{{ lookup("ansible.builtin.file", ambit_profile_campaign_plan, rstrip=false) if profile_agent else "{}" }}'
+    backend_source: '{{ lookup("ansible.builtin.file", playbook_dir + "/files/noaa_oisst_worker_profiles_fixed_v01.py", rstrip=false) }}'
+    profile_sources: >-
+      {{ {'profile.py': lookup('ansible.builtin.file', playbook_dir + '/../../src/ambit/worker_execution_profiles.py', rstrip=false),
+          'workflow.py': lookup('ansible.builtin.file', playbook_dir + '/../../src/ambit/noaa_oisst_workflow.py', rstrip=false),
+          'mount_probe.py': lookup('ansible.builtin.file', playbook_dir + '/files/lammps_profile_worker_v01.py', rstrip=false),
+          'worker.py': lookup('ansible.builtin.file', playbook_dir + '/files/noaa_oisst_profile_worker_v01.py', rstrip=false)}
+         | combine({'backend.py': backend_source,
+             'agent.py': lookup('ansible.builtin.file', playbook_dir + '/../../src/ambit/noaa_oisst_profile_agent.py', rstrip=false),
+             'controller.py': lookup('ansible.builtin.file', playbook_dir + '/../../src/ambit/noaa_oisst_controller.py', rstrip=false)}
+            if profile_agent else {}) }}
+    scoped_launcher: |
+      import os, pwd, stat, sys
+      from pathlib import Path
+
+      group = Path(sys.argv[1])
+      if os.geteuid() != 0 or group.parent != Path('/sys/fs/cgroup') or not group.name.startswith('ambit-noaa-obs-stage-'):
+          raise ValueError('unexpected login capture scope')
+      fd = os.open(group, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+      try:
+          current = os.fstat(fd)
+          if current.st_uid != 0 or current.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+              raise ValueError('untrusted login capture scope')
+          with os.fdopen(os.open('cgroup.procs', os.O_WRONLY | os.O_NOFOLLOW, dir_fd=fd), 'w') as membership:
+              membership.write(str(os.getpid()))
+      finally:
+          os.close(fd)
+      if Path('/proc/self/cgroup').read_text().strip() != '0::/' + group.name:
+          raise ValueError('preparation is outside the declared capture scope')
+      user = pwd.getpwnam('user_srishti')
+      os.execv('/usr/bin/setpriv', ['setpriv', f'--reuid={user.pw_uid}', f'--regid={user.pw_gid}',
+          '--init-groups', '--reset-env', '--', *sys.argv[2:]])
+
+  tasks:
+    - name: Require a fresh fixed study and the active scoped observer
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_profiles_id is match('^ambit-worker-profiles-noaa-[a-z0-9-]{1,15}$')
+          - observer_session_id == ('obs-live-' + (ambit_profiles_id | regex_replace('^ambit-', '')))
+          - profile_activation.all_hosts_activated | bool
+          - profile_release.release_id == profile_activation.release_id
+          - profile_release.capture_profile.filesystem_capture_cgroup == ('/sys/fs/cgroup/ambit-noaa-' + observer_session_stage_id)
+          - host_reference.python.rc == 0
+          - pilot.unresolved == {}
+          - not profile_agent or (profile_campaign_raw | hash('sha256')) == ambit_profile_campaign_sha256
+
+    - name: Execute the retained NOAA fixture through the site-controlled worker profiles
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ scoped_launcher }}'
+          - '{{ profile_release.capture_profile.filesystem_capture_cgroup }}'
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ backend_source }}'
+          - '{{ ambit_profiles_id }}'
+        expand_argument_vars: false
+        stdin: >-
+          {{ {'study_mode': ('agent' if profile_agent else ('mixed-qualification' if ambit_profiles_id == 'ambit-worker-profiles-noaa-mixedb' else 'fixed')),
+              'campaign': profile_campaign_raw | from_json,
+              'fixture_pins': {'manifest.json': pilot.reports['frozen/manifest.json'].sha256,
+                               'reference.json': pilot.reports['frozen/reference.json'].sha256},
+              'deployment_pins': host_reference.pins,
+              'sources': profile_sources} | to_json }}
+      async: '{{ 15120 if profile_agent else 1450 }}'
+      poll: 3
+      register: profile_result
+      failed_when: false
+
+    - name: Preserve the outcome before interpreting the qualification
+      ansible.builtin.copy:
+        content: '{{ {"rc": profile_result.rc, "stdout": profile_result.stdout, "stderr": profile_result.stderr} | to_nice_json }}'
+        dest: '{{ profile_local }}/fixed-execution.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require the qualification to pass or the agent block to finish safely
+      ansible.builtin.assert:
+        that: profile_result.rc == 0
+        fail_msg: 'Read the retained fixed-execution.json and the Slurm evidence before any retry.'

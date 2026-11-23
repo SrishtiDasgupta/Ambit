@@ -1,0 +1,35 @@
+---
+- name: Check the installed scientific runtime on all five qualification hosts
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    study_temp: '{{ playbook_dir }}/../../temp'
+    reference: '{{ lookup("ansible.builtin.file", study_temp + "/ambit-worker-profiles-noaa-002/preflight-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-login', 'white-lion-node4', 'white-lion-node5', 'white-lion-node6', 'white-lion-node7']
+          - ambit_profiles_id is match('^ambit-worker-profiles-noaa-(h[ca]|r[cfam])[0-9]{3}$')
+    - name: Hash the installed SIF, Apptainer and site policy files before capture
+      ansible.builtin.stat:
+        path: '{{ item.key }}'
+        checksum_algorithm: sha256
+        get_mime: false
+      loop: '{{ reference.pins | dict2items }}'
+      register: installed
+    - name: Require every reviewed runtime pin on this host
+      ansible.builtin.assert:
+        that: item.stat.checksum | default('missing') == item.item.value
+      loop: '{{ installed.results }}'
+      loop_control:
+        label: '{{ item.item.key }}'
+    - name: Retain the matched host pins separately from scientific activity
+      ansible.builtin.copy:
+        content: '{{ {"host": inventory_hostname, "pins": reference.pins} | to_nice_json }}'
+        dest: '{{ study_temp }}/{{ ambit_profiles_id }}/preflight-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

@@ -1,0 +1,59 @@
+---
+- name: Check the pinned NOAA runtime and site launcher before qualification
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    profile_archive: /nfshome/user_srishti/ambit-oisst-20261120t205347z
+    profile_image: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif
+    profile_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+  tasks:
+    - name: Require the full fixed qualification scope
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == profile_hosts | sort
+
+    - name: Record the installed launcher and test the dependency mount in the pinned image
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import hashlib, json, os, subprocess, sys
+            from pathlib import Path
+
+            archive, image = map(Path, sys.argv[1:])
+            files = (image, '/usr/bin/apptainer', '/usr/local/bin/flexcluster-ambit-srun',
+                     '/opt/flexcluster/ambit-egress/worker-exec', '/etc/slurm/flexcluster-ambit.plugstack.conf',
+                     '/opt/flexcluster/ambit-egress/ambit-egress.so', '/opt/flexcluster/ambit-egress/egress.bpf.o',
+                     '/etc/slurm/flexcluster-ambit-squid.conf')
+            pins = {str(path): hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                    for path in files if Path(path).is_file()}
+            sample = subprocess.run(['/usr/sbin/runuser', '-u', 'user_srishti', '--', '/usr/bin/apptainer',
+                'exec', '--containall', '--cleanenv', '--no-eval', '--no-home', '--no-mount',
+                'home,cwd,hostfs,bind-paths', '--bind',
+                str(archive / 'venv/lib/python3.10/site-packages') + ':/dependencies:ro',
+                str(image), '/usr/bin/python3', '-I', '-B', '-c',
+                'import sys; print(sys.version); sys.path.insert(0,"/dependencies"); '
+                'import netCDF4,numpy; print(netCDF4.__version__, numpy.__version__)'],
+                text=True, capture_output=True, timeout=40, cwd='/')
+            print(json.dumps(dict(host=os.uname().nodename, pins=pins,
+                python=dict(rc=sample.returncode, stdout=sample.stdout, stderr=sample.stderr))))
+          - '{{ profile_archive }}'
+          - '{{ profile_image }}'
+      register: profile_reference
+      changed_when: false
+
+    - name: Preserve the host preflight receipt
+      ansible.builtin.copy:
+        content: '{{ profile_reference.stdout | from_json | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/noaa-worker-profile-preflight-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

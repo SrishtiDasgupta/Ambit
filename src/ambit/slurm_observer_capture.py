@@ -57,7 +57,9 @@ _NETWORK = {'network-dns':('dns', 'network_dns'),
 _ROLES = ('process_collector', 'process_bpf', 'successful_exec_collector',
           'successful_exec_bpf', 'filesystem_collector', 'filesystem_bpf', 'cgroup_probe',
           *(prefix + suffix for _,prefix in _NETWORK.values() for suffix in ('_collector', '_bpf')))
-_CHANNELS = ('process', 'success', 'filesystem', *_NETWORK)
+_FILESYSTEM_ATTRIBUTION_CHANNELS = ('process', 'success', 'filesystem')
+_CHANNELS = (*_FILESYSTEM_ATTRIBUTION_CHANNELS, *_NETWORK)
+FILESYSTEM_ATTRIBUTION = 'filesystem-attribution-v1'
 _READY_TOKENS = {'process': _READY_TOKEN, 'success': b'ready\n', 'filesystem': b'1',
                  **dict.fromkeys(_NETWORK, b'1')}
 _BOUNDS = {'maximum_seconds': (1, 86400), 'maximum_output_bytes': (1, 268435456),
@@ -81,6 +83,13 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
         # Absent means the historical 256KiB setting. Never rewrite old profiles.
         if 'filesystem_ring_capacity_bytes' in value:
             keys.add('filesystem_ring_capacity_bytes')
+        if 'filesystem_capture_cgroup' in value:
+            keys.add('filesystem_capture_cgroup')
+        if 'source_selection' in value:
+            keys.add('source_selection')
+            capture_channels(value)
+            if 'unix_socket_path_context' in value:
+                raise ValueError('filesystem source selection cannot enable Unix socket capture options')
         if 'unix_socket_path_context' in value:
             keys.add('unix_socket_path_context')
             if value['unix_socket_path_context'] is not True:
@@ -107,10 +116,20 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
         from .observer_capture_storage import decode_storage_policy
         value['storage'] = decode_storage_policy(value['storage'])
         filesystem_ring_capacity(value)
+        filesystem_capture_target(value)
         if 'recording_policy' in value:
             from .observer_capture_storage import decode_recording_policy
             value['recording_policy'] = decode_recording_policy(value['recording_policy'])
     return value
+
+
+def capture_channels(profile: dict[str, object]) -> tuple[str, ...]:
+    """Select one reviewed operator source set, with the historical full set as default."""
+    if 'source_selection' not in profile:
+        return _CHANNELS
+    if profile.get('schema_version') != CONTINUOUS_PROFILE or profile['source_selection'] != FILESYSTEM_ATTRIBUTION:
+        raise ValueError('invalid continuous observer source selection')
+    return _FILESYSTEM_ATTRIBUTION_CHANNELS
 
 
 def filesystem_ring_capacity(profile: dict[str, object]) -> int:
@@ -121,6 +140,30 @@ def filesystem_ring_capacity(profile: dict[str, object]) -> int:
                 and profile.get('schema_version') != CONTINUOUS_PROFILE)):
         raise ValueError('invalid observer filesystem ring capacity')
     return capacity
+
+
+def filesystem_capture_target(profile: dict) -> Path:
+    """The operator can select one strict descendant for the filesystem source."""
+    general = Path(profile['capture_cgroup'])
+    if 'filesystem_capture_cgroup' not in profile:
+        return general
+    value = profile['filesystem_capture_cgroup']
+    if (profile['schema_version'] != CONTINUOUS_PROFILE or not isinstance(value, str)
+            or '\0' in value or not Path(value).is_absolute() or str(Path(value)) != value
+            or '..' in Path(value).parts or general not in Path(value).parents
+            or Path('/sys/fs/cgroup') not in Path(value).parents):
+        raise ValueError('invalid filesystem capture cgroup descendant')
+    return Path(value)
+
+
+def source_capture_scope(profile: dict, binding: dict, channel: str) -> tuple[str, int]:
+    if channel == 'filesystem' and 'filesystem_capture_cgroup' in profile:
+        target = str(filesystem_capture_target(profile))
+        identity = binding.get('filesystem_target_cgroup_id')
+        if type(identity) is not int or not 1 <= identity < 1 << 64 or identity == binding['target_cgroup_id']:
+            raise ValueError('filesystem capture cgroup identity is unavailable or disagrees')
+        return target, identity
+    return profile['capture_cgroup'], binding['target_cgroup_id']
 
 
 def network_configuration(profile: dict, binding: dict) -> dict:
@@ -230,6 +273,7 @@ def _check_artifacts(profile: dict[str, object], uid: int) -> None:
 def collector_commands(profile: dict[str, object], binding: dict[str, object], root: Path,
                        ready_fd: int) -> dict[str, list[str]]:
     """Use the existing descendant-scope CLIs, without any per-rank input."""
+    filesystem_target, filesystem_id = source_capture_scope(profile, binding, 'filesystem')
     common = ['--target-cgroup', str(profile['capture_cgroup']), '--scope', 'descendants',
               '--ring-capacity-bytes', '4194304', '--ready-fd', str(ready_fd),
               '--partial-name', 'events.jsonl.partial', '--final-name', 'events.jsonl']
@@ -243,13 +287,13 @@ def collector_commands(profile: dict[str, object], binding: dict[str, object], r
             '--poll-ms', '10', '--output-directory', str(root / 'success'), *common],
         'filesystem': list(filesystem_collector_command(FilesystemChannelCollectorLaunchRequest(
             executable=Path(profile['filesystem_collector']), bpf_object=Path(profile['filesystem_bpf']),
-            target_cgroup=Path(profile['capture_cgroup']), target_cgroup_id=binding['target_cgroup_id'],
+            target_cgroup=Path(filesystem_target), target_cgroup_id=filesystem_id,
             ring_capacity_bytes=filesystem_ring_capacity(profile), drain_interval_microseconds=1000,
             raw_output=root / 'filesystem/filesystem.raw',
             terminal_output=root / 'filesystem/collector-terminal.json',
             stderr_output=root / 'filesystem/collector.stderr'), ready_fd)),
         **{channel:list(network_collector_command(role, network_configuration(profile, binding), root / channel, ready_fd))
-           for channel,(role,_) in _NETWORK.items()},
+           for channel,(role,_) in _NETWORK.items() if channel in capture_channels(profile)},
     }
 
 
@@ -294,6 +338,8 @@ def run_passive_node_capture(
         raise ValueError('invalid passive capture session identity')
     profile = decode_capture_profile(_canonical(profile))
     continuous = profile['schema_version'] == CONTINUOUS_PROFILE
+    channels = capture_channels(profile)
+    network_channels = tuple(channel for channel in channels if channel in _NETWORK)
     recording_policy = profile.get('recording_policy')
     observer_cpus = None
     if recording_policy is not None:
@@ -347,6 +393,14 @@ def run_passive_node_capture(
     started = time.monotonic()
     observed_bytes = 0
     env = {'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'}
+    def probe_cgroup(path: Path) -> int:
+        probe = subprocess.run([str(profile['cgroup_probe']), '--cgroup', str(path)],
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=5, env=env)
+        match = re.fullmatch(rb'ambit-cgroup-id-v0\.1 ([1-9][0-9]*)\n', probe.stdout)
+        if probe.returncode or probe.stderr or match is None or int(match[1]) >= 1 << 64:
+            raise ValueError('passive capture cgroup probe failed')
+        return int(match[1])
+
     def check_output_allowance() -> None:
         if stop_requested():
             raise ValueError('passive capture setup was explicitly stopped')
@@ -355,19 +409,22 @@ def run_passive_node_capture(
         if not continuous and sum(path.lstat().st_size for path in _members(destination, trusted_uid)) > profile['maximum_output_bytes']:
             raise ValueError('passive capture output allowance exhausted before readiness')
     try:
-        probe = subprocess.run([str(profile['cgroup_probe']), '--cgroup', str(target)],
-            stdin=subprocess.DEVNULL, capture_output=True, timeout=5, env=env)
-        match = re.fullmatch(rb'ambit-cgroup-id-v0\.1 ([1-9][0-9]*)\n', probe.stdout)
-        if probe.returncode or probe.stderr or match is None or int(match[1]) >= 1 << 64:
-            raise ValueError('passive capture cgroup probe failed')
-        binding['target_cgroup_id'] = int(match[1])
+        binding['target_cgroup_id'] = probe_cgroup(target)
+        filesystem_target = filesystem_capture_target(profile)
+        if filesystem_target != target:
+            filesystem_fd = _directory(filesystem_target, trusted_uid)
+            try:
+                binding['filesystem_target_cgroup_id'] = probe_cgroup(filesystem_target)
+            finally:
+                os.close(filesystem_fd)
+        _, filesystem_id = source_capture_scope(profile, binding, 'filesystem')
         _write(destination / 'profile.json', profile)
         if continuous:
             from .observer_capture_storage import CaptureStorage
             storage = CaptureStorage(profile, destination, binding, trusted_uid=trusted_uid,
                 prefetch_by_channel=({'filesystem': recording_policy['filesystem_prefetch_bytes']}
                     if recording_policy is not None else None))
-        for name in _CHANNELS:
+        for name in channels:
             if stop_requested():
                 raise ValueError('passive capture setup was explicitly stopped')
             directory = destination / name
@@ -382,7 +439,7 @@ def run_passive_node_capture(
                     raise ValueError('filesystem platform context disagrees with capture owner')
                 configuration = FilesystemChannelRuntimeConfiguration(
                     run_id=session_id, output_directory=directory, cluster_name=profile['cluster_name'],
-                    target_cgroup=target, target_cgroup_id=binding['target_cgroup_id'],
+                    target_cgroup=filesystem_target, target_cgroup_id=filesystem_id,
                     collector=Path(profile['filesystem_collector']), bpf_object=Path(profile['filesystem_bpf']),
                     ring_capacity_bytes=filesystem_ring_capacity(profile))
                 if continuous:
@@ -493,7 +550,7 @@ def run_passive_node_capture(
                 code = handle.poll()
                 if code is not None and name not in failures:
                     failures[name] = {'returncode': code, 'reason': 'collector-exited-before-session-stop'}
-            if len(failures) == len(_CHANNELS):
+            if len(failures) == len(channels):
                 reason = 'all-collectors-exited'
                 break
             observed_bytes = sum(path.lstat().st_size for path in _members(destination, trusted_uid)) if not continuous else 0
@@ -510,7 +567,7 @@ def run_passive_node_capture(
     finally:
         # Network/filesystem/success stop before process so final events remain
         # within process capture. Never signal a group, cgroup, workload or Slurm.
-        for name in (*reversed(_NETWORK), 'filesystem', 'success', 'process'):
+        for name in reversed(channels):
             handle = handles.get(name)
             if handle is None:
                 continue
@@ -590,15 +647,15 @@ def run_passive_node_capture(
     raw_sources_finalized = bool(raw_sources_finalized and all(
         (destination / channel / 'events.raw').is_file()
         and all((destination / channel / name).is_file() and (destination / channel / name).stat().st_size > 0
-                for name in ('terminal.json', 'context.jsonl')) for channel in _NETWORK))
+                for name in ('terminal.json', 'context.jsonl')) for channel in network_channels))
     if continuous:
         raw_sources_finalized = bool(storage_result is not None
-            and not storage_result['errors'] and set(storage_result['streams']) == set(_CHANNELS)
+            and not storage_result['errors'] and set(storage_result['streams']) == set(channels)
             and all(value['returncode'] == 0 and not value['forced']
                 for value in storage_result['recording_readers'].values())
             and all((destination / channel / name).is_file()
                 for channel, names in {'filesystem': ('collector-terminal.json', 'context.jsonl', 'runtime-provenance.json'),
-                    **{channel: ('terminal.json', 'context.jsonl') for channel in _NETWORK}}.items() for name in names))
+                    **{channel: ('terminal.json', 'context.jsonl') for channel in network_channels}}.items() for name in names))
     terminal = dict(schema_version=session_schema, session_id=session_id, source_host=binding['source_host'],
         boot_id=binding['boot_id'], stop_reason=reason, capture_scope='target_and_descendants',
         capture_cgroup=str(target), collector_exit_codes=codes, collector_failures=failures,
@@ -607,7 +664,7 @@ def run_passive_node_capture(
         budget_enforcement='segment-rollover-no-cumulative-cutoff' if continuous else 'observer-polled-soft-limit',
         raw_sources_finalized=raw_sources_finalized,
         capture_lifecycle_complete=bool(ready and raw_sources_finalized and not failures and not errors and not exceeded
-            and codes == {name: 0 for name in _CHANNELS}
+            and codes == {name: 0 for name in channels}
             and reason in ('requested', 'observer-duration-limit')),
         measurement_complete=False, source_semantic_verification='pending-independent-replay',
         workflow_attribution='not-established', permission_stream_required=False)

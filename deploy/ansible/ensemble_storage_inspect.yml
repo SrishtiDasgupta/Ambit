@@ -1,0 +1,23 @@
+---
+- name: Identify recoverable disk usage without changing files
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -c
+          - |
+            import glob, json, os, subprocess
+            targets=['/var/lib/ambit','/var/cache/apt/archives','/var/log/journal','/var/lib/ambit/observer-sessions',
+                     '/root/.cache','/var/cache/apptainer','/tmp']
+            targets=[t for t in targets if os.path.isdir(t)]
+            p=subprocess.run(['/usr/bin/du','-x','-m','-d','1',*targets],text=True,capture_output=True,check=True)
+            print(json.dumps(sorted(p.stdout.splitlines(), key=lambda v: -int(v.split()[0]))[:30]))
+            p=subprocess.run(['/usr/bin/du','-x','-m','-d','1','/var/lib/ambit/observer-sessions'],text=True,capture_output=True,check=True)
+            print(json.dumps(sorted(p.stdout.splitlines(), key=lambda v: -int(v.split()[0]))[:18]))
+      register: sizes
+      changed_when: false
+    - ansible.builtin.debug:
+        var: sizes.stdout

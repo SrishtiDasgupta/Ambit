@@ -19,7 +19,9 @@
          | combine({'cpu_placement_comparison': observer_pressure_cpu_placement}
                    if observer_pressure_cpu_placement is defined else {})
          | combine({'ring_capacity_comparison': true}
-                   if observer_pressure_ring_comparison | default(false) | bool else {}) }}
+                   if observer_pressure_ring_comparison | default(false) | bool else {})
+         | combine({'filesystem_scope_comparison': true}
+                   if observer_pressure_filesystem_scope_comparison | default(false) | bool else {}) }}
     observer_pressure_candidate_configuration: >-
       {{ observer_pressure_cpu_configuration | combine(
       {'collector_candidate': {'path': observer_pressure_root + '-inputs/collector',
@@ -41,14 +43,19 @@
         that:
           - ansible_play_hosts_all == ['white-lion-login'] or
             (observer_pressure_ring_comparison | default(false) | bool
-             and ansible_play_hosts_all == ['white-lion-node7'])
+             and ansible_play_hosts_all == ['white-lion-node7']) or
+            (observer_pressure_filesystem_scope_comparison | default(false) | bool
+             and ansible_play_hosts_all | sort in [['white-lion-node7'], ['white-lion-login', 'white-lion-node7']])
           - observer_pressure_id is match('^obs-pressure-[a-z0-9-]{1,35}$')
           - observer_pressure_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - observer_pressure_local_runtime is defined or
             (observer_pressure_runtime is defined and observer_pressure_runtime is match('^/nfshome/user_srishti/Ambit/Ambit/build/slurm-observer-[A-Za-z0-9._-]+/ambit-slurm-observer-v01.pyz$'))
           - observer_pressure_runtime_sha256 is match('^[0-9a-f]{64}$')
           - observer_pressure_selected.schema_version == 'ambit.slurm-observer-release/v0.2'
-          - observer_pressure_selected.capture_profile.filesystem_ring_capacity_bytes == 4194304
+          - (observer_pressure_filesystem_scope_comparison | default(false) | bool
+             and observer_pressure_selected.capture_profile.filesystem_ring_capacity_bytes == 16777216) or
+            (not (observer_pressure_filesystem_scope_comparison | default(false) | bool)
+             and observer_pressure_selected.capture_profile.filesystem_ring_capacity_bytes == 4194304)
           - not (observer_pressure_cpu_placement is defined and observer_pressure_cpu_capacity is defined)
           - not (observer_pressure_delivery_priority | default(false) | bool and (observer_pressure_cpu_placement is defined or observer_pressure_cpu_capacity is defined))
 
@@ -210,19 +217,28 @@
       async: 600
       poll: 2
       register: observer_pressure_execution
+      failed_when: observer_pressure_execution.rc != 0 and not (observer_pressure_filesystem_scope_comparison | default(false) | bool)
 
     - name: Save diagnostic counters without promoting them to a measurement
       ansible.builtin.copy:
-        content: '{{ observer_pressure_execution.stdout }}'
+        content: >-
+          {{ observer_pressure_execution.stdout if observer_pressure_execution.rc == 0 else
+             {'rc': observer_pressure_execution.rc, 'stdout': observer_pressure_execution.stdout,
+              'stderr': observer_pressure_execution.stderr} | to_nice_json }}
         dest: '{{ observer_pressure_mac }}'
         mode: '0600'
         force: false
       delegate_to: localhost
       become: false
 
+    - name: Require the completed pressure report after preserving its outcome
+      ansible.builtin.assert:
+        that: observer_pressure_execution.rc == 0
+        fail_msg: 'Read the retained diagnostic outcome at {{ observer_pressure_mac }}.'
+
     - name: Report the diagnostic and its limits
       ansible.builtin.debug:
         msg:
           - 'report={{ observer_pressure_mac }}'
           - 'no workflow jobs submitted; no Slurm, Apptainer, SPANK or service configuration changed'
-          - '{{ "matched filesystem ring capacity comparison" if observer_pressure_ring_comparison | default(false) | bool else "owned archive-worker relative CPU priority comparison only" if observer_pressure_delivery_priority | default(false) | bool else "owned CPU comparison only" if (observer_pressure_cpu_placement is defined or observer_pressure_cpu_capacity is defined) else "the final case deliberately contends its own test ledger" }}'
+          - '{{ "matched filesystem scope comparison" if observer_pressure_filesystem_scope_comparison | default(false) | bool else "matched filesystem ring capacity comparison" if observer_pressure_ring_comparison | default(false) | bool else "owned archive-worker relative CPU priority comparison only" if observer_pressure_delivery_priority | default(false) | bool else "owned CPU comparison only" if (observer_pressure_cpu_placement is defined or observer_pressure_cpu_capacity is defined) else "the final case deliberately contends its own test ledger" }}'

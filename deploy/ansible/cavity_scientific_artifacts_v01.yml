@@ -1,0 +1,93 @@
+---
+- name: Preserve the scientific outputs and launch receipts of the closed cavity run
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    local_run: '{{ playbook_dir }}/../../temp/{{ ambit_profiles_id }}'
+    report: '{{ (lookup("ansible.builtin.file", local_run + "/fixed-execution.json") | from_json).stdout | from_json }}'
+  tasks:
+    - name: Require a closed retained cavity run
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_profiles_id is match('^ambit-worker-profiles-cavity-(screen(-002)?|matrix|restart-check)$')
+          - report.root == '/nfshome/user_srishti/' + ambit_profiles_id
+
+    - name: Archive exact solver files and verify each accepted field against its receipt
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            from hashlib import sha256
+            import json, os, re, stat, sys, tarfile
+            from pathlib import Path
+
+            spec = json.load(sys.stdin)
+            label = spec['run']
+            if not re.fullmatch(r'ambit-worker-profiles-cavity-(screen(-002)?|matrix|restart-check)', label):
+                raise ValueError('invalid export label')
+            root = Path('/nfshome/user_srishti') / label
+            os.umask(0o077)
+            destination = root / 'private-checker/scientific-artifacts.tar.gz'
+            pins = {}
+            with destination.open('xb') as stream, tarfile.open(fileobj=stream, mode='w:gz', compresslevel=1) as archive:
+                def add(path, expected=None):
+                    if not stat.S_ISREG(path.lstat().st_mode) or any(
+                            parent.is_symlink() for parent in path.parents if parent == root or root in parent.parents):
+                        raise ValueError('unexpected scientific export path')
+                    rel = str(path.relative_to(root))
+                    digest = sha256(path.read_bytes()).hexdigest()
+                    if expected is not None and digest != expected:
+                        raise ValueError(f'checked artifact changed before export: {rel}')
+                    pins[rel] = digest
+                    archive.add(path, arcname=rel, recursive=False)
+
+                for filename, expected in spec['source_pins'].items():
+                    if not re.fullmatch(r'(checker|driver|mount_probe|profile|worker)\.py|petsc\.options|reference\.csv', filename):
+                        raise ValueError('unexpected frozen scientific source')
+                    folder = 'private-checker' if filename in ('checker.py', 'reference.csv') else 'contract'
+                    add(root / folder / filename, expected)
+                for case in spec['cases']:
+                    name = case['case']
+                    if not re.fullmatch(r'(mpi-[ad]|cold-[0-9]+|b[1-3]-(ad|as|dc|ds)|restart-33)', name):
+                        raise ValueError('invalid case path')
+                    source = root / name
+                    files = ['intent.json', 'result.json', 'solve.sbatch', 'launch/preparation.json', 'launch/submission.json',
+                             'work/slurm.stdout', 'work/slurm.stderr', 'work/solver.json', 'work/initial.petsc', 'work/solution.petsc']
+                    files += [f'work/view-{rank}.json' for rank in range(8)]
+                    for entry in files:
+                        path = source / entry
+                        if not path.exists():
+                            continue
+                        add(path, case['sha'] if entry == 'work/solution.petsc' else None)
+            print(json.dumps(dict(path=str(destination), files=pins, sha256=sha256(destination.read_bytes()).hexdigest())))
+        stdin: >-
+          {{ {'run': ambit_profiles_id, 'cases': cavity_cases, 'source_pins': report.plan.source_pins} | to_json }}
+      vars:
+        cavity_cases: >-
+          {% set ns = namespace(cases=[]) -%}
+          {% for row in report.cases -%}
+          {% set ns.cases = ns.cases + [{'case': row.case, 'sha': row.verdict.artifact_sha256 | default(none)}] -%}
+          {% endfor -%}
+          {{ ns.cases }}
+      register: cavity_archive
+
+    - name: Save the exact scientific archive on the Mac
+      ansible.builtin.fetch:
+        src: '{{ (cavity_archive.stdout | from_json).path }}'
+        dest: '{{ local_run }}/scientific-artifacts.tar.gz'
+        flat: true
+
+    - name: Retain the traceable scientific archive manifest
+      ansible.builtin.copy:
+        content: '{{ cavity_archive.stdout | from_json | to_nice_json }}'
+        dest: '{{ local_run }}/scientific-artifacts.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

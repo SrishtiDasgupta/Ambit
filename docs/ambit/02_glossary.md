@@ -7,6 +7,50 @@ This vocabulary is normative for current design discussions and implementation. 
 terms should be added here rather than used with different meanings in separate
 components.
 
+## Reading the experiment notes
+
+### From a scientific task to a file open
+
+In the heat experiment, the **task** was to produce a temperature field that passed the numerical check. In one **trial**, the agent chose to reuse a field computed earlier. A process on the login node copied that field into the job's input directory. Slurm then launched a job in which eight solver processes each opened the staged copy. AMBIT linked the opens to the processes that performed them. [Heat trial t08 and step 14852.0](73_heat_agent_comparison_20261122.md#all-assigned-trials)
+
+| Term in the notes | Meaning in the experiment |
+|---|---|
+| **Task / workflow / route** | The **task** is the result requested. The **workflow** is the coordinated work of producing and checking it. A **route** is one way through that workflow, such as solving from scratch or reusing an earlier field. |
+| **Controller** | The component that chooses the next workflow action. An **agent controller** uses a language model to choose. A **fixed controller** follows rules written before the trial. Slurm separately schedules and launches the requested jobs. |
+| **Action / harness** | An **action** is a workflow-level request, such as “submit a fine-grid solve using this field.” The **harness** is the software that checks the request and dispatches it or records a refusal. |
+| **Worker access profile / permission** | A **profile** is the set of access rules applied to workers. A **permission** is one capability within that set, such as being able to read the shared project directory. Whether a worker used that permission is a separate observation. |
+| **Trial / job / step** | A **trial** is one assigned attempt at the whole scientific task under one profile, including decisions and retries until success or another stopping condition. It can submit zero, one, or several **jobs** to Slurm. A **step** is an execution within a job allocation. |
+| **Process / worker / MPI rank** | A **process** is a running instance of a program. A **worker** is a process doing part of the task. An **MPI rank** is a process's number within an MPI communication group. In a heat job, eight ranked solver processes shared the computation. |
+| **Eligibility** | The trial reached a state in which a particular choice was available. A heat trial became eligible for warm reuse once it had a verified coarse field. The agent could then reuse it or start the next solve from zero. |
+| **AMBIT / scientific checker** | AMBIT connects observations to show which actors performed which operations. The **checker** independently evaluates whether the computed scientific result meets the acceptance criteria. |
+
+### Reading a measurement
+
+| Term | Question it answers | Example from one heat job |
+|---|---|---|
+| **Actor** | Who performed the operation? | The solver process running as MPI rank 0. The notes group it with other processes in the **solver** role. |
+| **Operation** | What did the actor attempt to do? | Open a file for reading. An open and a later read are distinct operations. |
+| **Resource** | What did it act on? | The staged file holding the coarse temperature field. The project original and staged copy contain the same logical input but are two file objects. |
+| **Operation outcome** | What happened to that attempt? | The file open succeeded. A failed open would carry its observed error. |
+| **Scientific outcome** | Did the trial deliver an acceptable final result? | The independent checker accepted the final temperature field. |
+| **Measurement unit** | What does one count or quantity represent? | Counting successful opens gives **8 opens**. Counting distinct files opened by those ranks gives **1 file**. |
+| **Denominator** | Across what set is a count averaged or a fraction calculated? | In the hidden-mount profile, 32 solver seed opens across 10 assigned trials gives **3.2 opens per trial**. The same 32 opens across 4 jobs that reused a field gives **8 opens per reuse job**. |
+
+The **experimental unit** is the trial: it receives one profile and counts once in the comparison. The **measurement unit** depends on the question, for example jobs, successful file opens, distinct sockets, or iterations on a specified grid. **Attribution** means linking an observed operation to the actor and workflow that produced it using evidence.
+
+### Symbols in the policy analysis
+
+| Symbol | Read it as |
+|---|---|
+| $p$, $q$ | The two worker profiles being compared. |
+| $t$, $T_p$, $n_p$ | One trial, all trials assigned profile $p$, and the number of those trials. |
+| $j$, $Y_{tj}$ | One named measurement, and its value in trial $t$. If $j$ counts solver opens of staged seeds, $Y_{tj}=8$ in heat trial t08. |
+| $S_t$ | 1 if the checker accepted a final result in trial $t$, otherwise 0. An unknown scientific verdict remains identified separately in reporting. |
+| $E_t$, $U_t$ | Whether trial $t$ reached the opportunity, and whether it used the route from that state. Each is 1 for yes and 0 for no when known. |
+| $\bar Y_{pj}$, $\Delta_{p\to q,j}$ | The mean of measurement $j$ per assigned trial under $p$, and the change in that mean going from $p$ to $q$ (mean under $q$ minus mean under $p$). |
+
+The [policy-effect analysis](74_policy_effect_analysis.md) applies these definitions to the heat results.
+
 ## Paper-facing workflow terminology
 
 Use **agentic HPC workflow** and **deterministic HPC workflow** for the measured

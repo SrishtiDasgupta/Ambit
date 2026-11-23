@@ -30,6 +30,8 @@ typedef int32_t ambit_netop3_i32;
 #define AMBIT_NETWORK_SOCKET_OPERATION_RECORD_BYTES_V04 400U
 #define AMBIT_NETWORK_SOCKET_ADDRESS_BYTES_V03 108U
 #define AMBIT_NETWORK_SOCKET_COMM_BYTES_V03 16U
+/* Additive transport code for connection-oriented local message sockets. */
+#define AMBIT_UNIX_SEQPACKET_TRANSPORT_V01 5U
 
 #define AMBIT_NETWORK_SOCKET_ENDPOINT_ABSENT_V03 0U
 #define AMBIT_NETWORK_SOCKET_ENDPOINT_IP_V03 1U
@@ -45,6 +47,22 @@ struct ambit_network_socket_operation_config_v03 {
     ambit_netop3_u32 scope_match;
     ambit_netop3_u64 target_cgroup_id;
 };
+
+/* Diagnostic map key only. It is never emitted as an operation record. */
+struct ambit_unsupported_socket_type_v01 {
+    ambit_netop3_u64 entry_boot_ns;
+    ambit_netop3_u64 cgroup_id;
+    ambit_netop3_u32 pid;
+    ambit_netop3_u32 tgid;
+    ambit_netop3_u16 family;
+    ambit_netop3_u16 socket_type;
+    ambit_netop3_u16 protocol;
+    ambit_netop3_u16 operation;
+};
+
+#define AMBIT_UNSUPPORTED_TYPE_EXAMPLES 64U
+_Static_assert(sizeof(struct ambit_unsupported_socket_type_v01) == 32U,
+    "unsupported socket diagnostic key layout");
 
 struct ambit_network_socket_operation_counters_v03 {
     ambit_netop3_u64 entries_observed;

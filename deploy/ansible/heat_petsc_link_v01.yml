@@ -1,0 +1,94 @@
+---
+- name: Link the scalar heat fixture against the retained PETSc 3.24.4 build
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    local_run: '{{ playbook_dir }}/../../temp/ambit-heat-v01'
+    plan_raw: '{{ lookup("ansible.builtin.file", local_run + "/plan.json", rstrip=false) }}'
+    plan: '{{ plan_raw | from_json }}'
+    root: /nfshome/user_srishti/ambit-heat-v01-link
+    build: /nfshome/user_srishti/ambit-cavity-re400-v01-build-003
+    image: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif
+  tasks:
+    - name: Require the fixed screen plan on the exact login host
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - plan.version == 'ambit-heat-v01'
+
+    - name: Allocate a fresh run-owned adapter directory
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, '-m', '0755', '{{ root }}']
+
+    - name: Make only the new binary output directory writable to the compile user
+      ansible.builtin.file:
+        path: '{{ root }}/output'
+        state: directory
+        owner: user_srishti
+        mode: '0755'
+
+    - name: Deploy the frozen heat source and distributed field helpers
+      ansible.builtin.copy:
+        src: '{{ local_run }}/{{ item }}'
+        dest: '{{ root }}/{{ item }}'
+        mode: '0444'
+        force: false
+      loop: [heat.c, field_io.h]
+
+    - name: Verify all original library pins and link inside the reviewed image
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/apptainer
+          - exec
+          - --cleanenv
+          - --no-home
+          - --bind
+          - '{{ build }}:/build:ro'
+          - --bind
+          - '{{ root }}:/new'
+          - '{{ image }}'
+          - /usr/bin/bash
+          - -c
+          - |
+            set -euo pipefail
+            export LD_LIBRARY_PATH=/new/output:/opt/ambit/mpich/lib:/opt/ambit/slurm/lib
+            export PKG_CONFIG_PATH=/build/petsc-3.24.4/arch-ambit/lib/pkgconfig
+            cd /build/petsc-3.24.4
+            sha256sum -c /build/petsc-build.sha256
+            printf '%s\n' '{{ plan.petsc_library_sha256 }}  arch-ambit/lib/libpetsc.a' \
+              '{{ plan.source_pins["heat.c"] }}  /new/heat.c' \
+              '{{ plan.source_pins["field_io.h"] }}  /new/field_io.h' | sha256sum -c -
+            cp /build/output/libopenblas.so.0 /new/output/libopenblas.so.0
+            /opt/ambit/mpich/bin/mpicc -O3 -Wall -Wextra -Werror -pedantic \
+              $(pkg-config --cflags PETSc) /new/heat.c -o /new/output/heat \
+              /build/petsc-3.24.4/arch-ambit/lib/libpetsc.a /new/output/libopenblas.so.0 \
+              -lm -ldl -lpthread -lrt
+            chmod 0555 /new/output/heat
+            chmod 0444 /new/output/libopenblas.so.0
+            sha256sum /new/output/heat /new/output/libopenblas.so.0
+            ldd /new/output/heat
+        chdir: /
+      register: heat_link
+      failed_when: false
+
+    - name: Retain the actual compiler and dependency receipts
+      ansible.builtin.copy:
+        content: '{{ {"rc": heat_link.rc, "stdout": heat_link.stdout, "stderr": heat_link.stderr, "plan_sha256": plan_raw | hash("sha256")} | to_nice_json }}'
+        dest: '{{ local_run }}/link.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require the retained binary and the same MPI and OpenBLAS
+      ansible.builtin.assert:
+        that:
+          - heat_link.rc == 0
+          - '"libmpi.so" in heat_link.stdout'
+          - plan.openblas_sha256 in heat_link.stdout
+          - '"not found" not in heat_link.stdout'

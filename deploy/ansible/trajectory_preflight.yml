@@ -1,0 +1,78 @@
+---
+- name: Bind the installed release, LAMMPS executable, policy and placement before trajectory sampling
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    local_temp: '{{ playbook_dir }}/../../temp'
+    previous: '{{ lookup("file", local_temp + "/" + traj_previous + "/final-state-" + inventory_hostname + ".json") | from_json }}'
+    release: '{{ lookup("file", local_temp + "/obs-stage-20261121-worker-profiles-001-" + inventory_hostname + ".json") | from_json }}'
+    policy: '{{ lookup("file", local_temp + "/ambit-worker-profiles-noaa-rf006/preflight-" + inventory_hostname + ".json") | from_json }}'
+    resource: '{{ lookup("file", local_temp + "/ambit-worker-profiles-heat-002/plan.json") | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == (resource.allocation.nodes + ['white-lion-login']) | sort
+          - traj_run is match('^ambit-worker-profiles-traj-t[0-9]{3}$')
+          - traj_previous is match('^ambit-worker-profiles-(heat-sh[0-9]{3}|traj-t[0-9]{3})$') and traj_previous != traj_run
+          - previous.selected_release == release.release_id
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            from pathlib import Path
+            import hashlib, json, os, subprocess, sys
+            h, rel, prior, policy, run = json.load(sys.stdin)
+            def digest(p):
+                total = hashlib.sha256()
+                with Path(p).open('rb') as f:
+                    for chunk in iter(lambda:f.read(1048576), b''):
+                        total.update(chunk)
+                return total.hexdigest()
+            host = os.uname().nodename
+            pins = policy['pins']
+            image = next(k for k in pins if k.endswith('.sif'))
+            lmp = '/opt/ambit/lammps/bin/lmp'
+            inside = subprocess.check_output(['/usr/sbin/runuser','-u','user_srishti','--','/usr/bin/apptainer',
+                'exec','--contain','--cleanenv','--no-home','--no-mount','home,cwd,hostfs,bind-paths',
+                image,'/usr/bin/sha256sum',lmp],cwd='/tmp',text=True).split()[0]
+            actual = {name: digest(name) for name in pins}
+            path = Path('/opt/ambit/slurm-observer') / rel['release_id']
+            sys.path.insert(0,str(path/'runtime.pyz'))
+            from src.ambit.slurm_observer_release import verify_release
+            stack = digest('/etc/slurm/plugstack.conf')
+            latest = subprocess.check_output(['/usr/bin/journalctl','--boot','-u','ambit-obs-live-*.service','_PID=1',
+                '--reverse','-n','1','--output=json','--no-pager'],text=True)
+            unit = json.loads(latest)['UNIT']
+            session = prior['session']
+            queue = subprocess.check_output(['/usr/bin/squeue','--noheader','--format=%i'],text=True).splitlines()
+            placements = subprocess.check_output(['/usr/bin/sinfo','--noheader','-N','-n',','.join(h['allocation']['nodes']),
+                '-o','%N %T'],text=True).splitlines()
+            nodes = {s.split()[0] for s in placements if s.split()[1].lower()=='idle'}
+            expected_scope = '/sys/fs/cgroup/' + ('ambit-noaa-obs-stage-20261121-worker-profiles-001' if host.endswith('login') else 'system.slice/slurmstepd.scope')
+            free = {d:os.statvfs(d).f_bavail*os.statvfs(d).f_frsize for d in ['/var/lib/ambit','/nfshome']}
+            flags = dict(pins=actual==pins, release=verify_release(path)==rel, stack=stack==prior['stack_sha256'],
+                session=unit in [f'ambit-{session}-capture.service',f'ambit-{session}-notices.service'],
+                unowned=not any(os.path.lexists('/run/ambit-slurm-observer/'+n) for n in ['s','owner.json']),
+                storage=free['/var/lib/ambit']>1409286144 and free['/nfshome']>1073741824,
+                scope=rel['capture_profile']['filesystem_capture_cgroup']==expected_scope,
+                idle=not queue and nodes==set(h['allocation']['nodes']),
+                fresh=not (Path('/nfshome/user_srishti')/run).exists())
+            print(json.dumps(dict(host=host,release_id=rel['release_id'],scope=expected_scope,stack_sha256=stack,
+                session=session,unit=unit,application_sha256=inside,pins=actual,free=free,queue=queue,placement=placements,checks=flags)))
+        stdin: '{{ [resource, release, previous | combine({"session":"obs-live-" + (traj_previous | regex_replace("^ambit-", ""))}), policy, traj_run] | to_json }}'
+      register: live
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ live.stdout | from_json | to_nice_json }}'
+        dest: '{{ local_temp }}/{{ traj_run }}/preflight-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.assert:
+        that: false not in (live.stdout | from_json).checks.values()

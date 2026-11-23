@@ -1,0 +1,53 @@
+---
+- name: Reconcile a frozen ensemble job from authorized Slurm receipts
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    target: '{{ playbook_dir }}/../../temp/{{ ensemble_run }}/reconcile-{{ ensemble_job }}-{{ ensemble_reconcile_phase | default("final") }}.json'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ensemble_run is match('^ambit-worker-profiles-ens-e[0-9]{3}$')
+          - ensemble_job is match('^[1-9][0-9]{2,11}$')
+          - ensemble_reconcile_phase | default("final") is match('^[a-z0-9-]+$')
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -c
+          - |
+            import json,pathlib,subprocess,sys
+            run,job=sys.argv[1:]
+            root=pathlib.Path('/nfshome/user_srishti')/run
+            commands=[['/usr/bin/sacct','-n','-P','-j',job,'-o','JobIDRaw,State,ExitCode,NTasks,NodeList,Reason,Elapsed,Submit,Start,End'],
+                      ['/usr/bin/squeue','--noheader','-j',job,'--format=%i|%T|%R'],
+                      ['/usr/bin/scontrol','show','job',job]]
+            result={}
+            for cmd in commands:
+                p=subprocess.run(cmd,text=True,capture_output=True,timeout=25)
+                result[pathlib.Path(cmd[0]).name]=dict(rc=p.returncode,stdout=p.stdout,stderr=p.stderr)
+            paths=[]
+            for accept in root.glob('*/journal/call-*/slurm/accepted.json'):
+                if json.loads(accept.read_bytes())['job_id']!=job: continue
+                attempt=accept.parent.parent
+                row=dict(path=str(attempt))
+                for name in ('slurm.stdout','slurm.stderr'):
+                    f=attempt/'work'/name
+                    row[name]=f.read_text(errors='replace')[-3000:] if f.exists() else None
+                row['work_files']=sorted(p.name for p in (attempt/'work').iterdir())
+                paths.append(row)
+            print(json.dumps(dict(job=job,queries=result,paths=paths)))
+          - '{{ ensemble_run }}'
+          - '{{ ensemble_job }}'
+      changed_when: false
+      register: receipt
+    - ansible.builtin.copy:
+        content: '{{ receipt.stdout | from_json | to_nice_json }}'
+        dest: '{{ target }}'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.debug:
+        var: receipt.stdout

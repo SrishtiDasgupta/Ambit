@@ -1,0 +1,65 @@
+---
+- name: Verify the seeded heat qualification on the controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    study_python: /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+  tasks:
+    - name: Exercise the installed-path control, original Hermes regressions and heat checker
+      when: heat_action in ['test','test-freeze','verify-replay']
+      ansible.builtin.command:
+        chdir: '{{ repo }}'
+        argv: ['{{ study_python }}', '-B', '-m', pytest, '-p', 'no:cacheprovider', '-q', tests/ambit/test_seeded_heat_controls.py, tests/ambit/test_hermes_revision.py, tests/ambit/test_heat_qualification.py]
+      register: regression
+      changed_when: false
+    - ansible.builtin.debug:
+        var: regression.stdout
+      when: heat_action in ['test','test-freeze','verify-replay']
+    - name: Bind the five reviewed assignments to the live preflight
+      when: heat_action in ['freeze','test-freeze']
+      ansible.builtin.command:
+        chdir: '{{ repo }}'
+        argv: ['{{ study_python }}', '-B', scripts/prepare_seeded_heat.py, '{{ heat_run }}']
+      register: frozen
+    - ansible.builtin.debug:
+        var: frozen.stdout
+      when: heat_action in ['freeze','test-freeze']
+    - name: Recount sealed files and publish the detached paper measurements
+      when: heat_action in ['replay','verify-replay']
+      ansible.builtin.command:
+        chdir: '{{ repo }}'
+        argv: ['{{ study_python }}', '-B', '-m', src.ambit.seeded_heat_publication, 'temp/{{ heat_run }}', '--output', 'temp/{{ heat_run }}/{{ heat_output }}']
+      register: replay
+    - ansible.builtin.debug:
+        var: replay.stdout
+      when: heat_action in ['replay','verify-replay']
+    - name: Re-export the historical heat-only selection and compare every ordinary row
+      when: heat_action == 'historical'
+      ansible.builtin.command:
+        chdir: '{{ repo }}'
+        argv:
+          - '{{ study_python }}'
+          - -B
+          - -c
+          - |
+            from pathlib import Path
+            from tempfile import TemporaryDirectory
+            import hashlib
+            from src.ambit.attributed_operations import export
+            with TemporaryDirectory() as temp:
+                output=Path(temp)/'table'
+                export(Path('docs/ambit/attributed_heat_fixed_v1.json'),Path('temp'),output,'ordinary')
+                retained=Path('temp/attributed-operations-peer-check-002/ordinary/operations.jsonl').read_bytes()
+                current=(output/'operations.jsonl').read_bytes()
+                if retained!=current:
+                    raise ValueError('historical heat rows changed')
+                print(len(current.splitlines()), 'historical rows reproduced',hashlib.sha256(current).hexdigest())
+      changed_when: false
+      register: historical
+    - ansible.builtin.debug:
+        var: historical.stdout
+      when: heat_action == 'historical'

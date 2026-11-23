@@ -63,6 +63,59 @@ def test_unix_path_wire_selection_is_bound_to_the_release(tmp_path):
         build_release(pins, unix_socket_path_context=True)
 
 
+def test_filesystem_scope_overrides_only_its_own_collector(tmp_path):
+    from src.ambit.slurm_observer_capture import collector_commands
+
+    incoming, parent, pins = inputs(tmp_path)
+    selected = policy(tmp_path)
+    path = '/sys/fs/cgroup/system.slice/slurmstepd.scope'
+    legacy = build_release(pins, storage_policy=selected)
+    candidate = stage_release(incoming, parent, pins, storage_policy=selected,
+        filesystem_capture_cgroup=path, trusted_uid=os.geteuid())
+    assert candidate['release_id'] != legacy['release_id']
+    root = parent / candidate['release_id']
+    assert verify_release(root, trusted_uid=os.geteuid()) == candidate
+    profile = candidate['capture_profile']
+    assert profile['capture_cgroup'] == '/sys/fs/cgroup'
+    binding = dict(session_id='test', source_host='node', boot_id='boot', producer_instance_id='source',
+                   target_cgroup_id=1, filesystem_target_cgroup_id=42)
+    baseline_profile = {k: v for k, v in profile.items() if k != 'filesystem_capture_cgroup'}
+    previous = collector_commands(baseline_profile, binding, tmp_path, 3)
+    current = collector_commands(profile, binding, tmp_path, 3)
+    assert current['filesystem'][2:5] == [path, '42', 'target-and-descendants']
+    assert {k: v for k, v in current.items() if k != 'filesystem'} == {
+        k: v for k, v in previous.items() if k != 'filesystem'}
+    with pytest.raises(ValueError, match='filesystem.*cgroup'):
+        collector_commands(profile, {k: v for k, v in binding.items() if k != 'filesystem_target_cgroup_id'}, tmp_path, 3)
+
+
+@pytest.mark.parametrize('path', ['/tmp/session', '/sys/fs/cgroup', '/sys/fs/cgroup/../cgroup/run'])
+def test_release_refuses_non_descendant_filesystem_scope(tmp_path, path):
+    _, _, pins = inputs(tmp_path)
+    with pytest.raises(ValueError, match='filesystem.*cgroup'):
+        build_release(pins, storage_policy=policy(tmp_path), filesystem_capture_cgroup=path)
+
+
+def test_filesystem_attribution_selection_is_immutable_and_launches_no_network_sources(tmp_path):
+    from src.ambit.slurm_observer_capture import capture_channels, collector_commands
+
+    incoming, parent, pins = inputs(tmp_path)
+    storage = policy(tmp_path)
+    selection = 'filesystem-attribution-v1'
+    candidate = stage_release(incoming, parent, pins, storage_policy=storage,
+        source_selection=selection, trusted_uid=os.geteuid())
+    assert verify_release(parent / candidate['release_id'], trusted_uid=os.geteuid()) == candidate
+    default = build_release(pins, storage_policy=storage)
+    assert candidate['release_id'] != default['release_id']
+    assert len(capture_channels(default['capture_profile'])) == 6
+    binding = dict(session_id='test', source_host='node', boot_id='boot', producer_instance_id='source', target_cgroup_id=1)
+    assert set(collector_commands(candidate['capture_profile'], binding, tmp_path, 3)) == {'process', 'success', 'filesystem'}
+    with pytest.raises(ValueError, match='source selection'):
+        build_release(pins, source_selection=selection)
+    with pytest.raises(ValueError, match='source selection'):
+        build_release(pins, storage_policy=storage, source_selection='unreviewed')
+
+
 def test_explicit_buffer_changes_release_identity_and_survives_read_only_verification(tmp_path):
     incoming, parent, pins = inputs(tmp_path)
     selected = policy(tmp_path)

@@ -67,3 +67,59 @@ python3 -B -m src.ambit.noaa_oisst_qualification_replay \
 Both job claims apply to the fixed qualification. They leave the historical campaign gaps and the sustained-burst loss estimates intact.
 
 The focused portable checks passed in two groups (176 passed and two skipped, then 29 passed). The separate loopback-enabled check passed all ten tests. The broader sandboxed suite surfaced additional failures, including denied socket binds and repository checks. The native White Lion fixture, both Slurm outcomes and the repeatable offline replay provide the platform evidence recorded here.
+
+## Filesystem scope on the real four-node workflow
+
+The second fixed pair, jobs **14757** and **14758**, used the same workload
+bytes, pinned input manifest and independent numerical reference as 14755 and
+14756. Each trial began with the same six verified files. May 3 and May 7 were
+missing. The independent check agreed across all four jobs on the eight dates,
+input digests, valid-cell counts and anomaly values. The direct workers passed
+their TCP checks. The staged workers reported the expected three `EPERM` checks
+and zero inherited IP stream sockets on all eight ranks.
+
+Only the filesystem source used a narrower scope. Login captured a fresh,
+operator-owned cgroup entered before the controller's unprivileged execution.
+Nodes 4–7 used the existing `system.slice/slurmstepd.scope` parent, which
+includes the Slurm worker groups created after the observers are armed. Native
+process, successful-exec and network sources kept their original host scope.
+SPANK retained the job, step and rank notices.
+
+| Required NOAA filesystem evidence | Direct 14757 | Staged 14758 |
+| --- | --- | --- |
+| Login cache verification opens | 6/6 | 14/14 |
+| Login opens creating the two missing inputs | 0 expected | 2/2 |
+| Worker opens of assigned staged data | 0 expected | 8/8 |
+
+The two trials archived **16,677 filesystem records** across the five hosts,
+versus **480,880** in the retained root-scope pair. Both pairs used the same
+16 MiB ring and had zero filesystem reservation failures, ABI rejects and
+userspace write failures. These are record totals from separate capture windows.
+The earlier matched pressure control established the effect of scope on
+reservation failures under background load. This pair establishes coverage for
+the declared NOAA operations in real Slurm jobs.
+
+The first replay accepted the compute sources and rejected the login actor
+because setup Python and `setpriv` ran on the same PID before the workload
+exec. The corrected reader selects the successful exec in effect throughout
+the receipt's process window, with exact arguments and unabbreviated lifetime
+checks. The retained source records bind the workload exec to its new cgroup.
+Using those same sealed bytes, native and canonical replay agreed on all five
+hosts and confirmed **34 actor windows and 6,381 selected operations**, with no
+unresolved selected rows. The first derived replay remains available.
+[Acceptance and operation references](../../temp/ambit-oisst-policy-qualify-fs-scope001/filesystem-scope-acceptance.json) ·
+[Workload receipts](../../temp/ambit-oisst-policy-qualify-fs-scope001/workload-reports.json) ·
+[Sealed sources](../../temp/ambit-oisst-policy-qualify-fs-scope001/sealed-inputs/)
+
+The scoped observers were stopped after the pair. The managed optional hook
+remains selected for the tested release, as in earlier fixed qualifications.
+
+Replay locally from the repository root with an unused destination.
+
+```bash
+umask 077
+python3 -B -m src.ambit.noaa_oisst_qualification_replay \
+  policy-qualify-fs-scope001 \
+  --native-report native-join-scope-verified \
+  --output temp/ambit-oisst-policy-qualify-fs-scope001/canonical-attribution-repeat.json
+```

@@ -1,0 +1,51 @@
+---
+- name: Check the prospective bundle without reserving an ID or contacting White Lion
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("ansible.builtin.env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    repository: '{{ playbook_dir }}/../..'
+  tasks:
+    - name: Parse the prospective deployment entry points
+      ansible.builtin.command:
+        chdir: '{{ repository }}'
+        argv:
+          - '{{ repository }}/.venv/bin/python'
+          - -B
+          - -c
+          - |
+            from pathlib import Path
+            import yaml
+            for name in ('hermes_trial_entry_v02', 'common_noaa_rank_v02', 'common_worker_policy_v03', 'common_heat_rank_v03'):
+                p = Path('deploy/ansible/files') / (name + '.py')
+                compile(p.read_bytes(), str(p), 'exec')
+            for p in Path('src/ambit').glob('hermes_*revision*.py'):
+                compile(p.read_bytes(), str(p), 'exec')
+            for name in ('hermes_science_trial_v01.yml','hermes_replay_v01.yml','hermes_profile_pins_v01.yml'):
+                assert yaml.safe_load((Path('deploy/ansible') / name).read_bytes())[0]['tasks']
+      changed_when: false
+    - name: Parse the wrapper-backed launch driver
+      ansible.builtin.command:
+        argv: ['/bin/bash', '-n', '{{ repository }}/deploy/ansible/run_hermes_qualification_v01.sh']
+      changed_when: false
+    - name: Preview the initial revised qualification
+      ansible.builtin.command:
+        chdir: '{{ repository }}'
+        argv:
+          - '{{ repository }}/.venv/bin/python'
+          - -B
+          - scripts/prepare_hermes_revision.py
+          - ambit-worker-profiles-noaa-rc001
+          - transport
+          - A
+          - --preview
+          - --previous-stage
+          - obs-stage-20261121-worker-profiles-001
+          - --previous-session
+          - obs-live-worker-profiles-noaa-ha104
+      changed_when: false
+      register: preview
+    - ansible.builtin.debug:
+        var: preview.stdout

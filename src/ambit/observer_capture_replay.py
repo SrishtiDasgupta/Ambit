@@ -24,7 +24,7 @@ from .observer_recording_worker import decode_configuration, source_bundle
 from .observer_segment_storage import FilesystemArchive, iter_archive_records
 from .observer_storage_io import read_bytes, valid_digest, write_new
 from .slurm_observer_capture import (
-    CONTINUOUS_PROFILE, CONTINUOUS_SCHEMA, _CHANNELS, _NETWORK, _members, decode_capture_profile,
+    CONTINUOUS_PROFILE, CONTINUOUS_SCHEMA, _NETWORK, _members, capture_channels, decode_capture_profile, source_capture_scope,
 )
 from .slurm_observer_service import _canonical, _directory
 from .storage.jsonl_network_sensor_records import decode_network_sensor_record
@@ -91,11 +91,12 @@ def _source_config(payloads: dict[str, bytes], channel: str, profile: dict, bind
         'filesystem': 'filesystem_collector'}.get(channel)
     if role is None:
         role = _NETWORK[channel][1] + '_collector'
+    target_path, target_id = source_capture_scope(profile, binding, channel)
     expectation = dict(source_host=binding['source_host'], boot_id=binding['boot_id'],
         cluster_name=profile['cluster_name'], collector_pid=binding['collector_pids'][channel],
         collector_sha256=profile[role + '_sha256'], bpf_sha256=profile[role.removesuffix('_collector') + '_bpf_sha256'],
-        capture_profile_sha256=_hash(_canonical(profile)), target_cgroup_id=binding['target_cgroup_id'],
-        target_cgroup_path=profile['capture_cgroup'],
+        capture_profile_sha256=_hash(_canonical(profile)), target_cgroup_id=target_id,
+        target_cgroup_path=target_path,
         producer_instance_id=binding['producer_instance_id'] if channel == 'success' else None)
     if (_canonical(config['expectation']) != _canonical(expectation) or config['session_id'] != binding['session_id']
             or config['channel'] != channel or config['spool'] != profile['storage']['spool']
@@ -149,6 +150,7 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
         os.fsync(parent)
         try:
             profile = decode_capture_profile(payloads['profile.json'])
+            channels = capture_channels(profile)
             binding = _json(payloads, 'binding.json')
             terminal = _json(payloads, 'terminal.json')
             storage = _json(payloads, 'storage-report.json')
@@ -160,14 +162,14 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
                     or storage.get('schema_version') != 'ambit.observer-capture-storage/v0.1'
                     or storage.get('measurement_complete') is not False
                     or terminal.get('storage') != storage or storage.get('errors') != []
-                    or set(storage.get('streams', {})) != set(_CHANNELS)
-                    or not set(storage.get('archive_terminal_receipts', {})) <= set(_CHANNELS)
-                    or set(binding.get('collector_pids', {})) != set(_CHANNELS)
+                    or set(storage.get('streams', {})) != set(channels)
+                    or not set(storage.get('archive_terminal_receipts', {})) <= set(channels)
+                    or set(binding.get('collector_pids', {})) != set(channels)
                     or binding.get('capture_scope') != 'target_and_descendants'
                     or binding.get('capture_cgroup') != profile['capture_cgroup']
                     or type(binding.get('target_cgroup_id')) is not int
                     or any(type(pid) is not int or pid <= 1 for pid in binding['collector_pids'].values())
-                    or len(set(binding['collector_pids'].values())) != len(_CHANNELS)
+                    or len(set(binding['collector_pids'].values())) != len(channels)
                     or any(terminal.get(key) != binding.get(key) for key in ('session_id', 'source_host', 'boot_id'))):
                 raise ValueError('capture/storage report disagrees or sources are unfinished')
             recording_policy = profile.get('recording_policy')
@@ -181,7 +183,7 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
             from .observer_capture_storage import verify_filesystem_output_evidence
             verify_filesystem_output_evidence(profile, terminal, payloads)
             sources = {}
-            for channel in _CHANNELS:
+            for channel in channels:
                 config, metadata = _source_config(payloads, channel, profile, binding)
                 if channel not in ('process', 'success'):
                     terminal_name = 'collector-terminal.json' if channel == 'filesystem' else 'terminal.json'

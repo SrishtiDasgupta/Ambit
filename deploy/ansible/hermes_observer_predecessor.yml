@@ -1,0 +1,40 @@
+---
+- name: Identify the preceding observer session on the five NOAA qualification hosts
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    expected_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all | sort == expected_hosts
+    - name: Read the most recent observer unit transaction, active hook and owner
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import hashlib, json, re, subprocess
+            from pathlib import Path
+            raw = subprocess.check_output(['/usr/bin/journalctl', '--boot', '-u', 'ambit-obs-live-*.service',
+                    '_PID=1', '--reverse', '-n', '12', '--output=json', '--no-pager'], text=True, timeout=30)
+            transactions = []
+            for line in raw.splitlines():
+                event = json.loads(line)
+                unit = event.get('UNIT', '')
+                match = re.fullmatch(r'ambit-(obs-live-[a-z0-9-]+)-(capture|notices)[.]service', unit)
+                if match:
+                    transactions.append(dict(session=match[1], unit=unit, cursor=event['__CURSOR'],
+                        realtime_us=event['__REALTIME_TIMESTAMP'], message=event.get('MESSAGE', '')))
+            runtime = Path('/run/ambit-slurm-observer')
+            owner = runtime / 'owner.json'
+            print(json.dumps(dict(transactions=transactions, owner=json.loads(owner.read_bytes()) if owner.exists() else None,
+                socket_exists=(runtime/'s').exists(), stack_sha256=hashlib.sha256(Path('/etc/slurm/plugstack.conf').read_bytes()).hexdigest())))
+      register: predecessor
+      changed_when: false
+    - ansible.builtin.debug:
+        var: predecessor.stdout

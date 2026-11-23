@@ -1,0 +1,102 @@
+---
+- name: Preserve the original NOAA agent trial journals
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    campaign_local: '{{ playbook_dir }}/../../temp/noaa-profile-agent-campaign-20261121'
+    campaign_plan: '{{ lookup("ansible.builtin.file", campaign_local + "/plan.json") | from_json }}'
+  tasks:
+    - name: Require the exact White Lion campaign
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - campaign_plan.repeats_per_profile == 10
+          - campaign_plan.qualification.job_id == '14782'
+
+    - name: Verify and archive journals for each started trial
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            from hashlib import sha256
+            from io import BytesIO
+            import json, os
+            from pathlib import Path
+            import re, stat, sys, tarfile
+
+            blocks = json.load(sys.stdin)
+            parent = Path('/nfshome/user_srishti')
+            destination = Path('/var/tmp/ambit-noaa-agent-journals-20261121.tar.gz')
+            os.umask(0o077)
+            archive_files = {}
+            for block in blocks:
+                if not re.fullmatch(r'ambit-worker-profiles-noaa-ag0[1-5]', block['label']):
+                    raise ValueError('invalid block label')
+                for trial in block['order']:
+                    if not re.fullmatch(r'r[0-9]{2}-[ABCD]', trial['trial']):
+                        raise ValueError('invalid trial ID')
+                    root = parent / block['label'] / trial['trial']
+                    if not root.is_dir():
+                        continue
+                    for ancestor in (root, root.parent, parent):
+                        if not stat.S_ISDIR(ancestor.lstat().st_mode):
+                            raise ValueError(f'unsafe trial directory {ancestor}')
+                    paths = [*root.glob('journal/[0-9]*.json')]
+                    paths.extend(root / name for name in ('summary.json', 'initial.json', 'environment.json')
+                                 if (root / name).is_file())
+                    for attempt in root.glob('attempt-[0-9]*'):
+                        paths.extend(attempt / name for name in ('submit-intent.json', 'submission.json', 'failure.json',
+                                     'requested-sources.json') if (attempt / name).is_file())
+                    payloads = {}
+                    for path in paths:
+                        if not stat.S_ISDIR(path.parent.lstat().st_mode):
+                            raise ValueError(f'unsafe trial parent {path.parent}')
+                        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                        with os.fdopen(fd, 'rb') as stream:
+                            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                                raise ValueError(f'unsupported trial file {path}')
+                            payloads[path] = stream.read()
+                    if root / 'summary.json' in payloads:
+                        expected = json.loads(payloads[root / 'summary.json'])['journal_pins']
+                        actual = {p.name: sha256(body).hexdigest() for p, body in payloads.items()
+                                  if p.parent == root / 'journal'}
+                        if actual != expected:
+                            raise ValueError(f'trial journal hash mismatch for {root.name}')
+                    archive_files.update({str(p.relative_to(parent)): body for p, body in payloads.items()})
+            with destination.open('xb') as stream, tarfile.open(fileobj=stream, mode='w:gz') as archive:
+                for name, body in sorted(archive_files.items()):
+                    info = tarfile.TarInfo(name)
+                    info.size, info.mode = len(body), 0o400
+                    archive.addfile(info, BytesIO(body))
+            print(json.dumps(dict(path=str(destination), files=len(archive_files),
+                                  sha256=sha256(destination.read_bytes()).hexdigest())))
+        stdin: '{{ campaign_plan.blocks | to_json }}'
+      register: journal_archive
+
+    - name: Fetch the original journal export
+      ansible.builtin.fetch:
+        src: '{{ (journal_archive.stdout | from_json).path }}'
+        dest: '{{ campaign_local }}/trial-journals.tar.gz'
+        flat: true
+
+    - name: Make the local export private
+      ansible.builtin.file:
+        path: '{{ campaign_local }}/trial-journals.tar.gz'
+        mode: '0400'
+      delegate_to: localhost
+      become: false
+
+    - name: Save the journal digest and file count
+      ansible.builtin.copy:
+        content: '{{ journal_archive.stdout | from_json | to_nice_json }}'
+        dest: '{{ campaign_local }}/trial-journal-archive.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

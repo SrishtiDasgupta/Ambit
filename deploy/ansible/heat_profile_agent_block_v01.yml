@@ -1,0 +1,62 @@
+---
+- name: Run one frozen heat agent block on the submission host
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    study_temp: '{{ playbook_dir }}/../../temp'
+    campaign: '{{ study_temp }}/ambit-heat-profile-agent-v02'
+    block_local: '{{ study_temp }}/{{ heat_agent_block }}'
+    raw_plan: '{{ lookup("ansible.builtin.file", campaign + "/plan.json", rstrip=false) }}'
+    plan: '{{ raw_plan | from_json }}'
+    stage: '{{ lookup("ansible.builtin.file", study_temp + "/" + plan.observer_stage + "-white-lion-login.json") | from_json }}'
+    session: '{{ "obs-live-" + (heat_agent_block | regex_replace("^ambit-", "")) }}'
+    activation: '{{ lookup("ansible.builtin.file", study_temp + "/" + session + "-white-lion-login.json") | from_json }}'
+    sources: >-
+      {% set result = namespace(files={}) -%}
+      {% for name in plan.source_pins -%}
+      {% set result.files = result.files | combine({name: lookup('ansible.builtin.file', campaign + '/' + name, rstrip=false)}) -%}
+      {% endfor -%}
+      {{ result.files }}
+  tasks:
+    - name: Bind the frozen assignment and live qualified release
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - raw_plan | hash('sha256') == heat_agent_plan_pin
+          - heat_agent_block in (plan.blocks | map(attribute='label') | list)
+          - activation.all_hosts_activated | bool
+          - activation.release_id == stage.release_id == plan.observer_release_ids['white-lion-login']
+          - stage.capture_profile.source_selection == plan.source_selection
+
+    - name: Execute the four scheduled trials in order
+      ansible.builtin.command:
+        argv: [/usr/bin/python3.10, '-I', '-S', '-B', '-c', '{{ sources["backend.py"] }}']
+        expand_argument_vars: false
+        stdin: '{{ {"plan": plan, "sources": sources, "scope": stage.capture_profile.filesystem_capture_cgroup, "block": heat_agent_block} | to_json }}'
+      no_log: true
+      async: 8800
+      poll: 3
+      register: heat_agent_result
+      failed_when: false
+
+    - name: Preserve the block outcome before requiring success
+      ansible.builtin.copy:
+        content: '{{ {"rc": heat_agent_result.rc | default(1), "stdout": heat_agent_result.stdout | default(""), "stderr": heat_agent_result.stderr | default(""), "msg": heat_agent_result.msg | default("")} | to_nice_json }}'
+        dest: '{{ block_local }}/fixed-execution.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+      no_log: true
+
+    - name: Require a retained campaign result and preserve the remote failure for reconciliation
+      ansible.builtin.assert:
+        that: heat_agent_result.rc | default(1) == 0
+        fail_msg: 'See fixed-execution.json and the remote block journals before any retry.'
+
+    - name: Fetch exact fields, launch receipts and journals
+      ansible.builtin.fetch:
+        src: '{{ (heat_agent_result.stdout | from_json).archive.path }}'
+        dest: '{{ block_local }}/scientific-artifacts.tar.gz'
+        flat: true

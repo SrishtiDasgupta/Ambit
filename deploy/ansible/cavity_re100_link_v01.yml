@@ -1,0 +1,91 @@
+---
+- name: Relink only the versioned Re=100 adapter against the pinned PETSc build
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    local_run: '{{ playbook_dir }}/../../temp/ambit-cavity-re100-v01'
+    plan: '{{ lookup("ansible.builtin.file", local_run + "/plan.json") | from_json }}'
+    root: /nfshome/user_srishti/ambit-cavity-re100-v01-link
+    build: /nfshome/user_srishti/ambit-cavity-re400-v01-build-003
+    image: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif
+  tasks:
+    - name: Require the frozen plan and original login host
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - plan.version == 'ambit-cavity-re100-v01'
+
+    - name: Reserve a new link directory without touching the Re=400 build
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, '-m', '0755', '{{ root }}']
+
+    - name: Create a dedicated binary output directory
+      ansible.builtin.file:
+        path: '{{ root }}/output'
+        state: directory
+        owner: user_srishti
+        mode: '0755'
+
+    - name: Preserve and deploy the exact generated adapter source
+      ansible.builtin.copy:
+        src: '{{ local_run }}/adapter.c'
+        dest: '{{ root }}/adapter.c'
+        mode: '0444'
+        force: false
+
+    - name: Link a new binary with the pinned image libraries
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/apptainer
+          - exec
+          - --cleanenv
+          - --no-home
+          - --bind
+          - '{{ build }}:/build:ro'
+          - --bind
+          - '{{ root }}:/new'
+          - '{{ image }}'
+          - /usr/bin/bash
+          - -c
+          - |
+            set -euo pipefail
+            export LD_LIBRARY_PATH=/new/output:/opt/ambit/mpich/lib:/opt/ambit/slurm/lib
+            export PKG_CONFIG_PATH=/build/petsc-3.24.4/arch-ambit/lib/pkgconfig
+            cd /build/petsc-3.24.4
+            sha256sum -c /build/petsc-build.sha256
+            printf '%s  /new/adapter.c\n' '{{ plan.source_pins["adapter.c"] }}' | sha256sum -c -
+            cp /build/output/libopenblas.so.0 /new/output/libopenblas.so.0
+            /opt/ambit/mpich/bin/mpicc -O3 -Wall -Wextra -Werror -pedantic \
+              -I/build/petsc-3.24.4/src/snes/tutorials \
+              $(pkg-config --cflags PETSc) /new/adapter.c -o /new/output/cavity \
+              /build/petsc-3.24.4/arch-ambit/lib/libpetsc.a /new/output/libopenblas.so.0 \
+              -lm -ldl -lpthread -lrt
+            chmod 0555 /new/output/cavity
+            chmod 0444 /new/output/libopenblas.so.0
+            sha256sum /new/output/cavity /new/output/libopenblas.so.0
+            ldd /new/output/cavity
+        chdir: /
+      register: link
+      failed_when: false
+
+    - name: Preserve the build pins and diagnostics on the Mac
+      ansible.builtin.copy:
+        content: '{{ {"rc": link.rc, "stdout": link.stdout, "stderr": link.stderr} | to_nice_json }}'
+        dest: '{{ local_run }}/link.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require the same MPI and math library build
+      ansible.builtin.assert:
+        that:
+          - link.rc == 0
+          - '"libmpi.so" in link.stdout'
+          - '"1dedc9fee9ca46eb73e1abc9d989093acbb5bf1bb474fe673af7f0591fa4b2d9" in link.stdout'
+          - '"not found" not in link.stdout'

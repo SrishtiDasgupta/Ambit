@@ -1,0 +1,19 @@
+---
+- name: Read the local qualification archives and publish a fresh derived result
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("ansible.builtin.env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ambit_profiles_id is match('^ambit-worker-profiles-noaa-(h[ca]|r[cfam])[0-9]{3}$')
+          - ambit_replay_phase in ['site-input', 'replay']
+    - name: Derive the site job list or replay the fetched scientific and native evidence
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: >-
+          {{ [playbook_dir + '/../../.venv/bin/python', '-B', '-m', ('src.ambit.hermes_revision_qualification' if '-r' in ambit_profiles_id else 'src.ambit.hermes_science_replay'), 'temp/' + ambit_profiles_id]
+             + (['--site-input'] if ambit_replay_phase == 'site-input' else []) }}

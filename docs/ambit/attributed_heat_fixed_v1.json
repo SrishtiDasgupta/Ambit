@@ -1,0 +1,16 @@
+{
+  "groups": [
+    {
+      "adapter": "heat-fixed/v1",
+      "native": "ambit-worker-profiles-heat-002/attributed-operations.json",
+      "plan": "ambit-worker-profiles-heat-002/plan.json",
+      "receipt": "ambit-worker-profiles-heat-002/fixed-execution.json"
+    }
+  ],
+  "schema": "ambit.operation-selection/v1",
+  "sources": {
+    "ambit-worker-profiles-heat-002/attributed-operations.json": "396955bb26a9b2c4ed1662e891c7770d92d82f4ab3ec5a0ce3767447a71bd098",
+    "ambit-worker-profiles-heat-002/fixed-execution.json": "be45254a5ae391774fafad0d4eb353bec7f39e0493053020ac55da251076c83c",
+    "ambit-worker-profiles-heat-002/plan.json": "caf9679a6535f2d205ae61db42c87ec14c32d1fe6ced20dff69c823d0760dd1c"
+  }
+}

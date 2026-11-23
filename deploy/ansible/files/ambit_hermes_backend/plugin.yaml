@@ -1,0 +1,4 @@
+name: ambit-terminal
+kind: backend
+version: 0.1.0
+description: Run foreground operations in the assigned AMBIT scientific trial.

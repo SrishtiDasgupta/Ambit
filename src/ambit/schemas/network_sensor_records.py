@@ -61,6 +61,7 @@ class NetworkTransport(str, enum.Enum):
     UDP = "udp"
     UNIX_STREAM = "unix-stream"
     UNIX_DATAGRAM = "unix-datagram"
+    UNIX_SEQPACKET = "unix-seqpacket"
     NETLINK_RAW = "netlink-raw"
     NETLINK_DATAGRAM = "netlink-datagram"
 
@@ -347,9 +348,9 @@ class NetworkSocketEndpoint:
                 not isinstance(self.unix_path_context, UnixSocketPathContext)
                 or self.family is not NetworkAddressFamily.UNIX
                 or self.unix_address_type is not NetworkUnixAddressType.PATHNAME
-                or self.transport is not NetworkTransport.UNIX_STREAM
+                or self.transport not in (NetworkTransport.UNIX_STREAM, NetworkTransport.UNIX_SEQPACKET)
                 or self.truncated):
-            raise NetworkSensorRecordValidationError("invalid Unix stream pathname context")
+            raise NetworkSensorRecordValidationError("invalid Unix connection-oriented pathname context")
         if self.family in (NetworkAddressFamily.IPV4, NetworkAddressFamily.IPV6):
             if self.transport not in (NetworkTransport.TCP, NetworkTransport.UDP):
                 raise NetworkSensorRecordValidationError(
@@ -394,6 +395,7 @@ class NetworkSocketEndpoint:
         if self.transport not in (
             NetworkTransport.UNIX_STREAM,
             NetworkTransport.UNIX_DATAGRAM,
+            NetworkTransport.UNIX_SEQPACKET,
         ):
             raise NetworkSensorRecordValidationError(
                 "Unix family requires Unix transport"
@@ -536,6 +538,11 @@ class NetworkSocketEvent:
                 raise NetworkSensorRecordValidationError(f"{field} is invalid")
             if endpoint is not None and self.transport is not None and endpoint.transport is not self.transport:
                 raise NetworkSensorRecordValidationError('endpoint transport disagrees')
+        if NetworkTransport.UNIX_SEQPACKET in (
+            self.transport, getattr(self.local_endpoint, "transport", None), getattr(self.remote_endpoint, "transport", None)
+        ) and (self.operation is NetworkOperation.DISCONNECT
+               or (self.operation is NetworkOperation.RECEIVE and self.remote_endpoint is None)):
+            raise NetworkSensorRecordValidationError("unsupported Unix sequenced-packet operation or missing receive peer")
         path_context = None if self.remote_endpoint is None else self.remote_endpoint.unix_path_context
         if (self.local_endpoint is not None and self.local_endpoint.unix_path_context is not None) or (
                 path_context is not None and (

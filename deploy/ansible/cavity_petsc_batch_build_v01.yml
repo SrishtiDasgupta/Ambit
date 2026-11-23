@@ -1,0 +1,78 @@
+---
+- name: Build PETSc after reconciling the standalone-MPI configuration failure
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    local_path: '{{ playbook_dir }}/../../temp/ambit-cavity-re400-v01'
+    prior: '{{ lookup("ansible.builtin.file", local_path + "/build-status-terminal-001.json") | from_json }}'
+    old_build: /nfshome/user_srishti/ambit-cavity-re400-v01-build
+    build_path: /nfshome/user_srishti/ambit-cavity-re400-v01-build-003
+  tasks:
+    - name: Require the terminal failure and the exact login scopes
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - prior.accounting is match('^14818\|FAILED\|')
+          - "'Invalid mpiexec specified' in prior.diagnostics"
+
+    - name: Create the private build and copy its unchanged source inputs
+      ansible.builtin.shell: |
+        set -eu
+        install -d -m 0700 -o user_srishti {{ build_path | quote }}.new
+        test ! -e {{ build_path | quote }}
+        mv -T {{ build_path | quote }}.new {{ build_path | quote }}
+        install -m 0400 -o user_srishti {{ old_build | quote }}/petsc-3.24.4.tar.gz \
+           {{ old_build | quote }}/libopenblas0-pthread_0.3.20+ds-1_amd64.deb {{ build_path | quote }}/
+      args:
+        chdir: /
+
+    - name: Stage the two fixed batch configuration scripts
+      ansible.builtin.copy:
+        src: 'files/cavity_petsc_batch_{{ item.source }}_v01.sh'
+        dest: '{{ build_path }}/{{ item.target }}'
+        owner: user_srishti
+        mode: '0400'
+        force: false
+      loop:
+        - {source: build, target: build.sh}
+        - {source: job, target: build.sbatch}
+
+    - name: Submit exactly one scoped build job
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/sbatch
+          - --parsable
+          - --export=NIL
+          - --job-name=ambit-cavity-build-batch
+          - --nodes=1
+          - --ntasks=1
+          - --cpus-per-task=2
+          - --mem=3072M
+          - --time=00:35:00
+          - --nodelist=white-lion-node4
+          - '--output={{ build_path }}/build.stdout'
+          - '--error={{ build_path }}/build.stderr'
+          - --chdir=/
+          - '{{ build_path }}/build.sbatch'
+          - '{{ build_path }}'
+        chdir: /
+      register: batch_build
+      failed_when: false
+
+    - name: Save the confirmed submission receipt or refusal
+      ansible.builtin.copy:
+        content: '{{ {"rc": batch_build.rc, "job_id": batch_build.stdout, "path": build_path, "stderr": batch_build.stderr} | to_nice_json }}'
+        dest: '{{ local_path }}/build-submission-003.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require a confirmed Slurm job ID
+      ansible.builtin.assert:
+        that: batch_build.rc == 0 and batch_build.stdout is match('^[0-9]+$')

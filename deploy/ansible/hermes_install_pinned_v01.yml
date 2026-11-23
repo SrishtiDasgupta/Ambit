@@ -1,0 +1,59 @@
+---
+- name: Install the frozen Hermes controller into a fresh study-owned login directory
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: user_srishti
+  any_errors_fatal: true
+  vars:
+    install_root: '/nfshome/user_srishti/ambit-hermes-{{ ambit_install_id }}'
+    checkout: '{{ install_root }}/source'
+    commit: caafe5389ae585ef77387a962aee05b1bcf17029
+    bootstrap: '{{ ambit_bootstrap_private | default(false) | bool }}'
+    uv_bin: "{{ (install_root + '/bootstrap/bin/uv') if bootstrap else ambit_uv }}"
+    python_bin: "{{ (install_root + '/bin/python3.14') if bootstrap else ambit_python314 }}"
+  environment:
+    UV_CACHE_DIR: '{{ install_root }}/uv-cache'
+    UV_PYTHON_INSTALL_DIR: '{{ install_root }}/cpython'
+    UV_PYTHON_BIN_DIR: '{{ install_root }}/bin'
+  tasks:
+    - name: Require the approved login scope and selected existing interpreter and package manager
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_install_id is match('^v0233-[0-9]{3}$')
+          - uv_bin is match('^/[^\n]+/uv$')
+          - python_bin is match('^/[^\n]+/python3\.14$')
+    - name: Create a new directory and retain any earlier install attempt
+      ansible.builtin.command:
+        argv: ['/bin/mkdir', '-m', '0700', '/nfshome/user_srishti/ambit-hermes-{{ ambit_install_id }}']
+    - name: Fetch only the upstream release tag
+      ansible.builtin.git:
+        repo: https://github.com/NousResearch/hermes-agent.git
+        dest: '{{ checkout }}'
+        version: v0.23.3
+        depth: 1
+        single_branch: true
+        recursive: false
+      register: upstream
+    - name: Check the immutable commit before installing dependencies
+      ansible.builtin.assert:
+        that: upstream.after == commit
+    - name: Install private prerequisites under the new run directory
+      when: bootstrap
+      block:
+        - name: Install the release-pinned binary wheel from PyPI for this study
+          ansible.builtin.command:
+            argv: [/usr/bin/python3, -I, -m, pip, --isolated, install, --no-cache-dir,
+                   --disable-pip-version-check, --no-deps, '--only-binary=:all:',
+                   --target, '{{ install_root }}/bootstrap', uv==0.10.11]
+        - name: Install the pinned managed CPython under the study directory
+          ansible.builtin.command:
+            argv: ['{{ uv_bin }}', python, install, 3.14.3]
+    - name: Install the committed lock into the checkout's private virtual environment
+      ansible.builtin.command:
+        argv: ['{{ uv_bin }}', sync, --frozen, --no-dev, --python, '{{ python_bin }}']
+        chdir: '{{ checkout }}'
+      environment:
+        UV_PYTHON_DOWNLOADS: never
+        UV_CACHE_DIR: '/nfshome/user_srishti/ambit-hermes-{{ ambit_install_id }}/uv-cache'

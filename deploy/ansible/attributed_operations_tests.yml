@@ -1,0 +1,29 @@
+---
+- name: Verify the offline paper table on the controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    repository: '{{ playbook_dir }}/../..'
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    test_python: '{{ ambit_test_python | default("/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python") }}'
+    suites:
+      focused: [tests/ambit/test_attributed_operations.py]
+      replay: [tests/ambit/test_hermes_revision.py, tests/ambit/test_hermes_science_replay.py, tests/ambit/test_heat_profile_agent.py, tests/ambit/test_heat_qualification.py, tests/ambit/test_worker_execution_profiles.py]
+      full: [tests/ambit]
+  tasks:
+    - name: Record interpreter and pytest version
+      ansible.builtin.command:
+        argv: ['{{ test_python }}', '-B', '-c', 'import platform, sys, pytest; print(sys.executable, platform.python_version(), "pytest", pytest.__version__)']
+      register: versions
+      changed_when: false
+    - ansible.builtin.debug:
+        var: versions.stdout
+    - ansible.builtin.command:
+        chdir: '{{ repository }}'
+        argv: "{{ ['/usr/bin/env', '-u', 'FLEXCLUSTER_CONFIG', '-u', 'ANSIBLE_CONFIG', '-u', 'AMBIT_ANSIBLE_LIMIT', test_python, '-B', '-m', 'pytest', '-p', 'no:cacheprovider', '-q'] + suites[test_scope] }}"
+      changed_when: false
+      register: result
+    - ansible.builtin.debug:
+        var: result.stdout_lines

@@ -1,5 +1,23 @@
 # Instrument correction plan — 2026-11-13
 
+## Shared-input ensemble qualification — 2026-11-23
+
+E004 verified the two A groupings and the grouped reference under A–D. Each worker process opened its assigned forcing once. Both observer hosts passed closure. Agent assignments and a measured worker-download route remain outside the fixed controls. [Admission and source health](87_shared_input_ensemble_qualification.md)
+
+## LAMMPS trajectory qualification — 2026-11-23
+
+T001 closed all five fixed assignments. The successful-open measurements qualify across all worker profiles. Unnamed failed opens leave whole-trial attempted-open counts unknown. [Five fixed controls, source coverage and replay](86_lammps_trajectory_qualification.md)
+
+## Fixed seeded heat qualification — 2026-11-23
+
+SH002 qualified the five prescribed PETSc controls. The native replay identified every solver lifetime and both controller-directed login copies. SH001's initial seed-access refusal is retained. [Evidence and admission decision](84_seeded_heat_qualification.md)
+
+## Fixed B network qualification — 2026-11-23
+
+The fixed B assignment pinned the socket candidate tested on node3 and its matching reader. The historical B event has no recorded numeric type. [Controls, scope and acceptance checks](24_network_service_sensor_semantics.md#unix-sequenced-packet-controls-and-the-noaa-b-gap--2026-11-23)
+
+The fresh fixed B check completed as RF006, job 14886. Five sealed host captures, a raw phase recount and the detached paper table support eight worker probe connects and zero science connects with 8/8 ranks covered. [Qualification and rollback](79_hermes_revision_verification.md#fixed-b-qualification-rf006-on-23-november-2026)
+
 ## Fixed NOAA capture qualification — 2026-11-21
 
 The two fixed runs requested for capture qualification are complete.

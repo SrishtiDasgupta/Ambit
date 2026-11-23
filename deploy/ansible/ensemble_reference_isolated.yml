@@ -1,0 +1,146 @@
+---
+- name: Build the private airGR reference with an isolated Ubuntu compiler
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    work: '/nfshome/user_srishti/ambit-ensemble-airgr-reference-{{ ensemble_build | default("001") }}'
+    fixture: '{{ playbook_dir }}/../../temp/ambit-ensemble-fixture-001'
+    pinned:
+      - 'gfortran-11=11.4.0-1ubuntu1~22.04.3'
+      - 'libgfortran-11-dev=11.4.0-1ubuntu1~22.04.3'
+      - 'libgfortran5=12.3.0-1ubuntu1~22.04.3'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ensemble_build | default("001") is match('^[0-9]{3}$')
+    - ansible.builtin.stat:
+        path: '{{ work }}'
+      register: existing
+    - ansible.builtin.assert:
+        that: not existing.stat.exists
+    - ansible.builtin.file:
+        path: '{{ work }}/src/ambit'
+        state: directory
+        owner: user_srishti
+        mode: '0700'
+    - ansible.builtin.file:
+        path: '{{ item }}'
+        state: directory
+        owner: user_srishti
+        mode: '0700'
+      loop: ['{{ work }}','{{ work }}/src','{{ work }}/scripts','{{ work }}/fixture','{{ work }}/compiler']
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ work }}/{{ item.dest }}'
+        owner: user_srishti
+        mode: '0400'
+      loop:
+        - {src: '{{ fixture }}/USW00014739.dly', dest: fixture/USW00014739.dly}
+        - {src: '{{ fixture }}/airGR_1.7.6.tar.gz', dest: fixture/airGR_1.7.6.tar.gz}
+        - {src: '../../scripts/prepare_ensemble_reference.py', dest: scripts/prepare_ensemble_reference.py}
+        - {src: '../../src/ambit/ensemble_science.py', dest: src/ambit/ensemble_science.py}
+    - name: Download signed-index Ubuntu packages into the private workspace without installing packages
+      when: not ensemble_controller_fetch | default(false) | bool
+      ansible.builtin.command:
+        chdir: '{{ work }}/compiler'
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/apt-get, -o, 'Acquire::Retries=0', -o, 'Acquire::http::Timeout=18', download, 'gfortran-11=11.4.0-1ubuntu1~22.04.3', 'libgfortran-11-dev=11.4.0-1ubuntu1~22.04.3', 'libgfortran5=12.3.0-1ubuntu1~22.04.3']
+      register: packages
+    - name: Read file hashes from the existing Ubuntu package index
+      when: ensemble_controller_fetch | default(false) | bool
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -c
+          - |
+            import json,subprocess,sys
+            result=[]
+            for pin in sys.argv[1:]:
+                raw=subprocess.check_output(['/usr/bin/apt-cache','show',pin],text=True)
+                tab=dict(line.split(': ',1) for line in raw.split('\n\n')[0].splitlines()
+                         if ': ' in line and not line.startswith(' '))
+                path=tab['Filename']
+                if (not path.startswith('pool/main/g/gcc-') or '..' in path or
+                    tab['Version']!=pin.split('=',1)[1] or tab['Architecture']!='amd64'):
+                    raise ValueError('unexpected Ubuntu package metadata')
+                result.append(dict(path=path,name=path.split('/')[-1],hash=tab['SHA256']))
+            print(json.dumps(result))
+          - '{{ pinned[0] }}'
+          - '{{ pinned[1] }}'
+          - '{{ pinned[2] }}'
+      changed_when: false
+      register: index
+    - name: Fetch and verify indexed packages via controller HTTPS
+      when: ensemble_controller_fetch | default(false) | bool
+      ansible.builtin.get_url:
+        url: 'https://archive.ubuntu.com/ubuntu/{{ item.path }}'
+        dest: '{{ fixture }}/{{ item.name }}'
+        checksum: 'sha256:{{ item.hash }}'
+        mode: '0400'
+        timeout: 30
+      loop: '{{ index.stdout | default("[]") | from_json }}'
+      delegate_to: localhost
+      become: false
+    - name: Copy the authenticated compiler packages into the private workspace
+      when: ensemble_controller_fetch | default(false) | bool
+      ansible.builtin.copy:
+        src: '{{ fixture }}/{{ item.name }}'
+        dest: '{{ work }}/compiler/{{ item.name }}'
+        owner: user_srishti
+        mode: '0400'
+      loop: '{{ index.stdout | default("[]") | from_json }}'
+    - name: Extract the compiler into the study workspace
+      ansible.builtin.command:
+        chdir: '{{ work }}/compiler'
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/python3.10
+          - -c
+          - |
+            import glob,hashlib,json,pathlib,subprocess
+            files=sorted(glob.glob('*.deb'))
+            if len(files)!=3: raise ValueError('compiler package set incomplete')
+            for p in files:
+                subprocess.run(['/usr/bin/dpkg-deb','-x',p,'.'],check=True)
+            pathlib.Path('packages.json').write_text(json.dumps({p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in files}))
+    - name: Execute the independent reference with the extracted compiler
+      ansible.builtin.command:
+        chdir: '{{ work }}'
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/env
+          - 'LD_LIBRARY_PATH={{ work }}/compiler/usr/lib/x86_64-linux-gnu'
+          - 'LIBRARY_PATH={{ work }}/compiler/usr/lib/gcc/x86_64-linux-gnu/11:{{ work }}/compiler/usr/lib/x86_64-linux-gnu:/usr/lib/gcc/x86_64-linux-gnu/11'
+          - /usr/bin/python3.10
+          - -B
+          - scripts/prepare_ensemble_reference.py
+          - fixture
+          - '{{ work }}/compiler/usr/bin/gfortran-11'
+      register: compiled
+      failed_when: false
+    - ansible.builtin.fetch:
+        src: '{{ work }}/compiler/packages.json'
+        dest: '{{ fixture }}/compiler-packages.json'
+        flat: true
+    - ansible.builtin.stat:
+        path: '{{ work }}/fixture/{{ item }}'
+      loop: [first-reference-check.json,private-reference.json]
+      register: receipts
+    - ansible.builtin.fetch:
+        src: '{{ work }}/fixture/{{ item.item }}'
+        dest: '{{ fixture }}/{{ "reference-check-" + (ensemble_build | default("001")) + ".json" if item.item == "first-reference-check.json" else item.item }}'
+        flat: true
+      when: item.stat.exists
+      loop: '{{ receipts.results }}'
+    - ansible.builtin.debug:
+        var: compiled.stdout
+    - ansible.builtin.assert:
+        that: compiled.rc == 0
+        fail_msg: '{{ compiled.stderr }}'

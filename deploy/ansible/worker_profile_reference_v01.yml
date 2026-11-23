@@ -1,0 +1,46 @@
+---
+- name: Record the live White Lion worker-profile deployment reference
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    prof_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    prof_local: '{{ playbook_dir }}/../../temp/{{ ambit_profiles_id }}'
+  tasks:
+    - name: Bind the login and four compute hosts used by the fixed workflow
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == prof_hosts | sort
+          - ambit_profiles_id is match('^ambit-worker-profiles-[a-z0-9-]{1,23}$')
+
+    - name: Read the site settings and pin the installed executable and image
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/files/worker_profile_reference_v01.py", rstrip=false) }}'
+      changed_when: false
+      register: prof_reference
+
+    - name: Prepare private receipt storage on the Mac
+      ansible.builtin.file:
+        path: '{{ prof_local }}'
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Preserve the deployment reference on the Mac
+      ansible.builtin.copy:
+        content: '{{ prof_reference.stdout | from_json | to_nice_json }}'
+        dest: '{{ prof_local }}/reference-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

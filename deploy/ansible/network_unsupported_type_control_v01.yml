@@ -1,0 +1,60 @@
+---
+- name: Check the transfer observer against known local socket operations
+  hosts: compute
+  gather_facts: false
+  become: false
+  vars:
+    control_build_receipt: '{{ playbook_dir }}/../../temp/network-shutdown-build-{{ diagnostic_build }}.json'
+    control_receipt: '{{ playbook_dir }}/../../temp/socket-type-control-{{ control_id }}.json'
+  tasks:
+    - name: Require the designated node and valid receipt labels
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node3']
+          - diagnostic_build is match('^[a-z0-9-]{1,32}$')
+          - control_id is match('^[a-z0-9-]{1,40}$')
+          - (control_mode | default('diagnose')) in ['diagnose', 'transfer']
+          - (socket_wire_version | default(4) | int) in [3, 4]
+          - control_receipt is not exists
+
+    - name: Run pinned observer and local socket actors in private control cells
+      become: true
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -IB
+          - -c
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../tests/ambit/white_lion_socket_type_control.py") }}'
+          - '{{ control_mode | default("diagnose") }}'
+          - '{{ socket_wire_version | default(4) | string }}'
+        stdin: '{{ lookup("ansible.builtin.file", control_build_receipt) | from_json | to_json }}'
+      register: socket_control
+      changed_when: false
+      failed_when: false
+
+    - name: Preserve the result on the Mac
+      ansible.builtin.copy:
+        content: '{{ {"host": inventory_hostname, "rc": socket_control.rc, "stdout": socket_control.stdout, "stderr": socket_control.stderr} | to_nice_json }}'
+        dest: '{{ control_receipt }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+
+    - name: Require independently checked operations and loss accounting
+      ansible.builtin.assert:
+        that: socket_control.rc == 0
+        fail_msg: 'Inspect {{ control_receipt }}.'
+
+    - name: Replay the saved operations through the Python reader and normalizer
+      ansible.builtin.command:
+        argv:
+          - '{{ ansible_playbook_python }}'
+          - -B
+          - '{{ playbook_dir }}/../../tests/ambit/white_lion_socket_type_control.py'
+          - replay
+          - '{{ control_receipt }}'
+      environment:
+        PYTHONPATH: '{{ playbook_dir }}/../..'
+      changed_when: false
+      delegate_to: localhost
+      when: (control_mode | default('diagnose')) == 'transfer'

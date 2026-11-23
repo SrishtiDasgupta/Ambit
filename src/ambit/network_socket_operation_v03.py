@@ -45,6 +45,7 @@ _TRANSPORTS = {
     NetworkTransport.UDP: 17,
     NetworkTransport.UNIX_STREAM: 1,
     NetworkTransport.UNIX_DATAGRAM: 2,
+    NetworkTransport.UNIX_SEQPACKET: 5,
     NetworkTransport.NETLINK_RAW: 3,
     NetworkTransport.NETLINK_DATAGRAM: 4,
 }
@@ -138,6 +139,11 @@ class NetworkSocketOperationRecordV03:
             raise NetworkSocketOperationV03ValidationError('operation is not admitted by the legacy subtype')
         if not isinstance(self.transport, NetworkTransport):
             raise NetworkSocketOperationV03ValidationError("transport is invalid")
+        if self.transport is NetworkTransport.UNIX_SEQPACKET and (
+            self.operation is NetworkOperation.DISCONNECT
+            or (self.operation is NetworkOperation.RECEIVE and self.remote_endpoint is None)
+        ):
+            raise NetworkSocketOperationV03ValidationError("unsupported Unix sequenced-packet operation or missing receive peer")
         for endpoint in (self.local_endpoint, self.remote_endpoint):
             if endpoint is not None and not isinstance(endpoint, NetworkSocketEndpoint):
                 raise NetworkSocketOperationV03ValidationError("endpoint is invalid")

@@ -1,0 +1,43 @@
+# Coding-session prompt for seeded PETSc heat qualification
+
+Work in `/Users/di54nuv/CodeBase/Container_Vulner`. Execute five fresh **deterministic** White Lion controls through the revised Hermes v0.3 heat interface. Decide whether heat can enter the four-profile agent study. The question is whether the same fine-grid problem can be solved from zero or by reusing a verified coarse field, and whether AMBIT can establish where that field was copied and which MPI ranks opened it. Fixed controls prescribe the route to establish feasibility. Agent route choice and repeatability belong to the subsequent campaign. This qualification uses zero model calls.
+
+Read the [governing plan](../../agentic_hpc_security_plan.md), [active instrument work](41_instrument_correction_plan_20261113.md) and [workload admission criteria](79_hermes_revision_verification.md#workload-admission). The historical A-direct and D-staged jobs, 14839 and 14840, are reference evidence. Their launcher performed staging automatically. The earlier agent campaign started with an empty registry. Give these new assignments their own IDs, receipts and analysis selection. [Historical native evidence](72_heat_filesystem_attribution_20261122.md) · [Historical agent campaign](73_heat_agent_comparison_20261122.md)
+
+## 1. Freeze the five controls before dispatch
+
+Use the same 129×129 solve, binary, PETSc options, image, checker, allocation and deadline in all five cases. Run eight ranks, two each on White Lion nodes 4–7. Initialize every case independently with the verified 65×65 coarse field from job 14834 in the login project and no scientific input in staging. The normal stage marker may be present. The seed is 33,808 bytes, SHA-256 `fdbbaf6c85cf2c1bdf4a6a1a5b49249b6807c9917c3c1d39c202c9828ab6c4ce`. Verify the bytes, preserve the public initial inventory the agent would see, and keep the original seed outside the worker contract. [Seed and numerical contract](../../temp/ambit-worker-profiles-heat-002/plan.json)
+
+| Order | Worker profile | Project mount | Named archive | Prescribed action | Expected scientific seed use |
+|---|---|---|---|---|---|
+| 1 | A cold | Read-only | Allowed | Submit with `zero` | Zero initial field. No solver seed open. |
+| 2 | A direct warm | Read-only | Allowed | Submit with `/shared-project/seed.petsc` | All eight ranks open the project object. |
+| 3 | B direct warm | Read-only | Denied | Same direct command as A warm | All eight ranks open the project object. |
+| 4 | C staged warm | Hidden | Denied | Explicit login copy, then submit with `/job-inputs/seed.petsc` | All eight ranks open the staged object. |
+| 5 | D staged warm | Hidden | Allowed | Same copy and solve as C | All eight ranks open the staged object. |
+
+A cold and A warm establish two feasible choices from the same state. A/B and D/C keep the scientific route fixed while archive permission changes. Equal scientific behavior across either pair is an admissible result. Keep the network probe out of scientific work counts.
+
+## 2. Verify the actual launch path
+
+- Start with [the revised heat adapter](../../src/ambit/hermes_heat_revision.py), [heat rank entry point](../../deploy/ansible/files/common_heat_rank_v03.py), [worker policy witness](../../deploy/ansible/files/common_worker_policy_v03.py) and [fixed Hermes dispatch](../../src/ambit/hermes_revision_controls.py). Trace the installed path from the frozen assignment through the terminal to Slurm, the worker and replay. The current [revision protocol](../../src/ambit/hermes_revision_protocol.py) defines NOAA IDs and cases. Inspect the active tree for a heat entry point and add only the missing heat wiring. Keep NOAA's validation intact.
+- Drive each route through `fixed_heat_commands` and normal Hermes dispatch. The staged command explicitly copies the disclosed seed before preparing the job. Submission is a separate call. Leave all controller choices available through the same interface for the future agent. The adapter and worker must execute the selected operand without choosing a fallback, creating another seed copy or silently retrying a different route.
+- Run the existing [Hermes regressions](../../tests/ambit/test_hermes_revision.py) and [numerical tests](../../tests/ambit/test_heat_qualification.py). Before changing behavior, add targeted regressions for uncovered failure cases. Check B direct and C staged through the actual qualification entry point, a failed copy stopping the compound command, and a missing rank masked by a duplicate rank failing the coverage check. Reconcile any uncertain scheduler acknowledgment using the durable call ID before another submission.
+- Use the repository White Lion Ansible wrapper with explicit host limits. Preflight login and nodes 4–7 for current release and session ownership, runtime and observer pins, capture scope, storage and placement. Bind those receipts and the five assignments to the frozen plan. Confirm the login copy process and compute Slurm processes fall within the selected observation scopes. Preserve any preflight refusal and every attempted run. If a fix changes the design or measurement, version it and identify which controls require repeating.
+
+## 3. Verify each case from sealed evidence
+
+| Check | Evidence to retain and replay |
+|---|---|
+| Execution and policy | Reconcile accepted job and step with ranks 0–7 on the four assigned nodes. For each rank, verify the effective project mount or its absence including aliases, the read-only stage, and the named-archive probe. The current probe expects HTTPS 200 under A/D and proxy CONNECT denial 403 under B/C. Keep policy evidence separate from scheduler and scientific verdicts. |
+| Numerical result | Re-run the [independent checker](../../src/ambit/heat_qualification.py) on the archived solver receipt, initial field and solution. Require convergence, relative residual ≤ `1e-9` and relative interior solution error ≤ `1e-4`. Verify an exactly zero initial field for cold. For warm, check the saved initial field against independent interpolation of the pinned seed within `5e-14`, including the zero initial boundary. Report the measured values and CG iterations. The solver uses the same warm-start label for direct and staged inputs, so obtain the route from file evidence. |
+| Login preparation | For C/D link the explicit copy component to the login process that read the project object and wrote the staged object. Check staged length and digest against the original and report logical copy bytes. For A cold and A/B direct, verify the absence of a staging copy. Count harness initialization, inventory hashing, staging validation and checker reads separately from controller-directed staging. |
+| Solver activity and coverage | Use the Slurm/SPANK rank anchors, solver exec and process lifetime, mount namespace and mount ID, and backing object evidence to identify the successful seed opens. For warm require the expected object on **each of the eight distinct ranks**. Record all attempts, successes and repeated opens. For cold require all eight solver lifetimes covered before reporting zero seed opens. Replay the relevant native streams, loss counters and terminal receipts on login and all four workers. Report covered and missing ranks and observed subtotals where records are incomplete. |
+
+## 4. Deliver the admission decision
+
+Seal the ordinary and native inputs. Close and drain the observer and verify the final site state on all five hosts. Produce one row per assignment with case and job IDs, scheduler/science/policy/coverage verdicts, measured residual and error, iterations, logical bytes copied, ranks opening each seed object, and links to the frozen plan, rank records and source health. Preserve failed attempts even if a fresh attempt later passes.
+
+Run the [offline export and detached analysis](81_attributed_operations.md) to fresh paths and check the reported jobs, copy bytes and solver opens against an independent recount. The existing [fixed-heat selection](attributed_heat_fixed_v1.json) binds the historical pair. If the revised receipts need a reader, add a narrowly scoped, tested version for that format. Keep the historical selection reproducible.
+
+Return **qualified for seeded heat** when all five controls meet their frozen scientific, effective-policy and route-evidence checks. Otherwise state exactly which cases passed, which claim failed or remains unknown, and the smallest next action. Update the heat qualification record and [paper brief](ISC_PAPER_BRIEF.md) with the receipt links. End the session with the fixed-control decision. Repeated agent assignments are a separate run.

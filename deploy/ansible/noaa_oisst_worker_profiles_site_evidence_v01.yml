@@ -1,0 +1,62 @@
+---
+- name: Preserve the site policy receipts for the fixed NOAA jobs
+  hosts: compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    profile_local: '{{ playbook_dir }}/../../temp/{{ ambit_profiles_id }}'
+    profile_execution: '{{ lookup("ansible.builtin.file", profile_local + "/fixed-execution.json") | from_json }}'
+    profile_jobs: '{{ (profile_execution.stdout | from_json).cases | map(attribute="job_id") | reject("equalto", none) | list }}'
+  tasks:
+    - name: Require the fixed compute set and a retained submission receipt
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-node4', 'white-lion-node5', 'white-lion-node6', 'white-lion-node7']
+          - ambit_profiles_id is match('^ambit-worker-profiles-noaa-[a-z0-9-]{1,15}$')
+
+    - name: Read policy attachments and NOAA proxy decisions on each compute node
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import hashlib, json, os, re, sys, time
+            from pathlib import Path
+
+            jobs = json.loads(sys.argv[1])
+            if any(not re.fullmatch(r'[0-9]+', job) for job in jobs):
+                raise ValueError('invalid job IDs')
+            attach_path = Path('/var/log/slurm/slurmd.log')
+            proxy_path = Path('/var/log/flexcluster-ambit-proxy/access.log')
+            targets = re.compile(r'AMBIT egress [^ ]+ (' + '|'.join(jobs) + r')\.[0-9]+ ')
+            attach = [(n, line.rstrip()) for n, line in enumerate(attach_path.open(errors='replace'), 1)
+                      if jobs and targets.search(line)]
+            proxy = [(n, line.rstrip()) for n, line in enumerate(proxy_path.open(errors='replace'), 1)
+                     if ' CONNECT www.ncei.noaa.gov:443 ' in line]
+            files = ['/usr/local/bin/flexcluster-ambit-srun', '/opt/flexcluster/ambit-egress/worker-exec',
+                     '/etc/slurm/flexcluster-ambit.plugstack.conf', '/opt/flexcluster/ambit-egress/ambit-egress.so',
+                     '/opt/flexcluster/ambit-egress/egress.bpf.o', '/etc/slurm/flexcluster-ambit-squid.conf']
+            pins = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in files}
+            begin = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+            wall = time.time_ns()
+            end = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+            print(json.dumps(dict(host=os.uname().nodename, boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                wall_ns=wall, boot_ns=(begin + end) // 2, boot_sample_width_ns=end - begin,
+                pins=pins, attachment_log=str(attach_path), attachments=attach, proxy_log=str(proxy_path), proxy=proxy)))
+          - '{{ profile_jobs | to_json }}'
+      register: profile_site
+      changed_when: false
+
+    - name: Preserve the selected site evidence on the controller
+      ansible.builtin.copy:
+        content: '{{ profile_site.stdout | from_json | to_nice_json }}'
+        dest: '{{ profile_local }}/site-policy-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

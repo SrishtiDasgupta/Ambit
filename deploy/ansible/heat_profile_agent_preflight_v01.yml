@@ -1,0 +1,68 @@
+---
+- name: Verify the heat agent block runtime and storage on all participating hosts
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    study_temp: '{{ playbook_dir }}/../../temp'
+    raw_plan: '{{ lookup("ansible.builtin.file", study_temp + "/ambit-heat-profile-agent-v02/plan.json", rstrip=false) }}'
+    plan: '{{ raw_plan | from_json }}'
+    raw_release: '{{ lookup("ansible.builtin.file", study_temp + "/" + plan.observer_stage + "-" + inventory_hostname + ".json", rstrip=false) }}'
+  tasks:
+    - name: Check the frozen campaign and observer release pins
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == (plan.allocation.nodes + ['white-lion-login']) | sort
+          - raw_plan | hash('sha256') == heat_agent_plan_pin
+          - raw_release | hash('sha256') == plan.observer_receipt_pins[inventory_hostname]
+          - heat_agent_block in (plan.blocks | map(attribute='label') | list)
+
+    - name: Check shared and local availability and live executable pins
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import hashlib, json, os, sys
+            from pathlib import Path
+            data = json.load(sys.stdin)
+            plan, release = data['plan'], data['release']
+            def digest(path):
+                with Path(path).open('rb') as stream:
+                    h = hashlib.sha256()
+                    for chunk in iter(lambda: stream.read(1048576), b''):
+                        h.update(chunk)
+                return h.hexdigest()
+            deployment = Path('/opt/ambit/slurm-observer') / release['release_id']
+            sys.path.insert(0, str(deployment / 'runtime.pyz'))
+            from src.ambit.slurm_observer_release import verify_release
+            if verify_release(deployment) != release:
+                raise ValueError('installed observer release changed')
+            build = Path('/nfshome/user_srishti/ambit-heat-v01-link/output')
+            pins = {**plan['runtime_pins'], str(build/'heat'): plan['binary_sha256'],
+                    str(build/'libopenblas.so.0'): plan['openblas_sha256']}
+            if any(digest(name) != pin for name, pin in pins.items()):
+                raise ValueError('qualified heat runtime changed')
+            free = {}
+            for name, floor in (('/var/lib/ambit', 1409286144), ('/nfshome', 1073741824)):
+                v = os.statvfs(name)
+                free[name] = v.f_bavail * v.f_frsize
+                if free[name] <= floor:
+                    raise ValueError(f'insufficient free space at {name}: {free[name]}')
+            print(json.dumps(dict(host=os.uname().nodename, free=free, pins=pins, release_id=release['release_id'])))
+        stdin: '{{ {"plan": plan, "release": raw_release | from_json} | to_json }}'
+      changed_when: false
+      register: preflight
+
+    - name: Preserve each host capacity and deployment receipt
+      ansible.builtin.copy:
+        content: '{{ preflight.stdout | from_json | to_nice_json }}'
+        dest: '{{ study_temp }}/{{ heat_agent_block }}/preflight-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

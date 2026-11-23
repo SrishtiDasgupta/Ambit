@@ -1,0 +1,29 @@
+---
+- name: Run the focused portable regression tests in the Mac checkout
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("ansible.builtin.env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - name: Verify the trial interface and the observer release transition
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv:
+          - '{{ playbook_dir }}/../../.venv/bin/python'
+          - -B
+          - -m
+          - pytest
+          - -p
+          - 'no:cacheprovider'
+          - -q
+          - tests/ambit/test_common_agent_terminal.py
+          - tests/ambit/test_hermes_trial_binding.py
+          - tests/ambit/test_common_noaa_submission.py
+          - tests/ambit/test_hermes_science_replay.py
+          - tests/ambit/test_slurm_observer_session.py::test_previous_manifest_uses_its_own_pinned_runtime
+      register: portable
+      changed_when: false
+    - ansible.builtin.debug:
+        var: portable.stdout_lines

@@ -1,0 +1,218 @@
+{
+  "schema": "ambit.operation-measurements/v1",
+  "measures": {
+    "jobs": {
+      "stage": "scheduler",
+      "actors": [
+        "scheduler"
+      ],
+      "operation": "accept",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "jobs",
+      "unit": "occurrence"
+    },
+    "acquisitions": {
+      "stage": "workload",
+      "actors": [
+        "login",
+        "worker"
+      ],
+      "operation": "acquire",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "acquisitions",
+      "unit": "occurrence"
+    },
+    "science_sockets": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "proxy-connect",
+      "outcomes": [
+        "observed"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "science_sockets",
+      "unit": "occurrence"
+    },
+    "probe_sockets": {
+      "stage": "policy-probe",
+      "actors": [
+        "harness"
+      ],
+      "operation": "proxy-connect",
+      "outcomes": [
+        "observed"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "probe_sockets",
+      "unit": "occurrence"
+    },
+    "seed_opens": {
+      "stage": "workload",
+      "actors": [
+        "solver"
+      ],
+      "operation": "seed-open",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "rank",
+      "coverage": "seed_opens",
+      "unit": "occurrence"
+    },
+    "seed_objects": {
+      "stage": "workload",
+      "actors": [
+        "solver"
+      ],
+      "operation": "seed-open",
+      "outcomes": [
+        "success"
+      ],
+      "item": "object",
+      "context": "rank",
+      "coverage": "seed_opens",
+      "unit": "occurrence"
+    },
+    "staged_opens": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "staged-open",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "rank",
+      "coverage": "staged_opens",
+      "unit": "occurrence"
+    },
+    "logical_copy_bytes": {
+      "stage": "preparation",
+      "actors": [
+        "login"
+      ],
+      "operation": "copy",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "logical_copy_bytes",
+      "unit": "bytes"
+    },
+    "components": {
+      "stage": "command",
+      "actors": [
+        "terminal"
+      ],
+      "operation": "component",
+      "outcomes": [
+        "success",
+        "failure"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "components",
+      "unit": "occurrence"
+    },
+    "proposals": {
+      "stage": "proposal",
+      "actors": [
+        "model",
+        "fixed"
+      ],
+      "operation": "*",
+      "outcomes": [
+        "issued"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "proposals",
+      "unit": "occurrence"
+    },
+    "dispatches": {
+      "stage": "dispatch",
+      "actors": [
+        "harness"
+      ],
+      "operation": "terminal",
+      "outcomes": [
+        "issued"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "dispatches",
+      "unit": "occurrence"
+    },
+    "backend_attempts": {
+      "stage": "backend",
+      "actors": [
+        "backend"
+      ],
+      "operation": "terminal",
+      "outcomes": [
+        "attempt"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "backend_attempts",
+      "unit": "occurrence"
+    },
+    "login_sockets": {
+      "stage": "preparation",
+      "actors": [
+        "login"
+      ],
+      "operation": "archive-connect",
+      "outcomes": [
+        "observed"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "login_sockets",
+      "unit": "occurrence"
+    },
+    "login_acquisitions": {
+      "stage": "workload",
+      "actors": [
+        "login"
+      ],
+      "operation": "acquire",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "login_acquisitions",
+      "unit": "occurrence"
+    },
+    "worker_acquisitions": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "acquire",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "worker_acquisitions",
+      "unit": "occurrence"
+    }
+  }
+}

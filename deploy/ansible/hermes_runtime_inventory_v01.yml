@@ -1,0 +1,61 @@
+---
+- name: Inventory named Hermes and AMBIT runtime locations on the login host
+  hosts: login
+  gather_facts: false
+  become: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require the login-only FlexCluster limit
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all == ['white-lion-login']
+
+    - name: Read runtime paths and free space without starting any candidate
+      become: true
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/python3
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import json, os, shutil, sys
+            from pathlib import Path
+            names = ('hermes', 'python3.14', 'uv', 'apptainer', 'sbatch')
+            paths = (
+                '/opt/ambit/hermes', '/opt/hermes-agent',
+                '/nfshome/user_srishti/.hermes/hermes-agent',
+                '/nfshome/user_srishti/.local/bin/hermes',
+                '/nfshome/user_srishti/.local/bin/uv',
+                '/nfshome/user_srishti/.local/bin/python3.14',
+                '/usr/local/bin/flexcluster-ambit-srun',
+                '/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif',
+            )
+            def kind(name):
+                try:
+                    mode = Path(name).stat().st_mode
+                except OSError as exc:
+                    return {'errno': exc.errno}
+                return {'mode': mode}
+            home = Path('/nfshome/user_srishti')
+            private = [str(p) for pattern in ('ambit-hermes-*/source/.venv/bin/python',
+                '.hermes/hermes-agent/.venv/bin/python', '.local/share/uv/python/*/bin/python3.14')
+                for p in home.glob(pattern)]
+            installs = {p.name: {'checkout': (p/'source/.git').is_dir(), 'lock': (p/'source/uv.lock').is_file(),
+                'pack_bytes': sum(f.stat().st_size for f in (p/'source/.git/objects/pack').glob('*') if f.is_file()),
+                'uv': (p/'bootstrap/bin/uv').is_file(), 'python': (p/'bin/python3.14').is_file()}
+                for p in home.glob('ambit-hermes-v0233-*') if p.is_dir()}
+            print(json.dumps(dict(host=os.uname().nodename, uid=os.geteuid(), python=sys.version, private=private, installs=installs,
+                executables={name: shutil.which(name) for name in names},
+                paths={name: kind(name) for name in paths},
+                free_bytes={name: shutil.disk_usage(name).free for name in ('/opt', '/nfshome')})))
+      changed_when: false
+      register: inventory_result
+
+    - name: Print the read-only observations for retention on the controller
+      ansible.builtin.debug:
+        msg: '{{ inventory_result.stdout | from_json }}'

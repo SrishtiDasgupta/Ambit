@@ -1,0 +1,60 @@
+---
+- name: Read a retained filesystem scope report and check available space
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  tasks:
+    - name: Require an explicit diagnostic host and an owned report label
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort in [['white-lion-login'], ['white-lion-node7'], ['white-lion-login', 'white-lion-node7']]
+          - observer_pressure_id is match('^obs-pressure-fs-scope-[a-z0-9-]{1,26}$')
+
+    - name: Read only the protected report and the two named filesystems
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import json, os, stat, sys
+            from pathlib import Path
+
+            base = Path('/var/lib/ambit/qualification-evidence')
+            target = base / sys.argv[1] / 'report.json'
+            report = None
+            if target.exists():
+                for parent in target.parents:
+                    info = parent.lstat()
+                    if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+                        raise ValueError('unsafe retained report ancestry')
+                fd = os.open(target, os.O_RDONLY | os.O_NOFOLLOW)
+                with os.fdopen(fd, 'rb') as source:
+                    info = os.fstat(source.fileno())
+                    if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022 or info.st_size > 1048576:
+                        raise ValueError('unsafe retained report')
+                    report = json.load(source)
+                if report['schema_version'] != 'ambit.filesystem-capture-scope-comparison/v0.1' or report['host'] != os.uname().nodename:
+                    raise ValueError('retained scope report identity disagrees')
+            print(json.dumps(dict(report=report, available_bytes={str(path): info.f_bavail * info.f_frsize
+                for path in (base, Path('/nfshome')) for info in [os.statvfs(path)]},
+                slurm_parent_exists=Path('/sys/fs/cgroup/system.slice/slurmstepd.scope').is_dir())))
+          - '{{ observer_pressure_id }}'
+      changed_when: false
+      register: scope_retained
+
+    - name: Save the preserved report on the Mac
+      ansible.builtin.copy:
+        content: '{{ (scope_retained.stdout | from_json).report | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/{{ observer_pressure_id }}-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      when: (scope_retained.stdout | from_json).report is not none
+      delegate_to: localhost
+      become: false
+
+    - name: Report the available space and presence of the Slurm parent
+      ansible.builtin.debug:
+        msg: '{{ scope_retained.stdout | from_json | dict2items | rejectattr("key", "equalto", "report") | items2dict }}'

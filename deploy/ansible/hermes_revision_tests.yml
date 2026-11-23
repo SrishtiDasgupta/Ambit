@@ -1,0 +1,60 @@
+---
+- name: Run AMBIT regression tests for the prospective terminal
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("ansible.builtin.env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    repository: '{{ playbook_dir }}/../..'
+    test_python: '{{ ambit_test_python | default(repository + "/.venv/bin/python") }}'
+    focused:
+      - tests/ambit/test_common_agent_terminal.py
+      - tests/ambit/test_common_noaa_submission.py
+      - tests/ambit/test_hermes_trial_binding.py
+      - tests/ambit/test_hermes_science_replay.py
+      - tests/ambit/test_heat_profile_agent.py
+  tasks:
+    - ansible.builtin.assert:
+        that: test_scope in ['focused', 'baseline', 'full', 'continue-full', 'revision', 'wrapper-fixtures', 'compatible-focused']
+    - name: Record the selected Python and installed package versions
+      ansible.builtin.command:
+        argv:
+          - '{{ test_python }}'
+          - -B
+          - -c
+          - |
+            import importlib.metadata as md
+            import json
+            import sys
+            packages = {}
+            for name in ('pytest', 'pytest-asyncio', 'PyYAML', 'numpy', 'netCDF4', 'Jinja2', 'MarkupSafe'):
+                try:
+                    packages[name] = md.version(name)
+                except md.PackageNotFoundError:
+                    packages[name] = None
+            print(json.dumps(dict(python=sys.executable, version=sys.version, packages=packages)))
+      register: interpreter
+      changed_when: false
+    - ansible.builtin.debug:
+        var: interpreter.stdout
+    - name: Run the selected tests with the repository interpreter
+      ansible.builtin.command:
+        chdir: '{{ repository }}'
+        argv: >-
+          {{ ['/usr/bin/env', '-u', 'FLEXCLUSTER_CONFIG', '-u', 'ANSIBLE_CONFIG', '-u', 'AMBIT_ANSIBLE_LIMIT',
+              test_python, '-B', '-m', 'pytest', '-p', 'no:cacheprovider', '-q', '-ra']
+             + (['tests/ambit/test_white_lion_ansible_wrapper.py', 'tests/ambit/test_network_channel_phase_launcher.py']
+                if test_scope == 'wrapper-fixtures' else
+                ['--continue-on-collection-errors', 'tests/ambit'] if test_scope == 'continue-full' else
+                ['tests/ambit'] if test_scope == 'full' else
+                focused[:-1] + ['tests/ambit/test_hermes_revision.py',
+                'tests/ambit/test_slurm_observer_session.py::test_previous_manifest_uses_its_own_pinned_runtime']
+                if test_scope == 'compatible-focused' else
+                focused if test_scope == 'baseline' else
+                ['tests/ambit/test_hermes_revision.py'] if test_scope == 'revision' else
+                focused + ['tests/ambit/test_hermes_revision.py']) }}
+      changed_when: false
+      register: suite
+    - ansible.builtin.debug:
+        var: suite.stdout_lines

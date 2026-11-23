@@ -1,0 +1,76 @@
+---
+- name: Export the fixed worker-profile observer files for repeatable attribution
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    prof_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    prof_temp: '{{ playbook_dir }}/../../temp'
+    prof_label: '{{ ambit_profiles_id | regex_replace("^ambit-", "") }}'
+    prof_local: '{{ prof_temp }}/{{ ambit_profiles_id }}/sealed-inputs'
+    prof_release: '{{ lookup("ansible.builtin.file", prof_temp + "/" + observer_session_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+    prof_audit: '{{ lookup("ansible.builtin.file", prof_temp + "/obs-audit-" + prof_label + "-" + inventory_hostname + ".json") | from_json }}'
+    prof_replay: '{{ lookup("ansible.builtin.file", prof_temp + "/obs-replay-" + prof_label + "-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - name: Pin the exact fixed qualification sources
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == prof_hosts | sort
+          - ambit_profiles_id is match('^ambit-worker-profiles-[a-z0-9-]{1,20}$')
+          - observer_session_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - prof_audit.host == inventory_hostname
+          - prof_release.release_id == prof_audit.release_id
+          - prof_replay.source_capture_manifest_sha256 == prof_audit.manifests.capture.sha256
+          - prof_replay.output_manifest_sha256 is match('^[0-9a-f]{64}$')
+          - prof_audit.manifests.notices.sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Prepare the protected controller archive directory
+      ansible.builtin.file:
+        path: '{{ prof_local }}'
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Export authenticated capture and scheduler notices
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/files/noaa_oisst_archive_v01.py", rstrip=false) }}'
+          - '{{ prof_label }}'
+          - '{{ inventory_hostname }}'
+          - '/opt/ambit/slurm-observer/{{ prof_release.release_id }}/runtime.pyz'
+          - '{{ prof_release.artifacts["runtime.pyz"] }}'
+          - '{{ prof_replay.output_manifest_sha256 }}'
+          - '{{ prof_audit.manifests.notices.sha256 }}'
+          - worker-profiles
+      register: prof_archive
+
+    - name: Fetch the sealed source export
+      ansible.builtin.fetch:
+        src: '{{ (prof_archive.stdout | from_json).path }}'
+        dest: '{{ prof_local }}/{{ inventory_hostname }}.tar.gz'
+        flat: true
+
+    - name: Keep the source export private on the controller
+      ansible.builtin.file:
+        path: '{{ prof_local }}/{{ inventory_hostname }}.tar.gz'
+        mode: '0400'
+      delegate_to: localhost
+      become: false
+
+    - name: Publish archive pins and the original source-health references
+      ansible.builtin.copy:
+        content: '{{ {"archive": (prof_archive.stdout | from_json), "audit": prof_audit, "replay": prof_replay} | to_json }}'
+        dest: '{{ prof_local }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

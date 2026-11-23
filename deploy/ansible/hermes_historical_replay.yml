@@ -1,0 +1,44 @@
+---
+- name: Verify retained v0.2 controls and campaign in a fresh derived directory
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars:
+    root: '{{ playbook_dir }}/../..'
+    ansible_remote_tmp: '{{ lookup("ansible.builtin.env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - ansible.builtin.assert:
+        that: replay_label is match('^hermes-v03-baseline-[0-9]{3}$')
+    - name: Bind original reports and reproduce their scientific and coverage results
+      ansible.builtin.command:
+        chdir: '{{ root }}'
+        argv:
+          - '{{ root }}/.venv/bin/python'
+          - -B
+          - -c
+          - |
+            import hashlib, json, sys
+            from pathlib import Path
+            from src.ambit.common_agent_terminal import save_record
+            from src.ambit.hermes_science_replay import replay
+            digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+            out = Path('temp') / sys.argv[1]
+            out.mkdir(mode=0o700)
+            rows = {}
+            for case in ('hc004', 'ha001', 'ha101', 'ha102', 'ha103', 'ha104'):
+                root = Path('temp/ambit-worker-profiles-noaa-' + case)
+                original = root / 'qualification.json'
+                raw = json.loads(original.read_bytes())
+                inp = root / 'bundle.json'
+                new = replay(root, json.loads(inp.read_bytes()))
+                save_record(out / (case + '.json'), new)
+                fields = ('passed', 'science', 'observed_network', 'checks')
+                same = {k: new[k] == raw[k] for k in fields}
+                same['confirmed_allocations'] = sorted(new['jobs']) == sorted(raw['jobs'])
+                rows[case] = dict(original=digest(original), bundle=digest(inp), replay=digest(out / (case+'.json')),
+                                  reproduced=same, original_order=raw['jobs'], replay_order=new['jobs'], passed=new['passed'])
+            save_record(out / 'comparison.json', rows)
+            if not all(all(r['reproduced'].values()) for r in rows.values()):
+                raise SystemExit('a historical result changed; see comparison.json')
+          - '{{ replay_label }}'

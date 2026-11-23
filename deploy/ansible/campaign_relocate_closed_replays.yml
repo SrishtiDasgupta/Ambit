@@ -1,0 +1,30 @@
+---
+- name: Relocate closed reconstructed observer replays to preserved NFS storage
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    approved_scope: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == approved_scope | sort
+          - campaign_relocate_epoch is match('^[0-9]{8}-[0-9]{3}$')
+          - campaign_relocate_apply is defined
+    - name: Preserve only finalized reconstructed captures
+      ansible.builtin.script:
+        cmd: 'files/campaign_relocate_closed_replays.py {{ campaign_relocate_epoch }} {{ "apply" if campaign_relocate_apply | bool else "preview" }}'
+        executable: /usr/bin/python3.10
+      changed_when: campaign_relocate_apply | bool
+      register: relocation
+    - ansible.builtin.debug:
+        msg: '{{ relocation.stdout | trim }}'
+    - name: Save the receipts on the controller
+      ansible.builtin.copy:
+        content: '{{ relocation.stdout | trim }}'
+        dest: '{{ playbook_dir }}/../../temp/campaign-replay-relocation-{{ campaign_relocate_epoch }}-{{ "apply" if campaign_relocate_apply | bool else "preview" }}-{{ inventory_hostname }}.json'
+        force: false
+        mode: '0400'
+      delegate_to: localhost
+      become: false

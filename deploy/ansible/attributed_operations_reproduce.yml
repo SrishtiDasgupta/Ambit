@@ -1,0 +1,143 @@
+---
+- name: Reproduce the offline attributed operations tables
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    repository: '{{ playbook_dir }}/../..'
+    python: '{{ ambit_test_python | default("/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python") }}'
+    out: 'temp/{{ receipt_name }}'
+    command: ['{{ python }}', '-B', '-m', 'src.ambit.attributed_operations']
+    spec: docs/ambit/attributed_measurements_v1.json
+  tasks:
+    - ansible.builtin.assert:
+        that: receipt_name is match('^attributed-operations-[a-z0-9-]+$')
+    - name: Export twice and export ordinary fixed heat independently
+      ansible.builtin.command:
+        chdir: '{{ repository }}'
+        argv: "{{ command + ['export', '--root', 'temp', '--selection', 'docs/ambit/attributed_'+item.selection+'_v1.json', '--evidence', item.mask, '--output', out+'/'+item.name] }}"
+      loop:
+        - {name: full, selection: retained, mask: full}
+        - {name: repeat, selection: retained, mask: full}
+        - {name: ordinary, selection: heat_fixed, mask: ordinary}
+    - name: Compare all published export bytes
+      ansible.builtin.command:
+        chdir: '{{ repository }}'
+        argv: [diff, -qr, '{{ out }}/full', '{{ out }}/repeat']
+      changed_when: false
+    - name: Analyze only the exported tables and declared measurement definitions
+      ansible.builtin.command:
+        chdir: '{{ repository }}'
+        argv: "{{ command + ['analyze','--bundle',out+'/'+item,'--spec',spec,'--output',out+'/'+item+'-analysis'] }}"
+      loop: [full, ordinary]
+    - name: Replay a detached copy with reads of the original evidence tree denied
+      ansible.builtin.command:
+        chdir: '{{ repository }}'
+        argv:
+          - '{{ python }}'
+          - -B
+          - -c
+          - |
+            import pathlib, shutil, subprocess, sys, tempfile
+            repo = pathlib.Path.cwd()
+            published = (repo / sys.argv[1]).resolve()
+            with tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                package = root / "src/ambit"
+                package.mkdir(parents=True)
+                for name in ("attributed_analysis.py", "attributed_operations.py"):
+                    shutil.copyfile(repo / "src/ambit" / name, package / name)
+                shutil.copytree(published / "full", root / "bundle")
+                shutil.copyfile(sys.argv[2], root / "spec.json")
+                program = """
+            import os, pathlib, runpy, sys
+            denied = pathlib.Path(sys.argv[1]).resolve()
+            def guard(event, args):
+                if event in ('open','os.listdir','os.scandir') and isinstance(args[0], (str, bytes)):
+                    if pathlib.Path(os.fsdecode(args[0])).resolve().is_relative_to(denied):
+                        raise PermissionError('raw input tree is withheld')
+            sys.addaudithook(guard)
+            sys.path.insert(0, os.getcwd())
+            sys.argv = ['operations','analyze','--bundle','bundle','--spec','spec.json','--output','analysis']
+            runpy.run_module('src.ambit.attributed_operations',run_name='__main__')
+            """
+                subprocess.run([sys.executable,'-I','-B','-c',program,str(repo / 'temp')],cwd=root,check=True)
+                for name in ("analysis.json", "summary.md"):
+                    if (root/"analysis"/name).read_bytes() != (published/"full-analysis"/name).read_bytes():
+                        raise ValueError(f"detached analysis differs: {name}")
+                shutil.copytree(root/"analysis",published/"detached-analysis")
+          - '{{ out }}'
+          - '{{ spec }}'
+    - name: Resolve distinct references from the published bundle against pinned sources
+      tags: [audit]
+      ansible.builtin.command:
+        chdir: '{{ repository }}'
+        argv:
+          - '{{ python }}'
+          - -B
+          - -c
+          - |
+            from collections import defaultdict
+            import hashlib
+            from io import BytesIO
+            import json
+            from pathlib import Path
+            import sys
+            import tarfile
+
+            def lookup(value, pointer):
+                if not pointer:
+                    return value
+                if not pointer.startswith('/'):
+                    raise ValueError(pointer)
+                for field in pointer[1:].split('/'):
+                    field = field.replace('~1', '/').replace('~0', '~')
+                    value = value[int(field) if isinstance(value, list) else field]
+                return value
+
+            root = Path(sys.argv[1])
+            bundle = root / 'full'
+            manifest = json.loads((bundle / 'manifest.json').read_bytes())
+            refs = defaultdict(lambda: defaultdict(set))
+            identities, parents = set(), set()
+            def retain(sources):
+                for source in sources:
+                    refs[source['source']][source.get('member')].add(
+                        (source['pointer'], source.get('embedded_pointer')))
+            with (bundle / 'operations.jsonl').open() as rows:
+                for line in rows:
+                    row = json.loads(line)
+                    identities.add(row['id'])
+                    parents.update(row['parents'])
+                    retain(row['sources'])
+            if parents - identities:
+                raise ValueError('missing parent rows')
+            for trial in manifest['trials'].values():
+                retain(trial['sources'])
+                for coverage in trial['coverage'].values():
+                    retain(coverage['sources'])
+            nrefs = 0
+            for source, members in refs.items():
+                data = (Path('temp') / source).read_bytes()
+                if hashlib.sha256(data).hexdigest() != manifest['sources'][source]:
+                    raise ValueError(source)
+                records = {None: data}
+                if set(members) != {None}:
+                    with tarfile.open(fileobj=BytesIO(data)) as archive:
+                        records = {m.name: archive.extractfile(m).read() for m in archive if m.name in members}
+                for member, pointers in members.items():
+                    record = json.loads(records[member])
+                    for pointer, embedded in pointers:
+                        result = lookup(record, pointer)
+                        if embedded is not None:
+                            lookup(json.loads(result), embedded)
+                        nrefs += 1
+            print(f'{nrefs} distinct sources/addresses resolved; {len(identities)} operation IDs; {len(parents)} referenced parents')
+          - '{{ out }}'
+      changed_when: false
+      register: addressed
+    - ansible.builtin.debug:
+        var: addressed.stdout
+      tags: [audit]

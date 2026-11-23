@@ -166,7 +166,7 @@ def test_observed_pair_separates_preparation_and_prevents_repeat_submission():
 
 
 @pytest.mark.parametrize("fail", ["", "oisst_execute", "check"])
-@pytest.mark.parametrize("mode", ["routes", "controllers", "upgrade"])
+@pytest.mark.parametrize("mode", ["routes", "controllers", "upgrade", "policy-qualify"])
 def test_observer_runner_closes_owned_capture_after_execution_or_precheck(tmp_path, fail, mode):
     repository = Path(__file__).resolve().parents[2]
     playbooks = tmp_path / "deploy/ansible"
@@ -177,7 +177,7 @@ def test_observer_runner_closes_owned_capture_after_execution_or_precheck(tmp_pa
     shutil.copy(repository / "deploy/ansible" / runner.name, runner)
     for host in ["login", "node4", "node5", "node6", "node7"]:
         for prefix in ["obs-stage-20261119-fast-001", "obs-stage-20261120-listener-001", "obs-live-20261120-split-ckpt-002",
-                       "obs-live-oisst-20261120t205347z"]:
+                       "obs-live-oisst-20261120t205347z", "obs-live-oisst-listener-20261120t221634z"]:
             (temp / f"{prefix}-white-lion-{host}.json").write_text("{}")
     fake_wrapper = playbooks / "run_white_lion_ansible.sh"
     fake_wrapper.write_text('''#!/bin/bash
@@ -187,17 +187,19 @@ if [[ "$TEST_FAIL" == check && " $* " == *" ambit_oisst_observer_action=check "*
 ''')
     fake_wrapper.chmod(0o700)
     calls = tmp_path / "calls"
-    label = "controller-test" if mode == "controllers" else "test"
+    label = {"controllers": "controller-test", "policy-qualify": "policy-qualify-test"}.get(mode, "test")
     stage = "obs-stage-20261120-listener-001" if mode == "upgrade" else "obs-stage-20261119-fast-001"
     finished = subprocess.run(["bash", str(runner), label], capture_output=True,
                               env={**os.environ, "TEST_CALLS": str(calls), "TEST_FAIL": fail,
                                    "AMBIT_OISST_MODE": "routes" if mode == "upgrade" else mode,
+                                   "AMBIT_OISST_FILESYSTEM_SCOPE": "true" if mode == "policy-qualify" else "false",
                                    "AMBIT_OISST_OBSERVER_STAGE": stage,
                                    "AMBIT_OISST_PREVIOUS_STAGE": "obs-stage-20261119-fast-001"})
     assert finished.returncode == (7 if fail else 0), finished.stdout + finished.stderr
     lines = calls.read_text().splitlines()
     assert "--tags oisst_prepare" in lines[0]
-    expected_playbook = "noaa_oisst_controller_pilot" if mode == "controllers" else "noaa_oisst_paired_feasibility"
+    expected_playbook = ("noaa_oisst_controller_pilot" if mode in ("controllers", "policy-qualify")
+                         else "noaa_oisst_paired_feasibility")
     assert expected_playbook in lines[0]
     assert lines[1].split()[0] == "white-lion-login:white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7"
     assert "session_activate" in lines[1]
@@ -205,6 +207,8 @@ if [[ "$TEST_FAIL" == check && " $* " == *" ambit_oisst_observer_action=check "*
     assert "observer_session_previous_stage_id=obs-stage-20261119-fast-001" in lines[1]
     assert "ambit_oisst_observer_action=check" in lines[2]
     assert any("--tags oisst_execute" in line for line in lines) == (fail != "check")
+    for line in (item for item in lines if "--tags oisst_execute" in item):
+        assert (f"ambit_oisst_filesystem_stage={stage}" in line) == (mode == "policy-qualify")
     assert "ambit_oisst_observer_action=stop" in lines[-3]
     assert "retained_reports" in lines[-2]
     assert "session_audit" in lines[-1]

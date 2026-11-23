@@ -1,0 +1,55 @@
+---
+- name: Reconcile one preserved uncertain submission against a named Slurm allocation
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: user_srishti
+  vars:
+    trial_root: '/nfshome/user_srishti/{{ ambit_profiles_id }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_profiles_id is match('^ambit-worker-profiles-noaa-h[ca][0-9]{3}$')
+          - ambit_hermes_case in ['original', 'staged', 'worker-fetch', 'login-fetch', 'missing', 'agent']
+          - ambit_call_dir is match('^call-[0-9a-f]{64}$')
+          - (ambit_candidate_job | string) is match('^[1-9][0-9]*$')
+    - name: Retain the query and attach a resolution only for an exact terminal match
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import json, re, sys
+            from pathlib import Path
+            root, kind, call, job = sys.argv[1:]
+            sys.path.insert(0, str(Path(root) / ('package-' + kind)))
+            from src.ambit.common_noaa_submission import reconcile_submission
+            attempt = Path(root) / kind / 'journal' / call
+            if (attempt / 'result.json').exists() and not (attempt / 'uncertain.json').exists():
+                raise ValueError('call has a definite outcome')
+            result = attempt / 'reconciled.json'
+            if not result.exists():
+                reconcile_submission(attempt, job)
+            receipt = json.loads(result.read_bytes())
+            if receipt['job_id'] != job or not re.fullmatch(r'reconciliation-query-[0-9]+\.json', receipt['query']):
+                raise ValueError('retained resolution differs from requested allocation')
+            print(receipt['query'])
+          - '{{ trial_root }}'
+          - '{{ ambit_hermes_case }}'
+          - '{{ ambit_call_dir }}'
+          - '{{ ambit_candidate_job | string }}'
+      register: resolution
+    - name: Fetch the separate resolution receipt
+      ansible.builtin.fetch:
+        src: '{{ trial_root }}/{{ ambit_hermes_case }}/journal/{{ ambit_call_dir }}/reconciled.json'
+        dest: '{{ playbook_dir }}/../../temp/{{ ambit_profiles_id }}/{{ ambit_hermes_case }}-{{ ambit_call_dir }}-reconciliation.json'
+        flat: true
+    - name: Export the original accounting query alongside the resolution
+      ansible.builtin.fetch:
+        src: '{{ trial_root }}/{{ ambit_hermes_case }}/journal/{{ ambit_call_dir }}/{{ resolution.stdout }}'
+        dest: '{{ playbook_dir }}/../../temp/{{ ambit_profiles_id }}/{{ ambit_hermes_case }}-{{ ambit_call_dir }}-{{ resolution.stdout }}'
+        flat: true

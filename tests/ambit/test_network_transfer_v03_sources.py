@@ -113,6 +113,20 @@ def test_transfer_bpf_joins_send_receive_and_counts_bytes() -> None:
     assert "struct bpf_link *links[64]" in collector
 
 
+def test_rejected_socket_types_have_bounded_diagnostics_and_stay_losses():
+    source = (SENSOR / "network_socket_listen_accept_v03.bpf.c").read_text()
+    collector = (SENSOR / "network_connect_qualification_collector_v01.c").read_text()
+    capture = source.split("static __always_inline int remember_detail(", 1)[1].split("\n}", 1)[0]
+    assert capture.count("note_unsupported_socket_type(pending, family,") == 2
+    assert capture.count("count->detail_unsupported_socket_type++;") == 2
+    diagnostic = source.split("void note_unsupported_socket_type(", 1)[1].split("\n}", 1)[0]
+    for field in ("family", "socket_type", "protocol", "operation", "pid", "tgid", "cgroup_id", "entry_boot_ns"):
+        assert "." + field + " =" in diagnostic
+    assert "BPF_NOEXIST" in diagnostic
+    assert "unsupported-type-summary" in collector and "unreported=" in collector
+    assert 'report_unsupported_types(unsupported_types_fd, counts.detail_unsupported_socket_type)' in collector
+
+
 @pytest.mark.parametrize('call,operation', [('read', 'OP_RECEIVE_V03'),
     ('readv', 'OP_RECEIVE_V03'), ('write', 'OP_SEND_V03'), ('writev', 'OP_SEND_V03')])
 def test_descriptor_io_requires_socket_hook_before_emission(call, operation):

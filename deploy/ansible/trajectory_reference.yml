@@ -1,0 +1,39 @@
+---
+- name: Produce the private trajectory reference and independently repeat the diagnostic routes
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    local: '{{ repo }}/temp/{{ ref_id }}'
+    remote: '/nfshome/user_srishti/{{ ref_id }}'
+    raw: '{{ lookup("file",local + "/input.json",rstrip=false) }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ref_id is match('^ambit-traj-reference-[0-9]{3}$')
+          - (raw | from_json).id == ref_id
+          - (raw | from_json).workflow == 'lammps-lj-pair-histogram/v1'
+          - (lookup("file", repo + "/temp/" + traj_run + "/preflight-white-lion-login.json") | from_json).checks.unowned
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue,'--noheader','--format=%i']
+      register: queue
+      changed_when: false
+      failed_when: queue.stdout | trim | length != 0
+    - ansible.builtin.command:
+        argv: ['/usr/sbin/runuser','-u',user_srishti,'--','/usr/bin/python3.10','-I','-B','-c','{{ lookup("file",playbook_dir + "/files/trajectory_reference.py",rstrip=false) }}','{{ raw | hash("sha256") }}']
+        stdin: '{{ raw }}'
+        expand_argument_vars: false
+      register: result
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/setup-receipt.json'
+        dest: '{{ local }}/setup-receipt.json'
+        flat: true
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/work/{{ item }}'
+        dest: '{{ local }}/{{ item }}'
+        flat: true
+      loop: '{{ (result.stdout | from_json).outputs.keys() | list }}'
+    - ansible.builtin.assert:
+        that: (result.stdout | from_json).rc == 0

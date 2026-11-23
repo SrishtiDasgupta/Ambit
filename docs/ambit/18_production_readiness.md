@@ -1,5 +1,130 @@
 # AMBIT Production Readiness and Release Gates
 
+## Shared-input ensemble admission — 2026-11-23
+
+E004 qualified grouped and split GR4J execution under A and the grouped reference across A–D. The scope covers ordinary jobs, member executions, successful reads of the common input and explicit login staging. The exact archive-object probe ran separately. [Qualification and limits](87_shared_input_ensemble_qualification.md)
+
+## LAMMPS trajectory admission — 2026-11-23
+
+T001 qualified fixed in-run and deferred execution under A and the common deferred reference under A–D. Coverage applies to successful trajectory opens, numeric Slurm steps and sealed intermediate sizes. Node 7 retained an incomplete network-transfer stream. [Five fixed controls, source coverage and replay](86_lammps_trajectory_qualification.md)
+
+## Fixed seeded heat admission — 2026-11-23
+
+SH002 passed all five controls and supplied complete rank-to-seed attribution across A–D. SH001 retains its pre-dispatch setup refusal. [Admission scope and fixed cases](84_seeded_heat_qualification.md)
+
+## NOAA fixed B joint network coverage — 2026-11-23
+
+RF006, job 14886, passed science and the prescribed login-fetch route. The candidate 352-byte observer covered all eight ranks on both socket sources. Its whole-job worker proxy counts were eight policy probes and zero scientific connects. The five hosts restored their previous releases. Historical RF002 retains partial coverage. [Evidence and versions](79_hermes_revision_verification.md#fixed-b-qualification-rf006-on-23-november-2026)
+
+## Network observer candidate, 2026-11-23
+
+The Unix sequenced-packet candidate passed isolated native controls on White Lion node3. Study rollout and a fresh fixed NOAA B reference remain open. The older fixed B transfer total remains unknown. [Verified operations, endpoint limits and release gate](24_network_service_sensor_semantics.md#unix-sequenced-packet-controls-and-the-noaa-b-gap--2026-11-23)
+
+## Offline attributed operations, 2026-11-23
+
+Independent receipt checks reproduced the published NOAA memberships and heat accepted-job difference. The corrected reader and exporter passed 67 relevant tests. Qualification applies to the 38 selected historical cases and their declared measurements. [Evidence and prospective limits](81_attributed_operations.md#independent-validation-on-23-november-2026)
+
+The v1 exporter and analyzer reproduce 38 retained NOAA and heat cases, including partial rank coverage and closed no-job assignments. The ordinary-only heat replay preserves both accepted jobs and leaves rank-to-file totals unknown. Qualification covers offline analysis of the pinned formats. [Worked examples and verification](81_attributed_operations.md)
+
+## Prospective v0.3 Hermes interface
+
+The revised NOAA terminal has portable evidence for submission recovery,
+job diagnostics, common starting information, composed transfers and
+partial rank coverage. All 59 focused checks, including the fixed heat routes,
+passed using the operator's Python 3.11.14 environment on the Mac.
+The full suite retained two baseline assertion failures and finished
+with 6,937 passes and 89 skips.
+White Lion verified the installed transport, the deliberate failure
+14877 and five passing fixed jobs across A–D (14878–14882).
+The first D preflight stopped on node7's storage reserve before dispatch.
+RF005 passed after cleanup. Free-choice job 14883 passed science and all
+13 installed qualification checks, including eight-rank coverage and
+the model-to-Slurm link. The frozen block completed with two scientific
+passes in four assignments. A repeated provider request hook in D
+exposed an identity-handling defect. A separate replay preserved the
+off-schema proposals and zero jobs. C also completed without submission.
+[Test receipts and gates](79_hermes_revision_verification.md)
+
+## 2026-11-22 — Common Hermes terminal candidate
+
+The matched-route, observer and evidence-replay regressions passed 35 focused portable
+tests on the Mac. White Lion verified the pinned checkout and installed its locked
+runtime. HC001 stopped at observer preparation and submitted zero jobs.
+HC004 verified the real copy failure in the model's next request and one
+simulated scheduler acceptance across two Hermes backend attempts. Profile-A
+fixed jobs 14868 and 14869 and free-choice job 14870 passed the independent
+checker and native replay. In the frozen NOAA opening block, 14871 (A),
+14872 (B) and 14874 (D) passed. Job 14873 (D) and jobs 14875 and 14876 (C)
+failed. An unreadable worker policy record made the final C submission
+uncertain in the live harness. Post-trial Slurm accounting confirmed 14876
+failed. Worker scientific traffic remains unmeasured on the three failed jobs.
+The remaining three workflows require their own bindings and scientific
+qualification. [Evidence and launch procedure](75_hermes_harness_qualification.md)
+
+## 2026-11-22 — Five filesystem-only agent blocks on White Lion
+
+The equivalent pinned heat observer completed the five A/D blocks and
+sealed all 25 host captures. Replay resolved all 27 preparation and
+submission links and all 216 expected ranks. The longer capture window
+extends the scoped SPANK notice lifetime. Two accepted cold solves had
+invalid saved fields despite PETSc convergence. Their later trial results
+passed the independent check. [Source health and scientific evidence](73_heat_agent_comparison_20261122.md)
+
+## 2026-11-22 — Scoped capture for fixed heat A/D routes
+
+Control job 14838 qualified the `filesystem-attribution-v1` source set on
+login and nodes 4–7. The earlier control 14837 retained a delivery-worker
+stop failure. Jobs 14839–14840 passed science and resolved all 16 expected
+rank seed opens, with the login staging copy linked in D. The three native
+streams on each host drained and closed, and SPANK supplied every expected
+rank anchor. Live checks verified that the network collectors were disabled
+for this heat qualification. [Scope, evidence, and limits](72_heat_filesystem_attribution_20261122.md)
+
+## 2026-11-22 — Heat refinement numerical feasibility
+
+The fixed D-profile PETSc heat runs verified the coarse miss, both fine
+passes, and a cross-job hot-start field with exact prescribed boundaries.
+The 13-to-10 iteration reduction supports a short A/D capture proposal.
+Jobs 14834–14836 used ordinary Slurm and solver records. Capture and agent
+qualification remain separate. [Evidence and limitations](71_heat_refinement_screen_20261122.md)
+
+## 2026-11-22 — White Lion PETSc cavity preflight
+
+The pinned PETSc runtime passed the four-node, eight-rank MPI collective
+with the A and D mount views in jobs 14821 and 14822. Each node's rank pair
+shared a step-local scratch mount. This preflight establishes the launch and
+access contrast. The independent Re=400 screen selected no qualifying grid
+pair. Compute network-transfer archive closure also failed under the longer
+run. The selected filesystem, process, exec and SPANK reconstruction verified
+the attributable rank evidence. [Fixed cavity protocol](69_cavity_refinement_qualification_20261122.md)
+
+## 2026-11-21 — White Lion worker execution profiles
+
+Qualified A and D for the fixed four-node LAMMPS checkpoint workflow, then
+all four profiles on White Lion with the fixed NOAA workflow and the
+qualified FlexCluster policy. NOAA jobs 14778–14781 passed the independent
+check and had the expected worker views and proxy decisions. Native replay
+links all 32 scientific ranks and attributes the selected file and socket
+operations. Source terminals were clean for this NOAA block. Per-rank
+attribution stops at the worker-to-proxy boundary. The subsequent agent
+comparison finished 40 scheduled trials, with 34 independent science passes
+and six pre-submission provider failures. Two compute network-transfer
+sources reported incomplete tracking. [Agent comparison](68_noaa_profile_agent_experiment_20261121.md)
+[Fixed qualification](67_worker_execution_profiles_20261121.md)
+
+## 2026-11-21 — Filesystem-only capture scope on White Lion
+
+An opt-in filesystem cgroup passed matched White Lion login/node 7 diagnostics.
+Each narrow cell archived all 3,000 known in-scope opens and filtered all
+100,000 known background opens. Node 7 ring loss fell to zero. A login
+root cell instead overflowed the userspace handoff queue. [Pressure evidence](44_continuous_observation_storage.md#filesystem-only-scope-and-ring-pressure--2026-11-21)
+
+Two real NOAA fixed routes on login and four compute nodes passed with the
+filesystem-only scope. Jobs 14757 and 14758 retained 30/30 known opens and zero
+filesystem loss, with science and worker access verified independently. This
+qualifies the declared scopes and expected operations for this fixed pair.
+[Workflow evidence](66_noaa_fixed_capture_qualification_20261121.md#filesystem-scope-on-the-real-four-node-workflow)
+
 ## 2026-11-21 — Relative Unix stream peer control
 
 The pinned pathname-context candidate passed a private White Lion login-node

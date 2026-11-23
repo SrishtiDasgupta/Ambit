@@ -15,6 +15,7 @@
 #define SOCK_STREAM_V03 1U
 #define SOCK_DGRAM_V03 2U
 #define SOCK_RAW_V03 3U
+#define SOCK_SEQPACKET_V03 5U
 #define TCP_V03 6U
 #define UDP_V03 17U
 #define UNIX_STREAM_V03 1U
@@ -297,6 +298,13 @@ struct {
     __type(value, ambit_netop3_u64);
 } ambit_netop3_lifecycle_unsupported_families SEC(".maps");
 
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, AMBIT_UNSUPPORTED_TYPE_EXAMPLES);
+    __type(key, struct ambit_unsupported_socket_type_v01);
+    __type(value, ambit_netop3_u32);
+} ambit_netop3_unsupported_types SEC(".maps");
+
 /* Keep supported sockaddr families whose canonical connect recovery failed
  * separate from genuinely unsupported socket families. */
 struct {
@@ -378,6 +386,19 @@ static __always_inline struct ambit_network_socket_operation_counters_v03 *count
 {
     const ambit_netop3_u32 key = 0U;
     return bpf_map_lookup_elem(&ambit_netop3_lifecycle_counts, &key);
+}
+
+static __always_inline void note_unsupported_socket_type(const struct pending_v03 *pending,
+    ambit_netop3_u16 family, ambit_netop3_u16 socket_type, ambit_netop3_u16 protocol)
+{
+    const struct ambit_unsupported_socket_type_v01 event = {
+        .entry_boot_ns = pending->entry_boot_ns, .cgroup_id = pending->cgroup_id,
+        .pid = pending->pid, .tgid = pending->tgid, .family = family,
+        .socket_type = socket_type, .protocol = protocol, .operation = pending->operation
+    };
+    const ambit_netop3_u32 present = 1U;
+
+    (void)bpf_map_update_elem(&ambit_netop3_unsupported_types, &event, &present, BPF_NOEXIST);
 }
 
 static __always_inline void note_unsupported_family(ambit_netop3_u16 family)
@@ -726,7 +747,8 @@ static __always_inline int receive_without_peer_name(
      * captured peer state, including absence; it does not prove unnamed Unix. */
     if (size == 0U)
         return 0;
-    if (size == 2U && (transport == UNIX_STREAM_V03 || transport == UNIX_DGRAM_V03)) {
+    if (size == 2U && (transport == UNIX_STREAM_V03 || transport == UNIX_DGRAM_V03
+        || transport == AMBIT_UNIX_SEQPACKET_TRANSPORT_V01)) {
         unnamed_unix_endpoint(endpoint);
         return 0;
     }
@@ -1094,9 +1116,13 @@ static __always_inline int remember_detail(struct socket *socket)
             count->pending_update_failures++;
             count->detail_capture_failures++;
             count->detail_unsupported_socket_type++;
+            note_unsupported_socket_type(pending, family, socket->type, socket->sk->sk_protocol);
             return 0;
         }
-    } else if (socket->type == SOCK_STREAM_V03)
+    } else if (family == AF_UNIX_V03 && socket->type == SOCK_SEQPACKET_V03
+        && pending->operation != OP_DISCONNECT_V01)
+        detail.transport = AMBIT_UNIX_SEQPACKET_TRANSPORT_V01;
+    else if (socket->type == SOCK_STREAM_V03)
         detail.transport = family == AF_UNIX_V03 ? UNIX_STREAM_V03 : TCP_V03;
     else if (socket->type == SOCK_DGRAM_V03)
         detail.transport = family == AF_UNIX_V03 ? UNIX_DGRAM_V03 : UDP_V03;
@@ -1104,6 +1130,7 @@ static __always_inline int remember_detail(struct socket *socket)
         count->pending_update_failures++;
         count->detail_capture_failures++;
         count->detail_unsupported_socket_type++;
+        note_unsupported_socket_type(pending, family, socket->type, socket->sk->sk_protocol);
         return 0;
     }
     if (pending->local.family == 0U
@@ -1127,7 +1154,8 @@ static __always_inline int remember_detail(struct socket *socket)
             && (pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03))
             pending->peer_absence_verified = known_peer_absent(socket->sk) != 0 ? 1U : 0U;
 #if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
-        if (detail.transport == UNIX_STREAM_V03 && pathname_peer(pending)
+        if ((detail.transport == UNIX_STREAM_V03 || detail.transport == AMBIT_UNIX_SEQPACKET_TRANSPORT_V01)
+            && pathname_peer(pending)
             && (pending->operation == OP_SEND_V03 || pending->operation == OP_RECEIVE_V03)) {
             const struct connected_key_v03 key = {
                 .socket_cookie = detail.socket_cookie,
@@ -1294,7 +1322,8 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
                 count->pending_update_failures++;
         }
     }
-    if ((pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03)
+    if ((pending->operation == OP_SEND_V03 || pending->operation == OP_SHUTDOWN_V03
+        || (detail->transport == AMBIT_UNIX_SEQPACKET_TRANSPORT_V01 && pending->operation == OP_RECEIVE_V03))
         && pending->remote.family == 0U && !peerless_failure(pending, context->ret) && !listener_closed) {
         if (pending->operation == OP_SHUTDOWN_V03)
             note_peer_context(shutdown_peer_context_key(pending, detail, context->ret));
@@ -1330,7 +1359,8 @@ static __always_inline int emit(struct trace_event_raw_sys_exit *context)
         : AMBIT_NETWORK_SOCKET_OPERATION_RECORD_V03;
 #if defined(AMBIT_NETWORK_UNIX_PATH_CONTEXT_V01)
     __builtin_memset(&frame->remote_path, 0, sizeof(frame->remote_path));
-    if (detail->transport == UNIX_STREAM_V03 && pathname_peer(pending)
+    if ((detail->transport == UNIX_STREAM_V03 || detail->transport == AMBIT_UNIX_SEQPACKET_TRANSPORT_V01)
+        && pathname_peer(pending)
         && (((pending->operation == OP_SEND_V03 || pending->operation == OP_RECEIVE_V03)
                 && pending->remote_path.lookup_boot_ns <= pending->entry_boot_ns)
             || (pending->operation == OP_CONNECT_V03 && context->ret == 0)))

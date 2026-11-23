@@ -1,0 +1,72 @@
+---
+- name: Test the exact GHCN object under the existing worker proxy policy
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    output: '{{ playbook_dir }}/../../temp/{{ ensemble_run }}/archive-preflight.json'
+    forcing_url: https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00014739.dly
+    forcing_hash: fc1e34a6ebeda131ca432a31895fbe6ddb3a0cd7e26b9aa0b4382d782afe1b01
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ensemble_run is match('^ambit-worker-profiles-ens-e[0-9]{3}$')
+          - (lookup('file', (output | dirname) + '/preflight-white-lion-login.json') | from_json).checks.unowned
+    - ansible.builtin.stat:
+        path: '{{ output }}'
+      delegate_to: localhost
+      become: false
+      register: existing
+    - ansible.builtin.assert:
+        that: not existing.stat.exists
+    - ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            import hashlib,json,pathlib,shlex,subprocess,sys
+            run,url,expected=sys.argv[1:]
+            root=pathlib.Path('/nfshome/user_srishti')/(run+'-archive-probe')
+            root.mkdir(mode=0o700)
+            probe=[ '/usr/local/bin/flexcluster-ambit-srun','noaa-allow','--nodes=1','--ntasks=1','--',
+                    '/usr/bin/curl','--silent','--show-error','--max-time','40','--output',str(root/'body'),
+                    '--write-out','http=%{http_code} connect=%{http_connect} endpoint=%{url_effective} bytes=%{size_download}\\n',url]
+            argv=['/usr/bin/sbatch','--wait','--parsable','--export=NIL','--nodes=1','--ntasks=1',
+                  '--cpus-per-task=1','--mem=512M','--time=00:02:00','--nodelist=white-lion-node4',
+                  '--chdir='+str(root),'--output='+str(root/'stdout'),'--error='+str(root/'stderr'),
+                  '--job-name=ambit-ensemble-archive-probe','--wrap='+shlex.join(probe)]
+            (root/'intent.json').write_text(json.dumps(argv))
+            with subprocess.Popen(argv,cwd=root,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE) as job:
+                accepted=job.stdout.readline().strip()
+                (root/'accepted.txt').write_text(accepted+'\n')
+                rest,diagnostic=job.communicate()
+            body=root/'body'
+            digest=hashlib.sha256(body.read_bytes()).hexdigest() if body.is_file() else None
+            def output(name):
+                path=root/name
+                return path.read_text() if path.is_file() else None
+            result=dict(url=url,accepted=accepted,sbatch_rc=job.returncode,sbatch_stdout=rest,sbatch_stderr=diagnostic,
+                        stdout=output('stdout'),stderr=output('stderr'),body_sha256=digest,bytes=body.stat().st_size if digest else None,
+                        eligible=job.returncode==0 and digest==expected and 'http=200 ' in (output('stdout') or ''))
+            (root/'receipt.json').write_text(json.dumps(result,sort_keys=True))
+            print(json.dumps(result,sort_keys=True))
+          - '{{ ensemble_run }}'
+          - '{{ forcing_url }}'
+          - '{{ forcing_hash }}'
+      register: result
+    - ansible.builtin.copy:
+        content: '{{ result.stdout | from_json | to_nice_json }}'
+        dest: '{{ output }}'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.debug:
+        var: result.stdout

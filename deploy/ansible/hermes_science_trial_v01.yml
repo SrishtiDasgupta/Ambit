@@ -1,0 +1,189 @@
+---
+- name: Run one assigned Hermes control or model workflow in the active AMBIT observation scope
+  hosts: login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    local_temp: '{{ playbook_dir }}/../../temp'
+    local_run: '{{ local_temp }}/{{ ambit_profiles_id }}'
+    bundle_raw: '{{ lookup("ansible.builtin.file", local_run + "/bundle.json", rstrip=false) }}'
+    bundle: '{{ bundle_raw | from_json }}'
+    revised: "{{ bundle.schema == 'ambit.hermes-qualification-input/v0.3' }}"
+    stage: '{{ lookup("ansible.builtin.file", local_temp + "/" + bundle.stage + "-white-lion-login.json") | from_json }}'
+    session: '{{ "obs-live-" + (ambit_profiles_id | regex_replace("^ambit-", "")) }}'
+    activation: '{{ lookup("ansible.builtin.file", local_temp + "/" + session + "-white-lion-login.json") | from_json }}'
+    launcher_play: '{{ lookup("ansible.builtin.file", playbook_dir + "/noaa_oisst_worker_profiles_fixed_v01.yml", rstrip=false) }}'
+    launcher: '{{ (launcher_play | from_yaml)[0].vars.scoped_launcher }}'
+    case_remote: '/nfshome/user_srishti/{{ ambit_profiles_id }}/{{ ambit_hermes_case }}'
+  tasks:
+    - name: Match the exact study and the login scope to the frozen play inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - ambit_profiles_id is match('^ambit-worker-profiles-noaa-(h[ca]|r[cfam])[0-9]{3}$')
+          - bundle.run_id == ambit_profiles_id
+          - (not revised and bundle.schema == 'ambit.hermes-qualification-input/v0.2' and ambit_profiles_id is match('.*-h[ca][0-9]{3}$')) or (revised and ambit_profiles_id is match('.*-r[cfam][0-9]{3}$'))
+          - ambit_hermes_case in bundle.cases
+          - bundle.campaign_plan_file is not defined or bundle.campaign_plan_file is match('^noaa-hermes-(block|v03-block)-[0-9]{3}[.]json$')
+          - bundle.profile == 'A' or (ambit_hermes_case == 'agent' and bundle.campaign_plan_sha256 is defined) or (revised and bundle.purpose == 'feasible' and ambit_hermes_case == 'login-fetch')
+          - (bundle_raw | hash('sha256')) == ambit_bundle_sha256
+          - (bundle.observer_target is not defined and bundle.stage == 'obs-stage-20261121-worker-profiles-001') or (revised and bundle.observer_target is defined and bundle.stage == bundle.observer_target.stage and bundle.profile == 'B' and bundle.purpose == 'feasible' and bundle.cases == ['login-fetch'])
+          - (launcher_play | hash('sha256')) == bundle.source_pins.launcher_play
+          - ambit_hermes_python is match('^/(opt|nfshome)/[a-zA-Z0-9_./-]+/bin/python(3([.]14)?)?$')
+          - "'..' not in ambit_hermes_python.split('/')"
+          - activation.all_hosts_activated | bool
+          - activation.release_id == stage.release_id
+          - stage.capture_profile.filesystem_capture_cgroup == (bundle.observer_target.hosts['white-lion-login'].filesystem_scope if bundle.observer_target is defined else '/sys/fs/cgroup/ambit-noaa-' + bundle.stage)
+          - ambit_hermes_case != 'agent' or (revised and bundle.reference_pins | length > 0) or (not revised and bundle.fixed_control_sha256 is match('^[0-9a-f]{64}$'))
+
+    - name: Verify all target manifests against the frozen candidate before dispatch
+      when: bundle.observer_target is defined
+      ansible.builtin.assert:
+        that:
+          - (stage_file | hash('sha256')) == frozen.manifest_sha256
+          - (stage_file | from_json).release_id == frozen.release_id
+          - (stage_file | from_json).artifacts['runtime.pyz'] == bundle.observer_target.artifacts['runtime.pyz']
+          - (stage_file | from_json).capture_profile.filesystem_capture_cgroup == frozen.filesystem_scope
+          - (live | from_json).release_id == frozen.release_id
+          - (live | from_json).all_hosts_activated | bool
+      vars:
+        frozen: '{{ bundle.observer_target.hosts[item] }}'
+        stage_file: '{{ lookup("ansible.builtin.file", local_temp + "/" + bundle.stage + "-" + item + ".json", rstrip=false) }}'
+        live: '{{ lookup("ansible.builtin.file", local_temp + "/" + session + "-" + item + ".json") }}'
+      loop: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+
+    - name: Match the repeated assignment to the frozen opening block
+      when: bundle.campaign_plan_sha256 is defined
+      vars:
+        plan_raw: '{{ lookup("ansible.builtin.file", local_temp + "/" + (bundle.campaign_plan_file | default("noaa-hermes-first-block-001.json")), rstrip=false) }}'
+        plan: '{{ plan_raw | from_json }}'
+      ansible.builtin.assert:
+        that:
+          - (plan_raw | hash('sha256')) == bundle.campaign_plan_sha256
+          - (revised and plan.qualification == bundle.reference_pins) or (not revised and plan.controls_sha256 == bundle.fixed_control_sha256)
+          - (revised and plan.design == bundle.design) or (not revised and plan.interface == bundle.fixed_interface)
+          - "{'run_id': ambit_profiles_id, 'profile': bundle.profile} in plan.assignments"
+
+    - name: Require the prior fixed dispatch to finish before starting the next control
+      ansible.builtin.assert:
+        that: (lookup('ansible.builtin.file', local_run + '/' + item + '-ordinary.json') | from_json).dispatch_passed
+      loop: '{{ bundle.cases[:bundle.cases.index(ambit_hermes_case)] }}'
+
+    - name: Bind all five observer checks to the active session before running work
+      ansible.builtin.assert:
+        that:
+          - checked.rc == 0
+          - session in checked.cmd
+          - "'network-connect' in (checked.stdout | from_json).collectors"
+          - "'network-transfer' in (checked.stdout | from_json).collectors"
+          - "'filesystem' in (checked.stdout | from_json).collectors"
+      vars:
+        checked: '{{ lookup("ansible.builtin.file", local_run + "/observer-check-" + item + ".json") | from_json }}'
+      loop: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+
+    - name: Check fresh remote and controller destinations
+      ansible.builtin.stat:
+        path: '{{ item }}'
+      loop: ['{{ case_remote }}', '{{ case_remote }}-records.tar.gz', '/nfshome/user_srishti/{{ ambit_profiles_id }}/package-{{ ambit_hermes_case }}']
+      register: existing
+      become_user: user_srishti
+    - ansible.builtin.assert:
+        that: existing.results | selectattr('stat.exists') | list | length == 0
+    - ansible.builtin.stat:
+        path: '{{ local_run }}/{{ ambit_hermes_case }}-execution.json'
+      delegate_to: localhost
+      become: false
+      register: local_result
+    - ansible.builtin.assert:
+        that: not local_result.stat.exists
+
+    - name: Enter the trusted login cgroup and drop privilege before starting Hermes
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ launcher }}'
+          - '{{ stage.capture_profile.filesystem_capture_cgroup }}'
+          - /usr/bin/timeout
+          - --kill-after=60s
+          - 1860s
+          - '{{ ambit_hermes_python }}'
+          - -I
+          - -B
+          - -c
+          - '{{ bundle.entry }}'
+          - '{{ ambit_profiles_id }}'
+          - '{{ ambit_hermes_case }}'
+        expand_argument_vars: false
+        stdin: >-
+          {{ {'scope': stage.capture_profile.filesystem_capture_cgroup, 'session': session, 'stage': bundle.stage,
+              'profile': bundle.profile, 'fixture_pins': bundle.fixture_pins, 'deployment_pins': bundle.deployment_pins, 'files': bundle.files,
+              'fixed_interface': bundle.fixed_interface, 'launcher_sha256': bundle.source_pins.launcher_play,
+              'entry_sha256': bundle.source_pins.entry} | to_json }}
+      async: 1900
+      poll: 5
+      no_log: true
+      failed_when: false
+      register: executed
+
+    - name: Retain command status and diagnostics before checking trial success
+      ansible.builtin.copy:
+        content: '{{ {"rc": executed.rc | default(none), "stderr": executed.stderr | default(""), "stdout": executed.stdout | default(""), "msg": executed.msg | default("")} | to_nice_json }}'
+        dest: '{{ local_run }}/{{ ambit_hermes_case }}-execution.json'
+        force: false
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+
+    - name: Archive only this trial's ordinary evidence as its unprivileged owner
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import sys, tarfile
+            from pathlib import Path
+            root = Path(sys.argv[1])
+            with tarfile.open(str(root) + '-records.tar.gz', 'x:gz') as out:
+                for name in ('initial.json', 'setup.json', 'dispatch-report.json', 'ordinary-summary.json', 'journal'):
+                    source = root / name
+                    if source.exists():
+                        out.add(source, arcname=name)
+                contract = root.parent / ('package-' + root.name) / 'contract'
+                for name in ('manifest.json', 'reference.json'):
+                    if (contract / name).is_file():
+                        out.add(contract / name, arcname='contract/' + name)
+          - '{{ case_remote }}'
+
+    - name: Fetch scoped command, provider, scheduler and scientific records
+      ansible.builtin.fetch:
+        src: '{{ case_remote }}-records.tar.gz'
+        dest: '{{ local_run }}/{{ ambit_hermes_case }}-records.tar.gz'
+        flat: true
+      become_user: user_srishti
+    - name: Check whether this attempt produced an ordinary summary
+      ansible.builtin.stat:
+        path: '{{ case_remote }}/ordinary-summary.json'
+      become_user: user_srishti
+      register: summary_status
+    - name: Fetch the compact result for site evidence collection
+      ansible.builtin.fetch:
+        src: '{{ case_remote }}/ordinary-summary.json'
+        dest: '{{ local_run }}/{{ ambit_hermes_case }}-ordinary.json'
+        flat: true
+      become_user: user_srishti
+      when: summary_status.stat.exists
+    - name: Require a completed dispatch after retaining the available evidence
+      ansible.builtin.assert:
+        that: executed.rc | default(1) == 0

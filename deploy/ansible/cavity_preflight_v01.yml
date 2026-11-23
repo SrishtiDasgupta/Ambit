@@ -1,0 +1,52 @@
+---
+- name: Inspect the pinned cavity build and launch environment on White Lion
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    image: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif
+    cavity_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+  tasks:
+    - name: Require exactly the qualification hosts
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all | sort == cavity_hosts | sort
+
+    - name: Read image, software and filesystem information
+      ansible.builtin.shell: |
+        set -eu
+        sha256sum /usr/bin/apptainer /usr/local/bin/flexcluster-ambit-srun {{ image | quote }}
+        /usr/bin/apptainer --version
+        /usr/bin/srun --mpi=list
+        df -B1 /var/lib/ambit /nfshome /tmp /shared
+        /sbin/ldconfig -p | awk '/lib(blas|lapack|openblas|gfortran)\.so/ {print}'
+        apt-cache show libopenblas0-pthread | awk '/^(Version|Filename|SHA256|Depends):/ {print}'
+        /usr/sbin/runuser -u user_srishti -- /usr/bin/apptainer exec --cleanenv {{ image | quote }} /usr/bin/bash -c '
+          set -eu
+          cat /etc/os-release
+          /usr/bin/gcc --version
+          /usr/bin/gfortran --version
+          /opt/ambit/mpich/bin/mpichversion
+          /opt/ambit/mpich/bin/mpicc -show
+          /sbin/ldconfig -p | awk " /lib(blas|lapack|openblas|gfortran)\\.so/ {print} "
+        '
+      args:
+        chdir: /
+      register: cavity_preflight
+      changed_when: false
+      failed_when: false
+
+    - name: Retain each preflight result on the Mac
+      ansible.builtin.copy:
+        content: '{{ {"host": inventory_hostname, "rc": cavity_preflight.rc, "stdout": cavity_preflight.stdout, "stderr": cavity_preflight.stderr} | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/ambit-cavity-re400-v01/preflight-{{ cavity_preflight_id | default("002") }}-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require the reviewed image and runtime
+      ansible.builtin.assert:
+        that:
+          - cavity_preflight.rc == 0
+          - '"a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4" in cavity_preflight.stdout'
+          - '"97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2" in cavity_preflight.stdout'

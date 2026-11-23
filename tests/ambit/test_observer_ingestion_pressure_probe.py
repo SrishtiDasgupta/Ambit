@@ -68,6 +68,15 @@ def test_probe_preserves_loss_and_never_promotes_diagnostic_to_measurement():
         probe.summarize(cases[::-1])
 
 
+def test_filesystem_scope_comparison_uses_fixed_balanced_order_and_no_other_tuning():
+    value = dict(probe_id='obs-pressure-fs-scope-test', output_parent='/local',
+                 archive_parent='/archive', profile={}, filesystem_scope_comparison=True)
+    probe.validate_request(value)
+    assert probe.SCOPE_COMPARISON == ('root', 'narrow', 'narrow', 'root')
+    with pytest.raises(ValueError, match='only the filesystem capture scope'):
+        probe.validate_request(dict(value, delivery_priority_comparison=True))
+
+
 @pytest.mark.parametrize('selection', [False, 0, 1, 'yes', None])
 def test_native_handoff_requires_an_explicit_true_selection_and_candidate(selection):
     value = dict(probe_id='obs-pressure-fixture', output_parent='/local',

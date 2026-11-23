@@ -11,6 +11,7 @@ from collections.abc import Callable
 from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 import hashlib
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -23,15 +24,18 @@ import uuid
 
 CASES = ('direct-file', 'segmented', 'segmented-deferred-delivery', 'segmented-ledger-contention')
 RING_COMPARISON = (4_194_304, 16_777_216, 16_777_216, 4_194_304)
+SCOPE_COMPARISON = ('root', 'narrow', 'narrow', 'root')
 WORKER = r'''
 import json,os,sys,time
 cgroup,fixture,count=sys.argv[1:4]
-if len(sys.argv)==5:
+if len(sys.argv)>=5 and sys.argv[4]:
     cpus={int(cpu) for cpu in sys.argv[4].split(',')}
     os.sched_setaffinity(0,cpus)
     if os.sched_getaffinity(0)!=cpus: raise ValueError('load CPU placement disagrees')
 with open(cgroup+'/cgroup.procs','w',encoding='ascii') as stream:
     stream.write(str(os.getpid()))
+if len(sys.argv)==6 and os.read(int(sys.argv[5]), 1)!=b'1':
+    raise ValueError('load gate closed')
 started=time.monotonic_ns();cpu_started=time.process_time_ns()
 for ordinal in range(int(count)):
     descriptor=os.open(fixture,os.O_RDONLY|os.O_NOFOLLOW)
@@ -49,7 +53,7 @@ def validate_request(value: dict) -> None:
     if (not isinstance(value, dict) or not required <= set(value)
             or set(value) - required - {'collector_candidate', 'cpu_placement_comparison',
                 'cpu_capacity_comparison', 'native_handoff_candidate', 'delivery_priority_comparison',
-                'ring_capacity_comparison'}
+                'ring_capacity_comparison', 'filesystem_scope_comparison'}
             or not isinstance(value['probe_id'], str)
             or re.fullmatch(r'obs-pressure-[a-z0-9-]{1,35}', value['probe_id']) is None):
         raise ValueError('invalid pressure probe request')
@@ -57,6 +61,10 @@ def validate_request(value: dict) -> None:
             value['ring_capacity_comparison'] is not True
             or set(value) != required | {'ring_capacity_comparison'}):
         raise ValueError('ring comparison changes only the filesystem ring capacity')
+    if 'filesystem_scope_comparison' in value and (
+            value['filesystem_scope_comparison'] is not True
+            or set(value) != required | {'filesystem_scope_comparison'}):
+        raise ValueError('scope comparison changes only the filesystem capture scope')
     if 'delivery_priority_comparison' in value and (
             value['delivery_priority_comparison'] is not True
             or 'cpu_placement_comparison' in value or 'cpu_capacity_comparison' in value):
@@ -487,9 +495,41 @@ def seal_case(directory: Path) -> str:
     return hashlib.sha256(manifest).hexdigest()
 
 
+def replay_scope_load(profile: dict, storage_report: dict, storage_root: Path,
+                      jobs: list, loads: list, terminal: dict) -> dict:
+    from src.ambit.filesystem_sensor_abi import decode_filesystem_open_record
+    from src.ambit.observer_segment_storage import FilesystemArchive, iter_archive_records
+
+    summary = storage_report['streams']['filesystem']
+    receipt = storage_report['archive_terminal_receipts']['filesystem']
+    archive = FilesystemArchive(Path(profile['storage']['archive']), create=False)
+    records = iter_archive_records(archive, summary['stream_id'], expected_terminal_sha256=receipt['terminal_sha256'])
+    expected, observed = Counter(), Counter()
+    known = {load['pid']: job for load, job in zip(loads, jobs)}
+    for role, _, _, _, attempts in jobs:
+        expected[role] += attempts
+    seen = 0
+    for raw in records:
+        record = decode_filesystem_open_record(raw)
+        seen += 1
+        job = known.get(record.tgid)
+        if job is None or record.input_path != os.fsencode(job[3]):
+            continue
+        role, _, cgroup_id, _, _ = job
+        if record.cgroup_id != cgroup_id or record.result < 0 or not record.object_enriched:
+            raise ValueError('retained fixture operation does not match the known cgroup and successful open')
+        observed[role] += 1
+    if seen != terminal['events_written'] or any(observed[key] > count for key, count in expected.items()):
+        raise ValueError('scope probe replay and reported event accounting disagree')
+    return dict(archive=str(archive.root), terminal_sha256=receipt['terminal_sha256'],
+        stream_id=summary['stream_id'], recording_report=str(storage_root / 'filesystem/recording-report.json'),
+        other_observed=seen - sum(observed.values()), roles={
+            key: dict(expected=count, archived=observed[key]) for key, count in expected.items()})
+
+
 def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
              session: str, placement: dict | None = None, native_handoff: bool = False,
-             delivery_priority: dict | None = None) -> dict:
+             delivery_priority: dict | None = None, filesystem_scope: str | None = None) -> dict:
     from src.ambit.filesystem_channel_runtime import (
         FilesystemChannelRuntimeConfiguration, _context, _runtime_provenance,
     )
@@ -500,7 +540,7 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
     from src.ambit.observer_pipe_buffer import DEFAULT_PREFETCH_BYTES
     from src.ambit.observer_storage_io import read_bytes, write_new
     from src.ambit.process_channel_runtime_linux import _read_ready
-    from src.ambit.slurm_observer_capture import collector_commands, filesystem_ring_capacity
+    from src.ambit.slurm_observer_capture import collector_commands, filesystem_ring_capacity, source_capture_scope
     from src.ambit.slurm_observer_service import _canonical
     from src.ambit.storage.jsonl_filesystem_sensor_records import encode_filesystem_sensor_record
 
@@ -511,6 +551,7 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
     cgroup = Path('/sys/fs/cgroup') / ('ambit-' + session + '-' + label)
     # mkdir is exclusive. Never reuse or move existing workloads into this group.
     cgroup.mkdir(mode=0o755)
+    private_groups = [cgroup]
     children = []
     collector = None
     storage = None
@@ -518,7 +559,17 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
     reader = producer = ready_reader = ready_writer = None
     try:
         profile = json.loads(json.dumps(selected))
-        profile['capture_cgroup'] = str(cgroup)
+        if filesystem_scope is None:
+            profile['capture_cgroup'] = str(cgroup)
+        else:
+            profile['filesystem_ring_capacity_bytes'] = 16_777_216
+            workflow = cgroup / 'workflow'
+            if filesystem_scope == 'narrow':
+                profile['filesystem_capture_cgroup'] = str(workflow)
+            for group in (workflow, *(workflow / name for name in ('controller', 'preparation', 'worker')),
+                          cgroup / 'background'):
+                group.mkdir()
+                private_groups.append(group)
         profile['storage']['spool'] = str(root / (label + '-spool'))
         profile['storage']['archive'] = str(archive_parent / (session + '-' + label + '-' + os.uname().nodename))
         # A fresh namespace is required even though the original data are untouched.
@@ -527,13 +578,17 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
                 raise FileExistsError('pressure probe refuses existing storage')
         platform = FilesystemChannelLinuxSystem(FilesystemChannelLinuxSystemConfiguration(
             Path(profile['cgroup_probe']))).platform_identity()
-        target_id = read_cgroup_identity(Path(profile['cgroup_probe']), cgroup)
+        cgroup_probe = Path(profile['cgroup_probe'])
+        target_id = read_cgroup_identity(cgroup_probe, Path(profile['capture_cgroup']))
         binding = dict(session_id=session, source_host=os.uname().nodename,
             boot_id=platform.boot_id, producer_instance_id=str(uuid.uuid4()),
             target_cgroup_id=target_id)
+        if filesystem_scope == 'narrow':
+            binding['filesystem_target_cgroup_id'] = read_cgroup_identity(cgroup_probe, workflow)
+        target_path, filesystem_id = source_capture_scope(profile, binding, 'filesystem')
         configuration = FilesystemChannelRuntimeConfiguration(run_id=session,
             output_directory=native, cluster_name=profile['cluster_name'],
-            target_cgroup=cgroup, target_cgroup_id=binding['target_cgroup_id'],
+            target_cgroup=Path(target_path), target_cgroup_id=filesystem_id,
             collector=Path(profile['filesystem_collector']), bpf_object=Path(profile['filesystem_bpf']),
             ring_capacity_bytes=filesystem_ring_capacity(profile))
         configuration.validate_observer_candidate()
@@ -571,8 +626,19 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
         token = _read_ready(owned_ready, profile['readiness_timeout_seconds'])
         if token != b'1' or collector.poll() is not None:
             raise ValueError('pressure collector was not ready')
-        fixture = directory / 'fixture'
-        write_new(fixture, b'fixed diagnostic open target\n')
+        if filesystem_scope is None:
+            fixture = directory / 'fixture'
+            write_new(fixture, b'fixed diagnostic open target\n')
+            jobs = [('fixture', cgroup, target_id, fixture, 25000)] * 4
+        else:
+            jobs = []
+            for role in ('controller', 'preparation', 'worker', 'background'):
+                group = cgroup / role if role == 'background' else workflow / role
+                fixture = directory / f'fixture-{role}'
+                write_new(fixture, b'fixed diagnostic open target\n')
+                job = (role, group, read_cgroup_identity(cgroup_probe, group), fixture,
+                       25000 if role == 'background' else 1000)
+                jobs.extend([job] * (4 if role == 'background' else 1))
         helpers = {'collector': collector}
         if storage is not None:
             helpers.update(recording=storage.readers['filesystem'])
@@ -603,14 +669,25 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
             if lock is not None:
                 lock.execute('BEGIN IMMEDIATE')
                 lock_started = time.monotonic_ns()
-            for rank in range(4):
-                with (directory / f'load-{rank}.stdout').open('xb') as out, (directory / f'load-{rank}.stderr').open('xb') as err:
-                    load_command = [sys.executable, '-I', '-S', '-c', WORKER,
-                        str(cgroup), str(fixture), '25000']
-                    if placement is not None:
-                        load_command.append(','.join(map(str, placement_role(placement, 'producer'))))
-                    children.append(subprocess.Popen(load_command, stdin=subprocess.DEVNULL, stdout=out,
-                        stderr=err, close_fds=True, env={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'}))
+            gate = os.pipe() if filesystem_scope is not None else None
+            try:
+                for rank, (_, group, _, fixture, attempts) in enumerate(jobs):
+                    with (directory / f'load-{rank}.stdout').open('xb') as out, (directory / f'load-{rank}.stderr').open('xb') as err:
+                        load_command = [sys.executable, '-I', '-S', '-c', WORKER,
+                            str(group), str(fixture), str(attempts)]
+                        if placement is not None:
+                            load_command.append(','.join(map(str, placement_role(placement, 'producer'))))
+                        if gate is not None:
+                            load_command.extend(['', str(gate[0])])
+                        children.append(subprocess.Popen(load_command, stdin=subprocess.DEVNULL, stdout=out,
+                            stderr=err, pass_fds=(gate[0],) if gate else (), close_fds=True,
+                            env={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'}))
+                if gate is not None:
+                    os.write(gate[1], b'1' * len(jobs))
+            finally:
+                if gate is not None:
+                    for fd in gate:
+                        os.close(fd)
             if lock is not None:
                 # Positive control only: deliberately contend this probe's own
                 # ledger, never the live observer or a measured workflow.
@@ -675,9 +752,9 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
                     or len(storage_report['delivery_workers']) != profile['storage']['workers']):
                 raise ValueError('deferred delivery closure checkpoint disagrees')
             checkpoint_pin = hashlib.sha256(checkpoint_bytes).hexdigest()
-        loads = [json.loads(read_bytes(directory / f'load-{rank}.stdout', 0)) for rank in range(4)]
-        if any(load['opens'] != 25000 or load['pid'] != child.pid
-               or load['process_cpu_nanoseconds'] < 0 for load, child in zip(loads, children)):
+        loads = [json.loads(read_bytes(directory / f'load-{rank}.stdout', 0)) for rank in range(len(jobs))]
+        if any(load['opens'] != job[-1] or load['pid'] != child.pid
+               or load['process_cpu_nanoseconds'] < 0 for load, child, job in zip(loads, children, jobs)):
             raise ValueError('pressure workload did not perform the declared operations')
         if placement is not None and any(load['affinity_cpus'] != placement_role(placement, 'producer')
                 for load in loads):
@@ -687,7 +764,8 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
                 pressure['pipe_buffer'] is not None
                 or storage_report['streams']['filesystem'].get('prefetch_capacity_bytes') != 0):
             raise ValueError('native handoff comparison retained the downstream prefetch queue')
-        result = dict(case=label, expected_fixture_opens=100000, loads=loads,
+        expected = sum(job[-1] for job in jobs)
+        result = dict(case=label, expected_fixture_opens=expected, loads=loads,
             owned_helper_returncodes_after_load=helper_exits,
             delivery_priority=delivery_priority, owned_helper_scheduling_before=scheduling,
             owned_helper_scheduling_after=scheduling_after,
@@ -708,12 +786,15 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
             helper_counter_window='post-ready to load-child exit; includes injected hold, excludes final drain/closure',
             owned_helper_counters_before=usage_before, owned_helper_counters_after=usage_after,
             native_terminal=terminal, collector_returncode=code, storage_pressure=pressure,
-            expected_operations_accounted=(terminal['kernel_operations_observed'] == 100000
-                and terminal['ring_events_submitted'] + terminal['ring_reservation_failures'] == 100000),
+            expected_operations_accounted=(terminal['kernel_operations_observed'] == expected
+                and terminal['ring_events_submitted'] + terminal['ring_reservation_failures'] == expected),
             injected_ledger_hold_nanoseconds=locked_ns,
             ring_capacity_bytes=configuration.ring_capacity_bytes,
             private_cgroup=str(cgroup), native_source_semantics_replayed=False,
             measurement_complete=False)
+        if filesystem_scope is not None:
+            result.update(filesystem_scope=filesystem_scope, capture_cgroup=target_path, target_cgroup_id=filesystem_id,
+                fixture_replay=replay_scope_load(profile, storage_report, directory, jobs, loads, terminal))
         write_new(directory / 'result.json', _canonical(result))
         return dict(result, case_manifest_sha256=seal_case(directory))
     finally:
@@ -737,7 +818,8 @@ def run_case(root: Path, archive_parent: Path, selected: dict, *, label: str,
                     if handle.poll() is None:
                         _stop_owned(handle, 5)
         # rmdir can succeed only for this empty private group. Never recursive.
-        cgroup.rmdir()
+        for group in reversed(private_groups):
+            group.rmdir()
 
 
 def run(value: dict) -> dict:
@@ -773,7 +855,17 @@ def run(value: dict) -> dict:
     root = Path(value['output_parent']) / value['probe_id']
     root.mkdir(mode=0o700)
     write_new(root / 'request.json', _canonical(value))
-    if value.get('ring_capacity_comparison', False):
+    if value.get('filesystem_scope_comparison', False):
+        cases = []
+        native_handoff = profile.get('recording_policy', {}).get('filesystem_output_mode') == 'native-async-v0.1'
+        for index, scope in enumerate(SCOPE_COMPARISON, 1):
+            directory = root / f'scope-{index}'
+            directory.mkdir(mode=0o700)
+            cases.append(run_case(directory, Path(value['archive_parent']), profile, label='segmented',
+                session=value['probe_id'] + f'-s{index}', filesystem_scope=scope, native_handoff=native_handoff))
+        report = dict(schema_version='ambit.filesystem-capture-scope-comparison/v0.1', cases=cases,
+            host=os.uname().nodename, workflow_jobs_submitted=0, scientific_measurement=False)
+    elif value.get('ring_capacity_comparison', False):
         cases = []
         for index, ring in enumerate(RING_COMPARISON, 1):
             directory = root / f'ring-{index}'

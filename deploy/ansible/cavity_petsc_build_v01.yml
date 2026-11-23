@@ -1,0 +1,101 @@
+---
+- name: Build a run-owned pinned PETSc library inside the qualified cavity image
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    build_path: /nfshome/user_srishti/ambit-cavity-re400-v01-build
+    image: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif
+    local_path: '{{ playbook_dir }}/../../temp/ambit-cavity-re400-v01'
+    retry_known_refusal: '{{ cavity_retry_known_refusal | default(false) | bool }}'
+    build_script: '{{ "build-002.sh" if retry_known_refusal else "build.sh" }}'
+  tasks:
+    - name: Require the exact login host
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all == ['white-lion-login']
+
+    - name: Reserve a fresh private build directory owned by the study account
+      ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/mkdir, -m, '0700', '{{ build_path }}']
+        chdir: /
+      when: not retry_known_refusal
+
+    - name: Transfer the pinned PETSc distribution
+      ansible.builtin.copy:
+        src: '{{ local_path }}/petsc-3.24.4.tar.gz'
+        dest: '{{ build_path }}/petsc-3.24.4.tar.gz'
+        owner: user_srishti
+        mode: '0400'
+        force: false
+      when: not retry_known_refusal
+
+    - name: Download the pinned Ubuntu package to the build directory
+      ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/apt-get, download, 'libopenblas0-pthread=0.3.20+ds-1']
+        chdir: '{{ build_path }}'
+      when: not retry_known_refusal
+
+    - name: Verify that the first request was explicitly refused without a job ID
+      vars:
+        prior: '{{ lookup("ansible.builtin.file", local_path + "/build-submission.json") | from_json }}'
+      ansible.builtin.assert:
+        that:
+          - prior.rc == 1 and prior.job_id == '' and 'Requested node configuration is not available' in prior.stderr
+      when: retry_known_refusal
+
+    - name: Publish the reviewed build script
+      ansible.builtin.copy:
+        src: files/cavity_petsc_build_v01.sh
+        dest: '{{ build_path }}/{{ build_script }}'
+        owner: user_srishti
+        mode: '0400'
+        force: false
+
+    - name: Verify input content before submitting the build job
+      ansible.builtin.shell: |
+        set -eu
+        printf '%s  %s\n' \
+          'a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4' {{ image | quote }} \
+          '772bb47638f8335e4a5982c48947af250e58061100a817c9e1e2fdc50de2ce95' petsc-3.24.4.tar.gz \
+          '12f1a06f966803bc4c03b5ef5e587da182944a6727178d8e7ce62d58586127b4' libopenblas0-pthread_0.3.20+ds-1_amd64.deb | sha256sum -c
+      args:
+        chdir: '{{ build_path }}'
+      changed_when: false
+
+    - name: Submit the scoped PETSc build job once
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/sbatch
+          - --parsable
+          - --export=NIL
+          - --job-name=ambit-cavity-build
+          - --nodes=1
+          - --ntasks=1
+          - --cpus-per-task=2
+          - --mem=3072M
+          - --time=00:35:00
+          - --nodelist=white-lion-node4
+          - '--output={{ build_path }}/build.stdout'
+          - '--error={{ build_path }}/build.stderr'
+          - --chdir=/
+          - '--wrap=/usr/bin/apptainer exec --cleanenv --no-home --bind {{ build_path }}:/build {{ image }} /usr/bin/bash /build/{{ build_script }}'
+        chdir: /
+      register: cavity_build
+      failed_when: false
+
+    - name: Retain the build submission receipt on the Mac
+      ansible.builtin.copy:
+        content: '{{ {"rc": cavity_build.rc, "job_id": cavity_build.stdout, "stderr": cavity_build.stderr, "path": build_path} | to_nice_json }}'
+        dest: '{{ local_path }}/{{ "build-submission-002.json" if retry_known_refusal else "build-submission.json" }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require a confirmed job ID before any additional submission
+      ansible.builtin.assert:
+        that: cavity_build.rc == 0 and cavity_build.stdout is match('^[0-9]+(;[^\n]+)?$')

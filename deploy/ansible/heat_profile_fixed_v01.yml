@@ -1,0 +1,64 @@
+---
+- name: Run only the frozen control or heat profile pair under scoped capture
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    local_temp: '{{ playbook_dir }}/../../temp'
+    local_run: '{{ local_temp }}/{{ ambit_profiles_id }}'
+    plan: '{{ lookup("ansible.builtin.file", local_run + "/plan.json") | from_json }}'
+    release: '{{ lookup("ansible.builtin.file", local_temp + "/" + observer_session_stage_id + "-white-lion-login.json") | from_json }}'
+    activation: '{{ lookup("ansible.builtin.file", local_temp + "/" + observer_session_id + "-white-lion-login.json") | from_json }}'
+    revision: '{{ observer_session_stage_id.split("-")[-1] }}'
+    control: >-
+      {{ (lookup('ansible.builtin.file', local_temp + '/ambit-worker-profiles-heat-ctl-' + revision + '/qualification.json') | from_json)
+         if plan.kind == 'heat-pair' else {} }}
+    sources: >-
+      {% set result = namespace(files={}) -%}
+      {% for name in plan.source_pins -%}
+      {% set result.files = result.files | combine({name: lookup('ansible.builtin.file', local_run + '/' + name, rstrip=false)}) -%}
+      {% endfor -%}
+      {{ result.files }}
+  tasks:
+    - name: Require scoped observer readiness and a replay-qualified control for the heat pair
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - revision in ['001', '002']
+          - ambit_profiles_id in ['ambit-worker-profiles-heat-ctl-' + revision, 'ambit-worker-profiles-heat-' + revision]
+          - plan.run_id == ambit_profiles_id
+          - observer_session_id == 'obs-live-' + (ambit_profiles_id | regex_replace('^ambit-', ''))
+          - plan.observer_stage == observer_session_stage_id
+          - activation.all_hosts_activated | bool
+          - activation.release_id == release.release_id
+          - release.capture_profile.source_selection == 'filesystem-attribution-v1'
+          - plan.kind == 'control' or (control.passed and control.stage == plan.observer_stage and control.seed_sha256 == plan.seed.sha256)
+
+    - name: Execute each frozen assignment once under the trusted preparation scope
+      ansible.builtin.command:
+        argv: [/usr/bin/python3.10, '-I', '-S', '-B', '-c', '{{ sources["screen.py"] }}']
+        expand_argument_vars: false
+        stdin: '{{ {"plan": plan, "sources": sources, "scope": release.capture_profile.filesystem_capture_cgroup} | to_json }}'
+      async: 2700
+      poll: 2
+      register: heat_fixed
+      failed_when: false
+
+    - name: Preserve job acceptance, live mount and independent scientific receipts
+      ansible.builtin.copy:
+        content: '{{ {"rc": heat_fixed.rc, "stdout": heat_fixed.stdout, "stderr": heat_fixed.stderr} | to_nice_json }}'
+        dest: '{{ local_run }}/fixed-execution.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require a retained ordinary artifact archive
+      ansible.builtin.assert:
+        that: heat_fixed.rc == 0
+
+    - name: Fetch the exact fields, launch scripts and receipt archive
+      ansible.builtin.fetch:
+        src: '{{ (heat_fixed.stdout | from_json).archive.path }}'
+        dest: '{{ local_run }}/scientific-artifacts.tar.gz'
+        flat: true

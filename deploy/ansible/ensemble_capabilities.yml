@@ -1,0 +1,22 @@
+---
+- name: Find existing scientific toolchains and check observer ownership
+  hosts: login:compute
+  gather_facts: false
+  tasks:
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -c
+          - |
+            import json, os, shutil, socket, subprocess
+            print(json.dumps(dict(host=socket.gethostname(), tools={name:shutil.which(name) for name in
+                ("gfortran","Rscript","flang","gcc","apptainer")}, observer_owned=os.path.lexists(
+                "/run/ambit-slurm-observer/owner.json"))))
+            gcc=subprocess.check_output(['/usr/bin/gcc','-dumpversion'],text=True).strip().split('.')[0]
+            for package in ['gfortran-'+gcc,'libgfortran-'+gcc+'-dev','libgfortran5']:
+                p=subprocess.run(['/usr/bin/apt-cache','policy',package],text=True,capture_output=True)
+                print(p.stdout or p.stderr)
+      register: capability
+      changed_when: false
+    - ansible.builtin.debug:
+        var: capability.stdout

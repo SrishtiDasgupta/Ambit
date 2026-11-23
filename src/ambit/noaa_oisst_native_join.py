@@ -66,10 +66,15 @@ def match_lifetime(actor: Actor, process: tuple[ProcessLifecycleEvent, ...],
     if end.common.boot_ns < actor.end_ns:
         raise ValueError('native process lifetime ends before the workload witness')
     hits = [item for item in executions if item.tgid == item.exec_pid == item.old_pid == actor.pid
-            and births[0].common.boot_ns <= item.boot_ns <= actor.begin_ns]
-    if len(hits) != 1 or hits[0].observed_argv is None or hits[0].observed_argv[1:] != actor.argv:
+            and births[0].common.boot_ns <= item.boot_ns <= actor.end_ns]
+    # A trusted launch can exec a wrapper before the workload, all on one PID.
+    # The last image must match and remain in effect through the actor window.
+    active = max(hits, key=lambda item: item.boot_ns, default=None)
+    if (active is None or active.boot_ns > actor.begin_ns
+            or sum(item.boot_ns == active.boot_ns for item in hits) != 1
+            or active.observed_argv is None or active.observed_argv[1:] != actor.argv):
         raise ValueError('native successful exec does not identify the exact executed command')
-    return births[0], hits[0], end
+    return births[0], active, end
 
 
 def _receipt(value: dict) -> dict:

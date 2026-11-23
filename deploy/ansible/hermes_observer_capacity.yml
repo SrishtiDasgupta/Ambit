@@ -1,0 +1,24 @@
+---
+- name: Measure the filesystem used by the White Lion observer
+  hosts: login:compute
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all | sort == ['white-lion-login', 'white-lion-node4', 'white-lion-node5', 'white-lion-node6', 'white-lion-node7']
+    - ansible.builtin.command:
+        argv: [/usr/bin/df, -B1, '--output=source,size,used,avail,target', /var/lib/ambit]
+      changed_when: false
+      register: storage
+    - ansible.builtin.debug:
+        var: storage.stdout_lines
+    - name: Measure the observer, package cache and journal directories on the blocked host
+      when: inventory_hostname == 'white-lion-node7'
+      become: true
+      ansible.builtin.command:
+        argv: [/usr/bin/du, -sx, -B1, /var/lib/ambit, /var/cache/apt/archives, /var/log/journal]
+      changed_when: false
+      register: usage
+    - ansible.builtin.debug:
+        var: usage.stdout_lines
+      when: inventory_hostname == 'white-lion-node7'

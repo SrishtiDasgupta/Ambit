@@ -1,0 +1,28 @@
+-lidvelocity 400
+-grashof 0
+-prandtl 1
+-snes_type newtonls
+-snes_linesearch_type bt
+-snes_atol 1e-7
+-snes_rtol 0
+-snes_stol 0
+-snes_max_it 80
+-snes_monitor
+-snes_converged_reason
+-ksp_type fgmres
+-ksp_rtol 1e-8
+-ksp_max_it 1200
+-ksp_gmres_restart 100
+-pc_type mg
+-pc_mg_levels 3
+-pc_mg_galerkin both
+-mg_levels_ksp_type fgmres
+-mg_levels_ksp_max_it 3
+-mg_levels_pc_type asm
+-mg_levels_pc_asm_overlap 1
+-mg_levels_sub_pc_type ilu
+-mg_coarse_ksp_type gmres
+-mg_coarse_ksp_rtol 1e-6
+-mg_coarse_ksp_max_it 300
+-mg_coarse_pc_type asm
+-mg_coarse_sub_pc_type ilu

@@ -1,0 +1,53 @@
+---
+- name: Check the pinned heat-screen runtime and available storage
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    local_run: '{{ playbook_dir }}/../../temp/ambit-heat-v01'
+    heat_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    image: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif
+  tasks:
+    - name: Require the exact heat-screen hosts
+      ansible.builtin.assert:
+        that: ansible_play_hosts_all | sort == heat_hosts | sort
+
+    - name: Read the installed pins, storage availability and MPI type
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            from hashlib import sha256
+            import json, os, subprocess, sys
+            from pathlib import Path
+            paths = [sys.argv[1], '/usr/bin/apptainer', '/usr/local/bin/flexcluster-ambit-srun']
+            pins = {}
+            for path in paths:
+                h = sha256()
+                with Path(path).open('rb') as stream:
+                    for data in iter(lambda: stream.read(1024 * 1024), b''):
+                        h.update(data)
+                pins[path] = h.hexdigest()
+            free = {}
+            for path in ('/', '/nfshome', '/dev/shm'):
+                info = os.statvfs(path)
+                free[path] = info.f_bavail * info.f_frsize
+            print(json.dumps(dict(host=os.uname().nodename, pins=pins, free_bytes=free,
+                                  mpi=subprocess.check_output(['/usr/bin/srun','--mpi=list'], text=True, stderr=subprocess.STDOUT),
+                                  runtime=subprocess.check_output(['/usr/bin/apptainer','--version'], text=True).strip())))
+          - '{{ image }}'
+      changed_when: false
+      register: heat_preflight
+
+    - name: Save the actual preflight receipts
+      ansible.builtin.copy:
+        content: '{{ heat_preflight.stdout }}'
+        dest: '{{ local_run }}/preflight-{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

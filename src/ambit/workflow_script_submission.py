@@ -120,6 +120,7 @@ def step_shared_mpi_command(
 def step_shared_mpi_argv(
     profile: CommandEnvironment, command: tuple[str, ...], *, work: Path, scratch: Path,
     ranks_per_node: int, shm_root: Path = Path('/dev/shm'),
+    qualification_read_only_binds: tuple[str, ...] = (),
 ) -> str:
     """Launch the chosen executable directly inside the existing contained MPI rank."""
     if type(ranks_per_node) is not int or not 1 <= ranks_per_node <= 128:
@@ -132,7 +133,13 @@ def step_shared_mpi_argv(
                                      cwd='/work', stdin=b'', timeout_seconds=profile.maximum_seconds)
     argv, environment = build_command_invocation(attempt_profile, request)
     image_index = argv.index(str(profile.image))
+    qualification_arguments = []
+    for bind in qualification_read_only_binds:
+        if not isinstance(bind, str) or not bind.endswith(':ro') or bind.count(':') != 2:
+            raise ValueError('invalid fixed qualification bind')
+        qualification_arguments.extend(('--bind', shlex.quote(bind)))
     arguments = [*(shlex.quote(item) for item in argv[:image_index]),
+                 *qualification_arguments,
                  '--scratch', '/dev/shm', '--workdir', '"$shared"',
                  *(shlex.quote(item) for item in argv[image_index:])]
     assignments = [shlex.quote(f'{key}={value}') for key, value in sorted(environment.items())]

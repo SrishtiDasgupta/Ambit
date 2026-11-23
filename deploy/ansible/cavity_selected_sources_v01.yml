@@ -1,0 +1,64 @@
+---
+- name: Export independently closed cavity attribution streams after an aggregate replay failure
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    cavity_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    stage_id: obs-stage-20261121-worker-profiles-001
+    local_temp: '{{ playbook_dir }}/../../temp'
+    label: '{{ ambit_profiles_id | regex_replace("^ambit-", "") }}'
+    local_selected: '{{ local_temp }}/{{ ambit_profiles_id }}/selected-inputs'
+    release: '{{ lookup("ansible.builtin.file", local_temp + "/" + stage_id + "-" + inventory_hostname + ".json") | from_json }}'
+    audit: '{{ lookup("ansible.builtin.file", local_temp + "/obs-audit-" + label + "-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - name: Require the reviewed scope and exact retained identities
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == cavity_hosts | sort
+          - ambit_profiles_id in ['ambit-worker-profiles-cavity-screen-002', 'ambit-worker-profiles-cavity-restart-check']
+          - audit.host == inventory_hostname
+          - audit.manifests.capture.verification == 'exact-inventory-and-digests-pass'
+          - audit.manifests.notices.verification == 'exact-inventory-and-digests-pass'
+          - audit.release_id == release.release_id
+
+    - name: Create a private destination for the selected exports
+      ansible.builtin.file:
+        path: '{{ local_selected }}'
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Verify and restore only independently closed attribution bytes
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/files/cavity_selected_sources_v01.py", rstrip=false) }}'
+          - '{{ inventory_hostname }}'
+          - 'obs-live-{{ label }}'
+          - '{{ release.release_id }}'
+          - '{{ release.artifacts["runtime.pyz"] }}'
+        stdin: '{{ audit | to_json }}'
+      register: selected
+
+    - name: Save the selected bundle on the Mac
+      ansible.builtin.fetch:
+        src: '{{ (selected.stdout | from_json).archive.path }}'
+        dest: '{{ local_selected }}/{{ inventory_hostname }}.tar.gz'
+        flat: true
+
+    - name: Save the selected replay manifest and original closure audit
+      ansible.builtin.copy:
+        content: '{{ (selected.stdout | from_json) | combine({"audit": audit}) | to_nice_json }}'
+        dest: '{{ local_selected }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

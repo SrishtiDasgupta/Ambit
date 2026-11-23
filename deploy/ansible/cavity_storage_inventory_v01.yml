@@ -1,0 +1,54 @@
+---
+- name: Inventory stopped cavity sessions and preserve their delivery diagnostics
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    cavity_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    labels: [cavity-screen, cavity-screen-002, cavity-restart-check]
+    local_temp: '{{ playbook_dir }}/../../temp'
+    local_audit: '{{ local_temp }}/cavity-storage-audit-v01'
+    audits: >-
+      {% set receipts = namespace(items=[]) -%}
+      {% for label in labels -%}
+      {% set filename = local_temp + '/obs-audit-worker-profiles-' + label + '-' + inventory_hostname + '.json' -%}
+      {% set receipts.items = receipts.items + [lookup('ansible.builtin.file', filename) | from_json] -%}
+      {% endfor -%}
+      {{ receipts.items }}
+  tasks:
+    - name: Require the exact relevant hosts
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == cavity_hosts | sort
+
+    - name: Create a private local evidence directory
+      ansible.builtin.file:
+        path: '{{ local_audit }}'
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+      run_once: true
+
+    - name: Inspect session ownership, payloads, closures, and read-only queue state
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/files/cavity_storage_inventory_v01.py", rstrip=false) }}'
+        expand_argument_vars: false
+        stdin: '{{ {"host": inventory_hostname, "audits": audits} | to_json }}'
+      register: inventory_receipt
+      changed_when: false
+
+    - name: Preserve the read-only inventory and exact delivery queue rows
+      ansible.builtin.copy:
+        content: '{{ inventory_receipt.stdout }}'
+        dest: '{{ local_audit }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

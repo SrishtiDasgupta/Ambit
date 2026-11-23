@@ -23,7 +23,7 @@ from .network_socket_record_decoder import socket_record_bytes
 from .storage.jsonl_network_sensor_records import decode_network_sensor_record
 from .observer_source_health import audit_native_sources
 from .observer_storage_io import open_regular, valid_digest, write_new
-from .slurm_observer_capture import _CHANNELS
+from .slurm_observer_capture import capture_channels, decode_capture_profile
 from .slurm_observer_service import _canonical, _directory, _identity
 
 
@@ -89,6 +89,8 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
         payloads = _VerifiedPayloads(replay, pins, trusted_uid)
         facts = {name: payloads._read(name, materialize=False)[1:] for name in pins}
         restored = json.loads(payloads['replay.json'])
+        profile = decode_capture_profile(payloads['capture-profile.json'])
+        channels = capture_channels(profile)
         if (restored.get('schema_version') != 'ambit.observer-capture-replay/v0.1'
                 or restored.get('source_capture_manifest_sha256') != capture_manifest_sha256
                 or type(restored.get('source_uid')) is not int or restored['source_uid'] != 0
@@ -97,12 +99,11 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
                 or restored.get('scientific_measurement') is not False
                 or restored.get('verification') != 'transport-byte-replay-pass'
                 or type(restored.get('original_capture_lifecycle_complete')) is not bool
-                or set(restored.get('sources', {})) != set(_CHANNELS)):
+                or set(restored.get('sources', {})) != set(channels)):
             raise ValueError('reconstruction source binding disagrees')
         allowed = {'replay.json', 'capture-profile.json', 'capture-binding.json',
                    'capture-terminal.json', 'capture-storage-report.json',
                    'filesystem/collector.stdout'}
-        profile = json.loads(payloads['capture-profile.json'])
         recording = profile.get('recording_policy')
         async_output = recording is not None and recording.get('filesystem_output_mode') == 'native-async-v0.1'
         if async_output:
@@ -120,7 +121,7 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
             sampled = sum(observation['status'] == 'sampled' for observation in mounts['observations'])
             mount_summary = dict(matched=mounts['matched'], omitted=mounts['omitted'],
                 sampled=sampled, unavailable=len(mounts['observations']) - sampled)
-        for channel in _CHANNELS:
+        for channel in channels:
             raw = channel + '/' + ('events.jsonl' if channel in ('process', 'success') else
                 'filesystem.raw' if channel == 'filesystem' else 'events.raw')
             source = restored['sources'][channel]

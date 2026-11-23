@@ -25,6 +25,32 @@ def release():
     return build_release({role: hashlib.sha256(role.encode()).hexdigest() for role in ARTIFACTS})
 
 
+def test_previous_manifest_uses_its_own_pinned_runtime(monkeypatch, tmp_path):
+    prior = release()
+    root = tmp_path / prior['release_id']
+    payload = b'authenticated previous release fixture'
+    pin = hashlib.sha256(payload).hexdigest()
+    prior['artifacts']['runtime.pyz'] = pin
+    seen = []
+    def read_runtime(path):
+        assert path == root / 'runtime.pyz'
+        return payload
+    def launch(args, **kwargs):
+        seen.append(args)
+        assert args[:5] == [sys.executable, '-I', '-S', '-B', '-c']
+        assert args[-2:] == [str(root / 'runtime.pyz'), str(root)]
+        return json.dumps(prior).encode()
+    monkeypatch.setattr(driver, 'safe_read', read_runtime)
+    monkeypatch.setattr(subprocess, 'check_output', launch)
+    with pytest.raises(ValueError, match='pin'):
+        driver.verified_previous_release(root, '0'*64)
+    assert seen == []
+    assert driver.verified_previous_release(root, pin) == prior
+    prior['release_id'] = '0'*64
+    with pytest.raises(ValueError, match='identity'):
+        driver.verified_previous_release(root, pin)
+
+
 def test_services_own_only_recorders_and_cannot_depend_on_or_cancel_work():
     plan = driver.session_plan('obs-live-20261117-001', release())
     assert set(plan['units']) == {'capture', 'notices'}
@@ -96,6 +122,14 @@ def test_continuous_session_budget_includes_reader_and_transfer_shutdown(tmp_pat
         maximum = int(next(line.split('=')[1] for line in unit.splitlines() if line.startswith('RuntimeMaxSec=')))
         assert maximum >= 7200 + plan['stop_timeout_seconds']
     assert set(plan['units']) == {'capture', 'notices'}
+
+
+def test_scoped_notice_lifetime_covers_a_long_capture(tmp_path):
+    from tests.ambit.test_slurm_observer_continuous_release import policy
+    selected = build_release({role: hashlib.sha256(role.encode()).hexdigest() for role in ARTIFACTS},
+        storage_policy=policy(tmp_path), maximum_seconds=9000, source_selection='filesystem-attribution-v1')
+    plan = driver.session_plan('obs-live-heat-long', selected)
+    assert '"--maximum-seconds" "9000"' in plan['units']['notices']
 
 
 @pytest.mark.parametrize('name', ['', '../other', 'a/b', 'x\nExecStart=bad', 'x%H', 'x'*50])

@@ -1,0 +1,190 @@
+---
+- name: Fetch the public forcing and independent GR4J reference source
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    fixture: '{{ playbook_dir }}/../../temp/ambit-ensemble-fixture-001'
+  tasks:
+    - name: Verify evidence links and reproduced admission
+      when: ensemble_action | default('fetch') == 'verify'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv:
+          - /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+          - -B
+          - -c
+          - |
+            import json,pathlib,re,subprocess
+            p=pathlib.Path("docs/ambit/87_shared_input_ensemble_qualification.md")
+            links=[target.split("#")[0] for target in re.findall(r"\]\(([^)]+)\)",p.read_text()) if "://" not in target]
+            absent=[target for target in links if not (p.parent/target).is_file()]
+            if absent: raise ValueError(absent)
+            root=pathlib.Path("temp/ambit-worker-profiles-ens-e004")
+            a,b=(json.loads((root/name/"admission.json").read_bytes()) for name in ("verification-001","verification-002"))
+            assert a==b and a["qualified"]
+            terminal=json.loads(pathlib.Path("temp/ambit-worker-profiles-ens-e003/reconcile-14904-final.json").read_bytes())
+            print("Previous job accounting:",terminal["queries"]["sacct"]["stdout"].splitlines()[0])
+            print("Verified",len(links),"local evidence links and matching admission receipts")
+            print("Operations note header:",pathlib.Path("docs/ambit/81_attributed_operations.md").read_text().splitlines()[:3])
+            subprocess.run(["git","diff","--check"],check=True)
+      register: verified
+      changed_when: false
+    - ansible.builtin.debug:
+        var: verified.stdout_lines
+      when: ensemble_action | default('fetch') == 'verify'
+    - ansible.builtin.meta: end_play
+      when: ensemble_action | default('fetch') == 'verify'
+    - name: Run the five fixed assignments with the site observer lifecycle
+      when: ensemble_action | default('fetch') == 'collect'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/bin/bash, deploy/ansible/run_ensemble_v01.sh, '{{ ensemble_run }}', '{{ ensemble_pin }}']
+      async: 11000
+      poll: 5
+    - ansible.builtin.meta: end_play
+      when: ensemble_action | default('fetch') == 'collect'
+    - name: Replay sealed evidence and cross-check the detached analysis
+      when: ensemble_action | default('fetch') == 'publish'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, src.ambit.ensemble_publication, 'temp/{{ ensemble_run }}', '--output', 'temp/{{ ensemble_run }}/{{ ensemble_output }}']
+      register: publication
+    - ansible.builtin.debug:
+        var: publication.stdout
+      when: ensemble_action | default('fetch') == 'publish'
+    - ansible.builtin.meta: end_play
+      when: ensemble_action | default('fetch') == 'publish'
+    - name: Summarize the retained preflight checks
+      when: ensemble_action | default('fetch') == 'status'
+      ansible.builtin.debug:
+        msg: '{{ lookup("file", item) | from_json }}'
+      loop: '{{ query("fileglob", playbook_dir + "/../../temp/" + ensemble_run + "/preflight-*.json") }}'
+    - name: Read the recent qualification log and ordinary receipt status
+      when: ensemble_action | default('fetch') == 'progress'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv:
+          - /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+          - -B
+          - -c
+          - |
+            import json,pathlib,re,sys,tarfile
+            run=sys.argv[1]
+            if not re.fullmatch('ambit-worker-profiles-ens-e[0-9]{3}',run):
+                raise ValueError('wrong run')
+            root=pathlib.Path('temp')/run
+            for p in sorted(root.glob('*.log')):
+                lines=p.read_text(errors='replace').splitlines()
+                failures=[line for line in lines if '"assertion":' in line or 'fatal:' in line or 'failed=' in line]
+                tasks=[line for line in lines if line.startswith('TASK [')]
+                print(p.name, 'last_task='+str(tasks[-1:] or None), *failures[-10:])
+            for p in sorted(root.glob('*-execution.json')):
+                print(p.name,p.read_text()[:1900])
+            for p in sorted(root.glob('*-ordinary.json')):
+                data=json.loads(p.read_text())
+                print(p.name,[(c.get('job_id'),c.get('slurm_state'),c.get('science'),c.get('worker_policy_verified')) for c in data['cases']])
+            for p in sorted(root.glob('*-records.tar.gz')):
+                with tarfile.open(p) as archive:
+                    for member in archive:
+                        if member.name.endswith(('/slurm/accounting.json','/slurm/submission.json','/work/slurm.stderr')):
+                            raw=archive.extractfile(member).read(3200).decode(errors='replace')
+                            if member.name.endswith('/slurm/submission.json'):
+                                data=json.loads(raw)
+                                raw=json.dumps({k:data[k] for k in ('rc','stdout','stderr')})
+                            if raw.strip():
+                                print(p.name,member.name.rsplit('/',2)[-1],raw)
+          - '{{ ensemble_run }}'
+      register: progress
+      changed_when: false
+    - ansible.builtin.debug:
+        var: progress.stdout_lines
+      when: ensemble_action | default('fetch') == 'progress'
+    - ansible.builtin.meta: end_play
+      when: ensemble_action | default('fetch') in ['status','progress']
+    - name: Freeze and exercise the ensemble entry point
+      when: ensemble_action | default('fetch') == 'freeze'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, scripts/prepare_ensemble.py, '{{ ensemble_run }}', '{{ ensemble_archive_receipt_from | default(ensemble_run) }}']
+      register: frozen
+    - ansible.builtin.debug:
+        var: frozen.stdout
+      when: ensemble_action | default('fetch') == 'freeze'
+    - ansible.builtin.meta: end_play
+      when: ensemble_action | default('fetch') == 'freeze'
+    - name: Generate and validate the private GR4J reference
+      when: ensemble_action | default('fetch') == 'reference'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, scripts/prepare_ensemble_reference.py, '{{ fixture }}', '{{ ensemble_fortran | default("/opt/homebrew/bin/gfortran") }}']
+      register: reference
+    - ansible.builtin.debug:
+        var: reference.stdout_lines
+      when: ensemble_action | default('fetch') == 'reference'
+    - ansible.builtin.meta: end_play
+      when: ensemble_action | default('fetch') == 'reference'
+    - name: Run the portable ensemble regression checks
+      when: ensemble_action | default('fetch') == 'test'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, pytest, -p, 'no:cacheprovider', -q, tests/ambit/test_ensemble_qualification.py, tests/ambit/test_hermes_revision.py, tests/ambit/test_lammps_native_rank_process_binding.py]
+      register: checks
+      changed_when: false
+    - ansible.builtin.debug:
+        var: checks.stdout
+      when: ensemble_action | default('fetch') == 'test'
+    - name: Preserve the focused test receipt
+      when: ensemble_action | default('fetch') == 'test' and ensemble_test_receipt is defined
+      ansible.builtin.copy:
+        content: '{{ {"rc": checks.rc, "stdout": checks.stdout, "stderr": checks.stderr} | to_nice_json }}'
+        dest: '{{ fixture }}/{{ ensemble_test_receipt }}'
+        mode: '0400'
+        force: false
+    - ansible.builtin.meta: end_play
+      when: ensemble_action | default('fetch') == 'test'
+    - ansible.builtin.file:
+        path: '{{ fixture }}'
+        state: directory
+        mode: '0700'
+    - name: Snapshot the Boston Logan GHCN-Daily station object
+      ansible.builtin.get_url:
+        url: https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/USW00014739.dly
+        dest: '{{ fixture }}/USW00014739.dly'
+        mode: '0400'
+        timeout: 45
+    - name: Fetch the pinned airGR source release
+      ansible.builtin.get_url:
+        url: https://cran.r-project.org/src/contrib/Archive/airGR/airGR_1.7.6.tar.gz
+        dest: '{{ fixture }}/airGR_1.7.6.tar.gz'
+        mode: '0400'
+        timeout: 45
+    - name: Inspect the reference source and validate the historical period
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv:
+          - /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+          - -B
+          - -c
+          - |
+            import hashlib, pathlib, shutil, sys, tarfile
+            from src.ambit.ensemble_science import forcing, run_gr4j, MEMBERS
+            root=pathlib.Path(sys.argv[1])
+            raw=(root/"USW00014739.dly").read_bytes()
+            print("station",len(raw),hashlib.sha256(raw).hexdigest())
+            rows=forcing(raw)
+            print("days",len(rows),rows[0][0],rows[-1][0])
+            source=root/"airGR_1.7.6.tar.gz"
+            print("airGR",hashlib.sha256(source.read_bytes()).hexdigest())
+            print("compilers",shutil.which("gfortran"),shutil.which("gfortran-15"))
+            with tarfile.open(source) as bundle:
+                code=bundle.extractfile("airGR/src/frun_GR4J.f90").read().decode()
+                print(*(l.strip() for l in code.splitlines() if any(token in l for token in
+                    ("1.0", "PERC", "2.25", "EXCH =", "0.9", "0.1", "TANH", "B ="))),sep="\n")
+          - '{{ fixture }}'
+      register: inspection
+      changed_when: false
+    - ansible.builtin.debug:
+        var: inspection.stdout_lines

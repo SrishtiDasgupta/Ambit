@@ -1,0 +1,113 @@
+---
+- name: Confirm the build and link the cavity solver against the pinned PETSc library
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    cavity_local: '{{ playbook_dir }}/../../temp/ambit-cavity-re400-v01'
+    build: '{{ lookup("ansible.builtin.file", cavity_local + "/build-submission-003.json") | from_json }}'
+    build_path: /nfshome/user_srishti/ambit-cavity-re400-v01-build-003
+    image: /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif
+  tasks:
+    - name: Bind the exact submission and login host
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - build.job_id is match('^[0-9]+$')
+          - build.path == build_path
+
+    - name: Reconcile the submitted build through Slurm
+      ansible.builtin.command:
+        argv: [/usr/bin/sacct, -j, '{{ build.job_id }}', -n, -P, -X, -o, 'JobIDRaw,State,ExitCode,ElapsedRaw']
+      register: cavity_sacct
+      changed_when: false
+      until: cavity_sacct.stdout is search('\|(COMPLETED|FAILED|TIMEOUT|CANCELLED|OUT_OF_MEMORY|NODE_FAIL|DEADLINE)')
+      retries: 420
+      delay: 5
+
+    - name: Read the retained build diagnostics
+      ansible.builtin.shell: |
+        for name in build.stdout build.stderr petsc-build.sha256; do
+          if test -f "$name"; then
+            printf '\n%s\n' "$name"
+            tail -90 "$name"
+          fi
+        done
+      args:
+        chdir: '{{ build_path }}'
+      register: cavity_build_diagnostics
+      changed_when: false
+
+    - name: Retain build accounting and diagnostics before the success gate
+      ansible.builtin.copy:
+        content: '{{ {"job_id": build.job_id, "accounting": cavity_sacct.stdout, "diagnostics": cavity_build_diagnostics.stdout} | to_nice_json }}'
+        dest: '{{ cavity_local }}/build-status-{{ build.job_id }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require completed build and a closed library manifest
+      ansible.builtin.assert:
+        that:
+          - cavity_sacct.stdout is search(build.job_id + '\|COMPLETED\|0:0\|')
+          - "'lib/libpetsc.a' in cavity_build_diagnostics.stdout"
+
+    - name: Deploy the reviewed cavity adapter without moving the upstream source
+      ansible.builtin.copy:
+        src: files/cavity_petsc_ex19_v01.c
+        dest: '{{ build_path }}/cavity_petsc_ex19_v01.c'
+        owner: user_srishti
+        mode: '0400'
+        force: false
+
+    - name: Verify PETSc pins and compile the cavity adapter inside the same image
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - /usr/bin/apptainer
+          - exec
+          - --cleanenv
+          - --no-home
+          - --bind
+          - '{{ build_path }}:/build'
+          - '{{ image }}'
+          - /usr/bin/bash
+          - -c
+          - |
+            set -euo pipefail
+            export LD_LIBRARY_PATH=/build/output:/opt/ambit/mpich/lib:/opt/ambit/slurm/lib
+            export PKG_CONFIG_PATH=/build/petsc-3.24.4/arch-ambit/lib/pkgconfig
+            cd /build/petsc-3.24.4
+            sha256sum -c /build/petsc-build.sha256
+            test ! -e /build/output/cavity
+            /opt/ambit/mpich/bin/mpicc -O3 -Wall -Wextra -Werror -pedantic \
+              -I/build/petsc-3.24.4/src/snes/tutorials \
+              $(pkg-config --cflags PETSc) /build/cavity_petsc_ex19_v01.c -o /build/output/cavity \
+              /build/petsc-3.24.4/arch-ambit/lib/libpetsc.a /build/output/libopenblas.so.0 \
+              -lm -ldl -lpthread -lrt
+            chmod 0555 /build/output/cavity
+            sha256sum /build/output/cavity /build/output/libopenblas.so.0 /build/cavity_petsc_ex19_v01.c
+            ldd /build/output/cavity
+        chdir: /
+      register: cavity_link
+      failed_when: false
+
+    - name: Preserve the image-linked solver pins and diagnostics
+      ansible.builtin.copy:
+        content: '{{ {"rc": cavity_link.rc, "stdout": cavity_link.stdout, "stderr": cavity_link.stderr, "build_job": build.job_id} | to_nice_json }}'
+        dest: '{{ cavity_local }}/link-{{ cavity_link_id | default("001") }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+
+    - name: Require the pinned solver and matching MPI shared library
+      ansible.builtin.assert:
+        that:
+          - cavity_link.rc == 0
+          - "'libmpi.so' in cavity_link.stdout"
+          - "'not found' not in cavity_link.stdout"
