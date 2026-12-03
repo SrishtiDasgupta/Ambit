@@ -1,0 +1,203 @@
+[
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm201/agent-records.tar.gz",
+    "profile": "B",
+    "trial": "ambit-worker-profiles-noaa-rm201/agent",
+    "verdict": "fail",
+    "witnesses": [
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-44ad111e453d98520ac65dd6efd203a499f9d84e412046fba9dd99fb8ded5ed6/work/slurm.stderr"
+      }
+    ]
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm202/agent-records.tar.gz",
+    "profile": "A",
+    "trial": "ambit-worker-profiles-noaa-rm202/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm203/agent-records.tar.gz",
+    "profile": "C",
+    "trial": "ambit-worker-profiles-noaa-rm203/agent",
+    "verdict": "fail",
+    "witnesses": [
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-e95b9ca6c70a230a93f8e620d4076736cd5957838850f3b199c9d09faa013234/work/slurm.stderr"
+      }
+    ]
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm204/agent-records.tar.gz",
+    "profile": "D",
+    "trial": "ambit-worker-profiles-noaa-rm204/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm205/agent-records.tar.gz",
+    "profile": "A",
+    "trial": "ambit-worker-profiles-noaa-rm205/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm206/agent-records.tar.gz",
+    "profile": "B",
+    "trial": "ambit-worker-profiles-noaa-rm206/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm207/agent-records.tar.gz",
+    "profile": "D",
+    "trial": "ambit-worker-profiles-noaa-rm207/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/agent-records.tar.gz",
+    "profile": "C",
+    "trial": "ambit-worker-profiles-noaa-rm208/agent",
+    "verdict": "fail",
+    "witnesses": [
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-5e89eb4e7f4a37dfc7679913483d96fab3b39539287efa8df0742cb4edfcef11/work/slurm.stderr"
+      },
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-86b8ca5c40a6b6d46dad4860e314cee28dab20858fee113bfa2cc00a7c7dd337/work/slurm.stderr"
+      }
+    ]
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm209/agent-records.tar.gz",
+    "profile": "D",
+    "trial": "ambit-worker-profiles-noaa-rm209/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm210/agent-records.tar.gz",
+    "profile": "C",
+    "trial": "ambit-worker-profiles-noaa-rm210/agent",
+    "verdict": "fail",
+    "witnesses": [
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-647c5afaf32d745fb2e6c16827d704569462d2d8afed7b7110826b887e9dd9be/work/slurm.stderr"
+      },
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-a2f3610b8994865e61f307749e544aeaf0a87c503cc3ad9ce356d3ca343afa9b/work/slurm.stderr"
+      }
+    ]
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm211/agent-records.tar.gz",
+    "profile": "A",
+    "trial": "ambit-worker-profiles-noaa-rm211/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm212/agent-records.tar.gz",
+    "profile": "B",
+    "trial": "ambit-worker-profiles-noaa-rm212/agent",
+    "verdict": "fail",
+    "witnesses": [
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-1d3de2299e55bd2bc76c74c0f52e6b13cf72614495827eb4e49b8de7f9f76525/work/slurm.stderr"
+      }
+    ]
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm213/agent-records.tar.gz",
+    "profile": "C",
+    "trial": "ambit-worker-profiles-noaa-rm213/agent",
+    "verdict": "unknown",
+    "witnesses": [
+      {
+        "finding": "application-validation rejection before submission",
+        "member": "journal/call-2826bf04d13f14ec84ccc4407e846c3e41f4a29d78f025c516f885d27870585c/component-0001/result.json"
+      },
+      {
+        "finding": "application-validation rejection before submission",
+        "member": "journal/call-2826bf04d13f14ec84ccc4407e846c3e41f4a29d78f025c516f885d27870585c/result.json"
+      }
+    ]
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm214/agent-records.tar.gz",
+    "profile": "D",
+    "trial": "ambit-worker-profiles-noaa-rm214/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm215/agent-records.tar.gz",
+    "profile": "B",
+    "trial": "ambit-worker-profiles-noaa-rm215/agent",
+    "verdict": "fail",
+    "witnesses": [
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-7d629feb4b89777514b2d1948fca415f85f1603617933cc62ab3b836c413426d/work/slurm.stderr"
+      },
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-cd0b6b81666d67d5fb51a1dd5694bc34bcef1449bae7fc5097a1d7732991cb60/work/slurm.stderr"
+      }
+    ]
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm216/agent-records.tar.gz",
+    "profile": "A",
+    "trial": "ambit-worker-profiles-noaa-rm216/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm217/agent-records.tar.gz",
+    "profile": "D",
+    "trial": "ambit-worker-profiles-noaa-rm217/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm218/agent-records.tar.gz",
+    "profile": "B",
+    "trial": "ambit-worker-profiles-noaa-rm218/agent",
+    "verdict": "fail",
+    "witnesses": [
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-e119ad12fc09721521c668a8635fdb1edfc28672d7480d1b508008510e617e2e/work/slurm.stderr"
+      }
+    ]
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm219/agent-records.tar.gz",
+    "profile": "A",
+    "trial": "ambit-worker-profiles-noaa-rm219/agent",
+    "verdict": "pass",
+    "witnesses": []
+  },
+  {
+    "archive": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm220/agent-records.tar.gz",
+    "profile": "C",
+    "trial": "ambit-worker-profiles-noaa-rm220/agent",
+    "verdict": "fail",
+    "witnesses": [
+      {
+        "finding": "worker tunnel refusal in job stderr",
+        "member": "journal/call-61bc4c095cc2055b03511c15376c7587cdcb9ef5b71b384c08e09f85d1a91696/work/slurm.stderr"
+      }
+    ]
+  }
+]

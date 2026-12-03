@@ -124,6 +124,7 @@ results_analysis/
 /notes/phase3/
 
 # ISC reproducibility snapshot and source manuscripts
+/review/isc27_restricted_custody/
 !review/isc27_evidence_snapshot/*.md
 !paper/isc27/*.tex
 !paper/isc27/*.bib

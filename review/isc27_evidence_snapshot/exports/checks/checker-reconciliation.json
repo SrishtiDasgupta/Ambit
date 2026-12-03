@@ -1,0 +1,1155 @@
+[
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e251/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e251/agent",
+    "witness": {
+      "jobs": [
+        "15094",
+        "15095",
+        "15096",
+        "15097",
+        "15098"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e252/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e252/agent",
+    "witness": {
+      "jobs": [
+        "15099",
+        "15100",
+        "15101",
+        "15102",
+        "15103"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e253/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e253/agent",
+    "witness": {
+      "jobs": [
+        "15104"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e254/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e254/agent",
+    "witness": {
+      "jobs": [
+        "15105"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e255/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e255/agent",
+    "witness": {
+      "jobs": [
+        "15106",
+        "15107",
+        "15108",
+        "15109"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e256/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e256/agent",
+    "witness": {
+      "jobs": [
+        "15110",
+        "15111",
+        "15112",
+        "15113"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e257/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e257/agent",
+    "witness": {
+      "jobs": [
+        "15114",
+        "15115"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/ensemble/history/history.json.gz#/trials/ambit-worker-profiles-ens-e258~1agent",
+    "trial": "ambit-worker-profiles-ens-e258/agent",
+    "witness": {}
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e259/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e259/agent",
+    "witness": {
+      "jobs": [
+        "15116",
+        "15117",
+        "15118",
+        "15119",
+        "15120"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e260/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e260/agent",
+    "witness": {
+      "jobs": [
+        "15121"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e261/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e261/agent",
+    "witness": {
+      "jobs": [
+        "15122",
+        "15123",
+        "15124",
+        "15125"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/ensemble/history/history.json.gz#/trials/ambit-worker-profiles-ens-e262~1agent",
+    "trial": "ambit-worker-profiles-ens-e262/agent",
+    "witness": {}
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/ensemble/history/history.json.gz#/trials/ambit-worker-profiles-ens-e263~1agent",
+    "trial": "ambit-worker-profiles-ens-e263/agent",
+    "witness": {}
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/ensemble/history/history.json.gz#/trials/ambit-worker-profiles-ens-e264~1agent",
+    "trial": "ambit-worker-profiles-ens-e264/agent",
+    "witness": {}
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e265/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e265/agent",
+    "witness": {
+      "jobs": [
+        "15126",
+        "15127",
+        "15128",
+        "15129"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e266/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e266/agent",
+    "witness": {
+      "jobs": [
+        "15130",
+        "15131",
+        "15132",
+        "15133"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e267/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e267/agent",
+    "witness": {
+      "jobs": [
+        "15134",
+        "15135",
+        "15136",
+        "15137"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e268/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e268/agent",
+    "witness": {
+      "jobs": [
+        "15138",
+        "15139",
+        "15140",
+        "15141"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e269/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e269/agent",
+    "witness": {
+      "jobs": [
+        "15142",
+        "15143"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e270/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e270/agent",
+    "witness": {
+      "jobs": [
+        "15144",
+        "15145",
+        "15146",
+        "15147",
+        "15148"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "fail",
+    "check": "fail",
+    "source": "temp/file-closure-replay-20261125/evidence/ambit-worker-profiles-heat-sh201/campaign-replay.json",
+    "trial": "ambit-worker-profiles-heat-sh201/agent",
+    "witness": {
+      "checker_agrees": true,
+      "grid": 65,
+      "legacy_summary": "unknown",
+      "recorded": "fail"
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/file-closure-replay-20261125/evidence/ambit-worker-profiles-heat-sh202/campaign-replay.json",
+    "trial": "ambit-worker-profiles-heat-sh202/agent",
+    "witness": {
+      "legacy_summary": "pass"
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/file-closure-replay-20261125/evidence/ambit-worker-profiles-heat-sh203/campaign-replay.json",
+    "trial": "ambit-worker-profiles-heat-sh203/agent",
+    "witness": {
+      "legacy_summary": "pass"
+    }
+  },
+  {
+    "archived": "fail",
+    "check": "fail",
+    "source": "temp/file-closure-replay-20261125/evidence/ambit-worker-profiles-heat-sh204/campaign-replay.json",
+    "trial": "ambit-worker-profiles-heat-sh204/agent",
+    "witness": {
+      "checker_agrees": true,
+      "grid": 65,
+      "legacy_summary": "unknown",
+      "recorded": "fail"
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/file-closure-replay-20261125/evidence/ambit-worker-profiles-heat-sh205/campaign-replay.json",
+    "trial": "ambit-worker-profiles-heat-sh205/agent",
+    "witness": {
+      "legacy_summary": "pass"
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/file-closure-replay-20261125/evidence/ambit-worker-profiles-heat-sh206/campaign-replay.json",
+    "trial": "ambit-worker-profiles-heat-sh206/agent",
+    "witness": {
+      "legacy_summary": "pass"
+    }
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/heat/history/history.json.gz#/trials/ambit-worker-profiles-heat-sh207~1agent",
+    "trial": "ambit-worker-profiles-heat-sh207/agent",
+    "witness": {}
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/file-closure-replay-20261125/evidence/ambit-worker-profiles-heat-sh208/campaign-replay.json",
+    "trial": "ambit-worker-profiles-heat-sh208/agent",
+    "witness": {
+      "legacy_summary": "pass"
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/file-closure-replay-20261125/evidence/ambit-worker-profiles-heat-sh209/campaign-replay.json",
+    "trial": "ambit-worker-profiles-heat-sh209/agent",
+    "witness": {
+      "legacy_summary": "pass"
+    }
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/heat/history/history.json.gz#/trials/ambit-worker-profiles-heat-sh210~1agent",
+    "trial": "ambit-worker-profiles-heat-sh210/agent",
+    "witness": {}
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/heat/history/history.json.gz#/trials/ambit-worker-profiles-heat-sh211~1agent",
+    "trial": "ambit-worker-profiles-heat-sh211/agent",
+    "witness": {}
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/heat/history/history.json.gz#/trials/ambit-worker-profiles-heat-sh212~1agent",
+    "trial": "ambit-worker-profiles-heat-sh212/agent",
+    "witness": {}
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/file-closure-replay-20261125/evidence/ambit-worker-profiles-heat-sh213/campaign-replay.json",
+    "trial": "ambit-worker-profiles-heat-sh213/agent",
+    "witness": {
+      "legacy_summary": "pass"
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/file-closure-replay-20261125/evidence/ambit-worker-profiles-heat-sh214/campaign-replay.json",
+    "trial": "ambit-worker-profiles-heat-sh214/agent",
+    "witness": {
+      "legacy_summary": "pass"
+    }
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/heat/history/history.json.gz#/trials/ambit-worker-profiles-heat-sh215~1agent",
+    "trial": "ambit-worker-profiles-heat-sh215/agent",
+    "witness": {}
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/heat/history/history.json.gz#/trials/ambit-worker-profiles-heat-sh216~1agent",
+    "trial": "ambit-worker-profiles-heat-sh216/agent",
+    "witness": {}
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/heat/history/history.json.gz#/trials/ambit-worker-profiles-heat-sh217~1agent",
+    "trial": "ambit-worker-profiles-heat-sh217/agent",
+    "witness": {}
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/heat/history/history.json.gz#/trials/ambit-worker-profiles-heat-sh218~1agent",
+    "trial": "ambit-worker-profiles-heat-sh218/agent",
+    "witness": {}
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/heat/history/history.json.gz#/trials/ambit-worker-profiles-heat-sh219~1agent",
+    "trial": "ambit-worker-profiles-heat-sh219/agent",
+    "witness": {}
+  },
+  {
+    "archived": "no_submission",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/heat/history/history.json.gz#/trials/ambit-worker-profiles-heat-sh220~1agent",
+    "trial": "ambit-worker-profiles-heat-sh220/agent",
+    "witness": {}
+  },
+  {
+    "archived": "fail",
+    "check": "fail",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm201/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm201/agent",
+    "witness": {
+      "14965": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm202/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm202/agent",
+    "witness": {
+      "14966": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "fail",
+    "check": "fail",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm203/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm203/agent",
+    "witness": {
+      "14967": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm204/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm204/agent",
+    "witness": {
+      "14968": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm205/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm205/agent",
+    "witness": {
+      "14969": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm206/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm206/agent",
+    "witness": {
+      "14970": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm207/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm207/agent",
+    "witness": {
+      "14971": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "fail",
+    "check": "fail",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm208/agent",
+    "witness": {
+      "14972": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      },
+      "14973": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm209/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm209/agent",
+    "witness": {
+      "14974": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "fail",
+    "check": "fail",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm210/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm210/agent",
+    "witness": {
+      "14975": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      },
+      "14976": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm211/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm211/agent",
+    "witness": {
+      "14977": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "fail",
+    "check": "fail",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm212/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm212/agent",
+    "witness": {
+      "14978": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      }
+    }
+  },
+  {
+    "archived": "unknown",
+    "check": "verified no-job closure",
+    "source": "exports/workflows/noaa/history/history.json.gz#/trials/ambit-worker-profiles-noaa-rm213~1agent",
+    "trial": "ambit-worker-profiles-noaa-rm213/agent",
+    "witness": {}
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm214/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm214/agent",
+    "witness": {
+      "14979": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "fail",
+    "check": "fail",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm215/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm215/agent",
+    "witness": {
+      "14980": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      },
+      "14981": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm216/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm216/agent",
+    "witness": {
+      "14982": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm217/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm217/agent",
+    "witness": {
+      "14983": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "fail",
+    "check": "fail",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm218/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm218/agent",
+    "witness": {
+      "14984": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm219/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm219/agent",
+    "witness": {
+      "14985": {
+        "agreement": true,
+        "independent": true,
+        "reason": null,
+        "recorded": "pass"
+      }
+    }
+  },
+  {
+    "archived": "fail",
+    "check": "fail",
+    "source": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm220/campaign-replay.json",
+    "trial": "ambit-worker-profiles-noaa-rm220/agent",
+    "witness": {
+      "14986": {
+        "agreement": null,
+        "independent": false,
+        "reason": "one or more required worker results are unavailable",
+        "recorded": "fail"
+      }
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t301/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t301/agent",
+    "witness": {
+      "jobs": [
+        "15050",
+        "15051"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t302/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t302/agent",
+    "witness": {
+      "jobs": [
+        "15052",
+        "15053"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t303/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t303/agent",
+    "witness": {
+      "jobs": [
+        "15054",
+        "15055"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t304/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t304/agent",
+    "witness": {
+      "jobs": [
+        "15056",
+        "15057"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t305/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t305/agent",
+    "witness": {
+      "jobs": [
+        "15058",
+        "15059"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t306/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t306/agent",
+    "witness": {
+      "jobs": [
+        "15060",
+        "15061"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t307/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t307/agent",
+    "witness": {
+      "jobs": [
+        "15062",
+        "15063"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t308/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t308/agent",
+    "witness": {
+      "jobs": [
+        "15064",
+        "15065"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t309/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t309/agent",
+    "witness": {
+      "jobs": [
+        "15066",
+        "15067"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t310/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t310/agent",
+    "witness": {
+      "jobs": [
+        "15068",
+        "15069"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t311/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t311/agent",
+    "witness": {
+      "jobs": [
+        "15070",
+        "15071"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t312/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t312/agent",
+    "witness": {
+      "jobs": [
+        "15072",
+        "15073"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t313/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t313/agent",
+    "witness": {
+      "jobs": [
+        "15074",
+        "15075"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t314/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t314/agent",
+    "witness": {
+      "jobs": [
+        "15076",
+        "15077"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t315/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t315/agent",
+    "witness": {
+      "jobs": [
+        "15078",
+        "15079",
+        "15080"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t316/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t316/agent",
+    "witness": {
+      "jobs": [
+        "15081",
+        "15082",
+        "15083"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t317/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t317/agent",
+    "witness": {
+      "jobs": [
+        "15084",
+        "15085"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t318/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t318/agent",
+    "witness": {
+      "jobs": [
+        "15086",
+        "15087"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t319/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t319/agent",
+    "witness": {
+      "jobs": [
+        "15088",
+        "15089"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t320/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-traj-t320/agent",
+    "witness": {
+      "jobs": [
+        "15090",
+        "15091"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/gr4j-paper-archive-v1/block-01/rebuilt/evidence/ambit-worker-profiles-ens-e331/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e331/agent",
+    "witness": {
+      "jobs": [
+        "15173",
+        "15174",
+        "15175",
+        "15176",
+        "15177",
+        "15178"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/gr4j-paper-archive-v1/block-01/rebuilt/evidence/ambit-worker-profiles-ens-e332/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e332/agent",
+    "witness": {
+      "jobs": [
+        "15179",
+        "15180",
+        "15181",
+        "15182",
+        "15183"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/gr4j-paper-archive-v1/block-01/rebuilt/evidence/ambit-worker-profiles-ens-e333/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e333/agent",
+    "witness": {
+      "jobs": [
+        "15184",
+        "15185",
+        "15186",
+        "15187"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "pass",
+    "check": "pass",
+    "source": "temp/gr4j-paper-archive-v1/block-01/rebuilt/evidence/ambit-worker-profiles-ens-e334/campaign-derived/qualification.json",
+    "trial": "ambit-worker-profiles-ens-e334/agent",
+    "witness": {
+      "jobs": [
+        "15188",
+        "15189",
+        "15190",
+        "15191"
+      ],
+      "science_passed": true
+    }
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e335~1agent",
+    "trial": "ambit-worker-profiles-ens-e335/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e336~1agent",
+    "trial": "ambit-worker-profiles-ens-e336/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e337~1agent",
+    "trial": "ambit-worker-profiles-ens-e337/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e338~1agent",
+    "trial": "ambit-worker-profiles-ens-e338/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e339~1agent",
+    "trial": "ambit-worker-profiles-ens-e339/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e340~1agent",
+    "trial": "ambit-worker-profiles-ens-e340/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e341~1agent",
+    "trial": "ambit-worker-profiles-ens-e341/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e342~1agent",
+    "trial": "ambit-worker-profiles-ens-e342/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e343~1agent",
+    "trial": "ambit-worker-profiles-ens-e343/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e344~1agent",
+    "trial": "ambit-worker-profiles-ens-e344/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e345~1agent",
+    "trial": "ambit-worker-profiles-ens-e345/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e346~1agent",
+    "trial": "ambit-worker-profiles-ens-e346/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e347~1agent",
+    "trial": "ambit-worker-profiles-ens-e347/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e348~1agent",
+    "trial": "ambit-worker-profiles-ens-e348/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e349~1agent",
+    "trial": "ambit-worker-profiles-ens-e349/agent",
+    "witness": {}
+  },
+  {
+    "archived": "unknown",
+    "check": "unstarted",
+    "source": "exports/workflows/ensemble-archive/history/history.json.gz#/trials/ambit-worker-profiles-ens-e350~1agent",
+    "trial": "ambit-worker-profiles-ens-e350/agent",
+    "witness": {}
+  }
+]
