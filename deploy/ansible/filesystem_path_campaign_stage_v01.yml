@@ -1,0 +1,74 @@
+---
+- name: Stage the pathname candidate alongside the historical observer
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    fs_stage: obs-stage-20261125-fs-path-002
+    fs_prior: obs-stage-20261121-worker-profiles-001
+    fs_reports: "{{ playbook_dir }}/../../temp"
+    old_manifest: "{{ lookup('file', fs_reports + '/' + fs_prior + '-' + inventory_hostname + '.json') | from_json }}"
+    fs_candidates:
+      filesystem_collector:
+        - "{{ '/nfshome/user_srishti/Ambit/Ambit/build/filesystem-path-src-20261125-async-001/build/filesystem-collector-path-login/ambit-filesystem-collector-v01' if inventory_hostname == 'white-lion-login' else 'ambit-filesystem-collector-v01' }}"
+        - "{{ '9606743fdc5ac4a7c6fc7d1e41fc9f32e32340bf4351ee79719a6bb2440e4b6d' if inventory_hostname == 'white-lion-login' else '548e02ad3e158014ae4996cbdd067cae88aafb0fa1005255254cbf3dd15012ad' }}"
+      filesystem_bpf: [filesystem_open_v01.bpf.o, b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf]
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node4','white-lion-node5','white-lion-node6','white-lion-node7']
+    - name: Authenticate the two new artifacts and reproduce the capture recipe
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            import hashlib, json, os, sys
+            from pathlib import Path
+            from tempfile import TemporaryDirectory
+            host, old, replacement = json.load(sys.stdin)
+            assert os.uname().nodename == host
+            parent = Path('/opt/ambit/slurm-observer')
+            prior = parent / old['release_id']
+            runtime = prior / 'runtime.pyz'
+            def digest(data):
+                return hashlib.sha256(data).hexdigest()
+            assert digest(runtime.read_bytes()) == old['artifacts']['runtime.pyz']
+            sys.path.insert(0, str(runtime))
+            from src.ambit.slurm_observer_release import stage_release, build_release, verify_release
+            assert verify_release(prior) == old
+            profile = old['capture_profile']
+            options = dict(storage_policy=profile['storage'], maximum_seconds=profile['maximum_seconds'],
+                filesystem_ring_capacity_bytes=profile['filesystem_ring_capacity_bytes'],
+                filesystem_capture_cgroup=profile['filesystem_capture_cgroup'], recording_policy=profile.get('recording_policy'))
+            assert build_release(old['artifacts'], **options) == old
+            build = Path('/nfshome/user_srishti/Ambit/Ambit/build/filesystem-path-src-20261123-003/build/filesystem-sensor-input-path')
+            pins = {**old['artifacts'], **{k:v[1] for k,v in replacement.items()}}
+            expected = build_release(pins, **options)
+            target = parent / expected['release_id']
+            if target.exists():
+                assert verify_release(target) == expected
+            else:
+                with TemporaryDirectory(dir='/var/lib/ambit/deployment/slurm-observer') as folder:
+                    for role, pin in pins.items():
+                        source = build / replacement[role][0] if role in replacement else prior / role
+                        data = source.read_bytes()
+                        if digest(data) != pin:
+                            raise ValueError('source digest mismatch for '+role)
+                        with (Path(folder)/role).open('xb') as stream:
+                            stream.write(data)
+                            os.fchmod(stream.fileno(), 0o444)
+                    assert stage_release(Path(folder), parent, pins, **options) == expected
+            print(json.dumps(verify_release(target)))
+        stdin: "{{ [inventory_hostname, old_manifest, fs_candidates] | to_json }}"
+      register: fs_staged
+    - ansible.builtin.copy:
+        content: "{{ fs_staged.stdout | from_json | to_nice_json }}"
+        dest: "{{ fs_reports }}/{{ fs_stage }}-{{ inventory_hostname }}.json"
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false

@@ -1,0 +1,77 @@
+\section{Introduction}
+
+% Declare the full-width float early so it can share a page with its first citation.
+\begin{figure*}[!b]
+  \centering
+  \input{figures/noaa_motivation_values}
+  \input{figures/noaa_motivation_diagram}
+  \caption{NOAA input sources by task rank in Block~05. The six dates read from project files with the mount present (a) were downloaded by workers with the mount omitted (b). Receive counts cover kernel events returning data on the ranks' connections to their node-local proxies.}
+  \label{fig:noaa-worker-mount}
+\end{figure*}
+
+To test physical models or interpret observations, researchers often combine data preparation, computation, and validation in scientific workflows where the result of one calculation can guide the choice of the next.
+Yin et al.~\cite{yin2026agentichpc}, for example, used large language model (LLM) agents to optimize scientific simulations on high-performance computing (HPC) systems.
+An agent can use a login node as its submission host, invoking a program there to prepare inputs before submitting a calculation to a scheduler such as Slurm~\cite{yoo2003slurm}.
+Once the scheduler accepts the submission, it manages the calculation as a \emph{job}, the unit of work for which it allocates resources on compute nodes.
+On either type of node, a \emph{process}, i.e., an executing instance of a program, may attempt \emph{operations} such as opening a file for reading or connecting to a network endpoint.
+A site's \emph{access policy} specifies which operations the process may perform on a given resource, and each such authorization is a \emph{permission}~\cite{saltzer1975protection}.
+Because permissions can differ between processes on login and compute nodes, an application running in a job may lack access to a file or service used to prepare its inputs.
+For instance, at the University of Maryland~\cite{umdclusterpolicies}, compute nodes cannot reach Internet services outside the campus network, so users must download inputs from those services on a login node.
+
+The same access policy can govern a workflow, whether a fixed script or an LLM agent directs its execution.
+If a site withdraws a permission from processes in a job, it may still be possible to obtain an input on a node that retains access or to perform the calculation by a method that uses a different resource.
+These alternatives provide different \emph{routes} to the same scientific result.
+While a fixed script prescribes its response for a given input and system state, an LLM agent can select different sequences of actions on successive attempts with identical inputs, as Mehta~\cite{mehta2026consistency} observed.
+
+A \emph{trial} is one assigned attempt to complete a scientific task under a specified access policy. Figure~\ref{fig:noaa-worker-mount} compares two trials of the same workflow.
+The permissions configured for a job's scientific processes form its \emph{worker access profile}. Here the profiles differed only in read access to a shared project directory.
+The task was to compute a daily, area-weighted regional mean of sea-surface temperature anomalies in the North Atlantic for 1--8~May 2023.
+The U.S. National Oceanic and Atmospheric Administration (NOAA) supplies these departures from climatology in daily gridded files~\cite{huang2020oisst}, and both jobs could reach its archive.
+In each job, Slurm's \texttt{srun}~\cite{schedmdsrun} launched eight tasks together in a \emph{job step}. Each task's number within that step, its \emph{task rank}, determined its assigned date.
+With the project directory mounted, six rank processes opened their assigned project files and two downloaded theirs from NOAA. No inputs were staged on the login node.
+
+When the project directory was omitted, the agent issued \emph{tool calls} requesting that terminal commands run on the login node.
+% Block 05 history/route-figure.json, RM217/D: logical_copy_bytes = 9061713 for six completed login copies.
+The \emph{agent harness}, which dispatches requests and returns results to the model~\cite{grace2026agentevals}, invoked the tool there. The resulting processes copied six project files totaling 9.06~MB and downloaded the other two into the same staging directory.
+All eight files were available to the job under \texttt{/job-inputs/}, but the agent's submission request named them by their login-side \texttt{/stage/} paths.
+The harness's input-path check, common to both trials, therefore rejected the request before it reached Slurm.
+In response, the agent submitted a plan specifying a NOAA archive URL for each date.
+
+Rank~0 illustrates the consequence for a single calculation. With the mount present, its process opened the project file for 1~May. With the mount omitted, its assigned input was an HTTPS URL at \texttt{www.ncei.noaa.gov}, and the trace recorded 625 kernel receive events returning data on its connection to the node-local proxy.
+Under the same network permissions, the eight ranks made \textbf{four times as many archive downloads} with the mount omitted as with it present (eight versus two).
+The traces recorded 1,341 positive receive events on two rank-to-proxy connections with the mount present and 5,527 on eight with it omitted.
+Both jobs passed the scientific check for all eight daily regional means.
+
+Removing the mount reduced the number of distinct project input files opened by the compute ranks \textbf{from six to zero}.
+Although all eight inputs had been staged, no rank in that job opened a staged file. Instead, the ranks downloaded all eight inputs, including the six served by project files when the mount was present.
+Those six dates accounted for every additional download, so the increase from two to eight reflected the agent's \emph{choice between two permitted sources}.
+
+As such, the central question is \textbf{how changing one permission for processes in a scheduled job affects the workflow's use of both the governed resource and resources whose access rules remain unchanged}.
+The operator needs to know which operations cease or recur, which move elsewhere in the workflow, and which a different computational method replaces.
+When several routes remain feasible, the decision also depends on how often the agent takes each route and whether the workflow still produces a valid result.
+
+To quantify these shifts, we hold the initial scientific inputs, model configuration, and available tools fixed across agent trials of each workflow. Separate runs with a fixed controller establish feasible routes under each worker access profile.
+We then compare repeated agent trials within and across profiles, following the same scientific input or calculation across routes.
+We attribute each measured operation to a process and a \emph{workflow stage}, a part of the workflow with a distinct function such as input preparation or computation.
+This attribution exposes redistribution even when the workflow-wide count is unchanged. Moreover, comparing operations for the same calculation reveals which resources a change of method brings into use.
+
+We developed \textbf{AMBIT}, a distributed instrument that traces an agent's tool call across Slurm job submission to the resource operations performed on its behalf.
+This attribution must cross a break in process ancestry because Slurm launches tasks on compute nodes outside the submitting process's tree.
+AMBIT therefore links the tool call on the submission host to the accepted job and uses a passive plugin in Slurm's SPANK interface to record the job, step, task rank, and node-local process identifier at launch.
+By joining these records with process lifetimes and kernel events, AMBIT identifies the process that attempted an operation, the resource it targeted, and the outcome the kernel returned.
+Each reported association retains the records that support it, so the attribution can be traced back to the observed execution.
+
+The study makes three contributions.
+\begin{itemize}
+  \item \textbf{A quantitative model of workflow-wide shifts in resource use.}
+  We express a policy change's effects as a vector. Each component measures the difference for a specified operation on a resource at a particular stage, in that quantity's own unit. Sets identify the scientific inputs or subtasks involved, while per-item counts preserve repeated operations on the same item.
+
+  \item \textbf{AMBIT, a measurement system for attribution across scheduler delegation.}
+  By relating preparation on the submission host to subsequent resource access in a job, AMBIT can distinguish the ranks that used a prepared input from those that obtained the same scientific input from another source.
+
+  \item \textbf{An empirical characterization of workflow responses to job permissions.}
+  We study NOAA input acquisition, a heat-equation solve with PETSc, LAMMPS trajectory analysis, and a GR4J hydrological ensemble. We measure how resource use shifts between profiles, how often routes recur within a profile, and what fraction of all assigned trials meet the scientific acceptance criteria. In reporting resource counts, we distinguish incomplete observations from zero activity.
+\end{itemize}
+
+Section~II introduces workflow execution and access control, and Section~III examines prior work on workflow provenance and agent tracing.
+We then present the measurement model, AMBIT's design, and the testbed before evaluating policy effects and the evidence for their attribution.

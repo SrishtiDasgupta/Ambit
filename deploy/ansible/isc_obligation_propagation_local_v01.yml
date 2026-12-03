@@ -1,0 +1,33 @@
+---
+- name: Replay the obligation analysis on the FlexCluster controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    propagation_python: /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+    figure_python: /Users/di54nuv/CodeBase/Performance-Competitive-Code/.venv/bin/python
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - obligation_action in ['test', 'build', 'render']
+          - obligation_action == 'test' or obligation_output is defined
+          - obligation_action != 'render' or obligation_data is defined
+    - name: Run portable obligation analysis, rendering or tests
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: '{{ [figure_python if obligation_action == "render" else propagation_python, "-B", "-m"] + (
+          ["pytest", "-q", "tests/ambit/test_study_obligation_propagation.py", "tests/ambit/test_study_propagation.py",
+            "tests/ambit/test_study_policy_evidence.py", "tests/ambit/test_study_operator_questions.py",
+            "tests/ambit/test_study_history.py", "tests/ambit/test_isc_propagation_release.py"]
+          if obligation_action == "test" else
+          ["src.ambit.study_obligation_propagation", obligation_output] if obligation_action == "build" else
+          ["docs.ambit.figures.obligation_propagation", obligation_data, obligation_output] +
+          (["--contrast-only"] if obligation_contrast_only | default(false) | bool else [])) }}'
+      environment:
+        MPLBACKEND: Agg
+        MPLCONFIGDIR: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/matplotlib'
+      register: result
+    - ansible.builtin.debug:
+        var: result.stdout_lines

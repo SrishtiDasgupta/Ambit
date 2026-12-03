@@ -129,6 +129,28 @@ def test_two_workers_share_claims_while_writer_keeps_running(tmp_path):
         expected_terminal_sha256=receipt['terminal_sha256'])) == [str(i).encode() for i in range(50)]
 
 
+def test_shutdown_finishes_inflight_delivery_without_starting_more_work(tmp_path, monkeypatch):
+    from threading import Event
+    from src.ambit import observer_delivery_worker as delivery
+
+    store, archive = setup(tmp_path)
+    worker = DeliveryWorker(store, archive)
+    stop = Event()
+    operations = []
+
+    def finish_delivery(*args, **kwargs):
+        operations.append('delivery')
+        stop.set()
+        return {'status': 'acknowledged'}
+
+    monkeypatch.setattr(delivery, 'deliver_once', finish_delivery)
+    monkeypatch.setattr(worker, '_candidate', lambda *args, **kwargs: operations.append('new-work'))
+    report = worker.run(stop)
+    assert operations == ['delivery']
+    assert report['shutdown_acknowledged'] is True
+    assert report['acknowledgements'] == 1
+
+
 def test_worker_stop_does_not_close_active_writer(tmp_path):
     store, archive = setup(tmp_path)
     source = writer(store, [b'before'], closed=False)
@@ -305,3 +327,17 @@ def test_recovery_verification_and_verified_removal_cannot_race(tmp_path, monkey
             release.set()
         assert recovery.result(timeout=5)['unfinished_streams'] == []
         assert retention.result(timeout=5)[0]['status'] == 'reclaimed'
+
+
+def test_current_capture_terminals_progress_alongside_persistent_backlog(tmp_path):
+    store, archive = setup(tmp_path)
+    old = [writer(store, []) for _ in range(12)]
+    with store.connection() as db:
+        boundary = db.execute("SELECT MAX(rowid) FROM streams").fetchone()[0]
+    current = [writer(store, []) for _ in range(3)]
+    worker = DeliveryWorker(store, archive, new_streams_after=boundary)
+    for _ in range(6):
+        worker.step()
+    assert all((s.directory / "archive-terminal-receipt.json").is_file() for s in current)
+    assert (old[0].directory / "archive-terminal-receipt.json").is_file()
+    assert not (old[-1].directory / "archive-terminal-receipt.json").exists()

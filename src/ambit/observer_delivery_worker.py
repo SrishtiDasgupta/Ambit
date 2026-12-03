@@ -19,6 +19,7 @@ import signal
 import stat
 import sys
 import threading
+import time
 
 from .observer_segment_storage import (
     FilesystemArchive, SegmentStore, deliver_once, publish_stream_terminal,
@@ -29,6 +30,27 @@ from .slurm_observer_service import _canonical, _directory
 
 
 READY = b'ambit-observer-delivery-ready-v0.1\n'
+
+
+class _SignalStop:
+    def __init__(self) -> None:
+        self.requested = False
+
+    def request(self, _signum: int, _frame: object) -> None:
+        # A Python signal handler can interrupt its own main thread while it
+        # holds a lock. Request shutdown without acquiring any lock here.
+        self.requested = True
+
+    def is_set(self) -> bool:
+        return self.requested
+
+    def wait(self, seconds: float) -> None:
+        deadline = time.monotonic() + seconds
+        while not self.requested:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            time.sleep(min(remaining, .05))
 
 
 def bind_delivery_destination(store: SegmentStore, archive: FilesystemArchive) -> None:
@@ -50,10 +72,13 @@ class DeliveryWorker:
     """A restartable transfer loop, separate from all record ingestion owners."""
 
     def __init__(self, store: SegmentStore, archive: FilesystemArchive, *,
-                 lease_seconds: float = 60) -> None:
+                 lease_seconds: float = 60, new_streams_after: int | None = None) -> None:
         if (type(lease_seconds) not in (int, float) or not math.isfinite(lease_seconds)
                 or not 0 < lease_seconds <= 3600 or store.uid != archive.uid):
             raise ValueError('invalid delivery worker lease or owner')
+        if new_streams_after is not None and (type(new_streams_after) is not int
+                or not 0 <= new_streams_after < 2**63):
+            raise ValueError('invalid stream queue boundary')
         if (store.root == archive.root or store.root in archive.root.parents
                 or archive.root in store.root.parents):
             raise ValueError('local spool and archive must have separate directory trees')
@@ -62,19 +87,21 @@ class DeliveryWorker:
         self.lease_seconds = lease_seconds
         self.retention_cursor = 0
         self.terminal_cursor = 0
+        self.new_streams_after = new_streams_after
+        self.current_terminal_cursor = new_streams_after or 0
         self.error_count = 0
         self.cycles = 0
         self.acknowledgements = 0
         self.reclaimed = 0
         self.last_error = None
 
-    def _candidate(self, table: str, cursor: int, *, state: str | None = None) -> dict | None:
+    def _candidate(self, table: str, cursor: int, *, state: str | None = None, floor: int = 0) -> dict | None:
         # Table names are internal constants, never operator/configuration text.
         if table not in ('segments', 'streams'):
             raise ValueError('invalid internal queue table')
         restriction = ' AND state=?' if state else ''
         with self.store.connection() as db:
-            for position in (cursor, 0):
+            for position in (cursor, floor):
                 args = (position, state) if state else (position,)
                 row = db.execute(f'SELECT rowid AS position,* FROM {table} '
                     f'WHERE rowid>?{restriction} ORDER BY rowid LIMIT 1', args).fetchone()
@@ -109,7 +136,7 @@ class DeliveryWorker:
         self.last_error = dict(phase=phase, error_type=type(error).__name__, detail=str(error)[:512])
         return dict(status='failed-retained-for-retry', **self.last_error)
 
-    def step(self, *, now: float | None = None) -> dict:
+    def step(self, *, now: float | None = None, stop: threading.Event | _SignalStop | None = None) -> dict:
         """Perform bounded queue work; all archive I/O stays in this process."""
         result = dict(measurement_complete=False)
         self.cycles += 1
@@ -123,6 +150,8 @@ class DeliveryWorker:
                     detail=result['delivery']['error_detail'], errno=result['delivery']['error_errno'])
         except Exception as error:
             result['delivery'] = self._error('delivery', error)
+        if stop is not None and stop.is_set():
+            return result
         try:
             candidate = self._candidate('segments', self.retention_cursor, state='acknowledged')
             if candidate is None:
@@ -135,18 +164,29 @@ class DeliveryWorker:
                 result['retention'] = dict(status='reclaimed' if removed else 'already-reclaimed')
         except Exception as error:
             result['retention'] = self._error('retention', error)
+        if stop is not None and stop.is_set():
+            return result
         try:
-            candidate = self._candidate('streams', self.terminal_cursor)
+            # Give recent streams a bounded turn even with years of archived
+            # terminals. The original queue still advances on alternate turns.
+            candidate = None
+            if self.new_streams_after is not None and self.cycles % 2:
+                candidate = self._candidate('streams', self.current_terminal_cursor, floor=self.new_streams_after)
+                if candidate is not None:
+                    self.current_terminal_cursor = candidate['position']
+            if candidate is None:
+                candidate = self._candidate('streams', self.terminal_cursor)
+                if candidate is not None:
+                    self.terminal_cursor = candidate['position']
             if candidate is None:
                 result['terminal'] = dict(status='idle')
             else:
-                self.terminal_cursor = candidate['position']
                 result['terminal'] = dict(status=self._publish_terminal(candidate['id']))
         except Exception as error:
             result['terminal'] = self._error('terminal', error)
         return result
 
-    def run(self, stop: threading.Event, *, poll_seconds: float = 0.25) -> dict:
+    def run(self, stop: threading.Event | _SignalStop, *, poll_seconds: float = 0.25) -> dict:
         """Stop only this worker on request; pending transfers survive in SQLite.
 
         A filesystem syscall may block independently of this event. Production
@@ -157,11 +197,11 @@ class DeliveryWorker:
                 or not 0.001 <= poll_seconds <= 60):
             raise ValueError('invalid delivery worker polling interval')
         while not stop.is_set():
-            result = self.step()
+            result = self.step(stop=stop)
             if result['delivery']['status'] != 'acknowledged':
                 stop.wait(poll_seconds)
         return dict(schema_version='ambit.observer-delivery-worker-report/v0.1',
-            status='requested-stop', cycles=self.cycles, acknowledgements=self.acknowledgements,
+            status='requested-stop', shutdown_acknowledged=True, cycles=self.cycles, acknowledgements=self.acknowledgements,
             reclaimed=self.reclaimed, error_count=self.error_count, last_error=self.last_error,
             backlog=self.store.status(), measurement_complete=False)
 
@@ -191,6 +231,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--trusted-uid', type=int, default=0)
     parser.add_argument('--ready-fd', type=int)
+    parser.add_argument('--new-streams-after', type=int)
     args = parser.parse_args(argv)
     try:
         if args.trusted_uid != os.geteuid():
@@ -211,13 +252,14 @@ def main(argv: list[str] | None = None) -> int:
         if hashlib.sha256(payload).hexdigest() != args.configuration_sha256:
             raise ValueError('delivery configuration pin disagrees')
         config = _configuration(payload)
-        stop = threading.Event()
+        stop = _SignalStop()
         for sig in (signal.SIGTERM, signal.SIGINT):
-            signal.signal(sig, lambda _signum, _frame: stop.set())
+            signal.signal(sig, stop.request)
         store = SegmentStore(Path(config['spool']), trusted_uid=args.trusted_uid)
         archive = FilesystemArchive(Path(config['archive']), trusted_uid=args.trusted_uid)
         recovery = store.recover()
-        worker = DeliveryWorker(store, archive, lease_seconds=config['lease_seconds'])
+        worker = DeliveryWorker(store, archive, lease_seconds=config['lease_seconds'],
+                                new_streams_after=args.new_streams_after)
         if args.ready_fd is not None:
             if os.write(args.ready_fd,READY)!=len(READY):
                 raise OSError('short delivery readiness response')

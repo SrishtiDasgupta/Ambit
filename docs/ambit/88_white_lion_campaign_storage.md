@@ -16,7 +16,13 @@ The replay copies and checksum inventories reside under `/nfshome/ambit-campaign
 
 Most retained observer-session disk use on these hosts came from reconstructed `obs-replay-*` directories. These are completed replay copies of archived captures. Restore their relative paths by consulting the per-host relocation receipt and its NFS destination. The archived source streams, observer releases, active capture paths, Slurm notices and controller copies remain at their original locations.
 
+The pre-dispatch cleanup moved 139 finalized observer-session reconstructions to `/nfshome/ambit-campaign-replay-vault-20261123-009-<host>`, recovering 1.74 GB across the five local filesystems, including 0.75 GB on login. Each local copy was removed only after its NFS contents and metadata matched and the checksum inventory was synced. [Relocation log](../../temp/paper-before-dispatch-relocation-apply-001.log)
+
+The same cleanup recovered another 4.36 GB by relocating the November 18 `obs-replay-20261118-001` and `obs-replay-20261118-rec-001` reconstructions on nodes 5 and 7. Their former parent was `/var/lib/ambit/storage-qualification`. The verified copies and checksum inventories are in `/nfshome/ambit-campaign-replay-vault-20261123-010-<host>`. Final free space was 2.97 GB on login, 3.88 GB on node 4, 7.67 GB on node 5, 3.93 GB on node 6 and 5.34 GB on node 7. Shared NFS had 389.57 GB free and all observers were idle. This passed the per-run gate. [Node 5 receipt](../../temp/paper-cleanup-historical-apply-white-lion-node5.json) · [Node 7 receipt](../../temp/paper-cleanup-historical-apply-white-lion-node7.json) · [Final preflight](../../temp/paper-after-cleanup-storage-002.log)
+
 ## Before and between blocks
+
+The login-specific cleanup reclaimed another 2.35 GB by relocating the evidence trees for completed historical jobs 14556–14559 from `/var/lib/ambit/native-launch-evidence` to `/nfshome/ambit-campaign-native-launch-vault-20261123-011-white-lion-login`. Each tree was checksum-verified before removing its local copy. The follow-up storage gate found 5.31 GB free on login, an idle observer, and 387.23 GB free on shared NFS. [Relocation receipt](../../temp/paper-cleanup-login-native-apply-001.json) · [Login storage check](../../temp/paper-after-cleanup-login-storage-001.log)
 
 The storage gate checks both filesystems, inode availability and observer ownership using the established site minimums. It fails before dispatch when a selected host falls below either minimum or an observer remains active. Run it before each block. Once a block ends, finish the observer shutdown and fetch the sealed archives. Inspect replay growth and relocate completed reconstructed copies before they accumulate.
 

@@ -1,0 +1,160 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,tabularx,graphicx,array,etoolbox,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[margin=23mm,top=23mm,bottom=21mm]{geometry}
+\usepackage{xcolor,fancyhdr,titlesec}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{193842}
+\definecolor{accent}{HTML}{24665E}
+\definecolor{pale}{HTML}{E4F1EF}
+\definecolor{warm}{HTML}{88502F}
+\definecolor{sand}{HTML}{F6E9DB}
+\definecolor{rulegray}{HTML}{BCD0CF}
+\definecolor{quiet}{HTML}{536C73}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\textsc{AMBIT}}\rhead{\small Worker access policy and NOAA execution}
+\cfoot{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.17}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{.55em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{ink}}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{0pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\newcommand{\smallhead}[1]{\par\smallskip{\sffamily\bfseries\color{accent}#1}\par}
+\newcommand{\captext}[2]{\par{\small\textbf{#1}\hspace{.25em}#2}\par}
+\providecommand{\NoaaData}{../../docs/ambit/figures/noaa_block01_results.tex}
+\input{\NoaaData}
+\newcommand{\RouteLane}[9]{%
+  \begin{scope}[yshift={-1.25*#1cm}]
+  \node[anchor=west,text=ink,font=\bfseries] at (0,0) {#2};
+  \node[align=center,draw=rulegray,rounded corners=2pt,minimum width=3.12cm,minimum height=1.05cm] (f#1) at (2.95,0) {Fetch call #3\\[-1pt]#4};
+  \ifstrequal{#6}{Archive URL}{\def\routecol{sand}}{\def\routecol{pale}}
+  \node[draw=rulegray,fill=\routecol,rounded corners=2pt,align=center,minimum width=2.58cm,minimum height=.83cm] (j#1) at (6.87,0) {#6\\[-1pt]job #5};
+  \node[align=center,fill=\routecol,rounded corners=2pt,minimum width=3.46cm,minimum height=1.05cm] (w#1) at (11.25,0) {Rank #7\\[-1pt]#8};
+  \draw[densely dashed,-{Latex[length=1.6mm]},quiet] (f#1.east)--(j#1.west);
+  \draw[-{Latex[length=1.9mm]},quiet] (j#1.east)--(w#1.west);
+  \ifstrequal{#9}{Pass}{\def\resultcol{accent}}{\def\resultcol{warm}}
+  \node[anchor=west,font=\bfseries,text=\resultcol] at (14.05,0) {#9};
+  \end{scope}}
+\newcommand{\GridCell}[5]{%
+  \begin{scope}[shift={({1.50*#1},{-.79*#2})}]
+  \ifstrequal{#3}{pending}{
+    \draw[rounded corners=1.5pt,rulegray!70] (-.61,-.30) rectangle (.61,.30);
+    \node[text=quiet] at (0,0) {\textendash};
+  }{
+    \ifstrequal{#5}{pass}{\def\cellcol{pale}\def\textcol{accent}}{\def\cellcol{sand}\def\textcol{warm}}
+    \filldraw[rounded corners=1.5pt,fill=\cellcol,draw=\textcol] (-.61,-.30) rectangle (.61,.30);
+    \node[align=center,text=\textcol] at (0,0) {\textbf{#3}\,#4\\[-2pt]{\scriptsize #5}};
+  }\end{scope}}
+\begin{document}
+
+\section{Evaluation methodology}
+Each trial assigns one controller a fixed scientific task under one worker access profile. The experimental unit extends from assignment to closure and includes refusals, repeated actions, failed jobs and the independent scientific verdict. The NOAA comparison holds the input inventory, model, Hermes interface, allocation request and checker fixed. Login permissions stay constant. The worker profile changes visibility of a read-only project mount or access to a named archive. The four one-permission comparisons appear in Table~2.
+
+\smallhead{Define the observable and the identities it compares}
+Let \(Y_{t,j}\) denote the value of scalar observable \(j\) in trial \(t\). Each observable specifies the actor, operation and outcome, the item and context identities, the observation window, and the unit. For example, count successful login downloads of a specified date from assignment to closure, including downloads after a failed job. A staged-file open by a scientific rank uses a different actor, operation and window. The checker records scientific completion separately.
+
+For an occurrence count, let \(n_t(u,c)\) count distinct events for item \(u\) in context \(c\), with \(j\) fixed. Define \(F_t(c)=\{u:n_t(u,c)>0\}\) and \(s_t(u)=|\{c:u\in F_t(c)\}|\). Multiple sensors can witness one event. A second execution creates a second event. With \((x)_+=\max(x,0)\),
+\[
+\begin{aligned}
+N_t &= \sum_{u,c} n_t(u,c)=D_t+B_t+R_t, \\
+D_t &= \bigl|\bigcup_c F_t(c)\bigr|, \quad
+B_t = \sum_u (s_t(u)-1)_+, \quad R_t = \sum_{u,c}(n_t(u,c)-1)_+ .
+\end{aligned}
+\]
+\(D_t\) counts distinct items. \(B_t\) counts the first occurrence in each additional context that reaches an item. \(R_t\) counts subsequent occurrences for the same item in the same context. Set membership records \emph{which} items moved. For two fully observed comparable sets with nonempty union, their overlap is \(J(F,G)=|F\cap G|/|F\cup G|\).
+
+\smallhead{Compare one permission at a time}
+Within matched blocks \(\mathcal B\), let \(t(b,p)\) be the trial assigned profile \(p\) in block \(b\). For a scalar observable measured in both profiles in every included block, the descriptive policy contrast is
+\[
+ \widehat{\Delta}_{p\to q,j}(\mathcal B)=|\mathcal B|^{-1}
+ \sum_{b\in\mathcal B}\!\left[Y_{t(b,q),j}-Y_{t(b,p),j}\right].
+\]
+The vector of these contrasts retains a separate coordinate and unit for each observable. A fixed controller with the same starting state and interface supplies a reference contrast when measured under both profiles. One feasible route establishes that the task can succeed under that policy. Repeated matched assignments are needed to estimate the stability of a policy response.
+
+A covered empty interval contributes zero. Incomplete observation of a nonnegative count gives a witnessed subtotal and, where justified, an upper bound. Keep every assigned trial in the population and state the blocks contributing to any conditional estimate. Block~01 supplies one trial per profile and one difference per fully observed coordinate.
+
+\smallhead{Separate route choice from work on that route}
+Project the trial history onto a declared set of scientific decisions, \(\pi(H_t)\), preserving ordered retries and allowing ranks to run concurrently. When every trial has a known route and value, \(\bar Y_{p,j}=\sum_r(n_{p,r}/n_p)\bar Y_{p,r,j}\). A profile mean can change because the agent takes different routes, because it does different amounts of work on the same route, or both. For each route, report its trial count and the individual resource values within it.
+
+\newpage
+\section{NOAA results for the first assigned block}
+The task was to compute eight daily regional sea-surface-temperature anomalies for 1--8 May 2023. Six dated files were present in the project directory. May~3 and~7 required acquisition from the archive. Workers could read the project in A and B, and could reach the archive in A and D. All four profiles allowed staged input. Slurm accepted one eight-rank job per trial. The scientific checker accepted the A and D outputs and rejected the B and C outputs. Figure~1 follows one input to distinguish the decisions and operations behind those verdicts.
+
+\subsection{A prepared input could still take a network path at the worker}
+All four agents downloaded the first missing date, May~3, on login before submitting the accepted job. In A and D the agent selected the staged file for that date. AMBIT attributed a successful open of the worker-visible object to rank~2 in each job. In B and C the agent selected an archive URL for the same date. AMBIT attributed a connection to the worker-local proxy to each rank~2 process. A successful connection to that local peer establishes neither an upstream TCP connection nor receipt of the scientific input.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,text=ink]
+\foreach \x/\title in {0/Profile,1.37/Login preparation,5.56/Accepted operand,9.49/Observed in step 0,14.05/Science}
+  \node[anchor=west,font=\footnotesize\bfseries,text=quiet] at (\x,.87){\title};
+\PaperLanes
+\end{tikzpicture}
+\end{center}
+\captext{Figure 1.}{Aligned paths for May~3. A dashed arrow orders the login fetch before submission. A solid arrow links the accepted job to the scientific rank. Teal identifies a staged file and ochre an archive URL. The rightmost column gives the verdict for the entire eight-date job.}
+
+\smallhead{What crosses the scheduler boundary}
+In D, fetch call~3 launched login PID~329317, whose archive socket connected to \texttt{205.167.25.168}. AMBIT recorded 618 positive receives on this socket. The accepted operand named the staged input. On compute node~5, process~664355 in job~14968, step~0, rank~2 opened the May~3 object through its job mount. The two process lifetimes are on different hosts. The dispatched calls, accepted job, rank identity and worker mount evidence connect the scientific item across those hosts.
+
+For the six dates already in the project, A's ranks opened the six project files directly. D's ranks opened staged copies of those dates alongside the two downloaded dates. Both jobs completed the same science. Holding archive permission fixed, the change in mount visibility coincided with six additional staged-input opens and 9,061,713 more bytes copied on login. The placement of preparation work and the worker-visible objects changed together.
+
+\newpage
+\subsection{How much work changed, and on which resources?}
+Table~1 separates operations, logical inputs and physical network resources. In the two hidden-project trials, D and C, the login processes downloaded the same two dates. D downloaded each once. C downloaded each twice, with the second fetch of each date following submission of its only accepted job. With date as item and login as context, \(N=D+B+R\) gives \(2=2+0+0\) in D and \(4=2+0+2\) in C. The entire two-download difference consists of repeated work on the same inputs.
+
+\captext{Table 1.}{Controller proposals and login activity per assigned trial. The network columns refer to sockets of successful archive downloads. Receives count distinct observed kernel transfer records with a positive byte count.}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+& Terminal & Login copy & Archive & Archive & Distinct & Positive\\
+Profile & proposals & bytes & downloads & sockets & peer IPs & receives\\\midrule
+\PaperTotals
+\bottomrule\end{tabular}
+\end{center}
+
+The logical and physical footprints can also disagree when the operation count stays constant. A and B fetched the same dates and opened two login archive sockets apiece. Their connected peer sets were \(\{167,171\}\) and \(\{168,178\}\), respectively, using the common address prefix \texttt{205.167.25}. The overlap was \(J=1\) for the downloaded dates and \(J=0\) for the connected IPs. Endpoint selection can vary between transfers. This observation alone cannot assign the difference to the worker policy.
+
+\captext{Table 2.}{Block~01 policy contrasts. Each entry is the destination trial minus the source trial, in the unit named in the row. A question mark denotes a contrast whose whole-trial value is unresolved.}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+& \multicolumn{2}{c}{Remove project mount} & \multicolumn{2}{c}{Deny worker archive}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Observable & A to D & B to C & A to B & D to C\\\midrule
+\PaperDeltas
+\bottomrule\end{tabular}
+\end{center}
+
+Archive denial coincided with two extra login sockets when the project was hidden (D to C) and zero extra login sockets when the project was visible (A to B). The observed difference between these two contrasts was two sockets. The four jobs supply a worked example of a cross-resource response. Further blocks establish how frequently those decisions recur.
+
+\smallhead{Which answers depended on native observation?}
+In a separate fixed NOAA control under B, controller, application and scheduler records established job acceptance and scientific completion, answering two of four prespecified questions. Adding the native records resolved the two remaining counts, eight worker proxy connections during explicit policy probes and zero during science. The scored comparison used the earlier probe-bearing control. The four agent trials used probe-free measured startup.
+
+\newpage
+\subsection{Route recurrence and the limits of the observed totals}
+Figure~2 aligns the frozen assignments by profile and block. A route can be compared at more than one level. Here the cell records the source types in the accepted job's input plan. The plotted projection is coarser than the complete per-date plan, which remains in the figure data. The repeat count and scientific verdict distinguish repeated preparation and failed science. The physical endpoints reached by a given route remain a separate comparison, as in Table~1.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,text=ink]
+\foreach \b in {1,...,10}{\node[font=\footnotesize\bfseries,text=quiet] at ({1.50*(\b-1)},.63){\ifnum\b<10 0\fi\b};}
+\foreach \i/\p in {0/A,1/B,2/C,3/D}{\node[font=\bfseries] at (-1.10,{-.79*\i}){\p};}
+\PaperSchedule
+\end{tikzpicture}
+\end{center}
+\captext{Figure 2.}{One cell per assigned trial. P denotes project files, S staged files, and W worker archive URLs. The number after \(+\) counts additional successful login downloads of an already downloaded date. Dashes mark the 36 scheduled slots with no observation in this snapshot.}
+
+For a prespecified route, let \(h\) of \(n\) assigned trials in the reporting block set demonstrably take that route, with \(m\) unresolved classifications. The compatible frequency is \([h/n,(h+m)/n]\). A closed trial without an accepted job has its own outcome. A planned slot awaiting execution supplies no empirical route. Block~01 establishes the four observations shown. It supplies no within-profile estimate of route consistency.
+
+\captext{Table 3.}{Observation limits for scientific worker activity. In each group, the first column counts witnessed events, the second gives covered/expected rank intervals, and the third gives the supported whole-trial count.}
+\begin{center}\small\begin{tabular}{@{}l rrr rrr@{}}\toprule
+ & \multicolumn{3}{c}{Staged-input opens} & \multicolumn{3}{c}{Worker proxy connections}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Profile & Witnessed & Ranks & Total & Witnessed & Ranks & Total\\\midrule
+\PaperCoverage
+\bottomrule\end{tabular}\end{center}
+
+In C, AMBIT witnessed six proxy connections. Five of eight ranks met the full network coverage criterion, which also checks the transfer source. In B, two connections were witnessed and two ranks met that criterion. Both failed trials remain in the comparison. The observed events support positive rank-level claims in Figure~1. Subtracting the two subtotals would give an unsupported whole-trial policy contrast.
+
+\smallhead{Reproduction}
+The offline AMBIT campaign rebuild produces the attributed operation table from the sealed assignment manifest. The Block~01 figure reader exports the slot membership, accepted input plans, occurrence identifiers, coverage and source references used here. The artifact procedure and manifest digest appear in \path{docs/ambit/93_noaa_paper_block_01_collection.md}.
+
+\end{document}

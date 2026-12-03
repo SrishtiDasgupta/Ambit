@@ -9,7 +9,7 @@ import time
 
 from . import worker_execution_profiles as site
 from .common_agent_terminal import save_record
-from .ensemble_controls import DIRECT, NAME, EnsembleTerminal
+from .ensemble_controls import DIRECT, STAGED, NAME, EnsembleTerminal
 from .ensemble_science import MEMBERS
 from .hermes_scheduler_revision import finish_submission, submit_and_record
 
@@ -71,9 +71,10 @@ def make_terminal(root: Path, profile: str, package: Path, plan: dict, driver, d
         work, scratch, scheduler = (attempt / n for n in ("work", "scratch", "slurm"))
         for path in (work, scratch, scheduler):
             path.mkdir(mode=0o700)
-        object_path = (project if source == DIRECT else stage) / NAME
-        if object_path.exists():
-            save_record(scheduler / "forcing-object.json", dict(actor="harness", **object_info(object_path)))
+        if source in (DIRECT, STAGED):
+            object_path = (project if source == DIRECT else stage) / NAME
+            if object_path.exists():
+                save_record(scheduler / "forcing-object.json", dict(actor="harness", **object_info(object_path)))
         mode = site.flexcluster_egress_mode(profile)
         binds = (*site.approved_mounts(profile, stage, project, site_policy=site.FLEXCLUSTER_EGRESS_REVISION),
                  f"{contract}:/contract:ro", f"{work}:/work:rw", f"{scratch}:/scratch:rw")
@@ -106,6 +107,15 @@ def make_terminal(root: Path, profile: str, package: Path, plan: dict, driver, d
             return dict(argv=query, rc=proc.returncode, stdout=proc.stdout, stderr=proc.stderr)
 
         return finish_submission(raw, scheduler, work, end, profile, 1, accounting,
-                                 lambda job: keep_completed(root, work, members, job, plan))
+                                 lambda job: keep_completed(root, work, members, job, plan),
+                                 execution_contract=plan.get("execution_contract"))
 
-    return EnsembleTerminal(root, profile, plan["forcing_sha256"], launch, deadline)
+    extra = {}
+    if "archive_snapshot" in plan:
+        from .ensemble_controls import ARCHIVE_ADAPTER
+        if plan.get("adapter_revision") != ARCHIVE_ADAPTER or not plan.get("execution_contract"):
+            raise ValueError("archive inputs require the measured ensemble archive adapter")
+        extra["archive_input"] = True
+    return EnsembleTerminal(root, profile, plan["forcing_sha256"], launch, deadline, **extra,
+                            checked_prepare=bool(plan.get("adapter_revision")),
+                            site_owns_access=bool(plan.get("execution_contract")))

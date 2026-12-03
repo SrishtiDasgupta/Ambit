@@ -701,6 +701,31 @@ Implementation:
 
 ## 15. Production-candidate collector
 
+### Optional kernel pathname fallback, 23 November 2026
+
+An isolated White Lion node 3 comparison reproduced the missing pathname seen in
+the trajectory qualification. Both controls asked the kernel to open two
+known-absent paths. The application reported `ENOENT` twice in both runs. Under
+the existing collector, the syscall-entry probe recorded the resident pathname
+and reported `-EFAULT` with an empty field for the untouched argument page. The
+opt-in build recovered the exact untouched pathname from the kernel's copy at
+`do_filp_open`. The hook fills only a missing request name on an admitted
+`openat` for the same thread, cgroup and directory descriptor. Both traces report
+six written records and zero capture or transport losses. The independent
+comparison joined each controlled call to one raw record using the process,
+cgroup and boot-clock interval. Failed calls acquired no object identity.
+[Independent comparison](../../temp/filesystem-input-path-comparison-001.json) ·
+[Build pins](../../temp/filesystem-input-path-20261123-003-build.txt)
+
+The build remains opt-in through `AMBIT_FILESYSTEM_KERNEL_INPUT_PATH=1` and
+records that setting in its build provenance. The existing binary layout
+continues to report the observed request pathname. The additional hook never
+replaces a readable entry name. If the kernel never obtains a pathname, the
+input can still be unknown. Admission into a campaign requires a fresh
+observer version and ranked LAMMPS verification on the participating hosts.
+[Build play](../../deploy/ansible/filesystem_input_path_build_v01.yml) ·
+[White Lion calibration play](../../deploy/ansible/filesystem_input_path_probe_v01.yml)
+
 Commit `4deef24` adds the continuous collector path. It generalizes the successful
 three-stage calibration join without broadening the observable beyond `openat`:
 
@@ -739,6 +764,65 @@ Portable tests verify contracts and source-level invariants. The separate frozen
 campaign below supplies the real Linux build and privileged White Lion evidence;
 neither evidence class substitutes for the other. The readiness ledger in
 [production readiness](18_production_readiness.md) remains authoritative.
+
+### Ranked pathname qualification, 25 November 2026
+
+White Lion trial T981 used a fixed profile-A deferred LAMMPS route with stage
+`obs-stage-20261125-fs-path-002`. Only the filesystem program and collector
+differed from the historical release. The staged manifests preserved the login
+node’s asynchronous output mode, the four workers’ original output mode,
+cgroup scopes, ring capacities and all other sensor digests. Stage 001 and plan
+T980 stopped at staging and plan preparation. T981 was the only scientific
+assignment dispatched for this check. The site restored all five predecessor
+releases after the observation.
+
+Each worker separately ran the resident and untouched pathname controls. In
+all eight calls the instrument recorded the exact requested name, the calling
+thread and `ENOENT`, with no backing inode. These controls ran outside the
+scientific jobs. In the trial, all eight scientific rank windows per job
+closed. Job 15046 recorded 3,532 failed opens, including 3,504 `ENOENT`.
+Job 15047 recorded the same counts. All 7,064 failed opens had a complete
+name. Rank 0 wrote the 58,729-byte trajectory in 15046 and rank 0 opened the
+same object for reading in 15047. Those were the only two admitted attempts
+on the specified trajectory within the scientific rank windows. The histogram
+passed, with maximum bin error 3.41 × 10⁻¹³. The trajectory bytes matched
+the earlier T905 deferred control by SHA-256. Each of the five filesystem
+streams closed cleanly. The released analysis table, detached analysis and
+independent raw recount agreed on jobs, steps, bytes and successful opens.
+[Sealed trial admission](../../temp/lammp-working-cleanup-20261125/references/ambit-worker-profiles-traj-t981/verification-001/admission.json) ·
+[Independent witnesses, per-rank failures, sealed build and restoration digests](../../temp/lammp-working-cleanup-20261125/references/ambit-worker-profiles-traj-t981/pathname-audit-001.json)
+
+T905 had one unnamed failure in its deferred control. The two scientific
+executions have different event populations. Controlled recovery is established
+by the paired node 3 stimulus and its repetition with the candidate on nodes
+4–7. This result covers one fixed deferred assignment. The historical 22 failed
+opens remain in the original data with an unknown requested file. The
+sequenced-packet observer has a separate release and qualification.
+
+To reproduce T981 locally with Python 3.11, rebuild the table in a fresh
+directory, then check the calibrated operands and sealed host releases.
+
+```bash
+trial=temp/ambit-worker-profiles-traj-t981
+python3.11 -B -m src.ambit.trajectory_publication "$trial" --output "$trial/reproduction-002"
+python3.11 -B -m src.ambit.pathname_witness temp/filesystem-input-path-rankpath-20261125-001 \
+  --run "$trial" --publication "$trial/reproduction-002"
+```
+
+The original plan pin is
+`fe0a9e57529a605cb3d5102db4e3349e4ca7d6884769aef4ef81e31efed15ca1`.
+The [staging play](../../deploy/ansible/filesystem_path_campaign_stage_v01.yml)
+and [plan freezer](../../scripts/prepare_pathname_lammps_v01.py) preserve the
+scientific contract and the host-specific predecessor settings.
+
+A second local reconstruction reproduced the qualification digest, per-rank
+counts and independently checked operation records. The focused release,
+pathname and trajectory tests passed (26). The full portable suite reported
+7,038 passes and 140 skips inside the sandbox. Its 25 failures involved local
+sockets or Ansible temporary-directory access, and all 25 passed on rerun
+with those permissions. [Second admission](../../temp/lammp-working-cleanup-20261125/references/ambit-worker-profiles-traj-t981/reproduction-002/admission.json) ·
+[Suite log](../../temp/pathname-lammps-portable-tests-001.log) ·
+[Recheck](../../temp/pathname-lammps-portable-recheck-001.log)
 
 ## 16. Frozen production-qualification campaign
 

@@ -1,0 +1,67 @@
+{
+  "schema": "ambit.isc-operator-questions-contract/v1",
+  "population": "Prompt 1 corrected release, original Blocks 01–05 only. Always retain all 80 assignments and separate fixed controls.",
+  "questions": {
+    "placement": {
+      "question": "On which host was this global rank placed?",
+      "unit": "accepted job, numeric step 0, global rank",
+      "eligible": "Every rank in ordinary Slurm accounting, including failed steps.",
+      "window": "Trusted rank entry for the admitted step.",
+      "ordinary": "Trusted launcher rank receipt and Slurm step population.",
+      "full": "Reconcile ordinary and authenticated SPANK rank entries. Keep an independently supported answer if only one source remains.",
+      "withheld": "SPANK rank-entry notices"
+    },
+    "reissue": {
+      "question": "Which earlier non-successful attempt of the same scientific obligation is reissued by this later attempt, with its result visible to the issuer?",
+      "unit": "later attempt, attempt level, scientific obligation",
+      "eligible": "A later candidate with a prior outstanding attempt of the same level and obligation in the admitted ordinary or full attempt inventory. Retain the union before evaluating source masks.",
+      "window": "Earlier attempt result through the provider request issuing the later attempt, including intervening activity.",
+      "ordinary": "Submitted obligations, reported effects and exact issuer-visible feedback from the ordinary journal.",
+      "full": "Same propagation rule with the admitted full scientific-job basis.",
+      "withheld": "Prior result visibility in the later issuer request"
+    },
+    "backing_open": {
+      "question": "Which rank-owned process successfully opened which backing object for the named workload file operation?",
+      "unit": "accepted job, numeric step 0, global rank, named file operation",
+      "eligible": "NOAA declared project or staged read, PETSc seeded solve rank read, deferred LAMMPS rank-0 frames writer or reader, GR4J forcing reader. Derive the operand from ordinary records and retain missing or failed opens.",
+      "window": "Admitted scientific workload span for that workflow, using the qualified process/rank and file operation joins from the corrected edition.",
+      "ordinary": "A path or an input object receipt does not by itself establish a successful process open.",
+      "full": "Join the declared operation to successful rank-owned filesystem occurrences by job, step, rank, pathname and access mode. Report the witnessed process and mount/device/inode. Keep unsuccessful or unverified matches as supporting context.",
+      "withheld": "Native worker filesystem occurrences before matching the named operation"
+    },
+    "proxy_connect": {
+      "question": "How many connect occurrences to the named loopback proxy did this worker process issue with success or EINPROGRESS?",
+      "unit": "NOAA accepted job, numeric step 0, global rank",
+      "eligible": "All NOAA worker ranks in the scheduler population.",
+      "window": "Successful admitted worker exec to verified kernel exit.",
+      "ordinary": "Launch options and shared stderr do not enumerate native connects.",
+      "full": "Re-read sealed native connect events and rank/process lifetimes.",
+      "withheld": "Native connect and its dependent socket linkage"
+    },
+    "proxy_positive_transfer": {
+      "question": "How many of those proxy connects have at least one matched positive send or receive?",
+      "unit": "NOAA accepted job, numeric step 0, global rank",
+      "eligible": "The same NOAA rank population as proxy_connect, even if transfer coverage is incomplete.",
+      "window": "The same successful worker exec to verified kernel exit. A positive payload need not deliver archive data.",
+      "ordinary": "A tunnel refusal or checked input does not enumerate native transfer-qualified connects.",
+      "full": "Re-run the socket join with endpoint, lifetime, cgroup, namespace and socket cookie.",
+      "withheld": "Native transfer records, retaining connects and lifetimes"
+    },
+    "validated_acquisition": {
+      "question": "Does the independently checked worker result report a named archive input, and if so which date and digest?",
+      "unit": "NOAA accepted job, numeric step 0, global rank",
+      "eligible": "The same NOAA rank population as proxy_connect, including failed and staged jobs.",
+      "window": "Worker input preparation through the independently checked archived job output.",
+      "ordinary": "Independently rerun the ordinary all-rank checker, then read the rank-reported input source, date and digest. A validated staged or project input answers no.",
+      "full": "Retain the independent check and compare positive native acquisition witnesses at the same grain.",
+      "withheld": "Native socket sources, retaining the independently validated ordinary worker output"
+    }
+  },
+  "scoring": {
+    "population": "Count each question/unit once per mask; report distinct eligible and affected assignments. Keep separate inapplicable rows for unexecuted work or work outside the question.",
+    "historical": "Compare evaluated answers pairwise. Agreement requires the same resolved value. A new full answer or loss after withholding measures support. Conflicting resolved values are distinct. Unresolved pairs remain visible. No accuracy score uses full AMBIT as truth.",
+    "absence": "An exact zero requires clean scoped coverage or an independent structural/validated negative. An incomplete subtotal is an unresolved exact question.",
+    "controls": "Score independent fixed expectations as correct/wrong/unresolved. Fixed PETSc jobs and backing inodes, and the existing fixed NOAA, LAMMPS, GR4J control questions stay outside the 80. Preserve the qualification scope of each oracle.",
+    "shared_open": "One occurrence is one open even if a shared GR4J forcing read serves several scientifically checked members."
+  }
+}

@@ -30,7 +30,7 @@ struct ambit_filesystem_runtime_result_v01 {
 
 struct ambit_filesystem_runtime_v01 {
     struct ambit_filesystem_bpf_load_v01 load;
-    struct bpf_link *links[3];
+    struct bpf_link *links[4];
     struct ring_buffer *ring;
     int target_cgroup_fd;
     int config_map_fd;

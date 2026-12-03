@@ -1,0 +1,66 @@
+\section{Introduction}
+
+% Declare the full-width float early so it can share a page with its first citation.
+\begin{figure*}[!b]
+  \centering
+  \BVerbatimInput[firstline=BEGINFIGURE,lastline=ENDFIGURE,
+    fontsize=\fontsize{8.5}{9}\selectfont]{../../docs/ambit/figures/noaa_motivation_routes_ascii.txt}
+  \caption{Input preparation and use in two NOAA trials from Block~05. Each row follows one date and rank across both jobs. When the job lacked project access (right), six copy processes and two download processes on the login node made \textbf{\emph{136 successful file opens}} during preparation. The login node prepared all eight inputs, yet \textbf{\emph{no rank opened a staged file}}. Each rank retrieved its observations through a proxy on its compute node.}
+  \label{fig:noaa-worker-mount}
+\end{figure*}
+
+To test a model of a physical system or interpret observations of that system, researchers often combine data preparation, computation, and validation in a scientific workflow in which the result of one calculation can guide the choice of the next.
+On high-performance computing (HPC) systems, researchers can delegate the choice of inputs and the sequence of calculations to a large language model (LLM) agent, as in the framework of Yin et al.~\cite{yin2026agentichpc}.
+An agent can invoke a program on a login node to prepare inputs and submit a calculation as a batch job, while a scheduler such as Slurm~\cite{yoo2003slurm} allocates compute nodes to execute the job.
+Because site operators can grant different permissions on login and compute nodes, an application running in a job may lack access to a file or service used to prepare its inputs.
+For instance, at the University of Maryland~\cite{umdclusterpolicies}, compute nodes cannot reach Internet services outside the campus network, so users must download inputs from those services on a login node.
+
+The same site policy can govern a workflow whether a fixed script or an LLM agent directs its execution.
+While a fixed script prescribes the next operation for a given input and system state, an LLM agent can select different sequences of operations on successive trials with identical inputs, as Mehta~\cite{mehta2026consistency} observed.
+If a site withdraws a permission from processes in a job, the agent may invoke a program on a node that retains access or select a computational method that uses a different resource.
+Either choice can preserve the scientific result while changing where the workflow transfers data or performs a calculation.
+
+To illustrate this effect, we compare two trials from our evaluation of the same agent-controlled workflow (Fig.~\ref{fig:noaa-worker-mount}), with the only policy difference being whether the job could read a shared project directory.
+For each day from 1 to 8~May 2023, the workflow calculated the sea-surface temperature anomaly for a region of the North Atlantic, expressed as the departure from the long-term average for that time of year.
+Each daily calculation used one file from the dataset of Huang et al.~\cite{huang2020oisst}, distributed by the U.S. National Oceanic and Atmospheric Administration (NOAA).
+Slurm's \texttt{srun}~\cite{schedmdsrun} launched eight tasks per job, and each task used its assigned number, i.e., its rank, to select one day's file.
+The compute nodes could reach the NOAA archive in both trials. With project access (Fig.~\ref{fig:noaa-worker-mount}, left), the ranks obtained all eight inputs without preparation on the login node. Six opened their assigned project files and the other two downloaded theirs from the archive.
+
+When the job lacked access to the project directory (Fig.~\ref{fig:noaa-worker-mount}, right), the agent placed all eight inputs in a separate directory that the job could read.
+% Block 05 history/route-figure.json, RM217/D: logical_copy_bytes = 9061713 for six completed login copies.
+On the login node, it \textbf{\emph{copied six project files totaling 9.06~MB}} and \textbf{\emph{downloaded the remaining two files from NOAA}}.
+To submit the job, the agent had to specify where the application would find each file.
+In both trials, the \emph{agent harness} checked these locations before forwarding a request to Slurm.\footnote{An agent harness runs the model's tools and returns their results, including submission errors (Grace et al.~\cite{grace2026agentevals}).}
+The first request failed this check because it identified the files by their login-node paths.
+Although correcting those paths would have allowed the job to use all eight prepared files, the agent resubmitted with a NOAA archive URL for each date.
+
+Every compute rank consequently downloaded its assigned observations without opening a staged file.
+In each trial, rank~0 calculated the temperature anomaly for 1~May 2023 (Fig.~\ref{fig:noaa-worker-mount}).
+With access to the project directory, it read that day's observations from the shared file. Without that access, a proxy on the compute node relayed the same observations from the NOAA archive to the rank over a socket.
+Under unchanged network permissions, the compute ranks made \textbf{\emph{four times as many archive downloads}} when the job lacked project access (eight versus two).
+The traces \textbf{\emph{recorded 1,341 kernel receive events on two proxy connections in the first job}} and \textbf{\emph{5,527 kernel receive events on eight proxy connections in the second}}. Both jobs correctly calculated the temperature anomaly for every date.
+
+Removing the job's access to the shared directory reduced the number of distinct project files opened by the compute ranks \textbf{\emph{from six to zero}}. Across the workflow, \textbf{\emph{reads of all six project files moved to the login node}}, and those same six inputs accounted for every additional archive download on the compute nodes.
+Although the permission change prevented the ranks from reading the project files directly, it left both the staged copies and the archive available.
+The additional downloads therefore reflected the agent's \emph{choice between two permitted sources}.
+
+The choice of source in Fig.~\ref{fig:noaa-worker-mount} thus links a policy governing access to the project directory to the compute ranks' use of the network, even though their network permissions were identical in both trials.
+More generally, when a site narrows one access permission for processes in a Slurm job, the central question is \textbf{how the routes an agent selects to achieve the same scientific objective differ in their use of the affected resource and of resources whose access rules remain unchanged}.
+These routes may differ in which processes perform an operation and at which stage of the workflow, in how often that operation occurs, or in the operations used to accomplish the same step.
+
+For a site operator deciding whether to adopt a narrower job permission, these differences provide a basis for assessing whether the policy confines resource access to the intended processes while preserving the workflow's ability to produce a valid scientific result.
+This assessment is further complicated by the fact that an agent can select different routes even when the scientific objective, inputs, model configuration, and permissions remain the same.
+While the policy determines which operations processes in a Slurm job are permitted to perform, a decision the agent makes at any stage of the workflow can affect which resources processes access during that stage and in subsequent stages.
+\textbf{In this paper, we quantify how changing one permission governing a Slurm job's access to a resource affects both the extent and the distribution of resource use across the workflow.}
+%We follow the same scientific input or calculation through the routes the agent selects under each policy, attributing the operations that serve it to the processes that perform them at each stage.
+%This attribution lets us measure a shift between stages even when the total number of operations on a resource remains unchanged, while allowing us to quantify a decrease in the use of one resource alongside an increase in the use of another and establish when both changes arise from different ways of accomplishing the same scientific step.
+
+By following the same scientific input or calculation through the routes the agent selects under each policy, we attribute the operations that serve it to the processes that perform them at each stage, which in turn, lets us measure a shift between stages even when the total number of operations on a resource remains unchanged, and quantify a decrease in the use of one resource alongside an increase in the use of another and establish when both changes arise from different ways of accomplishing the same scientific step to establish when both changes arise from different ways of accomplishing the same scientific step.
+
+To support this quantification, we developed \textbf{AMBIT}, a measurement system that observes execution on the login and compute nodes and attributes resource operations to the agent actions that initiated them.
+AMBIT observes the processes that prepare inputs on the login node and links an agent's submission action to the job that Slurm accepts.
+Because Slurm launches the job's tasks on separate hosts, AMBIT uses a passive plugin in Slurm's task-launch interface (SPANK) to associate each task's job, step, and rank with its local process identifier.
+Using this association, AMBIT attributes individual operations observed by the kernel to the process and rank that issued them, identifies the resource involved, and records the outcome.
+Thus, for a single input acquisition in Fig.~\ref{fig:noaa-worker-mount}, AMBIT can trace the 625 receive operations on rank~0's connection to the node-local proxy back to the calculation for 1~May.
+By relating these observations to preparation on the login node, AMBIT can determine, for each scientific input, which processes acquired it, which ranks accessed it, and how often each operation occurred.
+We can therefore quantify the shift in work for the same scientific step by measuring how many more or fewer operations each workflow stage performs on each resource under the revised policy.

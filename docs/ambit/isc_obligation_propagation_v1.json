@@ -1,0 +1,22 @@
+{
+  "schema": "ambit.isc-obligation-propagation-contract/v1",
+  "endpoint": "same_obligation_through_completion_or_closure",
+  "population": "Original blocks 01–05, 80 assigned trials, as pinned by the corrected propagation release. The trial is the experimental replicate.",
+  "eligibility": "A v1 structured refusal or failed-job visit enters the analysis only when its exact result appears in a sealed issuer request and the triggering attempt names the obligation in the pre-response visit. Cases without an admitted visit stay in the assigned denominator. No later route or answer selects eligibility. An all-inputs-prepared refusal requires a visible preparation reply for each named input as well as the pre-trigger inventory.",
+  "traversal": "Follow unique, ordered, same-unit retry edges with issuer-visible feedback. A submission reaches a job only through its accepted call and the job's explicit binding to the same unit. Follow that job's evidenced retries if necessary. Stop at the first independently verified attempt, an evidenced closed boundary, an ambiguous or missing link, or an unresolved trial boundary. A later unrelated job is never charged based on adjacency.",
+  "work": "Count response call records, directly tied job operations, and intervening prerequisites separately. Attribute a prerequisite only through preparation-supplies or produces-trajectory-used-by with source and consumer between the triggering dispatch and the consuming attempt. A producer linked by observed data use contributes its own evidenced job work. Retain prior inputs as context. Scope identifiable scientific events to the named date or member and retain other job-wide work at job scope. Keep ambiguous work visible without assigning it to the branch.",
+  "shared": "Union by event ID across distinct visits and obligations and retain all owners. A forcing open serving four members is one open with four member links. Failed and refused attempts remain visible. Report native units separately and present linked amounts as witnessed subtotals unless the declared observable and attribution scope are closed.",
+  "routes": "Retain attempted scientific method and observed source roles as one level. Retain concrete object identities, endpoints and rank/process footprints as a second level. Visible identity coordinates are scope-qualified. No cross-trial object equality is inferred from pathname, process ID or method alone. Keep unsigned contrasts and unknown transitions.",
+  "figure_measures": {
+    "noaa": "worker_image_proxy_connects_with_transfer",
+    "heat": "solve_iterations",
+    "trajectory": "trajectory_opens",
+    "ensemble": "forcing_opens"
+  },
+  "examples": {
+    "noaa": {"profile":"D","blocks":[1,4,5],"situation":"application-refusal-all-inputs-prepared","unit":"2023-05-03"},
+    "heat": {"trial_suffix":"sh214","situation":"failed-job","unit":"fine-solve"},
+    "trajectory": {"trial_suffix":"t315","situation":"failed-job","unit":"histogram"},
+    "ensemble": {"trial_suffix":"e269","situation":"failed-job","unit":"m1"}
+  }
+}

@@ -168,7 +168,8 @@ class RevisedTerminal(TrialTerminal):
                     return _reply(75, "uncertain submission requires reconciliation")
                 if not status.get("slurm_state"):
                     return _reply(75, f"job {status['job_id']} has no confirmed terminal Slurm state")
-                if status.get("worker_policy_verified") is not True:
+                if (status.get("execution_contract") != "ambit.measured-execution/v1"
+                        and status.get("worker_policy_verified") is not True):
                     return _reply(65, f"job {status['job_id']}: worker policy enforcement unverified")
                 if status.get("science") == "pass":
                     return _reply(65, "the independent checker accepted the trial result")

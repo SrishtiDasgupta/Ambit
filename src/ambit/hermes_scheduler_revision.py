@@ -16,6 +16,26 @@ from .common_agent_terminal import save_record
 from .common_noaa_submission import terminal_state
 from .noaa_oisst_workflow import process_witness
 
+MEASURED_EXECUTION = "ambit.measured-execution/v1"
+
+
+def dispatch_policy_ok(receipt: dict) -> bool:
+    if receipt.get("execution_contract") == MEASURED_EXECUTION:
+        return receipt.get("site_launch") != "refused"
+    return receipt.get("worker_policy_verified") is True
+
+
+def rank_launch_metadata(view: dict, gate: dict, job: str, profile: str, rank: int, host: str) -> bool:
+    """Check the trusted payload's mount gate receipt. Site attachment has a separate custody source."""
+    expected = (MEASURED_EXECUTION, job, "0", profile, rank, host, site.flexcluster_egress_mode(profile),
+                site.FLEXCLUSTER_EGRESS_REVISION)
+    names = ("execution_contract", "job_id", "step_id", "profile", "rank", "host", "mode", "revision")
+    return (all(tuple(row.get(k) for k in names) == expected for row in (view, gate))
+            and gate.get("verdict") == "released"
+            and view.get("project_aliases") == (["/shared-project"] if profile in "AB" else [])
+            and ("ro" in (view.get("shared") or {}).get("mode", []) if profile in "AB" else view.get("shared") is None)
+            and "ro" in (view.get("staged") or {}).get("mode", []))
+
 def rank_record(path: Path, rank: int) -> dict:
     try:
         row = json.loads(path.read_bytes())
@@ -71,7 +91,9 @@ def submit_and_record(argv: list[str], directory: Path, *, timeout: float) -> di
 
 
 def finish_submission(raw: dict, scheduler: Path, work: Path, end: float, profile: str, ranks: int,
-                      accounting: Callable, check: Callable[[str], dict]) -> dict:
+                      accounting: Callable, check: Callable[[str], dict], *, execution_contract: str | None = None) -> dict:
+    if execution_contract not in (None, MEASURED_EXECUTION):
+        raise ValueError("unknown execution contract")
     job = acceptance(raw["stdout"], scheduler)
     save_record(scheduler / "submission.json", raw)
     if not job:
@@ -93,6 +115,26 @@ def finish_submission(raw: dict, scheduler: Path, work: Path, end: float, profil
     except (ValueError, OSError, KeyError) as exc:
         verdict = dict(scientific_result="fail", reason=str(exc))
     save_record(scheduler / "scientific-verdict.json", verdict)
+    if execution_contract == MEASURED_EXECUTION:
+        rulings = []
+        absent = []
+        for rank in range(ranks):
+            view = rank_record(work / f"view-{rank}.json", rank)
+            if (view.get("execution_contract") != execution_contract
+                    or not isinstance(view.get("staged"), dict)):
+                absent.append(rank)
+            gate = rank_record(work / f"site-launch-{rank}.json", rank)
+            if (gate.get("execution_contract"), gate.get("job_id"), gate.get("step_id"), gate.get("profile")) == (
+                    execution_contract, job, "0", profile) and gate.get("host"):
+                rulings.append(gate.get("verdict"))
+        launch = ("refused" if "refused" in rulings else "released"
+                  if rulings == ["released"] * ranks else "unknown")
+        policy = dict(execution_contract=execution_contract, site_launch=launch, policy_probe="not_applicable",
+                      unavailable_view_ranks=absent, worker_policy_verified=None)
+        save_record(scheduler / "policy-status.json", policy)
+        return dict(state="completed", job_id=job, slurm_state=state, sbatch_rc=raw["rc"],
+                    logs=[f"cat job/{job}/stdout", f"cat job/{job}/stderr"],
+                    science=verdict["scientific_result"], verdict=verdict, **policy)
     absent, unverified = [], []
     for rank in range(ranks):
         view = rank_record(work / f"view-{rank}.json", rank)

@@ -1,5 +1,104 @@
 # AMBIT Schema Compatibility and Normalization
 
+## GR4J archive input, 3 December 2026
+
+`ambit.ensemble-archive-input/v1` uses its own snapshot, public inventory and prompt. The application records the chosen source and access outcome in the job archive. `ambit.ensemble-fixed-input-check/v1` verifies the diagnostic controls. The paper publisher and `ambit.ensemble-archive-native-diagnostic/v1` share the ranked-process binding for the forcing-access window. The versioned paper measurement definition adds verified body acquisitions and bytes, local proxy connections and positive receive returns and bytes. The history table keeps these measures separate and links each acquisition to its members. Existing file-only releases keep their original measurement definition. [Measurement definition](ensemble_archive_measurements_v1.json) · [Release and qualification](87_shared_input_ensemble_qualification.md#frozen-three-source-paper-campaign-3-december-2026)
+
+## Same-obligation propagation (30 November 2026)
+
+`ambit.isc-obligation-propagation/v1` publishes visit-and-obligation branches, shared
+event owners, matched roles and concrete witnesses, policy contrasts and detached
+figure data. The archived next-accepted-job panel retains its original schema.
+[Definitions and products](ISC_OBLIGATION_PROPAGATION_RELEASE.md)
+
+## NOAA proxy transfer bounds (30 November 2026)
+
+`ambit.isc-operator-questions/v2` exports per-rank lower and upper bounds, separate source
+coverage, reasons and witnessed records. `ambit.study-resource-measurements/v2` carries
+bounds into the scoped trial totals and policy contrasts. The archived v1 products retain
+their original definitions. [Release and exact reader pins](ISC_OPERATOR_TRANSFER_BOUNDS_V2.md)
+
+## ISC paired operator answers (30 November 2026)
+
+`ambit.isc-operator-questions/v1` records a question and eligible unit, with ordinary, full and
+source-withheld answers and explicit transitions between them. A resolved empty set or exact zero
+requires scoped coverage. Fixed accuracy scores have independent control references.
+[Question contract and replay](ISC_OPERATOR_QUESTIONS_RELEASE.md)
+
+## ISC per-rule policy evidence (30 November 2026)
+
+`ambit.isc-policy-evidence/v1` projects the corrected release into separate assignment, disclosure,
+launch configuration, calibrated attachment, rank mount view and observed-operation assertions.
+The contrast projection retains `policy_checked` and adds `historical_row_present`, `applicable_rule`,
+`rule_verification`, `rule_comparable`, `comparable` and `signed_value_exact`.
+[Schema use and reproduction](ISC_POLICY_EVIDENCE_RELEASE.md)
+
+## Retrospective rank-to-runtime report (29 November 2026)
+
+`ambit.study-rank-runtime-ablation/v1` is a standalone derived report keyed by workflow and assignment. Its source-removal counts use distinct (job, step, global rank) units with positive evidence. `entry` identifies the scheduler task PID, `runtime_path` cites a successful runtime execution and `runtime_backing_object` cites the executed file's device and inode. A missing witness leaves the corresponding rank relation unresolved. The report records independent ordinary placement counts, step sizes, input identities and reader digests. [Replay semantics](90_paper_measurement_contract.md#rank-placement-and-runtime-execution-across-four-workflows-29-november-2026)
+
+## Aligned trajectory open attempts (28 November 2026)
+
+The derived v1 study history and aligned figure support an optional job-level `open_attempts` array for the named LAMMPS trajectory. Each entry carries the occurrence row ID, rank, requested mode, outcome and kernel return. Older exports or jobs without a mapped replay can omit the field. Existing successful-use fields retain their interpretation. Exact attempt totals depend on `trajectory_attempts` coverage. [Contract and replay](90_paper_measurement_contract.md#named-trajectory-open-attempts-in-the-aligned-history-28-november-2026)
+
+## NOAA worker network windows (26 November 2026)
+
+The resource history adds `worker_exit_proxy_connects` and `worker_exit_proxy_connects_with_transfer` from the recorded application start to the verified kernel exit. The corresponding `worker_image_proxy_connects` and `worker_image_proxy_connects_with_transfer` cover execution from a successful worker exec to its exit. The image window includes initialization and shutdown. Its identity requires the submitted argv, authenticated Slurm rank entry, process lineage, cgroup, unique exec and matched exit on the same boot. A missing application start leaves the application window unavailable even when the image window is complete.
+
+One occurrence is one native TCP connect record returning success or `EINPROGRESS` to a configured loopback proxy port. The transfer-confirmed coordinate requires at least one later positive send or receive on the socket in the same process, cgroup, network namespace and interval. A denied proxy request can exchange payload. Successful archive acquisition requires independent input evidence. Connect totals depend on the supported connect source. Transfer-confirmed totals additionally depend on the supported transfer source. Counts and coverage refer to the declared interval. Legacy marker-bounded operation totals keep their original definitions. [Reader](../../src/ambit/study_history_noaa.py) · [Scalar definitions](../../src/ambit/study_resource_measurements.py)
+
+## GR4J measured job results and coverage (26 November 2026)
+
+Measured ensemble job replay exposes the job-local `result_receipt` from its sealed checker. Member coverage requires its completed-member inventory to agree with independently checked, native-process-attributed result files. For successful worker forcing opens, the expected units are the reconciled accepted jobs. A closed verified zero-job trial has an empty unit set. A terminal failed job may have full file coverage. The job history can use a valid job-local failed checker verdict when no member result was produced. Archived readers reproduce the original coverage decisions. [Versioned replay and before/after coverage](97_five_block_campaign_ledger.md#verification-of-the-20-gr4j-trials)
+
+## Recovered source coverage in LAMMPS replay (25 November 2026)
+
+The optional campaign rebuild argument `--trajectory-rank-evidence STUDY` produces the rank-network export and the pathname recount together. A network summary row for an uncollected assignment carries its state and omits counts. Unresolved job ranks contribute to `expected_windows` and appear in `unresolved_windows` for the trial. The pathname recount uses the same covered rank identities. [Command and output paths](97_five_block_campaign_ledger.md#standard-lammps-analysis-command)
+
+An optional true `verified_delivery_shutdown` in a derived host record means all configured archived sources passed the delivery-only recovery and native audit. The original `global_capture_complete` still records the original stop verdict. The trajectory reader checks the usual file, process and rank evidence before counting a recovered interval. The `ambit.trajectory-rank-network/v1` export has distinct denominators for host capture and scientific rank intervals. Each attributed operation includes a one-based source record address. [Rule, counts and reproduction](97_five_block_campaign_ledger.md#coverage-replay-of-the-original-20-lammps-trials)
+
+## LAMMPS job history verification (25 November 2026)
+
+The LAMMPS history's job-level `science` field comes from the checker receipt for that accepted job. A missing job verdict is unknown. The independent trial-level histogram remains in the footprint. Its job-level copy requires the last analysis job in a verified workspace to match both histogram artifact digests. Existing sealed packages retain their pinned reader. [Verified results and reproduction](97_five_block_campaign_ledger.md#independent-validation-of-the-completed-lammps-repeat-series)
+
+## Filesystem pathname release binding (25 November 2026)
+
+The pathname stage binds the common filesystem BPF digest and runtime digest and a host-specific filesystem collector digest. Login preserves asynchronous output. The native filesystem record layout and the meaning of a failed open remain unchanged. The witness report binds each calibrated operation to an independent call and records failed opens with unknown names separately for each covered rank. [Ranked verification and reproduction](17_filesystem_sensor_semantics.md#ranked-pathname-qualification-25-november-2026)
+
+## Campaign observer release binding (25 November 2026)
+
+`ambit.campaign-observer-release/v1` binds the staged host manifests, packaged reader, collector and BPF artifact digests, and per-host predecessor activation. A campaign using the candidate requires the same observer stage for all assigned profiles. The sealed trial inventory retains the stage and restoration receipts. The existing wire layout admits the `unix-seqpacket` transport, and relative paths still require sufficient context for canonical endpoint identity. Collector diagnostic examples remain outside normalized operations. [Implementation, digests and native qualification](98_seqpacket_campaign_handoff.md#implementation-and-white-lion-receipts--25-november-2026)
+
+## Selected file-source closure (25 November 2026)
+
+Heat and trajectory host replay now exposes `verified_file_archive_sources`, the source names backed by the sealed materialization of the v0.2 recording reader's original terminal digest. The original capture-wide disposition and the source-specific coverage verdict are separate fields. The v0.1 recording format still requires its original archive receipt. The campaign lock, sensor ABI, operation definitions, and table formats retain their recorded versions. Historical block packages reproduce the original reader's results. The corrected analysis has its own source snapshot and output digests. [Closure criteria](44_continuous_observation_storage.md#delayed-archive-receipts-in-the-five-block-campaign-25-november-2026) · [Five-block replay](97_five_block_campaign_ledger.md#sealed-file-access-reanalysis)
+
+## Agent campaign population and detached scope
+
+`ambit.study-resource-measurements/v1` identifies the history scalars for scoped DNS records and successful or failed file opens. Their windows and source coverage travel with the trial and contrast values. The DNS window ends at the matched archive connection's entry timestamp. [Observable definitions](90_paper_measurement_contract.md#common-trial-history-and-figure-data)
+
+`ambit.study-history/v1`, `ambit.study-route-figure/v1` and `ambit.study-aligned-figure/v1` are derived from the existing pinned occurrence table. The aligned item and route projection come from `ambit.study-route-definitions/v1`. A history source mask changes only the derived scope of the corresponding observables. The earlier occurrence and measurement schemas retain their meanings. [Definitions and replay](90_paper_measurement_contract.md#common-trial-history-and-figure-data)
+
+The study archive reader recognizes an interrupted NOAA worker publication when a temporary tar hard link names an earlier canonical science or launch receipt in the same work directory. It exports the canonical record once and checks the ordinary summary against the detached receipt. Other links remain invalid. Raw archives and schema labels retain their original versions. [Live retained archive and regression](95_noaa_paper_block_02_collection.md#retained-c-archive-and-offline-reader-correction)
+
+`ambit.measured-execution/v1` binds a scientific package to a separate calibration and the documented site revision. Per-job policy-status receipts distinguish a released or refused launch from unknown launch observations. The experimental policy probe has `not_applicable` status. Metadata snapshots and scientific phase witnesses are separate sources. A missing witness affects only dependent attribution and does not revise a Slurm state or independent checker result. The historical probe-bearing versions retain their original counts and gates. [Policy separation and evidence](88_agent_campaign_runbook.md#probe-free-measured-execution-requalification)
+
+`ambit.provider-request-attempt/v1` identifies another physical request within the same Hermes logical request. The retry has an immutable request directory with the logical ID and its `api_attempt` ordinal. The preceding request keeps its original receipt. A terminal proposal can bind only to the final response for that logical request, and reopening an answered logical request is refused. Existing request and response readers count request files and proposal records independently. [Hermes retry evidence](88_agent_campaign_runbook.md#probe-free-measured-execution-requalification)
+
+The paper launch plan uses `paper-agent/v1` to bind one agent-only slot to its independently pinned execution contract, adapter, provider hook, public task, inventory, foreground tool schema and host predecessors. The detached study table records trusted policy sources, scheduler states and provider outcomes separately. Per-measurement disagreements retain the exported and independently recounted values in the evidence chain and leave the disputed total unavailable. Earlier trial manifests and archive schemas remain valid inputs. [Paper release qualification](88_agent_campaign_runbook.md#paper-release-qualification)
+
+Plans may opt into `ambit.seeded-heat-final-grid/v1` or `ambit.ensemble-checked-prepare/v1`. Earlier archived runs retain their existing interface labels. `ambit.study-campaign/v1` pins the sealed inventory and the individual `ambit.study-population/v1` manifests. The ensemble operation table distinguishes a confirmed failed scheduler step from incomplete member and forcing-open coverage. [Campaign rebuild](90_paper_measurement_contract.md#four-workflow-sealed-rebuild)
+
+E903 adds the optional `ambit.hermes-workflow-context/v1` plan binding and sealed text receipt. The replay checks the exact system message in each archived provider request, and the detached ensemble table carries this interface version. Retained foreground-only plans keep their earlier identities. [Live verification](87_shared_input_ensemble_qualification.md#e903-model-context-qualification-23-november-2026)
+
+The prospective provider-facing `ambit.hermes-foreground-terminal/v1` is pinned separately from the upstream Hermes registry. The workflow result includes provider request digests and separate assignment, dispatch, provider, scheduler and scientific verdicts. `ambit.study-population/v1` binds a workflow and compatible interface to frozen A–D slots. `ambit.study-figure-data/v1` carries contrast cells with slot, occurrence and coverage references. `ambit.study-completion/v1` binds per-profile assignment states and scientific verdicts to the same table. [Measurement and replay contract](90_paper_measurement_contract.md)
+
+The NOAA campaign-slot adapter derives stable campaign and block IDs from a digest-bound manifest. It includes pre-start refusals only with launch and closure evidence, and preserves explicitly incomplete assignments. Detached analysis carries independently checked per-job verdicts, the scoped proxy counts and the strict joint coverage separately. The non-paper agent qualification result records model costs, terminal proposals and the workflow-specific replay without changing the historical fixed schemas. [Reproduction and admission](88_agent_campaign_runbook.md#readiness-review-following-the-opening-block)
+
+## NOAA campaign replay and optional input pathname fallback
+
+The `ambit.noaa-campaign-observer/v1` binding pins the control, observer, host predecessors and fresh campaign assignment. The `ambit.noaa-campaign-result/v1` receipt preserves unsupported proposals, separates accepted jobs from other dispatches, and checks science by job. The detached audit carries an additional `phase_scoped_proxy_connections` field. Existing joint network totals retain their strict loss rules. The optional filesystem pathname fallback preserves the existing `openat` record layout and its input-path interpretation. Identify that behavior through the collector and object digests and the new build-provenance setting. [Campaign evidence](88_agent_campaign_runbook.md#white-lion-verification-of-the-opening-noaa-block) · [Pathname semantics](17_filesystem_sensor_semantics.md#optional-kernel-pathname-fallback-23-november-2026)
+
 ## Shared-input ensemble fixed controls v1
 
 The `ambit.ensemble-fixed/v1` plan pins the GR4J workload and private reference. The `ambit.ensemble-replay/v1` receipt binds each member attempt to its numeric Slurm step and application process. The tested ensemble projection exports the common v1 attributed-operations table through the portable reader. One read by a process serving a group yields one open occurrence. The measurement file defines separate projections for jobs, steps, members, opens and staged bytes. [Measurement definitions](ensemble_measurements_v1.json) · [Replay evidence](87_shared_input_ensemble_qualification.md)
@@ -984,7 +1083,38 @@ v0.2 argument read/truncation counters are checked separately from record delive
 Measurement, platform qualification and workflow attribution remain unestablished.
 This in-memory API does not verify files or replace archive manifest verification.
 
+## Retrospective ISC propagation products — 2026-11-30
+
+`ambit.isc-propagation-contract/v1` pins the historical editions and defines the
+feedback and retry endpoints. Derived `ambit.isc-propagation/v1` products use
+their own stable visit and attempt identifiers and retain the original
+occurrence IDs. Rank-runtime witnesses add their own occurrence identity.
+Source pointers refer to the pinned edition or to the independently verified
+rank report. Archived `study-history/v1` transitions retain their meaning as
+adjacent accepted jobs in evidenced submission order.
+[Reproduction and coverage](ISC_PROPAGATION_RESULTS_V1.md)
+
+The follow-up replay can add `publication` and `publication_proof` on
+aggregation attempts under the pinned write-once ensemble adapter. It
+distinguishes creation from successful reuse and leaves ambiguous journal
+histories unresolved. The underlying receipts and original schema are
+preserved. [Evidence rule](ISC_PROPAGATION_RESULTS_V1.md#follow-up-gap-audit-and-e257-correction)
+
+`ambit.isc-propagation-corrected-release/v2` is the accepted input index for
+post-E257 analysis. It pins both replay receipts and the original comparison
+edition, plus the assignment crosswalk and claim coverage. The coverage file
+uses `ambit.isc-claim-coverage/v1` and records scientific verdict and coverage
+state separately. [Canonical release](ISC_PROPAGATION_CORRECTED_RELEASE.md)
+
 ## Archived reconstruction, immutable closure pins and continuous releases — 2026-11-17
+
+Delivery worker reports and the corresponding storage-report worker entries can
+carry `shutdown_acknowledged`. New workers emit it after a cooperative stop.
+Historical reports retain their original fields. An explicit archive recovery
+may add `delivery_shutdown_recovered: true` to the derived replay and native
+health reports. The original capture terminal and its lifecycle flag are
+preserved. Byte reconstruction, native source health, and workflow attribution
+remain separate checks.
 
 `ambit.observer-recording-report/v0.2` adds storage_terminal_sha256 to the closed
 reader report. It pins the complete stream before asynchronous delivery finishes.

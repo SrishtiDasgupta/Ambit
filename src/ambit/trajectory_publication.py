@@ -23,6 +23,7 @@ def independent(root: Path, cases: list) -> dict:
     for r in cases:
         jobs=[]
         steps=[]
+        unknown_accounting=[]
         frame_bytes=None
         if (root/(r["case"]+"-records.tar.gz")).exists():
             _,members=_ordinary(root,r["case"],allow_incomplete=True)
@@ -33,14 +34,18 @@ def independent(root: Path, cases: list) -> dict:
                 if job in jobs:
                     raise ValueError("duplicate accepted job")
                 jobs.append(job)
-                acct=json.loads(members[name.replace("accepted.json","accounting.json")])
+                acct=json.loads(members.get(name.replace("accepted.json","accounting.json"),b"{}"))
+                if acct.get("rc") != 0:
+                    unknown_accounting.append(job)
+                    continue
                 for line in acct["stdout"].splitlines():
                     fields=line.split("|")
                     if fields[0].startswith(job+".") and fields[0].partition(".")[2].isdecimal():
                         steps.append(fields[0])
             if "ordinary-summary.json" in members:
                 frame_bytes=len(members.get("output/frames.dump",b""))
-        result[r["case"]]=dict(jobs=sorted(jobs),steps=sorted(steps),bytes=frame_bytes,opens=[])
+        result[r["case"]]=dict(jobs=sorted(jobs),steps=sorted(steps),bytes=frame_bytes,opens=[],
+                               unknown_accounting=sorted(unknown_accounting))
     plan=read(root/"plan.json")
     for h in HOSTS[1:]:
         _,stream,_,_,_=closed_host(root,h,plan)
@@ -60,8 +65,8 @@ def independent(root: Path, cases: list) -> dict:
     return result
 
 
-def publish(root: Path, dest: Path) -> dict:
-    replay=recount(root)
+def publish(root: Path, dest: Path, *, live: bool = False) -> dict:
+    replay=recount(root,live=live)
     independent_counts=independent(root,replay["cases"])
     spec=Path(__file__).resolve().parents[2]/"docs/ambit/trajectory_measurements_v1.json"
     def save(path,data):
@@ -73,7 +78,8 @@ def publish(root: Path, dest: Path) -> dict:
         ranks.mkdir()
         for r in replay["cases"]:
             save(ranks/(r["case"]+".json"),dict(assignment=r["assignment"],jobs=r["jobs"]))
-        export(root,output,replay,spec,(dest/"qualification.json").resolve().relative_to(root.parent.resolve()).as_posix())
+        export(root,output,replay,spec,(dest/"qualification.json").resolve().relative_to(root.parent.resolve()).as_posix(),
+               live=live)
         with TemporaryDirectory() as td:
             detached=Path(td)
             pkg=detached/"src/ambit"
@@ -103,10 +109,17 @@ runpy.run_module('src.ambit.attributed_operations',run_name='__main__')"""
             raw=independent_counts[name]
             counted=[ops[k] for k in m["trajectory_opens"]["row_ids"]]
             addresses=sorted([o["process"]["host"],o["target"]["record"],o["job"],o["rank"],o["mode"]] for o in counted)
-            agreement=(m["jobs"]["union"]==raw["jobs"] and m["steps"]["union"]==raw["steps"] and
-                       sorted(raw["opens"])==addresses and
-                       (m["frame_bytes"]["total"]==raw["bytes"] if r["workspace_complete"] else m["frame_bytes"]["total"] is None))
-            checks[name]=dict(agreement=agreement,independent=raw,detached={k:v["total"] for k,v in m.items()},
+            pairs = {"jobs": (m["jobs"]["union"], raw["jobs"]),
+                     "steps": (m["steps"]["union"], raw["steps"]),
+                     "trajectory_opens": (addresses, sorted(raw["opens"]))}
+            if r["workspace_complete"]:
+                pairs["frame_bytes"] = (m["frame_bytes"]["total"], raw["bytes"])
+            disagreements = {key: dict(exported=left, independent=right)
+                             for key, (left, right) in pairs.items() if left != right}
+            if "trajectory_opens" in disagreements:
+                disagreements["trajectory_attempts"] = disagreements["trajectory_opens"]
+            checks[name]=dict(agreement=not disagreements,disagreements=disagreements,
+                              independent=raw,detached={k:v["total"] for k,v in m.items()},
                               observed_subtotals={k:v["subtotal"] for k,v in m.items()})
         outcome=dict(schema="ambit.trajectory-admission/v1",qualified=replay["passed"] and all(c["agreement"] for c in checks.values()),
                      workflow=replay["workflow"],plan_sha256=replay["plan_sha256"],checks=checks,
@@ -120,5 +133,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run",type=Path)
     parser.add_argument("--output",required=True,type=Path)
+    parser.add_argument("--live",action="store_true")
     args=parser.parse_args()
-    print(json.dumps(publish(args.run,args.output)))
+    print(json.dumps(publish(args.run,args.output,live=args.live)))

@@ -17,25 +17,30 @@ from .worker_profile_replay import HOSTS, _open_receipt
 REQUIRED_SOURCES=("filesystem","success","process")
 
 
-def selected_closure(terminal: dict, sources: dict) -> bool:
-    """Check the terminal and archive identities for every source used in the file measurement."""
+def selected_closure(terminal: dict, sources: dict, *, verified_replay: tuple | list = (),
+                     required_sources: tuple = REQUIRED_SOURCES) -> bool:
+    """Check terminal and archive identity for each source used by the observable."""
     storage=terminal["storage"]
     if not (terminal["raw_sources_finalized"] and terminal["setup_ready"] and not terminal["budget_exceeded"]
             and terminal["stop_reason"]=="requested" and not terminal["errors"] and not terminal["collector_failures"]
-            and not storage["errors"] and storage["archive_publication_complete_for_closed_streams"]):
+            and not storage["errors"]):
         return False
-    for source in REQUIRED_SOURCES:
+    for source in required_sources:
         native=sources[source]
-        archive=storage["archive_terminal_receipts"].get(source,{})
+        archive=storage["archive_terminal_receipts"].get(source)
         reader=storage["recording_readers"].get(source,{})
-        if (terminal["collector_exit_codes"].get(source)!=0 or reader.get("returncode")!=0 or reader.get("forced") is not False
-                or archive.get("stream_id")!=native["stream_id"] or archive.get("terminal_sha256")!=native["archive_terminal_sha256"]):
+        if terminal["collector_exit_codes"].get(source)!=0 or reader.get("returncode")!=0 or reader.get("forced") is not False:
+            return False
+        if archive is not None and (archive.get("stream_id")!=native["stream_id"]
+                                    or archive.get("terminal_sha256")!=native["archive_terminal_sha256"]):
+            return False
+        if source not in verified_replay and (archive is None or not storage["archive_publication_complete_for_closed_streams"]):
             return False
     return True
 
 
 def file_host(root: Path, host: str, plan: dict) -> tuple:
-    original=closed_host(root,host,plan)
+    original=closed_host(root,host,plan,verify_file_archive=True)
     meta=original[0]
     receipt=read(root/"sealed-inputs"/(host+".json"))
     terminal=receipt["audit"]["capture_terminal"]
@@ -46,7 +51,8 @@ def file_host(root: Path, host: str, plan: dict) -> tuple:
     # An incompletely closed network collector does not supply any input to the filesystem join.
     # Keep its original global disposition and require separate durable terminals for each selected source.
     meta["selected_source_checks"]={**{k:v for k,v in meta["checks"].items() if k!="sealed"},
-                                    "selected_archives":selected_closure(terminal,receipt["replay"]["sources"])}
+                                    "selected_archives":meta.get("verified_delivery_shutdown", False) or selected_closure(
+                                        terminal,receipt["replay"]["sources"],verified_replay=meta["verified_file_archive_sources"])}
     meta["selected_complete"]=all(meta["selected_source_checks"].values())
     return original
 
@@ -80,13 +86,20 @@ def step_evidence(call: dict, members: dict, profile: str, app: str) -> dict:
                [job+".0","COMPLETED","0:0","8","white-lion-node[4-7]"] in [s[:5] for s in lines] and steps==[job+".0"])
     views=[]
     policies=[]
+    status = get("slurm/policy-status.json")
+    measured = status.get("execution_contract") == "ambit.measured-execution/v1"
     for rank in range(8):
-        science,view,gate=(get(f"work/{k}-{rank}.json") for k in ("science-begin","view","enforcement"))
-        if not (science and view and gate):
+        science,view,gate=(get(f"work/{k}-{rank}.json") for k in (
+            "science-begin", "view", "site-launch" if measured else "enforcement"))
+        if not (science and view and (gate or measured)):
             continue
         h=f"white-lion-node{4+rank//2}"
         witness=science["process_begin"]
-        policy=(all((v.get("rank"),v.get("host"))==(rank,h) for v in (science,view,gate)) and
+        if measured:
+            from .hermes_scheduler_revision import rank_launch_metadata
+            policy = rank_launch_metadata(view, gate, job, profile, rank, h) and science["argv"] == command
+        else:
+            policy=(all((v.get("rank"),v.get("host"))==(rank,h) for v in (science,view,gate)) and
                 all((v.get("profile"),v.get("job_id"),v.get("step_id"))==(profile,job,"0") for v in (science,gate))
                 and science["argv"]==command and witness["host"]==h and gate["verified"] and "error" not in view
                 and view["probe"]==gate["probe"] and gate["mode"]==view["mode"]==flexcluster_egress_mode(profile)
@@ -95,20 +108,30 @@ def step_evidence(call: dict, members: dict, profile: str, app: str) -> dict:
                 and view["project_aliases"]==(["/shared-project"] if profile in "AB" else [])
                 and ("ro" in (view["shared"] or {}).get("mode",[]) if profile in "AB" else view["shared"] is None)
                 and "ro" in view["staged"]["mode"])
-        policies.append(dict(rank=rank,host=h,verified=policy,aliases=view["project_aliases"],probe=view["probe"]))
+        policies.append(dict(rank=rank,host=h,verified=policy,aliases=view["project_aliases"],probe=view.get("probe")))
         views.append(dict(rank=rank,host=h,pid=witness["pid"],boot_id=witness["boot_id"],
                           pre_exec_ns=witness["observed_boottime_ns"],mount_namespace_inode=view["mount_namespace_inode"],
                           output_mount=output_mount(view["mounts"]),stage=view["staged"],shared=view["shared"]))
     return dict(job=job,kind=kind,call_id=call["call_id"],source=base,steps=steps,terminal_state=terminal,
                 scheduler=scheduler,launch=launch,scientific_argv=command,views=views,policy_ranks=policies,
                 policy=len(policies)==8 and all(p["verified"] for p in policies),ranks=[],
-                files=get("slurm/artifact.json").get("files",{}),online=get("slurm/scientific-verdict.json"))
+                files=get("slurm/artifact.json").get("files",{}),online=get("slurm/scientific-verdict.json"),
+                **({"site_launch": status.get("site_launch"), "policy_probe": "not_applicable"} if measured else {}))
 
 
-def ordinary(root: Path, a: dict, plan: dict, truth: dict, private: bytes) -> dict:
+def observed_trajectory_route(kinds: list[str | None]) -> str | None:
+    if not kinds or any(kind not in ("in-run","produce","analyze") for kind in kinds):
+        return None
+    if "in-run" in kinds:
+        return "in-run" if set(kinds)=={"in-run"} else "mixed"
+    return "deferred"
+
+
+def ordinary(root: Path, a: dict, plan: dict, truth: dict, private: bytes, *, live: bool = False,
+             include_native: bool = True) -> dict:
     name=a["case"]
     archive=root/(name+"-records.tar.gz")
-    row=dict(case=name,assignment=a["id"],route=a["route"],profile=a["profile"],jobs=[],cost={},source_sha256={},
+    row=dict(case=name,assignment=a["id"],route=a.get("route"),profile=a["profile"],jobs=[],cost={},source_sha256={},
              science=None,dispatch_passed=False,workspace_complete=False,frame_bytes=None,login_complete=False)
     if not archive.exists():
         return row
@@ -120,12 +143,16 @@ def ordinary(root: Path, a: dict, plan: dict, truth: dict, private: bytes) -> di
     cost=trial_cost(members)
     jobs=[step_evidence(c,members,a["profile"],plan["application"]) for c in calls if c.get("job_id")]
     row.update(cost=cost,jobs=jobs,calls=calls,dispatch_passed=summary["dispatch_passed"],
-               commands_match=[c["command"] for c in calls]==a["commands"])
+               commands_match=[c["command"] for c in calls]==a["commands"] if not live else None)
+    if live:
+        row["journal_closed"]="journal/trial-end.json" in members
     if not jobs:
         return row
     artifacts={k.removeprefix("output/"):v for k,v in members.items() if k.startswith("output/")}
     saved=artifacts.get("frames.dump")
-    deferred=a["route"]=="deferred"
+    if live:
+        row["route"]=observed_trajectory_route([j["kind"] for j in jobs])
+    deferred=row["route"]=="deferred" or (live and saved is not None)
     final=jobs[-1]["files"]
     state=members.get("stage/system.data")
     row["workspace_complete"]=(set(final)==set(artifacts)==({"frames.dump","per.dat","mean.dat"} if deferred else {"per.dat","mean.dat"})
@@ -144,13 +171,15 @@ def ordinary(root: Path, a: dict, plan: dict, truth: dict, private: bytes) -> di
         row["science"]=check(artifacts["per.dat"],artifacts["mean.dat"],truth,saved,private)
     except (ValueError,KeyError,OSError) as exc:
         row["science"]=dict(passed=False,reason=str(exc))
+    if not include_native:
+        return row
     row["login_actions"]=_login(root,login_actions(members,calls,name))["actions"]
     submits=[c for c in row["login_actions"] if c["argv"][0]=="/usr/bin/sbatch"]
     row["login_complete"]=(all(c["resolved"] for c in row["login_actions"]) and
                            [c["call_id"] for c in submits]==[j["call_id"] for j in jobs] and
-                           cost["unresolved_submissions"]==0 and cost["site_submission_calls"]==len(jobs) and
+                           cost["unresolved_submissions"]==0 and (live or cost["site_submission_calls"]==len(jobs)) and
                            len(cost["confirmed_job_ids"])==len(jobs) and
-                           [j["kind"] for j in jobs]==a["actions"])
+                           (live or [j["kind"] for j in jobs]==a["actions"]))
     return row
 
 
@@ -196,7 +225,9 @@ def observe(root: Path, h: str, rows: list, host: tuple) -> None:
                 rank["unresolved"]="source coverage, process interval or backing object unverified"
 
 
-def recount(root: Path) -> dict:
+def recount(root: Path, *, live: bool = False, include_native: bool = True) -> dict:
+    if live and not include_native:
+        raise ValueError("fixed controls are required for source-removal scoring")
     plan=read(root/"plan.json")
     validate_plan(plan,file_pin(Path(__file__).with_name("trajectory_science.py")))
     ref=root.parent/plan["reference_id"]
@@ -205,7 +236,10 @@ def recount(root: Path) -> dict:
     if (file_pin(ref/"reference.json")!=plan["reference_sha256"] or truth!=read(ref/"reference.json") or
         pin(private)!=plan["frames_sha256"]):
         raise ValueError("private reference changed")
-    rows=[ordinary(root,a,plan,truth,private) for a in plan["assignments"]]
+    assignments=[dict(plan["agent_assignment"],case="agent")] if live else plan["assignments"]
+    rows=[ordinary(root,a,plan,truth,private,live=live,include_native=include_native) for a in assignments]
+    if not include_native:
+        return dict(workflow=WORKFLOW, plan_sha256=file_pin(root/"plan.json"), hosts={}, cases=rows)
     hosts={}
     for h in HOSTS:
         host=file_host(root,h,plan)
@@ -221,7 +255,7 @@ def recount(root: Path) -> dict:
             j["route_verified"]=(bool(j["writers"])==(j["kind"]=="produce") and bool(j["readers"])==(j["kind"]=="analyze")
                                  and (j["kind"]!="in-run" or not any(r["opens"] for r in j["ranks"])))
         row["passed"]=bool(row["dispatch_passed"] and row["login_complete"] and row["workspace_complete"] and
-                           row["object_chain"] and row["commands_match"] and row["science"]["passed"] and row["interface_verified"]
+                           (live or row["object_chain"] and row["commands_match"]) and (row["science"] or {}).get("passed") and row.get("interface_verified")
                            and all(j["coverage"]["complete"] and j["route_verified"] and j["scheduler"] and j["policy"] for j in row["jobs"]))
     return dict(schema="ambit.trajectory-replay/v1",workflow=WORKFLOW,plan_sha256=file_pin(root/"plan.json"),
                 passed=all(r["passed"] for r in rows),hosts=hosts,cases=rows)

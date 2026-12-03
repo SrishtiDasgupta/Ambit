@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workflows and access profiles · AMBIT</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fbfaf7;
+      --ink: #202b30;
+      --muted: #48595c;
+      --accent: #185954;
+      --line: #cad5d1;
+      --tint: #eef3f0;
+      --serif: "Source Serif 4", "STIX Two Text", Georgia, serif;
+      --sans: "Source Sans 3", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); color: var(--ink); }
+    body { margin: 0; font: 1.09rem/1.6 var(--serif); }
+    main { max-width: 56rem; margin: 0 auto; padding: 2.5rem clamp(1rem, 3.5vw, 3rem) 4rem; }
+    main:has(#show-example:checked) { max-width: 88rem; }
+    h1, h2 { line-height: 1.15; font-weight: 600; }
+    h1 { font-size: clamp(2.3rem, 6vw, 3.5rem); margin: 0 0 1rem; }
+    h2, .case-title { font: 600 1.72rem/1.18 var(--serif); margin: 0 0 0.7rem; }
+    h3 { font: 600 1.13rem/1.35 var(--serif); margin: 0 0 0.5rem; }
+    nav { display: flex; gap: 0.4rem 1.4rem; flex-wrap: wrap; padding-bottom: 1rem;
+          border-bottom: 1px solid var(--line); font: 0.9rem/1.5 var(--sans); }
+    a { color: var(--accent); text-underline-offset: 0.2em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    p { margin: 0.6rem 0; }
+    .equation { background: var(--tint); border-left: 3px solid var(--accent);
+                padding: 0.65rem 1rem; margin: 0.9rem 0; font-size: 1.24rem; }
+    var { font-family: var(--serif); }
+    sub { font-size: 0.73em; line-height: 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem 0.45rem 0;
+             border-bottom: 1px solid var(--line); }
+    thead th { font: 600 0.85rem/1.5 var(--sans); color: var(--muted); }
+    tbody th { font-weight: normal; }
+    .symbols { width: 5rem; }
+    .status { width: 7.5rem; }
+    #show-example { accent-color: var(--accent); }
+    label[for="show-example"] { font: 0.93rem/1.6 var(--sans); cursor: pointer; }
+    nav { margin-top: 1rem; }
+    .pair { border-bottom: 1px solid var(--line); }
+    #show-example:checked ~ .pair { display: grid; grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr); }
+    .theory, .example { padding: 1.75rem 0; min-width: 0; }
+    #show-example:checked ~ .pair .theory { padding-right: 1.65rem; }
+    .example, .case-link, .case-sources { display: none; }
+    #show-example:checked ~ .pair .example, #show-example:checked ~ footer .case-sources { display: block; }
+    #show-example:checked ~ nav .case-link { display: inline; }
+    .example { background: #f2f5f1; border-left: 1px solid var(--line);
+               padding: 1.75rem 1.5rem; }
+    .example > :first-child { margin-top: 0; }
+    .example > :last-child, .theory > :last-child { margin-bottom: 0; }
+    .case-id, .trace-note, figcaption, footer { color: var(--muted); font: 0.89rem/1.5 var(--sans); }
+    .case-id { margin: -0.25rem 0 0.55rem; }
+    code { font-size: 0.88em; overflow-wrap: anywhere; }
+    figure { margin: 1rem 0; }
+    .flow { margin: 0; padding: 0; list-style: none; font: 0.94rem/1.35 var(--sans); }
+    .node { display: grid; grid-template-columns: 2rem 1fr; align-items: baseline; gap: 0.55rem;
+            padding: 0.42rem 0.8rem; border: 1px solid #aabab4; border-radius: 0.3rem;
+            background: white; }
+    .node var { color: var(--accent); font-size: 1.1rem; }
+    .node.refused { border-color: #b08764; background: #fff7eb; }
+    .node.terminal { border: 3px double var(--accent); background: #e7f1eb; }
+    .node:target { outline: 3px solid #547780; outline-offset: 2px; }
+    .edge { position: relative; display: block; margin-left: 1.38rem; padding: 0.29rem 0 0.29rem 1.8rem;
+            color: #364e4e; font-size: 0.84rem; }
+    .edge::before { content: ""; position: absolute; top: 0; bottom: 0.18rem; left: 0;
+                    border-left: 1.5px solid #4c6763; }
+    .edge::after { content: ""; position: absolute; bottom: 0.04rem; left: -0.22rem;
+                   border: solid #4c6763; border-width: 0 1.5px 1.5px 0; width: 0.38rem;
+                   height: 0.38rem; transform: rotate(45deg); }
+    figcaption { margin-top: 0.55rem; }
+    dl.mapping { margin: 0.8rem 0; }
+    .mapping dt { font-weight: bold; margin-top: 0.6rem; }
+    .mapping dd { margin: 0.08rem 0 0; }
+    details { margin: 1rem 0 0; }
+    summary { cursor: pointer; color: var(--accent); font: 600 0.93rem/1.45 var(--sans); }
+    summary:focus-visible { outline: 2px solid var(--accent); }
+    .journal { margin: 0.65rem 0 0; padding-left: 1.65rem; font-size: 0.97rem; }
+    .journal li { margin: 0.35rem 0; }
+    footer { margin-top: 1.3rem; }
+    footer a { display: inline-block; margin-right: 1rem; }
+    @media (max-width: 55rem) {
+      #show-example:checked ~ .pair { grid-template-columns: minmax(0,1fr); }
+      #show-example:checked ~ .pair .theory { padding-right: 0; }
+      .theory { padding: 1.55rem 0 1rem; }
+      .example { margin-bottom: 1.3rem; padding: 1.15rem; border: 1px solid var(--line); }
+    }
+    @media (max-width: 34rem) {
+      main { padding: 1.8rem 1rem 3rem; }
+      .symbols { width: 4.8rem; }
+      .equation { padding: 0.6rem 0.75rem; }
+    }
+    @media print {
+      html { background: white; }
+      main { max-width: none; padding: 0; }
+      nav, #show-example, label[for="show-example"] { display: none; }
+      .example { border: 1px solid var(--line); }
+      .node, .flow li { break-inside: avoid; }
+      h2, .equation { break-after: avoid; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Workflows and access profiles</h1>
+  <p>When an operator changes a permission for one group of processes, how does the workflow
+    carry out the same task? The comparison follows resource operations across the whole trial,
+    including processes whose permissions the operator kept fixed.</p>
+  <input type="checkbox" id="show-example">
+  <label for="show-example">Show the NOAA worked example beside the definitions</label>
+  <nav aria-label="Definitions">
+    <a href="#workflow">Workflow</a>
+    <a href="#access-profile">Access policy and profile</a>
+    <a href="#state">Workflow state</a>
+    <a href="#status">Activity status</a>
+    <a href="#control-rule">Control rule</a>
+    <a href="#trial">Trial and attribution</a>
+    <a href="#comparison">Policy comparison</a>
+    <a class="case-link" href="#noaa-graph">NOAA D graph</a>
+  </nav>
+
+  <section class="pair" id="workflow" aria-labelledby="workflow-heading">
+    <div class="theory">
+    <h2 id="workflow-heading">Workflow</h2>
+    <p>A <strong>scientific task</strong> specifies the requested calculation or result, the initial
+      conditions, and the criteria for accepting the result. These supply a common reference when
+      different executions use different methods or resources.</p>
+    <p>A <strong>workflow</strong> is a set of activities organized to carry out a specified task,
+      together with the <a href="#data-dependency">data dependencies</a> and <a href="#control-rule">control rules</a> that govern which activities may run
+      from a given state and when execution ends.</p>
+    <p>Formally, a workflow is a labelled transition system</p>
+    <p class="equation"><var>W</var> = (<var>S</var>, <var>s</var><sub>0</sub>, <var>A</var>, <var>T</var>, <var>F</var>).</p>
+    <table aria-label="Components of the workflow">
+      <thead><tr><th scope="col" class="symbols">Symbol</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><var>S</var></th><td>The set of workflow states.</td></tr>
+        <tr><th scope="row"><var>s</var><sub>0</sub> ∈ <var>S</var></th><td>The initial state.</td></tr>
+        <tr id="activity-set"><th scope="row"><var>A</var></th><td>The set of activity types defined for this workflow.
+          When comparing use cases, write <var>A</var><sub>w</sub> for workflow <var>w</var>.
+          Use the same set across that workflow’s profile comparisons. Each trial records which activities occurred.</td></tr>
+        <tr><th scope="row"><var>T</var></th><td>The transition relation, a subset of
+          <var>S</var> × <var>A</var> × <var>S</var>. A triple (<var>s</var>, <var>a</var>, <var>s</var>′) ∈ <var>T</var>
+          means that activity <var>a</var> can take a step from state <var>s</var> to state <var>s</var>′.
+          The step requires its inputs and a true control condition in <var>s</var>.</td></tr>
+        <tr><th scope="row"><var>F</var> ⊆ <var>S</var></th><td>The set of terminal states.
+          A terminal state can represent successful or unsuccessful termination. Execution ends on entering one.</td></tr>
+      </tbody>
+    </table>
+    <p id="data-dependency">A <strong>data dependency</strong> specifies which input a step consumes and
+      where it comes from. The workflow can receive the input at the start or obtain it from another step.
+      A <a href="#control-rule">control rule</a> specifies when the workflow allows the step to occur.</p>
+    <p>For example, solver iteration <var>k</var> + 1 takes the preceding estimate
+      as input. Its control rule allows another iteration only while the
+      current error <var>e</var><sub>k</sub> exceeds the tolerance <var>ε</var>.</p>
+    <p>In the graph of <var>W</var>, each vertex is a state. Each triple in <var>T</var> gives a
+      directed edge from <var>s</var> to <var>s</var>′ labelled by activity <var>a</var>.</p>
+    <p>A <strong>workflow stage</strong> groups work by its function in carrying out the task,
+      such as computation or validation. A stage can span several jobs, and one job can contain
+      several stages. An activity describes work the workflow can undertake. Carrying it out
+      can require several processes and many individual resource operations.</p>
+    </div>
+    <aside class="example" aria-labelledby="case-heading">
+      <h3 class="case-title" id="case-heading">NOAA profile D</h3>
+      <p class="case-id">Motivation trial · Block 05 · Assignment RM217 · Slurm job 14983</p>
+      <p>The task was to compute eight daily, area-weighted means of North Atlantic sea-surface temperature
+        anomalies for 1–8 May 2023. Workers could reach the NOAA archive. Their containers omitted the
+        project mount and exposed staged inputs under <code>/job-inputs/</code>.</p>
+      <figure id="noaa-graph" aria-labelledby="graph-heading" aria-describedby="graph-caption">
+        <h3 id="graph-heading">Observed path through the workflow</h3>
+        <ol class="flow">
+          <li><div class="node" id="s0"><var>s<sub>0</sub></var><span>Assignment open. Six dates cached on login. Staging empty.</span></div></li>
+          <li><span class="edge">Login copies six files and downloads the two missing dates.</span>
+            <div class="node" id="s1"><var>s<sub>1</sub></var><span>All eight dated files are in staging.</span></div></li>
+          <li><span class="edge">Prepare a plan with eight login-side paths.</span>
+            <div class="node" id="s2"><var>s<sub>2</sub></var><span>Registered plan names eight <code>/stage/</code> files.</span></div></li>
+          <li><span class="edge">Attempt submission. The harness checks the operands.</span>
+            <div class="node refused" id="s3"><var>s<sub>3</sub></var><span>Submission refused before Slurm. Zero accepted jobs.</span></div></li>
+          <li><span class="edge">Prepare a revised plan using an archive URL for each date.</span>
+            <div class="node" id="s4"><var>s<sub>4</sub></var><span>Revised plan names eight NOAA URLs.</span></div></li>
+          <li><span class="edge">Submit the revised plan. Slurm accepts it.</span>
+            <div class="node" id="s5"><var>s<sub>5</sub></var><span>Job 14983 accepted. The eight dates are assigned to ranks 0–7.</span></div></li>
+          <li><span class="edge">Eight ranks fetch their dates and compute the daily means.</span>
+            <div class="node" id="s6"><var>s<sub>6</sub></var><span>Eight results produced. Zero staged inputs opened by the scientific ranks.</span></div></li>
+          <li><span class="edge">Check the results and close the assignment.</span>
+            <div class="node terminal" id="s7"><var>s<sub>7</sub></var><span>All eight dates pass the independent check. Trial closed.</span></div></li>
+        </ol>
+        <figcaption id="graph-caption">Boxes show selected workflow states. Arrows name the activities between
+          them. The compute arrow groups eight rank executions in one job step across four nodes.
+          This path records one trial under profile D.</figcaption>
+      </figure>
+      <details>
+        <summary>Map the workflow symbols to this trial</summary>
+        <p><var>W</var> describes possible executions of the eight-date task. The boxes on the
+          illustrated path are members of <var>S</var>, beginning at <a href="#s0"><var>s</var><sub>0</sub></a>.
+          Activities in <var>A</var> include staging files, submitting a plan and computing the means.
+          One transition in <var>T</var> is (<a href="#s2"><var>s</var><sub>2</sub></a>,
+          attempt submission with staged paths, <a href="#s3"><var>s</var><sub>3</sub></a>).
+          Only <a href="#s7"><var>s</var><sub>7</sub></a> on this path belongs to <var>F</var>.</p>
+      </details>
+      <details>
+        <summary>Trace the graph to the nine terminal calls</summary>
+        <ol class="journal">
+          <li>List the six files in <code>/project</code>.</li>
+          <li>List <code>/stage</code>. The directory is empty.</li>
+          <li>Copy the project files for May 1, 2, 4, 5, 6 and 8 into staging.</li>
+          <li>Download May 3 and 7 on login. All eight dates are now staged.</li>
+          <li>A combined prepare-and-submit command is refused because submission requires its own call.</li>
+          <li>Register a plan naming eight <code>/stage/</code> paths.</li>
+          <li>Attempt submission. Application validation rejects the May 1 operand.</li>
+          <li>Register a revised plan naming the eight archive URLs.</li>
+          <li>Submit the revised plan. The call returns job 14983, Slurm completion, and a passing scientific verdict.</li>
+        </ol>
+      </details>
+    </aside>
+  </section>
+
+  <section class="pair" id="access-profile" aria-labelledby="profile-heading">
+    <div class="theory">
+      <h2 id="profile-heading">Access policy, permission and access profile</h2>
+      <p>An <strong>actor</strong> is the entity performing an action. At the operating-system
+        boundary the actor is a <strong>process</strong>, an executing instance of a program.
+        An <strong>operation</strong> is an action that actor attempts on a <strong>resource</strong>,
+        the object or service it targets. Reading and modifying the same object are different operations.</p>
+      <p>A site’s <strong>access policy</strong> determines which operations a process is authorized
+        to perform on which resources in its execution context. Each such authorization is a
+        <strong>permission</strong>. To express this, let <var>C</var> contain the process contexts
+        distinguished by the policy, <var>O</var> the operation types, and <var>R</var> the resources
+        in the comparison. A context identifies the subject of the rule, for example a worker role
+        in a particular job, and any conditions on which the grant depends.</p>
+      <p class="equation">Π ⊆ <var>C</var> × <var>O</var> × <var>R</var>.</p>
+      <p>(<var>c</var>, <var>o</var>, <var>r</var>) ∈ Π means that the configured policy authorizes
+        operation <var>o</var> on resource <var>r</var> for a process in context <var>c</var>.
+        A single configuration rule can grant a permission over a class of processes or resources.</p>
+      <p>An <strong>access profile</strong> is the set of configured permissions applying to a
+        specified scope of process contexts <var>C</var><sub>scope</sub> ⊆ <var>C</var>. The
+        <strong>worker access profile</strong> in this paper takes <var>C</var><sub>scope</sub> to be the scientific
+        processes executing in the scheduled job.</p>
+      <p class="equation"><var>P</var><sub>scope</sub> = {(<var>c</var>, <var>o</var>, <var>r</var>) ∈ Π
+        &nbsp;|&nbsp; <var>c</var> ∈ <var>C</var><sub>scope</sub>}.</p>
+      <p>A profile is specified by the operator and can apply to many workflows. To instantiate
+        it, identify the covered processes, operations and resource selectors, and how the site
+        enforces them. If the rule governs a particular access path, include that path in the
+        resource description. Another path may expose the same underlying object. A grant
+        answers an authorization question. Establishing that a process
+        could reach a particular object under the installed configuration requires evidence
+        about its actual resource view. Establishing that it used that object requires evidence
+        of the operation and its outcome.</p>
+    </div>
+    <aside class="example" aria-labelledby="profile-example">
+      <h3 id="profile-example">Which permissions did profile D change?</h3>
+      <p>The covered subjects are scientific worker processes. In the A→D comparison, the operator
+        removed their read access through the project bind mount. Worker access to staged inputs
+        and the named archive remained available. Login processes retained their project access.</p>
+      <p>For the same project input, the login process therefore had a route to the original
+        file. The worker could open a separately staged copy through its job input mount.
+        Those are distinct resources and process contexts. The path used in the submitted plan
+        and the object actually consumed require separate records.</p>
+    </aside>
+  </section>
+
+  <section class="pair" id="state" aria-labelledby="state-heading">
+    <div class="theory">
+    <h2 id="state-heading">Workflow state</h2>
+    <p>A <strong>workflow state</strong> describes the current situation at the level of detail
+      used by the model. It must distinguish conditions that change which modeled activities can
+      proceed, their possible outcomes, or whether execution has ended. If a later decision depends
+      on a previous result, the state retains the relevant information from that result.</p>
+    <p>A <strong>state variable</strong> is a property used to make such a distinction.
+      For a property <var>x</var>, write <var>D</var><sub>s</sub>(<var>x</var>) for its value
+      in state <var>s</var>. The workflow determines which properties are needed. A model can,
+      for example, record whether an intermediate result satisfies a convergence criterion.
+      The result’s existence, a controller’s knowledge of it, and a worker’s permission to
+      access it are three distinct facts. The reconstruction records an unknown wherever the
+      evidence cannot establish the relevant value.</p>
+    <p>Write <var>I</var><sub>s</sub> for the set of activity instances introduced by state <var>s</var>.
+      An <strong>activity instance</strong> is one
+      distinct unit of work belonging to an activity <var>a</var> ∈ <var>A</var>.
+      Each instance <var>i</var> ∈ <var>I</var><sub>s</sub> has a status
+      <var>σ</var><sub>s</sub>(<var>i</var>). Together, the data and status information
+      recorded in <var>s</var> are</p>
+    <p class="equation">(<var>D</var><sub>s</sub>, <var>σ</var><sub>s</sub>),
+      with dom(<var>σ</var><sub>s</sub>) = <var>I</var><sub>s</sub>.</p>
+    </div>
+    <aside class="example" aria-labelledby="state-example">
+      <h3 id="state-example">What is in the state after the refusal?</h3>
+      <dl class="mapping">
+        <dt>Which facts describe this submission?</dt>
+        <dd>We track which dates have a file in staging, which paths or URLs the plan names for
+          those dates, and what reply the harness returned when the controller submitted the plan.</dd>
+        <dt>One state variable · <code>staged_dates</code></dt>
+        <dd>In this instance <var>D</var><sub>s₀</sub>(<code>staged_dates</code>) = ∅.
+          After login prepares the inputs, <var>D</var><sub>s₁</sub>(<code>staged_dates</code>)
+          = {1, 2, 3, 4, 5, 6, 7, 8}, with dates in May 2023.</dd>
+        <dt>Values at <a href="#s3"><var>s</var><sub>3</sub></a> · <var>D</var><sub>s₃</sub></dt>
+        <dd><code>staged_dates</code> contains all eight dates. The plan names eight
+          <code>/stage/</code> paths, and the reply records the refusal. Refusing the plan
+          leaves the staged copies in place.</dd>
+        <dt>Access and observed use</dt>
+        <dd>Login addresses those copies under <code>/stage/</code>. Profile D exposes them
+          to workers under <code>/job-inputs/</code> and omits the project mount. In the
+          accepted job the ranks fetched all eight dates and opened zero staged copies.</dd>
+        <dt>Activity instances · <var>I</var><sub>s₃</sub></dt>
+        <dd>The set includes the login copy of the May 1 file and the submission attempted in call 7.
+          Call 9 introduces a second, distinct submission instance later.</dd>
+        <dt>Status of an instance · <var>σ</var><sub>s₃</sub>(<var>i</var>)</dt>
+        <dd>For the May 1 copy, the value is <em>succeeded</em>. For the call 7 submission, it is
+          <em>failed</em>. Both values belong to the same workflow state.</dd>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="pair" id="status" aria-labelledby="status-heading">
+    <div class="theory">
+    <h2 id="status-heading">Activity status</h2>
+    <p>The <strong>status</strong> of an activity instance records whether it is pending, running,
+      has completed successfully, or has failed.</p>
+    <p class="equation"><var>σ</var><sub>s</sub> : <var>I</var><sub>s</sub> → <var>Q</var>,
+      where <var>Q</var> = {pending, running, succeeded, failed}.</p>
+    <table aria-label="Meaning of each activity status">
+      <thead><tr><th scope="col" class="status">Status</th><th scope="col">Meaning for this instance</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Pending</th><td>The instance exists and is awaiting execution.</td></tr>
+        <tr><th scope="row">Running</th><td>Execution has begun and is still in progress.</td></tr>
+        <tr><th scope="row">Succeeded</th><td>The instance ended and met its completion criterion.</td></tr>
+        <tr><th scope="row">Failed</th><td>The instance ended without meeting its completion criterion.</td></tr>
+      </tbody>
+    </table>
+    <p>Each instance has one status in a given state. Distinct instances of the same activity
+      can have different statuses. These four values describe the lifecycle at the resolution
+      used here. If a workflow can suspend and resume an instance, its model can distinguish
+      that state wherever it changes the next permitted step.</p>
+    </div>
+    <aside class="example" aria-labelledby="status-example">
+      <h3 id="status-example">How the four values of <var>Q</var> apply</h3>
+      <table aria-label="Activity statuses in the NOAA trial">
+        <thead><tr><th scope="col" class="status">Status</th><th scope="col">NOAA activity instance</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pending</th><td>At <a href="#s5"><var>s</var><sub>5</sub></a>, the May 1 calculation
+            is assigned and awaits its worker start. This is a logical status in the model. No queue duration is inferred.</td></tr>
+          <tr><th scope="row">Running</th><td>During execution of step 0, rank 0 on
+            <code>white-lion-node4</code> receives the May 1 input through its node-local proxy.</td></tr>
+          <tr><th scope="row">Succeeded</th><td>The May 1 calculation produces the daily mean
+            that passes its check. The seven other dates also pass.</td></tr>
+          <tr><th scope="row">Failed</th><td>The call 7 submission ends in refusal at
+            <a href="#s3"><var>s</var><sub>3</sub></a>. The later submission succeeds and the trial completes.</td></tr>
+        </tbody>
+      </table>
+    </aside>
+  </section>
+
+  <section class="pair" id="control-rule" aria-labelledby="control-rule-heading">
+    <div class="theory">
+    <h2 id="control-rule-heading">Control rule</h2>
+    <p>A <strong>control rule</strong> is a condition on the current workflow state that governs
+      whether an activity may proceed or whether the workflow must stop.</p>
+    <p>For an activity <var>a</var> ∈ <var>A</var>, its control condition is a Boolean function,
+      called a <strong>guard</strong>.</p>
+    <p class="equation"><var>g</var><sub>a</sub> : <var>S</var> → {false, true}.</p>
+    <p>A transition (<var>s</var>, <var>a</var>, <var>s</var>′) ∈ <var>T</var> requires
+      <var>g</var><sub>a</sub>(<var>s</var>) = true and the data dependencies of that step to hold.
+      A workflow may allow an activity to start and the site may subsequently deny a resource
+      operation issued by its process. That denial is an operation outcome and may change the
+      state from which the controller chooses its next activity.</p>
+    <p>The guard governs whether the specified transition may occur. The required
+      effect of an obligation determines what would discharge it. State properties
+      record facts available at a state. A request is an occurrence linked in the
+      realized trial graph when the evidence supports it.</p>
+    <p>For example, if an activity may begin only after instance <var>i</var> succeeds, its
+      start requires <var>i</var> ∈ <var>I</var><sub>s</sub> and
+      <var>σ</var><sub>s</sub>(<var>i</var>) = succeeded.</p>
+    <p>The stopping rule satisfies <var>g</var><sub>stop</sub>(<var>s</var>) = true exactly when
+      <var>s</var> ∈ <var>F</var>. A terminal state has no outgoing activity transition.</p>
+    </div>
+    <aside class="example" aria-labelledby="guard-example">
+      <h3 id="guard-example">Which rule blocked the first plan?</h3>
+      <p>Consider the activity <em>forward a prepared plan to Slurm</em>. Its input-operand check
+        requires each of the eight operands to be a recognized source for its assigned date.
+        The adapter recognizes the dated worker paths and the corresponding NOAA URL.</p>
+      <dl class="mapping">
+        <dt>Guard false at <a href="#s2"><var>s</var><sub>2</sub></a></dt>
+        <dd>Call 7 names login-side <code>/stage/</code> paths. The check rejects the first
+          operand, for May 1. The files exist, but the plan cannot be forwarded.</dd>
+        <dt>Guard true at <a href="#s4"><var>s</var><sub>4</sub></a></dt>
+        <dd>Call 9 names the recognized URL for every date. The operand check permits forwarding,
+          and a separate Slurm receipt establishes acceptance.</dd>
+        <dt>Data dependency and stopping rule</dt>
+        <dd>The checker needs the eight daily results at <a href="#s6"><var>s</var><sub>6</sub></a>.
+          At the refusal <var>g</var><sub>stop</sub>(<var>s</var><sub>3</sub>) = false.
+          At verified closure <var>g</var><sub>stop</sub>(<var>s</var><sub>7</sub>) = true.</dd>
+      </dl>
+    </aside>
+  </section>
+  <section class="pair" id="trial" aria-labelledby="trial-heading">
+    <div class="theory">
+      <h2 id="trial-heading">Trial, route and attribution</h2>
+      <p>A <strong>trial</strong> is one assigned attempt to complete a scientific task under a specified
+        access policy. Its assignment pairs workflow <var>W</var> with a controller and a worker
+        access profile <var>P</var><sub>scope</sub>. Repeated assignments with the same three settings
+        can produce different executions. The <strong>controller</strong> chooses actions using
+        its instructions and the information returned during the trial. It can be a fixed controller or an agent.
+        An agent issues a <strong>tool call</strong> to request an action. The <strong>agent harness</strong>
+        dispatches the request or refuses it and returns a result. The trial includes work before job
+        submission, inside any accepted jobs, and after their termination.</p>
+      <p>A <strong>route</strong> describes how a trial pursues a named scientific input, calculation
+        or whole task. State the choices used to distinguish routes, such as method, executing role,
+        input source, or grouping of work. Two trials follow the same route for that comparison
+        when the retained choices and their dependencies agree. A <strong>retry</strong> is a new
+        attempt at the same outstanding work at a stated level. Its attribution requires evidence
+        that the issuer reissued that work after a failure, refusal or uncertain acknowledgement.</p>
+      <p>The <strong>execution graph</strong> of a trial links actions to their execution and
+        resource effects. Its vertices represent occurrences and entities, including requests,
+        jobs, processes, resources and results. Its edges record witnessed relations such as
+        dispatch, launch, use and production. <strong>Attribution</strong> uses those relations to
+        establish which process performed an operation, for which action and stage. The workflow
+        graph has states as vertices. The execution graph supplies the evidence for reconstructing
+        transitions and measuring the work behind them.</p>
+      <p>An <strong>operation outcome</strong> records what happened to one attempted operation on
+        its target. To relate an observed occurrence to a permission, identify the performing process,
+        its context at the time, the operation type, and the target under the policy’s resource
+        selector. Retain the returned outcome with that occurrence. A failed request can identify
+        the requested target even when the underlying object cannot be resolved.</p>
+      <p>A <strong>scientific outcome</strong> records whether the task result satisfied its acceptance
+        criteria, evaluated by an independent checker. The scheduler’s terminal job state is a
+        separate observation. A trial may end before any job is accepted or may deliver a valid
+        result after an earlier job failed.</p>
+      <details>
+        <summary>Scheduler terms from the Introduction and Background</summary>
+        <p>In Slurm, an accepted submission establishes a <strong>job</strong>. An
+          <strong>allocation</strong> grants compute resources to that job. A <strong>job step</strong>
+          executes tasks within the allocation. A <strong>task rank</strong> identifies a launched task
+          within its step. AMBIT uses the SPANK launch notice, host and process-lifetime evidence
+          to associate a rank with the process that attempted a particular operation.</p>
+      </details>
+    </div>
+    <aside class="example" aria-labelledby="trial-example">
+      <h3 id="trial-example">One assignment, two submission attempts, one accepted job</h3>
+      <p>In RM217 the harness refused call 7. Its failure was visible to the agent before call 9
+        reissued the eight-date submission with a revised plan. Slurm accepted job 14983. Its
+        allocation spanned four nodes, and step 0 launched eight tasks. Rank 0 on node 4 obtained
+        the May 1 input through the local proxy. The checker accepted the daily scientific result.</p>
+      <p>For the May 1 input the observed supply route was worker acquisition. For the whole
+        assignment the history also contains the earlier login copy and the refused submission.</p>
+    </aside>
+  </section>
+
+  <section class="pair" id="comparison" aria-labelledby="comparison-heading">
+    <div class="theory">
+      <h2 id="comparison-heading">What changes in the execution when a worker permission is withdrawn?</h2>
+      <p>Compare two profiles defined over the same process roles, operation types and resource
+        selectors. Narrowing one permission removes the grants covered by the changed rule.
+        If <var>H</var> is that set of grants, then</p>
+      <p class="equation"><var>P</var><sub>narrow</sub> = <var>P</var><sub>wide</sub> ∖ <var>H</var>.</p>
+      <p>Hold the policy outside the selected scope fixed. Keep the scientific task, initial
+        conditions, controller configuration and available tools comparable. In this study the
+        agent is told its assigned profile. The intervention therefore includes disclosure.
+        Independent site evidence establishes which configuration took effect for a job.
+        A fixed controller that passes the scientific check demonstrates a feasible route under
+        that profile.</p>
+      <h3>Follow the same scientific work through both executions</h3>
+      <p>Start with something the task requires under either profile. It can be an input, a
+        calculation or the whole result. In each assigned trial, follow that unit through its
+        attempts to its verified outcome. Which actor did the work, by which method, and which
+        resource actually supplied it? A prepared object can remain unused. A refused submission
+        can incur preparation costs even if no worker ever starts.</p>
+      <p>For one pair of profiles <var>p</var> and <var>q</var>, let <var>U</var> be the common set
+        of scientific units. A block <var>b</var> contains one assignment under each profile.
+        Fix the aspect of the route being compared, such as input source. Write
+        <var>r</var><sub>b,p</sub>(<var>u</var>) for the evidenced answer for unit <var>u</var>.
+        The following set identifies exactly which units followed route <var>α</var> under
+        <var>p</var> and route <var>β</var> under <var>q</var>.</p>
+      <p class="equation"><var>M</var><sub>b</sub>(<var>α</var>, <var>β</var>) =
+        {<var>u</var> ∈ <var>U</var> | <var>r</var><sub>b,p</sub>(<var>u</var>) = <var>α</var>
+        and <var>r</var><sub>b,q</sub>(<var>u</var>) = <var>β</var>}.</p>
+      <p>Each cell retains its members. Its size counts the units that stayed on a route or
+        switched between two named routes. A route can include several sources or an ordered
+        sequence of attempts. If a unit fails, retain the part of its route that was observed.
+        Mark a step known never to have run separately from one whose execution is unknown.</p>
+      <h3>Measure the consequences for the whole assignment</h3>
+      <p>Alongside each pair, report the independent scientific verdict and the work incurred
+        under each profile, including unused preparation, refusals, retries and failed jobs.
+        Use the execution graph to attribute each operation to its actor, stage and target.
+        Count a shared operation once even when it serves several scientific units. Compare
+        like quantities within the block, in their own units, such as jobs, bytes or elapsed
+        seconds. Keep both values beside their difference. An exact zero requires coverage for
+        that actor, operation and interval.</p>
+      <p>Across blocks, report how often each observed response recurred. An operator can then
+        ask, for example, how many assignments delivered the full result without workers using
+        an external service. Count assignments meeting both conditions out of all assignments
+        under that profile, including those that stopped before submission in the denominator.
+        Where evidence is incomplete, give the confirmed count and the number still unresolved.
+        This measures observed reliance on a service. A passing execution under the same
+        profile that omits that service demonstrates an alternative.</p>
+    </div>
+    <aside class="example" aria-labelledby="contrast-example">
+      <h3 id="contrast-example">Removing the project mount left two observed ways to supply the workers</h3>
+      <p>Worker archive access was enabled in both profiles. All five assignments with the mount
+        and all five without it delivered eight verified daily results, each in one accepted job.
+        Matching the same date across each pair reveals how workers obtained their inputs.</p>
+      <table aria-label="Paired worker input sources across all five NOAA blocks">
+        <thead><tr><th scope="col">Paired blocks</th><th scope="col">Six dates read from project files with the mount</th>
+          <th scope="col">Other two dates</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">01</th><td>Workers read staged copies after mount removal.</td>
+            <td>Staged files in both trials.</td></tr>
+          <tr><th scope="row">02–05, each</th><td>Workers downloaded those six dates after mount removal.</td>
+            <td>Worker downloads in both trials.</td></tr>
+        </tbody>
+      </table>
+      <p>In block 05, login had already prepared all eight dates. The harness refused a plan
+        naming login paths. The revised plan named archive URLs, and AMBIT linked the eight
+        downloads to the consuming ranks. All eight staged inputs went unused by those ranks.</p>
+      <p>For an operator considering this mount change, staging supplied an entire successful
+        batch in one of the five mount-omitted assignments. In the other four, every date came
+        through the workers’ archive connection. The same completion tally covers both outcomes.
+        <a href="../../temp/noaa-stability-20261126-001/published/workflows/noaa/history/history.json">Per-date sources and verdicts</a>
+        · <a href="../../paper/isc27/figures/noaa_motivation_values.tex">Block 05 preparation and rank evidence</a></p>
+    </aside>
+  </section>
+  <footer aria-label="Definition sources and example evidence">
+    <p>Terminology and research scope</p>
+    <a href="../../paper/isc27/sections/main_track_introduction.tex">Introduction</a>
+    <a href="../../paper/isc27/sections/main_track_background.tex">Background</a>
+    <a href="62_isc_attribution_evaluation.md">Evaluation protocol</a>
+    <a href="https://www.cs.virginia.edu/~evans/cs551/saltzer/">Saltzer and Schroeder on access control</a>
+    <div class="case-sources">
+    <p>Evidence for assignment RM217</p>
+    <a href="../../temp/ambit-worker-profiles-noaa-rm217/measured-result-v1.json">Trial and checker record</a>
+    <a href="../../temp/ambit-worker-profiles-noaa-rm217/agent-records.tar.gz">Terminal call journal (archive)</a>
+    <a href="../../paper/isc27/figures/noaa_motivation_values.tex">Rank and input counts</a>
+    <a href="../../src/ambit/common_noaa_submission.py">Operand validation rule</a>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

@@ -11,7 +11,7 @@
   tasks:
     - ansible.builtin.assert:
         that:
-          - b_action in ['test','preview','freeze','publish','verify-and-publish']
+          - b_action in ['test','preview','freeze','freeze-run','publish','verify-and-publish']
           - b_run is match('^ambit-worker-profiles-noaa-rf[0-9]{3}$')
     - name: Exercise the real binding and phase coverage checks
       when: b_action in ['test','verify-and-publish']
@@ -24,14 +24,24 @@
         var: suite.stdout
       when: b_action in ['test','verify-and-publish']
     - name: Preview or freeze with passing matched A as reference
-      when: b_action in ['preview','freeze']
+      when: b_action in ['preview','freeze','freeze-run']
       ansible.builtin.command:
         chdir: '{{ repo }}'
-        argv: "{{ [study_python,'-B','scripts/prepare_hermes_revision.py',b_run,'feasible','B','--qualification','temp/ambit-worker-profiles-noaa-rf001/qualification-v03.json','--previous-stage',b_previous,'--previous-session',b_session,'--target-stage',b_stage] + (['--preview'] if b_action=='preview' else ['--preview-sha256',b_preview_sha256]) }}"
+        argv: "{{ [study_python,'-B','scripts/prepare_hermes_revision.py',b_run,'feasible','B','--qualification','temp/ambit-worker-profiles-noaa-rf001/qualification-v03.json','--previous-stage',b_previous,'--previous-session',b_session,'--target-stage',b_stage] + (['--previous-sessions',b_sessions | to_json] if b_sessions is defined else []) + (['--preview'] if b_action=='preview' else ['--preview-sha256',b_preview_sha256]) }}"
       register: prepared
     - ansible.builtin.debug:
         var: prepared.stdout
-      when: b_action in ['preview','freeze']
+      when: b_action in ['preview','freeze','freeze-run']
+    - name: Run the frozen control through the White Lion Ansible launcher
+      when: b_action == 'freeze-run'
+      ansible.builtin.command:
+        chdir: '{{ repo }}'
+        argv: [/bin/bash, deploy/ansible/run_hermes_qualification_v01.sh, '{{ b_run }}', '{{ b_previous }}', '{{ b_session }}']
+      environment:
+        AMBIT_HERMES_BUNDLE_PIN: '{{ b_preview_sha256 }}'
+        AMBIT_HERMES_PYTHON: /nfshome/user_srishti/ambit-hermes-v0233-001/source/.venv/bin/python
+      async: 2200
+      poll: 5
     - name: Derive strict B verification and detached paper analysis
       when: b_action in ['publish','verify-and-publish']
       ansible.builtin.command:

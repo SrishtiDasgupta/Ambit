@@ -1,0 +1,24 @@
+---
+- name: Run a named off-paper qualification or regenerate a sealed study
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    ansible_async_dir: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/async'
+  tasks:
+    - ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: '{{ ["/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python", "-B", "-m",
+                    "src.ambit.study_campaign", study_action, study_manifest, study_manifest_sha256,
+                    "--evidence", study_evidence_root]
+                  + (["--output", study_destination] if study_action == "rebuild" else
+                     ["--workflow", study_workflow, "--slot", study_slot])
+                  + (["--output", study_destination] if study_action in ["paper-preview", "paper-seal", "paper-ensemble-block"] and
+                     study_destination is defined else [])
+                  + (["--route-definition", study_route_definition, "--route-definition-sha256",
+                      study_route_definition_sha256] if study_action == "rebuild" and
+                     study_route_definition is defined else []) }}'
+      async: '{{ 10000 if study_action == "paper-ensemble-block" else 2300 }}'
+      poll: 5

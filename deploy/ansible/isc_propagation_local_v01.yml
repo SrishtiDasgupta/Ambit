@@ -1,0 +1,29 @@
+---
+- name: Run sealed ISC propagation verification on the FlexCluster controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - propagation_action in ['baseline', 'red', 'focused', 'suite', 'suite-recheck', 'replay', 'verify', 'diagnose', 'finalize']
+          - propagation_output is match('^temp/[a-zA-Z0-9_-]+$')
+          - propagation_action != 'verify' or (propagation_replay_left is defined and propagation_replay_right is defined and propagation_receipt_sha256 is defined and propagation_previous is defined and propagation_previous_sha256 is defined and propagation_baseline is defined)
+          - propagation_action != 'finalize' or (propagation_verification is defined and propagation_focused is defined and propagation_suite is defined)
+    - name: Execute the pinned replay or verification on local sealed evidence
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: '{{ ["/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python", "-B",
+          "scripts/prepare_isc_propagation_v01.py", propagation_action, propagation_output]
+          + ([propagation_replay_left, propagation_replay_right, propagation_baseline, propagation_receipt_sha256,
+          propagation_previous, propagation_previous_sha256] if propagation_action == "verify" else [])
+          + ([propagation_verification, propagation_focused, propagation_suite] if propagation_action == "finalize" else []) }}'
+      environment:
+        ANSIBLE_LOCAL_TEMP: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}'
+        PYTHONPATH: '{{ playbook_dir }}/../..'
+      register: propagation
+    - ansible.builtin.debug:
+        var: propagation.stdout_lines

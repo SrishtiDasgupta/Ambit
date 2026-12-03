@@ -16,7 +16,7 @@ from pathlib import Path
 import stat
 import sys
 
-from .observer_capture_replay import _manifest_members
+from .observer_capture_replay import _manifest_members, delivery_shutdown_only
 from .filesystem_sensor_abi import FILESYSTEM_SENSOR_RECORD_BYTES_V01
 from .network_dns_dynamic_capture import DNS_DYNAMIC_RECORD_BYTES
 from .network_socket_record_decoder import socket_record_bytes
@@ -151,6 +151,12 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
             raise ValueError('unexpected reconstructed input member')
         binding = json.loads(payloads['capture-binding.json'])
         terminal = json.loads(payloads['capture-terminal.json'])
+        recovered_shutdown = restored.get('delivery_shutdown_recovered', False)
+        if (type(recovered_shutdown) is not bool
+                or (recovered_shutdown and (restored['original_capture_lifecycle_complete']
+                    or not delivery_shutdown_only(
+                        terminal, json.loads(payloads['capture-storage-report.json']), set(channels))))):
+            raise ValueError('reconstruction shutdown status disagrees with sealed capture')
         result = audit_native_sources(profile, binding, terminal, payloads)
         if mount_summary is not None:
             result['checkpoint_mount_observations'] = mount_summary
@@ -158,7 +164,9 @@ def audit_reconstructed_capture(replay: Path, output: Path, *, replay_manifest_s
             capture_manifest_sha256=capture_manifest_sha256,
             original_capture_lifecycle_complete=restored['original_capture_lifecycle_complete'],
             scientific_measurement=False)
-        if not restored['original_capture_lifecycle_complete']:
+        if recovered_shutdown:
+            result['delivery_shutdown_recovered'] = True
+        elif not restored['original_capture_lifecycle_complete']:
             result['all_sources_clean'] = False
         # Detect inventory/manifest changes before publishing the derived result.
         if _manifest_members(replay, replay_manifest_sha256, trusted_uid) != pins:

@@ -1,0 +1,64 @@
+\section{Related Work}
+\label{sec:related-work}
+
+\subsection{Workflow and HPC provenance}
+
+PROV-AGENT represents prompts, model responses, tool invocations, and
+their outputs in scientific workflow provenance~\cite{souza2025provagent}.
+PROV-AGENT-LOOP adds objectives, plans, and evaluations to describe
+repeated decision cycles. Its Frontier study combined agent records with
+Slurm and Dask workflow records~\cite{moura2026provagentloop}. These
+records establish what an instrumented tool received and returned and
+relate the invocation to downstream workflow activities. HyProv integrates
+records from distributed workflow components for online provenance
+analysis~\cite{bountris2025hyprov}.
+
+SCUP-HPC associates batch scripts and jobs with the programs and files
+involved in a computation~\cite{namiki2025scup}. Its tracer records exec
+and file-open events, and its aggregator groups MPI processes into
+program views. The OCTOPUS deployment exposes process parentage and file
+host and inode information. The deployed system's documented capture
+scope excludes containerized programs~\cite{osaka2026dps4h}.
+
+\subsection{Process and resource attribution}
+
+CamFlow captures Linux process and object relationships and supports
+provenance across hosts~\cite{pasquier2017camflow}. AgentSight correlates
+model interactions with kernel activity~\cite{zheng2025agentsight}.
+AgentLoupe propagates labels through inode and socket state so that
+processes outside the agent's original lineage can be associated with
+its actions. Its single-host evaluation demonstrated attribution through
+delayed execution and across sessions~\cite{bao2026agentloupe}.
+
+A combined toolchain can attribute Slurm worker operations if it
+establishes the identities at each boundary. The action record must
+identify the accepted submission. Scheduler and launch evidence must
+associate the job and step with a rank and its initial process. Host
+records must place the operation within the correct process lifetime.
+For a staged file, relating creation on login to a worker open also
+requires evidence about the backing object as seen from each host.
+For network exchanges, name resolution or proxy records can associate
+the observed socket with the intended service. \ambit preserves the
+records that support these joins and reports unresolved links. An
+equivalent-evidence comparison is needed to measure differences in
+attribution accuracy or integration effort.
+
+\subsection{Worker policy and scientific execution}
+
+Least privilege provides a basis for limiting the access available to
+workflow components~\cite{saltzer1975protection}. Brandt et al. evaluated
+Landlock and Seccomp in MPI applications and built a Slurm-backed science
+gateway~\cite{brandt2026sciencegateways}. Ajar assesses the tool calls
+an agent defense permits at successive decision
+points~\cite{sharma2026ajar}. TaskBound proposes an HPC benchmark for
+agent behavior under assigned task policies~\cite{li2026taskbound}.
+Our comparison examines how an agent-controlled scientific workflow uses
+the access available to preparation and workers when the site changes
+one worker capability.
+
+Prior work has evaluated agents for scientific applications on
+leadership-class HPC systems~\cite{yin2026agentichpc}. URSA constructs,
+executes, repairs, and validates LAMMPS
+simulations~\cite{somasundaram2026ursa}. We use common scientific
+acceptance criteria across worker profiles so that runs with equivalent
+results can be compared on data placement and resource use.

@@ -1,0 +1,39 @@
+% One column at the native type size of the paper. Coordinates are in mm.
+\begin{tikzpicture}[
+  x=1mm, y=1mm, font=\footnotesize,
+  entity/.style={draw, line width=.45pt, align=center, inner xsep=3pt,
+                 inner ysep=2.4pt, minimum height=5.6mm},
+  label/.style={font=\scriptsize, inner sep=1pt},
+  head/.style={font=\footnotesize\bfseries, inner sep=0pt},
+  edge/.style={-{Stealth[length=1.45mm,width=1.05mm]}, line width=.45pt}
+]
+  \node[head] at (18,0) {Submission host};
+  \node[head] at (50,0) {Slurm};
+  \node[head] at (74,0) {Compute node \(n\)};
+  \draw[thin] (0,-2.2) -- (37,-2.2)
+              (43,-2.2) -- (57,-2.2)
+              (63,-2.2) -- (85,-2.2);
+
+  \node[entity,minimum width=37mm] (agent) at (18.5,-7) {Agent controller};
+  \node[entity,minimum width=37mm] (harness) at (18.5,-18) {Harness};
+  \node[entity] (prepare) at (8,-28) {Preparation\\process \(p\)};
+  \node[entity] (client) at (26,-28) {Submission\\client};
+  % Nest the step in its job so both host operations share a common row.
+  \draw[line width=.45pt] (42,-18) rectangle (58,-33);
+  \node at (50,-21.1) {Job \(J\)};
+  \node[entity] (step) at (50,-28) {Step \(S\)};
+  \node[entity] (task) at (74,-28) {Task rank \(r\)\\Process \(q\)};
+  \node[align=center] (localout) at (8,-41) {Operation\\outcome};
+  \node[align=center] (rankout) at (74,-41) {Operation\\outcome};
+
+  \draw[edge] (agent.south -| prepare) -- node[label,right] {1. Prepare}
+              (harness.north -| prepare);
+  \draw[edge] (agent.south -| client) -- node[label,right] {2. Submit}
+              (harness.north -| client);
+  \draw[edge] (harness.south -| prepare) -- (prepare.north);
+  \draw[edge] (harness.south -| client) -- (client.north);
+  \draw[edge] (client.east) -- node[label,above] {submit} (42,-28);
+  \draw[edge] (step.east) -- node[label,above,pos=.62] {launch} (task.west);
+  \draw[edge] (prepare) -- node[label,right] {operation on \(X\)} (localout);
+  \draw[edge] (task) -- node[label,left] {operation on \(Y\)} (rankout);
+\end{tikzpicture}

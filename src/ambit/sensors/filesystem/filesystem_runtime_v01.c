@@ -95,7 +95,7 @@ static void release_runtime(struct ambit_filesystem_runtime_v01 *state)
 {
     size_t index;
 
-    for (index = 0U; index < 3U; ++index) {
+    for (index = 0U; index < sizeof(state->links) / sizeof(state->links[0]); ++index) {
         if (state->links[index] != NULL)
             bpf_link__destroy(state->links[index]);
     }
@@ -204,6 +204,7 @@ enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_start_v01(
     struct ambit_filesystem_config_v01 kernel_config;
     struct bpf_object *object;
     struct bpf_program *fentry_program;
+    struct bpf_program *kernel_path_program;
     ambit_fs_u64 opened_id = 0U;
     int events_map_fd;
     int scope_map_fd;
@@ -275,13 +276,18 @@ enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_start_v01(
     state->links[2] = attach_tracepoint(
         object, "on_sys_exit_openat", "sys_exit_openat"
     );
+    kernel_path_program = bpf_object__find_program_by_name(object, "on_kernel_open_path");
+    if (kernel_path_program != NULL)
+        state->links[3] = bpf_program__attach(kernel_path_program);
     if (
         state->links[0] == NULL || libbpf_get_error(state->links[0]) != 0
         || state->links[1] == NULL || libbpf_get_error(state->links[1]) != 0
         || state->links[2] == NULL || libbpf_get_error(state->links[2]) != 0
+        || (kernel_path_program != NULL
+            && (state->links[3] == NULL || libbpf_get_error(state->links[3]) != 0))
     ) {
         size_t index;
-        for (index = 0U; index < 3U; ++index) {
+        for (index = 0U; index < sizeof(state->links) / sizeof(state->links[0]); ++index) {
             if (state->links[index] != NULL
                 && libbpf_get_error(state->links[index]) != 0)
                 state->links[index] = NULL;
@@ -384,7 +390,7 @@ enum ambit_filesystem_runtime_status_v01 ambit_filesystem_runtime_stop_v01(
     drained = drain_admitted_calls(state);
     if (status == AMBIT_FILESYSTEM_RUNTIME_OK)
         status = drained;
-    for (index = 1U; index < 3U; ++index) {
+    for (index = 1U; index < sizeof(state->links) / sizeof(state->links[0]); ++index) {
         if (state->links[index] != NULL) {
             if (bpf_link__destroy(state->links[index]) != 0
                 && status == AMBIT_FILESYSTEM_RUNTIME_OK)

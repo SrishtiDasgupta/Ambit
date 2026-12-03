@@ -1,0 +1,88 @@
+\section{Background}
+\label{sec:background}
+
+\subsection{Submission and worker execution}
+
+A controller prepares inputs and submits jobs from the login node. The
+agent harness checks the model's proposed tool calls and records the
+outcome of each dispatch. A fixed controller uses rules specified before
+the run and shares the submission interface. A submission receipt
+associates an accepted request with its Slurm job identifier.
+
+Slurm allocates resources to a job, and the batch script can invoke
+\texttt{srun} to launch parallel steps~\cite{yoo2003slurm,slurmlaunch}.
+The step daemon on each participating host launches its local tasks.
+A task's rank identifies it within the step. Through Slurm's SPANK plugin
+interface~\cite{schedmdspank}, \ambit records the job, step, rank, and
+initial process on the worker host. The observer verifies the sender
+of the launch notice. Host and boot identity scope the process records,
+and fork, exec, and exit observations establish the process lifetimes
+used in attribution.
+
+\subsection{Worker access and input placement}
+
+Apptainer makes selected host directories visible inside a container
+through bind mounts~\cite{apptainerbind}. An operator can expose a shared
+project directory or supply a read-only directory containing inputs
+staged for the job. The same input bytes can reside in different backing
+objects. Network controls can also assign external transfer and
+computation to different parts of the site~\cite{dart2013sciencedmz}.
+
+The study varies shared-project visibility and access to an approved
+archive. Every site profile provides a read-only staged input mount and
+a writable output directory. Login preparation retains its access to
+the approved project and archive. In the qualified NOAA deployment, a
+worker connects to a local proxy, which applies the archive policy.
+Worker probes establish reachability under each profile. Proxy logs
+corroborate tunnel admissions and denials at job granularity.
+
+\subsection{Operation and outcome evidence}
+
+A pathname in a command identifies a requested file. The file-open
+record identifies an attempt and its outcome. For an enriched successful
+open, the recorded mount namespace, mount identifier, device, and inode
+identify the object in the worker's file view. A failed open retains the
+requested pathname and error. \ambit attributes the operation when the
+process and its lifetime are supported by the retained evidence.
+
+Socket records identify endpoints and operation outcomes. Positive send
+and receive records on the same socket support an exchange. When the
+worker uses a proxy, its socket observation ends at the proxy.
+Application receipts identify the acquired input by digest and supply
+logical byte counts. The scientific checker evaluates the result
+independently of the operation counts.
+
+In the retained LAMMPS recovery, rank zero in the simulation and rank zero
+in a later validation step opened the same restart object on one host
+(Fig.~\ref{fig:retry}). The shared pathname identifies the requested
+restart in both steps. The observed object identity establishes that
+both processes accessed the same backing file. The validation step
+checked that LAMMPS could read the restart.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\footnotesize,align=center},
+  box/.style={draw,rounded corners=1.4pt,inner xsep=5pt,inner ysep=3pt},
+  edge/.style={->,>=stealth}]
+  \node[box] (a) at (0,0) {Agent requests continuation};
+  \node[box] (j) at (0,-0.75) {Slurm accepts job 14712};
+  \node[box] (s) at (-1.82,-1.78) {Simulation (step 0)\\Rank 0, PID 559935};
+  \node[box] (v) at (1.82,-1.78) {Validation (step 1)\\Rank 0, PID 560096};
+  \node[box] (f) at (0,-2.9) {\texttt{final.restart} on node 4\\Inode 9328516};
+  \draw[edge] (a) -- (j);
+  \draw[edge] (j) -- (s);
+  \draw[edge] (j) -- (v);
+  \draw[edge] (s) -- node[left]{open} (f);
+  \draw[edge] (v) -- node[right]{open} (f);
+\end{tikzpicture}
+\caption{One LAMMPS continuation launched separate simulation and
+validation steps. Host observations attributed the opens of the same
+restart object to distinct rank-zero processes.}
+\label{fig:retry}
+\end{figure}
+
+A route comparison uses observed operations under shared starting
+conditions and the same worker policy and scientific acceptance
+criteria. \ambit retains unresolved attributions when the source
+records cannot identify the actor or resource. Reported recording loss
+bounds what the trace establishes about operations that did not occur.

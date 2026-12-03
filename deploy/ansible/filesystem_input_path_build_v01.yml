@@ -1,0 +1,78 @@
+---
+- name: Build the experimental input-path collector on the White Lion build host
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: user_srishti
+  vars:
+    build_parent: /nfshome/user_srishti/Ambit/Ambit/build
+    build_root: "{{ build_parent }}/filesystem-path-src-{{ filesystem_probe_candidate_label }}"
+    source_files:
+      - scripts/prepare_filesystem_sensor_v01.sh
+      - src/ambit/sensors/collector_record_output_v01.h
+      - src/ambit/sensors/process_lifecycle/calibration_cgroup_id_v01.c
+    login_sources: [scripts/prepare_filesystem_collector_v01.sh, src/ambit/sensors/collector_async_output_v01.h]
+    fs_basenames:
+      - filesystem_abi_v01.h
+      - filesystem_device_identity_v01.h
+      - filesystem_open_v01.bpf.c
+      - filesystem_collector_v01.c
+      - filesystem_runtime_v01.h
+      - filesystem_runtime_v01.c
+      - filesystem_bpf_load_v01.h
+      - filesystem_bpf_load_v01.c
+      - filesystem_qualification_workload_v01.c
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - filesystem_probe_candidate_label is match('^[a-z0-9-]{1,32}$')
+
+    - name: Reserve a fresh source tree
+      ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0700', "{{ build_root }}"]
+
+    - name: Stage only the reproducible build inputs
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -c
+          - |
+            from pathlib import Path
+            import sys
+
+            target = Path(sys.argv[1]) / sys.argv[2]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as stream:
+                stream.write(sys.stdin.buffer.read())
+          - "{{ build_root }}"
+          - "{{ item }}"
+        stdin: "{{ lookup('ansible.builtin.file', playbook_dir + '/../../' + item, rstrip=false) }}"
+        stdin_add_newline: false
+      loop: "{{ source_files + (login_sources if filesystem_probe_login_output | default(false) | bool else []) + (fs_basenames | map('regex_replace', '^', 'src/ambit/sensors/filesystem/') | list) }}"
+
+    - name: Compile the opt-in collector and object
+      ansible.builtin.command:
+        argv: [/bin/sh, "{{ build_root }}/scripts/prepare_filesystem_sensor_v01.sh", input-path]
+      environment:
+        AMBIT_VMLINUX_H: "{{ build_parent }}/vmlinux.h"
+        AMBIT_FILESYSTEM_KERNEL_INPUT_PATH: '1'
+
+    - name: Preserve the exact build pins on the controller
+      ansible.builtin.fetch:
+        src: "{{ build_root }}/build/filesystem-sensor-input-path/build-provenance.txt"
+        dest: "{{ playbook_dir }}/../../temp/filesystem-input-path-{{ filesystem_probe_candidate_label }}-build.txt"
+        flat: true
+
+    - name: Build and record the matching asynchronous login collector
+      when: filesystem_probe_login_output | default(false) | bool
+      block:
+        - ansible.builtin.command:
+            argv: [/bin/sh, "{{ build_root }}/scripts/prepare_filesystem_collector_v01.sh", path-login]
+          environment:
+            AMBIT_FILESYSTEM_COLLECTOR_ASYNC_OUTPUT: '1'
+        - ansible.builtin.fetch:
+            src: "{{ build_root }}/build/filesystem-collector-path-login/build-provenance.txt"
+            dest: "{{ playbook_dir }}/../../temp/filesystem-input-path-{{ filesystem_probe_candidate_label }}-login-build.txt"
+            flat: true

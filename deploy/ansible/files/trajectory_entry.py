@@ -37,7 +37,8 @@ def main():
     scope = plan["hosts"]["white-lion-login"]["scope"]
     if Path("/proc/self/cgroup").read_text().strip()!="0::/"+Path(scope).name:
         raise ValueError("outside frozen login scope")
-    assigned, = [a for a in plan["assignments"] if a["case"]==name]
+    live = name == "agent"
+    assigned, = [plan["agent_assignment"]] if live else [a for a in plan["assignments"] if a["case"]==name]
     deadline = time.monotonic()+plan["deadline_seconds"]
     os.umask(0o077)
     parent=Path("/nfshome/user_srishti")/run
@@ -66,11 +67,12 @@ def main():
     validate_plan(plan,hashlib.sha256((package/"src/ambit/trajectory_science.py").read_bytes()).hexdigest())
     terminal=make_site_terminal(case,assigned["profile"],package/"contract",plan,driver,deadline)
     save_record(case/"setup.json",dict(assignment=assigned["id"],profile=assigned["profile"],scope=scope,
-                workflow=plan["workflow"],plan_sha256=expected,route=assigned["route"],actor="harness",
+                workflow=plan["workflow"],plan_sha256=expected,route=assigned.get("route"),actor="harness",
                 initial_input_sha256=plan["initial_sha256"],initial_outputs=[]))
     save_record(terminal.evidence/"trial-begin.json",process_witness())
     try:
-        result=run_installed(terminal,assigned,package/"plugin",plan["interface"],plan["config"])
+        result=run_installed(terminal,assigned,package/"plugin",plan["interface"],plan["config"],live=live,
+                             system_context=plan.get("system_context"))
     finally:
         save_record(terminal.evidence/"trial-end.json",process_witness())
     save_record(case/"dispatch-report.json",result)

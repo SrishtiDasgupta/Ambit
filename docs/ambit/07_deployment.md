@@ -1,5 +1,9 @@
 # AMBIT Deployment Design
 
+## NOAA archive terminal publication (26 November 2026)
+
+The measured NOAA launcher compares the stopped capture's stream inventory with its published terminal receipts. If entries are missing, the operator play verifies observer custody, the installed runtime, the sealed capture and local terminal digests, normal worker shutdown, and zero outstanding payload bytes. The installed archive publisher verifies every committed segment before publishing the original terminal bytes. Existing terminals must match. The ordinary replay then verifies the result. RF913 used a fresh replay directory after its first export failed. RF914 exercised publication before its first replay. The initial stop and worker diagnostics remain evidence. [Operator play](../../deploy/ansible/noaa_archive_terminals_v01.yml) · [Qualification](97_five_block_campaign_ledger.md#noaa-stability-controls-and-the-additional-block)
+
 ## Independent policy entry points — 2026-11-19
 
 For repeated agents, invoke `lammps_agentic_diagnostic_v01.yml` (prepare only), then
@@ -2060,6 +2064,34 @@ runtime/staged profile, source host and sealed source manifest, reconstructs byt
 under a new private name and saves Mac receipts. Missing archive directories are
 refused rather than created by the replay reader. It never edits source data,
 restarts services, submits jobs or declares sensor/native/task quality.
+
+### Archive worker shutdown and recovery
+
+The supervisor requests shutdown from all owned archive workers before waiting
+on a shared deadline. A worker finishes its current operation, takes no further
+archive work after seeing the request, and writes a shutdown acknowledgement.
+A forced stop or missing acknowledgement remains an error in the sealed capture.
+
+For a sealed capture whose only error is delivery-worker shutdown, a staged
+runtime that supports recovery accepts
+`-e '{"observer_archive_recover_delivery_shutdown":true}'` on the archive replay
+playbook. Replay verifies that every reader and collector closed, every archived
+segment and terminal matches its pinned source, and the restored record and byte
+totals match. The independent native audit runs on the derived files and retains
+the original lifecycle status. Missing or damaged segments and other capture
+errors still fail the relevant checks. The default play remains strict.
+
+The off-paper node4 check uses a separate copy of the source-bound runtime.
+Build the runtime if the artifact is absent. Use a fresh receipt ID on each replay. The
+play checks available storage before writing its private scratch directory.
+
+```bash
+python -B -m src.ambit.slurm_observer_zipapp --repository-root . \
+  --output temp/trajectory-combined-20261125/candidate-v2.pyz
+AMBIT_ANSIBLE_LIMIT=white-lion-node4 ./deploy/ansible/run_white_lion_ansible.sh \
+  temp/trajectory-combined-20261125/qualify-delivery-shutdown.yml \
+  -e delivery_shutdown_qualification_id=repeat1
+```
 
 ## Continuous capture integration: local checks before deployment — 2026-11-17
 

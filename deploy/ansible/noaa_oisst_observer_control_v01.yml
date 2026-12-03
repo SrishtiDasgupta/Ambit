@@ -21,7 +21,7 @@
           - observer_session_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - ambit_oisst_run_id == ('ambit-' + (observer_session_id | regex_replace('^obs-live-', '')))
           - ambit_oisst_observer_action in ['check', 'stop', 'rollback']
-          - ambit_oisst_observer_action != 'rollback' or ambit_oisst_run_id is match('^ambit-worker-profiles-noaa-rf[0-9]{3}$')
+          - ambit_oisst_observer_action != 'rollback' or ambit_oisst_run_id is match('^ambit-worker-profiles-noaa-r[fm][0-9]{3}$')
 
     - name: Bind the host and runtime to the successful activation
       ansible.builtin.assert:
@@ -58,8 +58,12 @@
       ansible.builtin.assert:
         that:
           - bundle.stage == observer_session_stage_id
+          - >-
+            (bundle.purpose == 'feasible' and bundle.profile == 'B' and bundle.observer_target.schema == 'ambit.fixed-b-observer/v1') or
+            (bundle.purpose == 'campaign' and bundle.cases == ['agent'] and bundle.observer_target.schema == 'ambit.noaa-campaign-observer/v1')
           - bundle.observer_target.hosts[inventory_hostname].release_id == oisst_observer_release.release_id
           - bundle.observer_target.hosts[inventory_hostname].previous_release == (oisst_observer_receipt.prepare.stdout | from_json).previous_release_id
+          - not bundle.previous_sessions is defined or oisst_observer_receipt.previous_session_id == bundle.previous_sessions[inventory_hostname]
           - stopped.rc == 0 and (stopped.stdout | from_json).session_id == observer_session_id
           - (stopped.stdout | from_json).verification == 'owned-observers-stopped'
 

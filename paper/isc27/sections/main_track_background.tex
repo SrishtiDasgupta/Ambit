@@ -1,0 +1,38 @@
+\section{Background}
+\label{sec:background}
+
+\subsection{Workflow Execution Across Job Submission}
+
+A scheduled job may account for only part of a scientific workflow, since its inputs can be prepared before submission and its outputs validated after termination.
+Moreover, one job may span several workflow stages by both running a simulation and validating its output, while a single computation stage may span several jobs, as in a parameter sweep.
+Because the harness returns tool results to the agent, an intermediate result can lead the agent to revise a calculation or submit another job. Depending on what the agent submits and Slurm accepts, a trial can therefore include zero, one, or several jobs.
+
+In Fig.~\ref{fig:workflow-execution}, the first tool call invokes a preparation process \(p\) that targets resource \(X\), while the second submits a batch job.
+Slurm assigns the job identifier \(J\) upon acceptance, although the job may remain queued until it receives an \emph{allocation} of compute resources (SchedMD~\cite{schedmdsbatch}).
+Within that allocation, job step \(S\) may span one or more compute nodes.
+On compute node \(n\), Slurm's step manager launches process \(q\) for rank \(r\)~\cite{slurmlaunch,schedmdsrun}, linking \(q\) to the submitted job \(J\).
+Thus, although processes \(p\) and \(q\) contribute to the same trial, \(p\) prepares the input on the submission host, whereas \(q\) executes within job \(J\).
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/workflow_execution}
+  \caption{Two processes in one trial. Call~1 invokes process \(p\) on the submission host. Call~2 submits job \(J\). In its step \(S\), Slurm launches process \(q\) for rank \(r\) on node \(n\). The outcomes belong to the individual operations on \(X\) and \(Y\).}
+  \label{fig:workflow-execution}
+\end{figure}
+
+\subsection{Access Policies and Resource Use}
+
+The separation between processes on the submission host and those executing within a job is consequential for access control because a site may permit an operation on a resource for the former while restricting the same operation for the latter.
+For example, a shared directory may remain writable on the submission host while a read-only mount prevents processes in a job's container from modifying files through that mount~\cite{apptainerbind}.
+Such a restriction can therefore cover only part of a workflow stage or extend across several stages executed within the same job.
+
+Even within the permissions that apply to a workflow stage, the same scientific task may be carried out through different combinations of processes, operations, and resources.
+Characterizing its execution therefore requires identifying which processes attempted which operations, the resources they targeted, and whether those operations succeeded.
+As an example, because a file and its copy are distinct objects, establishing which one a process opened requires the target object's identity and the \emph{operation outcome} indicating whether the open succeeded. Linking that object to the input used in a calculation also requires evidence from the application.
+If the process instead downloads the input, successive socket receive calls may each return part of the data (Linux \texttt{recv}(2)~\cite{linuxrecv}), so several kernel receive events can correspond to a single download.
+Two trials can thus follow the same route with respect to input source yet contact different network peers or issue different numbers of receives. Route frequencies depend on which choices distinguish routes for the workflow, whereas the observed peers and event counts describe resource use within a route.
+While Slurm records the exit status returned by the batch script~\cite{schedmdexitcodes}, the \emph{scientific outcome} depends on whether the result satisfies the task's acceptance criteria.
+Two trials can consequently agree in both job status and scientific outcome even when different processes accessed different resources for the same calculation.
+
+As such, determining whether a change in a job permission shifted work across stages requires linking an agent's request to the processes that acted on it, including those launched through Slurm.
+Following the same scientific input or calculation across policies further requires identifying the resources those processes targeted and the outcomes of their operations. The question for workflow provenance and agent tracing is which of these relationships their records preserve across job submission.

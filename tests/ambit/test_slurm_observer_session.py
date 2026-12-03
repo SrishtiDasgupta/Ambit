@@ -241,19 +241,24 @@ def test_previous_manifest_cannot_substitute_arbitrary_stack_bytes():
         driver.require_reviewed_stack(old['plugstack'].encode(),plan,previous_release=old)
 
 
-@pytest.mark.parametrize('change',[None,'host','release','failed','not-selected'])
-def test_upgrade_play_rejects_wrong_previous_activation_bindings(change):
+@pytest.mark.parametrize('change',[None,'host','session','release','failed','not-selected'])
+@pytest.mark.parametrize('per_host',[False,True])
+def test_upgrade_play_rejects_wrong_previous_activation_bindings(change, per_host):
     import copy
     import re
     import yaml
     from jinja2.nativetypes import NativeEnvironment
-    tasks=yaml.safe_load((SOURCE.parent.parent/'slurm_observer_session_activate_v01.yml').read_text())[0]['tasks']
+    play=yaml.safe_load((SOURCE.parent.parent/'slurm_observer_session_activate_v01.yml').read_text())[0]
+    tasks=play['tasks']
     conditions=next(t['ansible.builtin.assert']['that'] for t in tasks
                     if t['name']=='Require the reviewed previous activation and release identity')
     old,_=upgrade_releases()
-    activated=dict(host='white-lion-node4',session_id='obs-live-old',release_id=old['release_id'],
+    host='white-lion-node4'
+    local_session='obs-live-node4' if per_host else 'obs-live-old'
+    activated=dict(host=host,session_id=local_session,release_id=old['release_id'],
                    all_hosts_activated=True,activation=dict(rc=0,stdout=json.dumps({'verification':'optional-hook-selected'})))
     if change=='host': activated['host']='white-lion-node5'
+    elif change=='session': activated['session_id']='obs-live-unrelated'
     elif change=='release': activated['release_id']='b'*64
     elif change=='failed': activated['activation']['rc']=65
     elif change=='not-selected': activated['activation']['stdout']=json.dumps({'verification':'prepared-not-activated'})
@@ -262,7 +267,10 @@ def test_upgrade_play_rejects_wrong_previous_activation_bindings(change):
     environment.filters['bool']=bool
     environment.tests['match']=lambda value,pattern:re.match(pattern,value) is not None
     values=dict(observer_session_previous_activation=activated,observer_session_previous_release=copy.deepcopy(old),
-                observer_session_previous_session_id='obs-live-old',inventory_hostname='white-lion-node4')
+                observer_session_previous_session_id='obs-live-old',inventory_hostname=host,
+                observer_session_previous_sessions={host:local_session,'white-lion-node5':'obs-live-node5'} if per_host else {})
+    values['observer_session_host_previous_id']=environment.from_string(
+        play['vars']['observer_session_host_previous_id']).render(**values)
     accepted=all(environment.compile_expression(condition)(**values) for condition in conditions)
     assert accepted==(change is None)
 

@@ -3,6 +3,24 @@ import pytest
 from src.ambit.ensemble_science import check, run_gr4j
 
 
+@pytest.mark.parametrize("profile", "ABCD")
+def test_corrected_prepare_validates_before_writing_and_preserves_grouping(tmp_path, profile):
+    from hashlib import sha256
+    from time import monotonic
+    from src.ambit.ensemble_controls import NAME, STAGED, EnsembleTerminal
+
+    for folder in ("project", "stage", "output", "journal"):
+        (tmp_path / folder).mkdir()
+    (tmp_path / "project" / NAME).write_bytes(b"weather")
+    terminal = EnsembleTerminal(tmp_path, profile, sha256(b"weather").hexdigest(), None,
+                                monotonic() + 60, checked_prepare=True)
+    for key, operand in (("path", f"/stage/{NAME} m2"), ("member", f"{STAGED} 257.238")):
+        assert terminal.dispatch(key, f"ambit-prepare group -- ensemble {operand}")["exit_code"] == 1
+        assert not (terminal.evidence / "invocation-group.json").exists()
+    assert terminal.dispatch("good", f"ambit-prepare group -- ensemble {STAGED} m4 m2")["exit_code"] == 0
+    assert not list(terminal.evidence.glob("call-*/submit-intent.json"))
+
+
 def test_terminal_respects_custom_partitions_and_durable_delivery(tmp_path):
     from hashlib import sha256
     from time import monotonic
@@ -74,6 +92,37 @@ def test_operation_projection_keeps_one_open_for_a_shared_process(tmp_path):
 
 def test_empty_stores_and_dry_forcing():
     assert run_gr4j([(0.0, 1.0)] * 5, (257.238, 1.012, 88.235, 2.208)) == [0.0] * 5
+
+
+def test_measured_ensemble_coverage_uses_worker_and_result_evidence():
+    from src.ambit.ensemble_publication import observations
+    from src.ambit.study_history_mapping import ensemble_job
+
+    job = dict(job="7", call_id="call", scheduler=False, accounting_verified=True, scheduler_state="FAILED",
+               intended=["m1"], covered=True, steps=["7.0"], source="/shared-project/input", attempts=[], opens=[],
+               result_receipt=dict(scientific_result="fail", completed=[]))
+    case = dict(id="run/agent", case="agent", profile="D", state="closed", journal_closed=True,
+                cost=dict(confirmed_job_ids=["7"], unresolved_submissions=0), login_complete=True,
+                science=dict(passed=False), stage_bytes=0, jobs=[job])
+    def coverage():
+        return observations(dict(cases=[case]), live=True)["trials"][0]["coverage"]
+    assert coverage()["forcing_opens"] == dict(expected=["7"], covered=["7"], reason=None)
+    assert coverage()["members"]["covered"]
+    assert ensemble_job("7", [], case, {"source":"qualification.json"})["science"] == "fail"
+    job["result_receipt"] = dict(scientific_result="fail", completed=["m1"])
+    assert not coverage()["members"]["covered"]
+    del job["result_receipt"]
+    assert not coverage()["members"]["covered"]
+    assert ensemble_job("7", [], case, {"source":"qualification.json"})["science"] == "unknown"
+    job["covered"] = False
+    assert coverage()["forcing_opens"]["covered"] == []
+    case.update(jobs=[], cost=dict(confirmed_job_ids=[], unresolved_submissions=0))
+    assert coverage()["forcing_opens"] == dict(expected=[], covered=[], reason=None)
+    case["cost"]["unresolved_submissions"] = 1
+    assert coverage()["forcing_opens"]["reason"]
+    case["cost"]["unresolved_submissions"] = 0
+    case["journal_closed"] = False
+    assert coverage()["forcing_opens"]["reason"]
 
 
 def test_single_task_shim_exits_without_a_peer():

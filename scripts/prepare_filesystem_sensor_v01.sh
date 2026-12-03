@@ -20,6 +20,12 @@ case "$build_label" in
 esac
 staging_directory="$project_root/build/filesystem-sensor-$build_label"
 vmlinux_header="${AMBIT_VMLINUX_H:?AMBIT_VMLINUX_H must name vmlinux.h}"
+kernel_input_path="${AMBIT_FILESYSTEM_KERNEL_INPUT_PATH:-0}"
+case "$kernel_input_path" in
+    0) set -- ;;
+    1) set -- -DAMBIT_FILESYSTEM_KERNEL_INPUT_PATH_V01 ;;
+    *) echo "AMBIT_FILESYSTEM_KERNEL_INPUT_PATH must be 0 or 1" >&2; exit 2 ;;
+esac
 
 if [ "$(uname -s)" != "Linux" ]; then
     echo "filesystem sensor preparation requires Linux" >&2
@@ -53,6 +59,7 @@ cgroup_probe="$temporary_directory/ambit-filesystem-cgroup-id-v01"
 provenance="$temporary_directory/build-provenance.txt"
 
 clang -g -O2 -target bpf -D__TARGET_ARCH_x86 -Wall -Werror \
+    "$@" \
     -I "$temporary_directory" -I "$source_directory" \
     -c "$source_directory/filesystem_open_v01.bpf.c" \
     -o "$bpf_object"
@@ -83,6 +90,7 @@ file "$cgroup_probe" | grep -F "ELF 64-bit" >/dev/null
     echo "schema=ambit.filesystem-sensor-build/v0.1"
     echo "collector_record_output_v01.h_sha256=$(sha256sum "$project_root/src/ambit/sensors/collector_record_output_v01.h" | cut -d ' ' -f 1)"
     echo "build_label=$build_label"
+    echo "kernel_input_path=$kernel_input_path"
     echo "vmlinux_header_sha256=$(sha256sum "$vmlinux_header" | cut -d ' ' -f 1)"
     for source_name in \
         filesystem_abi_v01.h \

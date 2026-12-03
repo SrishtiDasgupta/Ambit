@@ -1,0 +1,10 @@
+{
+  "figure_data_sha256": "dc1387bbde15077bb3cddc7b1571da8b745b2d2ec12f6cb4d10780eefb21989f",
+  "matplotlib": "3.10.9",
+  "matrix_renderer_sha256": "e5f72c3cc4795c6c36021ab75f446f9e42514c5b04c77e2d2e4eb21a557a092e",
+  "products": {
+    "single-permission-contrasts.pdf": "94934a627780c599406087b1b49e8ad17cb8c03c613b7f80719eff27272367ae",
+    "single-permission-contrasts.svg": "1c3d87692413b6381b29edb9d02072baf086b4224b3a05ed7996ee8c42c4459b"
+  },
+  "renderer_sha256": "892b795d1c7f70a8830d1234fefe33d99d2a02f217a8318cee87788897abebd8"
+}

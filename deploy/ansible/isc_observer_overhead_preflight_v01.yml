@@ -1,0 +1,60 @@
+---
+- name: Inventory the five RF914 hosts without switching the observer or dispatching a job
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    overhead_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == overhead_hosts | sort
+          - overhead_preflight_id is match('^isc-overhead-preflight-[a-z0-9-]{1,30}$')
+    - name: Read current hook identity, receiver ownership and free storage
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import hashlib, json, os, re
+            from pathlib import Path
+            stack = Path('/etc/slurm/plugstack.conf').read_bytes()
+            policy = Path('/etc/slurm/flexcluster-ambit.plugstack.conf').read_bytes()
+            release = re.findall(rb'^optional /opt/ambit/slurm-observer/([a-f0-9]{64})/observer\.so .*$', stack, re.M)
+            runtime_pin = None
+            if len(release) == 1:
+                runtime = Path('/opt/ambit/slurm-observer') / release[0].decode() / 'runtime.pyz'
+                if runtime.is_file():
+                    runtime_pin = hashlib.sha256(runtime.read_bytes()).hexdigest()
+            root = Path('/run/ambit-slurm-observer')
+            free = {}
+            for name in ('/var/lib/ambit', '/nfshome/user_srishti', '/tmp'):
+                fs = os.statvfs(name)
+                free[name] = fs.f_bavail * fs.f_frsize
+            print(json.dumps(dict(host=os.uname().nodename, stack_sha256=hashlib.sha256(stack).hexdigest(),
+                policy_stack_sha256=hashlib.sha256(policy).hexdigest(), release=[r.decode() for r in release],
+                runtime_sha256=runtime_pin, receiver_present=os.path.lexists(root / 's'),
+                owner_present=os.path.lexists(root / 'owner.json'), available_bytes=free)))
+      register: overhead_host
+      changed_when: false
+    - name: Read allocation activity with no user or command details
+      ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, "--format=%T,%N"]
+      run_once: true
+      delegate_to: white-lion-login
+      changed_when: false
+      register: overhead_queue
+    - name: Preserve the complete preflight on the controller
+      ansible.builtin.copy:
+        content: '{{ {"hosts": overhead_hosts | map("extract", hostvars, "overhead_host") | map(attribute="stdout") | map("from_json") | list,
+                      "scheduler_snapshot": overhead_queue.stdout_lines, "exclusive_window_verified": false} | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/{{ overhead_preflight_id }}.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false
+      run_once: true

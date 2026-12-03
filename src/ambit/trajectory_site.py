@@ -86,5 +86,6 @@ def make_site_terminal(root: Path, profile: str, contract: Path, frozen: dict, d
             return dict(argv=query,rc=proc.returncode,stdout=proc.stdout,stderr=proc.stderr)
         def verify(job):
             return verify_output(root/"output",selected,frozen,scheduler)
-        return finish_submission(raw,scheduler,work,end,profile,8,accounting,verify)
+        return finish_submission(raw,scheduler,work,end,profile,8,accounting,verify,
+                                 execution_contract=frozen.get("execution_contract"))
     return trajectory_terminal(root,profile,frozen["initial_sha256"],launch,deadline)

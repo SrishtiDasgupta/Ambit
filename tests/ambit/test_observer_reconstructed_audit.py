@@ -264,6 +264,36 @@ def test_file_audit_retains_valid_loss_and_does_not_upgrade_original_closure(tmp
     assert result['sources']['filesystem']['health']['ring_reservation_failures'] == 1
 
 
+@pytest.mark.parametrize('unrelated_capture_error', [False, True])
+def test_archive_recovery_keeps_original_shutdown_and_audits_native_sources(tmp_path, unrelated_capture_error):
+    root, _ = reconstructed(tmp_path)
+    terminal = json.loads((root / 'capture-terminal.json').read_bytes())
+    readers = dict.fromkeys(terminal['collector_exit_codes'], {'returncode': 0, 'forced': False})
+    storage = dict(recording_readers=readers, delivery_workers=[{'returncode': -9, 'forced': True}],
+        errors=[dict(phase='delivery-worker-stop', error_type='DeliveryWorkerExit', worker=0)])
+    terminal.update(capture_lifecycle_complete=False, raw_sources_finalized=False, stop_reason='requested',
+                    collector_failures={}, budget_exceeded=False, storage=storage)
+    if unrelated_capture_error:
+        terminal['errors'] = [{'error_type': 'reader-failure'}]
+    replay = json.loads((root / 'replay.json').read_bytes())
+    replay.update(original_capture_lifecycle_complete=False, delivery_shutdown_recovered=True)
+    for name, value in (('capture-terminal.json', terminal), ('capture-storage-report.json', storage),
+                        ('replay.json', replay)):
+        path = root / name
+        path.chmod(0o600)
+        path.write_bytes(encoded(value))
+        path.chmod(0o400)
+    pin = seal(root)
+    if unrelated_capture_error:
+        with pytest.raises(ValueError, match='shutdown status'):
+            audit(root, pin, tmp_path / 'health.json')
+    else:
+        result = audit(root, pin, tmp_path / 'health.json')
+        assert result['all_sources_clean'] is True
+        assert result['original_capture_lifecycle_complete'] is False
+        assert result['delivery_shutdown_recovered'] is True
+
+
 def test_cli_creates_a_diagnostic_without_overwriting_existing_results(tmp_path):
     root, pin = reconstructed(tmp_path)
     output = tmp_path / 'cli.json'

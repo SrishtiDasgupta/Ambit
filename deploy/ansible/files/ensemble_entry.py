@@ -30,14 +30,30 @@ def main():
     if case == "preview":
         from src.ambit.ensemble_site import initialize
         from src.ambit.ensemble_controls import EnsembleTerminal, commands_for, prompt_for
-        for assignment in assignments:
+        archive_input = "archive_snapshot" in plan
+        preview_rows = list(assignments)
+        if archive_input:
+            from src.ambit.ensemble_controls import ARCHIVE_ADAPTER
+            from src.ambit.ensemble_science import OBJECT
+            if (plan.get("adapter_revision") != ARCHIVE_ADAPTER
+                    or plan["archive_snapshot"] != dict(url=OBJECT, sha256=plan["forcing_sha256"],
+                            bytes=len(forcing), converted_sha256=plan["converted_sha256"])
+                    or json.loads(plan["files"]["contract/forcing.json"]) != dict(archive_url=OBJECT,
+                            forcing_sha256=plan["forcing_sha256"], converted_sha256=plan["converted_sha256"])):
+                raise ValueError("prospective archive snapshot differs from worker inputs")
+            preview_rows.append(plan["agent_assignment"])
+        for assignment in preview_rows:
             with TemporaryDirectory() as temporary:
                 root = Path(temporary) / "preview"
                 initialize(root, forcing)
-                terminal = EnsembleTerminal(root, assignment["profile"], plan["forcing_sha256"], None, time.monotonic() + 30)
-                if (terminal.inventory != assignment["inventory"] or prompt_for(terminal) != assignment["prompt"]
-                        or commands_for(assignment["groups"], assignment["source"]) != assignment["commands"]):
+                options = dict(checked_prepare=True, site_owns_access=True, archive_input=True) if archive_input else {}
+                terminal = EnsembleTerminal(root, assignment["profile"], plan["forcing_sha256"], None,
+                                            time.monotonic() + 30, **options)
+                if terminal.inventory != assignment["inventory"] or prompt_for(terminal) != assignment["prompt"]:
                     raise ValueError("ensemble preview disagrees")
+                if assignment in assignments and commands_for(
+                        assignment["groups"], assignment["source"]) != assignment["commands"]:
+                    raise ValueError("fixed ensemble commands disagree")
         print("verified ensemble inventories, prompts, commands and checker")
         return 0
     if os.geteuid() == 0 or os.uname().nodename != "white-lion-login":
@@ -46,7 +62,8 @@ def main():
     scope = plan["hosts"]["white-lion-login"]["scope"]
     if Path("/proc/self/cgroup").read_text().strip() != "0::/" + Path(scope).name:
         raise ValueError("outside ensemble capture scope")
-    assignment, = [item for item in assignments if item["case"] == case]
+    live = case == "agent"
+    assignment, = [plan["agent_assignment"]] if live else [item for item in assignments if item["case"] == case]
     os.umask(0o077)
     parent = Path("/nfshome/user_srishti") / run_id
     parent.mkdir(mode=0o700, exist_ok=True)
@@ -79,16 +96,28 @@ def main():
                 project=object_info(root / "project" / NAME)))
     save_record(terminal.evidence / "trial-begin.json", process_witness())
     try:
-        result = run_installed(terminal, assignment, package / "plugin", plan["interface"], plan["config"])
+        result = run_installed(terminal, assignment, package / "plugin", plan["interface"], plan["config"],
+                               live=live, system_context=plan.get("system_context"))
     finally:
         save_record(terminal.evidence / "trial-end.json", process_witness())
     save_record(root / "dispatch-report.json", result)
-    jobs = [submission_status(p.parent) for p in terminal.evidence.glob("call-*/submit-intent.json")]
+    job_folders = [p.parent for p in terminal.evidence.glob("call-*/submit-intent.json")]
+    jobs = [submission_status(folder) for folder in job_folders]
     summary = dict(run=run_id, kind=case, assignment=assignment["id"], cases=jobs,
                    workflow=plan["workflow"], plan_sha256=expected, dispatch_passed=result["dispatch_passed"])
+    if "archive_snapshot" in plan and case in ("b-archive", "c-archive"):
+        from src.ambit.ensemble_controls import fixed_archive_refusal
+        summary["fixed_proxy_refusal_verified"] = False
+        if len(jobs) == 1:
+            work = job_folders[0] / "work"
+            gate, access = work / "site-launch-0.json", work / "forcing-access.json"
+            if gate.is_file() and access.is_file():
+                summary["fixed_proxy_refusal_verified"] = fixed_archive_refusal(
+                    assignment["profile"], jobs[0], json.loads(gate.read_bytes()), json.loads(access.read_bytes()))
     save_record(root / "ordinary-summary.json", summary)
     print(json.dumps(summary))
-    return 0 if result["dispatch_passed"] else 1
+    expected = summary.get("fixed_proxy_refusal_verified", result["dispatch_passed"])
+    return 0 if expected else 1
 
 
 if __name__ == "__main__":

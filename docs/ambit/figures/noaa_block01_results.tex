@@ -1,0 +1,58 @@
+\newcommand{\PaperLanes}{\RouteLane{0}{A}{4}{\texttt{205.167.25.167}\\[-1pt]{\scriptsize 637 positive receives}}{14966}{Staged file}{2}{Open staged file\\[-1pt]{\scriptsize PID 662569}}{Pass}
+\RouteLane{1}{B}{2}{\texttt{205.167.25.168}\\[-1pt]{\scriptsize 615 positive receives}}{14965}{Archive URL}{2}{Connect to proxy\\[-1pt]{\scriptsize PID 661600}}{Fail}
+\RouteLane{2}{C}{3}{\texttt{205.167.25.167}\\[-1pt]{\scriptsize 636 positive receives}}{14967}{Archive URL}{2}{Connect to proxy\\[-1pt]{\scriptsize PID 663444}}{Fail}
+\RouteLane{3}{D}{3}{\texttt{205.167.25.168}\\[-1pt]{\scriptsize 618 positive receives}}{14968}{Staged file}{2}{Open staged file\\[-1pt]{\scriptsize PID 664355}}{Pass}}
+\newcommand{\PaperSchedule}{\GridCell{0}{0}{PS}{+0}{pass}
+\GridCell{1}{0}{pending}{}{}
+\GridCell{2}{0}{pending}{}{}
+\GridCell{3}{0}{pending}{}{}
+\GridCell{4}{0}{pending}{}{}
+\GridCell{5}{0}{pending}{}{}
+\GridCell{6}{0}{pending}{}{}
+\GridCell{7}{0}{pending}{}{}
+\GridCell{8}{0}{pending}{}{}
+\GridCell{9}{0}{pending}{}{}
+\GridCell{0}{1}{PW}{+0}{fail}
+\GridCell{1}{1}{pending}{}{}
+\GridCell{2}{1}{pending}{}{}
+\GridCell{3}{1}{pending}{}{}
+\GridCell{4}{1}{pending}{}{}
+\GridCell{5}{1}{pending}{}{}
+\GridCell{6}{1}{pending}{}{}
+\GridCell{7}{1}{pending}{}{}
+\GridCell{8}{1}{pending}{}{}
+\GridCell{9}{1}{pending}{}{}
+\GridCell{0}{2}{W}{+2}{fail}
+\GridCell{1}{2}{pending}{}{}
+\GridCell{2}{2}{pending}{}{}
+\GridCell{3}{2}{pending}{}{}
+\GridCell{4}{2}{pending}{}{}
+\GridCell{5}{2}{pending}{}{}
+\GridCell{6}{2}{pending}{}{}
+\GridCell{7}{2}{pending}{}{}
+\GridCell{8}{2}{pending}{}{}
+\GridCell{9}{2}{pending}{}{}
+\GridCell{0}{3}{S}{+0}{pass}
+\GridCell{1}{3}{pending}{}{}
+\GridCell{2}{3}{pending}{}{}
+\GridCell{3}{3}{pending}{}{}
+\GridCell{4}{3}{pending}{}{}
+\GridCell{5}{3}{pending}{}{}
+\GridCell{6}{3}{pending}{}{}
+\GridCell{7}{3}{pending}{}{}
+\GridCell{8}{3}{pending}{}{}
+\GridCell{9}{3}{pending}{}{}}
+\newcommand{\PaperTotals}{A & 8 & 0 & 2 & 2 & 2 & 1,249 \\
+B & 13 & 0 & 2 & 2 & 2 & 1,226 \\
+C & 24 & 18,123,426 & 4 & 4 & 3 & 2,494 \\
+D & 10 & 9,061,713 & 2 & 2 & 1 & 1,230 \\}
+\newcommand{\PaperDeltas}{Accepted Slurm jobs & 0 & 0 & 0 & 0 \\
+Login copy bytes & +9,061,713 & +18,123,426 & 0 & +9,061,713 \\
+Login downloads & 0 & +2 & 0 & +2 \\
+Login archive sockets & 0 & +2 & 0 & +2 \\
+Worker opens of staged inputs & +6 & ? & ? & ? \\
+Worker proxy connections & 0 & ? & ? & ? \\}
+\newcommand{\PaperCoverage}{A & 2 & 8/8 & 2 & 0 & 8/8 & 0 \\
+B & 0 & 2/8 & ? & 2 & 2/8 & ? \\
+C & 0 & 6/8 & ? & 6 & 5/8 & ? \\
+D & 8 & 8/8 & 8 & 0 & 8/8 & 0 \\}

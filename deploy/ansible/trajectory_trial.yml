@@ -17,7 +17,8 @@
           - ansible_play_hosts_all == ['white-lion-login']
           - traj_run is match('^ambit-worker-profiles-traj-t[0-9]{3}$')
           - plan.schema == 'ambit.trajectory-fixed/v1' and plan.workflow == 'lammps-lj-pair-histogram/v1' and plan.run_id == traj_run
-          - traj_case in (plan.assignments | map(attribute='case') | list)
+          - traj_case in (plan.assignments | map(attribute='case') | list) or
+            (traj_case == 'agent' and plan.purpose | default('fixed') == 'agent-qualification')
           - raw | hash('sha256') == traj_pin
           - launcher_play | hash('sha256') == plan.launcher_sha256
           - lookup("file", playbook_dir + "/trajectory_trial.yml", rstrip=false) | hash('sha256') == plan.play_sha256

@@ -1,0 +1,69 @@
+---
+- name: Challenge the measured mount gate in a separate one-rank control
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    run: '/nfshome/user_srishti/ambit-policy-mount-refusal-{{ mount_control_id }}'
+    contract: /nfshome/user_srishti/ambit-worker-profiles-ens-e905/package-agent/contract
+    local: '{{ playbook_dir }}/../../temp'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - mount_control_id is match('^[0-9]{3}$')
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/mkdir, -m, '0700', '{{ run }}']
+    - ansible.builtin.file:
+        path: '{{ run }}/{{ item }}'
+        mode: '0700'
+        owner: user_srishti
+        state: directory
+      loop: [project, stage, work, scratch]
+    - ansible.builtin.copy:
+        dest: '{{ run }}/refusal.sbatch'
+        owner: user_srishti
+        mode: '0400'
+        force: false
+        content: |
+          #!/bin/bash
+          set -eu
+          exec /usr/local/bin/flexcluster-ambit-srun noaa-allow --nodes=1 --ntasks=1 --mpi=none -- \
+            /usr/bin/bash -c 'export APPTAINERENV_SLURM_JOB_ID="$SLURM_JOB_ID"
+              export APPTAINERENV_SLURM_STEP_ID="$SLURM_STEP_ID"
+              export APPTAINERENV_SLURM_PROCID="$SLURM_PROCID"
+              exec "$@"' mount-control \
+            /usr/bin/apptainer exec --contain --cleanenv --no-eval --no-home \
+            --no-mount home,cwd,hostfs,bind-paths --pwd /work --workdir {{ run }}/scratch \
+            --bind {{ run }}/stage:/job-inputs:ro --bind {{ run }}/work:/work:rw \
+            --bind {{ contract }}:/contract:ro --bind /etc/resolv.conf:/etc/resolv.conf:ro \
+            /opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif \
+            /usr/bin/python3 -I -B /contract/worker.py A {{ run }}/project ../project unused /job-inputs/USW00014739.dly m1
+    - name: Submit only the calibration challenge
+      ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/sbatch, --parsable, --wait, --export=NIL,
+               --nodes=1, --ntasks=1, --time=00:02:00, --mem=1024M, --nodelist=white-lion-node4,
+               '--output={{ run }}/stdout', '--error={{ run }}/stderr', '{{ run }}/refusal.sbatch']
+      async: 135
+      poll: 3
+      register: submit
+      failed_when: false
+    - ansible.builtin.copy:
+        content: '{{ {"rc":submit.rc,"stdout":submit.stdout,"stderr":submit.stderr} | to_nice_json }}'
+        dest: '{{ local }}/policy-mount-refusal-{{ mount_control_id }}-submission.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.fetch:
+        src: '{{ run }}/{{ item }}'
+        dest: '{{ local }}/policy-mount-refusal-{{ mount_control_id }}-{{ item | basename }}'
+        flat: true
+      loop: [refusal.sbatch, stdout, stderr, work/site-launch-0.json]
+    - ansible.builtin.stat:
+        path: '{{ run }}/work/science-begin-0.json'
+      register: science
+    - ansible.builtin.assert:
+        that:
+          - submit.rc != 0
+          - not science.stat.exists

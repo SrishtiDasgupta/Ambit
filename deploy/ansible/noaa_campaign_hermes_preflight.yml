@@ -1,0 +1,68 @@
+---
+- name: Resolve the installed Hermes terminal schema without a provider request
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    checkout: /nfshome/user_srishti/ambit-hermes-v0233-001/source
+    plan_raw: '{{ lookup("file", playbook_dir + "/../../temp/" + campaign_plan_file, rstrip=false) }}'
+    plan: '{{ plan_raw | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - campaign_preflight_id is match('^[0-9]{3}$')
+          - campaign_plan_file is match('^noaa-hermes-v03-campaign-block-[0-9]{3}[.]json$')
+          - (plan_raw | hash('sha256')) == campaign_plan_sha256
+    - ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - '{{ checkout }}/.venv/bin/python'
+          - -I
+          - -B
+          - -c
+          - |
+            import hashlib, json, os, subprocess, sys
+            from tempfile import TemporaryDirectory
+            checkout, overlay = sys.argv[1:]
+            commit = subprocess.check_output(["/usr/bin/git", "-C", checkout, "rev-parse", "HEAD"], text=True).strip()
+            sys.path.insert(0, checkout)
+            with TemporaryDirectory(prefix="ambit-noaa-preflight-") as directory:
+                os.environ.update(HERMES_HOME=directory, TERMINAL_ENV="local", TERMINAL_CWD="/work",
+                                  TERMINAL_TIMEOUT="420", TERMINAL_MAX_FOREGROUND_TIMEOUT="600")
+                import model_tools
+                tools = [item for item in model_tools.get_tool_definitions(enabled_toolsets=["terminal"], quiet_mode=True)
+                         if item["function"]["name"] == "terminal"]
+                encoded = (json.dumps(tools, ensure_ascii=True, allow_nan=False, sort_keys=True)+"\n").encode()
+            result = dict(commit=commit, python=sys.version.split()[0], terminal_tools=len(tools),
+                          tools_sha256=hashlib.sha256(encoded).hexdigest())
+            if overlay:
+                namespace = {}
+                exec(compile(overlay, "<reviewed-foreground-contract>", "exec"), namespace)
+                effective = namespace["effective_tools"](tools)
+                wire = (json.dumps(effective, ensure_ascii=True, allow_nan=False, sort_keys=True)+"\n").encode()
+                result.update(foreground_contract=namespace["VERSION"],
+                              effective_tools_sha256=hashlib.sha256(wire).hexdigest())
+            print(json.dumps(result))
+          - '{{ checkout }}'
+          - '{{ lookup("file", playbook_dir + "/../../src/ambit/hermes_foreground_contract.py", rstrip=false)
+                 if campaign_preview_foreground | default(false) | bool else "" }}'
+      changed_when: false
+      register: live
+    - ansible.builtin.copy:
+        content: '{{ (live.stdout_lines[-1] | from_json) | combine({"plan_sha256": campaign_plan_sha256}) | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/noaa-campaign-hermes-preflight-{{ campaign_preflight_id }}.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.assert:
+        that:
+          - actual.commit == plan.design.hermes_commit
+          - actual.terminal_tools == 1
+          - actual.tools_sha256 in plan.design.interface.tools
+      vars:
+        actual: '{{ live.stdout_lines[-1] | from_json }}'

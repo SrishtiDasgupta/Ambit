@@ -12,12 +12,14 @@
     prof_local: '{{ prof_temp }}/{{ ambit_profiles_id }}/sealed-inputs'
     prof_release: '{{ lookup("ansible.builtin.file", prof_temp + "/" + observer_session_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
     prof_audit: '{{ lookup("ansible.builtin.file", prof_temp + "/obs-audit-" + prof_label + "-" + inventory_hostname + ".json") | from_json }}'
-    prof_replay: '{{ lookup("ansible.builtin.file", prof_temp + "/obs-replay-" + prof_label + "-" + inventory_hostname + ".json") | from_json }}'
+    prof_replay_suffix: '{{ observer_archive_replay_suffix | default("") }}'
+    prof_replay: '{{ lookup("ansible.builtin.file", prof_temp + "/obs-replay-" + prof_label + prof_replay_suffix + "-" + inventory_hostname + ".json") | from_json }}'
   tasks:
     - name: Pin the exact fixed qualification sources
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | sort == prof_hosts | sort
+          - prof_replay_suffix in ["", "-r2"]
           - ambit_profiles_id is match('^ambit-worker-profiles-[a-z0-9-]{1,20}$')
           - observer_session_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - prof_audit.host == inventory_hostname
@@ -51,6 +53,7 @@
           - '{{ prof_replay.output_manifest_sha256 }}'
           - '{{ prof_audit.manifests.notices.sha256 }}'
           - worker-profiles
+          - '{{ prof_replay_suffix }}'
       register: prof_archive
 
     - name: Fetch the sealed source export

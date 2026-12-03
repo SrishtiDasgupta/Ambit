@@ -191,6 +191,34 @@ int on_sys_enter_openat(struct trace_event_raw_sys_enter *context)
     return 0;
 }
 
+#if defined(AMBIT_FILESYSTEM_KERNEL_INPUT_PATH_V01)
+SEC("fentry/do_filp_open")
+int BPF_PROG(on_kernel_open_path, int dirfd, struct filename *filename)
+{
+    const ambit_fs_u32 tid = (ambit_fs_u32)bpf_get_current_pid_tgid();
+    struct pending_entry_v01 *entry = bpf_map_lookup_elem(&ambit_pending_entry, &tid);
+    const char *name;
+    ambit_fs_u8 boundary = 0U;
+    long status;
+
+    if (entry == 0 || entry->input_path_status > 0 || filename == 0
+        || entry->dirfd != dirfd || entry->cgroup_id != bpf_get_current_cgroup_id())
+        return 0;
+    /* do_filp_open receives the kernel copy after getname has read the argument. */
+    name = BPF_CORE_READ(filename, name);
+    status = bpf_probe_read_kernel_str(entry->input_path, sizeof(entry->input_path), name);
+    if (status > 0) {
+        entry->input_path_status = (ambit_fs_i32)status;
+        entry->input_path_length = (ambit_fs_u16)(status - 1);
+        if (status == (long)sizeof(entry->input_path))
+            entry->input_path_truncated = bpf_probe_read_kernel(
+                &boundary, sizeof(boundary), name + AMBIT_FILESYSTEM_PATH_CAPACITY_V01 - 1U
+            ) != 0 || boundary != 0U;
+    }
+    return 0;
+}
+#endif
+
 SEC("fentry/security_file_open")
 int BPF_PROG(on_security_file_open, struct file *file)
 {

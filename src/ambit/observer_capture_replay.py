@@ -124,8 +124,35 @@ def _source_config(payloads: dict[str, bytes], channel: str, profile: dict, bind
     return config, metadata
 
 
+def delivery_shutdown_only(terminal: dict, storage: dict, channels: set[str]) -> bool:
+    """Identify a sealed capture whose only recorded error is worker shutdown."""
+    errors = storage.get('errors')
+    workers = storage.get('delivery_workers')
+    readers = storage.get('recording_readers')
+    if (terminal.get('storage') != storage or terminal.get('capture_lifecycle_complete') is not False
+            or terminal.get('raw_sources_finalized') is not False or terminal.get('setup_ready') is not True
+            or terminal.get('stop_reason') not in ('requested', 'observer-duration-limit')
+            or terminal.get('errors') != [] or terminal.get('collector_failures') != {}
+            or terminal.get('budget_exceeded') is not False
+            or terminal.get('collector_exit_codes') != dict.fromkeys(channels, 0)
+            or not isinstance(readers, dict) or set(readers) != channels
+            or any(item != {'returncode': 0, 'forced': False} for item in readers.values())
+            or not isinstance(workers, list) or not isinstance(errors, list) or not errors
+            or any(not isinstance(item, dict) for item in workers + errors)):
+        return False
+    failed = {index for index, worker in enumerate(workers)
+              if worker.get('returncode') != 0 or worker.get('forced') is not False
+              or worker.get('shutdown_acknowledged', True) is not True}
+    return (len(errors) == len(failed)
+            and all(item.get('phase') == 'delivery-worker-stop'
+                    and item.get('error_type') == 'DeliveryWorkerExit'
+                    and type(item.get('worker')) is int for item in errors)
+            and {item['worker'] for item in errors} == failed)
+
+
 def materialize_capture(capture: Path, archive: FilesystemArchive, destination: Path, *,
-                        expected_manifest_sha256: str, trusted_uid: int = 0, source_uid: int = 0) -> dict:
+                        expected_manifest_sha256: str, trusted_uid: int = 0, source_uid: int = 0,
+                        recover_delivery_shutdown: bool = False) -> dict:
     """Restore ordered native files under a new name; this is byte replay only.
 
     trusted_uid governs current file custody. source_uid is the declared
@@ -154,14 +181,17 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
             binding = _json(payloads, 'binding.json')
             terminal = _json(payloads, 'terminal.json')
             storage = _json(payloads, 'storage-report.json')
+            recovered_shutdown = recover_delivery_shutdown and delivery_shutdown_only(terminal, storage, set(channels))
             if (profile['schema_version'] != CONTINUOUS_PROFILE
                     or binding.get('schema_version') != CONTINUOUS_SCHEMA
                     or terminal.get('schema_version') != CONTINUOUS_SCHEMA
-                    or terminal.get('setup_ready') is not True or terminal.get('raw_sources_finalized') is not True
+                    or terminal.get('setup_ready') is not True
                     or terminal.get('measurement_complete') is not False
                     or storage.get('schema_version') != 'ambit.observer-capture-storage/v0.1'
                     or storage.get('measurement_complete') is not False
-                    or terminal.get('storage') != storage or storage.get('errors') != []
+                    or terminal.get('storage') != storage
+                    or (not recovered_shutdown and (terminal.get('raw_sources_finalized') is not True
+                        or storage.get('errors') != []))
                     or set(storage.get('streams', {})) != set(channels)
                     or not set(storage.get('archive_terminal_receipts', {})) <= set(channels)
                     or set(binding.get('collector_pids', {})) != set(channels)
@@ -289,6 +319,8 @@ def materialize_capture(capture: Path, archive: FilesystemArchive, destination: 
                 original_capture_lifecycle_complete=terminal['capture_lifecycle_complete'],
                 native_semantics_verified=False, verification='transport-byte-replay-pass',
                 measurement_complete=False, scientific_measurement=False)
+            if recovered_shutdown:
+                result['delivery_shutdown_recovered'] = True
             write_new(partial / 'replay.json', _canonical(result))
             manifest = ''.join(_hash(read_bytes(path, trusted_uid)) + '  ' + path.relative_to(partial).as_posix() + '\n'
                 for path in sorted(partial.rglob('*')) if path.is_file() and path.suffix != '.raw'
@@ -326,11 +358,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--trusted-uid', type=int, default=0)
     parser.add_argument('--source-uid', type=int, default=0)
+    parser.add_argument('--recover-delivery-shutdown', action='store_true')
     args = parser.parse_args(argv)
     try:
         result = materialize_capture(args.capture, FilesystemArchive(args.archive, trusted_uid=args.trusted_uid, create=False),
             args.output, expected_manifest_sha256=args.capture_manifest_sha256,
-            trusted_uid=args.trusted_uid, source_uid=args.source_uid)
+            trusted_uid=args.trusted_uid, source_uid=args.source_uid,
+            recover_delivery_shutdown=args.recover_delivery_shutdown)
         print(json.dumps(result, sort_keys=True))
         return 0
     except Exception as error:

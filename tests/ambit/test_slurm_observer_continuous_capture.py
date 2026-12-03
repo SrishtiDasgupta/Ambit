@@ -241,7 +241,8 @@ raise SystemExit(worker.main(sys.argv[1:]))
             if storage_owner is not None:
                 report = storage_owner.finish()
                 assert report['errors'] == []
-                assert report['delivery_workers'] == [{'returncode': 0, 'forced': False}]
+                assert report['delivery_workers'] == [
+                    {'returncode': 0, 'forced': False, 'shutdown_acknowledged': True}]
 
 
 def test_stop_at_binding_checkpoint_preserves_data_without_claiming_readiness(tmp_path):

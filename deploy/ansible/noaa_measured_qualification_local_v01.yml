@@ -1,0 +1,28 @@
+---
+- name: Execute one frozen off-paper measured NOAA qualification
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    raw: '{{ lookup("file", playbook_dir + "/../../temp/" + measured_run + "/bundle.json", rstrip=false) }}'
+    bundle: '{{ raw | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - measured_run is match('^ambit-worker-profiles-noaa-r[af]9[0-9]{2}$')
+          - bundle.run_id == measured_run
+          - bundle.purpose in ['demo', 'matched', 'feasible']
+          - bundle.execution_contract == 'ambit.measured-execution/v1'
+          - (raw | hash('sha256')) == measured_bundle_sha256
+          - (lookup('file', playbook_dir + '/hermes_science_trial_v01.yml', rstrip=false) | hash('sha256')) == bundle.measured_trial_play_sha256
+    - ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/bin/bash, deploy/ansible/run_hermes_qualification_v01.sh, '{{ measured_run }}',
+               '{{ bundle.previous_stage }}', '{{ bundle.previous_session }}']
+      environment:
+        AMBIT_HERMES_BUNDLE_PIN: '{{ measured_bundle_sha256 }}'
+        AMBIT_HERMES_PYTHON: /nfshome/user_srishti/ambit-hermes-v0233-001/source/.venv/bin/python
+      async: 2300
+      poll: 10

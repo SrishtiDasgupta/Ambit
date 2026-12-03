@@ -1,6 +1,61 @@
 from src.ambit.hermes_science_replay import witnessed_source
 
 
+def test_interrupted_noaa_worker_publish_retains_canonical_receipt(tmp_path):
+    import io
+    import json
+    import tarfile
+
+    from src.ambit.attributed_journal import archive_members, ordinary_records
+
+    summary = {"run": tmp_path.name, "kind": "agent", "cases": [], "dispatch_passed": False}
+    work = "journal/call-" + "a" * 64 + "/work/"
+    receipt = work + "science-end-3.json"
+    alias = work + "tmpmwiddwwo"
+    path = tmp_path / "agent-records.tar.gz"
+    (tmp_path / "agent-ordinary.json").write_text(json.dumps(summary))
+    with tarfile.open(path, "w:gz") as archive:
+        for name, data in (("ordinary-summary.json", json.dumps(summary).encode()), (receipt, b'{"rank":3}')):
+            entry = tarfile.TarInfo(name)
+            entry.size = len(data)
+            archive.addfile(entry, io.BytesIO(data))
+        link = tarfile.TarInfo(alias)
+        link.type = tarfile.LNKTYPE
+        link.linkname = receipt
+        archive.addfile(link)
+    recorded_summary, members = ordinary_records(tmp_path, "agent")
+    assert recorded_summary == summary
+    assert members[receipt] == b'{"rank":3}' and alias not in members
+    assert archive_members(path.read_bytes()) == members
+
+
+def test_ordinary_archive_rejects_other_links():
+    import io
+    import tarfile
+
+    import pytest
+
+    from src.ambit.attributed_journal import archive_members
+
+    work = "journal/call-" + "b" * 64 + "/work/"
+    for suffix, target, kind in (
+        ("tmpnk5eeaku", "/etc/passwd", tarfile.LNKTYPE),
+        ("tmpnk5eeaku", work + "science-end-3.json", tarfile.SYMTYPE),
+        ("tmpnk5eeaku", work + "../work/science-end-3.json", tarfile.LNKTYPE),
+        ("tmpnk5eeaku", work + "science-end-4.json", tarfile.LNKTYPE),
+        ("science-end-4.json", work + "science-end-3.json", tarfile.LNKTYPE),
+    ):
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w") as archive:
+            archive.addfile(tarfile.TarInfo(work + "science-end-3.json"), io.BytesIO(b""))
+            link = tarfile.TarInfo(work + suffix)
+            link.type = kind
+            link.linkname = target
+            archive.addfile(link)
+        with pytest.raises(ValueError, match="invalid ordinary archive member"):
+            archive_members(stream.getvalue())
+
+
 def test_cost_counts_attempts_and_uncertain_receipts_independently():
     import json
     from src.ambit.hermes_science_replay import trial_cost

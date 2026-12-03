@@ -78,3 +78,48 @@ def test_outcome_requires_measurement_before_count_agreement():
     assert classification(True,False)=='observed discrepancy with complete coverage'
     assert classification(False,True)=='incomplete measurement'
     assert classification(False,False)=='incomplete measurement'
+
+
+def test_mixed_predecessors_bind_exact_hosts(tmp_path, monkeypatch):
+    from src.ambit.noaa_fixed_b_qualification import HOSTS, binding
+    left = "obs-live-worker-profiles-ens-e004"
+    right = "obs-live-worker-profiles-traj-t001"
+    predecessors = {host: left if host in HOSTS[:2] else right for host in HOSTS}
+    monkeypatch.setattr("src.ambit.noaa_fixed_b_qualification.verify_delta", lambda *_: None)
+    for host, session in predecessors.items():
+        for stage, release in [(OLD, "a"), (NEW, "b")]:
+            (tmp_path / f"{stage}-{host}.json").write_text(json.dumps(dict(
+                release_id=release, capture_profile=dict(filesystem_capture_cgroup="scope"))))
+        (tmp_path / f"{session}-{host}.json").write_text(json.dumps(dict(
+            session_id=session, host=host, release_id="a", all_hosts_activated=True, activation=dict(rc=0))))
+    reference = tmp_path / "ambit-worker-profiles-noaa-rf002"
+    reference.mkdir()
+    (reference / "qualification-v03.json").write_text("{}")
+    target = binding(tmp_path, NEW, OLD, predecessors)
+    assert {h:v["previous_session"] for h,v in target["hosts"].items()} == predecessors
+    with pytest.raises(ValueError, match="host"):
+        binding(tmp_path, NEW, OLD, {HOSTS[0]: left})
+
+
+def test_campaign_requires_a_qualified_native_control(tmp_path, monkeypatch):
+    from src.ambit.noaa_fixed_b_qualification import campaign_binding
+    control = tmp_path / "ambit-worker-profiles-noaa-rf007"
+    (control / "verification-001").mkdir(parents=True)
+    target = dict(stage=NEW, artifacts=CANDIDATE, hosts={}, build="test", acceptance={},
+                  comparison="test", comparison_job="14880", comparison_sha256="test")
+    observed = control / "bundle.json"
+    observed.write_text(json.dumps(dict(stage=NEW, observer_target=target)))
+    from hashlib import sha256
+    proof = control / "verification-001/strict-b.json"
+    data = dict(verdict="incomplete measurement", accepted_jobs=["14911"], run_id=control.name,
+                bundle_sha256=sha256(observed.read_bytes()).hexdigest(), instrumentation=target,
+                checks={"restore": True, "independent_recount": True})
+    proof.write_text(json.dumps(data))
+    monkeypatch.setattr("src.ambit.noaa_fixed_b_qualification.binding", lambda *_: target)
+    with pytest.raises(ValueError, match="native"):
+        campaign_binding(tmp_path, NEW, OLD, {}, control.name)
+    proof.write_text(json.dumps(dict(data, verdict="qualified")))
+    frozen = campaign_binding(tmp_path, NEW, OLD, {}, control.name)
+    assert frozen["schema"] == "ambit.noaa-campaign-observer/v1"
+    assert frozen["control"]["job"] == "14911"
+    assert "acceptance" not in frozen

@@ -1,0 +1,77 @@
+---
+- name: Run known Unix socket operations in an operator-only calibration session
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    evidence: '{{ playbook_dir }}/../../temp'
+    folder: '{{ evidence }}/{{ campaign_observer_run }}'
+    plan: '{{ lookup("file", folder + "/plan.json") | from_json }}'
+    session: '{{ "obs-live-" + (campaign_observer_run | regex_replace("^ambit-", "")) }}'
+    checked: '{{ lookup("file", folder + "/observer-check-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - campaign_observer_run is match('^ambit-worker-profiles-traj-t9[0-9]{2}$')
+          - plan.run_id == campaign_observer_run and plan.purpose == 'observer-calibration'
+          - plan.assignments == [] and plan.observer_release.schema == 'ambit.campaign-observer-release/v1'
+          - ansible_play_hosts_all | sort == plan.hosts.keys() | list | sort
+          - session in checked.cmd and checked.rc == 0
+          - "'network-connect' in (checked.stdout | from_json).collectors"
+          - "'network-transfer' in (checked.stdout | from_json).collectors"
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader]
+      delegate_to: white-lion-login
+      run_once: true
+      register: queue
+      changed_when: false
+      failed_when: queue.rc != 0 or queue.stdout | trim != ''
+    - name: Generate the existing witnessed socket calls under the root-scoped campaign observers
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import json, os, pwd, socket, subprocess, sys, tempfile
+            from pathlib import Path
+            host, script = sys.argv[1:]
+            if os.uname().nodename != host:
+                raise ValueError('wrong calibration host')
+            ns = {'__name__': 'socket_actor_definition'}
+            exec(compile(script, 'white_lion_socket_type_control.py', 'exec'), ns)
+            user = pwd.getpwnam('nobody')
+            rows = []
+            group = Path(tempfile.mkdtemp(prefix='ambit-seqpacket-control-', dir='/sys/fs/cgroup'))
+            def enter():
+                (group / 'cgroup.procs').write_text(str(os.getpid()))
+                os.setgroups([])
+                os.setgid(user.pw_gid)
+                os.setuid(user.pw_uid)
+            try:
+                for kind, form in ((socket.SOCK_STREAM, 'pair'), (socket.SOCK_SEQPACKET, 'pair'),
+                                   (socket.SOCK_SEQPACKET, 'abstract'), (socket.SOCK_SEQPACKET, 'pathname')):
+                    run = subprocess.run(
+                        ['/usr/bin/python3.10', '-I', '-B', '-c', ns['WORKLOAD'],
+                         str(int(kind)), '1', form, str(int(kind == socket.SOCK_SEQPACKET))],
+                        cwd='/tmp', preexec_fn=enter, timeout=15, check=True, capture_output=True, text=True)
+                    rows.append(dict(kind=int(kind), form=form, **json.loads(run.stdout)))
+                print(json.dumps(dict(host=host, boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                                      cgroup_id=group.stat().st_ino, actors=rows)))
+            finally:
+                group.rmdir()
+          - '{{ inventory_hostname }}'
+          - '{{ lookup("file", playbook_dir + "/../../tests/ambit/white_lion_socket_type_control.py", rstrip=false) }}'
+      register: control
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ control.stdout | from_json | to_nice_json }}'
+        dest: '{{ folder }}/socket-witness-{{ inventory_hostname }}.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false

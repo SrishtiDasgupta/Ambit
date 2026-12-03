@@ -97,6 +97,13 @@ paper. This applies to the abstract, introduction, contributions, and captions a
 well as the technical sections. Name the system component, operation, and consequence
 in established technical terms. State each claim at the scope supported by the evidence.
 
+Make the reasoning explicit between sentences and across paragraph and section
+boundaries. Use connectives that express the intended relationship, such as
+“because” for a reason, “as such” or “therefore” for an inference, and “while”
+for a contrast. Give every manuscript section a separate concluding paragraph.
+State what follows from the section as a whole and let that conclusion motivate
+the next topic. Any explicit preview must match what the next section actually covers.
+
 Before drafting or restructuring an introduction, establish the paragraph-level
 argument. Begin with a concrete system condition, explain its consequence for the
 operator, and use that consequence to motivate the measurement. Check the framing

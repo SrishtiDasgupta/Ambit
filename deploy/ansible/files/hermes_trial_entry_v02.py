@@ -17,7 +17,8 @@ def main():
     if (os.geteuid() == 0 or os.uname().nodename != "white-lion-login"
             or not re.fullmatch(r"ambit-worker-profiles-noaa-r[cfam][0-9]{3}", run)
             or kind not in ("lost-reply", "missing", "worker-fetch", "login-fetch", "partial", "diagnostic", "agent")
-            or profile not in ("A","B","C","D") or (kind in ("diagnostic","partial","missing","lost-reply","worker-fetch") and profile != "A")
+            or profile not in ("A","B","C","D") or (kind in ("diagnostic","partial","missing","lost-reply","worker-fetch")
+                and profile != "A" and not (kind == "worker-fetch" and profile == "B" and data.get("execution_contract")))
             or (kind == "agent") != bool(re.search(r"-r[am][0-9]{3}$", run))):
         raise ValueError("unexpected host, identity, run or control")
     scope = Path("/proc/self/cgroup").read_text().strip()
@@ -69,12 +70,16 @@ def main():
         fixture_pins=data["fixture_pins"], deployment_pins=data["deployment_pins"],
         capture_scope=data["scope"], session=data["session"], stage=data["stage"],
         automatic=["initialize six verified cache files and empty staging", "verify transfers against manifest",
-                   "construct fixed Slurm allocation and worker mounts", "separate worker mount and proxy probe",
+                   "construct fixed Slurm allocation and worker mounts",
+                   ("inspect launch metadata" if data.get("execution_contract") else "separate worker mount and proxy probe"),
                    "query allocation accounting", "check science against frozen reference"]))
-    terminal = make_terminal(case, contract, profile, site, time.monotonic() + 1800)
+    terminal = make_terminal(case, contract, profile, site, time.monotonic() + 1800,
+                             execution_contract=data.get("execution_contract"))
     save_record(terminal.evidence / "trial-begin.json", science.process_witness())
     try:
-        report = run_trial(terminal, contract, kind, package / "plugin", fixed_interface=data["fixed_interface"], revision=True)
+        report = run_trial(terminal, contract, kind, package / "plugin", fixed_interface=data["fixed_interface"],
+                           revision=True, foreground=data.get("foreground_contract") is not None,
+                           denial_control=bool(data.get("execution_contract") and kind == "worker-fetch" and profile == "B"))
     finally:
         save_record(terminal.evidence / "trial-end.json", science.process_witness())
     save_record(case / "dispatch-report.json", report)

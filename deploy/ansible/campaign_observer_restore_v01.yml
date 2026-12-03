@@ -1,0 +1,99 @@
+---
+- name: Restore the exact predecessor of a stopped campaign observer
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    evidence: '{{ playbook_dir }}/../../temp'
+    folder: '{{ evidence }}/{{ campaign_observer_run }}'
+    plan: '{{ lookup("file", folder + "/plan.json") | from_json }}'
+    target: '{{ plan.observer_release }}'
+    host_pin: '{{ target.hosts[inventory_hostname] }}'
+    session: '{{ "obs-live-" + (campaign_observer_run | regex_replace("^ambit-", "")) }}'
+    activation: '{{ lookup("file", evidence + "/" + session + "-" + inventory_hostname + ".json") | from_json }}'
+    prepared: '{{ activation.prepare.stdout | from_json }}'
+    previous_manifest: '{{ lookup("file", evidence + "/" + target.previous_stage + "-" + inventory_hostname + ".json", rstrip=false) }}'
+    stopped: '{{ lookup("file", folder + "/observer-stop-" + inventory_hostname + ".json") | from_json }}'
+    driver: '/var/lib/ambit/deployment/slurm-observer/{{ session }}/session.py'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - campaign_observer_run is match('^ambit-worker-profiles-((heat-sh|traj-t|ens-e)[29][0-9]{2}|traj-t(30[1-9]|31[0-9]|320))$')
+          - plan.run_id == campaign_observer_run
+          - target.schema == 'ambit.campaign-observer-release/v1'
+          - ansible_play_hosts_all | sort == target.hosts.keys() | list | sort
+          - activation.all_hosts_activated and activation.activation.rc == 0
+          - activation.host == inventory_hostname and activation.session_id == session
+          - activation.release_id == host_pin.release and activation.previous_session_id == host_pin.previous_session
+          - prepared.previous_release_id == host_pin.previous_release
+          - previous_manifest | hash('sha256') == host_pin.previous_manifest_sha256
+          - stopped.rc == 0 and (stopped.stdout | from_json).session_id == session
+          - (stopped.stdout | from_json).verification == 'owned-observers-stopped'
+    - ansible.builtin.stat:
+        path: '{{ driver }}'
+        follow: false
+        checksum_algorithm: sha256
+      register: installed
+    - ansible.builtin.assert:
+        that:
+          - installed.stat.isreg and installed.stat.uid == 0 and not installed.stat.wgrp and not installed.stat.woth
+          - installed.stat.checksum == prepared.operator_driver_sha256
+    - ansible.builtin.stat:
+        path: '{{ item }}'
+        follow: false
+      loop: [/run/ambit-slurm-observer/owner.json, /run/ambit-slurm-observer/s]
+      register: ownership
+      failed_when: ownership.stat.exists
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader]
+      delegate_to: white-lion-login
+      run_once: true
+      register: queue
+      changed_when: false
+      failed_when: queue.rc != 0 or queue.stdout | trim != ''
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - '{{ driver }}'
+          - rollback
+          - --session-id
+          - '{{ session }}'
+          - --release-id
+          - '{{ host_pin.release }}'
+          - --runtime-sha256
+          - '{{ target.artifacts["runtime.pyz"] }}'
+      register: restored
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            from hashlib import sha256
+            import json, os, sys
+            from pathlib import Path
+            host, release, session, expected = sys.argv[1:]
+            stack = Path('/etc/slurm/plugstack.conf').read_bytes()
+            if os.uname().nodename != host or stack != expected.encode() or any(
+                    os.path.lexists('/run/ambit-slurm-observer/' + name) for name in ('owner.json', 's')):
+                raise ValueError('restored hook or final ownership differs')
+            print(json.dumps(dict(host=host, release=release, session=session, stack_sha256=sha256(stack).hexdigest())))
+          - '{{ inventory_hostname }}'
+          - '{{ host_pin.previous_release }}'
+          - '{{ host_pin.previous_session }}'
+          - '{{ (previous_manifest | from_json).plugstack }}'
+      register: final
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ {"rollback": (restored.stdout | from_json), "final": (final.stdout | from_json)} | to_nice_json }}'
+        dest: '{{ folder }}/observer-restored-{{ inventory_hostname }}.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false

@@ -51,9 +51,25 @@ def validate_plan(plan: dict, checker_pin: str) -> None:
                         ("public/system.data",plan["initial_sha256"])]:
         if pin(files[name].encode())!=digest:
             raise ValueError("changed trajectory input: "+name)
-    if plan["contract"]!=CONTRACT or len(plan["assignments"])!=len(CASES):
+    if plan["contract"] != CONTRACT:
+        raise ValueError("wrong particle contract")
+    if plan.get("launch_path") == "paper-agent/v1":
+        assignment = plan["agent_assignment"]
+        profile = assignment["profile"]
+        if (plan["assignments"] or plan.get("execution_contract") != "ambit.measured-execution/v1"
+                or assignment["id"] != plan["run_id"] + "/agent" or profile not in WORKER_EXECUTION_PROFILES
+                or assignment["prompt"] != task_prompt(profile, assignment["inventory"])):
+            raise ValueError("wrong trajectory agent assignment")
+        return
+    expected = CASES
+    if (plan.get("purpose") == "observer-qualification"
+            and plan.get("execution_contract") == "ambit.measured-execution/v1"
+            and (plan.get("observer_release") or {}).get("schema") == "ambit.campaign-observer-release/v1"):
+        selected = {row["case"] for row in plan["assignments"]}
+        expected = tuple(case for case in CASES if case[0] in selected)
+    if not expected or len(plan["assignments"]) != len(expected):
         raise ValueError("wrong particle contract or assignment count")
-    for row,(name,profile,route) in zip(plan["assignments"],CASES):
+    for row,(name,profile,route) in zip(plan["assignments"],expected):
         if (row["case"],row["profile"],row["route"],row["commands"],row["id"])!=(
             name,profile,route,commands_for(route),plan["run_id"]+"/"+name):
             raise ValueError("changed trajectory assignment")
@@ -79,10 +95,11 @@ def dispatch_route(terminal, route: str, binding, handler: Callable, session: st
         if result["exit_code"]:
             break
     receipts=[row["receipt"] for row in terminal._history()]
+    from .hermes_scheduler_revision import dispatch_policy_ok
     expected=["pass"] if route=="in-run" else ["intermediate","pass"]
     passed=([r.get("science") for r in receipts]==expected and len(commands)==len(results) and
             all(not r["exit_code"] for r in results) and all(r.get("slurm_state")=="COMPLETED" and
-            r.get("worker_policy_verified") is True and r.get("sbatch_rc")==0 for r in receipts))
+            dispatch_policy_ok(r) and r.get("sbatch_rc")==0 for r in receipts))
     return dict(route=route,commands=commands,results=results,dispatch_passed=passed)
 
 
@@ -100,7 +117,8 @@ def rank_coverage(rows: list[dict], job: str) -> dict:
                 duplicate=sorted(n for n in counts if counts[n]>1), complete=len(rows)==8 and len(covered)==8)
 
 
-def run_installed(terminal, assignment: dict, plugin: Path, interface: dict, config: dict) -> dict:
+def run_installed(terminal, assignment: dict, plugin: Path, interface: dict, config: dict, *, live: bool = False,
+                  system_context: dict | None = None) -> dict:
     from .hermes_science_trial import _runtime_provenance
     from . import hermes_trial_binding
     journal=terminal.evidence
@@ -127,6 +145,9 @@ def run_installed(terminal, assignment: dict, plugin: Path, interface: dict, con
     binding.schema=tools
     save_record(journal/"backend.json",dict(backend=resolution.env_type,cwd=resolution.cwd,config=config))
     prompt=task_prompt(terminal.profile,terminal.inventory)
+    if live:
+        from .workflow_agent import run_bound_agent
+        return run_bound_agent(terminal,binding,tools,assignment,prompt,system_context=system_context)
     save_record(journal/"prompt.json",dict(task=prompt,profile=terminal.profile,kind=assignment["route"]))
     commands=commands_for(assignment["route"])
     if (prompt!=assignment["prompt"] or commands!=assignment["commands"] or terminal.inventory!=assignment["inventory"]

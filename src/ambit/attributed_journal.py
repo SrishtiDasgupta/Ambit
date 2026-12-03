@@ -13,16 +13,49 @@ from .noaa_oisst_workflow import source_url
 from .schemas.network_operation_records import derive_network_socket_identity
 
 
-def archive_members(data):
-    members={}
-    with tarfile.open(fileobj=BytesIO(data)) as archive:
-        for member in archive:
-            if member.isdir():
-                continue
-            if not member.isfile() or member.name in members or Path(member.name).is_absolute() or '..' in Path(member.name).parts:
-                raise ValueError('invalid ordinary archive member')
-            members[member.name]=archive.extractfile(member).read()
+def read_archive_members(archive: tarfile.TarFile) -> dict[str, bytes]:
+    """Read canonical receipts without extracting worker temporary aliases."""
+    members: dict[str, bytes] = {}
+    seen: set[str] = set()
+    for member in archive:
+        if member.isdir():
+            continue
+        name = member.name
+        path = Path(name)
+        if name in seen or path.is_absolute() or ".." in path.parts:
+            raise ValueError(f"invalid ordinary archive member: {name}")
+        seen.add(name)
+        if member.isfile():
+            with archive.extractfile(member) as stream:
+                members[name] = stream.read()
+            continue
+        # A cancelled rank can leave the temporary name of an already published
+        # receipt. Match only this publisher's aliases to an earlier sibling.
+        worker = re.fullmatch(r"(journal/call-[0-9a-f]{64}/work/)tmp[a-z0-9_]{8}", name)
+        if (member.islnk() and member.size == 0 and worker and member.linkname in members
+                and re.fullmatch(worker[1] + r"(?:site-launch|science-(?:begin|end))-[0-9]+\.json", member.linkname)):
+            continue
+        raise ValueError(f"invalid ordinary archive member: {name}")
     return members
+
+
+def archive_members(data: bytes) -> dict[str, bytes]:
+    with tarfile.open(fileobj=BytesIO(data)) as archive:
+        return read_archive_members(archive)
+
+
+def ordinary_records(root: Path, kind: str) -> tuple[dict, dict[str, bytes]]:
+    """Read current study evidence and check the detached summary against it."""
+    with tarfile.open(root / (kind + "-records.tar.gz")) as archive:
+        members = read_archive_members(archive)
+    detached = root / (kind + "-ordinary.json")
+    if "ordinary-summary.json" not in members and not detached.exists():
+        return dict(run=root.name, kind=kind, cases=[], dispatch_passed=False, incomplete=True), members
+    summary = json.loads(members["ordinary-summary.json"])
+    if (summary != json.loads(detached.read_bytes()) or summary["run"] != root.name
+            or summary["kind"] != kind):
+        raise ValueError("ordinary archive and fetched summary disagree")
+    return summary, members
 
 
 def journal(table,key,archive,members,calls):

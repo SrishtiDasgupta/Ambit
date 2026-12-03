@@ -1,0 +1,24 @@
+{
+  "schema": "ambit.study-route-definitions/v1",
+  "interpretation": "retrospective-regression",
+  "seen_before_definition": ["noaa-01", "noaa-02", "retained workflow qualifications"],
+  "workflows": {
+    "NOAA": {
+      "axes": ["selection", "preparation"],
+      "aligned_item": "2023-05-03"
+    },
+    "heat": {
+      "axes": ["selection", "preparation"],
+      "aligned_item": "solve"
+    },
+    "lammps-lj-pair-histogram/v1": {
+      "axes": ["selection"],
+      "aligned_item": "trajectory"
+    },
+    "gr4j-shared-input/v1": {
+      "axes": ["selection"],
+      "job_order": "ignore",
+      "aligned_item": "m1"
+    }
+  }
+}

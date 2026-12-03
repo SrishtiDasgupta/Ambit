@@ -1,0 +1,14 @@
+---
+- name: Score the retained heat pair with and without native evidence
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, src.ambit.study_heat_ablation,
+               '{{ ablation_selection }}', '{{ ablation_selection_sha256 }}', '{{ ablation_evidence }}',
+               '{{ ablation_destination }}']

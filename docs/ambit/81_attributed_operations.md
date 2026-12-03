@@ -1,5 +1,7 @@
 # Reproducing the attributed operations table
 
+The campaign rebuild can publish versioned trial histories, route frequencies, aligned scientific items and paired policy effects from the same occurrence table. Its optional route definition binds the projection and aligned item to an exact digest. [Invocation and retained verification](90_paper_measurement_contract.md#common-trial-history-and-figure-data)
+
 ## LAMMPS trajectory operations — 2026-11-23
 
 The dedicated reader exports confirmed jobs, numeric steps, intermediate file sizes and successful versus attempted opens. The detached analysis agreed with a separate enumeration of the sealed records across all five controls. [Five fixed controls, source coverage and replay](86_lammps_trajectory_qualification.md)

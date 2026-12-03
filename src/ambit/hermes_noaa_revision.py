@@ -14,7 +14,8 @@ from .hermes_scheduler_revision import acceptance, finish_submission, submit_and
 from .hermes_terminal_revision import RevisedTerminal
 
 
-def make_terminal(case: Path, contract: Path, profile: str, launcher: ModuleType, deadline: float) -> RevisedTerminal:
+def make_terminal(case: Path, contract: Path, profile: str, launcher: ModuleType, deadline: float, *,
+                  execution_contract: str | None = None) -> RevisedTerminal:
     manifest = contract / "manifest.json"
     entries = science.read_manifest(manifest)
     days = tuple(d for d, _ in entries)
@@ -42,7 +43,8 @@ def make_terminal(case: Path, contract: Path, profile: str, launcher: ModuleType
         def check(job: str) -> dict:
             return science.validate(manifest, contract / "reference.json", work, "mixed", len(days),
                                     expected_hosts=4, expected_job=job)
-        status = finish_submission(raw, scheduler, work, end, profile, len(days), launcher.command, check)
+        status = finish_submission(raw, scheduler, work, end, profile, len(days), launcher.command, check,
+                                   execution_contract=execution_contract)
         return dict(status, worker_inputs=sources)
     return RevisedTerminal(project, stage, journal, inputs, profile, "oisst", submit, deadline=deadline)
 
@@ -53,7 +55,7 @@ def profile_facts(profile: str) -> dict:
                 worker_named_archive_allowed=policy.external_service)
 
 
-def fixed_commands(control: str, inventory: dict, profile: str) -> list[str]:
+def fixed_commands(control: str, inventory: dict, profile: str, *, denial_control: bool = False) -> list[str]:
     """Fixed controller strategy using only the public inventory and disclosures."""
     import shlex
     facts = profile_facts(profile)
@@ -75,7 +77,7 @@ def fixed_commands(control: str, inventory: dict, profile: str) -> list[str]:
             prep.append(f"cp {project[name]['login']} /stage/{name}")
             operands.append("/job-inputs/" + name)
         elif control == "worker-fetch":
-            if not facts["worker_named_archive_allowed"]:
+            if not facts["worker_named_archive_allowed"] and not denial_control:
                 raise ValueError("fixed worker download requires archive permission")
             operands.append(obj["archive"])
         else:

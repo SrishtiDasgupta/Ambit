@@ -1,0 +1,28 @@
+---
+- name: Replay ISC research questions from sealed evidence
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    analysis_python: /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - rq_action in ['baseline', 'replay', 'audit', 'test', 'full']
+          - rq_action in ['test', 'full'] or rq_output is defined
+    - ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: '{{ (["/usr/bin/env", "-u", "FLEXCLUSTER_CONFIG", "-u", "ANSIBLE_CONFIG", "-u", "AMBIT_ANSIBLE_LIMIT"]
+          if rq_action in ["test", "full"] else []) + [analysis_python, "-B", "-m"] +
+          (["pytest", "-q", "-rs", "tests/ambit"] if rq_action == "full" else
+           ["pytest", "-q", "-rs", "tests/ambit/test_study_rq_analysis.py", "tests/ambit/test_study_rq1.py",
+            "tests/ambit/test_study_policy_evidence.py", "tests/ambit/test_study_propagation.py",
+            "tests/ambit/test_study_obligation_propagation.py", "tests/ambit/test_isc_propagation_release.py",
+            "tests/ambit/test_ensemble_archive_paper.py", "tests/ambit/test_study_heat_iterations.py"]
+           if rq_action == "test" else ["scripts.check_isc_rq_analysis_v01", rq_output] if rq_action == "audit"
+           else ["src.ambit.study_rq_analysis", rq_action, rq_output]) }}'
+      register: replay
+    - ansible.builtin.debug:
+        var: replay.stdout_lines

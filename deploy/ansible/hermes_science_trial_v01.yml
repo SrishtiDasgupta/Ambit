@@ -25,10 +25,14 @@
           - bundle.run_id == ambit_profiles_id
           - (not revised and bundle.schema == 'ambit.hermes-qualification-input/v0.2' and ambit_profiles_id is match('.*-h[ca][0-9]{3}$')) or (revised and ambit_profiles_id is match('.*-r[cfam][0-9]{3}$'))
           - ambit_hermes_case in bundle.cases
-          - bundle.campaign_plan_file is not defined or bundle.campaign_plan_file is match('^noaa-hermes-(block|v03-block)-[0-9]{3}[.]json$')
-          - bundle.profile == 'A' or (ambit_hermes_case == 'agent' and bundle.campaign_plan_sha256 is defined) or (revised and bundle.purpose == 'feasible' and ambit_hermes_case == 'login-fetch')
+          - bundle.campaign_plan_file is not defined or bundle.campaign_plan_file is match('^noaa-hermes-(block|v03-block|v03-campaign-block)-[0-9]{3}[.]json$')
+          - bundle.profile == 'A' or (ambit_hermes_case == 'agent' and bundle.campaign_plan_sha256 is defined) or (ambit_hermes_case == 'agent' and bundle.launch_path | default('') == 'paper-agent/v1' and bundle.cases == ['agent'] and bundle.execution_contract == 'ambit.measured-execution/v1') or (revised and bundle.purpose == 'feasible' and ambit_hermes_case == 'login-fetch') or (bundle.execution_contract | default('') == 'ambit.measured-execution/v1' and bundle.profile == 'B' and bundle.purpose == 'feasible' and ambit_hermes_case == 'worker-fetch')
           - (bundle_raw | hash('sha256')) == ambit_bundle_sha256
-          - (bundle.observer_target is not defined and bundle.stage == 'obs-stage-20261121-worker-profiles-001') or (revised and bundle.observer_target is defined and bundle.stage == bundle.observer_target.stage and bundle.profile == 'B' and bundle.purpose == 'feasible' and bundle.cases == ['login-fetch'])
+          - >-
+            (bundle.observer_target is not defined and bundle.stage == 'obs-stage-20261121-worker-profiles-001') or
+            (revised and bundle.observer_target is defined and bundle.stage == bundle.observer_target.stage and
+              ((bundle.profile == 'B' and bundle.purpose == 'feasible' and bundle.cases == ['login-fetch']) or
+               (bundle.observer_target.schema == 'ambit.noaa-campaign-observer/v1' and bundle.purpose == 'campaign' and bundle.cases == ['agent'])))
           - (launcher_play | hash('sha256')) == bundle.source_pins.launcher_play
           - ambit_hermes_python is match('^/(opt|nfshome)/[a-zA-Z0-9_./-]+/bin/python(3([.]14)?)?$')
           - "'..' not in ambit_hermes_python.split('/')"
@@ -123,7 +127,11 @@
           {{ {'scope': stage.capture_profile.filesystem_capture_cgroup, 'session': session, 'stage': bundle.stage,
               'profile': bundle.profile, 'fixture_pins': bundle.fixture_pins, 'deployment_pins': bundle.deployment_pins, 'files': bundle.files,
               'fixed_interface': bundle.fixed_interface, 'launcher_sha256': bundle.source_pins.launcher_play,
-              'entry_sha256': bundle.source_pins.entry} | to_json }}
+              'entry_sha256': bundle.source_pins.entry} | combine(
+                {'execution_contract': bundle.execution_contract, 'calibration': bundle.calibration}
+                  if bundle.execution_contract is defined else {}) | combine(
+                {'foreground_contract': bundle.foreground_contract}
+                  if bundle.foreground_contract is defined else {}) | to_json }}
       async: 1900
       poll: 5
       no_log: true

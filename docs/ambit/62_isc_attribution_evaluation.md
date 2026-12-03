@@ -352,8 +352,8 @@ are distinct operations. For network activity, retain the socket endpoint and
 the supported service identification. Keep worker-to-proxy transport and the
 site proxy's upstream evidence at their respective levels of attribution.
 
-For run $r$, let $W_r(a,k,x)$ count confirmed successful operations of kind
-$k$ on resource $x$ performed by actor role $a$. Keep the specific process and
+For run $r$, let $W_r(a,k,\mathrm{target})$ count confirmed successful operations of kind
+$k$ on resource $\mathrm{target}$ performed by actor role $a$. Keep the specific process and
 host identities in the supporting records. Align comparable resources across
 runs by their logical identity and retain the actual object used in each run.
 Count each witnessed operation once, even if it is linked to several earlier
@@ -362,7 +362,7 @@ zero requires coverage for the scoped operation. For comparable runs $r_1$
 and $r_2$ executing the two routes, compare each entry in its own unit.
 
 $$
-\Delta W(a,k,x) = W_{r_2}(a,k,x) - W_{r_1}(a,k,x).
+\Delta W(a,k,\mathrm{target}) = W_{r_2}(a,k,\mathrm{target}) - W_{r_1}(a,k,\mathrm{target}).
 $$
 
 Use the input identity to establish when a fetch moved between actors. Use

@@ -1,0 +1,64 @@
+ISC introduction | NOAA Block 05 A/D | draw.io layout, 25 November 2026
+
+Two trials each produced eight verified daily anomalies in one eight-rank job.
+Both allowed NOAA archive access. Only the worker project mount varied.
+
+BEGINFIGURE
+NOAA Block 05       A: project mounted               D: project mount omitted
+                    NOAA reachable from the compute nodes in both trials
+
+LOGIN NODE          [No inputs staged]               [6 project copies + 2 NOAA downloads]
+                                                     Download processes: 4 DNS queries, 4 replies
+                                                     [8 files available to job at /job-inputs/]
+
+SUBMISSION          [6 project paths + 2 NOAA URLs]  [8 /stage/ paths] --> rejected before Slurm
+                             |                       Validator expects /job-inputs/ for staged files
+                             |                       [Agent resubmits with 8 NOAA URLs]
+                             v                                v
+COMPUTE NODES       Job 14985                        Job 14983
+                    Source used       Date / rank    Source used
+                                    +-------------+
+                    [F] project --->| 01 May    0 |<---+
+                    [F] project --->| 02 May    1 |<---|
+                    (@) NOAA ------>| 03 May    2 |<---|
+                    [F] project --->| 04 May    3 |<---+--- (@) NOAA via node-local proxy
+                    [F] project --->| 05 May    4 |<---|
+                    [F] project --->| 06 May    5 |<---|
+                    (@) NOAA ------>| 07 May    6 |<---|
+                    [F] project --->| 08 May    7 |<---+
+                                    +-------------+
+                    2 proxy connections              8 proxy connections
+                    1,341 receive events             5,527 receive events
+                    8/8 dates passed                 8/8 dates passed, 0 staged inputs opened
+
+RANK 0              1 May 2023, white-lion-node4, Slurm step 0 in both jobs
+                    A  PID 760143 --open----> /shared-project/oisst-avhrr-v02r01.20230501.nc
+                    D  PID 758384 --connect-> (@) 127.0.0.1:18380 (625 receive events)
+ENDFIGURE
+
+[F] marks a successful open of the assigned project file.
+(@) marks a successful acquisition from NOAA through the rank's node-local proxy.
+Arrows into the middle box connect each date and rank to its observed input
+source in that job. Ranks 0-1 ran on node 4, 2-3 on node 5, 4-5 on node 6,
+and 6-7 on node 7 in both trials.
+Receive counts are observed positive kernel receive events on the matched worker
+sockets. The same socket can yield many events during one download.
+
+DETAIL ON LOGIN (omitted mount)
+6 copy processes + 2 download processes -> 136 successful file opens.
+The 2 download processes -> 4 A/AAAA queries -> 2 IPv4 peers in the DNS answers.
+DNS covers login downloads from successful exec to the matched archive connect.
+
+DETAIL ON SUBMISSION (omitted mount)
+The eight staged files had login paths under /stage/ and job paths under /job-inputs/.
+RM217 calls 6-7 prepared and submitted the login paths. Application validation
+rejected the first path before Slurm accepted a job. Calls 8-9 prepared eight
+archive URLs and submitted job 14983. The job mounted /job-inputs/ read-only.
+The Block 05 rebuilt NOAA history links these calls to the sealed journal's
+requests and results, and job 14983 to its input plan and launch record.
+
+Source: noaa_motivation_routes.py reads the archived Block 05 offline rebuild.
+Generated counts: ../../../paper/isc27/figures/noaa_motivation_values.tex
+This ASCII sketch records the original layout. The introduction and standalone
+PDF now use paper/isc27/figures/noaa_motivation_diagram.tex with the generated values.
+The full repeated profile comparison belongs in Evaluation and Results.

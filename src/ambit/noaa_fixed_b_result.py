@@ -119,21 +119,30 @@ def host_audit(root: Path, host: str, release: dict, anchors: list[dict], native
         exceptions.extend(examples)
         zero=('pending_misses','pending_update_failures','ring_reservation_failures','abi_records_rejected',
               'userspace_write_failures','runtime_status')
-        good=(context['sensor_binary_sha256']==release['artifacts'][role] and context['boot_id']==binding['boot_id']
+        source_and_counts=(context['sensor_binary_sha256']==release['artifacts'][role] and context['boot_id']==binding['boot_id']
               and context['node_name']==host and context['sensor_instance_id']==binding['network_sensor_instances'][sensor]
               and context['target_cgroup_path']==profile['capture_cgroup'] and context['started_boot_ns']<=start
               and width==352 and context['ring_buffer_capacity_bytes']==4194304 and health==native['health'][sensor]['health']
-              and native['health'][sensor]['status']=='clean' and native['health'][sensor]['collector_exit_code']==0
-              and health['disposition']=='clean' and all(health.get(k)==0 for k in zero)
               and health['events_written']==health['userspace_events_received']==health['ring_events_submitted']
               and len(events)==width*health['events_written'])
+        good=(source_and_counts and native['health'][sensor]['status']=='clean'
+              and native['health'][sensor]['collector_exit_code']==0
+              and health['disposition']=='clean' and all(health.get(k)==0 for k in zero))
+        diagnostics={}
+        for label, field in [('loss-detail','loss_detail'),('unsupported-type-summary','unsupported_summary')]:
+            lines=[line for line in stderr.splitlines() if f': {label} ' in line]
+            diagnostics[field]=({k:int(v) for k,v in re.findall(r'(\w+)=(\d+)',lines[0])}
+                                if len(lines)==1 else {})
         check[sensor]=good
         sensors[sensor]=dict(health=health,context=context,width=width,clean=good,unsupported=examples,
+                    source_and_counts_verified=source_and_counts,**diagnostics,
                     source_sha256={f:pins[sensor+'/'+f] for f in ('context.jsonl','terminal.json','events.raw','collector.stderr')})
         if sensor=='network-connect':
             connections=list(_socket_records_for_pids(events,width,{a['pid'] for a in anchors}))
     return dict(host=host,release_id=release['release_id'],archive_sha256=transport['archive']['sha256'],
                 capture_interval_ns=[start,stop],checks=check,support=support,sensors=sensors,
+                archived=terminal['raw_sources_finalized'] and terminal['storage']['archive_publication_complete_for_closed_streams']
+                         and not terminal['storage']['errors'],
                 unsupported=exceptions,complete=all(check.values())),connections
 
 

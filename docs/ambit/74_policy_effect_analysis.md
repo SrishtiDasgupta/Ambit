@@ -30,14 +30,14 @@ with suggested commands after its copy destination was refused.
 These are individual trial outcomes with one assignment per profile.
 [Frozen block and per-assignment evidence](79_hermes_revision_verification.md#free-choice-a-demonstration-and-prospective-block)
 
-**1. Completion and cost per assignment.** For workload and controller held fixed, let $T_p$ be the set of all $n_p$ trials assigned profile $p$. Let $S_t$ indicate that the independent checker accepted a final result. Define a measurement $j$ by its actor, operation, resource, outcome, and unit. Examples include successful solver opens of a staged seed, distinct worker sockets with positive sends and receives to the archive proxy, accepted Slurm jobs, and fine-grid solver iterations. Let $Y_{tj}$ be that measurement over trial $t$. For counts of accesses, this is the operation count $W$ in the main protocol at the stated level of aggregation.
+**1. Completion and cost per assignment.** For workload and controller held fixed, let $T_p$ be the set of all $n_p$ trials assigned profile $p$. Let $S_t$ indicate that the independent checker accepted a final result. Let $Y_{t,j}$ denote the value of scalar observable $j$ in trial $t$. Specify its actor, operation and outcome, item and context identities, observation window, aggregation and unit. Examples include successful solver opens of a staged seed, distinct worker sockets with positive sends and receives to the archive proxy, accepted Slurm jobs, and fine-grid solver iterations. For counts of accesses, this is the operation count $W$ in the main protocol at the stated level of aggregation.
 
 $$
 \widehat P_p(\mathrm{pass})=\frac{\sum_{t\in T_p}S_t}{n_p},
 \qquad
-\bar Y_{pj}=\frac{\sum_{t\in T_p}Y_{tj}}{n_p},
+\bar Y_{p,j}=\frac{\sum_{t\in T_p}Y_{t,j}}{n_p},
 \qquad
-\Delta_{p\to q,j}=\bar Y_{qj}-\bar Y_{pj}.
+\widehat\Delta_{p\to q,j}=\bar Y_{q,j}-\bar Y_{p,j}.
 $$
 
 Interpret each difference in its own unit per assigned trial. A row of differences shows the response to one permission change across multiple resources. Name the resource the policy controls and show the responses on other resources alongside it. Distinguish operation counts, distinct resource identities and distinct participating actors. For example, eight rank opens of one seed reach one backing object. Count a failed operation under its observed outcome; a refused tool proposal belongs to the controller. A trial that verifiably never submitted a job has zero accepted jobs and can still have controller or preparation work.
@@ -58,8 +58,8 @@ The sums are over $T_p$. A zero opportunity denominator leaves the conditional f
 For a fixed and an agent controller given comparable initial states, task contracts, policy contrasts and denominators, the descriptive reference contrast is
 
 $$
-\Delta^{\mathrm{agent}}_{p\to q,j}-
-\Delta^{\mathrm{fixed}}_{p\to q,j}.
+\widehat\Delta^{\mathrm{agent}}_{p\to q,j}-
+\widehat\Delta^{\mathrm{fixed}}_{p\to q,j}.
 $$
 
 Name the fixed policy and its replication count. A reference that starts with an already-produced input answers a conditional question about consuming it. Comparing whole-trial costs requires accounting for production under matching initial states. For the heat results below, the fixed warm-start pair supports the conditional comparison only.

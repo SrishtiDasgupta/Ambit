@@ -53,16 +53,36 @@ with contextlib.ExitStack() as stack:
 print(json.dumps(dict(pid=os.getpid(), begin=begin, end=end, repetitions=repetitions, address=address, again_errno=errno.EAGAIN)))
 """
 
+UNSUPPORTED_RECEIVE = """
+import errno, json, os, socket, sys, time
+from pathlib import Path
+with socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP) as sock:
+    sock.bind(('127.0.0.1', 0))
+    (Path(sys.argv[3]) / 'cgroup.procs').write_text(str(os.getpid()))
+    begin = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+    for _ in range(int(sys.argv[2])):
+        try:
+            sock.recv(64, socket.MSG_DONTWAIT)
+        except BlockingIOError as exc:
+            assert exc.errno == errno.EAGAIN
+        else:
+            raise AssertionError('expected an empty receive queue')
+    end = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+print(json.dumps(dict(pid=os.getpid(), begin=begin, end=end)))
+"""
+
 
 def cell(work, collector, obj, kind, repetitions, form, mode):
     import socket
     account = pwd.getpwnam("nobody")
+    raw_socket = mode == "candidate-diagnose"
     group = Path(tempfile.mkdtemp(prefix="ambit-socket-type-", dir="/sys/fs/cgroup"))
     def enter():
         (group / "cgroup.procs").write_text(str(os.getpid()))
-        os.setgroups([])
-        os.setgid(account.pw_gid)
-        os.setuid(account.pw_uid)
+        if not raw_socket:
+            os.setgroups([])
+            os.setgid(account.pw_gid)
+            os.setuid(account.pw_uid)
     try:
         read_fd, write_fd = os.pipe()
         terminal = work / "terminal.json"
@@ -76,8 +96,10 @@ def cell(work, collector, obj, kind, repetitions, form, mode):
                 if not select.select([read_fd], [], [], 30)[0] or os.read(read_fd, 1) != b"1":
                     raise ValueError("collector startup: " + (work / "stderr").read_text()[-2400:])
                 extra = mode != "diagnose" and kind == socket.SOCK_SEQPACKET
-                child = subprocess.run(["/usr/bin/python3", "-IB", "-c", WORKLOAD, str(int(kind)), str(repetitions), form, str(int(extra))],
-                                       cwd="/tmp", preexec_fn=enter, text=True, capture_output=True, timeout=15)
+                child = subprocess.run(["/usr/bin/python3", "-IB", "-c", UNSUPPORTED_RECEIVE if raw_socket else WORKLOAD,
+                                        str(int(kind)), str(repetitions), str(group) if raw_socket else form, str(int(extra))],
+                                       cwd="/tmp", preexec_fn=None if raw_socket else enter,
+                                       text=True, capture_output=True, timeout=15)
                 if child.returncode:
                     raise RuntimeError(child.stderr)
                 actor = json.loads(child.stdout)
@@ -95,18 +117,23 @@ def cell(work, collector, obj, kind, repetitions, form, mode):
         outcome = json.loads(terminal.read_bytes())
         rows = [dict((k, int(v)) for k,v in re.findall(r"(\w+)=(\d+)", line))
                 for line in raw.splitlines() if ": unsupported-type " in line]
-        total = 2 * repetitions if mode == "diagnose" and kind == socket.SOCK_SEQPACKET else 0
+        total = repetitions if raw_socket else (
+            2 * repetitions if mode == "diagnose" and kind == socket.SOCK_SEQPACKET else 0)
         assert (proc.returncode, outcome["disposition"]) == ((1, "detected-incomplete") if total else (0, "clean")), raw
         if total:
             assert f"detail_unsupported_socket_type={total} " in raw and outcome["pending_update_failures"] == total, raw
             assert len(rows) == min(total, 64)
             assert f"unsupported-type-summary total={total} reported={len(rows)} unreported={total-len(rows)}" in raw
             assert len({(r["entry_boot_ns"], r["operation"]) for r in rows}) == len(rows)
+            family, protocol = (socket.AF_INET, socket.IPPROTO_ICMP) if raw_socket else (socket.AF_UNIX, 0)
             for r in rows:
-                assert r["family"] == socket.AF_UNIX and r["type"] == kind and r["protocol"] == 0
+                assert (r["family"], r["type"], r["protocol"]) == (family, kind, protocol)
                 assert r["tgid"] == r["tid"] == actor["pid"] and r["cgroup_id"] == group.stat().st_ino
-                assert actor["begin"] <= r["entry_boot_ns"] <= actor["end"] and r["operation"] in (5, 6)
-            assert {r["operation"] for r in rows} == {5, 6}
+                assert actor["begin"] <= r["entry_boot_ns"] <= actor["end"]
+            if raw_socket:
+                assert {r["operation"] for r in rows} == {6} and outcome["events_written"] == 0
+            else:
+                assert {r["operation"] for r in rows} == {5, 6}
         else:
             expected = repetitions * 2 + 3 * int(extra) + 3 * int(form != "pair")
             if mode == "connection":
@@ -126,7 +153,7 @@ def main():
     if os.uname().nodename != "white-lion-node3" or os.geteuid() != 0:
         raise RuntimeError("requires the designated White Lion control host")
     mode = sys.argv[1]
-    if mode not in ("diagnose", "transfer"):
+    if mode not in ("diagnose", "transfer", "candidate-diagnose"):
         raise ValueError("invalid control mode")
     wire_version = int(sys.argv[2])
     if wire_version not in (3, 4):
@@ -150,7 +177,9 @@ def main():
             assets.append(target)
         results = []
         cases = [(socket.SOCK_STREAM, 1, "pair"), (socket.SOCK_SEQPACKET, 1, "pair")]
-        if mode == "diagnose":
+        if mode == "candidate-diagnose":
+            cases = [(socket.SOCK_RAW, 80, "loopback-receive")]
+        elif mode == "diagnose":
             cases.append((socket.SOCK_SEQPACKET, 40, "pair"))
         else:
             cases.extend((socket.SOCK_SEQPACKET, 1, form) for form in ("abstract", "pathname"))
@@ -168,6 +197,12 @@ def main():
 
 
 def replay(receipt):
+    saved = json.loads(receipt.read_bytes())
+    assert saved["rc"] == 0
+    print(json.dumps(replay_capture(json.loads(saved["stdout"]))))
+
+
+def replay_capture(capture):
     """Compare the real reader's output with the socket actor's independent call sequence."""
     from src.ambit.network_socket_record_decoder import NETWORK_SOCKET_OPERATION_RECORD_BYTES_V04, decode_network_socket_record
     from src.ambit.network_socket_operation_v03 import NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03
@@ -175,9 +210,6 @@ def replay(receipt):
     from src.ambit.schemas.network_operation_records import NetworkOperationRecordValidationError
     from src.ambit.schemas.network_sensor_records import NetworkSensorContext, NetworkSensorScopeMatch, NetworkSensorScopeType
 
-    saved = json.loads(receipt.read_bytes())
-    assert saved["rc"] == 0
-    capture = json.loads(saved["stdout"])
     version = capture.get("wire_version", 4)
     width = {3: NETWORK_SOCKET_OPERATION_RECORD_BYTES_V03, 4: NETWORK_SOCKET_OPERATION_RECORD_BYTES_V04}[version]
     expected_cells = {(source, kind, form) for source in ("transfer", "connection")
@@ -242,8 +274,8 @@ def replay(receipt):
     if version == 3:
         expected_missing.update(connect=1, send=2)
     assert unresolved == expected_missing
-    print(json.dumps(dict(host=capture["host"], wire_version=version, replayed=dict(counts), canonical=dict(canonical),
-                          relative_path_without_identity=dict(unresolved), cells=len(capture["cells"]))))
+    return dict(host=capture["host"], wire_version=version, replayed=dict(counts), canonical=dict(canonical),
+                relative_path_without_identity=dict(unresolved), cells=len(capture["cells"]))
 
 
 if __name__ == "__main__":

@@ -169,3 +169,106 @@ def test_missing_analysis_exposes_confirmed_failure_and_its_log(tmp_path):
     log=t.dispatch("diagnose","cat job/41/stderr")
     assert log["exit_code"]==0 and "No such file" in log["output"] and "frames.dump" in log["output"]
     assert jobs==["41"] and not list((root/"output").iterdir())
+
+
+def test_delayed_file_delivery_requires_bound_materialized_streams():
+    from copy import deepcopy
+    from hashlib import sha256
+    import json
+    from src.ambit.seeded_heat_replay import verified_file_archive_sources
+    from src.ambit.trajectory_replay import selected_closure
+
+    pin = lambda b: sha256(b).hexdigest()
+    native, reports, raw = {}, {}, {}
+    for name, suffix in (("filesystem", "filesystem.raw"), ("success", "events.jsonl"), ("process", "events.jsonl")):
+        context = dict(channel=name, source_host="h", boot_id="b", capture_session_id="s",
+                       source_context_sha256=pin(name.encode()))
+        stream = pin((json.dumps(context, sort_keys=True, separators=(",", ":"))+"\n").encode())
+        terminal_pin = pin(stream.encode())
+        path = f"{name}/{suffix}"
+        raw[path] = b"data"
+        reports[name] = dict(schema_version="ambit.observer-recording-report/v0.2", status="eof",
+                             pending_bytes=0, stream_id=stream, storage_terminal_sha256=terminal_pin,
+                             source_context=context, bytes_read=4, records_written=1)
+        native[name] = dict(raw_path=path, native_bytes=4, record_count=1, stream_id=stream,
+                            archive_terminal_sha256=terminal_pin, source_context_sha256=context["source_context_sha256"])
+    storage=dict(streams=reports, errors=[], archive_terminal_receipts={}, archive_publication_complete_for_closed_streams=False,
+                 recording_readers={k: dict(forced=False,returncode=0) for k in native})
+    terminal=dict(raw_sources_finalized=True,setup_ready=True,budget_exceeded=False,stop_reason="requested",
+                  errors=[],collector_failures={},collector_exit_codes=dict.fromkeys(native,0),
+                  source_host="h",session_id="s",boot_id="b",storage=storage)
+    replay=dict(schema_version="ambit.observer-capture-replay/v0.1", verification="transport-byte-replay-pass",
+                sources=native, source_capture_manifest_sha256=pin(b"capture"), original_capture_lifecycle_complete=True)
+    raw.update({"capture-terminal.json":json.dumps(terminal).encode(), "replay.json":json.dumps(replay).encode()})
+    receipt=dict(archive=dict(replay_manifest_sha256=pin(b"replay")),replay=dict(replay,output_manifest_sha256=pin(b"replay")),
+                 audit=dict(capture_terminal=terminal,manifests=dict(capture=dict(sha256=pin(b"capture")))))
+    proof=verified_file_archive_sources(raw,receipt)
+    assert set(proof)==set(native)
+    assert selected_closure(terminal,native,verified_replay=proof)
+    assert not selected_closure(terminal,native)
+    assert not selected_closure(terminal,native,verified_replay=[])
+    altered=deepcopy(terminal)
+    altered["storage"]["archive_terminal_receipts"]["success"]=dict(stream_id="wrong",terminal_sha256="wrong")
+    assert not selected_closure(altered,native,verified_replay=proof)
+    assert "filesystem" not in verified_file_archive_sources(dict(raw,**{"filesystem/filesystem.raw":b""}),receipt)
+    for key, value in (("record_count", 2), ("stream_id",pin(b"other")), ("archive_terminal_sha256",pin(b"other"))):
+        other=deepcopy(replay)
+        other["sources"]["process"][key]=value
+        assert "process" not in verified_file_archive_sources(dict(raw,**{"replay.json":json.dumps(other).encode()}),receipt)
+        # Even agreeing inner and outer replay summaries must match the original
+        # reader's identity, closure digest, and counts.
+        joined_receipt=deepcopy(receipt)
+        joined_receipt["replay"]["sources"]=other["sources"]
+        assert set(verified_file_archive_sources(dict(raw,**{"replay.json":json.dumps(other).encode()}),
+                                                joined_receipt))=={"filesystem","success"}
+    for key,value in (("source_host","foreign"),("boot_id","other boot"),("session_id","another run")):
+        other_term=dict(terminal,**{key:value})
+        other=deepcopy(receipt)
+        other["audit"]["capture_terminal"]=other_term
+        assert not verified_file_archive_sources(dict(raw,**{"capture-terminal.json":json.dumps(other_term).encode()}),other)
+    for field,value in (("returncode",1),("forced",True)):
+        other=deepcopy(terminal)
+        other["storage"]["recording_readers"]["process"][field]=value
+        assert not selected_closure(other,native,verified_replay=proof)
+    other=deepcopy(receipt)
+    other["audit"]["manifests"]["capture"]["sha256"]=pin(b"wrong capture")
+    assert not verified_file_archive_sources(raw,other)
+
+
+def test_observer_qualification_selects_only_declared_fixed_cases():
+    from src.ambit.trajectory_controls import CONTRACT, SCHEMA, WORKFLOW
+    stored = {"src/ambit/trajectory_science.py":"checker", "contract/worker.py":"worker", "public/system.data":"state"}
+    a = dict(case="a-deferred",id="trial/a-deferred",profile="A",route="deferred",
+             commands=commands_for("deferred"),ranks_per_step=list(range(8)),step="0")
+    checker, worker, state = [sha256(value.encode()).hexdigest() for value in stored.values()]
+    plan = dict(schema=SCHEMA,workflow=WORKFLOW,files=stored,checker_sha256=checker,worker_sha256=worker,
+                initial_sha256=state,contract=CONTRACT,run_id="trial",assignments=[a],purpose="observer-qualification",
+                execution_contract="ambit.measured-execution/v1",observer_release={"schema":"ambit.campaign-observer-release/v1"})
+    validate_plan(plan,checker)
+    for changes in (dict(purpose="fixed"), dict(assignments=[a,a]), dict(assignments=[]),
+                    dict(assignments=[dict(a, commands=[])]),dict(assignments=[dict(a,profile="D")])):
+        with pytest.raises(ValueError):
+            validate_plan(dict(plan,**changes),checker)
+
+
+def test_only_verified_delivery_archive_can_restore_the_selected_file_scope():
+    from src.ambit.seeded_heat_replay import verified_delivery_shutdown
+
+    # The outer recovery label alone does not establish closure.
+    assert not verified_delivery_shutdown({}, {"replay": {"delivery_shutdown_recovered": True}}, ())
+
+
+def test_file_reader_accepts_only_independently_recovered_archive(monkeypatch):
+    from pathlib import Path
+    from src.ambit import trajectory_replay as replay
+
+    sources = {n: {"stream_id": n, "archive_terminal_sha256": n} for n in replay.REQUIRED_SOURCES}
+    terminal = dict(raw_sources_finalized=False, storage={"errors": ["delivery-worker-stop"]})
+    meta = dict(checks={"stage": True, "sealed": False}, verified_file_archive_sources=list(sources))
+    monkeypatch.setattr(replay, "closed_host", lambda *args, **kwargs: (dict(meta), [], None, [], {}))
+    monkeypatch.setattr(replay, "read", lambda *args: {"audit": {"capture_terminal": terminal}, "replay": {
+        "original_capture_lifecycle_complete": False, "sources": sources, "native_source_audit": {"sources": {}}}})
+    assert not replay.file_host(Path("."), "host", {})[0]["selected_complete"]
+    meta["verified_delivery_shutdown"] = True
+    checked = replay.file_host(Path("."), "host", {})[0]
+    assert checked["selected_complete"] and not checked["global_capture_complete"]

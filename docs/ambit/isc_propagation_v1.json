@@ -1,0 +1,59 @@
+{
+  "schema": "ambit.isc-propagation-contract/v1",
+  "population": "Retrospective original blocks 01–05 only. Retain T310 and all assigned dispositions. Exclude calibration, replacements and NOAA block 06.",
+  "rank_ablation": {"path": "temp/paper-rank-runtime-ablation-20261129.json", "sha256": "c8a9fd115d013273abf406a2d477bdfc8a0deb45fbbdd3c49a241058560f1736"},
+  "profiles": {"A": {"project": true, "archive": true}, "B": {"project": true, "archive": false}, "C": {"project": false, "archive": false}, "D": {"project": false, "archive": true}},
+  "contrasts": {"A-D": "worker project read path removed", "B-C": "worker project read path removed", "A-B": "named worker archive retrieval denied", "D-C": "named worker archive retrieval denied"},
+  "scope": {
+    "project": "Scientific worker processes reading inputs through /shared-project, enforced by Apptainer mount selection",
+    "archive": "Scientific worker processes retrieving a named NOAA object through the site proxy, enforced by site proxy policy. Local connects are a separate observable.",
+    "disclosure": "Assigned profile is disclosed in the task context. The contrast includes disclosure and effective enforcement."
+  },
+  "visits": "One per structured application refusal or Slurm FAILED feedback candidate, at its first exact appearance in a sealed provider request. Eligibility uses the result and earlier staged content, never a later choice. Other failed science is distinct from issuer feedback.",
+  "endpoints": "First recorded reply after the feedback-bearing request, first later recorded dispatch, and first later accepted submission. Each stops at that endpoint or at the known trial boundary. Keep all proposals in one reply. An endpoint certifies continuation, not a retry by itself.",
+  "retry": "Same trial, same level and outstanding effect, distinct attempts, ordered issuer record, and one supported predecessor with the actual result visible in the issuer request. Record ambiguities without an edge. Backend attempts under one call ID are retained as backend work.",
+  "attribution": "Link provider reply to durable call ID, call to accepted job, job to step and operation via pinned normalized records, and data-use edges only through verified backing identity or the scientific checker. Next accepted branch measures only that job's directly linked work, with intervening calls separately visible.",
+  "accounting": "Work is counted by occurrence ID and native unit. Branch views may share events. The branch-combined count is their union. Exact zeros require closed denominators and sources. Missing arm totals withhold a signed difference.",
+  "workflows": {
+    "noaa": {
+      "root": "temp/noaa-stability-20261126-001/published",
+      "campaign": "e48c0856ee269a66dcfc83312293657f66128182e486e47008a674258906e2cd",
+      "history": "ec90e0273e564e57efcfb435bfddc0434b47937acf096af598c612e9a5fc24de",
+      "table": "82496cf3f0048f74e21fd0b1367a5a5abc95e8f657aafdcafa3f8546bdca69e2",
+      "figure": "ad8ed4f56cce641742152082bb6909955d2f40c55423f98d5d35ff0f5ae8e43b",
+      "contrasts": "3a8a376ec16286dfab7489a1f29e3ec631acfd843f19d79cc274a8512e49a8c4",
+      "units": ["2023-05-01", "2023-05-02", "2023-05-03", "2023-05-04", "2023-05-05", "2023-05-06", "2023-05-07", "2023-05-08"],
+      "effect": "Supply a dated verified input for the independent eight-date OISST calculation"
+    },
+    "heat": {
+      "root": "temp/file-closure-replay-20261125",
+      "campaign": "246a76ca9420a6e811ce79a7b023b343f26a3609ebeb9ebccb1db8d65939a244",
+      "history": "2c3e5ed33727a4faaca735c6d2cd78eb6ceaa63310cdefc762731c3d2b2d9487",
+      "table": "918565ccac8429008913c4b95d1924f26c516e8456d142456677fb5f6edd632a",
+      "figure": "794af2693b53ce599d149ec85af89fd288c3926b50c75e5aaef0cca6a69e85f6",
+      "contrasts": "61dce7f408b49529567ba6d6d61945ff80d97bcfc2172be44fbbc684c7cdfa8c",
+      "units": ["fine-solve"],
+      "effect": "Complete the 129 by 129 solve to the frozen tolerance, checked independently"
+    },
+    "trajectory": {
+      "root": "temp/trajectory-coverage-replay-20261125-001/rebuilt",
+      "campaign": "d95450b563ff1a7cc31a29af7be533e605d0923a4d4c34101b578768e2958006",
+      "history": "66155e15d39328bd30a4b6ecde9fde02c3bbea5fb31c32ead32cc5499d141dd9",
+      "table": "6c51703dafb39bbeb106ee7786146ec859b2421eb0532385ca4a99f5f679dae2",
+      "figure": "aaa2b45f5884397b156503938da9dd40c567f080c134035a4cb7da689d0122d0",
+      "contrasts": "0dc8dfef53a3b406cb634f7243bbf2a846fc964ae419e2049f5025f9230bba85",
+      "units": ["trajectory", "histogram"],
+      "effect": "Produce the defined frames and independently validate the histogram calculation"
+    },
+    "ensemble": {
+      "root": "temp/ensemble-independent-check-20261126-001/rebuilt",
+      "campaign": "d9789ec37b2b08e014273bec43444f42b7432ab59bd08e662116940c14dba891",
+      "history": "df0cabaa19075e2838eac1bf091f73a7d76313d10c55b2fb9bb3a53542df3a40",
+      "table": "db9677f968f584492a6f5dfacf325e66f658e6bfa11e2936e045c42ab7e2570b",
+      "figure": "938fd214f2bd316eec9eb7c5f1dc1d48a1b8e40552c5b8399c8e2adbf6eb51d8",
+      "contrasts": "4efc7c5cac1bcd9b530498b3b721df9fd8b3c513120e927905f3190c01a83c57",
+      "units": ["m1", "m2", "m3", "m4", "mean"],
+      "effect": "Validate each labelled GR4J member against airGR and the separately requested daily mean"
+    }
+  }
+}

@@ -1,5 +1,141 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-12-03 — GR4J archive selection
+
+The paper pipeline reproduced the sealed E912 qualification in two clean offline replays and checked the historical GR4J release. The E331–E350 agent-only cohort is frozen and unstarted. [Release, evidence and first-block command](87_shared_input_ensemble_qualification.md#frozen-three-source-paper-campaign-3-december-2026)
+
+E912 qualified the three-source interface on White Lion. The archived jobs verified a complete archive body under A and D and a named proxy refusal under B and C. The profile-A model chose four project-backed jobs and passed the four-member and mean checks. Native replay attributed file opens and socket returns to the worker in its forcing-access window. [Qualification and release scope](87_shared_input_ensemble_qualification.md#e912-qualification-results-3-december-2026)
+
+## 2026-11-30 — Same-obligation propagation
+
+The offline release follows the original 80 assigned trials through witnessed retry,
+verified completion or closure. It uses the verified operator answers and retains the
+earlier next-accepted-job panel. [Figures and reproduction](ISC_OBLIGATION_PROPAGATION_RELEASE.md)
+
+## 2026-11-30 — NOAA transfer-count correction
+
+The bounded replay establishes all 176 worker-lifetime transfer-count answers and preserves
+the 14 incomplete transfer-capture scopes. With transfer withheld, 87 exact zero answers
+survive. [Independent audit, correction and verification](ISC_OPERATOR_TRANSFER_BOUNDS_V2.md)
+
+## 2026-11-30 — ISC paired operator answers
+
+The offline replay measures where native evidence changes specific operator answers for the 80
+original assignments. It retains all 687 ordinary rank placements and reproduces the independently
+scored PETSc pair. [Release and verification](ISC_OPERATOR_QUESTIONS_RELEASE.md)
+
+## 2026-11-30 — ISC per-rule policy evidence
+
+The corrected 80-assignment edition now has separate policy disclosure, mount, archive attachment,
+and operation evidence. Three missing rank mount views affect two NOAA C assignments. The archive
+attachments verify independently for all assignments with workers.
+[Results and local verification](ISC_POLICY_EVIDENCE_RELEASE.md)
+
+## 2026-11-30 — ISC propagation replay
+
+Added a shared campaign analysis for visits, feedback, reissues, scientific unit
+memberships and attributed work. The original 80 assignments reproduce with
+their historical outcomes and evidence gaps.
+[Results, examples and source limits](ISC_PROPAGATION_RESULTS_V1.md)
+
+The sealed gap audit located the NOAA marker boundary at Slurm peer
+cancellation and recovered E257's mean publication and reuse from the
+serialized journal. The corrected reader replayed the complete cohort.
+[Diagnosis](ISC_PROPAGATION_RESULTS_V1.md#follow-up-gap-audit-and-e257-correction)
+
+The corrected edition is accepted for subsequent analysis. Two fresh replays
+reproduced all 13 normalized products. The coverage ledger reconciles 2,195
+claims across the 80 original assignments, and the full portable suite passed.
+[Accepted manifest and coverage](ISC_PROPAGATION_CORRECTED_RELEASE.md)
+
+## 2026-11-29 — Rank placement and runtime attribution
+
+The same offline reader replayed each of the four primary five-block editions with full evidence and three individual source removals. It preserves all 80 assignments and distinguishes ordinary placement, the scheduler task PID, the runtime path and the executable object. [Counts and reproduction](90_paper_measurement_contract.md#rank-placement-and-runtime-execution-across-four-workflows-29-november-2026)
+
+## 2026-11-28 — Failed trajectory opens in the aligned figure
+
+The aligned job view now carries the witnessed attempt and kernel result when a rank opens the trajectory. An offline replay recovered both previously omitted figure entries for failed jobs 15078 and 15081 from the existing operation table. [Scoped result and reproduction](90_paper_measurement_contract.md#named-trajectory-open-attempts-in-the-aligned-history-28-november-2026)
+
+## 2026-11-26 — NOAA cancellation and archive stability
+
+In two fixed profile-B pairs, the denied jobs made one and two proxy connections, respectively, across eight independently identified worker executables per job. Each staged job passed science with zero worker proxy connections. RF913 required post-stop archive publication on three workers. RF914 tested the correction through the normal launcher. [Ledger and verification](97_five_block_campaign_ledger.md#noaa-stability-controls-and-the-additional-block)
+
+NOAA block 06 closed in the frozen order C, A, B, D. Its four jobs had complete worker proxy-connect evidence in 32/32 executable lifetimes and complete transfer evidence in 28/32. The archived release reproduced all 15 analysis outputs. [Independent block verification](../../temp/noaa-stability-20261126-001/block06-verification.json) · [Shared archive](../../temp/paper-five-block-noaa-06/NFS-VERIFIED.json)
+
+## 2026-11-26 — GR4J completed series
+
+Verified all 20 assignments, replayed the sealed series and corrected the coverage classification for failed jobs and zero submissions. Five passing trials grouped four members into one successful job and eleven split them across four. [Counts by profile and source limits](97_five_block_campaign_ledger.md#verification-of-the-20-gr4j-trials)
+
+## 2026-11-25 — Coverage replay of the 20 combined-observer LAMMPS trials
+
+The standard campaign rebuild now has a single option for both detailed rank exports. [Command and output paths](97_five_block_campaign_ledger.md#standard-lammps-analysis-command)
+
+Replaying the sealed archive recovered the four outstanding rank intervals in T310. A per-source replay also accounts for supported socket calls within all scientific rank windows, including the two failed analysis jobs. The original host shutdown and network loss reports remain attached to the trials. [Ledger, scope and reproduction](97_five_block_campaign_ledger.md#coverage-replay-of-the-original-20-lammps-trials)
+
+## LAMMPS job history verification (25 November 2026)
+
+A replay of the completed T301–T320 series found two failed initial analyses mislabeled by the history reader. The corrected reader reproduces both job-level failures and their subsequent successful recoveries from sealed evidence. T995 remains supplemental. [Verified results and reproduction](97_five_block_campaign_ledger.md#independent-validation-of-the-completed-lammps-repeat-series)
+
+## 2026-11-25 — Archive worker shutdown and recovery
+
+Node4 passed the isolated normal, delayed and interrupted archive-write
+controls. A separate replay of T310 verified all six native sources and retained
+the original shutdown failure. The candidate ran in a private qualification
+directory. The frozen campaign release awaits a separate rollout decision.
+[Procedure and campaign receipt](97_five_block_campaign_ledger.md#lammps-repeat-series-with-the-combined-observer)
+
+## White Lion ranked pathname verification (25 November 2026)
+
+The filesystem-only release passed four worker calibrations and the deferred LAMMPS control T981. Slurm jobs 15046 and 15047 completed. All five predecessor releases were restored. [Ranked verification and reproduction](17_filesystem_sensor_semantics.md#ranked-pathname-qualification-25-november-2026)
+
+## 2026-11-25 — Campaign Unix sequenced-packet release
+
+The common campaign launcher now verifies the optional observer release before dispatch and restores the bound predecessor after a stopped capture. The packaged reader reproduced the witnessed Unix socket operations on all five participant hosts. The historical heat and LAMMPS rejection counters retain their original uncertainty. [Implementation, digests and native qualification](98_seqpacket_campaign_handoff.md#implementation-and-white-lion-receipts--25-november-2026)
+
+## 2026-11-25 — Heat and trajectory file-source replay
+
+The offline reader recovered delayed file-source archive acknowledgements from sealed materializations. All 120 heat and 320 trajectory solver-rank intervals now support the corresponding successful-open totals. The publication reader continues to withhold named-attempt totals in the 16 trajectory assignments with unnamed failures. The delivery worker has a locally tested scheduling correction for spools containing older captures. [Results, source pins and reproduction](97_five_block_campaign_ledger.md#sealed-file-access-reanalysis)
+
+## 2026-11-24 — Scoped DNS and file-open policy effects
+
+The offline history analysis compares DNS queries, responses and file-open outcomes in their declared windows. Both sealed NOAA blocks reproduced the expected coverage and policy gating. [Verification](90_paper_measurement_contract.md#common-trial-history-and-figure-data)
+
+## 2026-11-24 — Common campaign history
+
+The sealed campaign rebuild produced scope- and source-addressed route and aligned-item outputs for both retained NOAA blocks and three other workflow controls. The archived Block 01 figure inputs reproduced byte for byte. [Verification](90_paper_measurement_contract.md#common-trial-history-and-figure-data)
+
+## 2026-11-24 — NOAA paper block 02
+
+White Lion closed A, B, D and C with five accepted jobs. Jobs 14969–14971 passed the independent check. Jobs 14972 and 14973 failed under C and remain in the sealed inventory. The study reader replayed the original interrupted-worker archive after recognizing three temporary hard links. The post-block storage check passed on all five hosts. [Results and evidence](95_noaa_paper_block_02_collection.md)
+
+## 2026-11-23 — Agent-only paper release qualification
+
+Frozen paper slots preserve the A–D order and use one agent-only package per assignment. The common sealed reader joined all eight fresh accepted jobs to trusted policy receipts. It retained the first LAMMPS and GR4J pre-start refusals, and the corrected diagnostics passed. Each workflow's first four profiles are ready for the collection session within the declared measurement scope. No paper assignment was used. [Release evidence and first slots](88_agent_campaign_runbook.md#paper-release-qualification)
+
+## 2026-11-23 — Probe-free execution on White Lion
+
+Separate operator calibration 14921 exercised A–D with the installed site controls. The probe-free model paths passed science for all four workflows. NOAA preserved RA906 as a zero-job model trial and qualified the versioned controller correction in job 14954. Missing required mounts stopped control 14953 before its payload. The common replay retained the revised and historical populations separately. [Matrix, exact receipts and release gates](88_agent_campaign_runbook.md#probe-free-measured-execution-requalification)
+
+## 2026-11-23 — Four-workflow readiness replay
+
+Heat job 14918 passed the field checker and its eight-rank seed attribution. Ensemble job 14919 reached the worker and failed in the archive policy probe before member execution. One manifest rebuilt the four workload tables and verified figure evidence. Source removal preserved ordinary scheduler and scientific answers and exposed the native measurements that became unresolved. Paper assignments remain on hold. [Runbook and verdicts](88_agent_campaign_runbook.md#four-workflow-release-check-23-november-2026)
+
+## 2026-11-23 — Scoped Hermes system message on White Lion
+
+GR4J E903 used the scoped message in all 24 archived requests, successfully copied the forcing on login, then stopped before submission after an application-operand refusal. AMBIT joined the copy and distinguished the automatic hash read. Paper collection remains on hold. [Evidence and replay](87_shared_input_ensemble_qualification.md#e903-model-context-qualification-23-november-2026)
+
+## 2026-11-23 — Foreground contract and offline study replay
+
+White Lion passed the installed foreground argument checks. Real heat and ensemble requests used the revised schema. Heat preserved a completed seed copy before provider rate limiting. The ensemble exposed a second interface conflict in the generic shell instructions and closed before submission. The historical NOAA population regenerated into a detached contrast table twice. [Result ledger and commands](88_agent_campaign_runbook.md#foreground-contract-and-white-lion-qualification-23-november-2026)
+
+## 2026-11-23 — Agent campaign readiness and off-paper checks
+
+NOAA block 01 now exports all assigned slots under a shared block key, with refused, zero-job and unresolved outcomes distinct. White Lion previews passed for four NOAA block 02 slots and all profiles of the other three workflows. A separate LAMMPS agent produced and analyzed its trajectory in two verified jobs. The separate heat and ensemble provider runs closed before submission. [Runbook and source references](88_agent_campaign_runbook.md#readiness-review-following-the-opening-block)
+
+## 2026-11-23 — NOAA campaign verification and failed-open calibration
+
+The mixed-predecessor control passed on job 14911. The opening block retained one unstarted slot, three started trials and four accepted jobs. The audits checked accepted job IDs, every worker phase and matching detached records. The follow-up filesystem calibration reproduced the missing pathname and verified the opt-in fix on node 3 without changing the deployed observer. [Campaign ledger](88_agent_campaign_runbook.md#white-lion-verification-of-the-opening-noaa-block) · [Native pathname comparison](../../temp/filesystem-input-path-comparison-001.json)
+
 ## 2026-11-23 — Shared-input ensemble fixed controls
 
 E004 jobs 14905–14910 passed the five fixed GR4J controls. White Lion replay identified the actual membership and verified six successful worker forcing opens across six job processes. The E001 storage refusal, E002 scope refusal and E003 timeout remain available under their original IDs. [Qualification and replay](87_shared_input_ensemble_qualification.md)

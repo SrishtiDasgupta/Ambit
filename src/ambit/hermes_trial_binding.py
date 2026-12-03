@@ -37,6 +37,7 @@ class HermesBinding:
         self.schema: list | None = None
         self.integrity_error: str | None = None
         self.dispatched: dict[str, str] = {}
+        self.provider_attempts: dict[str, tuple[int, Path]] = {}
 
     def _directory(self, request_id: str) -> Path:
         return self.terminal.evidence / ("provider-" + hashlib.sha256(request_id.encode()).hexdigest())
@@ -49,11 +50,26 @@ class HermesBinding:
         with self.lock:
             self.pending.clear()
             self.dispatched.clear()
+            active_request = self.request_id
             self.request_id = None
             directory = self._directory(request_id)
+            identity = {"api_request_id": request_id, "route": route}
+            attempt = 1
+            prior = self.provider_attempts.get(request_id)
+            if prior is not None:
+                number, previous = prior
+                if active_request != request_id or (previous / "response.json").exists():
+                    self.integrity_error = "provider tried to reopen a closed request"
+                    self._event("provider-reopen-refusal", api_request_id=request_id)
+                    return
+                # Hermes retries within one logical ID before its post-response hook.
+                attempt = number + 1
+                directory = directory.with_name(f"{directory.name}-attempt-{attempt}")
+                identity.update(schema="ambit.provider-request-attempt/v1", api_attempt=attempt)
             directory.mkdir(mode=0o700)
-            save_record(directory / "identity.json", {"api_request_id": request_id, "route": route})
+            save_record(directory / "identity.json", identity)
             save_record(directory / "request.json", request)
+            self.provider_attempts[request_id] = (attempt, directory)
             self._event("provider-request", api_request_id=request_id, source=directory.name+"/request.json")
             if route is not None and (str(route.get("base_url")).rstrip("/") != "https://" + PROVIDER + "/v1"
                                       or route.get("api_mode") != "chat_completions"):
@@ -71,8 +87,14 @@ class HermesBinding:
     def after_response(self, request_id: str, response: dict) -> None:
         with self.lock:
             self.pending.clear()
-            save_record(self._directory(request_id) / "response.json", response)
-            self._event("provider-response", api_request_id=request_id, source=self._directory(request_id).name+"/response.json",
+            attempt = self.provider_attempts.get(request_id)
+            if attempt is None or (attempt[1] / "response.json").exists():
+                self.integrity_error = self.integrity_error or "provider response lacks an open request"
+                self._event("provider-response-refusal", api_request_id=request_id)
+                return
+            _, directory = attempt
+            save_record(directory / "response.json", response)
+            self._event("provider-response", api_request_id=request_id, source=directory.name+"/response.json",
                         proposal_ids=[c.get("id") for c in response.get("assistant_message",{}).get("tool_calls") or []])
             if self.integrity_error:
                 return

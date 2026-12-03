@@ -1,0 +1,85 @@
+---
+- name: Prepare, qualify, or replay one off-paper workflow agent trial
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    controller_python: /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - workflow_agent_action in ['preview-input', 'freeze', 'qualify', 'replay', 'publish', 'ensemble-archive-test', 'ensemble-fixed-input-check', 'ensemble-archive-native-check']
+          - workflow_agent_workflow in ['heat', 'trajectory', 'ensemble']
+          - workflow_agent_action in ['preview-input', 'freeze', 'ensemble-archive-test'] or workflow_agent_run is match('^ambit-worker-profiles-(heat-sh|traj-t|ens-e)9[0-9]{2}$')
+          - workflow_agent_action not in ['ensemble-archive-test', 'ensemble-fixed-input-check', 'ensemble-archive-native-check'] or workflow_agent_workflow == 'ensemble'
+    - name: Verify the three-source ensemble adapter locally
+      when: workflow_agent_action == 'ensemble-archive-test'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: ['{{ controller_python }}', -B, -m, pytest, -q, -p, 'no:cacheprovider',
+               tests/ambit/test_ensemble_archive_adapter.py, tests/ambit/test_ensemble_qualification.py,
+               tests/ambit/test_ensemble_archive_native.py]
+      register: ensemble_tests
+    - ansible.builtin.debug:
+        var: ensemble_tests.stdout_lines
+      when: workflow_agent_action == 'ensemble-archive-test'
+    - name: Replay the fixed input check or native attribution from the sealed ensemble diagnostic
+      when: workflow_agent_action in ['ensemble-fixed-input-check', 'ensemble-archive-native-check']
+      vars:
+        ensemble_reader: '{{ "ensemble_replay" if workflow_agent_action == "ensemble-fixed-input-check" else "ensemble_archive_native" }}'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: ['{{ controller_python }}', -B, -m, 'src.ambit.{{ ensemble_reader }}', 'temp/{{ workflow_agent_run }}',
+               --output, 'temp/{{ workflow_agent_run }}/{{ workflow_agent_output }}']
+    - name: Freeze one public preview input
+      when: workflow_agent_action == 'preview-input'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: '{{ [controller_python, "-B", "-m", "src.ambit.workflow_agent_preview", workflow_agent_workflow,
+                   "temp/" + workflow_agent_preview_file]
+                  + (["--corrected"] if workflow_agent_corrected | default(false) | bool else []) }}'
+    - name: Freeze a fresh off-paper qualification after the White Lion preview
+      when: workflow_agent_action == 'freeze'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: '{{ [controller_python, "-B", "-m", "src.ambit.workflow_agent_qualification",
+                   "temp/" + workflow_agent_preview_file, workflow_agent_preview_sha256, workflow_agent_profile,
+                   workflow_agent_number | string, workflow_agent_closure]
+                  + (["--scoped-context"] if workflow_agent_scoped_context | default(false) | bool else [])
+                  + (["--measured-calibration", workflow_agent_measured_calibration | string]
+                     if workflow_agent_measured_calibration is defined else []) }}'
+      register: plan
+    - ansible.builtin.debug:
+        var: plan.stdout
+      when: workflow_agent_action == 'freeze'
+    - name: Run one off-paper live qualification through the White Lion wrapper
+      when: workflow_agent_action == 'qualify'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/bin/bash, deploy/ansible/run_workflow_agent_qualification_v01.sh, '{{ workflow_agent_workflow }}',
+               '{{ workflow_agent_run }}', '{{ workflow_agent_plan_sha256 }}']
+      async: 2300
+      poll: 5
+    - name: Replay the archived assignment evidence
+      when: workflow_agent_action == 'replay'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: ['{{ controller_python }}', -B, -m, src.ambit.workflow_agent_result, 'temp/{{ workflow_agent_run }}',
+               --output, 'temp/{{ workflow_agent_run }}/{{ workflow_agent_output }}']
+    - name: Publish the detached heat table from its pinned replay
+      when: workflow_agent_action == 'publish' and workflow_agent_workflow == 'heat'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: ['{{ controller_python }}', -B, -m, src.ambit.seeded_heat_agent_publication, 'temp/{{ workflow_agent_run }}',
+               --replay, 'temp/{{ workflow_agent_run }}/{{ workflow_agent_replay }}',
+               --output, 'temp/{{ workflow_agent_run }}/{{ workflow_agent_output }}']
+    - name: Publish the detached trajectory or ensemble table
+      when: workflow_agent_action == 'publish' and workflow_agent_workflow != 'heat'
+      vars:
+        publisher: '{{ {"trajectory":"trajectory_publication","ensemble":"ensemble_publication"}[workflow_agent_workflow] }}'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: ['{{ controller_python }}', -B, -m, 'src.ambit.{{ publisher }}', 'temp/{{ workflow_agent_run }}',
+               --live, --output, 'temp/{{ workflow_agent_run }}/{{ workflow_agent_output }}']

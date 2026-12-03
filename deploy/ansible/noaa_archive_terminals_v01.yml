@@ -1,0 +1,117 @@
+---
+- name: Publish missing archive terminal records from stopped NOAA observers
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    evidence_dir: "{{ playbook_dir }}/../../temp"
+    label: '{{ recovery_run | regex_replace("^ambit-", "") }}'
+    stage: "{{ recovery_stage }}"
+    audit: '{{ lookup("ansible.builtin.file", evidence_dir + "/obs-audit-" + label + "-" + inventory_hostname + ".json") | from_json }}'
+    receipt: '{{ lookup("ansible.builtin.file", evidence_dir + "/" + stage + "-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - recovery_run is match('^ambit-worker-profiles-noaa-(r[af]9[0-9]{2}|rm2[0-9]{2})$')
+          - recovery_stage is match('^obs-stage-[a-z0-9-]{1,48}$')
+          - ansible_play_hosts_all | sort == recovery_hosts | sort
+          - recovery_hosts | intersect(['white-lion-login', 'white-lion-node4', 'white-lion-node5', 'white-lion-node6', 'white-lion-node7']) | length == recovery_hosts | length
+          - audit.host == inventory_hostname
+          - audit.capture_terminal.raw_sources_finalized
+          - audit.capture_terminal.stop_reason == "requested"
+          - audit.capture_terminal.errors | length == 0
+          - audit.capture_terminal.storage.errors | length == 0
+          - not audit.capture_terminal.budget_exceeded
+          - audit.session_id == 'obs-live-' + label
+          - audit.release_id == receipt.release_id
+          - receipt.release_id is match('^[0-9a-f]{64}$')
+    - name: Match each local terminal to the sealed capture and verify committed segments
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import hashlib,json,os,sys
+            from pathlib import Path
+            host,release,pin,audit_payload,profile_payload,apply=sys.argv[1:]
+            if os.uname().nodename != host:
+                raise ValueError('capture host mismatch')
+            runtime=Path('/opt/ambit/slurm-observer')/release/'runtime.pyz'
+            digest=lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest(runtime)!=pin:
+                raise ValueError('installed runtime mismatch')
+            sys.path.insert(0,str(runtime))
+            from src.ambit.observer_segment_storage import SegmentStore,FilesystemArchive,publish_stream_terminal
+            from src.ambit.observer_storage_io import read_bytes
+            from src.ambit.observer_capture_replay import _manifest_members
+            from src.ambit.slurm_observer_release import verify_release
+            audit=json.loads(audit_payload)
+            profile=json.loads(profile_payload)
+            if verify_release(runtime.parent)['capture_profile']!=profile:
+                raise ValueError('staged release mismatch')
+            capture=Path('/var/lib/ambit/observer-sessions')/audit['session_id']/'capture'
+            pins=_manifest_members(capture,audit['manifests']['capture']['sha256'],0)
+            def verified(name):
+                raw=read_bytes(capture/name,0)
+                if hashlib.sha256(raw).hexdigest()!=pins[name]:
+                    raise ValueError('capture member differs from sealed manifest')
+                return json.loads(raw)
+            workers=[verified(name) for name in sorted(pins) if name.startswith('delivery-') and name.endswith('-report.json')]
+            capture_storage=verified('storage-report.json')
+            if capture_storage!=audit['capture_terminal']['storage']:
+                raise ValueError('audited storage report changed')
+            storage=audit['capture_terminal']['storage']
+            if any(os.path.lexists('/run/ambit-slurm-observer/'+name) for name in ('s','owner.json')):
+                raise ValueError('an observer is still active')
+            spool=Path(profile['storage']['spool'])
+            archive_root=Path(profile['storage']['archive'])
+            if json.loads(read_bytes(spool/'delivery-destination.json',0))['archive_root']!=str(archive_root):
+                raise ValueError('archive destination mismatch')
+            closed_workers = storage['delivery_workers']
+            if (not workers or len(workers) != len(closed_workers)
+                    or any(worker['forced'] or worker['returncode'] != 0 for worker in closed_workers)
+                    or any(reader['forced'] or reader['returncode'] != 0 for reader in storage['recording_readers'].values())):
+                raise ValueError('recording or delivery worker did not close cleanly')
+            candidates={}
+            for channel, source in storage['streams'].items():
+                stream=source['stream_id']
+                expected=source['storage_terminal_sha256']
+                if len(stream)!=64 or any(c not in '0123456789abcdef' for c in stream):
+                    raise ValueError('bad stream ID')
+                local=spool/'streams'/stream/'terminal.json'
+                remote=archive_root/'streams'/stream/'terminal.json'
+                if hashlib.sha256(read_bytes(local,0)).hexdigest()!=expected:
+                    raise ValueError('local terminal differs from sealed capture')
+                if remote.exists():
+                    if hashlib.sha256(read_bytes(remote,0)).hexdigest()!=expected:
+                        raise ValueError('existing archived terminal differs')
+                else:
+                    if channel in storage['archive_terminal_receipts']:
+                        raise ValueError('acknowledged terminal has disappeared')
+                    candidates[channel]=(stream,expected)
+            if candidates and storage['backlog']['unacknowledged_bytes'] != 0:
+                raise ValueError('the archived payload backlog was not fully acknowledged')
+            if apply=='true' and candidates:
+                store=SegmentStore(spool,trusted_uid=0)
+                archive=FilesystemArchive(archive_root,create=False)
+                for stream, expected in candidates.values():
+                    if publish_stream_terminal(store,archive,stream)!=expected:
+                        raise ValueError('publication differs from the sealed terminal')
+            print(json.dumps({'host':host,'apply':apply,'terminals':candidates,
+                              'workers':[{k: worker[k] for k in ('cycles','acknowledgements','reclaimed','error_count','last_error')}
+                                         for worker in workers]},sort_keys=True))
+          - '{{ inventory_hostname }}'
+          - '{{ receipt.release_id }}'
+          - '{{ receipt.artifacts["runtime.pyz"] }}'
+          - '{{ audit | to_json }}'
+          - '{{ receipt.capture_profile | to_json }}'
+          - '{{ (recovery_apply | default(false) | bool) | ternary("true", "false") }}'
+      register: result
+      changed_when: result.rc == 0 and (result.stdout | from_json).apply == 'true' and ((result.stdout | from_json).terminals | length) > 0
+    - ansible.builtin.debug:
+        var: result.stdout

@@ -1,0 +1,99 @@
+---
+- name: Inspect candidate NOAA campaign releases and scientific runtime without activation
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    temp: '{{ playbook_dir }}/../../temp'
+    retained: '{{ lookup("file", temp + "/ambit-worker-profiles-noaa-rf006/bundle.json") | from_json }}'
+    control: '{{ lookup("file", temp + "/ambit-worker-profiles-noaa-rf007/bundle.json") | from_json }}'
+    closure_run: '{{ campaign_closure_runs[inventory_hostname] if campaign_closure_runs is defined else campaign_closure_run }}'
+    noaa_closure: '{{ closure_run is match("^ambit-worker-profiles-noaa-r[fm][0-9]{3}$") }}'
+    closed: '{{ lookup("file", temp + "/" + closure_run + ("/bundle.json" if noaa_closure else "/plan.json")) | from_json }}'
+    predecessor: '{{ control.observer_target.hosts[inventory_hostname] }}'
+    previous: '{{ lookup("file", temp + "/" + closure_run + "/final-state-" + inventory_hostname + ".json") | from_json }}'
+    candidate: '{{ lookup("file", temp + "/" + retained.stage + "-" + inventory_hostname + ".json", rstrip=false) }}'
+    historical: '{{ lookup("file",temp + "/ambit-worker-profiles-noaa-002/preflight-" + inventory_hostname + ".json") | from_json }}'
+    plan_raw: '{{ lookup("file", temp + "/" + campaign_plan_file, rstrip=false) }}'
+    plan: '{{ plan_raw | from_json }}'
+    assignment_ids: '{{ plan.assignments | map(attribute="run_id") | list }}'
+    fresh_ids: '{{ [campaign_run] if campaign_run is defined else assignment_ids }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-login', 'white-lion-node4', 'white-lion-node5', 'white-lion-node6', 'white-lion-node7']
+          - candidate | hash('sha256') == retained.observer_target.hosts[inventory_hostname].manifest_sha256
+          - campaign_preflight_id is match('^[0-9]{3}$')
+          - campaign_plan_file is match('^noaa-hermes-v03-campaign-block-[0-9]{3}[.]json$')
+          - (plan_raw | hash('sha256')) == campaign_plan_sha256
+          - campaign_closure_runs is not defined or campaign_closure_runs.keys() | list | sort == ansible_play_hosts_all | sort
+          - noaa_closure or closure_run is match('^ambit-worker-profiles-(heat-sh|traj-t|ens-e)9[0-9]{2}$')
+          - closed.run_id == closure_run
+          - noaa_closure or (closed.purpose == 'agent-qualification' and closed.qualification_predecessors[inventory_hostname] == predecessor.previous_session)
+          - previous.session == 'obs-live-' + (closure_run | regex_replace('^ambit-', ''))
+          - campaign_run is not defined or campaign_run in assignment_ids
+          - previous.host == inventory_hostname
+          - previous.selected_release == predecessor.previous_release
+          - not previous.socket_exists and not previous.owner_exists
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            from pathlib import Path
+            import hashlib, json, os, socket, subprocess, sys
+
+            release, previous, pins, ids, fresh, plan_pin, predecessor = json.load(sys.stdin)
+            host = socket.gethostname()
+            def digest(path):
+                h = hashlib.sha256()
+                with Path(path).open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1048576), b""):
+                        h.update(chunk)
+                return h.hexdigest()
+            base = Path("/opt/ambit/slurm-observer") / release["release_id"]
+            if digest(base/"runtime.pyz") != release["artifacts"]["runtime.pyz"]:
+                raise ValueError("candidate reader changed")
+            sys.path.insert(0, str(base/"runtime.pyz"))
+            from src.ambit.slurm_observer_release import verify_release
+            transactions = subprocess.check_output(["/usr/bin/journalctl","--boot","-u","ambit-obs-live-*.service",
+                "_PID=1","--reverse","-n","1","--output=json","--no-pager"], text=True)
+            latest = json.loads(transactions)["UNIT"]
+            free = {p:os.statvfs(p).f_bavail*os.statvfs(p).f_frsize for p in ("/var/lib/ambit","/nfshome")}
+            workers = {f"white-lion-node{i}" for i in range(4, 8)}
+            placements = subprocess.check_output(["/usr/bin/sinfo","--noheader","-N","-n",",".join(sorted(workers)),
+                                                   "-o","%N %T"], text=True).splitlines()
+            idle_workers = {line.split()[0] for line in placements if line.split()[-1].lower()=="idle"}
+            checks = dict(candidate=verify_release(base)==release,
+                          runtime=all(digest(k)==v for k,v in pins.items()),
+                          hook=digest("/etc/slurm/plugstack.conf")==previous["stack_sha256"],
+                          closure=latest in {"ambit-" + previous["session"] + suffix
+                                             for suffix in (".service", "-notices.service")},
+                          custody=not any(os.path.lexists("/run/ambit-slurm-observer/"+n) for n in ("owner.json","s")),
+                          storage=free["/var/lib/ambit"]>1409286144 and free["/nfshome"]>1073741824,
+                          fresh=not any((Path("/nfshome/user_srishti")/run).exists() for run in fresh),
+                          idle=not subprocess.check_output(["/usr/bin/squeue","--noheader","--format=%i"]).strip(),
+                          placement=idle_workers==workers)
+            print(json.dumps(dict(host=host, latest_observer_unit=latest, free=free,
+                selected_release=previous["selected_release"], candidate_release=release["release_id"],
+                plan_sha256=plan_pin, assignments=ids, predecessor=predecessor,
+                closure_session=previous["session"],
+                matched_runtime_pins=pins, scope=release["capture_profile"]["filesystem_capture_cgroup"],
+                placement=placements, checks=checks)))
+        stdin: '{{ [candidate | from_json, previous, historical.pins, assignment_ids, fresh_ids, campaign_plan_sha256, predecessor] | to_json }}'
+      changed_when: false
+      register: live
+    - ansible.builtin.copy:
+        content: '{{ live.stdout | from_json | to_nice_json }}'
+        dest: '{{ temp }}/noaa-campaign-preflight-{{ campaign_preflight_id }}-{{ inventory_hostname }}.json'
+        force: false
+        mode: '0400'
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.debug:
+        msg: '{{ live.stdout | from_json }}'
+    - ansible.builtin.assert:
+        that: false not in (live.stdout | from_json).checks.values()

@@ -1,0 +1,34 @@
+{
+  "implementation": {
+    "study_proxy_transfer.py": "8f5ddcba139e016e8c60d19e9c2bc39009d35f8a02ed0ea446e9ea11a2fec998",
+    "study_rq1.py": "6e27d4896bd3791f87a196567211dd452f9f8ffd83e979b4e35e914f39656c16",
+    "study_rq1_report.py": "ee3efea405183fb00521ae6d68e8b0e6fed805b809a23eeb06804b2703f7d689"
+  },
+  "inputs": {
+    "assignments": [
+      "temp/isc-propagation-corrected-v2-a/result/assignments.json",
+      "dcbaae8d2abc6b1008e1508ec02a7fca497a149262dc9342ff2b90d8a08c8e88"
+    ],
+    "dns": [
+      "temp/noaa-stability-20261126-001/published/workflows/noaa/history/history.json",
+      "ec90e0273e564e57efcfb435bfddc0434b47937acf096af598c612e9a5fc24de"
+    ],
+    "events": [
+      "temp/isc-propagation-corrected-v2-a/result/events.jsonl",
+      "9a86fb6e477685fd08a3f28180ddbb5fc6c31ae30cd27b219d6895487450d72a"
+    ],
+    "figures": [
+      "temp/isc-overhead-followup-figure-data-v1/figure-data.json",
+      "dc1387bbde15077bb3cddc7b1571da8b745b2d2ec12f6cb4d10780eefb21989f"
+    ],
+    "iterations": [
+      "temp/isc-petsc-iterations-v1-final/results.json",
+      "57469756f78806715432a9142fcc93d118d0848ed94541155be43b5a24a63b92"
+    ]
+  },
+  "products": {
+    "accounting.json": "7ac26f6e2121a9c75c2d529f718cd7b31c3ef9aba057d8bda799a46b3e34ca90",
+    "index.html": "6ff69dbc1a44e8f4bf5316c040be70415faa80fcbf5e9b420270c07826b45852"
+  },
+  "schema": "ambit.study-rq1/v1"
+}

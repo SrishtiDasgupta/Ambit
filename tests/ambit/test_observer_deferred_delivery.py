@@ -86,7 +86,8 @@ def test_delivery_phase_preserves_actual_pipe_records_and_archives_after_eof(tmp
         assert report['errors'] == [], report
         assert report['archive_publication_complete_for_closed_streams'] is True
         assert report['recording_readers']['process'] == {'returncode': 0, 'forced': False}
-        assert report['delivery_workers'] == [{'returncode': 0, 'forced': False}] * 2
+        assert report['delivery_workers'] == [
+            {'returncode': 0, 'forced': False, 'shutdown_acknowledged': True}] * 2
         checkpoint = destination / 'storage-deferred-delivery-checkpoint.json'
         if defer:
             phase = json.loads(checkpoint.read_bytes())

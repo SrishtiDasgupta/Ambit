@@ -1,0 +1,167 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Motivation for Agent-Controlled HPC Workflows}
+
+Large language model (LLM) agents are increasingly being incorporated
+into scientific workflows on high-performance computing (HPC) systems.
+They allow researchers to delegate decisions about how to carry out a
+computation, including how to prepare its inputs and how to recover
+when execution fails~\cite{yin2026agentichpc,somasundaram2026ursa}. An
+agent can invoke programs through its tools and submit jobs to the
+site's workload manager. In Slurm, site policies govern who can submit
+jobs and what compute resources those jobs can receive~\cite{schedmdslurmconf}.
+Site configuration also governs which files and network services
+running processes can access. Apptainer uses bind mounts to make
+selected host directories visible inside containers~\cite{apptainerbind}.
+Sites can also apply different network access policies to login and
+compute nodes~\cite{byujobnetwork}.
+
+A change to the access policy for processes in scheduled jobs can
+alter the operations an agent-controlled workflow performs and where
+they occur. We illustrate this effect with an analysis of daily
+mean sea-surface temperature anomalies in a region of the North
+Atlantic. The analysis required eight daily files from the public
+archive of the U.S. National Oceanic and Atmospheric Administration
+(NOAA)~\cite{huang2020oisst}. Verified copies of some files were
+available on shared storage. The agent selected how to supply each
+file to the Slurm job that computed the daily means on the compute
+nodes.
+
+Figure~\ref{fig:cache-policy} compares two configurations with the
+same files on shared storage and the same access to the NOAA archive.
+In the first configuration, the job's processes read the existing
+copies in place through a read-only Apptainer bind
+mount~\cite{apptainerbind}. A login-node process staged the remaining
+files by downloading them before submission to a location the job
+could read. In the second configuration, we omitted the mount for
+the existing copies. The agent chose to stage those files, so a
+login-node process copied them before submission. Under this
+configuration, the remaining files were downloaded on the login
+node before submission for five jobs and on compute nodes during
+execution for three. All 17 Slurm jobs produced identical validated
+results. Assessing the restriction therefore requires accounting
+for work initiated before Slurm assigns a job identifier.
+
+\begin{figure}[!ht]
+\centering
+\definecolor{ambitFlow}{HTML}{264F62}
+\definecolor{ambitCopy}{HTML}{9B451C}
+\begin{tikzpicture}[
+  x=1pt, y=1pt, font=\scriptsize,
+  cell/.style={align=center, inner xsep=3pt, inner ysep=2pt,
+    draw=black!28, fill=white, rounded corners=2pt},
+  source/.style={cell, text width=54pt},
+  prep/.style={cell, text width=52pt},
+  worker/.style={cell, text width=65pt},
+  flow/.style={draw=ambitFlow, semithick, ->, >=stealth},
+  added/.style={flow, draw=ambitCopy, line width=0.8pt},
+  heading/.style={font=\scriptsize\bfseries}]
+  \fill[black!4, rounded corners=3pt] (0,-8) rectangle (248,-69);
+  \fill[black!4, rounded corners=3pt] (0,-75) rectangle (248,-161);
+  \draw[black!35, densely dotted] (163,-8) -- (163,-69);
+  \draw[black!35, densely dotted] (163,-75) -- (163,-161);
+  \node[heading] at (37,0) {Input sources};
+  \node[heading] at (120,0) {Login preparation};
+  \node[heading] at (207,0) {Compute-node containers};
+
+  \node[heading, anchor=west] at (4,-16) {Direct access to existing copies};
+  \node[heading, anchor=east] at (244,-16) {9 Slurm jobs};
+  \node[source] (ap) at (37,-35) {Shared storage\\6 existing files};
+  \node[worker] (awp) at (207,-35) {Read 6 files in place};
+  \draw[flow] (ap.east) -- (awp.west)
+    node[midway, above, text=ambitFlow] {Direct access};
+  \node[source] (aa) at (37,-57) {NOAA archive\\2 uncached inputs};
+  \node[prep] (al) at (120,-57) {Stage 2 downloads};
+  \node[worker] (aws) at (207,-57) {Read 2 staged files};
+  \draw[flow] (aa.east) -- (al.west);
+  \draw[flow] (al.east) -- (aws.west);
+
+  \node[heading, anchor=west] at (4,-83) {Direct access to existing copies disabled};
+  \node[heading, anchor=east] at (244,-83) {8 Slurm jobs};
+  \node[source] (dp) at (37,-103) {Shared storage\\6 existing files};
+  \node[prep, draw=ambitCopy, fill=ambitCopy!10, text=ambitCopy]
+    (dc) at (120,-103) {\textbf{Copy 6 files}};
+  \node[worker] (dwp) at (207,-103) {Read 6 staged files};
+  \draw[added] (dp.east) -- (dc.west);
+  \draw[added] (dc.east) -- (dwp.west);
+
+  \node[source] (da) at (37,-126) {NOAA archive\\2 uncached inputs};
+  \node[prep] (dl) at (120,-126) {Stage 2 downloads};
+  \node[worker] (dws) at (207,-126) {Read 2 staged files\\(5 jobs)};
+  \node[worker] (dwa) at (207,-149) {Retrieve 2 inputs\\(3 jobs)};
+  \draw[flow] (da.east) -- (dl.west);
+  \draw[flow] (dl.east) -- (dws.west);
+  \draw[flow, densely dashed] (da.south) |- (dwa.west);
+
+  \node[heading] at (124,-173) {Identical validated results across 17 Slurm jobs};
+\end{tikzpicture}
+\caption{Input acquisition with and without direct access to existing copies.
+The analysis processes can reach the NOAA archive in both. Of ten
+attempts at the analysis per configuration, one with direct access
+and two without it ended before job submission after HTTP~429
+responses from the model provider.}
+\label{fig:cache-policy}
+\end{figure}
+
+\subsection{Measurement Gap}
+
+Determining how a workflow responds requires evidence from the agent,
+the scheduler, and the hosts on which its processes run. Agent
+provenance can identify dispatched actions~\cite{souza2025provagent}.
+Scheduler records identify accepted submissions and their
+allocations~\cite{slurmlaunch,schedmdsacct}. HPC provenance can
+associate jobs and programs with files~\cite{namiki2025scup}.
+Host tracing can link file and network operations to the processes
+that issued them~\cite{bao2026agentloupe}. Recording operation
+outcomes establishes which attempts succeeded. An operator assessing
+a restriction needs to relate those operations to the agent's
+decisions. In Fig.~\ref{fig:cache-policy}, for example,
+staging can occur before a Slurm job identifier exists, while worker
+retrieval follows submission and process launch within an allocation.
+We ask how worker restrictions change where resource use occurs and
+which operations an alternative can avoid under the same policy while
+preserving the scientific result.
+
+\subsection{Key Insights and Contributions}
+
+We match scientific inputs across trials by logical identity and retain
+the actual file objects, socket endpoints, and processes involved.
+This distinguishes a change in who retrieves an input from the
+operations required to stage a new copy. We use these observations to
+compare worker policies and to compare alternative routes under one
+policy.
+
+\ambit links a dispatched action to a Slurm job through its submission
+receipt. We use Slurm's SPANK plugin interface~\cite{schedmdspank} to
+record authenticated rank-launch notices. Host observations link
+process lifetimes to selected file and socket operations on login and
+compute nodes. \ambit records the evidence
+for each association and retains unresolved links.
+
+\begin{itemize}
+\item \textbf{Effects of worker restrictions.} When job processes could
+read the existing copies directly, a login-node process retrieved the
+missing inputs before each of the 18 NOAA Slurm job submissions,
+regardless of worker archive access.
+\item \textbf{Attribution across Slurm.} \ambit links login and worker
+operations to the agent actions that initiated them.
+\item \textbf{Avoidable work under a fixed policy.} Under the same archive
+restriction, staging only the missing inputs eliminated six copies and
+preserved the validated scientific result.
+\end{itemize}
+
+\subsection{Experimental Overview}
+
+On White Lion, a controller on the login node queries a remote LLM and
+checks proposed input sources against the worker policy before
+submission. Slurm launches workers in Apptainer containers on the
+allocated compute nodes~\cite{slurmlaunch}. We varied direct access to
+existing copies and access to the archive independently while holding
+the task, inputs, model, and tools fixed. For each trial, we placed the
+same six verified files in a new directory on shared storage. The other
+two files had to be retrieved from the archive. The agent received the available input
+sources for each file. We used predefined input plans to verify
+feasible routes. Of 40 NOAA agent trials, 34 produced a Slurm job whose
+outputs passed independent validation. Six ended before job submission
+after HTTP~429 responses from the model provider.

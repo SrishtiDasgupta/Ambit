@@ -1,0 +1,35 @@
+---
+- name: Verify the ISC observer overhead and post-campaign readers locally
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    followup_python: /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - followup_action in ['test', 'replay', 'focused', 'full', 'verify', 'overlay']
+          - followup_action != 'test' or followup_component in ['study_observer_overhead', 'study_stage_proxy', 'study_heat_iterations', 'study_overhead_figure_overlay', 'white_lion_ansible_wrapper']
+    - ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: '{{ ["/usr/bin/env", "-u", "AMBIT_ANSIBLE_LIMIT", "-u", "FLEXCLUSTER_CONFIG", "-u", "ANSIBLE_CONFIG",
+                   followup_python, "-B", "-m"] +
+          (["pytest", "-q", "tests/ambit/test_" + followup_component + ".py"] if followup_action == "test" else
+           ["pytest", "-q", "-rs", "tests/ambit/test_study_observer_overhead.py",
+            "tests/ambit/test_study_stage_proxy.py", "tests/ambit/test_study_heat_iterations.py",
+            "tests/ambit/test_study_overhead_figure_overlay.py",
+            "tests/ambit/test_study_operator_questions.py", "tests/ambit/test_study_propagation.py",
+            "tests/ambit/test_study_heat_ablation.py", "tests/ambit/test_study_history.py"]
+           if followup_action == "focused" else
+           ["pytest", "-q", "-rs", "tests/ambit"] if followup_action == "full" else
+           ["scripts.prepare_isc_overhead_figure_overlay_v01", followup_output] if followup_action == "overlay" else
+           ["scripts.prepare_isc_overhead_followups_v01", followup_component, followup_output, "--compare", followup_compare]
+           if followup_action == "verify" else
+           ["scripts.prepare_isc_overhead_followups_v01", followup_component, followup_output] +
+           (["--arm-receipts", followup_arm_receipts, "--arm-pin", followup_arm_pin]
+            if followup_arm_receipts is defined else [])) }}'
+      register: result
+    - ansible.builtin.debug:
+        var: result.stdout_lines

@@ -9,6 +9,7 @@ from pathlib import Path
 import tempfile
 
 from . import noaa_oisst_workflow as science
+from .attributed_journal import ordinary_records
 from .common_agent_terminal import save_record
 from .hermes_noaa_revision import fixed_commands
 from .hermes_revision_replay import ordered_calls, report
@@ -125,7 +126,7 @@ def job_projection(root: Path, bundle: dict) -> dict:
     for kind in bundle["cases"]:
         archive = root / (kind + "-records.tar.gz")
         if archive.is_file():
-            _, members = _ordinary(root, kind, allow_incomplete=True)
+            _, members = ordinary_records(root, kind)
             jobs.update(c["job_id"] for c in ordered_calls(members) if c.get("job_id"))
             pins[kind] = hashlib.sha256(archive.read_bytes()).hexdigest()
     return dict(stdout=json.dumps(dict(cases=[dict(job_id=j) for j in sorted(jobs,key=int)])), ordinary_sha256=pins)

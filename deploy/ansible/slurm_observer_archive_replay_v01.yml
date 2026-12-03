@@ -9,6 +9,7 @@
     observer_archive_replay_hosts: '{{ ["white-lion-login"] + (range(4, 17) | map("string") | map("regex_replace", "^", "white-lion-node") | list) }}'
     observer_archive_capture: '/var/lib/ambit/observer-sessions/{{ observer_archive_session_id }}/capture'
     observer_archive_mac_report: '{{ playbook_dir }}/../../temp/{{ observer_archive_replay_id }}-{{ inventory_hostname }}.json'
+    observer_archive_recover_delivery_shutdown: false
   tasks:
     - name: Require exact reviewed scope and explicit fresh analysis location
       ansible.builtin.assert:
@@ -68,7 +69,7 @@
           - |
             import hashlib,json,os,stat,sys
             from pathlib import Path
-            release,runtime_pin,capture,manifest_pin,parent,label,host,expected_profile=sys.argv[1:]
+            release,runtime_pin,capture,manifest_pin,parent,label,host,expected_profile,recover=sys.argv[1:]
             if os.uname().nodename!=host:
                 raise ValueError('inventory host and actual host disagree')
             runtime=Path('/opt/ambit/slurm-observer')/release/'runtime.pyz'
@@ -108,8 +109,9 @@
             output=Path(parent)/label
             health_output=Path(parent)/(label+'-source-health.json')
             if os.path.lexists(health_output): raise FileExistsError('refusing existing source health report')
+            recovery={'recover_delivery_shutdown': True} if json.loads(recover) is True else {}
             result=materialize_capture(source,FilesystemArchive(Path(profile['storage']['archive']),create=False),output,
-                expected_manifest_sha256=manifest_pin)
+                expected_manifest_sha256=manifest_pin,**recovery)
             result['output']=str(output)
             result['output_manifest_sha256']=hashlib.sha256(read_bytes(output/'SHA256SUMS',0)).hexdigest()
             result['native_source_audit']=audit_reconstructed_capture(output,health_output,
@@ -124,6 +126,7 @@
           - '{{ observer_archive_replay_id }}'
           - '{{ inventory_hostname }}'
           - '{{ observer_archive_release.capture_profile | to_json }}'
+          - '{{ observer_archive_recover_delivery_shutdown | bool | to_json }}'
         chdir: /
       async: 1800
       poll: 2

@@ -17,7 +17,9 @@
           - ansible_play_hosts_all == ['white-lion-login']
           - ensemble_run is match('^ambit-worker-profiles-ens-e[0-9]{3}$')
           - plan.schema == 'ambit.ensemble-fixed/v1' and plan.workflow == 'gr4j-shared-input/v1'
-          - plan.run_id == ensemble_run and ensemble_case in (plan.assignments | map(attribute='case') | list)
+          - plan.run_id == ensemble_run
+          - ensemble_case in (plan.assignments | map(attribute='case') | list) or
+            (ensemble_case == 'agent' and plan.purpose | default('fixed') == 'agent-qualification')
           - raw | hash('sha256') == ensemble_pin
           - launcher_play | hash('sha256') == plan.launcher_sha256
           - lookup("file",playbook_dir + "/ensemble_trial.yml",rstrip=false) | hash('sha256') == plan.play_sha256

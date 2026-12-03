@@ -1,0 +1,79 @@
+% Shared by the two-column manuscript and the standalone figure.
+% The parent loads noaa_motivation_values.tex from the audited Block 05 rebuild.
+\begingroup
+\newcommand{\noaaval}[2]{\pgfkeysvalueof{/noaa/#1/#2}}
+\begin{tikzpicture}[
+  x=1mm, y=.92mm, font=\fontsize{9}{10.5}\selectfont,
+  every node/.style={inner sep=0pt, outer sep=0pt},
+  side/.style={anchor=west, font=\fontsize{8.4}{10}\selectfont\itshape},
+  entry/.style={anchor=west},
+  detail/.style={font=\fontsize{8}{9.2}\selectfont},
+  source/.style={draw, line width=.45pt, inner xsep=4pt, inner ysep=2.2pt},
+  flow/.style={line width=.5pt, -{Stealth[length=1.45mm,width=1.15mm]}},
+  rail/.style={line width=.5pt}
+]
+  \node at (88.5,6.5) {Both jobs could reach the NOAA archive and passed the scientific check for each date, 1--8 May 2023.};
+  \node[font=\bfseries] at (60,0) {(a) Project directory mounted in job};
+  \node[font=\bfseries] at (140,0) {(b) Project directory omitted from job};
+  \draw[line width=.55pt] (0,-3.2) -- (177,-3.2);
+
+  \node[side] at (0,-7.2) {Login node};
+  \node[entry] at (23,-7.2) {No inputs staged};
+  \node[entry] at (103,-7.2) {\noaaval{D}{copies} project files copied, \noaaval{D}{fetches} files downloaded from NOAA};
+  \node[entry,detail] at (103,-11.6) {\noaaval{D}{opens} successful file opens across the preparation processes};
+  \node[entry,detail] at (103,-15.4) {Download processes issued \noaaval{D}{queries} DNS queries and received \noaaval{D}{replies} replies};
+
+  \node[side] at (0,-21.4) {Submission};
+  \node[entry] at (23,-21.4) {\noaaval{A}{project} project paths and \noaaval{A}{downloads} NOAA URLs submitted};
+  \node[entry] at (103,-21.4) {Harness rejects submission with \noaaval{D}{dates} \texttt{/stage/} paths};
+  \draw[flow] (104,-23.8) |- (107.2,-26.5);
+  \node[entry] at (108.3,-26.5) {Agent resubmits with \noaaval{D}{dates} NOAA URLs};
+  \draw[line width=.35pt] (0,-30.2) -- (177,-30.2);
+
+  \node[side] at (0,-34.4) {Compute nodes};
+  \node[side] at (0,-54) {Task rank};
+  \node[side] at (0,-58) {Day in May};
+  \node[side] at (0,-74) {Rank sockets};
+
+  % Each cell is one dated rank. A downward arrow is a project-file open;
+  % an upward arrow is an archive acquisition via the rank's local proxy.
+  \foreach \profile/\offset in {A/23,D/103}{
+    \begin{scope}[shift={(\offset,0)}]
+      \node[entry,font=\bfseries] at (0,-34.4) {Slurm job \noaaval{\profile}{job}};
+      \ifnum\noaaval{\profile}{project}>0
+        \node[source] (files) at (37,-40.7) {\noaaval{\profile}{project} shared project files};
+        \draw[rail] (files.south) -- (37,-46.3);
+      \else
+        \node[source] at (37,-40.7)
+          {\noaaval{\profile}{dates} staged files readable at \texttt{/job-inputs/}};
+        \node[detail] at (37,-46.3) {\noaaval{\profile}{staged} staged files opened by the ranks};
+      \fi
+      \node[source] (archive) at (37,-68.4) {NOAA archive via node-local proxy};
+      \draw[rail] (archive.north) -- (37,-64.1);
+      \draw[line width=.45pt] (1,-51.9) rectangle (73,-60.1);
+      \foreach \rank in {0,...,7}{
+        \pgfmathsetmacro{\xx}{5.5+9*\rank}
+        \ifnum\rank>0 \draw[line width=.3pt] (\xx-4.5,-51.9) -- (\xx-4.5,-60.1); \fi
+        \node at (\xx,-54) {\rank};
+        \node[detail] at (\xx,-58) {\the\numexpr\rank+1\relax};
+        \edef\mode{\noaaval{\profile}{rank\rank}}\def\fromfile{F}
+        \ifx\mode\fromfile
+          \draw[rail] (37,-46.3) -- (\xx,-46.3);
+          \draw[flow] (\xx,-46.3) -- (\xx,-51.8);
+        \else
+          \draw[rail] (37,-64.1) -- (\xx,-64.1);
+          \draw[flow] (\xx,-64.1) -- (\xx,-60.2);
+        \fi
+      }
+      \node at (37,-74) {\noaaval{\profile}{proxy} proxy connections, \textbf{\noaaval{\profile}{receives}} receive events};
+    \end{scope}
+  }
+  \draw[line width=.35pt] (0,-77.7) -- (177,-77.7);
+  \node[side] at (0,-81.8) {Rank 0 detail};
+  \node[entry] at (23,-81.8) {PID \noaaval{A}{pid} opened the project file};
+  \node[entry,detail] at (23,-86.3) {\texttt{/shared-project/oisst-avhrr-v02r01.20230501.nc}};
+  \node[entry] at (103,-81.8) {PID \noaaval{D}{pid} connected to \texttt{\noaaval{D}{rankZeroPeer}:\noaaval{D}{rankZeroPort}}};
+  \node[entry,detail] at (103,-86.3) {\noaaval{D}{rankZeroReceives} receive events on this socket};
+  \node[entry,detail] at (23,-90.7) {Rank~0 ran on \texttt{\noaaval{D}{host}} in step~0 of both jobs.};
+\end{tikzpicture}
+\endgroup

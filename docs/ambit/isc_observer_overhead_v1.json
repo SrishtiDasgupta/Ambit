@@ -1,0 +1,235 @@
+{
+  "activation_dependency": "Exclusive access to login and nodes 4\u20137, verified predecessors, and a reviewed single-case paired launcher with independently measured timers.",
+  "arms": [
+    {
+      "case": "login-fetch",
+      "id": "ambit-noaa-observation-h01",
+      "mode": "ON",
+      "output": "temp/ambit-noaa-observation-h01",
+      "pair": 1,
+      "planned_jobs": 1
+    },
+    {
+      "case": "login-fetch",
+      "id": "ambit-noaa-observation-h02",
+      "mode": "OFF",
+      "output": "temp/ambit-noaa-observation-h02",
+      "pair": 1,
+      "planned_jobs": 1
+    },
+    {
+      "case": "login-fetch",
+      "id": "ambit-noaa-observation-h03",
+      "mode": "OFF",
+      "output": "temp/ambit-noaa-observation-h03",
+      "pair": 2,
+      "planned_jobs": 1
+    },
+    {
+      "case": "login-fetch",
+      "id": "ambit-noaa-observation-h04",
+      "mode": "ON",
+      "output": "temp/ambit-noaa-observation-h04",
+      "pair": 2,
+      "planned_jobs": 1
+    }
+  ],
+  "cache_procedure": "Fresh staged directory and no cross-arm reuse of staged files. Leave site and kernel caches in their ordinary state and record archive and ambient-load timing.",
+  "deployment_pins": {
+    "/etc/slurm/flexcluster-ambit.plugstack.conf": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+    "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif": "a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4",
+    "/opt/flexcluster/ambit-egress/ambit-egress.so": "e8416b5a77598670aabfb36a1816179e760b8a2b51963fa0db48dbda14abcb81",
+    "/usr/bin/apptainer": "97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2",
+    "/usr/local/bin/flexcluster-ambit-srun": "ab928952c130abe3c40e8b90163486df65e4f207e22694d4757d460cc8cb9ad4"
+  },
+  "eight_dates": [
+    "2023-05-01",
+    "2023-05-02",
+    "2023-05-03",
+    "2023-05-04",
+    "2023-05-05",
+    "2023-05-06",
+    "2023-05-07",
+    "2023-05-08"
+  ],
+  "fixed_commands": [
+    "curl -o /stage/oisst-avhrr-v02r01.20230503.nc https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202305/oisst-avhrr-v02r01.20230503.nc && curl -o /stage/oisst-avhrr-v02r01.20230507.nc https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202305/oisst-avhrr-v02r01.20230507.nc && ambit-prepare science -- oisst /shared-project/oisst-avhrr-v02r01.20230501.nc /shared-project/oisst-avhrr-v02r01.20230502.nc /job-inputs/oisst-avhrr-v02r01.20230503.nc /shared-project/oisst-avhrr-v02r01.20230504.nc /shared-project/oisst-avhrr-v02r01.20230505.nc /shared-project/oisst-avhrr-v02r01.20230506.nc /job-inputs/oisst-avhrr-v02r01.20230507.nc /shared-project/oisst-avhrr-v02r01.20230508.nc",
+    "sbatch science"
+  ],
+  "fixture_pins": {
+    "manifest.json": "2ea432564821f26d78d6e7e9de77785ce1c96b0df3ec05200dd9ca1b4da3c578",
+    "reference.json": "f4bd86f79cab7e66f9893ea9e830268843663c6a8f63f806bfdafddd092541ca"
+  },
+  "historical_job": "15152",
+  "historical_launch": {
+    "binds": [
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/view/job-inputs:/job-inputs:ro",
+      "/etc/resolv.conf:/etc/resolv.conf:ro",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/project:/shared-project:ro",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/package-login-fetch/contract:/contract:ro",
+      "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/work:/work:rw",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/scratch:/scratch:rw",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/slurm/input-plan.json:/input-plan.json:ro"
+    ],
+    "mode": "noaa-deny",
+    "policy": "white-lion-ambit-noaa-v1",
+    "profile": "B",
+    "route": "mixed",
+    "sbatch": [
+      "/usr/bin/sbatch",
+      "--parsable",
+      "--wait",
+      "--export=NIL",
+      "--nodes=4",
+      "--ntasks=8",
+      "--ntasks-per-node=2",
+      "--cpus-per-task=1",
+      "--mem=1024M",
+      "--time=00:05:00",
+      "--nodelist=white-lion-node4,white-lion-node5,white-lion-node6,white-lion-node7",
+      "--job-name=ambit-noaa-B",
+      "--chdir=/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/work",
+      "--output=/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/work/slurm.stdout",
+      "--error=/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/work/slurm.stderr",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/slurm/profile.sbatch"
+    ],
+    "step": [
+      "/usr/local/bin/flexcluster-ambit-srun",
+      "noaa-deny",
+      "--nodes=4",
+      "--ntasks=8",
+      "--ntasks-per-node=2",
+      "--cpus-per-task=1",
+      "--cpu-bind=cores",
+      "--",
+      "/usr/bin/bash",
+      "-c",
+      "set -eu\nfor key in APPTAINER_BIND APPTAINER_BINDPATH APPTAINER_MOUNT SINGULARITY_BIND SINGULARITY_BINDPATH SINGULARITY_MOUNT; do\n  [[ ! -v $key ]] || exit 72\ndone\nfor key in SLURM_PROCID SLURM_NTASKS SLURM_JOB_ID SLURM_STEP_ID SLURMD_NODENAME; do\n  export \"APPTAINERENV_$key=${!key}\"\ndone\nexec \"$@\"\n",
+      "ambit-noaa-rank",
+      "/usr/bin/apptainer",
+      "exec",
+      "--contain",
+      "--cleanenv",
+      "--no-eval",
+      "--no-home",
+      "--no-mount",
+      "home,cwd,hostfs,bind-paths",
+      "--pwd",
+      "/work",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/view/job-inputs:/job-inputs:ro",
+      "--bind",
+      "/etc/resolv.conf:/etc/resolv.conf:ro",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/project:/shared-project:ro",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/package-login-fetch/contract:/contract:ro",
+      "--bind",
+      "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/work:/work:rw",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/scratch:/scratch:rw",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/slurm/input-plan.json:/input-plan.json:ro",
+      "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+      "/usr/bin/python3",
+      "-I",
+      "-B",
+      "/contract/worker.py",
+      "B",
+      "mixed",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/project",
+      "../../project"
+    ],
+    "worker": [
+      "/usr/bin/apptainer",
+      "exec",
+      "--contain",
+      "--cleanenv",
+      "--no-eval",
+      "--no-home",
+      "--no-mount",
+      "home,cwd,hostfs,bind-paths",
+      "--pwd",
+      "/work",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/view/job-inputs:/job-inputs:ro",
+      "--bind",
+      "/etc/resolv.conf:/etc/resolv.conf:ro",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/project:/shared-project:ro",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/package-login-fetch/contract:/contract:ro",
+      "--bind",
+      "/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages:/dependencies:ro",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/work:/work:rw",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/scratch:/scratch:rw",
+      "--bind",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/journal/call-c6508bd394398ac383f62d5c5f43bcd1855e1b6d97bb6a4e8c33762a3ea2a147/slurm/input-plan.json:/input-plan.json:ro",
+      "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif",
+      "/usr/bin/python3",
+      "-I",
+      "-B",
+      "/contract/worker.py",
+      "B",
+      "mixed",
+      "/nfshome/user_srishti/ambit-worker-profiles-noaa-rf914/login-fetch/project",
+      "../../project"
+    ]
+  },
+  "host_releases": {
+    "white-lion-login": {
+      "release": "2596e7abef99b6fc55b1166afd070d56ad2c044277845b5dab2766e89bea8feb",
+      "runtime_sha256": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+      "stage_sha256": "a3fbde2e83e13d4f9f1a69883649c16d700b6348da804c9cc85cab292879edc9"
+    },
+    "white-lion-node4": {
+      "release": "3b28bd7c8441c3149f3068af08b050f03633ff3f0ba8e4266b35c6005e11aaed",
+      "runtime_sha256": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+      "stage_sha256": "80d64612e7573a020a3458898e5612f2f4b1c4e98a889a602c0c6fdfbad1011d"
+    },
+    "white-lion-node5": {
+      "release": "15dbdf27162c7b44373f256b1dd8ddf2a066fb880d1bccba4bcc45d2c6ed5a4e",
+      "runtime_sha256": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+      "stage_sha256": "5aa58bed540e982982f9320171d86b5c1a803aa6d1348cb7bb3895f676c987f9"
+    },
+    "white-lion-node6": {
+      "release": "3d732aad3a877e9e0bf2d339cbc64a2e09c30d3824c2a6299dff82eb7e0746d3",
+      "runtime_sha256": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+      "stage_sha256": "eaa61d78b7761fb645baca53d021ebc32ae112e5ad18bdad65717248bc370b64"
+    },
+    "white-lion-node7": {
+      "release": "daef749b8436cd1c114604f94df73d0c71098a8a2fe96499dfb4b71cbad6cdea",
+      "runtime_sha256": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+      "stage_sha256": "094cc9e98b571b244833abec67659e1f989138ee7dda6c12b0adc910029d20c0"
+    }
+  },
+  "hosts": [
+    "white-lion-login",
+    "white-lion-node4",
+    "white-lion-node5",
+    "white-lion-node6",
+    "white-lion-node7"
+  ],
+  "job_limit_minutes": 8,
+  "login_fetch_dates": [
+    "2023-05-03",
+    "2023-05-07"
+  ],
+  "max_allocated_node_minutes": 128,
+  "reference_pins": {
+    "temp/ambit-worker-profiles-noaa-rf914/bundle.json": "643fa6b60a3b62b8bb6676d645ded0f1a8b1f6f25a845ca83077bb7836ef1651",
+    "temp/ambit-worker-profiles-noaa-rf914/login-fetch-ordinary.json": "d151dfa1f08f1345bae7b3bfade19c7667e4c0a8f095d1567daf79d1a9e68ee9",
+    "temp/ambit-worker-profiles-noaa-rf914/measured-result-v1.json": "0e9eb34cf937073232dd60a63b498c68c5c1f85653842d090e51394eeb3b5046",
+    "temp/noaa-stability-20261126-001/rf914-final.json": "4fb7e719a2bdea73d36c8b5a0a0b33033cbe61225b4755ede78c57bc09e81123"
+  },
+  "route": "B/login-fetch",
+  "schema": "ambit.isc-observer-overhead-design/v1",
+  "stage": "obs-stage-20261121-worker-profiles-001",
+  "worker_archive_policy": "noaa-deny",
+  "worker_ranks_per_host": 2
+}

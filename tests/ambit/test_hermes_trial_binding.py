@@ -54,6 +54,35 @@ def test_changed_model_or_additional_schema_cannot_authorize_site_work(tmp_path)
     assert not spy.calls
 
 
+def test_hermes_reuses_logical_request_id_before_returning_a_valid_response(tmp_path):
+    spy = DispatchSpy(tmp_path)
+    binding = HermesBinding(spy)
+    first = request()
+    second = {**first, "max_completion_tokens": 8192}
+    binding.before_request("logical", first)
+    binding.before_request("logical", second)
+    binding.after_response("logical", response())
+    assert binding.execute("ls /project", timeout=30)["returncode"] == 0
+    assert binding.execute("ls /project", timeout=30)["returncode"] != 0
+    assert spy.calls == [("a1", "ls /project", 30)]
+    paths = list(tmp_path.glob("provider-*/request.json"))
+    assert len(paths) == 2
+    assert [json.loads(path.read_bytes()) for path in paths if path.with_name("response.json").exists()] == [second]
+    assert [json.loads(path.read_bytes()) for path in paths if not path.with_name("response.json").exists()] == [first]
+
+
+def test_hermes_cannot_reopen_request_after_it_returned_tool_proposals(tmp_path):
+    spy = DispatchSpy(tmp_path)
+    binding = HermesBinding(spy)
+    binding.before_request("logical", request())
+    binding.after_response("logical", response())
+    assert binding.execute("ls /project", timeout=30)["returncode"] == 0
+    binding.before_request("logical", request())
+    binding.after_response("logical", response())
+    assert binding.execute("ls /project", timeout=30)["returncode"] != 0
+    assert spy.calls == [("a1", "ls /project", 30)]
+
+
 def test_native_foreground_receives_site_failure_in_its_returncode_field(tmp_path):
     spy = DispatchSpy(tmp_path)
     spy.dispatch = lambda *args, **kw: {"exit_code": 1, "output": "cp: No such file or directory"}

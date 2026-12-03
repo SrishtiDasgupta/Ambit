@@ -1,0 +1,80 @@
+---
+- name: Verify the qualified workflow placement and public agent terminal
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    local_temp: '{{ playbook_dir }}/../../temp'
+    raw: '{{ lookup("file", local_temp + "/" + workflow_preview_file, rstrip=false) }}'
+    preview: '{{ raw | from_json }}'
+    installed: '{{ lookup("file", local_temp + "/" + preview.stage + "-" + inventory_hostname + ".json", rstrip=false) }}'
+    closure: '{{ lookup("file", local_temp + "/" + workflow_closure_run + "/final-state-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - name: Bind the exact preview payload and host manifest
+      ansible.builtin.assert:
+        that:
+          - workflow_preview_file is match('^ambit-workflow-preview-[a-z0-9-]+[.]json$')
+          - workflow_closure_run is match('^ambit-worker-profiles-noaa-rm[0-9]{3}$')
+          - (raw | hash('sha256')) == workflow_preview_pin
+          - ansible_play_hosts_all | sort == preview.hosts.keys() | list | sort
+          - (installed | hash('sha256')) == preview.hosts[inventory_hostname].manifest_sha256
+          - closure.selected_release == preview.hosts[inventory_hostname].release
+          - not closure.owner_exists and not closure.socket_exists
+
+    - name: Verify restored hook, release artifacts and inactive custody
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            from hashlib import sha256
+            import json, os, sys
+            from pathlib import Path
+            preflight = json.load(sys.stdin)
+            manifest, hook = preflight["release"], preflight["hook"]
+            base = Path("/opt/ambit/slurm-observer") / manifest["release_id"]
+            if sha256((base / "runtime.pyz").read_bytes()).hexdigest() != manifest["artifacts"]["runtime.pyz"]:
+                raise ValueError("installed reader changed")
+            sys.path.insert(0, str(base / "runtime.pyz"))
+            from src.ambit.slurm_observer_release import verify_release
+            if (verify_release(base) != manifest or sha256(Path("/etc/slurm/plugstack.conf").read_bytes()).hexdigest() != hook
+                    or any(os.path.lexists("/run/ambit-slurm-observer/" + name) for name in ("owner.json", "s"))):
+                raise ValueError("observer release, hook or custody disagrees")
+            print(json.dumps(preflight["receipt"]))
+        stdin: '{{ {"release": installed | from_json, "hook": closure.stack_sha256,
+                  "receipt": {"host": inventory_hostname, "release": closure.selected_release,
+                  "scope": preview.hosts[inventory_hostname].scope, "preview_sha256": workflow_preview_pin}} | to_json }}'
+      register: host_observer
+      changed_when: false
+
+    - name: Resolve the four public prompts and installed terminal without dispatch
+      when: inventory_hostname == 'white-lion-login'
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/runuser
+          - -u
+          - user_srishti
+          - --
+          - '{{ preview.python }}'
+          - -I
+          - -B
+          - -c
+          - '{{ lookup("file", "files/workflow_agent_preview_v01.py", rstrip=false) }}'
+          - '{{ workflow_preview_pin }}'
+        stdin: '{{ raw }}'
+        stdin_add_newline: false
+      register: terminal_check
+      changed_when: false
+    - name: Preserve platform-only previews
+      ansible.builtin.copy:
+        content: '{{ {"host": host_observer.stdout | from_json,
+                      "terminal": (terminal_check.stdout_lines[-1] | from_json if inventory_hostname == "white-lion-login" else none)}
+                      | to_nice_json }}'
+        dest: '{{ local_temp }}/{{ workflow_preview_file | regex_replace("[.]json$", "") }}-{{ inventory_hostname }}.json'
+        force: false
+        mode: '0400'
+      delegate_to: localhost
+      become: false

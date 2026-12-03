@@ -13,7 +13,7 @@
           - ansible_play_hosts_all == ['white-lion-node3']
           - diagnostic_build is match('^[a-z0-9-]{1,32}$')
           - control_id is match('^[a-z0-9-]{1,40}$')
-          - (control_mode | default('diagnose')) in ['diagnose', 'transfer']
+          - (control_mode | default('diagnose')) in ['diagnose', 'transfer', 'candidate-diagnose']
           - (socket_wire_version | default(4) | int) in [3, 4]
           - control_receipt is not exists
 

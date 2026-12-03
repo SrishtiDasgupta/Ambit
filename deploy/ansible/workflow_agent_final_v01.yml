@@ -1,0 +1,46 @@
+---
+- name: Verify final observer custody for a non-paper agent qualification
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    folder: '{{ playbook_dir }}/../../temp/{{ workflow_agent_run }}'
+    plan: '{{ lookup("file", folder + "/plan.json") | from_json }}'
+    stopped: '{{ lookup("file", folder + "/observer-stop-" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - plan.run_id == workflow_agent_run
+          - plan.purpose == 'agent-qualification' or
+            (plan.purpose in ['observer-qualification', 'observer-calibration'] and plan.observer_release is defined)
+          - ansible_play_hosts_all | sort == plan.hosts.keys() | list | sort
+          - stopped.rc == 0
+          - (stopped.stdout | from_json).verification == 'owned-observers-stopped'
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -B
+          - -c
+          - |
+            from hashlib import sha256
+            import json, os, sys
+            from pathlib import Path
+            release, session = sys.argv[1:]
+            stack = Path("/etc/slurm/plugstack.conf").read_bytes()
+            expected = f"optional /opt/ambit/slurm-observer/{release}/observer.so notice-socket=/run/ambit-slurm-observer/s\n"
+            if stack != expected.encode() or any(os.path.lexists("/run/ambit-slurm-observer/" + n) for n in ("owner.json", "s")):
+                raise ValueError("final observer selection or custody differs")
+            print(json.dumps(dict(host=os.uname().nodename, session=session, selected_release=release, stack_sha256=sha256(stack).hexdigest(),
+                                  owner_exists=False, socket_exists=False)))
+          - '{{ plan.hosts[inventory_hostname].release }}'
+          - '{{ "obs-live-" + (workflow_agent_run | regex_replace("^ambit-", "")) }}'
+      register: final
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ final.stdout | from_json | to_nice_json }}'
+        dest: '{{ folder }}/final-state-{{ inventory_hostname }}.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false

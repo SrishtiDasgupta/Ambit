@@ -1,0 +1,23 @@
+---
+- name: Regenerate a pinned study population and analysis from workflow operation tables
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, src.ambit.study_population,
+               '{{ study_manifest }}', '{{ study_manifest_sha256 }}', --evidence, '{{ study_evidence_root }}',
+               --output, '{{ study_destination }}']
+    - name: Resolve each figure cell to its pinned source
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, src.ambit.study_provenance,
+               '{{ study_destination }}', '{{ study_evidence_root }}']
+      changed_when: false
+      register: verified
+    - ansible.builtin.debug:
+        var: verified.stdout

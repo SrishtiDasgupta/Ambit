@@ -24,7 +24,8 @@ def test_distribution_metadata_exposes_only_the_active_ambit_product() -> None:
 def test_current_assistant_instructions_use_the_ambit_architecture() -> None:
     instructions = (ROOT / "AGENTS.md").read_text()
 
-    assert "complete job graph" in instructions
+    assert "the logical job graph" in instructions
+    assert "Graph coverage" in instructions
     assert "Active implementation boundary" in instructions
     assert "Do not start a new sensor family until the existing RC1 gates pass" in instructions
     assert "docs/ambit/18_production_readiness.md" in instructions

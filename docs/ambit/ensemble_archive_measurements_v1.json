@@ -1,0 +1,145 @@
+{
+  "schema": "ambit.operation-measurements/v1",
+  "measures": {
+    "jobs": {
+      "stage": "scheduler",
+      "actors": [
+        "scheduler"
+      ],
+      "operation": "accept",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "jobs",
+      "unit": "occurrence"
+    },
+    "steps": {
+      "stage": "scheduler",
+      "actors": [
+        "scheduler"
+      ],
+      "operation": "step",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "steps",
+      "unit": "occurrence"
+    },
+    "members": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "member",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "members",
+      "unit": "occurrence"
+    },
+    "forcing_opens": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "open",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "forcing_opens",
+      "unit": "occurrence"
+    },
+    "copied_bytes": {
+      "stage": "preparation",
+      "actors": [
+        "login"
+      ],
+      "operation": "copy",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "copied_bytes",
+      "unit": "bytes"
+    },
+    "forcing_proxy_connects": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "forcing-proxy-connect",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "forcing_proxy_connects",
+      "unit": "occurrence"
+    },
+    "forcing_proxy_receives": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "forcing-proxy-receive",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "forcing_proxy_receives",
+      "unit": "occurrence"
+    },
+    "forcing_proxy_receive_bytes": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "forcing-proxy-receive-bytes",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "forcing_proxy_receive_bytes",
+      "unit": "bytes"
+    },
+    "forcing_archive_acquisitions": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "forcing-archive-input",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "forcing_archive_acquisitions",
+      "unit": "occurrence"
+    },
+    "forcing_archive_body_bytes": {
+      "stage": "workload",
+      "actors": [
+        "worker"
+      ],
+      "operation": "forcing-archive-body",
+      "outcomes": [
+        "success"
+      ],
+      "item": "item",
+      "context": "context",
+      "coverage": "forcing_archive_body_bytes",
+      "unit": "bytes"
+    }
+  }
+}

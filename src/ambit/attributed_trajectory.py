@@ -5,19 +5,25 @@ import json
 from pathlib import Path
 
 from .attributed_analysis import measure
-from .attributed_operations import Table, ref, encode, digest, publication
+from .attributed_operations import Table, ref, encode, digest, publication, worker_policy_fields
 from .trajectory_controls import WORKFLOW
 
 
-def project_case(table: Table, run: str, assigned: dict, row: dict, index: int, paths: dict) -> None:
+def project_case(table: Table, run: str, assigned: dict, row: dict, index: int, paths: dict, *,
+                 live: bool = False, interface: str = "hermes-trajectory/v0.3") -> None:
     if row["assignment"]!=assigned["id"]:
         raise ValueError("trajectory assignment identity changed")
     pointer=f"/cases/{index}"
-    sources=[ref(paths["plan"],f"/assignments/{index}"),ref(paths["replay"],pointer)]
+    sources=[ref(paths["plan"],"/agent_assignment" if live else f"/assignments/{index}"),ref(paths["replay"],pointer)]
+    policy = worker_policy_fields([j["policy"] if j.get("policy_ranks") else None for j in row["jobs"]],
+                                  metadata_only=interface == "ambit.measured-execution/v1") if live else {}
     key=table.trial(dict(id=assigned["id"],case=assigned["case"],profile=assigned["profile"],campaign=run,
-                         block=run,interface="hermes-trajectory/v0.3",group="route-check" if row["route"]=="in-run" else "fixed-reference",
-                         workload=WORKFLOW,controller="fixed",start="frozen-particles",state="closed" if row["dispatch_passed"] else "partial",
-                         science="pass" if (row["science"] or {}).get("passed") else "fail" if row["science"] else "unknown"),sources)
+                         block=run,interface=interface,
+                         group="qualification" if live else "route-check" if row["route"]=="in-run" else "fixed-reference",
+                         workload=WORKFLOW,controller="agent" if live else "fixed",start="frozen-particles",
+                         state="closed" if (row.get("journal_closed") if live else row["dispatch_passed"]) else "partial",
+                         science="pass" if (row["science"] or {}).get("passed") else "fail" if row["science"] else "unknown",
+                         **policy),sources)
     expected=[]
     covered=[]
     attempts_covered=[]
@@ -27,7 +33,7 @@ def project_case(table: Table, run: str, assigned: dict, row: dict, index: int, 
         if row.get("source_sha256",{}).get("ordinary"):
             addr.append(ref(run+"/"+row["case"]+"-records.tar.gz",member=j["source"]+"slurm/accepted.json"))
         jid=table.record(key,["job",job],addr,stage="scheduler",actor="scheduler",operation="accept",outcome="success",
-                         item=job,context="scheduler",job=job,call=j["call_id"])
+                         item=job,context="scheduler",job=job,call=j["call_id"],scheduler_state=j.get("terminal_state"))
         for step in j["steps"]:
             table.record(key,["step",step],addr,stage="scheduler",actor="scheduler",operation="step",outcome="success",
                          item=step,context=j["kind"],job=job,step=step,call=j["call_id"],parents=[jid])
@@ -46,14 +52,18 @@ def project_case(table: Table, run: str, assigned: dict, row: dict, index: int, 
                              process={k:r[k] for k in ("host","pid","cgroup_id")},call=j["call_id"],
                              item=o["path"],context=j["kind"],target=o,mode="write" if o["write"] else "read",parents=[jid])
         for r in j.get("policy_ranks",[]):
-            table.record(key,["policy",job,r["rank"]],addr,stage="policy",actor="harness",operation="worker-probe",
+            operation = "launch-metadata" if j.get("policy_probe") == "not_applicable" else "worker-probe"
+            table.record(key,["policy",job,r["rank"]],addr,stage="policy",actor="harness",operation=operation,
                          outcome="pass" if r["verified"] else "fail",job=job,rank=r["rank"],context=j["kind"],item=r["host"])
         if j.get("online"):
             table.record(key,["check",job],addr,stage="validation",actor="harness",operation="checker",
                          outcome=j["online"]["scientific_result"],job=job)
     have=row["login_complete"]
-    for name in ("steps","jobs"):
-        table.cover(key,name,["trial"],["trial"] if have and all(j["scheduler"] for j in row["jobs"]) else [],sources)
+    table.cover(key,"jobs",["trial"],["trial"] if have else [],sources)
+    table.cover(key,"steps",["trial"],
+                ["trial"] if have and all(j.get("terminal_state") is not None for j in row["jobs"]) else [],sources,
+                None if have and all(j.get("terminal_state") is not None for j in row["jobs"]) else
+                "incomplete scheduler accounting or submission history")
     if not expected:
         expected=["unresolved allocation"]
     table.cover(key,"trajectory_opens",expected,covered,sources,None if have else "incomplete submission history")
@@ -65,7 +75,7 @@ def project_case(table: Table, run: str, assigned: dict, row: dict, index: int, 
     table.cover(key,"frame_bytes",["workspace"],["workspace"] if row["workspace_complete"] else [],sources)
 
 
-def export(root: Path, output: Path, replay: dict, spec: Path, replay_name: str) -> None:
+def export(root: Path, output: Path, replay: dict, spec: Path, replay_name: str, *, live: bool = False) -> None:
     from .seeded_heat_replay import read, pin
     plan=read(root/"plan.json")
     if replay["schema"]!="ambit.trajectory-replay/v1" or replay["workflow"]!=WORKFLOW or replay["plan_sha256"]!=pin(root/"plan.json"):
@@ -79,13 +89,15 @@ def export(root: Path, output: Path, replay: dict, spec: Path, replay_name: str)
             raise ValueError("changed host receipt")
         sources[root.name+"/"+name]=meta["receipt_sha256"]
         paths["hosts"][host]=root.name+"/"+name
-    for i,(a,row) in enumerate(zip(plan["assignments"],replay["cases"],strict=True)):
+    assigned=[dict(plan["agent_assignment"],case="agent")] if live else plan["assignments"]
+    for i,(a,row) in enumerate(zip(assigned,replay["cases"],strict=True)):
         if "ordinary" in row["source_sha256"]:
             name=a["case"]+"-records.tar.gz"
             if pin(root/name)!=row["source_sha256"]["ordinary"]:
                 raise ValueError("changed ordinary receipt")
             sources[root.name+"/"+name]=row["source_sha256"]["ordinary"]
-        project_case(table,root.name,a,row,i,paths)
+        interface = plan.get("execution_contract") or plan.get("foreground_contract", {}).get("version", "hermes-trajectory/v0.3")
+        project_case(table,root.name,a,row,i,paths,live=live,interface=interface)
     reader={name:pin(Path(__file__).with_name(name)) for name in ("attributed_trajectory.py","trajectory_replay.py",
             "trajectory_science.py","attributed_operations.py","attributed_analysis.py","seeded_heat_replay.py","cavity_qualification_replay.py")}
     selection=dict(schema="ambit.operation-selection/v1",sources=sources,reader_sha256=reader,groups=[dict(adapter="trajectory/v1",**paths)])

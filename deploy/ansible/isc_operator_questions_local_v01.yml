@@ -1,0 +1,30 @@
+---
+- name: Replay ISC operator questions on the FlexCluster controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+    operator_python: /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - (operator_revision | default('v1')) in ['v1', 'v2']
+          - operator_action in ['test', 'replay', 'verify']
+          - operator_action != 'replay' or (operator_release is defined and operator_pin is defined and operator_output is defined)
+          - operator_action != 'verify' or (operator_left is defined and operator_right is defined and operator_output is defined)
+    - name: Run the operator replay, independent verification or focused tests
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: '{{ [operator_python, "-B", "-m"] +
+          (["pytest", "-q", "tests/ambit/test_study_operator_questions.py",
+            "tests/ambit/test_study_propagation.py", "tests/ambit/test_study_heat_ablation.py",
+            "tests/ambit/test_study_history.py"]
+           if operator_action == "test" else
+           ["src.ambit.study_operator_questions", operator_release, operator_pin, operator_output, "--revision", operator_revision | default("v1")]
+           if operator_action == "replay" else
+           ["scripts.prepare_isc_operator_verification_v01", operator_left, operator_right, operator_output]) }}'
+      register: result
+    - ansible.builtin.debug:
+        var: result.stdout_lines

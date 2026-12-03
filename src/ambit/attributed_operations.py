@@ -130,13 +130,25 @@ def portable(table: Table, inputs: Inputs, group: dict) -> None:
             table.cover(key, measure, sources=[ref(name,f'{prefix}/coverage/{measure}')], **coverage)
 
 
+def worker_policy_fields(checks: list[bool | None], *, metadata_only: bool = False) -> dict:
+    if not checks:
+        return dict(policy_status="no_workers", policy_valid=None)
+    if False in checks:
+        return dict(policy_status="failed_verification", policy_valid=False)
+    if metadata_only:
+        return dict(policy_status="site_attachment_required", policy_valid=False)
+    if None in checks:
+        return dict(policy_status="unresolved", policy_valid=False)
+    return dict(policy_status="verified", policy_valid=True)
+
+
 DEFAULT_SPEC = Path(__file__).resolve().parents[2] / 'docs/ambit/attributed_measurements_v1.json'
 
 
 def export(selection: Path, root: Path, output: Path, evidence: str = 'full', spec_path: Path = DEFAULT_SPEC) -> None:
     from .attributed_analysis import measure
     from .attributed_heat import heat
-    from .attributed_noaa import noaa
+    from .attributed_noaa import campaign_slot, noaa
     raw = selection.read_bytes()
     plan = checked(json.loads(raw),'ambit.operation-selection/v1')
     inputs = Inputs(root,plan['sources'])
@@ -154,13 +166,22 @@ def export(selection: Path, root: Path, output: Path, evidence: str = 'full', sp
         elif adapter == 'seeded-heat/v1' and evidence == 'full':
             from .attributed_seeded_heat import seeded_heat
             seeded_heat(table, inputs, group)
+        elif adapter == 'seeded-heat-agent/v1' and evidence == 'full':
+            from .attributed_seeded_heat import live_heat
+            live_heat(table, inputs, group)
         elif adapter == 'noaa-hermes/v1' and evidence=='full':
             noaa(table, inputs, group)
+        elif adapter == 'noaa-campaign-slot/v1' and evidence=='full':
+            campaign_slot(table, inputs, group)
         else:
             raise ValueError(f'unsupported adapter or evidence mask: {adapter}, {evidence}')
     for campaign in {g['campaign'] for g in plan['groups'] if g.get('campaign')}:
         population=inputs.json(campaign)['assignments']
-        selected=[(t['id'].split('/')[0],t['profile']) for t in table.trials.values() if t['campaign']==campaign]
+        groups=[g for g in plan['groups'] if g.get('campaign')==campaign]
+        first=groups[0]
+        selected=[(t['id'].split('/')[0],t['profile']) for t in table.trials.values()
+                  if t['campaign']==first.get('campaign_id',campaign)
+                  and ('block' not in first or t['block']==first['block'])]
         if sorted(selected)!=sorted((a['run_id'],a['profile']) for a in population):
             raise ValueError('export selection omits or duplicates a frozen campaign assignment')
     spec_bytes=spec_path.read_bytes()

@@ -24,7 +24,7 @@ def pin(path: Path) -> str:
     return sha256(path.read_bytes()).hexdigest()
 
 
-def verify_delta(prior: dict, target: dict, host: str) -> None:
+def verify_delta(prior: dict, target: dict, host: str, *, replacements: dict | None = None) -> None:
     old, new = prior['release_id'], target['release_id']
     if host not in HOSTS or old == new or not all(re.fullmatch('[0-9a-f]{64}', key) for key in (old, new)):
         raise ValueError('invalid replacement release identity')
@@ -40,32 +40,40 @@ def verify_delta(prior: dict, target: dict, host: str) -> None:
             if profile[role] != f'/opt/ambit/slurm-observer/{old}/{role}':
                 raise ValueError('unexpected collector path in predecessor')
             profile[role] = f'/opt/ambit/slurm-observer/{new}/{role}'
-    for role, digest in CANDIDATE.items():
+    for role, digest in (CANDIDATE if replacements is None else replacements).items():
         expected['artifacts'][role] = digest
         if role != 'runtime.pyz':
             profile[role+'_sha256'] = digest
     if expected != target:
-        raise ValueError(f'{host}: target stage differs outside the five pinned replacements')
+        raise ValueError(f'{host}: target stage differs outside the pinned replacements')
 
 
-def binding(root: Path, stage: str, previous: str, session: str) -> dict:
+def binding(root: Path, stage: str, previous: str, session: str | dict[str, str]) -> dict:
     if (not re.fullmatch(r'obs-stage-[a-z0-9-]{1,48}',stage) or stage==previous
-            or not re.fullmatch(r'obs-stage-[a-z0-9-]{1,48}',previous)
-            or not re.fullmatch(r'obs-live-worker-profiles-[a-z0-9-]{1,20}',session)):
+            or not re.fullmatch(r'obs-stage-[a-z0-9-]{1,48}',previous)):
         raise ValueError('invalid candidate/predecessor scope')
+    per_host = isinstance(session, dict)
+    sessions = session if per_host else dict.fromkeys(HOSTS, session)
+    if set(sessions)!=set(HOSTS) or not all(
+            isinstance(value,str) and re.fullmatch(r'obs-live-worker-profiles-[a-z0-9-]{1,20}',value)
+            for value in sessions.values()):
+        raise ValueError('invalid host predecessor map')
     hosts = {}
     for host in HOSTS:
+        selected = sessions[host]
         before = root/f'{previous}-{host}.json'
         after = root/f'{stage}-{host}.json'
-        activation = root/f'{session}-{host}.json'
+        activation = root/f'{selected}-{host}.json'
         prior, target, last = (json.loads(p.read_bytes()) for p in (before,after,activation))
-        if (last['session_id']!=session or last['host']!=host or last['release_id']!=prior['release_id']
+        if (last['session_id']!=selected or last['host']!=host or last['release_id']!=prior['release_id']
                 or not last['all_hosts_activated'] or last['activation']['rc']!=0):
             raise ValueError('previous activation disagrees with selected release')
         verify_delta(prior,target,host)
         hosts[host] = dict(release_id=target['release_id'], manifest_sha256=pin(after),
                            previous_release=prior['release_id'], previous_manifest_sha256=pin(before),
                            filesystem_scope=target['capture_profile']['filesystem_capture_cgroup'])
+        if per_host:
+            hosts[host].update(previous_session=selected, previous_activation_sha256=pin(activation))
     return dict(schema='ambit.fixed-b-observer/v1',stage=stage,build=BUILD,artifacts=CANDIDATE,hosts=hosts,
                 comparison='ambit-worker-profiles-noaa-rf002',comparison_job='14880',
                 comparison_sha256=pin(root/'ambit-worker-profiles-noaa-rf002'/'qualification-v03.json'),
@@ -81,12 +89,54 @@ def check_assignment(root: Path, bundle: dict) -> str:
         if stage != HISTORICAL:
             raise ValueError('unbound target stage')
         return stage
+    previous = bundle.get('previous_sessions',bundle.get('previous_session'))
+    if previous is None:
+        raise ValueError('candidate has no predecessor binding')
+    if isinstance(previous,dict) and previous.get(HOSTS[0])!=bundle['previous_session']:
+        raise ValueError('login predecessor disagrees with the host map')
+    if (bundle.get('schema') == 'ambit.hermes-qualification-input/v0.3'
+            and bundle.get('purpose') == 'campaign' and bundle.get('profile') in ('A','B','C','D')
+            and bundle.get('cases') == ['agent'] and isinstance(previous,dict)
+            and re.fullmatch(r'[0-9a-f]{64}',bundle.get('campaign_plan_sha256',''))):
+        target = bundle['observer_target']
+        filename = bundle.get('campaign_plan_file','')
+        if not re.fullmatch(r'noaa-hermes-v03-campaign-block-[0-9]{3}[.]json',filename):
+            raise ValueError('invalid prospective campaign plan name')
+        plan_path = root/filename
+        plan = json.loads(plan_path.read_bytes())
+        if (pin(plan_path)!=bundle['campaign_plan_sha256'] or plan['design']!=bundle['design'] or
+                dict(run_id=bundle['run_id'],profile=bundle['profile']) not in plan['assignments']):
+            raise ValueError('prospective plan does not bind this assignment')
+        if campaign_binding(root,stage,bundle['previous_stage'],previous,target.get('control',{}).get('run',''))!=target:
+            raise ValueError('campaign instrument or control receipt changed')
+        return stage
     if (bundle.get('schema') != 'ambit.hermes-qualification-input/v0.3' or bundle.get('purpose')!='feasible'
             or bundle.get('profile')!='B' or bundle.get('cases')!=['login-fetch'] or stage==HISTORICAL):
         raise ValueError('candidate is scoped to one fixed B qualification')
-    if binding(root,stage,bundle['previous_stage'],bundle['previous_session'])!=bundle['observer_target']:
+    if binding(root,stage,bundle['previous_stage'],previous)!=bundle['observer_target']:
         raise ValueError('frozen instrument target or manifests changed')
     return stage
+
+
+def campaign_binding(root: Path, stage: str, previous: str, sessions: dict[str,str], control: str) -> dict:
+    if not re.fullmatch(r'ambit-worker-profiles-noaa-rf[0-9]{3}',control):
+        raise ValueError('invalid native control reference')
+    expected = binding(root,stage,previous,sessions)
+    original_path = root/control/'bundle.json'
+    proof_path = root/control/'verification-001'/'strict-b.json'
+    original = json.loads(original_path.read_bytes())
+    proof = json.loads(proof_path.read_bytes())
+    anchor = original['observer_target']
+    same_hosts = all(all(anchor['hosts'][h][key]==v[key] for key in ('release_id','manifest_sha256','filesystem_scope'))
+                     for h,v in expected['hosts'].items())
+    jobs = proof.get('accepted_jobs',[])
+    if (proof.get('verdict')!='qualified' or proof.get('run_id')!=control or proof.get('bundle_sha256')!=pin(original_path)
+            or proof.get('instrumentation')!=anchor or original.get('stage')!=stage or anchor.get('artifacts')!=CANDIDATE
+            or not same_hosts or len(jobs)!=1 or not all(proof.get('checks',{}).get(k) is True for k in
+                                                        ('restore','independent_recount'))):
+        raise ValueError('the native control does not qualify these candidate releases')
+    return dict(schema='ambit.noaa-campaign-observer/v1',stage=stage,build=expected['build'],artifacts=CANDIDATE,
+                hosts=expected['hosts'],control=dict(run=control,job=jobs[0],sha256=pin(proof_path)))
 
 
 def complete_phase(measurement: dict, job: str) -> bool:

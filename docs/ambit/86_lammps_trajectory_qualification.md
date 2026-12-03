@@ -1,5 +1,9 @@
 # LAMMPS trajectory analysis on White Lion
 
+## Ranked pathname observer qualification (25 November 2026)
+
+T981 used the same fixed deferred profile-A contract as T905. It resolved all 16 rank intervals, both trajectory opens and the requested name on all 7,064 failed opens. This single instrument control sits outside the A–D agent population. [Ranked verification and reproduction](17_filesystem_sensor_semantics.md#ranked-pathname-qualification-25-november-2026)
+
 **Qualified for LAMMPS trajectory analysis on White Lion, 23 November 2026.** Both A routes passed the same independent numerical check. The explicit deferred route passed under every worker profile. AMBIT identified the separate analysis submission and the processes that produced and reopened the intermediate file. These five deterministic assignments used zero model requests. [Admission and independent recount](../../temp/ambit-worker-profiles-traj-t001/verification-003/admission.json) · [Sealed source inventory](../../temp/ambit-worker-profiles-traj-t001/raw-inventory.json)
 
 ## Fixed controls
@@ -53,6 +57,8 @@ The in-run controller issued two proposals, two backend attempts and two site di
 The filesystem, process and successful-exec sources closed on all five hosts. SPANK finalized each task-notice journal. The per-host release and hook digest matched preflight and the owner and socket were absent after shutdown. Node 7's network-transfer collector recorded one failed pending-state update and exited with status 1. Its global capture remains incomplete. The filesystem-specific replay verified the distinct stream identities and archive terminal hashes, recording-reader exits, collector health, capture intervals and task notices used for process-to-file attribution. Network-transfer volume remains unknown. [Final site check](../../temp/ambit-worker-profiles-traj-t001/final-state.log) · [Per-source loss and closure](../../temp/ambit-worker-profiles-traj-t001/verification-003/source-health.json) · [Initial global-closure analysis](../../temp/ambit-worker-profiles-traj-t001/verification-001/admission.json)
 
 Eight opens lacked a captured pathname and returned `ENOENT`. There was one in the in-run case and respectively two, one, one and three in the four deferred cases. None obtained a file descriptor. All 72 rank lifetimes support the successful-open totals. The attempted-open totals for the named trajectory remain unknown in each assignment. The detached table retains the known attempts and identifies the uncovered ranks for that measure. [Detached totals and observed subtotals](../../temp/ambit-worker-profiles-traj-t001/verification-003/admission.json)
+
+A subsequent isolated node 3 calibration reproduced the `ENOENT` with an empty pathname and an entry read status of `-EFAULT`. An opt-in candidate recovered the exact name from the kernel while preserving `ENOENT` and the absence of a backing object. T001's unnamed attempts remain unknown. T981 subsequently verified the deferred route with this hook. An in-run control with this filesystem version remains untested. The retained node 7 diagnostics narrow its transfer error to an unsupported socket type but give no timestamped example. T001's transfer coverage remains incomplete. [Native calibration comparison](../../temp/filesystem-input-path-comparison-001.json) · [Path capture semantics](17_filesystem_sensor_semantics.md#optional-kernel-pathname-fallback-23-november-2026)
 
 ## Replay and next experiment
 

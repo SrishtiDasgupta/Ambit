@@ -1,5 +1,120 @@
 # AMBIT Production Readiness and Release Gates
 
+## GR4J archive input, 3 December 2026
+
+The three-source adapter passed the E912 White Lion qualification on login and node 4. All 11 fixed controls met their expected outcomes. Native replay covered the file-backed and worker-proxy input windows, including both witnessed proxy refusals. The model pilot used four project-backed jobs and passed the independent member and mean checks. The normal paper reader reproduced the sealed qualification and historical GR4J data. The separate E331–E350 agent cohort is frozen and unstarted. Current site custody, assets, queue and storage remain operator preflight checks. [Qualification](87_shared_input_ensemble_qualification.md#e912-qualification-results-3-december-2026) · [Release and operator entry](87_shared_input_ensemble_qualification.md#frozen-three-source-paper-campaign-3-december-2026)
+
+## Retrospective worker policy evidence (30 November 2026)
+
+The offline export independently verifies the calibrated archive attachment for all 65 original
+assignments with workers. Mount evidence is unresolved for three ranked launches in two NOAA C
+assignments. Job stderr confirms individual jobs reporting tunnel refusal at job scope.
+[Verification denominators and source limits](ISC_POLICY_EVIDENCE_RELEASE.md)
+
+## Retrospective propagation replay (30 November 2026)
+
+The offline replay joins sealed issuer feedback to later attempts and attributed
+resource events across the 80 original assignments. It records the coverage
+boundary for each measure, and source removal distinguishes independently
+recorded job facts from native resource attribution. Existing platform
+qualification and capture limits still govern the historical evidence.
+[Acceptance and reproduction](ISC_PROPAGATION_RESULTS_V1.md)
+
+The follow-up recovered the E257 mean writer from the ordinary journal.
+Historic unsupported transfers, peer-canceled application markers, shutdown
+peer gaps and DNS sender conflicts retain their original observation limits.
+[Gap audit](ISC_PROPAGATION_RESULTS_V1.md#follow-up-gap-audit-and-e257-correction)
+
+The corrected offline release verifies two replay directories at the same
+revision and preserves the original publication as a separate input. The
+accepted manifest seals the 80-assignment reconciliation and claim coverage.
+[Canonical analysis input](ISC_PROPAGATION_CORRECTED_RELEASE.md)
+
+## Primary campaign rank-to-runtime replay (29 November 2026)
+
+Offline replay linked all 687 expected step-zero ranks to an execution of the Apptainer runtime across 80 sealed White Lion assignments. The source-removal results apply to this rank attribution query. The existing collection and platform qualifications retain their original scope. [Measured answers, source coverage and reproduction](90_paper_measurement_contract.md#rank-placement-and-runtime-execution-across-four-workflows-29-november-2026)
+
+## Trajectory aligned-history replay (28 November 2026)
+
+The offline publisher linked 40 successful and two failed trajectory opens to their original job, rank and operation row across the 20 primary LAMMPS assignments. Both missing-file returns were already in the sealed evidence. This verifies the reporting correction against the original White Lion executions. [Contract and verification](90_paper_measurement_contract.md#named-trajectory-open-attempts-in-the-aligned-history-28-november-2026)
+
+## NOAA stability qualification (26 November 2026)
+
+RF913 and RF914 exercised the denied worker fetch and the successful staged route on White Lion. Each of the four jobs had eight verified worker executable lifetimes and complete support for the process-scoped proxy counts. The automatic shutdown repair ran during RF914. The original 20 NOAA trials retain their assigned outcomes and strict coverage. Host-wide transfer coverage and application-phase coverage remain separate claims. [Qualification and source limits](97_five_block_campaign_ledger.md#noaa-stability-controls-and-the-additional-block)
+
+The next four agent assignments produced exact worker proxy-connect totals for all 32 executable lifetimes. Strict transfer evidence covered 28/32. The only native omission was an unsupported socket operation on node 5 in RM223/B. The original release cannot identify its type or owner. [Per-host verification](../../temp/noaa-stability-20261126-001/block06-verification.json)
+
+The full portable verification passed 7,087 tests with 140 platform or environment skips. The White Lion control receipts above establish the installed five-host result. [Full test output](../../temp/noaa-stability-20261126-001/final-portable-tests.log)
+
+## GR4J ensemble campaign verification (26 November 2026)
+
+The corrected offline analysis reproduces exact counts of accepted jobs, steps, successful member executions, successful worker forcing opens and committed login-copy bytes for E251–E270. Six failed jobs and four provider interruptions before submission remain in the primary population. Each of two network-transfer captures retains a reported omission. [Coverage and reproduction](97_five_block_campaign_ledger.md#verification-of-the-20-gr4j-trials)
+
+## LAMMPS coverage replay (25 November 2026)
+
+The standard campaign rebuild can emit both rank network evidence and the pathname recount for the qualified LAMMPS release. [Command and output paths](97_five_block_campaign_ledger.md#standard-lammps-analysis-command)
+
+The offline replay verifies exact trajectory-open counts for 20/20 original assignments and 336/336 rank intervals, including both original T310 jobs. The frozen publication reported 19/20 and 332/336. All 336 intervals support separate counts in the connect, transfer and DNS sources. Seven host transfer captures and two login DNS captures retain limits. This evidence applies to the combined-stage LAMMPS series. [Results and reproduction](97_five_block_campaign_ledger.md#coverage-replay-of-the-original-20-lammps-trials)
+
+## LAMMPS job history verification (25 November 2026)
+
+The frozen analysis of the combined-stage LAMMPS series had verified scientific outcomes for 20/20 primary trials and exact trajectory attempts for 19/20. Use the corrected history reader for per-job scientific outcomes. Seven primary trials retain separate limitations on whole-host DNS or transfer capture. [Verified results and reproduction](97_five_block_campaign_ledger.md#independent-validation-of-the-completed-lammps-repeat-series)
+
+## Archive shutdown recovery candidate (25 November 2026)
+
+The candidate uses a shared shutdown deadline and requires an explicit worker
+acknowledgement. A separate archive replay can recover verified source bytes
+after a delivery-only shutdown failure. On White Lion node4, the candidate passed
+three isolated shutdown controls and replayed T310 with all six sources clean.
+The subsequent five-host replay joined T310 to jobs 15068 and 15069. The frozen
+analysis reports the two observed trajectory opens as a subtotal because node 4
+lacked the original clean shutdown record. Each host retained its pinned live
+observer release through T301–T320 and the supplemental T995 repeat.
+[Completed series and coverage](97_five_block_campaign_ledger.md#independent-validation-of-the-completed-lammps-repeat-series)
+[Recovery procedure and qualification](07_deployment.md#archive-worker-shutdown-and-recovery)
+
+## Ranked filesystem pathname release (25 November 2026)
+
+T981 qualified the optional pathname release for one fixed profile-A deferred LAMMPS run on White Lion nodes 4–7. All 16 rank windows closed, with names on all 7,064 failed opens. All eight independently witnessed missing paths matched. The existing paper population retains its original release. [Ranked verification and reproduction](17_filesystem_sensor_semantics.md#ranked-pathname-qualification-25-november-2026)
+
+## Prospective Unix sequenced-packet release (25 November 2026)
+
+The common launcher resolved one pinned sequenced-packet release across all eight heat and LAMMPS A–D previews. A campaign-format operator control verified 26 sequenced-packet and two stream operations per host on the login node and nodes 4–7. Each host retained six observed operations with unresolved relative-path endpoints. Fixed heat job 15042 and LAMMPS jobs 15043–15045 passed science and the ranked file checks. One unsupported IPv6 raw-socket event in each fixed control leaves the affected transfer source incomplete. All participating hosts restored their predecessor hook. [Implementation, digests and native qualification](98_seqpacket_campaign_handoff.md#implementation-and-white-lion-receipts--25-november-2026)
+
+## Five-block file access replay (25 November 2026)
+
+The sealed White Lion archives support exact ranked seed-open counts for all 15 accepted heat jobs and exact successful trajectory-open counts for all 40 LAMMPS jobs. LAMMPS retains 22 unnamed failed opens in 16 assignments. A file-source recovery cannot repair network collection loss. The local delivery-worker scheduling change requires a White Lion storage check before release. The prospective pathname hook subsequently passed the four-worker deferred control described above. [Population, source boundaries and reproduction](97_five_block_campaign_ledger.md#sealed-file-access-reanalysis)
+
+## Offline four-workflow history — 2026-11-24
+
+The common history analysis replayed both NOAA blocks and the retained PETSc heat, LAMMPS and GR4J controls. The retrospective route definition, strict coverage limits and source-removal result are recorded alongside the outputs. [Reproduction](90_paper_measurement_contract.md#common-trial-history-and-figure-data)
+
+## NOAA paper block 02 — 2026-11-24
+
+Four White Lion slots closed and three passed science. The sealed study replay retained both failed C jobs after an offline reader correction for interrupted receipt publication. C lacks two worker mount-view receipts, and D has incomplete transfer coverage on node 7. Keep those claims limited to the available observations. [Jobs, coverage and replay](95_noaa_paper_block_02_collection.md)
+
+## Paper first-block release — 2026-11-23
+
+The agent-only launch and sealed replay passed White Lion diagnostics for NOAA 14955, heat 14956, LAMMPS 14957–14958 and GR4J 14959–14962. Each revised package used the same verified Hermes provider-hook hash. The sealed comparison ingests the trusted policy and mount evidence, keeps scheduler failures separate from independent science and provider outcomes, and withholds disputed measurement totals. The first paper block is eligible within the declared scope. Observer custody and storage passed closeout and all 160 frozen paper slots remain unused. [Release matrix, tests and commands](88_agent_campaign_runbook.md#paper-release-qualification)
+
+## Probe-free execution requalification — 2026-11-23
+
+Off-paper fixed A–D routes and model-issued jobs passed scientific checks for NOAA, heat, LAMMPS and GR4J. In the separate NOAA B diagnostic the scientific fetch failed with CONNECT 403. The staged B control passed. NOAA RA906 had zero accepted jobs and classified separately from corrected RA907, which passed all eight dates in job 14954. The installed mount gate refused a missing required mount before the single-rank control could run its payload. Detached replay of trusted policy attachments remains a paper release gate. [Matrix and evidence](88_agent_campaign_runbook.md#probe-free-measured-execution-requalification)
+
+## Agent campaign readiness handoff — 2026-11-23
+
+SH904 qualified a model-issued 129×129 heat solve, scientific validation and all eight project seed opens on job 14918. E904 reached Slurm with a valid one-member invocation, then job 14919 failed during the worker archive policy probe. Its scientific and forcing-open claims remain blocked. The common campaign play rebuilt all four workload exports from sealed records, verified their figure references and rejected paper dispatch. [Per-workflow readiness](88_agent_campaign_runbook.md#four-workflow-release-check-23-november-2026)
+
+GR4J E903 verified the scoped Hermes system message in all 24 real requests and joined the model-issued forcing copy to its login process and committed file. The adapter rejected invalid worker operands before scheduler dispatch. Model-issued ensemble science is still pending, and paper collection remains on hold. [E903 qualification](87_shared_input_ensemble_qualification.md#e903-model-context-qualification-23-november-2026)
+
+White Lion confirmed the prospective foreground schema in actual heat SH903 and ensemble E902 requests. SH903 preserved one independently witnessed 33,808-byte seed copy and ended before Slurm acceptance with HTTP 429. E902 closed with zero jobs after 12 site dispatches. Its archive exposed a conflict in Hermes' generic shell instructions. The revised interface remains in qualification. The historical NOAA figure data regenerated offline and all 397 evidence references resolved. Paper collection is held. [Per-workflow verdicts](88_agent_campaign_runbook.md#foreground-contract-and-white-lion-qualification-23-november-2026)
+
+NOAA block 02 passed all four dispatch-free previews. The opening block reproduced as one complete assignment population with four slots, three starts and four accepted jobs. The LAMMPS agent qualified its deferred route and successful intermediate-open evidence in off-paper jobs 14916 and 14917. Heat and ensemble reached the provider but their diagnostics ended before a scientific submission. Remaining release conditions and exact next slots are recorded in the runbook. Paper collection remains on hold. [Readiness and evidence](88_agent_campaign_runbook.md#readiness-review-following-the-opening-block)
+
+## NOAA opening campaign block and failed pathname calibration — 2026-11-23
+
+RF007 qualified mixed-predecessor activation and exact restoration on all five campaign hosts. RM006–RM008 completed live Hermes trials. Independent science passed jobs 14912, 14914 and 14915 and scheduler accounting confirms failure of 14913. The B slot was unstarted. Profile D has a verified, phase-scoped proxy connection count and an incomplete strict joint network total. The optional filesystem hook recovered a previously unreadable failed-open name on White Lion node 3. Ranked workload qualification for that build remains pending. [Campaign and source audit](88_agent_campaign_runbook.md#white-lion-verification-of-the-opening-noaa-block) · [Pathname calibration](17_filesystem_sensor_semantics.md#optional-kernel-pathname-fallback-23-november-2026)
+
 ## Shared-input ensemble admission — 2026-11-23
 
 E004 qualified grouped and split GR4J execution under A and the grouped reference across A–D. The scope covers ordinary jobs, member executions, successful reads of the common input and explicit login staging. The exact archive-object probe ran separately. [Qualification and limits](87_shared_input_ensemble_qualification.md)

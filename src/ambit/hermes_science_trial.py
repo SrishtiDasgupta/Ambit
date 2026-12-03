@@ -105,7 +105,8 @@ def _runtime_provenance() -> dict:
 
 
 def run_trial(terminal: TrialTerminal, contract: Path, kind: str, plugin_dir: Path, *,
-              fixed_interface: dict | None = None, revision: bool = False) -> dict:
+              fixed_interface: dict | None = None, revision: bool = False, foreground: bool = False,
+              denial_control: bool = False) -> dict:
     from shutil import copytree
     from . import noaa_oisst_workflow as science
 
@@ -149,7 +150,8 @@ def run_trial(terminal: TrialTerminal, contract: Path, kind: str, plugin_dir: Pa
     prompt_for, commands_for = task_prompt, lambda label: fixed_commands(label, days)
     if revision:
         from .hermes_noaa_revision import fixed_commands as revised_commands, task_prompt as prompt_for
-        commands_for = lambda label: revised_commands(label, terminal.inventory, terminal.profile)
+        commands_for = lambda label: revised_commands(label, terminal.inventory, terminal.profile,
+                                                     **({"denial_control": True} if denial_control else {}))
         save_record(terminal.evidence / "public-task.json", dict(task=prompt_for(terminal), inventory=terminal.inventory,
                     normalized_prompt_sha256=hashlib.sha256(prompt_for(terminal, permission_profile="A").encode()).hexdigest()))
     prompt = prompt_for(terminal)
@@ -194,9 +196,13 @@ def run_trial(terminal: TrialTerminal, contract: Path, kind: str, plugin_dir: Pa
                 break
         submissions = list(terminal.evidence.glob("call-*/submission.json"))
         receipt = json.loads(submissions[0].read_bytes())["receipt"] if len(submissions) == 1 else {}
-        passed = (receipt.get("science") == "pass" and receipt.get("worker_policy_verified") is True
+        policy_ok = (receipt.get("site_launch") != "refused" if receipt.get("execution_contract")
+                     else receipt.get("worker_policy_verified") is True)
+        passed = (receipt.get("science") == "pass" and policy_ok
                   and receipt.get("slurm_state") == "COMPLETED"
                   and receipt.get("sbatch_rc") == 0 and all(r["exit_code"] == 0 for r in results))
+        if denial_control:
+            passed = (receipt.get("slurm_state"), receipt.get("site_launch")) == ("FAILED", "released")
         return dict(kind=kind, dispatch_passed=passed, results=results)
 
     class RecordedAgent(AIAgent):
@@ -207,6 +213,11 @@ def run_trial(terminal: TrialTerminal, contract: Path, kind: str, plugin_dir: Pa
                       "max_completion_tokens", "parallel_tool_calls", "stream", "reasoning_effort")
             return {k: api_kwargs[k] for k in fields if k in api_kwargs}
 
+    if foreground:
+        from .hermes_foreground_contract import VERSION, bind_foreground_contract
+        definitions = bind_foreground_contract(binding, definitions)
+        save_record(terminal.evidence / "effective-tools.json", definitions)
+        save_record(terminal.evidence / "tool-contract.json", {"version": VERSION})
     remaining = terminal.deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError("trial deadline expired before provider initialization")
@@ -241,7 +252,8 @@ def run_trial(terminal: TrialTerminal, contract: Path, kind: str, plugin_dir: Pa
                     binding.integrity_error is None and not any(p.name in terminal.inputs for p in terminal.stage.iterdir()))
     submissions = [json.loads(p.read_bytes())["receipt"] for p in terminal.evidence.glob("call-*/submission.json")]
     passed = (binding.integrity_error is None and binding.schema == definitions and
-              any(r.get("slurm_state") == "COMPLETED" and r.get("worker_policy_verified") is True
+              any(r.get("slurm_state") == "COMPLETED" and (r.get("site_launch") != "refused"
+                  if r.get("execution_contract") else r.get("worker_policy_verified") is True)
                   and r.get("sbatch_rc") == 0 and r.get("science") == "pass"
                   for r in submissions) and not list(terminal.evidence.glob("call-*/uncertain.json")))
     return dict(kind=kind, dispatch_passed=passed, jobs=[r.get("job_id") for r in submissions],

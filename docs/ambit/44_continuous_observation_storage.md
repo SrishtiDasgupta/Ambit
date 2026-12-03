@@ -1,5 +1,17 @@
 # Continuous observation storage and concurrent transfer
 
+## Archived delivery-worker shutdown (25 November 2026)
+
+The offline trajectory reader accepts an interrupted shutdown confined to the archive delivery worker when every configured recording reached EOF, all final archive checksums and counters match, every byte was acknowledged, and a fresh native audit is clean. The capture and network readers retain the original stop verdict independently. A missing receipt, unrelated storage error, conflicting count or sensor loss prevents this recovery. Only node 4 in T310 used the rule in the twenty-trial campaign. [Conditions and rejection controls](97_five_block_campaign_ledger.md#coverage-replay-of-the-original-20-lammps-trials)
+
+## Delayed archive receipts in the five-block campaign (25 November 2026)
+
+The recording reader sealed its local stream and saved its terminal SHA-256 before the delivery worker published the archive acknowledgement. The capture owner's stop report records which acknowledgements existed at that instant. Subsequent archive replay can verify an ordered stream against the terminal SHA-256 from that original report. The heat and trajectory readers previously required the acknowledgement to have existed at stop even when the sealed export contained this second proof.
+
+For a selected file-access source, the offline reader now accepts verified replay of a v0.2 recording. It checks the original capture and replay manifest pins, the sealed terminal, the bound host, boot and session, the stream and terminal digests, EOF, and the materialized byte and record counts. A conflicting acknowledgement still disqualifies the source. The rank join separately requires source health, process lifetime, the observation interval and the relevant file identity. The original capture-wide stop disposition remains available in the report.
+
+The delivery worker had a single cursor that revisited historical streams before reaching newly closed ones. A local regression reproduces late acknowledgement with twelve older streams and three new ones. The candidate worker alternates between streams registered after capture initialization and the full ledger, so older pending deliveries continue to advance. This scheduling change is locally tested. The deployed version used for the campaign is recorded in each original receipt. A White Lion storage check against a populated spool is required before promoting the candidate to a new collector release. [Delivery regression](../../tests/ambit/test_observer_delivery_worker.py) · [Archive proof and rejection tests](../../tests/ambit/test_trajectory_qualification.py)
+
 ## Filesystem-only scope and ring pressure — 2026-11-21
 
 The continuous observer can filter filesystem opens to one pre-existing

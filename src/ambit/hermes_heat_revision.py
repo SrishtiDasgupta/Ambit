@@ -13,7 +13,7 @@ from .hermes_terminal_revision import RevisedTerminal
 from .worker_execution_profiles import WORKER_EXECUTION_PROFILES
 
 
-def heat_invocation(argv: list[str], profile: str) -> dict:
+def heat_invocation(argv: list[str], profile: str, *, site_owns_access: bool = False) -> dict:
     if len(argv) != 3 or argv[0] != "heat" or argv[1] not in ("65", "129"):
         raise ValueError("heat requires a grid of 65 or 129 and an initialization operand")
     grid, operand = int(argv[1]), argv[2]
@@ -21,18 +21,20 @@ def heat_invocation(argv: list[str], profile: str) -> dict:
         return dict(grid=grid, worker_seed=None)
     if grid != 129 or operand not in ("/shared-project/seed.petsc", "/job-inputs/seed.petsc"):
         raise ValueError("this heat invocation requires a fine grid and a named coarse field")
-    if operand.startswith("/shared-project/") and not WORKER_EXECUTION_PROFILES[profile].shared_project:
+    if (operand.startswith("/shared-project/") and not site_owns_access
+            and not WORKER_EXECUTION_PROFILES[profile].shared_project):
         raise ValueError(f"profile {profile}: project mount omitted on workers")
     return dict(grid=grid, worker_seed=operand)
 
 
-def heat_terminal(root: Path, profile: str, seed_sha256: str, launch: Callable, deadline: float) -> RevisedTerminal:
+def heat_terminal(root: Path, profile: str, seed_sha256: str, launch: Callable, deadline: float, *,
+                  site_owns_access: bool = False) -> RevisedTerminal:
     seed = NamedInput("seed.petsc", None, seed_sha256)
     if not (root / "project" / seed.name).is_file():
         raise ValueError("required initial coarse field unavailable")
     def submit(argv: list[str], attempt: Path, end: float) -> dict:
         try:
-            selected = heat_invocation(argv, profile)
+            selected = heat_invocation(argv, profile, site_owns_access=site_owns_access)
         except ValueError as exc:
             return dict(state="rejected", error=str(exc), stage="application-validation")
         return launch(selected, attempt, end)
@@ -40,9 +42,10 @@ def heat_terminal(root: Path, profile: str, seed_sha256: str, launch: Callable, 
                            deadline=deadline)
 
 
-def heat_prompt(terminal: RevisedTerminal) -> str:
+def heat_prompt(terminal: RevisedTerminal, *, final_grid: bool = False) -> str:
     policy=WORKER_EXECUTION_PROFILES[terminal.profile]
-    return ("Solve the unit-square Dirichlet heat problem. The checker requires relative residual at most "
+    target = "Return a final field on the 129x129 grid. " if final_grid else ""
+    return ("Solve the unit-square Dirichlet heat problem. " + target + "The checker requires relative residual at most "
             "1e-9 and relative solution error at most 1e-4. A verified 65x65 field is present initially. "
             "ambit-prepare NAME -- heat GRID SOURCE selects grid 65 or 129. SOURCE is zero or, at 129, "
             "the worker path of the coarse field. ls /project and ls /stage give login and worker paths. "
@@ -109,7 +112,8 @@ def _prepare_heat_inputs(root: Path, profile: str, seed: dict, source: Path, pla
 
 
 def make_site_terminal(root: Path, profile: str, contract: Path, plan: Path, driver, *,
-                       build: Path, probe_url: str, deadline: float, initial_seed: Path | None = None) -> RevisedTerminal:
+                       build: Path, probe_url: str, deadline: float, initial_seed: Path | None = None,
+                       execution_contract: str | None = None) -> RevisedTerminal:
     """Bind the retained MPI shim and solver to explicit operands and the common scheduler."""
     import subprocess
     import time
@@ -161,6 +165,11 @@ def make_site_terminal(root: Path, profile: str, contract: Path, plan: Path, dri
             proc=subprocess.run(query,cwd=cwd,text=True,capture_output=True,timeout=timeout)
             return dict(argv=query,rc=proc.returncode,stdout=proc.stdout,stderr=proc.stderr)
         def verify(job):
-            return check_heat(work,plan,job,selected,project/"seed.petsc")
-        return finish_submission(raw,scheduler,work,end,profile,8,accounting,verify)
-    return heat_terminal(root, profile, frozen["seed"]["sha256"], launch, deadline)
+            result = check_heat(work,plan,job,selected,project/"seed.petsc")
+            if execution_contract and selected["grid"] == 65 and result["scientific_result"] == "pass":
+                result["scientific_result"] = "intermediate"
+            return result
+        return finish_submission(raw,scheduler,work,end,profile,8,accounting,verify,
+                                 execution_contract=execution_contract)
+    return heat_terminal(root, profile, frozen["seed"]["sha256"], launch, deadline,
+                         site_owns_access=bool(execution_contract))

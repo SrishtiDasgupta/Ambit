@@ -177,6 +177,10 @@ class CaptureStorage:
             if path == destination or path in destination.parents or destination in path.parents:
                 raise ValueError('capture metadata and storage directory trees overlap')
         self.store = SegmentStore(Path(self.policy['spool']), trusted_uid=trusted_uid)
+        # Set the boundary before any current reader registers, including when
+        # workers are started after reader closure in a diagnostic capture.
+        with self.store.connection() as db:
+            self._previous_stream_position = db.execute('SELECT COALESCE(MAX(rowid),0) FROM streams').fetchone()[0]
         # Establish private custody/access before capture readiness. This is not
         # native NFS durability or throughput qualification.
         archive = FilesystemArchive(Path(self.policy['archive']), trusted_uid=trusted_uid)
@@ -219,7 +223,8 @@ class CaptureStorage:
                 report = self.destination / f'delivery-{index}-report.json'
                 command = module_command('src.ambit.observer_delivery_worker') + [
                     '--configuration', str(self._delivery_path), '--configuration-sha256', self._delivery_sha256,
-                    '--report', str(report), '--trusted-uid', str(self.uid)]
+                    '--report', str(report), '--trusted-uid', str(self.uid),
+                    '--new-streams-after', str(self._previous_stream_position)]
                 read_ready, write_ready = os.pipe()
                 command += ['--ready-fd', str(write_ready)]
                 try:
@@ -308,6 +313,38 @@ class CaptureStorage:
             delivery_workers=[dict(pid=handle.pid, command=command)
                 for handle, command in zip(self.workers, self.worker_commands)], measurement_complete=False)
 
+    def _stop_delivery(self) -> list[dict]:
+        # Signal all workers before waiting. A peer must not take new archive
+        # work while the supervisor is waiting on a slow worker.
+        deadline = time.monotonic() + self.policy['worker_stop_seconds']
+        for handle in self.workers:
+            if handle.poll() is None:
+                handle.terminate()
+        forced = [False] * len(self.workers)
+        for index, handle in enumerate(self.workers):
+            try:
+                handle.wait(timeout=max(0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                forced[index] = True
+                handle.kill()
+        reap_deadline = time.monotonic() + 5
+        results = []
+        for index, handle in enumerate(self.workers):
+            try:
+                code = handle.wait(timeout=max(0, reap_deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                code = None
+            acknowledged = False
+            if code == 0 and not forced[index]:
+                try:
+                    report = json.loads(read_bytes(self.destination / f'delivery-{index}-report.json', self.uid))
+                    acknowledged = (report.get('schema_version') == 'ambit.observer-delivery-worker-report/v0.1'
+                        and report.get('status') == 'requested-stop' and report.get('shutdown_acknowledged') is True)
+                except (OSError, ValueError, AttributeError):
+                    pass
+            results.append(dict(returncode=code, forced=forced[index], shutdown_acknowledged=acknowledged))
+        return results
+
     def finish(self) -> dict:
         """After owned collectors stop, drain readers, then bound transfer grace."""
         readers = {}
@@ -362,10 +399,9 @@ class CaptureStorage:
             for handle in self.readers.values():
                 if handle.poll() is None:
                     _stop_owned(handle, self.policy['worker_stop_seconds'])
-            for handle in self.workers:
-                worker_results.append(_stop_owned(handle, self.policy['worker_stop_seconds']))
+            worker_results = self._stop_delivery()
         for index, result in enumerate(worker_results):
-            if result.get('returncode') != 0 or result.get('forced'):
+            if not result['shutdown_acknowledged']:
                 errors.append(dict(phase='delivery-worker-stop', worker=index,
                     error_type='DeliveryWorkerExit', detail=str(result)[:512]))
         receipts = {}

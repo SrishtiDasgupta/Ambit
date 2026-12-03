@@ -1,0 +1,92 @@
+\section{What the records establish}
+\label{sec:results}
+
+We ask how far an operator can trace an individual workflow request using
+records already available on the cluster, and what a compute-node observation
+adds to the answer. We replayed four historical controller runs on a
+four-node Slurm allocation with eight MPI ranks per parallel step.
+One agent and one deterministic policy ran the nominal task. A second pair
+received a common checkpoint recovery input. Each pair used its recorded
+software versions. We use these cases to evaluate individual links. Estimating
+how frequently a model chooses a particular recovery would require repeated
+trials under a fixed protocol.
+
+\subsection{Which decision led to the recovery?}
+
+The recovery agent made 19 decision attempts. The harness rejected three
+replies and dispatched 16 calls. Call~4 submitted job 14710. Its simulation
+opened the step-2,500 checkpoint successfully, but LAMMPS reported that the
+checkpoint was corrupt. Call~7 retrieved the worker output containing that
+error. Call~10 submitted job 14712 using the step-2,000 checkpoint. The
+deterministic policy followed the same fallback. The application output
+identified both starting checkpoints. An independent scientific checker,
+reapplied to the retained output, reproduced both failed verdicts and both
+passing continuations to step 3,000. An operator diagnosing which checkpoint
+to use could answer that question from the ordinary records alone.
+
+\subsection{Which component performed the file access?}
+
+Across the four recovery jobs we counted 31,522 successful file opens
+in the verified rank process trees. Of these, 8,424 occurred in the
+LAMMPS branches of simulation steps, 4,222 in the LAMMPS branches of
+validation steps, and 18,876 elsewhere in the rank trees
+(Fig.~\ref{fig:recovery-opens}). Calling these 31,522 operations
+simulation accesses would therefore include 23,098 opens performed
+outside the simulation application branches. These are counts of recorded
+operations. A process may open a file many times.
+The two controllers had identical observed LAMMPS counts at each stage, with
+2,099 opens in each failed simulation, 2,113 in each successful
+continuation, and 2,111 in each validation step. This agreement concerns
+operation counts in this pair. It cannot establish identical sets of
+accessed files or a typical cost of agent control.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{figures/recovery_opens.pdf}
+\caption{Observed successful opens by Slurm step in the recovery pair.
+From top to bottom the pairs are the failed simulations, successful
+continuations, and independent validation steps. Each bar spans the
+verified rank process trees on all four nodes. The dark segment counts
+opens in that step's LAMMPS branches.}
+\label{fig:recovery-opens}
+\end{figure}
+
+This distinction matters for reconstructing an application's inputs.
+The image pathname appeared in 240 successful opens across the six
+steps. All were outside the identified LAMMPS branches. Conversely,
+eight observed opens of the three selected checkpoint paths were tied
+to rank zero on one node. In each completed job the simulation and
+validator opened the same final checkpoint object, identified by its
+mount namespace, mount, device and inode. The final files from the two
+jobs had equal contents and distinct inodes. Thus an operator can
+verify which output object the validator opened even when pathnames
+and content hashes coincide across runs. A process-aware tracer that
+retains these identities could provide the same evidence.
+
+\subsection{How much does the process reconstruction add?}
+
+Slurm step accounting enumerated 80 expected rank launches across ten
+numeric steps in six accepted jobs. Batch shells are outside this count.
+The full replay reconstructed 80 application launches. As a comparison,
+we supplied a simpler rule with the same verified starting process for
+each rank and the kernel records of application execution. It assigned
+an execution to a rank when exactly one rank on that host had the
+matching Linux control group and contained the execution time within
+its lifetime. It recovered the same 80 assignments, with no ambiguous
+candidates. The additional process evidence independently supports the
+assignment on this platform. It yielded no additional assignments in
+these cases.
+
+In a separate replay we withheld the record confirming the thread's
+takeover of its process leader's identity during container launch. We
+retained every application execution record. The lineage rule left all
+80 application links unresolved. This tests how the rule responds to
+loss of a required witness. It does not estimate how often that loss
+occurs during deployment.
+
+The four filesystem recorders produced 1.885 GB of payload across the
+shared recovery window. One node reported 123 failed buffer
+reservations. That counter spans the host and both controllers, so the
+number of missing opens for either workflow is unknown. The payload
+measures recording volume. Application slowdown still requires paired
+collection-on and collection-off timings on the same workload.

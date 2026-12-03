@@ -18,7 +18,8 @@ def main():
     scope = plan["hosts"]["white-lion-login"]["scope"]
     if Path("/proc/self/cgroup").read_text().strip()!="0::/"+Path(scope).name:
         raise ValueError("outside frozen login scope")
-    assigned, = [a for a in plan["assignments"] if a["case"]==name]
+    live = name == "agent"
+    assigned, = [plan["agent_assignment"]] if live else [a for a in plan["assignments"] if a["case"]==name]
     deadline = time.monotonic()+plan["deadline_seconds"]
     os.umask(0o077)
     parent=Path("/nfshome/user_srishti")/run
@@ -49,14 +50,15 @@ def main():
     fixture=provision_seed(package,plan["fixture"]["payload"],plan["scientific"]["seed"])
     terminal=make_site_terminal(case,assigned["profile"],package/"contract",numerical,driver,
         build=Path(plan["build"]),probe_url=plan["probe_url"],deadline=deadline,
-        initial_seed=fixture)
+        initial_seed=fixture, execution_contract=plan.get("execution_contract"))
     save_record(case/"setup.json",dict(assignment=assigned["id"],scope=scope,profile=assigned["profile"],
-                route=assigned["route"],seed=plan["scientific"]["seed"],input_plan=plan["scientific"],
+                route=assigned.get("route"),seed=plan["scientific"]["seed"],input_plan=plan["scientific"],
                 fixture=dict(actor="harness",path=str(fixture),archive_sha256=plan["fixture"]["archive_sha256"],
                              member=plan["fixture"]["member"],bytes_written=fixture.stat().st_size)))
     save_record(terminal.evidence/"trial-begin.json",process_witness())
     try:
-        result=run_installed(terminal,assigned,package/"plugin",plan["interface"],plan["config"])
+        result=run_installed(terminal,assigned,package/"plugin",plan["interface"],plan["config"],live=live,
+                             system_context=plan.get("system_context"), final_grid=bool(plan.get("adapter_revision")))
     finally:
         save_record(terminal.evidence/"trial-end.json",process_witness())
     save_record(case/"dispatch-report.json",result)

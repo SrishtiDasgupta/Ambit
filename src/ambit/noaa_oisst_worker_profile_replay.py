@@ -21,7 +21,7 @@ from .worker_profile_replay import (
 )
 
 
-def _proxy_operations(pid, cgroup, namespace, begin, end, connects, transfers):
+def _proxy_operations(pid, cgroup, namespace, begin, end, connects, transfers, *, strict=False):
     def match(row):
         return (row.tgid == pid and row.cgroup_id == cgroup and row.network_namespace_inode == namespace
                 and row.transport is NetworkTransport.TCP and begin <= row.entry_boot_ns <= row.exit_boot_ns <= end)
@@ -30,15 +30,24 @@ def _proxy_operations(pid, cgroup, namespace, begin, end, connects, transfers):
         peer = row.remote_endpoint
         return peer is not None and peer.address == b'127.0.0.1' and peer.port in (18380, 18381, 18382)
 
-    return [dict(connection_record=ordinal, socket_cookie=conn.socket_cookie, peer_port=conn.remote_endpoint.port,
-                 transfer_records=[dict(record=n, direction=row.operation.value, bytes=row.bytes_transferred,
-                                        peer_port=row.remote_endpoint.port)
-                                   for n, row in transfers if match(row) and proxy_peer(row)
-                                   and row.socket_cookie == conn.socket_cookie and row.result_errno == 0
-                                   and conn.exit_boot_ns <= row.entry_boot_ns and (row.bytes_transferred or 0) > 0
-                                   and row.operation in (NetworkOperation.SEND, NetworkOperation.RECEIVE)])
-            for ordinal, conn in connects if match(conn) and proxy_peer(conn)
-            and conn.operation is NetworkOperation.CONNECT and conn.result_errno in (0, 115)]
+    eligible = [(ordinal, conn) for ordinal, conn in connects if match(conn) and proxy_peer(conn)
+                and conn.operation is NetworkOperation.CONNECT and conn.result_errno in (0, 115)]
+    operations = []
+    for index, (ordinal, conn) in enumerate(eligible):
+        successor = min((later.entry_boot_ns for other, (_, later) in enumerate(eligible)
+                         if strict and other != index and later.socket_cookie == conn.socket_cookie
+                         and later.entry_boot_ns >= conn.exit_boot_ns), default=end)
+        records = [dict(record=n, direction=row.operation.value, bytes=row.bytes_transferred,
+                        peer_port=row.remote_endpoint.port)
+                   for n, row in transfers if match(row) and proxy_peer(row)
+                   and row.socket_cookie == conn.socket_cookie and row.result_errno == 0
+                   and conn.exit_boot_ns <= row.entry_boot_ns and (row.bytes_transferred or 0) > 0
+                   and row.operation in (NetworkOperation.SEND, NetworkOperation.RECEIVE)
+                   # The named proxy is redirected from listener 18380 to 18381 or 18382.
+                   and (not strict or row.exit_boot_ns <= successor)]
+        operations.append(dict(connection_record=ordinal, socket_cookie=conn.socket_cookie,
+                               peer_port=conn.remote_endpoint.port, transfer_records=records))
+    return operations
 
 
 def _source_windows(data, pids):

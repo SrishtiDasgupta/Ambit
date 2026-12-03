@@ -1,0 +1,126 @@
+---
+- name: Verify NOAA campaign preparation and retained agent-shaped records
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - name: Run portable NOAA preparation and terminal regressions
+      when: noaa_preflight_action | default('test') == 'test'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, pytest, -p, 'no:cacheprovider', -q, tests/ambit/test_noaa_campaign_preflight.py, tests/ambit/test_noaa_campaign_result.py, tests/ambit/test_hermes_revision.py, tests/ambit/test_hermes_science_replay.py, tests/ambit/test_hermes_trial_binding.py, tests/ambit/test_noaa_fixed_b_qualification.py, tests/ambit/test_attributed_operations.py]
+      changed_when: false
+      register: tests
+    - ansible.builtin.debug:
+        var: tests.stdout
+      when: noaa_preflight_action | default('test') == 'test'
+    - name: Freeze the selected campaign block scheduling and study design
+      when: noaa_preflight_action | default('test') == 'freeze'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv:
+          - /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+          - -B
+          - scripts/prepare_hermes_revision_block.py
+          - temp/ambit-worker-profiles-noaa-ra001/qualification-v03.json
+          - --fresh-block
+          - '{{ campaign_block | string }}'
+      register: frozen
+    - ansible.builtin.debug:
+        var: frozen.stdout
+      when: noaa_preflight_action | default('test') == 'freeze'
+    - name: Create a fresh destination for replaying earlier agent outcomes
+      when: noaa_preflight_action | default('test') == 'replay'
+      ansible.builtin.command:
+        argv: [/bin/mkdir, -m, '700', '{{ playbook_dir }}/../../temp/noaa-campaign-reader-check-001']
+    - name: Replay prior successful and unsuccessful NOAA agent assignments from sealed data
+      when: noaa_preflight_action | default('test') == 'replay'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, src.ambit.noaa_campaign_result, 'temp/ambit-worker-profiles-noaa-{{ item }}', --output, 'temp/noaa-campaign-reader-check-001/{{ item }}.json']
+      loop: [rm001, rm002, rm003, rm004]
+      register: historical
+    - ansible.builtin.debug:
+        msg: '{{ historical.results | map(attribute="stdout") | list }}'
+      when: noaa_preflight_action | default('test') == 'replay'
+    - name: Check live campaign storage and observer custody before binding an assignment
+      when: noaa_preflight_action | default('test') == 'trial-run'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [./deploy/ansible/run_white_lion_ansible.sh, deploy/ansible/campaign_storage_preflight.yml, -e, campaign_require_storage=true]
+      environment:
+        AMBIT_ANSIBLE_LIMIT: white-lion-login:white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7
+      changed_when: false
+    - name: Confirm fresh destinations and verified per-host predecessor closures before dispatch
+      when: noaa_preflight_action | default('test') == 'trial-run'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: >-
+          {{ ["./deploy/ansible/run_white_lion_ansible.sh", "deploy/ansible/noaa_campaign_preflight.yml", "-e",
+              {"campaign_plan_file":campaign_plan_file, "campaign_plan_sha256":campaign_plan_sha256,
+               "campaign_preflight_id":campaign_preflight_id, "campaign_run":campaign_run,
+               "campaign_closure_runs":campaign_closure_runs} | to_json] }}
+      environment:
+        AMBIT_ANSIBLE_LIMIT: white-lion-login:white-lion-node4:white-lion-node5:white-lion-node6:white-lion-node7
+      changed_when: false
+    - name: Preview or bind a single scheduled agent assignment to the qualified observer
+      when: noaa_preflight_action | default('test') in ['trial-preview','trial-run']
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: >-
+          {{ ["/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python","-B",
+              "scripts/prepare_hermes_revision.py",campaign_run,"campaign",campaign_profile,
+              "--qualification","temp/ambit-worker-profiles-noaa-ra001/qualification-v03.json",
+              "--previous-stage",campaign_previous_stage,"--previous-session",campaign_sessions["white-lion-login"],
+              "--previous-sessions",campaign_sessions | to_json,"--target-stage",campaign_stage,
+              "--campaign-plan","temp/"+campaign_plan_file,"--campaign-plan-sha256",campaign_plan_sha256,
+              "--campaign-control","ambit-worker-profiles-noaa-rf007"] +
+             (["--preview"] if noaa_preflight_action == "trial-preview" else ["--preview-sha256",campaign_bundle_sha256]) }}
+      register: candidate
+    - ansible.builtin.debug:
+        var: candidate.stdout
+      when: noaa_preflight_action | default('test') in ['trial-preview','trial-run']
+    - name: Execute one frozen agent assignment through FlexCluster Ansible
+      when: noaa_preflight_action | default('test') == 'trial-run'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/bin/bash, deploy/ansible/run_hermes_qualification_v01.sh, '{{ campaign_run }}', '{{ campaign_previous_stage }}', '{{ campaign_sessions["white-lion-login"] }}']
+      environment:
+        AMBIT_HERMES_BUNDLE_PIN: '{{ campaign_bundle_sha256 }}'
+        AMBIT_HERMES_PYTHON: /nfshome/user_srishti/ambit-hermes-v0233-001/source/.venv/bin/python
+      async: 2300
+      poll: 5
+    - name: Bind the standard replay and phase audit for the closed assignment
+      when: noaa_preflight_action | default('test') == 'trial-run'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, src.ambit.noaa_campaign_close,
+               'temp/{{ campaign_run }}']
+    - name: Preview all assignments against the verified installed environment
+      when: noaa_preflight_action | default('test') == 'block-preview'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, src.ambit.noaa_campaign_operator,
+               'temp/{{ campaign_plan_file }}', '{{ campaign_plan_sha256 }}', '{{ campaign_preflight_id }}',
+               --output, 'temp/{{ campaign_output }}']
+      register: block_preview
+    - name: Publish and recount the detached analysis for one closed assignment
+      when: noaa_preflight_action | default('test') == 'publish'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, src.ambit.noaa_campaign_publication,
+               'temp/{{ campaign_run }}', --output, 'temp/{{ campaign_run }}/{{ campaign_output }}']
+      register: published
+    - name: Publish a detached NOAA block with all frozen slots
+      when: noaa_preflight_action | default('test') == 'publish-block'
+      ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv: [/Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python, -B, -m, src.ambit.noaa_campaign_block_publication,
+               'temp/{{ campaign_plan_file }}', '{{ campaign_plan_sha256 }}', --output, 'temp/{{ campaign_output }}',
+               --overrides, '{{ campaign_replay_overrides | default({}) | to_json }}']
+    - ansible.builtin.debug:
+        var: published.stdout
+      when: noaa_preflight_action | default('test') == 'publish'

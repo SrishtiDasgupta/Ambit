@@ -111,7 +111,10 @@ notes/*audit*.csv
 paper/**/figures/demo_exhibits.pdf
 paper/**/figures/rates_worker_demo.pdf
 paper/**/figures/*_preview.png
-paper/
+paper/*
+!paper/isc27/
+paper/isc27/*
+!paper/isc27/noaa_evaluation.tex
 ws_canopie*.pdf
 reviews.txt
 result_analysis/
@@ -119,3 +122,18 @@ results_analysis/
 
 # Personal research notes
 /notes/phase3/
+
+# ISC reproducibility snapshot and source manuscripts
+!review/isc27_evidence_snapshot/*.md
+!paper/isc27/*.tex
+!paper/isc27/*.bib
+!paper/isc27/*.md
+!paper/isc27/sections/
+!paper/isc27/sections/*.tex
+!paper/isc27/figures/
+!paper/isc27/figures/*.tex
+!paper/isc27/figures/*.py
+!paper/isc27/figures/recovery_opens.pdf
+!paper/isc27/assessment/
+!paper/isc27/assessment/*.tex
+!paper/isc27/assessment/*.py

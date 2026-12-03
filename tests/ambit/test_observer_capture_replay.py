@@ -33,13 +33,13 @@ def captured(tmp_path_factory):
     return root, capture, Path(profile['storage']['archive'])
 
 
-def replay(captured, destination, *, capture=None, archive=None):
+def replay(captured, destination, *, capture=None, archive=None, **options):
     root, original, backend = captured
     capture = capture or original
     archive = archive or backend
     return materialize_capture(capture, FilesystemArchive(archive, trusted_uid=os.geteuid(), create=False),
         destination, expected_manifest_sha256=hashlib.sha256((capture / 'SHA256SUMS').read_bytes()).hexdigest(),
-        trusted_uid=os.geteuid(), source_uid=os.geteuid())
+        trusted_uid=os.geteuid(), source_uid=os.geteuid(), **options)
 
 
 def reseal(capture):
@@ -50,6 +50,47 @@ def reseal(capture):
     manifest.chmod(0o600)
     manifest.write_text(lines)
     manifest.chmod(0o400)
+
+
+@pytest.mark.parametrize('capture_loss', [False, True])
+def test_explicit_replay_recovers_only_delivery_shutdown(captured, tmp_path, capture_loss):
+    capture = tmp_path / 'interrupted'
+    shutil.copytree(captured[1], capture)
+    terminal_path = capture / 'terminal.json'
+    storage_path = capture / 'storage-report.json'
+    terminal = json.loads(terminal_path.read_bytes())
+    storage = terminal['storage']
+    storage['delivery_workers'][0] = {'returncode': -9, 'forced': True}
+    storage['errors'] = [dict(phase='delivery-worker-stop', worker=0,
+        error_type='DeliveryWorkerExit', detail="{'returncode': -9, 'forced': True}")]
+    terminal['raw_sources_finalized'] = False
+    terminal['capture_lifecycle_complete'] = False
+    if capture_loss:
+        terminal['collector_exit_codes']['filesystem'] = 1
+    for path, report in ((terminal_path, terminal), (storage_path, storage)):
+        path.chmod(0o600)
+        path.write_bytes(canonical(report))
+        path.chmod(0o400)
+    reseal(capture)
+    manifest = (capture / 'SHA256SUMS').read_bytes()
+    with pytest.raises(ValueError, match='capture/storage'):
+        replay(captured, tmp_path / 'strict', capture=capture)
+    if capture_loss:
+        with pytest.raises(ValueError, match='capture/storage'):
+            replay(captured, tmp_path / 'rejected', capture=capture, recover_delivery_shutdown=True)
+    else:
+        corrupt = tmp_path / 'missing-archive'
+        shutil.copytree(captured[2], corrupt)
+        next(corrupt.glob('streams/*/terminal.json')).unlink()
+        with pytest.raises((FileNotFoundError, ValueError)):
+            replay(captured, tmp_path / 'missing', capture=capture, archive=corrupt,
+                   recover_delivery_shutdown=True)
+        restored = tmp_path / 'recovered'
+        result = replay(captured, restored, capture=capture, recover_delivery_shutdown=True)
+        assert result['delivery_shutdown_recovered'] is True
+        assert result['original_capture_lifecycle_complete'] is False
+        assert (restored / 'capture-terminal.json').read_bytes() == terminal_path.read_bytes()
+    assert (capture / 'SHA256SUMS').read_bytes() == manifest
 
 
 def test_archive_replay_restores_exact_native_bytes_and_terminal_sidecars(captured, tmp_path):

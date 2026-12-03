@@ -49,15 +49,17 @@ def dispatch_control(terminal, route: str, binding, handler: Callable, session: 
         if result["exit_code"]:
             break
     from .hermes_terminal_revision import record
+    from .hermes_scheduler_revision import dispatch_policy_ok
     submissions = list(terminal.evidence.glob("call-*/submission.json"))
     receipt = record(submissions[0])["receipt"] if len(submissions)==1 else {}
     passed = (len(results)==len(commands) and all(r["exit_code"]==0 for r in results)
-              and receipt.get("slurm_state")=="COMPLETED" and receipt.get("worker_policy_verified") is True
+              and receipt.get("slurm_state")=="COMPLETED" and dispatch_policy_ok(receipt)
               and receipt.get("science")=="pass" and receipt.get("sbatch_rc")==0)
     return dict(route=route, commands=commands, results=results, dispatch_passed=passed)
 
 
-def run_installed(terminal, assignment: dict, plugin: Path, interface: dict, config: dict) -> dict:
+def run_installed(terminal, assignment: dict, plugin: Path, interface: dict, config: dict, *, live: bool = False,
+                  system_context: dict | None = None, final_grid: bool = False) -> dict:
     from .hermes_science_trial import _runtime_provenance
     from . import hermes_trial_binding
     journal=terminal.evidence
@@ -83,7 +85,10 @@ def run_installed(terminal, assignment: dict, plugin: Path, interface: dict, con
         raise ValueError("installed Hermes selected another backend")
     binding.schema=tools
     save_record(journal/"backend.json",dict(backend=resolution.env_type,cwd=resolution.cwd,config=config))
-    prompt=heat_prompt(terminal)
+    prompt=heat_prompt(terminal, final_grid=final_grid)
+    if live:
+        from .workflow_agent import run_bound_agent
+        return run_bound_agent(terminal,binding,tools,assignment,prompt,system_context=system_context)
     save_record(journal/"prompt.json",dict(task=prompt,profile=terminal.profile,kind=assignment["route"]))
     commands=fixed_heat_commands(assignment["route"],terminal.inventory)
     if (prompt!=assignment["prompt"] or commands!=assignment["commands"] or terminal.inventory!=assignment["inventory"]

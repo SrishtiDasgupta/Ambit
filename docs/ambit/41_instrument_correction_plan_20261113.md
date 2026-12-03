@@ -1,5 +1,9 @@
 # Instrument correction plan — 2026-11-13
 
+## Ranked filesystem pathname check — 2026-11-25
+
+T981 passed the four-worker known-failure controls and one fixed deferred LAMMPS trial. Use its release-specific verification for prospective pathname claims. Historical seed, trajectory and NOAA results retain their original populations and source limits. [Native control, ranked trial and reproduction](17_filesystem_sensor_semantics.md#ranked-pathname-qualification-25-november-2026)
+
 ## Shared-input ensemble qualification — 2026-11-23
 
 E004 verified the two A groupings and the grouped reference under A–D. Each worker process opened its assigned forcing once. Both observer hosts passed closure. Agent assignments and a measured worker-download route remain outside the fixed controls. [Admission and source health](87_shared_input_ensemble_qualification.md)
