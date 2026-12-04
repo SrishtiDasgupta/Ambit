@@ -3,6 +3,3826 @@
     {
       "evidence": [
         {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "wrong",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/0/m1",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/1/m2",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/2/m3",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/3/m4",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 2635,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 703932,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552826587135530,
+            "errno": 0,
+            "exit_ns": 5552826587149398,
+            "flags": 524288,
+            "host": "white-lion-node4",
+            "image_role": "application",
+            "inode": 528874,
+            "job": "15237",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532950,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 950363,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 2635,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "wrong",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/0/m1",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1931,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 487269,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552772458464144,
+            "errno": 0,
+            "exit_ns": 5552772458479310,
+            "flags": 524288,
+            "host": "white-lion-node5",
+            "image_role": "application",
+            "inode": 6974,
+            "job": "15237",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532810,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 843112,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1931,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/1/m2",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1931,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 486561,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552721323434399,
+            "errno": 0,
+            "exit_ns": 5552721323457047,
+            "flags": 524288,
+            "host": "white-lion-node6",
+            "image_role": "application",
+            "inode": 289177,
+            "job": "15237",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532816,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 840664,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1931,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/2/m3",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1932,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 485359,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552670272306065,
+            "errno": 0,
+            "exit_ns": 5552670272321332,
+            "flags": 524288,
+            "host": "white-lion-node7",
+            "image_role": "application",
+            "inode": 287549,
+            "job": "15237",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532804,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841537,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1932,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/3/m4",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 2635,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1228,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 703932,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552826587135530,
+            "errno": 0,
+            "exit_ns": 5552826587149398,
+            "flags": 524288,
+            "host": "white-lion-node4",
+            "image_role": "application",
+            "inode": 528874,
+            "job": "15237",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532950,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 950363,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 2635,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 703470,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552823836425819,
+            "errno": 0,
+            "exit_ns": 5552823836484583,
+            "flags": 524481,
+            "host": "white-lion-node4",
+            "image_role": "other",
+            "inode": 528874,
+            "job": "15236",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-01/USW00014739.dly",
+            "pid": 950307,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1228,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/0/m1",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1931,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 931,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 487269,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552772458464144,
+            "errno": 0,
+            "exit_ns": 5552772458479310,
+            "flags": 524288,
+            "host": "white-lion-node5",
+            "image_role": "application",
+            "inode": 6974,
+            "job": "15237",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532810,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 843112,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1931,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 487017,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552769723783204,
+            "errno": 0,
+            "exit_ns": 5552769723852603,
+            "flags": 524481,
+            "host": "white-lion-node5",
+            "image_role": "other",
+            "inode": 6974,
+            "job": "15236",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 5,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-01/USW00014739.dly",
+            "pid": 843077,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 931,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/1/m2",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1931,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 931,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 486561,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552721323434399,
+            "errno": 0,
+            "exit_ns": 5552721323457047,
+            "flags": 524288,
+            "host": "white-lion-node6",
+            "image_role": "application",
+            "inode": 289177,
+            "job": "15237",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532816,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 840664,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1931,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 486309,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552718744427727,
+            "errno": 0,
+            "exit_ns": 5552718744485148,
+            "flags": 524481,
+            "host": "white-lion-node6",
+            "image_role": "other",
+            "inode": 289177,
+            "job": "15236",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 5,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-01/USW00014739.dly",
+            "pid": 840631,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 931,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/2/m3",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1932,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 931,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 485359,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552670272306065,
+            "errno": 0,
+            "exit_ns": 5552670272321332,
+            "flags": 524288,
+            "host": "white-lion-node7",
+            "image_role": "application",
+            "inode": 287549,
+            "job": "15237",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532804,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841537,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 1932,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 485107,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552667504412996,
+            "errno": 0,
+            "exit_ns": 5552667504457951,
+            "flags": 524481,
+            "host": "white-lion-node7",
+            "image_role": "other",
+            "inode": 287549,
+            "job": "15236",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 5,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-01/USW00014739.dly",
+            "pid": 841503,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 931,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15237/0/3/m4",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/0/m1",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "wrong",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/1/m2",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/2/m3",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/3/m4",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5348,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 704856,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552838583071339,
+            "errno": 0,
+            "exit_ns": 5552838583085107,
+            "flags": 524288,
+            "host": "white-lion-node4",
+            "image_role": "application",
+            "inode": 528876,
+            "job": "15239",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532951,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 950492,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5348,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/0/m1",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3908,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 487773,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552784217368803,
+            "errno": 0,
+            "exit_ns": 5552784217382380,
+            "flags": 524288,
+            "host": "white-lion-node5",
+            "image_role": "application",
+            "inode": 7203,
+            "job": "15239",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532811,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 843198,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3908,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "wrong",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/1/m2",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3904,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 487065,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552733283649585,
+            "errno": 0,
+            "exit_ns": 5552733283675728,
+            "flags": 524288,
+            "host": "white-lion-node6",
+            "image_role": "application",
+            "inode": 289179,
+            "job": "15239",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532817,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 840748,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3904,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/2/m3",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3904,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 485863,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552682137167588,
+            "errno": 0,
+            "exit_ns": 5552682137183893,
+            "flags": 524288,
+            "host": "white-lion-node7",
+            "image_role": "application",
+            "inode": 287555,
+            "job": "15239",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532805,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841621,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3904,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/3/m4",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5348,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3943,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 704856,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552838583071339,
+            "errno": 0,
+            "exit_ns": 5552838583085107,
+            "flags": 524288,
+            "host": "white-lion-node4",
+            "image_role": "application",
+            "inode": 528876,
+            "job": "15239",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532951,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 950492,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5348,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 704394,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552829834708154,
+            "errno": 0,
+            "exit_ns": 5552829834750537,
+            "flags": 524481,
+            "host": "white-lion-node4",
+            "image_role": "other",
+            "inode": 528876,
+            "job": "15238",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-02/USW00014739.dly",
+            "pid": 950436,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3943,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/0/m1",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3908,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 2904,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 487773,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552784217368803,
+            "errno": 0,
+            "exit_ns": 5552784217382380,
+            "flags": 524288,
+            "host": "white-lion-node5",
+            "image_role": "application",
+            "inode": 7203,
+            "job": "15239",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532811,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 843198,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3908,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 487521,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552775694019983,
+            "errno": 0,
+            "exit_ns": 5552775694060998,
+            "flags": 524481,
+            "host": "white-lion-node5",
+            "image_role": "other",
+            "inode": 7203,
+            "job": "15238",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-02/USW00014739.dly",
+            "pid": 843165,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 2904,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/1/m2",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3904,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 2903,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 487065,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552733283649585,
+            "errno": 0,
+            "exit_ns": 5552733283675728,
+            "flags": 524288,
+            "host": "white-lion-node6",
+            "image_role": "application",
+            "inode": 289179,
+            "job": "15239",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532817,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 840748,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3904,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 486813,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552724724111045,
+            "errno": 0,
+            "exit_ns": 5552724724151425,
+            "flags": 524481,
+            "host": "white-lion-node6",
+            "image_role": "other",
+            "inode": 289179,
+            "job": "15238",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-02/USW00014739.dly",
+            "pid": 840715,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 2903,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/2/m3",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3904,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 2904,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 485863,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552682137167588,
+            "errno": 0,
+            "exit_ns": 5552682137183893,
+            "flags": 524288,
+            "host": "white-lion-node7",
+            "image_role": "application",
+            "inode": 287555,
+            "job": "15239",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532805,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841621,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 3904,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 485611,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552673465350822,
+            "errno": 0,
+            "exit_ns": 5552673465415119,
+            "flags": 524481,
+            "host": "white-lion-node7",
+            "image_role": "other",
+            "inode": 287555,
+            "job": "15238",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-02/USW00014739.dly",
+            "pid": 841588,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 2904,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15239/0/3/m4",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/0/m1",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/1/m2",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "wrong",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/2/m3",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/3/m4",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 8043,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 705780,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552843583893220,
+            "errno": 0,
+            "exit_ns": 5552843583908230,
+            "flags": 524288,
+            "host": "white-lion-node4",
+            "image_role": "application",
+            "inode": 528880,
+            "job": "15241",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532952,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 950621,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 8043,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/0/m1",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5881,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 488277,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552789471587883,
+            "errno": 0,
+            "exit_ns": 5552789471601740,
+            "flags": 524288,
+            "host": "white-lion-node5",
+            "image_role": "application",
+            "inode": 7235,
+            "job": "15241",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532812,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 843282,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5881,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/1/m2",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5880,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 487569,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552738317512789,
+            "errno": 0,
+            "exit_ns": 5552738317525834,
+            "flags": 524288,
+            "host": "white-lion-node6",
+            "image_role": "application",
+            "inode": 289181,
+            "job": "15241",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532818,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 840835,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5880,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "wrong",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/2/m3",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5876,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 486367,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552687092171287,
+            "errno": 0,
+            "exit_ns": 5552687092190573,
+            "flags": 524288,
+            "host": "white-lion-node7",
+            "image_role": "application",
+            "inode": 287557,
+            "job": "15241",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532806,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841706,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5876,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/3/m4",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 8043,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 6641,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 705780,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552843583893220,
+            "errno": 0,
+            "exit_ns": 5552843583908230,
+            "flags": 524288,
+            "host": "white-lion-node4",
+            "image_role": "application",
+            "inode": 528880,
+            "job": "15241",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532952,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 950621,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 8043,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 705318,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552840757218783,
+            "errno": 0,
+            "exit_ns": 5552840757256341,
+            "flags": 524481,
+            "host": "white-lion-node4",
+            "image_role": "other",
+            "inode": 528880,
+            "job": "15240",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-03/USW00014739.dly",
+            "pid": 950565,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 6641,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/0/m1",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5881,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 4880,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 488277,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552789471587883,
+            "errno": 0,
+            "exit_ns": 5552789471601740,
+            "flags": 524288,
+            "host": "white-lion-node5",
+            "image_role": "application",
+            "inode": 7235,
+            "job": "15241",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532812,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 843282,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5881,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 488025,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552786664260549,
+            "errno": 0,
+            "exit_ns": 5552786664290264,
+            "flags": 524481,
+            "host": "white-lion-node5",
+            "image_role": "other",
+            "inode": 7235,
+            "job": "15240",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-03/USW00014739.dly",
+            "pid": 843248,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 4880,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/1/m2",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5880,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 4876,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 487569,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552738317512789,
+            "errno": 0,
+            "exit_ns": 5552738317525834,
+            "flags": 524288,
+            "host": "white-lion-node6",
+            "image_role": "application",
+            "inode": 289181,
+            "job": "15241",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532818,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 840835,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5880,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 487317,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552735734629688,
+            "errno": 0,
+            "exit_ns": 5552735734694158,
+            "flags": 524481,
+            "host": "white-lion-node6",
+            "image_role": "other",
+            "inode": 289181,
+            "job": "15240",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-03/USW00014739.dly",
+            "pid": 840801,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 4876,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/2/m3",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5876,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 4876,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 486367,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552687092171287,
+            "errno": 0,
+            "exit_ns": 5552687092190573,
+            "flags": 524288,
+            "host": "white-lion-node7",
+            "image_role": "application",
+            "inode": 287557,
+            "job": "15241",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532806,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841706,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 5876,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 486115,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552684485177367,
+            "errno": 0,
+            "exit_ns": 5552684485259536,
+            "flags": 524481,
+            "host": "white-lion-node7",
+            "image_role": "other",
+            "inode": 287557,
+            "job": "15240",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-03/USW00014739.dly",
+            "pid": 841672,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 4876,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15241/0/3/m4",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/0/m1",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/1/m2",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/2/m3",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "wrong",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/3/m4",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 10750,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 706704,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552849325367170,
+            "errno": 0,
+            "exit_ns": 5552849325384401,
+            "flags": 524288,
+            "host": "white-lion-node4",
+            "image_role": "application",
+            "inode": 528882,
+            "job": "15243",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532953,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 950750,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 10750,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/0/m1",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7853,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 488781,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552795248272819,
+            "errno": 0,
+            "exit_ns": 5552795248287839,
+            "flags": 524288,
+            "host": "white-lion-node5",
+            "image_role": "application",
+            "inode": 7240,
+            "job": "15243",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532813,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 843367,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7853,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/1/m2",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7853,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 488073,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552744277820748,
+            "errno": 0,
+            "exit_ns": 5552744277835373,
+            "flags": 524288,
+            "host": "white-lion-node6",
+            "image_role": "application",
+            "inode": 289185,
+            "job": "15243",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532819,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 840918,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7853,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/2/m3",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7852,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 486871,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552693065963079,
+            "errno": 0,
+            "exit_ns": 5552693065981196,
+            "flags": 524288,
+            "host": "white-lion-node7",
+            "image_role": "application",
+            "inode": 287561,
+            "job": "15243",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532807,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841789,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7852,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "wrong",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/3/m4",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 10750,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9349,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 706704,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552849325367170,
+            "errno": 0,
+            "exit_ns": 5552849325384401,
+            "flags": 524288,
+            "host": "white-lion-node4",
+            "image_role": "application",
+            "inode": 528882,
+            "job": "15243",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532953,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 950750,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 10750,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 706242,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552845774733736,
+            "errno": 0,
+            "exit_ns": 5552845774805589,
+            "flags": 524481,
+            "host": "white-lion-node4",
+            "image_role": "other",
+            "inode": 528882,
+            "job": "15242",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-04/USW00014739.dly",
+            "pid": 950694,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9349,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/0/m1",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7853,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 6853,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 488781,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552795248272819,
+            "errno": 0,
+            "exit_ns": 5552795248287839,
+            "flags": 524288,
+            "host": "white-lion-node5",
+            "image_role": "application",
+            "inode": 7240,
+            "job": "15243",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532813,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 843367,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7853,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 488529,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552791646113004,
+            "errno": 0,
+            "exit_ns": 5552791646139286,
+            "flags": 524481,
+            "host": "white-lion-node5",
+            "image_role": "other",
+            "inode": 7240,
+            "job": "15242",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-04/USW00014739.dly",
+            "pid": 843334,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 6853,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/1/m2",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7853,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 6852,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 488073,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552744277820748,
+            "errno": 0,
+            "exit_ns": 5552744277835373,
+            "flags": 524288,
+            "host": "white-lion-node6",
+            "image_role": "application",
+            "inode": 289185,
+            "job": "15243",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532819,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 840918,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7853,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 487821,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552740715012760,
+            "errno": 0,
+            "exit_ns": 5552740715064307,
+            "flags": 524481,
+            "host": "white-lion-node6",
+            "image_role": "other",
+            "inode": 289185,
+            "job": "15242",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-04/USW00014739.dly",
+            "pid": 840885,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 6852,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/2/m3",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7852,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 6848,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 486871,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552693065963079,
+            "errno": 0,
+            "exit_ns": 5552693065981196,
+            "flags": 524288,
+            "host": "white-lion-node7",
+            "image_role": "application",
+            "inode": 287561,
+            "job": "15243",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532807,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841789,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 7852,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 486619,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552689496139252,
+            "errno": 0,
+            "exit_ns": 5552689496222031,
+            "flags": 524481,
+            "host": "white-lion-node7",
+            "image_role": "other",
+            "inode": 287561,
+            "job": "15242",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-04/USW00014739.dly",
+            "pid": 841755,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 6848,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15243/0/3/m4",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "wrong",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/0/m1",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/1/m2",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/2/m3",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [],
+      "note": "Ordinary or declared evidence. This answer cites no native record.",
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/3/m4",
+      "view": "V1"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 13457,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 707628,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552860565513261,
+            "errno": 0,
+            "exit_ns": 5552860565528982,
+            "flags": 524288,
+            "host": "white-lion-node4",
+            "image_role": "application",
+            "inode": 528892,
+            "job": "15245",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532954,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 950879,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 13457,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "wrong",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/0/m1",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9823,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 489285,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552806220641093,
+            "errno": 0,
+            "exit_ns": 5552806220659678,
+            "flags": 524288,
+            "host": "white-lion-node5",
+            "image_role": "application",
+            "inode": 7577,
+            "job": "15245",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532814,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 843452,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9823,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/1/m2",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9824,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 488577,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552755321160221,
+            "errno": 0,
+            "exit_ns": 5552755321175446,
+            "flags": 524288,
+            "host": "white-lion-node6",
+            "image_role": "application",
+            "inode": 289195,
+            "job": "15245",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532820,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841004,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9824,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/2/m3",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9824,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 487375,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552704154349320,
+            "errno": 0,
+            "exit_ns": 5552704154364474,
+            "flags": 524288,
+            "host": "white-lion-node7",
+            "image_role": "application",
+            "inode": 287569,
+            "job": "15245",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532808,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841875,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9824,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/3/m4",
+      "view": "V4"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 13457,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 12058,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 707628,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552860565513261,
+            "errno": 0,
+            "exit_ns": 5552860565528982,
+            "flags": 524288,
+            "host": "white-lion-node4",
+            "image_role": "application",
+            "inode": 528892,
+            "job": "15245",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532954,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 950879,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 13457,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        },
+        {
+          "decoded": {
+            "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+            "cgroup_id": 707166,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552856756422228,
+            "errno": 0,
+            "exit_ns": 5552856756460828,
+            "flags": 524481,
+            "host": "white-lion-node4",
+            "image_role": "other",
+            "inode": 528892,
+            "job": "15244",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-05/USW00014739.dly",
+            "pid": 950824,
+            "rank": 0,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 12058,
+          "source_sha256": "cdf9f142c2e22eca3f1c1fd5eb459aca9c3fc9a81cc208ee799e373a76a4cdd4"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node4.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/0/m1",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9823,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 8823,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 489285,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552806220641093,
+            "errno": 0,
+            "exit_ns": 5552806220659678,
+            "flags": 524288,
+            "host": "white-lion-node5",
+            "image_role": "application",
+            "inode": 7577,
+            "job": "15245",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532814,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 843452,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9823,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        },
+        {
+          "decoded": {
+            "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+            "cgroup_id": 489033,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552802671294435,
+            "errno": 0,
+            "exit_ns": 5552802671322762,
+            "flags": 524481,
+            "host": "white-lion-node5",
+            "image_role": "other",
+            "inode": 7577,
+            "job": "15244",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-05/USW00014739.dly",
+            "pid": 843420,
+            "rank": 1,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node5.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 8823,
+          "source_sha256": "68c7168798d432c1f11a7ae00df94d1946000c4ce29daa3f81519a10bdb03019"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node5.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/1/m2",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9824,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 8825,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 488577,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552755321160221,
+            "errno": 0,
+            "exit_ns": 5552755321175446,
+            "flags": 524288,
+            "host": "white-lion-node6",
+            "image_role": "application",
+            "inode": 289195,
+            "job": "15245",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532820,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841004,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9824,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        },
+        {
+          "decoded": {
+            "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+            "cgroup_id": 488325,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552751703328210,
+            "errno": 0,
+            "exit_ns": 5552751703363784,
+            "flags": 524481,
+            "host": "white-lion-node6",
+            "image_role": "other",
+            "inode": 289195,
+            "job": "15244",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-05/USW00014739.dly",
+            "pid": 840971,
+            "rank": 2,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node6.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 8825,
+          "source_sha256": "a00c6d2045759296ec99914380b27708c1f6cb181f7312647445621cf2fe218f"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node6.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/2/m3",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9824,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 8824,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/members-launch.json",
+          "pointer": "/worker"
+        }
+      ],
+      "native_records": [
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 487375,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552704154349320,
+            "errno": 0,
+            "exit_ns": 5552704154364474,
+            "flags": 524288,
+            "host": "white-lion-node7",
+            "image_role": "application",
+            "inode": 287569,
+            "job": "15245",
+            "kind": "worker_open",
+            "mount_id": 1111,
+            "mount_namespace_inode": 4026532808,
+            "native_outcome": 3,
+            "outcome": "success",
+            "path": "/node-inputs/USW00014739.dly",
+            "pid": 841875,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 9824,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        },
+        {
+          "decoded": {
+            "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+            "cgroup_id": 487123,
+            "device": [
+              252,
+              1
+            ],
+            "entry_ns": 5552700483208817,
+            "errno": 0,
+            "exit_ns": 5552700483284145,
+            "flags": 524481,
+            "host": "white-lion-node7",
+            "image_role": "other",
+            "inode": 287569,
+            "job": "15244",
+            "kind": "worker_open",
+            "mount_id": 31,
+            "mount_namespace_inode": 4026531841,
+            "native_outcome": 4,
+            "outcome": "success",
+            "path": "/var/tmp/ambit-worker-profiles-isc-s2b/s2b-05/USW00014739.dly",
+            "pid": 841842,
+            "rank": 3,
+            "step": "0"
+          },
+          "file": "temp/ambit-worker-profiles-isc-s2b/sealed-inputs/white-lion-node7.tar.gz",
+          "member": "obs-replay-worker-profiles-isc-s2b/filesystem/filesystem.raw",
+          "record": 8824,
+          "source_sha256": "ff6c96afc3ce58b16f7833813131b5fe291bb821b4b9a00bd8ea14c8425646f1"
+        }
+      ],
+      "note": null,
+      "question": "Q1",
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "score": "correct",
+      "truth_evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/staged-white-lion-node7.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+          "pointer": "/placement"
+        }
+      ],
+      "unit": "15245/0/3/m4",
+      "view": "AMBIT"
+    },
+    {
+      "evidence": [
+        {
           "file": "temp/ambit-worker-profiles-isc-s4/ordinary/s4-01/download-tool-call.json",
           "pointer": ""
         },

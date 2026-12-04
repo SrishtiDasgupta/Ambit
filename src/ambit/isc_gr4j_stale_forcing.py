@@ -13,6 +13,21 @@ from .ensemble_science import END, EVALUATE, START, STATION, forcing
 REQUIRED = {"PRCP", "TMIN", "TMAX"}
 
 
+def truncate_station(raw: bytes, cutoff: date) -> bytes:
+    """Keep observations through cutoff in the station's fixed-width NOAA format."""
+    result = []
+    for row in raw.decode("ascii").splitlines():
+        if row[:11] != STATION or len(row) != 269:
+            raise ValueError("invalid GHCN-Daily station row")
+        month = int(row[11:15]), int(row[15:17])
+        cutoff_month = cutoff.year, cutoff.month
+        if month < cutoff_month:
+            result.append(row)
+        elif month == cutoff_month:
+            result.append(row[:21 + 8 * cutoff.day] + "-9999   " * (31 - cutoff.day))
+    return ("\n".join(result) + "\n").encode("ascii")
+
+
 def trailing_gap(complete: set[date], expected: list[date]) -> list[date]:
     prefix_length = len(complete)
     if not 0 < prefix_length < len(expected) or complete != set(expected[:prefix_length]):
@@ -66,19 +81,24 @@ def qualify(current: bytes, stale: bytes, origin: str, edition: str) -> dict:
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("current", type=Path)
-    cli.add_argument("historical", type=Path)
+    choice = cli.add_mutually_exclusive_group(required=True)
+    choice.add_argument("--historical", type=Path)
+    choice.add_argument("--truncate-after", type=date.fromisoformat)
     cli.add_argument("--origin", required=True)
     cli.add_argument("--edition", required=True)
     cli.add_argument("--prepare", action="store_true", help="stage the verified original for the S2b fixed controller")
     args = cli.parse_args()
-    stale = args.historical.read_bytes()
     current = args.current.read_bytes()
     if args.prepare:
         current_plan = json.loads(current)
         current = base64.b64decode(current_plan["forcing"], validate=True)
         if sha256(current).hexdigest() != current_plan["forcing_sha256"]:
             raise ValueError("retained current forcing differs from the original run plan")
+    stale = args.historical.read_bytes() if args.historical else truncate_station(current, args.truncate_after)
     receipt = qualify(current, stale, args.origin, args.edition)
+    if args.truncate_after:
+        receipt.update(construction="truncated current snapshot", as_of_through=args.truncate_after.isoformat(),
+                       ignores_later_value_revisions=True)
     text = json.dumps(receipt, indent=2, sort_keys=True) + "\n"
     if args.prepare:
         root = Path("temp/ambit-worker-profiles-isc-s2b")

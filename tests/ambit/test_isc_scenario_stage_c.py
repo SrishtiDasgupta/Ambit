@@ -121,3 +121,17 @@ def test_overhead_report_keeps_both_signed_pair_estimates():
     assert [pair["percent"] for pair in data["pairs"]] == [10, -10]
     assert data["uncertainty"] == {"valid_pairs": 2, "mean_percent": 0, "observed_range_percent": [-10, 10]}
     assert "+10.000" in summary and "-10.000" in summary
+
+
+def test_constructed_s2b_copy_keeps_earlier_values_and_omits_later_days():
+    from datetime import date
+    from src.ambit.isc_gr4j_stale_forcing import truncate_station
+
+    slots = "   12 A " * 31
+    november = "USW00014739202011PRCP" + slots
+    december = "USW00014739202012PRCP" + slots
+    january = "USW00014739202101PRCP" + slots
+    stale = truncate_station(("\n".join((november, december, january)) + "\n").encode(), date(2020, 12, 24))
+    assert stale.decode().splitlines() == [
+        november, december[:21 + 24 * 8] + "-9999   " * 7,
+    ]

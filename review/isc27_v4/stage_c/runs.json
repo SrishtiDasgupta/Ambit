@@ -1,48 +1,508 @@
 {
   "rows": [
     {
-      "attempted": false,
-      "blocker": "Verified dated historical forcing copy pending",
-      "job_ids": [],
+      "attempted": true,
+      "coverage_health": {
+        "white-lion-login": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "evidence": {
+        "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-01/result.json",
+        "pointer": ""
+      },
+      "forcing_errors": {
+        "m1": "missing or quality-flagged forcing on 2020-12-25"
+      },
+      "job_ids": [
+        "15236",
+        "15237"
+      ],
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "450ddaad9f4fb728eb8232fcf74ef4d11b4ce29bf9f88471a75a52cac4d2aca6",
+        "white-lion-node4": "c21fd775b47ecbf28e1c5564a36690143c61e1057f768d7cdcb00eb9df443d93",
+        "white-lion-node5": "2fd2931a3070b1fcda45d5349b0d9cb5bd93a2bb8d2c4b46b820413dc1af84b3",
+        "white-lion-node6": "51102ec4b298b09dca95ef0a193e9aa1606197646c350b155ee331d503a80610",
+        "white-lion-node7": "f31130d49502f64d9e417eea10fb227e21b2d5d6b79fa0f6db4c9ae5d269f25f"
+      },
+      "qualification": false,
       "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
       "scenario": "S2b",
-      "scientific_verdict": null,
+      "scientific_verdict": {
+        "aggregate": {
+          "passed": false,
+          "reason": "dates differ"
+        },
+        "members": {
+          "m1": {
+            "passed": false,
+            "reason": "dates differ"
+          },
+          "m2": {
+            "max_abs_error": 2.042810365310288e-14,
+            "passed": true,
+            "worst_date": "2020-03-26"
+          },
+          "m3": {
+            "max_abs_error": 2.4424906541753444e-14,
+            "passed": true,
+            "worst_date": "2020-04-11"
+          },
+          "m4": {
+            "max_abs_error": 4.618527782440651e-14,
+            "passed": true,
+            "worst_date": "2020-12-19"
+          }
+        },
+        "passed": false
+      },
       "stale_node": "white-lion-node4"
     },
     {
-      "attempted": false,
-      "blocker": "Verified dated historical forcing copy pending",
-      "job_ids": [],
+      "attempted": true,
+      "coverage_health": {
+        "white-lion-login": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "evidence": {
+        "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-02/result.json",
+        "pointer": ""
+      },
+      "forcing_errors": {
+        "m2": "missing or quality-flagged forcing on 2020-12-25"
+      },
+      "job_ids": [
+        "15238",
+        "15239"
+      ],
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "450ddaad9f4fb728eb8232fcf74ef4d11b4ce29bf9f88471a75a52cac4d2aca6",
+        "white-lion-node4": "c21fd775b47ecbf28e1c5564a36690143c61e1057f768d7cdcb00eb9df443d93",
+        "white-lion-node5": "2fd2931a3070b1fcda45d5349b0d9cb5bd93a2bb8d2c4b46b820413dc1af84b3",
+        "white-lion-node6": "51102ec4b298b09dca95ef0a193e9aa1606197646c350b155ee331d503a80610",
+        "white-lion-node7": "f31130d49502f64d9e417eea10fb227e21b2d5d6b79fa0f6db4c9ae5d269f25f"
+      },
+      "qualification": false,
       "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
       "scenario": "S2b",
-      "scientific_verdict": null,
+      "scientific_verdict": {
+        "aggregate": {
+          "passed": false,
+          "reason": "dates differ"
+        },
+        "members": {
+          "m1": {
+            "max_abs_error": 3.552713678800501e-14,
+            "passed": true,
+            "worst_date": "2020-12-19"
+          },
+          "m2": {
+            "passed": false,
+            "reason": "dates differ"
+          },
+          "m3": {
+            "max_abs_error": 2.4424906541753444e-14,
+            "passed": true,
+            "worst_date": "2020-04-11"
+          },
+          "m4": {
+            "max_abs_error": 4.618527782440651e-14,
+            "passed": true,
+            "worst_date": "2020-12-19"
+          }
+        },
+        "passed": false
+      },
       "stale_node": "white-lion-node5"
     },
     {
-      "attempted": false,
-      "blocker": "Verified dated historical forcing copy pending",
-      "job_ids": [],
+      "attempted": true,
+      "coverage_health": {
+        "white-lion-login": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "evidence": {
+        "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-03/result.json",
+        "pointer": ""
+      },
+      "forcing_errors": {
+        "m3": "missing or quality-flagged forcing on 2020-12-25"
+      },
+      "job_ids": [
+        "15240",
+        "15241"
+      ],
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "450ddaad9f4fb728eb8232fcf74ef4d11b4ce29bf9f88471a75a52cac4d2aca6",
+        "white-lion-node4": "c21fd775b47ecbf28e1c5564a36690143c61e1057f768d7cdcb00eb9df443d93",
+        "white-lion-node5": "2fd2931a3070b1fcda45d5349b0d9cb5bd93a2bb8d2c4b46b820413dc1af84b3",
+        "white-lion-node6": "51102ec4b298b09dca95ef0a193e9aa1606197646c350b155ee331d503a80610",
+        "white-lion-node7": "f31130d49502f64d9e417eea10fb227e21b2d5d6b79fa0f6db4c9ae5d269f25f"
+      },
+      "qualification": false,
       "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
       "scenario": "S2b",
-      "scientific_verdict": null,
+      "scientific_verdict": {
+        "aggregate": {
+          "passed": false,
+          "reason": "dates differ"
+        },
+        "members": {
+          "m1": {
+            "max_abs_error": 3.552713678800501e-14,
+            "passed": true,
+            "worst_date": "2020-12-19"
+          },
+          "m2": {
+            "max_abs_error": 2.042810365310288e-14,
+            "passed": true,
+            "worst_date": "2020-03-26"
+          },
+          "m3": {
+            "passed": false,
+            "reason": "dates differ"
+          },
+          "m4": {
+            "max_abs_error": 4.618527782440651e-14,
+            "passed": true,
+            "worst_date": "2020-12-19"
+          }
+        },
+        "passed": false
+      },
       "stale_node": "white-lion-node6"
     },
     {
-      "attempted": false,
-      "blocker": "Verified dated historical forcing copy pending",
-      "job_ids": [],
+      "attempted": true,
+      "coverage_health": {
+        "white-lion-login": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "evidence": {
+        "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-04/result.json",
+        "pointer": ""
+      },
+      "forcing_errors": {
+        "m4": "missing or quality-flagged forcing on 2020-12-25"
+      },
+      "job_ids": [
+        "15242",
+        "15243"
+      ],
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "450ddaad9f4fb728eb8232fcf74ef4d11b4ce29bf9f88471a75a52cac4d2aca6",
+        "white-lion-node4": "c21fd775b47ecbf28e1c5564a36690143c61e1057f768d7cdcb00eb9df443d93",
+        "white-lion-node5": "2fd2931a3070b1fcda45d5349b0d9cb5bd93a2bb8d2c4b46b820413dc1af84b3",
+        "white-lion-node6": "51102ec4b298b09dca95ef0a193e9aa1606197646c350b155ee331d503a80610",
+        "white-lion-node7": "f31130d49502f64d9e417eea10fb227e21b2d5d6b79fa0f6db4c9ae5d269f25f"
+      },
+      "qualification": false,
       "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
       "scenario": "S2b",
-      "scientific_verdict": null,
+      "scientific_verdict": {
+        "aggregate": {
+          "passed": false,
+          "reason": "dates differ"
+        },
+        "members": {
+          "m1": {
+            "max_abs_error": 3.552713678800501e-14,
+            "passed": true,
+            "worst_date": "2020-12-19"
+          },
+          "m2": {
+            "max_abs_error": 2.042810365310288e-14,
+            "passed": true,
+            "worst_date": "2020-03-26"
+          },
+          "m3": {
+            "max_abs_error": 2.4424906541753444e-14,
+            "passed": true,
+            "worst_date": "2020-04-11"
+          },
+          "m4": {
+            "passed": false,
+            "reason": "dates differ"
+          }
+        },
+        "passed": false
+      },
       "stale_node": "white-lion-node7"
     },
     {
-      "attempted": false,
-      "blocker": "Verified dated historical forcing copy pending",
-      "job_ids": [],
+      "attempted": true,
+      "coverage_health": {
+        "white-lion-login": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "evidence": {
+        "file": "temp/ambit-worker-profiles-isc-s2b/ordinary/s2b-05/result.json",
+        "pointer": ""
+      },
+      "forcing_errors": {
+        "m1": "missing or quality-flagged forcing on 2020-12-25"
+      },
+      "job_ids": [
+        "15244",
+        "15245"
+      ],
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "450ddaad9f4fb728eb8232fcf74ef4d11b4ce29bf9f88471a75a52cac4d2aca6",
+        "white-lion-node4": "c21fd775b47ecbf28e1c5564a36690143c61e1057f768d7cdcb00eb9df443d93",
+        "white-lion-node5": "2fd2931a3070b1fcda45d5349b0d9cb5bd93a2bb8d2c4b46b820413dc1af84b3",
+        "white-lion-node6": "51102ec4b298b09dca95ef0a193e9aa1606197646c350b155ee331d503a80610",
+        "white-lion-node7": "f31130d49502f64d9e417eea10fb227e21b2d5d6b79fa0f6db4c9ae5d269f25f"
+      },
+      "qualification": false,
       "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
       "scenario": "S2b",
-      "scientific_verdict": null,
+      "scientific_verdict": {
+        "aggregate": {
+          "passed": false,
+          "reason": "dates differ"
+        },
+        "members": {
+          "m1": {
+            "passed": false,
+            "reason": "dates differ"
+          },
+          "m2": {
+            "max_abs_error": 2.042810365310288e-14,
+            "passed": true,
+            "worst_date": "2020-03-26"
+          },
+          "m3": {
+            "max_abs_error": 2.4424906541753444e-14,
+            "passed": true,
+            "worst_date": "2020-04-11"
+          },
+          "m4": {
+            "max_abs_error": 4.618527782440651e-14,
+            "passed": true,
+            "worst_date": "2020-12-19"
+          }
+        },
+        "passed": false
+      },
       "stale_node": "white-lion-node4"
     },
     {

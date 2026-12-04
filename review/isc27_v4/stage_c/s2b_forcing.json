@@ -1,0 +1,20 @@
+{
+  "as_of_through": "2020-12-24",
+  "construction": "truncated current snapshot",
+  "current_sha256": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e",
+  "edition": "S2b constructed through 2020-12-24",
+  "ignores_later_value_revisions": true,
+  "last_complete_day": "2020-12-24",
+  "missing_days": [
+    "2020-12-25",
+    "2020-12-26",
+    "2020-12-27",
+    "2020-12-28",
+    "2020-12-29",
+    "2020-12-30",
+    "2020-12-31"
+  ],
+  "origin": "E912 current NOAA GHCN-Daily USW00014739 snapshot",
+  "stale_sha256": "802f986989aa2ed0697812616ef2fa4e14e021a99aa32f7fab762b3edee7ffac",
+  "station": "USW00014739"
+}
