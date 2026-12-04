@@ -1,10 +1,20 @@
 {
+  "analysis_reproduction": {
+    "focused_passed": 2,
+    "products_byte_identical": [
+      "a1_login_binding.json",
+      "a1_injob_binding.json",
+      "a2_lineage.json"
+    ]
+  },
   "code_sha256": {
     "deploy/ansible/isc_scenario_stage_a_v01.yml": "60f9d23564cdad7a10359daef3fe0926fd2ecf9b7c23aeef6e5c118f223ea7fc",
     "src/ambit/isc_scenario_controls.py": "512b516cfa35795c18da25ed0850f86dca126f8843b454ec94aa25ac9a64e8ae",
+    "src/ambit/isc_scenario_stage_a_analysis.py": "8bb4b86b6871294677c1e8ed1cb0e24b1cb043a32a91ae74d6ba4f81a819538b",
     "src/ambit/study_history_noaa.py": "a006ead89afe90086ae65b7d28c861856316bc4650663c810024f0f0aa60323b",
     "src/ambit/worker_profile_replay.py": "f65c2c607171820014cd25098008b1a2e64f8e9cb939a7f01ad4da79c486daf5",
-    "tests/ambit/test_isc_scenario_controls.py": "b12c9e39577df708f45c88ec1fe1150263054b94d5bb259b45cf6a952f896bad"
+    "tests/ambit/test_isc_scenario_controls.py": "b12c9e39577df708f45c88ec1fe1150263054b94d5bb259b45cf6a952f896bad",
+    "tests/ambit/test_isc_scenario_stage_a_analysis.py": "90f0413121a05a2853b6fb1e3d64289ca0153caa709eb51c5fceb614eb5a62c9"
   },
   "inputs_sha256": {
     "docs/ambit/isc_view_questions_v2.json": "135fd8d67b9f10591b6d871197cb6cef3a3a7b056bd58c220068715baf2c710a",
