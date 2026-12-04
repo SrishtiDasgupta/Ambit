@@ -1,0 +1,9 @@
+White Lion read-only historical Slurm query. All timestamps are UTC.
+Source file: petsc_review_sacct.psv
+SHA-256: 4fe0997237b686f3847be0302445dcb3cfaa1f58aaafb16c049446bb52015434
+Population: 15 accepted primary jobs, 15 batch rows and 15 scientific step rows.
+
+TZ=UTC SLURM_TIME_FORMAT=standard /usr/bin/sacct \
+  -j 14987,14988,14989,14990,14991,14992,14993,14994,14995,14996,14997,14998,14999,15000,15001 \
+  -S 2026-11-23T00:00:00 -E 2026-12-05T00:00:00 -P \
+  -o JobIDRaw,State,ExitCode,Submit,Eligible,Start,End,ElapsedRaw,AllocCPUS,NNodes,CPUTimeRAW,TotalCPU,Suspended
