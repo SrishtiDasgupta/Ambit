@@ -1,0 +1,86 @@
+{
+    "exclusive_window_verified": false,
+    "hosts": [
+        {
+            "available_bytes": {
+                "/nfshome/user_srishti": 366713241600,
+                "/tmp": 3417886720,
+                "/var/lib/ambit": 3417886720
+            },
+            "host": "white-lion-login",
+            "owner_present": false,
+            "policy_stack_sha256": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+            "receiver_present": false,
+            "release": [
+                "2596e7abef99b6fc55b1166afd070d56ad2c044277845b5dab2766e89bea8feb"
+            ],
+            "runtime_sha256": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+            "stack_sha256": "b8f7ad4738bdc1c7d63b1cf9ee3f8161952ecd5b5b193c1878d397bba314d128"
+        },
+        {
+            "available_bytes": {
+                "/nfshome/user_srishti": 366713241600,
+                "/tmp": 3041923072,
+                "/var/lib/ambit": 3041923072
+            },
+            "host": "white-lion-node4",
+            "owner_present": false,
+            "policy_stack_sha256": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+            "receiver_present": false,
+            "release": [
+                "3b28bd7c8441c3149f3068af08b050f03633ff3f0ba8e4266b35c6005e11aaed"
+            ],
+            "runtime_sha256": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+            "stack_sha256": "21517da7ce455883c05b4b10dcd94995117a97bc84c996d4ab05e399bffe8e96"
+        },
+        {
+            "available_bytes": {
+                "/nfshome/user_srishti": 366713241600,
+                "/tmp": 7018024960,
+                "/var/lib/ambit": 7018024960
+            },
+            "host": "white-lion-node5",
+            "owner_present": false,
+            "policy_stack_sha256": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+            "receiver_present": false,
+            "release": [
+                "15dbdf27162c7b44373f256b1dd8ddf2a066fb880d1bccba4bcc45d2c6ed5a4e"
+            ],
+            "runtime_sha256": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+            "stack_sha256": "387756330d6425ddf291047b9ac9e5afceda2599b4ecc63cc16f9d06b2736a88"
+        },
+        {
+            "available_bytes": {
+                "/nfshome/user_srishti": 366713241600,
+                "/tmp": 3305566208,
+                "/var/lib/ambit": 3305566208
+            },
+            "host": "white-lion-node6",
+            "owner_present": false,
+            "policy_stack_sha256": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+            "receiver_present": false,
+            "release": [
+                "3d732aad3a877e9e0bf2d339cbc64a2e09c30d3824c2a6299dff82eb7e0746d3"
+            ],
+            "runtime_sha256": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+            "stack_sha256": "6e8abcaddcba8c048ffcb85badd90c7ae26057c2fdce9dd72acdd93f55aaf659"
+        },
+        {
+            "available_bytes": {
+                "/nfshome/user_srishti": 366713241600,
+                "/tmp": 4755386368,
+                "/var/lib/ambit": 4755386368
+            },
+            "host": "white-lion-node7",
+            "owner_present": false,
+            "policy_stack_sha256": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+            "receiver_present": false,
+            "release": [
+                "daef749b8436cd1c114604f94df73d0c71098a8a2fe96499dfb4b71cbad6cdea"
+            ],
+            "runtime_sha256": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+            "stack_sha256": "3e84fc62992f619d16e7397fae72426792bc0837672577f40ef0ad58e3c16bbb"
+        }
+    ],
+    "scheduler_snapshot": []
+}

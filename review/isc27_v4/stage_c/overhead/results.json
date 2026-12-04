@@ -1,0 +1,76 @@
+{
+  "arms": [
+    {
+      "case": "login-fetch",
+      "elapsed_ns": null,
+      "id": "ambit-noaa-observation-h01",
+      "mode": "ON",
+      "output": "temp/ambit-noaa-observation-h01",
+      "pair": 1,
+      "planned_jobs": 1,
+      "status": "unstarted"
+    },
+    {
+      "case": "login-fetch",
+      "elapsed_ns": null,
+      "id": "ambit-noaa-observation-h02",
+      "mode": "OFF",
+      "output": "temp/ambit-noaa-observation-h02",
+      "pair": 1,
+      "planned_jobs": 1,
+      "status": "unstarted"
+    },
+    {
+      "case": "login-fetch",
+      "elapsed_ns": null,
+      "id": "ambit-noaa-observation-h03",
+      "mode": "OFF",
+      "output": "temp/ambit-noaa-observation-h03",
+      "pair": 2,
+      "planned_jobs": 1,
+      "status": "unstarted"
+    },
+    {
+      "case": "login-fetch",
+      "elapsed_ns": null,
+      "id": "ambit-noaa-observation-h04",
+      "mode": "ON",
+      "output": "temp/ambit-noaa-observation-h04",
+      "pair": 2,
+      "planned_jobs": 1,
+      "status": "unstarted"
+    }
+  ],
+  "pairs": [
+    {
+      "difference_ns": null,
+      "off_ns": null,
+      "on_ns": null,
+      "order": [
+        "ON",
+        "OFF"
+      ],
+      "pair": 1,
+      "percent": null,
+      "valid": false
+    },
+    {
+      "difference_ns": null,
+      "off_ns": null,
+      "on_ns": null,
+      "order": [
+        "OFF",
+        "ON"
+      ],
+      "pair": 2,
+      "percent": null,
+      "valid": false
+    }
+  ],
+  "schema": "ambit.isc-observer-overhead/v1",
+  "uncertainty": {
+    "mean_percent": null,
+    "observed_range_percent": null,
+    "valid_pairs": 0
+  }
+}

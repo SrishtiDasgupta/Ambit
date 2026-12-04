@@ -1,0 +1,375 @@
+{
+  "rows": [
+    {
+      "attempted": false,
+      "blocker": "Verified dated historical forcing copy pending",
+      "job_ids": [],
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-01",
+      "scenario": "S2b",
+      "scientific_verdict": null,
+      "stale_node": "white-lion-node4"
+    },
+    {
+      "attempted": false,
+      "blocker": "Verified dated historical forcing copy pending",
+      "job_ids": [],
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-02",
+      "scenario": "S2b",
+      "scientific_verdict": null,
+      "stale_node": "white-lion-node5"
+    },
+    {
+      "attempted": false,
+      "blocker": "Verified dated historical forcing copy pending",
+      "job_ids": [],
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-03",
+      "scenario": "S2b",
+      "scientific_verdict": null,
+      "stale_node": "white-lion-node6"
+    },
+    {
+      "attempted": false,
+      "blocker": "Verified dated historical forcing copy pending",
+      "job_ids": [],
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-04",
+      "scenario": "S2b",
+      "scientific_verdict": null,
+      "stale_node": "white-lion-node7"
+    },
+    {
+      "attempted": false,
+      "blocker": "Verified dated historical forcing copy pending",
+      "job_ids": [],
+      "run_id": "ambit-worker-profiles-isc-s2b/s2b-05",
+      "scenario": "S2b",
+      "scientific_verdict": null,
+      "stale_node": "white-lion-node4"
+    },
+    {
+      "attempted": true,
+      "coverage_health": {
+        "white-lion-login": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "error": null,
+      "job_ids": [
+        "15231"
+      ],
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "450ddaad9f4fb728eb8232fcf74ef4d11b4ce29bf9f88471a75a52cac4d2aca6",
+        "white-lion-node4": "c21fd775b47ecbf28e1c5564a36690143c61e1057f768d7cdcb00eb9df443d93",
+        "white-lion-node5": "2fd2931a3070b1fcda45d5349b0d9cb5bd93a2bb8d2c4b46b820413dc1af84b3",
+        "white-lion-node6": "51102ec4b298b09dca95ef0a193e9aa1606197646c350b155ee331d503a80610",
+        "white-lion-node7": "f31130d49502f64d9e417eea10fb227e21b2d5d6b79fa0f6db4c9ae5d269f25f"
+      },
+      "run_id": "ambit-worker-profiles-isc-s4/s4-01",
+      "scenario": "S4",
+      "scientific_verdict": "pass"
+    },
+    {
+      "attempted": true,
+      "coverage_health": {
+        "white-lion-login": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "error": null,
+      "job_ids": [
+        "15232"
+      ],
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "450ddaad9f4fb728eb8232fcf74ef4d11b4ce29bf9f88471a75a52cac4d2aca6",
+        "white-lion-node4": "c21fd775b47ecbf28e1c5564a36690143c61e1057f768d7cdcb00eb9df443d93",
+        "white-lion-node5": "2fd2931a3070b1fcda45d5349b0d9cb5bd93a2bb8d2c4b46b820413dc1af84b3",
+        "white-lion-node6": "51102ec4b298b09dca95ef0a193e9aa1606197646c350b155ee331d503a80610",
+        "white-lion-node7": "f31130d49502f64d9e417eea10fb227e21b2d5d6b79fa0f6db4c9ae5d269f25f"
+      },
+      "run_id": "ambit-worker-profiles-isc-s4/s4-02",
+      "scenario": "S4",
+      "scientific_verdict": "pass"
+    },
+    {
+      "attempted": true,
+      "coverage_health": {
+        "white-lion-login": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "error": null,
+      "job_ids": [
+        "15233"
+      ],
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "450ddaad9f4fb728eb8232fcf74ef4d11b4ce29bf9f88471a75a52cac4d2aca6",
+        "white-lion-node4": "c21fd775b47ecbf28e1c5564a36690143c61e1057f768d7cdcb00eb9df443d93",
+        "white-lion-node5": "2fd2931a3070b1fcda45d5349b0d9cb5bd93a2bb8d2c4b46b820413dc1af84b3",
+        "white-lion-node6": "51102ec4b298b09dca95ef0a193e9aa1606197646c350b155ee331d503a80610",
+        "white-lion-node7": "f31130d49502f64d9e417eea10fb227e21b2d5d6b79fa0f6db4c9ae5d269f25f"
+      },
+      "run_id": "ambit-worker-profiles-isc-s4/s4-03",
+      "scenario": "S4",
+      "scientific_verdict": "pass"
+    },
+    {
+      "attempted": true,
+      "coverage_health": {
+        "white-lion-login": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "error": null,
+      "job_ids": [
+        "15234"
+      ],
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "450ddaad9f4fb728eb8232fcf74ef4d11b4ce29bf9f88471a75a52cac4d2aca6",
+        "white-lion-node4": "c21fd775b47ecbf28e1c5564a36690143c61e1057f768d7cdcb00eb9df443d93",
+        "white-lion-node5": "2fd2931a3070b1fcda45d5349b0d9cb5bd93a2bb8d2c4b46b820413dc1af84b3",
+        "white-lion-node6": "51102ec4b298b09dca95ef0a193e9aa1606197646c350b155ee331d503a80610",
+        "white-lion-node7": "f31130d49502f64d9e417eea10fb227e21b2d5d6b79fa0f6db4c9ae5d269f25f"
+      },
+      "run_id": "ambit-worker-profiles-isc-s4/s4-04",
+      "scenario": "S4",
+      "scientific_verdict": "pass"
+    },
+    {
+      "attempted": true,
+      "coverage_health": {
+        "white-lion-login": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "error": null,
+      "job_ids": [
+        "15235"
+      ],
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "450ddaad9f4fb728eb8232fcf74ef4d11b4ce29bf9f88471a75a52cac4d2aca6",
+        "white-lion-node4": "c21fd775b47ecbf28e1c5564a36690143c61e1057f768d7cdcb00eb9df443d93",
+        "white-lion-node5": "2fd2931a3070b1fcda45d5349b0d9cb5bd93a2bb8d2c4b46b820413dc1af84b3",
+        "white-lion-node6": "51102ec4b298b09dca95ef0a193e9aa1606197646c350b155ee331d503a80610",
+        "white-lion-node7": "f31130d49502f64d9e417eea10fb227e21b2d5d6b79fa0f6db4c9ae5d269f25f"
+      },
+      "run_id": "ambit-worker-profiles-isc-s4/s4-05",
+      "scenario": "S4",
+      "scientific_verdict": "pass"
+    }
+  ],
+  "schema": "ambit.isc27-stage-c/v1"
+}

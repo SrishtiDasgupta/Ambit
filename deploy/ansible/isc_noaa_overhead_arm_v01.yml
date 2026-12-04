@@ -1,0 +1,83 @@
+---
+- name: Run one fixed RF914 observer comparison arm
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    design_raw: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../docs/ambit/isc_observer_overhead_v1.json", rstrip=false) }}'
+    design: '{{ design_raw | from_json }}'
+    chosen: '{{ design.arms | selectattr("id", "equalto", overhead_arm_id) | list }}'
+    arm: '{{ chosen[0] }}'
+    reference_raw: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/ambit-worker-profiles-noaa-rf914/bundle.json", rstrip=false) }}'
+    reference: '{{ reference_raw | from_json }}'
+    legacy_play: '{{ (lookup("ansible.builtin.file", playbook_dir + "/noaa_oisst_worker_profiles_fixed_v01.yml") | from_yaml)[0].vars }}'
+    controller: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/isc_noaa_overhead_arm.py", rstrip=false) }}'
+    local: '{{ playbook_dir }}/../../{{ arm.output }}'
+  tasks:
+    - name: Require the reviewed schedule, reference and one permitted arm
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - chosen | length == 1
+          - overhead_arm_id is match('^ambit-noaa-observation-h0[1-4]$')
+          - design_raw | hash('sha256') == overhead_design_sha256
+          - reference_raw | hash('sha256') == design.reference_pins["temp/ambit-worker-profiles-noaa-rf914/bundle.json"]
+          - controller | hash('sha256') == overhead_controller_sha256
+          - arm.mode == overhead_verified_mode
+    - name: Launch the fixed workload and time its scientific step
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ legacy_play.scoped_launcher }}'
+          - '/sys/fs/cgroup/ambit-noaa-{{ design.stage }}'
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ controller }}'
+        expand_argument_vars: false
+        stdin: >-
+          {{ {"arm": arm, "design": design, "driver": reference.files["backend.py"],
+              "source_pins": reference.source_pins,
+              "sources": {"workflow.py": reference.files["contract/workflow.py"],
+                "profile.py": reference.files["contract/profile.py"],
+                "profile_probe.py": reference.files["contract/profile_probe.py"],
+                "mount_probe.py": reference.files["contract/mount_probe.py"],
+                "worker_policy.py": reference.files["contract/worker_policy.py"],
+                "worker.py": reference.files["contract/worker.py"]}} | to_json }}
+      async: 850
+      poll: 5
+      register: arm_result
+      failed_when: false
+    - name: Preserve the command outcome before interpreting receipts
+      ansible.builtin.copy:
+        content: '{{ arm_result | to_nice_json }}'
+        dest: '{{ local }}/command-result.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+    - name: Inventory the fixed arm outputs
+      ansible.builtin.find:
+        paths: '/nfshome/user_srishti/{{ arm.id }}'
+        patterns: ['ordinary.json','launch.json','preparation.json','input-plan.json','submission-*.json','*.sbatch','slurm.stdout','slurm.stderr','scientific-timing.json','worker-*.json','view-*.json','science-begin-*.json','science-end-*.json']
+        recurse: true
+        file_type: file
+      register: arm_files
+    - name: Fetch fixed arm evidence
+      ansible.builtin.fetch:
+        src: '{{ item.path }}'
+        dest: '{{ local }}/ordinary/{{ item.path | regex_replace("^/nfshome/user_srishti/" + arm.id + "/", "") }}'
+        flat: true
+      loop: '{{ arm_files.files }}'
+      loop_control:
+        label: '{{ item.path | basename }}'
+    - name: Require controller closure
+      ansible.builtin.assert:
+        that: arm_result.rc == 0

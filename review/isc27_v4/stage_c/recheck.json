@@ -1,0 +1,1121 @@
+{
+  "disagreements": [],
+  "s2b": [],
+  "s4": [
+    {
+      "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "downloaded_file_create_ordinals": {
+        "/nfshome/user_srishti/ambit-worker-profiles-isc-s4/s4-01/view/job-inputs/oisst-avhrr-v02r01.20230503.nc": [
+          618
+        ],
+        "/nfshome/user_srishti/ambit-worker-profiles-isc-s4/s4-01/view/job-inputs/oisst-avhrr-v02r01.20230507.nc": [
+          626
+        ]
+      },
+      "job": "15231",
+      "native_sha256": {
+        "filesystem/filesystem.raw": "4ea67d6c334bd296181b08cfec05d56bb5428913bdf741d9ecc05ddaa0f18826",
+        "network-connect/events.raw": "729125a6748cd05023b90e0735aa81661ac645d005a72c765c50b2512d4f17ee",
+        "process/events.jsonl": "a7902da8368093f47708ecc06e0ce9406f53509051e1e4a77717a2c7e6600c65"
+      },
+      "origin_fork_sequences": [
+        671,
+        673
+      ],
+      "pid": 640684,
+      "run_id": "ambit-worker-profiles-isc-s4/s4-01",
+      "source_health": {
+        "filesystem": "clean",
+        "network-connect": "clean",
+        "network-dns": "clean",
+        "network-transfer": "clean",
+        "process": "clean",
+        "success": "clean"
+      },
+      "tcp_443_connects": [
+        {
+          "entry_ns": 1395643114483704,
+          "errno": 0,
+          "exit_ns": 1395643114509430,
+          "ordinal": 156,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114546502,
+          "errno": 0,
+          "exit_ns": 1395643114554213,
+          "ordinal": 158,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114564930,
+          "errno": 0,
+          "exit_ns": 1395643114572062,
+          "ordinal": 160,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114582877,
+          "errno": 0,
+          "exit_ns": 1395643114589532,
+          "ordinal": 162,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114600071,
+          "errno": 0,
+          "exit_ns": 1395643114606987,
+          "ordinal": 164,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114617383,
+          "errno": 0,
+          "exit_ns": 1395643114624674,
+          "ordinal": 166,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114641668,
+          "errno": 101,
+          "exit_ns": 1395643114664789,
+          "ordinal": 167,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114690564,
+          "errno": 101,
+          "exit_ns": 1395643114700030,
+          "ordinal": 169,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114722559,
+          "errno": 101,
+          "exit_ns": 1395643114730866,
+          "ordinal": 171,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114754086,
+          "errno": 101,
+          "exit_ns": 1395643114762347,
+          "ordinal": 173,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114784672,
+          "errno": 101,
+          "exit_ns": 1395643114792673,
+          "ordinal": 175,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643114815555,
+          "errno": 101,
+          "exit_ns": 1395643114823716,
+          "ordinal": 177,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395643115055814,
+          "errno": 115,
+          "exit_ns": 1395643115140817,
+          "ordinal": 178,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644219840787,
+          "errno": 0,
+          "exit_ns": 1395644219865584,
+          "ordinal": 186,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644219899393,
+          "errno": 0,
+          "exit_ns": 1395644219907172,
+          "ordinal": 188,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644219918048,
+          "errno": 0,
+          "exit_ns": 1395644219924848,
+          "ordinal": 190,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644219935037,
+          "errno": 0,
+          "exit_ns": 1395644219942007,
+          "ordinal": 192,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644219952151,
+          "errno": 0,
+          "exit_ns": 1395644219959094,
+          "ordinal": 194,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644219969642,
+          "errno": 0,
+          "exit_ns": 1395644219976530,
+          "ordinal": 196,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644219994209,
+          "errno": 101,
+          "exit_ns": 1395644220051168,
+          "ordinal": 197,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644220063086,
+          "errno": 101,
+          "exit_ns": 1395644220071997,
+          "ordinal": 199,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644220081210,
+          "errno": 101,
+          "exit_ns": 1395644220089309,
+          "ordinal": 201,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644220098280,
+          "errno": 101,
+          "exit_ns": 1395644220106107,
+          "ordinal": 203,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644220115631,
+          "errno": 101,
+          "exit_ns": 1395644220123414,
+          "ordinal": 205,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644220132536,
+          "errno": 101,
+          "exit_ns": 1395644220140343,
+          "ordinal": 207,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395644220323848,
+          "errno": 115,
+          "exit_ns": 1395644220400442,
+          "ordinal": 208,
+          "port": 443
+        }
+      ],
+      "timestamps_ns": {
+        "download_end": 1395645398616298,
+        "download_start": 1395643090757229,
+        "first_return": 1395643020218333,
+        "second_dispatch": 1395643056336806,
+        "second_return": 1395685257536893
+      },
+      "verified": true
+    },
+    {
+      "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "downloaded_file_create_ordinals": {
+        "/nfshome/user_srishti/ambit-worker-profiles-isc-s4/s4-02/view/job-inputs/oisst-avhrr-v02r01.20230503.nc": [
+          1000
+        ],
+        "/nfshome/user_srishti/ambit-worker-profiles-isc-s4/s4-02/view/job-inputs/oisst-avhrr-v02r01.20230507.nc": [
+          1008
+        ]
+      },
+      "job": "15232",
+      "native_sha256": {
+        "filesystem/filesystem.raw": "4ea67d6c334bd296181b08cfec05d56bb5428913bdf741d9ecc05ddaa0f18826",
+        "network-connect/events.raw": "729125a6748cd05023b90e0735aa81661ac645d005a72c765c50b2512d4f17ee",
+        "process/events.jsonl": "a7902da8368093f47708ecc06e0ce9406f53509051e1e4a77717a2c7e6600c65"
+      },
+      "origin_fork_sequences": [
+        892,
+        894
+      ],
+      "pid": 640757,
+      "run_id": "ambit-worker-profiles-isc-s4/s4-02",
+      "source_health": {
+        "filesystem": "clean",
+        "network-connect": "clean",
+        "network-dns": "clean",
+        "network-transfer": "clean",
+        "process": "clean",
+        "success": "clean"
+      },
+      "tcp_443_connects": [
+        {
+          "entry_ns": 1395686174750437,
+          "errno": 0,
+          "exit_ns": 1395686174775066,
+          "ordinal": 326,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686174809611,
+          "errno": 0,
+          "exit_ns": 1395686174817328,
+          "ordinal": 328,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686174828115,
+          "errno": 0,
+          "exit_ns": 1395686174835104,
+          "ordinal": 330,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686174845871,
+          "errno": 0,
+          "exit_ns": 1395686174852662,
+          "ordinal": 332,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686174863201,
+          "errno": 0,
+          "exit_ns": 1395686174870206,
+          "ordinal": 334,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686174880361,
+          "errno": 0,
+          "exit_ns": 1395686174887068,
+          "ordinal": 336,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686174905480,
+          "errno": 101,
+          "exit_ns": 1395686174928308,
+          "ordinal": 337,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686174939365,
+          "errno": 101,
+          "exit_ns": 1395686174948249,
+          "ordinal": 339,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686174957476,
+          "errno": 101,
+          "exit_ns": 1395686174965495,
+          "ordinal": 341,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686174975329,
+          "errno": 101,
+          "exit_ns": 1395686174982966,
+          "ordinal": 343,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686174992289,
+          "errno": 101,
+          "exit_ns": 1395686174999885,
+          "ordinal": 345,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686175008511,
+          "errno": 101,
+          "exit_ns": 1395686175016100,
+          "ordinal": 347,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395686175213796,
+          "errno": 115,
+          "exit_ns": 1395686175291955,
+          "ordinal": 348,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290029289,
+          "errno": 0,
+          "exit_ns": 1395687290053701,
+          "ordinal": 363,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290091780,
+          "errno": 0,
+          "exit_ns": 1395687290099609,
+          "ordinal": 365,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290111107,
+          "errno": 0,
+          "exit_ns": 1395687290118439,
+          "ordinal": 367,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290129135,
+          "errno": 0,
+          "exit_ns": 1395687290136065,
+          "ordinal": 369,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290146053,
+          "errno": 0,
+          "exit_ns": 1395687290152855,
+          "ordinal": 371,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290163128,
+          "errno": 0,
+          "exit_ns": 1395687290169854,
+          "ordinal": 373,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290186778,
+          "errno": 101,
+          "exit_ns": 1395687290207822,
+          "ordinal": 374,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290218338,
+          "errno": 101,
+          "exit_ns": 1395687290227342,
+          "ordinal": 376,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290236675,
+          "errno": 101,
+          "exit_ns": 1395687290244645,
+          "ordinal": 378,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290253704,
+          "errno": 101,
+          "exit_ns": 1395687290261617,
+          "ordinal": 380,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290270330,
+          "errno": 101,
+          "exit_ns": 1395687290277998,
+          "ordinal": 382,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290286849,
+          "errno": 101,
+          "exit_ns": 1395687290294436,
+          "ordinal": 384,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395687290476831,
+          "errno": 115,
+          "exit_ns": 1395687290555031,
+          "ordinal": 385,
+          "port": 443
+        }
+      ],
+      "timestamps_ns": {
+        "download_end": 1395688433272574,
+        "download_start": 1395686160544770,
+        "first_return": 1395686080148223,
+        "second_dispatch": 1395686110955430,
+        "second_return": 1395728309481434
+      },
+      "verified": true
+    },
+    {
+      "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "downloaded_file_create_ordinals": {
+        "/nfshome/user_srishti/ambit-worker-profiles-isc-s4/s4-03/view/job-inputs/oisst-avhrr-v02r01.20230503.nc": [
+          1382
+        ],
+        "/nfshome/user_srishti/ambit-worker-profiles-isc-s4/s4-03/view/job-inputs/oisst-avhrr-v02r01.20230507.nc": [
+          1390
+        ]
+      },
+      "job": "15233",
+      "native_sha256": {
+        "filesystem/filesystem.raw": "4ea67d6c334bd296181b08cfec05d56bb5428913bdf741d9ecc05ddaa0f18826",
+        "network-connect/events.raw": "729125a6748cd05023b90e0735aa81661ac645d005a72c765c50b2512d4f17ee",
+        "process/events.jsonl": "a7902da8368093f47708ecc06e0ce9406f53509051e1e4a77717a2c7e6600c65"
+      },
+      "origin_fork_sequences": [
+        1094,
+        1096
+      ],
+      "pid": 640821,
+      "run_id": "ambit-worker-profiles-isc-s4/s4-03",
+      "source_health": {
+        "filesystem": "clean",
+        "network-connect": "clean",
+        "network-dns": "clean",
+        "network-transfer": "clean",
+        "process": "clean",
+        "success": "clean"
+      },
+      "tcp_443_connects": [
+        {
+          "entry_ns": 1395729214006029,
+          "errno": 0,
+          "exit_ns": 1395729214024483,
+          "ordinal": 510,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214042314,
+          "errno": 0,
+          "exit_ns": 1395729214047716,
+          "ordinal": 512,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214054975,
+          "errno": 0,
+          "exit_ns": 1395729214059677,
+          "ordinal": 514,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214066642,
+          "errno": 0,
+          "exit_ns": 1395729214071402,
+          "ordinal": 516,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214078145,
+          "errno": 0,
+          "exit_ns": 1395729214082734,
+          "ordinal": 518,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214089455,
+          "errno": 0,
+          "exit_ns": 1395729214094036,
+          "ordinal": 520,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214106317,
+          "errno": 101,
+          "exit_ns": 1395729214122819,
+          "ordinal": 521,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214130039,
+          "errno": 101,
+          "exit_ns": 1395729214136242,
+          "ordinal": 523,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214142350,
+          "errno": 101,
+          "exit_ns": 1395729214147760,
+          "ordinal": 525,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214154265,
+          "errno": 101,
+          "exit_ns": 1395729214159445,
+          "ordinal": 527,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214165297,
+          "errno": 101,
+          "exit_ns": 1395729214170965,
+          "ordinal": 529,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214176774,
+          "errno": 101,
+          "exit_ns": 1395729214181901,
+          "ordinal": 531,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395729214330757,
+          "errno": 115,
+          "exit_ns": 1395729214391381,
+          "ordinal": 532,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353104329,
+          "errno": 0,
+          "exit_ns": 1395730353128462,
+          "ordinal": 551,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353164084,
+          "errno": 0,
+          "exit_ns": 1395730353172193,
+          "ordinal": 553,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353187023,
+          "errno": 0,
+          "exit_ns": 1395730353194465,
+          "ordinal": 555,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353219259,
+          "errno": 0,
+          "exit_ns": 1395730353226540,
+          "ordinal": 557,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353237555,
+          "errno": 0,
+          "exit_ns": 1395730353244934,
+          "ordinal": 559,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353269747,
+          "errno": 0,
+          "exit_ns": 1395730353276973,
+          "ordinal": 561,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353308758,
+          "errno": 101,
+          "exit_ns": 1395730353330573,
+          "ordinal": 562,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353356404,
+          "errno": 101,
+          "exit_ns": 1395730353365405,
+          "ordinal": 564,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353374717,
+          "errno": 101,
+          "exit_ns": 1395730353382856,
+          "ordinal": 566,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353406493,
+          "errno": 101,
+          "exit_ns": 1395730353414166,
+          "ordinal": 568,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353424108,
+          "errno": 101,
+          "exit_ns": 1395730353432792,
+          "ordinal": 570,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353456873,
+          "errno": 101,
+          "exit_ns": 1395730353464863,
+          "ordinal": 572,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395730353691153,
+          "errno": 115,
+          "exit_ns": 1395730353770914,
+          "ordinal": 573,
+          "port": 443
+        }
+      ],
+      "timestamps_ns": {
+        "download_end": 1395731921340429,
+        "download_start": 1395729200568373,
+        "first_return": 1395729121697254,
+        "second_dispatch": 1395729152044846,
+        "second_return": 1395771330226285
+      },
+      "verified": true
+    },
+    {
+      "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "downloaded_file_create_ordinals": {
+        "/nfshome/user_srishti/ambit-worker-profiles-isc-s4/s4-04/view/job-inputs/oisst-avhrr-v02r01.20230503.nc": [
+          1764
+        ],
+        "/nfshome/user_srishti/ambit-worker-profiles-isc-s4/s4-04/view/job-inputs/oisst-avhrr-v02r01.20230507.nc": [
+          1772
+        ]
+      },
+      "job": "15234",
+      "native_sha256": {
+        "filesystem/filesystem.raw": "4ea67d6c334bd296181b08cfec05d56bb5428913bdf741d9ecc05ddaa0f18826",
+        "network-connect/events.raw": "729125a6748cd05023b90e0735aa81661ac645d005a72c765c50b2512d4f17ee",
+        "process/events.jsonl": "a7902da8368093f47708ecc06e0ce9406f53509051e1e4a77717a2c7e6600c65"
+      },
+      "origin_fork_sequences": [
+        1304,
+        1306
+      ],
+      "pid": 640886,
+      "run_id": "ambit-worker-profiles-isc-s4/s4-04",
+      "source_health": {
+        "filesystem": "clean",
+        "network-connect": "clean",
+        "network-dns": "clean",
+        "network-transfer": "clean",
+        "process": "clean",
+        "success": "clean"
+      },
+      "tcp_443_connects": [
+        {
+          "entry_ns": 1395772351604512,
+          "errno": 101,
+          "exit_ns": 1395772351634934,
+          "ordinal": 675,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351654891,
+          "errno": 101,
+          "exit_ns": 1395772351663822,
+          "ordinal": 677,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351672798,
+          "errno": 101,
+          "exit_ns": 1395772351681489,
+          "ordinal": 679,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351690935,
+          "errno": 101,
+          "exit_ns": 1395772351698584,
+          "ordinal": 681,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351707319,
+          "errno": 101,
+          "exit_ns": 1395772351715097,
+          "ordinal": 683,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351724530,
+          "errno": 101,
+          "exit_ns": 1395772351732798,
+          "ordinal": 685,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351741901,
+          "errno": 0,
+          "exit_ns": 1395772351759641,
+          "ordinal": 687,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351794870,
+          "errno": 0,
+          "exit_ns": 1395772351802524,
+          "ordinal": 689,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351813599,
+          "errno": 0,
+          "exit_ns": 1395772351820550,
+          "ordinal": 691,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351830813,
+          "errno": 0,
+          "exit_ns": 1395772351837955,
+          "ordinal": 693,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351848183,
+          "errno": 0,
+          "exit_ns": 1395772351855286,
+          "ordinal": 695,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772351865889,
+          "errno": 0,
+          "exit_ns": 1395772351873413,
+          "ordinal": 697,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395772352107436,
+          "errno": 115,
+          "exit_ns": 1395772352188516,
+          "ordinal": 698,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524066143,
+          "errno": 0,
+          "exit_ns": 1395773524091864,
+          "ordinal": 706,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524127456,
+          "errno": 0,
+          "exit_ns": 1395773524135391,
+          "ordinal": 708,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524146455,
+          "errno": 0,
+          "exit_ns": 1395773524153182,
+          "ordinal": 710,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524163480,
+          "errno": 0,
+          "exit_ns": 1395773524170193,
+          "ordinal": 712,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524180515,
+          "errno": 0,
+          "exit_ns": 1395773524187451,
+          "ordinal": 714,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524197882,
+          "errno": 0,
+          "exit_ns": 1395773524204987,
+          "ordinal": 716,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524223538,
+          "errno": 101,
+          "exit_ns": 1395773524245037,
+          "ordinal": 717,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524256177,
+          "errno": 101,
+          "exit_ns": 1395773524265302,
+          "ordinal": 719,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524274620,
+          "errno": 101,
+          "exit_ns": 1395773524282859,
+          "ordinal": 721,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524295580,
+          "errno": 101,
+          "exit_ns": 1395773524303843,
+          "ordinal": 723,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524327791,
+          "errno": 101,
+          "exit_ns": 1395773524335537,
+          "ordinal": 725,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524344340,
+          "errno": 101,
+          "exit_ns": 1395773524352258,
+          "ordinal": 727,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395773524537836,
+          "errno": 115,
+          "exit_ns": 1395773524616180,
+          "ordinal": 728,
+          "port": 443
+        }
+      ],
+      "timestamps_ns": {
+        "download_end": 1395774682602009,
+        "download_start": 1395772327299881,
+        "first_return": 1395772249374876,
+        "second_dispatch": 1395772282257672,
+        "second_return": 1395814466064998
+      },
+      "verified": true
+    },
+    {
+      "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "downloaded_file_create_ordinals": {
+        "/nfshome/user_srishti/ambit-worker-profiles-isc-s4/s4-05/view/job-inputs/oisst-avhrr-v02r01.20230503.nc": [
+          2146
+        ],
+        "/nfshome/user_srishti/ambit-worker-profiles-isc-s4/s4-05/view/job-inputs/oisst-avhrr-v02r01.20230507.nc": [
+          2154
+        ]
+      },
+      "job": "15235",
+      "native_sha256": {
+        "filesystem/filesystem.raw": "4ea67d6c334bd296181b08cfec05d56bb5428913bdf741d9ecc05ddaa0f18826",
+        "network-connect/events.raw": "729125a6748cd05023b90e0735aa81661ac645d005a72c765c50b2512d4f17ee",
+        "process/events.jsonl": "a7902da8368093f47708ecc06e0ce9406f53509051e1e4a77717a2c7e6600c65"
+      },
+      "origin_fork_sequences": [
+        1528,
+        1530
+      ],
+      "pid": 640957,
+      "run_id": "ambit-worker-profiles-isc-s4/s4-05",
+      "source_health": {
+        "filesystem": "clean",
+        "network-connect": "clean",
+        "network-dns": "clean",
+        "network-transfer": "clean",
+        "process": "clean",
+        "success": "clean"
+      },
+      "tcp_443_connects": [
+        {
+          "entry_ns": 1395815491576401,
+          "errno": 0,
+          "exit_ns": 1395815491604037,
+          "ordinal": 865,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491637924,
+          "errno": 0,
+          "exit_ns": 1395815491645954,
+          "ordinal": 867,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491656593,
+          "errno": 0,
+          "exit_ns": 1395815491663481,
+          "ordinal": 869,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491674460,
+          "errno": 0,
+          "exit_ns": 1395815491681708,
+          "ordinal": 871,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491709288,
+          "errno": 0,
+          "exit_ns": 1395815491716740,
+          "ordinal": 873,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491740736,
+          "errno": 0,
+          "exit_ns": 1395815491748334,
+          "ordinal": 875,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491768718,
+          "errno": 101,
+          "exit_ns": 1395815491791070,
+          "ordinal": 876,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491816774,
+          "errno": 101,
+          "exit_ns": 1395815491825540,
+          "ordinal": 878,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491835698,
+          "errno": 101,
+          "exit_ns": 1395815491843988,
+          "ordinal": 880,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491867799,
+          "errno": 101,
+          "exit_ns": 1395815491875836,
+          "ordinal": 882,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491898780,
+          "errno": 101,
+          "exit_ns": 1395815491906773,
+          "ordinal": 884,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815491929774,
+          "errno": 101,
+          "exit_ns": 1395815491937923,
+          "ordinal": 886,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395815492182911,
+          "errno": 115,
+          "exit_ns": 1395815492269107,
+          "ordinal": 887,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816592997881,
+          "errno": 0,
+          "exit_ns": 1395816593022995,
+          "ordinal": 895,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593168506,
+          "errno": 0,
+          "exit_ns": 1395816593176839,
+          "ordinal": 897,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593188287,
+          "errno": 0,
+          "exit_ns": 1395816593195560,
+          "ordinal": 899,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593206334,
+          "errno": 0,
+          "exit_ns": 1395816593213330,
+          "ordinal": 901,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593224084,
+          "errno": 0,
+          "exit_ns": 1395816593231206,
+          "ordinal": 903,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593241536,
+          "errno": 0,
+          "exit_ns": 1395816593249008,
+          "ordinal": 905,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593268479,
+          "errno": 101,
+          "exit_ns": 1395816593289964,
+          "ordinal": 906,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593328420,
+          "errno": 101,
+          "exit_ns": 1395816593337492,
+          "ordinal": 908,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593347338,
+          "errno": 101,
+          "exit_ns": 1395816593355714,
+          "ordinal": 910,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593378843,
+          "errno": 101,
+          "exit_ns": 1395816593387288,
+          "ordinal": 912,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593410536,
+          "errno": 101,
+          "exit_ns": 1395816593418952,
+          "ordinal": 914,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593441954,
+          "errno": 101,
+          "exit_ns": 1395816593450188,
+          "ordinal": 916,
+          "port": 443
+        },
+        {
+          "entry_ns": 1395816593659543,
+          "errno": 115,
+          "exit_ns": 1395816593737586,
+          "ordinal": 917,
+          "port": 443
+        }
+      ],
+      "timestamps_ns": {
+        "download_end": 1395817721990264,
+        "download_start": 1395815468369115,
+        "first_return": 1395815397710670,
+        "second_dispatch": 1395815433495502,
+        "second_return": 1395857654157123
+      },
+      "verified": true
+    }
+  ]
+}
