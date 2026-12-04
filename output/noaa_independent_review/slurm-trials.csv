@@ -1,0 +1,31 @@
+trial,controller,profile,coverage,accepted_jobs,failed_jobs,queue_s,eligible_wait_s,job_elapsed_s,scientific_step_elapsed_s,allocated_cpu_s,allocated_node_s
+RM201,agent,B,complete accepted jobs and science steps,1,1,1,1,1,1,8,4
+RM202,agent,A,complete accepted jobs and science steps,1,0,0,0,3,2,24,12
+RM203,agent,C,complete accepted jobs and science steps,1,1,0,0,2,1,16,8
+RM204,agent,D,complete accepted jobs and science steps,1,0,0,0,3,2,24,12
+RM205,agent,A,complete accepted jobs and science steps,1,0,0,0,6,4,48,24
+RM206,agent,B,complete accepted jobs and science steps,1,0,0,0,3,2,24,12
+RM207,agent,D,complete accepted jobs and science steps,1,0,0,0,4,3,32,16
+RM208,agent,C,complete accepted jobs and science steps,2,2,0,0,4,2,32,16
+RM209,agent,D,complete accepted jobs and science steps,1,0,0,0,4,3,32,16
+RM210,agent,C,complete accepted jobs and science steps,2,2,0,0,4,2,32,16
+RM211,agent,A,complete accepted jobs and science steps,1,0,0,0,3,2,24,12
+RM212,agent,B,complete accepted jobs and science steps,1,1,0,0,2,1,16,8
+RM213,agent,C,reconciled no-job closure,0,0,0,0,0,0,0,0
+RM214,agent,D,complete accepted jobs and science steps,1,0,0,0,4,3,32,16
+RM215,agent,B,complete accepted jobs and science steps,2,2,0,0,4,2,32,16
+RM216,agent,A,complete accepted jobs and science steps,1,0,0,0,3,2,24,12
+RM217,agent,D,complete accepted jobs and science steps,1,0,0,0,5,4,40,20
+RM218,agent,B,complete accepted jobs and science steps,1,1,0,0,2,1,16,8
+RM219,agent,A,complete accepted jobs and science steps,1,0,3,3,3,2,24,12
+RM220,agent,C,complete accepted jobs and science steps,1,1,0,0,2,1,16,8
+RF909/login-fetch,fixed,A,complete accepted jobs and science steps,1,0,0,0,3,1,24,12
+RF909/worker-fetch,fixed,A,complete accepted jobs and science steps,1,0,0,0,4,3,32,16
+RF910/login-fetch,fixed,B,complete accepted jobs and science steps,1,0,0,0,3,2,24,12
+RF910/worker-fetch,fixed,B,complete accepted jobs and science steps,1,1,0,0,2,1,16,8
+RF911/login-fetch,fixed,C,complete accepted jobs and science steps,1,0,0,0,3,2,24,12
+RF912/login-fetch,fixed,D,complete accepted jobs and science steps,1,0,0,0,3,2,24,12
+RF913/login-fetch,fixed,B,complete accepted jobs and science steps,1,0,0,0,3,2,24,12
+RF913/worker-fetch,fixed,B,complete accepted jobs and science steps,1,1,0,0,3,1,24,12
+RF914/login-fetch,fixed,B,complete accepted jobs and science steps,1,0,0,0,3,2,24,12
+RF914/worker-fetch,fixed,B,complete accepted jobs and science steps,1,1,0,0,2,1,16,8

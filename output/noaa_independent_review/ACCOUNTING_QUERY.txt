@@ -1,0 +1,10 @@
+Accounting supplied from a read-only White Lion sacct query. Timestamps are UTC.
+Source file: slurm-accounting.psv
+SHA-256: 0067697bbc06aeeb63878eee628b6a51dd06d9c288e85514270da9bea251f048
+96 records: 32 parents, 32 batch steps, 32 scientific steps.
+Population: 22 accepted jobs in 20 primary assignments, and 10 fixed reference jobs.
+
+TZ=UTC SLURM_TIME_FORMAT=standard /usr/bin/sacct \
+  -j 14947,14948,14949,14950,14951,14952,14965,14966,14967,14968,14969,14970,14971,14972,14973,14974,14975,14976,14977,14978,14979,14980,14981,14982,14983,14984,14985,14986,15149,15150,15151,15152 \
+  -S 2026-11-20T00:00:00 -E 2026-12-05T00:00:00 -P \
+  -o JobIDRaw,State,ExitCode,Submit,Eligible,Start,End,ElapsedRaw,AllocCPUS,NNodes,CPUTimeRAW,TotalCPU,Suspended
