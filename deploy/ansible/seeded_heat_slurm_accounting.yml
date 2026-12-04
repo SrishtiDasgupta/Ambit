@@ -1,0 +1,31 @@
+---
+- name: Record complete scheduler accounting at the end of one PETSc assignment
+  hosts: white-lion-login
+  gather_facts: false
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - heat_accounting_jobs | length > 0
+          - heat_accounting_jobs | unique | length == heat_accounting_jobs | length
+          - heat_accounting_jobs | reject('match', '^[1-9][0-9]*$') | list | length == 0
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/sacct
+          - '-P'
+          - '-j'
+          - '{{ heat_accounting_jobs | join(",") }}'
+          - '-o'
+          - JobIDRaw,State%40,ExitCode,Submit,Eligible,Start,End,ElapsedRaw,AllocCPUS,NNodes,CPUTimeRAW,TotalCPU,Suspended
+      environment:
+        TZ: UTC
+        SLURM_TIME_FORMAT: standard
+      register: heat_accounting
+      changed_when: false
+    - ansible.builtin.copy:
+        dest: '{{ heat_accounting_destination }}'
+        content: '{{ {"argv": heat_accounting.cmd, "job_ids": heat_accounting_jobs, "utc": true, "started_on_login": heat_accounting.start, "ended_on_login": heat_accounting.end, "stdout": heat_accounting.stdout, "stderr": heat_accounting.stderr} | to_nice_json }}'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false

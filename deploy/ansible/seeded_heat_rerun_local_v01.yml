@@ -1,0 +1,18 @@
+---
+- name: Verify the PETSc rerun inputs without activating observers or submitting work
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv:
+          - /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+          - -B
+          - -m
+          - scripts.prepare_petsc_rerun_readiness
+          - '{{ heat_site_receipt }}'
+          - '{{ heat_readiness_output }}'

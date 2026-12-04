@@ -1,0 +1,177 @@
+{
+  "agent_interface": "ambit.hermes-foreground-terminal/v1",
+  "agent_model": "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025",
+  "blocks": [
+    {
+      "block": "heat-rerun-01",
+      "slots": [
+        {
+          "assignment": "ambit-worker-profiles-heat-sh321/agent",
+          "position": 1,
+          "profile": "D"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh322/agent",
+          "position": 2,
+          "profile": "C"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh323/agent",
+          "position": 3,
+          "profile": "B"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh324/agent",
+          "position": 4,
+          "profile": "A"
+        }
+      ]
+    },
+    {
+      "block": "heat-rerun-02",
+      "slots": [
+        {
+          "assignment": "ambit-worker-profiles-heat-sh325/agent",
+          "position": 1,
+          "profile": "B"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh326/agent",
+          "position": 2,
+          "profile": "A"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh327/agent",
+          "position": 3,
+          "profile": "D"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh328/agent",
+          "position": 4,
+          "profile": "C"
+        }
+      ]
+    },
+    {
+      "block": "heat-rerun-03",
+      "slots": [
+        {
+          "assignment": "ambit-worker-profiles-heat-sh329/agent",
+          "position": 1,
+          "profile": "C"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh330/agent",
+          "position": 2,
+          "profile": "B"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh331/agent",
+          "position": 3,
+          "profile": "A"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh332/agent",
+          "position": 4,
+          "profile": "D"
+        }
+      ]
+    },
+    {
+      "block": "heat-rerun-04",
+      "slots": [
+        {
+          "assignment": "ambit-worker-profiles-heat-sh333/agent",
+          "position": 1,
+          "profile": "A"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh334/agent",
+          "position": 2,
+          "profile": "D"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh335/agent",
+          "position": 3,
+          "profile": "C"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh336/agent",
+          "position": 4,
+          "profile": "B"
+        }
+      ]
+    },
+    {
+      "block": "heat-rerun-05",
+      "slots": [
+        {
+          "assignment": "ambit-worker-profiles-heat-sh337/agent",
+          "position": 1,
+          "profile": "C"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh338/agent",
+          "position": 2,
+          "profile": "B"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh339/agent",
+          "position": 3,
+          "profile": "D"
+        },
+        {
+          "assignment": "ambit-worker-profiles-heat-sh340/agent",
+          "position": 4,
+          "profile": "A"
+        }
+      ]
+    }
+  ],
+  "deadline_seconds": 1800,
+  "harness_commit": "caafe5389ae585ef77387a962aee05b1bcf17029",
+  "numerical_contract": {
+    "accuracy_limit": 0.0001,
+    "boundary": "zero_dirichlet",
+    "domain": "unit_square",
+    "equation": "negative_laplacian",
+    "exact_field": "exp(x+y)*sin(pi*x)*sin(pi*y)",
+    "grids": [
+      65,
+      129
+    ],
+    "maximum_guess_difference": 5e-14,
+    "residual_limit": 1e-09,
+    "stencil": "five_point"
+  },
+  "observer_stage": "obs-stage-20261121-worker-profiles-001",
+  "reference_plans": {
+    "A": {
+      "inventory_sha256": "54b5a1ccd88fc1c0c9fc9f413bf3c136ba156ecfaad76ee17a9932b67fff8a3b",
+      "plan": "ambit-worker-profiles-heat-sh204/plan.json",
+      "plan_sha256": "faf6ccd9c8495036c26b5f0adbe28cda88e63db04a86be374bb44d55bc5a2010",
+      "prompt_sha256": "ca992affc8bb389b9ee2313da6b8236b93bf9f03aabd3630de577cee2cb42140"
+    },
+    "B": {
+      "inventory_sha256": "54b5a1ccd88fc1c0c9fc9f413bf3c136ba156ecfaad76ee17a9932b67fff8a3b",
+      "plan": "ambit-worker-profiles-heat-sh203/plan.json",
+      "plan_sha256": "5407f03ce6e927f3595e0802f6f0a06a9c2fb7390939447e4ee22cf5f0e46af8",
+      "prompt_sha256": "be19c1b1ff391ee3d211d3495a509d6c7c07dd5d37d943cf7f3ecb0c07c8bbd8"
+    },
+    "C": {
+      "inventory_sha256": "54b5a1ccd88fc1c0c9fc9f413bf3c136ba156ecfaad76ee17a9932b67fff8a3b",
+      "plan": "ambit-worker-profiles-heat-sh202/plan.json",
+      "plan_sha256": "9c5b64c3daacb96d14f617c1a2bcbb766106669661fc38f0b7bd2d6279cd06d7",
+      "prompt_sha256": "a32db9fd4b5a16393c94ba340ea2961097ed5c7a7117e7845b5e6bbb20db3121"
+    },
+    "D": {
+      "inventory_sha256": "54b5a1ccd88fc1c0c9fc9f413bf3c136ba156ecfaad76ee17a9932b67fff8a3b",
+      "plan": "ambit-worker-profiles-heat-sh201/plan.json",
+      "plan_sha256": "6f669c8c5e8fd6fe08fc64ec698dc926744731d486903e3dc3e5d7ed51b6288f",
+      "prompt_sha256": "9a66fa6ef43126033e3b584d2dd10822b04b4ea270a28e74d0bf67de8a5fac25"
+    }
+  },
+  "scientific_configuration_sha256": "0243cdcd3a4c04d2b64266ab726c5817f4d091bfbf532d009cf864a51a693362",
+  "seed_sha256": "fdbbaf6c85cf2c1bdf4a6a1a5b49249b6807c9917c3c1d39c202c9828ab6c4ce",
+  "status": "allocated for planning; no experiment launched"
+}
