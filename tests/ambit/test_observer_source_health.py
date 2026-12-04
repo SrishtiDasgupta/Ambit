@@ -155,6 +155,19 @@ def test_legacy_success_schema_does_not_establish_argument_completeness(tmp_path
     assert result['sources']['success']['arguments_complete'] is False
 
 
+def test_e1_success_audits_arguments_and_stdout(tmp_path):
+    from src.ambit.schemas.trusted_successful_exec import TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1
+    from src.ambit.storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
+    profile, binding, terminal, payloads = sources(tmp_path)
+    records = decode_trusted_successful_exec_stream(payloads['success/events.jsonl'])
+    payloads['success/events.jsonl'] = encode_trusted_successful_exec_stream(tuple(
+        replace(record, schema_version=TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1) for record in records))
+    result = audit_native_sources(profile, binding, terminal, payloads)
+    assert result['sources']['success']['status'] == 'clean'
+    assert result['sources']['success']['arguments_complete'] is True
+    assert result['sources']['success']['stdout_event_count'] == 0
+
+
 def test_missing_source_does_not_hide_valid_peer_records(tmp_path):
     profile, binding, terminal, payloads = sources(tmp_path)
     del payloads['process/events.jsonl']

@@ -1,0 +1,194 @@
+{
+  "e1_live_qualification_sha256": "7d2831e9cde87ff641eeb6ff6671c4c3780fe89f1e1a88c20f113f892c5f3887",
+  "estimator": "100 * (on_scientific_step_ns - off_scientific_step_ns) / off_scientific_step_ns, per matched pair. Report signed paired values, mean, and observed min to max separately by route.",
+  "host_releases": {
+    "white-lion-login": {
+      "manifest_sha256": "c3ac16de8c81c5428e3ca724f64db97cc69cc84fd8666d3b6f2160339c11674d",
+      "previous_activation_sha256": "a9bb3886f2dcbb375bd566be42137140f968360175d35d94e4863a9cba26de33",
+      "previous_manifest_sha256": "a3fbde2e83e13d4f9f1a69883649c16d700b6348da804c9cc85cab292879edc9",
+      "previous_release": "2596e7abef99b6fc55b1166afd070d56ad2c044277845b5dab2766e89bea8feb",
+      "previous_session": "obs-live-worker-profiles-isc-a002",
+      "release": "9ad338ee3485296fa5f8fdfccf02075b7fd3fdb2244f6f91ee0da72b9b99b113"
+    },
+    "white-lion-node4": {
+      "manifest_sha256": "8116455c6364378b9a1fa61f9517505e3571336c0cdc14559e45e60449b53596",
+      "previous_activation_sha256": "96c643d9bd043a99bac3681debcaeb94a58c06062d44fa645ee5b2c484dc3405",
+      "previous_manifest_sha256": "80d64612e7573a020a3458898e5612f2f4b1c4e98a889a602c0c6fdfbad1011d",
+      "previous_release": "3b28bd7c8441c3149f3068af08b050f03633ff3f0ba8e4266b35c6005e11aaed",
+      "previous_session": "obs-live-worker-profiles-isc-a002",
+      "release": "0bb56cfeb289359e709f46f1b94862232137bffda0a17ce924b366bd236c299f"
+    },
+    "white-lion-node5": {
+      "manifest_sha256": "750c1536da722d250b02a02a436db0869ee53341bb9c534baa3e94d6febbb69b",
+      "previous_activation_sha256": "1597a5b82fdc16a4321bfb317496c89297bc1c44631fba32e428518e179f2206",
+      "previous_manifest_sha256": "5aa58bed540e982982f9320171d86b5c1a803aa6d1348cb7bb3895f676c987f9",
+      "previous_release": "15dbdf27162c7b44373f256b1dd8ddf2a066fb880d1bccba4bcc45d2c6ed5a4e",
+      "previous_session": "obs-live-worker-profiles-isc-a002",
+      "release": "a0685977f897166120c15e9e0f9fcd61f103597b03bbafe50d8e1ff3528dca37"
+    },
+    "white-lion-node6": {
+      "manifest_sha256": "011db7d596929894dc5023e69abd714acd19dc4b859c17c884c345395b2db7de",
+      "previous_activation_sha256": "a5ab0163d635515dc443088b24004fd646975d51a15b8f25e7ea89e329c3f64f",
+      "previous_manifest_sha256": "eaa61d78b7761fb645baca53d021ebc32ae112e5ad18bdad65717248bc370b64",
+      "previous_release": "3d732aad3a877e9e0bf2d339cbc64a2e09c30d3824c2a6299dff82eb7e0746d3",
+      "previous_session": "obs-live-worker-profiles-isc-a002",
+      "release": "912cfb8a0dd5ece188b6e06eaf3c81f4e3d5e10a5866dd8caaf7469309005baa"
+    },
+    "white-lion-node7": {
+      "manifest_sha256": "b3ae088a0e9413857ddbe7c23f6348b11398c6dab906b7b43fd628dabeccf311",
+      "previous_activation_sha256": "52f306e8fe54fe4343b14c85ae6c4b07a95f995b0e77b88a41a5185e598abc82",
+      "previous_manifest_sha256": "094cc9e98b571b244833abec67659e1f989138ee7dda6c12b0adc910029d20c0",
+      "previous_release": "daef749b8436cd1c114604f94df73d0c71098a8a2fe96499dfb4b71cbad6cdea",
+      "previous_session": "obs-live-worker-profiles-isc-a002",
+      "release": "ef348526abf1d81afec2a06e56d09f653a9ff88ce1872c21c780adcf61977a16"
+    }
+  },
+  "hosts": [
+    "white-lion-login",
+    "white-lion-node4",
+    "white-lion-node5",
+    "white-lion-node6",
+    "white-lion-node7"
+  ],
+  "observer_state": "Compare native recorders active with them stopped. The same passive hook and site policy stay selected.",
+  "parent_design_sha256": "0eab6a9ea447bdd9cc699994f8ef69f20a8ccd1a88db16480486e747a8edac7c",
+  "primary_boundary": "foreground scientific step wall time including launch",
+  "routes": [
+    {
+      "arms": [
+        {
+          "id": "ambit-observation-e1-noaa-01-1",
+          "mode": "ON",
+          "order": 1,
+          "pair": 1,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-e1-noaa-01-2",
+          "mode": "OFF",
+          "order": 2,
+          "pair": 1,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-e1-noaa-02-1",
+          "mode": "OFF",
+          "order": 1,
+          "pair": 2,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-e1-noaa-02-2",
+          "mode": "ON",
+          "order": 2,
+          "pair": 2,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-e1-noaa-03-1",
+          "mode": "ON",
+          "order": 1,
+          "pair": 3,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-e1-noaa-03-2",
+          "mode": "OFF",
+          "order": 2,
+          "pair": 3,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-e1-noaa-04-1",
+          "mode": "OFF",
+          "order": 1,
+          "pair": 4,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-e1-noaa-04-2",
+          "mode": "ON",
+          "order": 2,
+          "pair": 4,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-e1-noaa-05-1",
+          "mode": "ON",
+          "order": 1,
+          "pair": 5,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-e1-noaa-05-2",
+          "mode": "OFF",
+          "order": 2,
+          "pair": 5,
+          "route": "NOAA RF914 B/login-fetch"
+        }
+      ],
+      "observer_stage": "obs-stage-isc-e1-native-001",
+      "reference": "docs/ambit/isc_observer_overhead_v1.json",
+      "reference_sha256": "54da19ff1224119c4dce6fd8a6cb4ae0e617933544c63ea470bb660b378044bf",
+      "route": "NOAA RF914 B/login-fetch"
+    },
+    {
+      "arms": [
+        {
+          "id": "ambit-observation-e1-lammps-01-1",
+          "mode": "ON",
+          "order": 1,
+          "pair": 1,
+          "route": "LAMMPS T001 A-inline"
+        },
+        {
+          "id": "ambit-observation-e1-lammps-01-2",
+          "mode": "OFF",
+          "order": 2,
+          "pair": 1,
+          "route": "LAMMPS T001 A-inline"
+        },
+        {
+          "id": "ambit-observation-e1-lammps-02-1",
+          "mode": "OFF",
+          "order": 1,
+          "pair": 2,
+          "route": "LAMMPS T001 A-inline"
+        },
+        {
+          "id": "ambit-observation-e1-lammps-02-2",
+          "mode": "ON",
+          "order": 2,
+          "pair": 2,
+          "route": "LAMMPS T001 A-inline"
+        },
+        {
+          "id": "ambit-observation-e1-lammps-03-1",
+          "mode": "ON",
+          "order": 1,
+          "pair": 3,
+          "route": "LAMMPS T001 A-inline"
+        },
+        {
+          "id": "ambit-observation-e1-lammps-03-2",
+          "mode": "OFF",
+          "order": 2,
+          "pair": 3,
+          "route": "LAMMPS T001 A-inline"
+        }
+      ],
+      "observer_stage": "obs-stage-isc-e1-native-001",
+      "reference": "temp/ambit-worker-profiles-traj-t001/plan.json",
+      "reference_job": "14894",
+      "reference_sha256": "3153761744a705f694f53cf24e342dcd922eff2ca74143053f85acb77e5d2c6a",
+      "route": "LAMMPS T001 A-inline"
+    }
+  ],
+  "schema": "ambit.isc-observer-overhead-expanded-design/v1",
+  "stage": "obs-stage-isc-e1-native-001",
+  "window": {
+    "end": null,
+    "start": null,
+    "status": "Operator confirmation pending"
+  }
+}

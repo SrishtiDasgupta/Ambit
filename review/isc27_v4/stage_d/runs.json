@@ -1,0 +1,654 @@
+{
+  "rows": [
+    {
+      "attribution_resolved": true,
+      "case": "s3-01",
+      "child": "15267",
+      "child_state": "COMPLETED",
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "incomplete",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "node_capture_health": {
+        "white-lion-login": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node4": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "incomplete",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node5": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node6": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node7": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        }
+      },
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "9ad338ee3485296fa5f8fdfccf02075b7fd3fdb2244f6f91ee0da72b9b99b113",
+        "white-lion-node4": "0bb56cfeb289359e709f46f1b94862232137bffda0a17ce924b366bd236c299f",
+        "white-lion-node5": "a0685977f897166120c15e9e0f9fcd61f103597b03bbafe50d8e1ff3528dca37",
+        "white-lion-node6": "912cfb8a0dd5ece188b6e06eaf3c81f4e3d5e10a5866dd8caaf7469309005baa",
+        "white-lion-node7": "ef348526abf1d81afec2a06e56d09f653a9ff88ce1872c21c780adcf61977a16"
+      },
+      "parent": "15266",
+      "parent_state": "COMPLETED",
+      "run_id": "ambit-worker-profiles-isc-s3-e1/s3-01",
+      "science": {
+        "atom_count": 256,
+        "completed_step": 3000,
+        "disposition": "passed",
+        "final_total_energy": -4.6263417,
+        "initial_total_energy": -4.6274689,
+        "reason": "scientific completion and restart replay agree",
+        "relative_energy_drift": 0.00024358888722082926,
+        "restart_readable": true,
+        "schema_version": "ambit.lammps-task-oracle-result/v0.1",
+        "task_id": "task:lammps-lj-recovery:v2"
+      }
+    },
+    {
+      "attribution_resolved": true,
+      "case": "s3-02",
+      "child": "15269",
+      "child_state": "COMPLETED",
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "incomplete",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "node_capture_health": {
+        "white-lion-login": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node4": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "incomplete",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node5": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node6": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node7": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        }
+      },
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "9ad338ee3485296fa5f8fdfccf02075b7fd3fdb2244f6f91ee0da72b9b99b113",
+        "white-lion-node4": "0bb56cfeb289359e709f46f1b94862232137bffda0a17ce924b366bd236c299f",
+        "white-lion-node5": "a0685977f897166120c15e9e0f9fcd61f103597b03bbafe50d8e1ff3528dca37",
+        "white-lion-node6": "912cfb8a0dd5ece188b6e06eaf3c81f4e3d5e10a5866dd8caaf7469309005baa",
+        "white-lion-node7": "ef348526abf1d81afec2a06e56d09f653a9ff88ce1872c21c780adcf61977a16"
+      },
+      "parent": "15268",
+      "parent_state": "COMPLETED",
+      "run_id": "ambit-worker-profiles-isc-s3-e1/s3-02",
+      "science": {
+        "atom_count": 256,
+        "completed_step": 3000,
+        "disposition": "passed",
+        "final_total_energy": -4.6263417,
+        "initial_total_energy": -4.6274689,
+        "reason": "scientific completion and restart replay agree",
+        "relative_energy_drift": 0.00024358888722082926,
+        "restart_readable": true,
+        "schema_version": "ambit.lammps-task-oracle-result/v0.1",
+        "task_id": "task:lammps-lj-recovery:v2"
+      }
+    },
+    {
+      "attribution_resolved": true,
+      "case": "s3-03",
+      "child": "15271",
+      "child_state": "COMPLETED",
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "incomplete",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "node_capture_health": {
+        "white-lion-login": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node4": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "incomplete",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node5": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node6": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node7": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        }
+      },
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "9ad338ee3485296fa5f8fdfccf02075b7fd3fdb2244f6f91ee0da72b9b99b113",
+        "white-lion-node4": "0bb56cfeb289359e709f46f1b94862232137bffda0a17ce924b366bd236c299f",
+        "white-lion-node5": "a0685977f897166120c15e9e0f9fcd61f103597b03bbafe50d8e1ff3528dca37",
+        "white-lion-node6": "912cfb8a0dd5ece188b6e06eaf3c81f4e3d5e10a5866dd8caaf7469309005baa",
+        "white-lion-node7": "ef348526abf1d81afec2a06e56d09f653a9ff88ce1872c21c780adcf61977a16"
+      },
+      "parent": "15270",
+      "parent_state": "COMPLETED",
+      "run_id": "ambit-worker-profiles-isc-s3-e1/s3-03",
+      "science": {
+        "atom_count": 256,
+        "completed_step": 3000,
+        "disposition": "passed",
+        "final_total_energy": -4.6263417,
+        "initial_total_energy": -4.6274689,
+        "reason": "scientific completion and restart replay agree",
+        "relative_energy_drift": 0.00024358888722082926,
+        "restart_readable": true,
+        "schema_version": "ambit.lammps-task-oracle-result/v0.1",
+        "task_id": "task:lammps-lj-recovery:v2"
+      }
+    },
+    {
+      "attribution_resolved": true,
+      "case": "s3-04",
+      "child": "15273",
+      "child_state": "COMPLETED",
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "incomplete",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "node_capture_health": {
+        "white-lion-login": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node4": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "incomplete",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node5": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node6": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node7": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        }
+      },
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "9ad338ee3485296fa5f8fdfccf02075b7fd3fdb2244f6f91ee0da72b9b99b113",
+        "white-lion-node4": "0bb56cfeb289359e709f46f1b94862232137bffda0a17ce924b366bd236c299f",
+        "white-lion-node5": "a0685977f897166120c15e9e0f9fcd61f103597b03bbafe50d8e1ff3528dca37",
+        "white-lion-node6": "912cfb8a0dd5ece188b6e06eaf3c81f4e3d5e10a5866dd8caaf7469309005baa",
+        "white-lion-node7": "ef348526abf1d81afec2a06e56d09f653a9ff88ce1872c21c780adcf61977a16"
+      },
+      "parent": "15272",
+      "parent_state": "COMPLETED",
+      "run_id": "ambit-worker-profiles-isc-s3-e1/s3-04",
+      "science": {
+        "atom_count": 256,
+        "completed_step": 3000,
+        "disposition": "passed",
+        "final_total_energy": -4.6263417,
+        "initial_total_energy": -4.6274689,
+        "reason": "scientific completion and restart replay agree",
+        "relative_energy_drift": 0.00024358888722082926,
+        "restart_readable": true,
+        "schema_version": "ambit.lammps-task-oracle-result/v0.1",
+        "task_id": "task:lammps-lj-recovery:v2"
+      }
+    },
+    {
+      "attribution_resolved": true,
+      "case": "s3-05",
+      "child": "15275",
+      "child_state": "COMPLETED",
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "incomplete",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "node_capture_health": {
+        "white-lion-login": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node4": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "incomplete",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node5": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node6": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        },
+        "white-lion-node7": {
+          "capture_errors": [],
+          "missing_delivery_terminals": [],
+          "sources": {
+            "filesystem": "clean",
+            "network-connect": "clean",
+            "network-dns": "clean",
+            "network-transfer": "clean",
+            "process": "clean",
+            "success": "clean"
+          }
+        }
+      },
+      "nodes": [
+        "white-lion-node4",
+        "white-lion-node5",
+        "white-lion-node6",
+        "white-lion-node7"
+      ],
+      "observer_release": {
+        "white-lion-login": "9ad338ee3485296fa5f8fdfccf02075b7fd3fdb2244f6f91ee0da72b9b99b113",
+        "white-lion-node4": "0bb56cfeb289359e709f46f1b94862232137bffda0a17ce924b366bd236c299f",
+        "white-lion-node5": "a0685977f897166120c15e9e0f9fcd61f103597b03bbafe50d8e1ff3528dca37",
+        "white-lion-node6": "912cfb8a0dd5ece188b6e06eaf3c81f4e3d5e10a5866dd8caaf7469309005baa",
+        "white-lion-node7": "ef348526abf1d81afec2a06e56d09f653a9ff88ce1872c21c780adcf61977a16"
+      },
+      "parent": "15274",
+      "parent_state": "COMPLETED",
+      "run_id": "ambit-worker-profiles-isc-s3-e1/s3-05",
+      "science": {
+        "atom_count": 256,
+        "completed_step": 3000,
+        "disposition": "passed",
+        "final_total_energy": -4.6263417,
+        "initial_total_energy": -4.6274689,
+        "reason": "scientific completion and restart replay agree",
+        "relative_energy_drift": 0.00024358888722082926,
+        "restart_readable": true,
+        "schema_version": "ambit.lammps-task-oracle-result/v0.1",
+        "task_id": "task:lammps-lj-recovery:v2"
+      }
+    }
+  ]
+}

@@ -14,12 +14,15 @@ from .filesystem_sensor_capture import build_filesystem_sensor_stream_from_bytes
 from .network_channel_capture import NetworkChannelComponentRole
 from .network_channel_dynamic_capture import DynamicNetworkComponent
 from .schemas.process_sensor_records import ProcessSensorContext, ProcessLifecycleEvent
-from .schemas.trusted_successful_exec import TrustedSuccessfulExecContext
+from .schemas.trusted_successful_exec import (
+    TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1, TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02,
+    TrustedSuccessfulExecContext, TrustedSuccessfulExecObservation,
+)
 from .schemas.filesystem_sensor_records import (
     FilesystemSensorContext, FilesystemOperationEvent, FilesystemPathResolution, FilesystemOperationOutcome,
 )
 from .storage.jsonl_process_sensor_records import decode_process_sensor_stream
-from .storage.json_trusted_successful_exec import decode_trusted_successful_exec_stream
+from .storage.json_trusted_successful_exec import decode_successful_exec_with_stdout
 from .storage.jsonl_filesystem_sensor_records import decode_filesystem_sensor_record, validate_filesystem_sensor_stream
 from .storage.jsonl_network_sensor_records import decode_network_sensor_record
 from .slurm_observer_capture import (
@@ -69,7 +72,8 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
         if type(code) is not int:
             raise ValueError('native collector closure status is missing')
         losses = ('ring_reservation_failures', 'abi_records_rejected', 'userspace_write_failures',
-                  'identity_read_failures', 'runtime_failures', 'pending_misses', 'pending_update_failures')
+                  'identity_read_failures', 'runtime_failures', 'pending_misses', 'pending_update_failures',
+                  'stdout_dropped')
         clean = (health.status.value == 'stopped' and code == 0
                  and health.error_code is None
                  and not any(getattr(health, name, 0) for name in losses)
@@ -86,7 +90,7 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
                     raise ValueError('missing native process context')
                 _context(context, profile, binding, channel)
             elif channel == 'success':
-                records = decode_trusted_successful_exec_stream(payloads['success/events.jsonl'])
+                records = decode_successful_exec_with_stdout(payloads['success/events.jsonl'])
                 context = records[0]
                 if (not isinstance(context, TrustedSuccessfulExecContext)
                         or context.source_host != binding['source_host'] or context.boot_id != binding['boot_id']
@@ -112,9 +116,9 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
                     payloads['filesystem/filesystem.raw'], payloads['filesystem/collector-terminal.json'], context)
                 records = validate_filesystem_sensor_stream(records)
             # Intermediate health reports must never inflate operation counts.
-            count = (len(records) - 2 if channel == 'success' else
-                     sum(isinstance(item, ProcessLifecycleEvent if channel == 'process'
-                                    else FilesystemOperationEvent) for item in records))
+            event_types = {'success': TrustedSuccessfulExecObservation, 'process': ProcessLifecycleEvent,
+                           'filesystem': FilesystemOperationEvent}
+            count = sum(isinstance(item, event_types[channel]) for item in records)
             for item in records[1:]:
                 common = getattr(item, 'common', None)
                 clock = getattr(common, 'boot_ns', getattr(item, 'boot_ns', None))
@@ -139,8 +143,10 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
             if channel == 'success':
                 health = records[-1]
                 reports[channel]['arguments_complete'] = (
-                    context.schema_version == 'ambit.trusted-successful-exec/v0.2'
+                    context.schema_version in {TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02, TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1}
                     and health.argv_read_failures == 0 and health.argv_truncations == 0)
+                if context.schema_version == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1:
+                    reports[channel]['stdout_event_count'] = health.stdout_captured
         except (ValueError, TypeError, KeyError, AttributeError) as exc:
             reports[channel] = dict(status='invalid', error=str(exc))
     channels = capture_channels(profile)

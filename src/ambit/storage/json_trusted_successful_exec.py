@@ -9,6 +9,8 @@ from collections.abc import Iterable
 from typing import Union
 
 from ..schemas.trusted_successful_exec import (
+    SITE_SBATCH_FILENAME,
+    TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1,
     TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01,
     TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02,
     TrustedSuccessfulExecContext,
@@ -16,6 +18,7 @@ from ..schemas.trusted_successful_exec import (
     TrustedSuccessfulExecStatus,
     TrustedSuccessfulExecTerminal,
     TrustedSuccessfulExecValidationError,
+    TrustedSbatchStdout,
 )
 
 
@@ -27,7 +30,11 @@ TrustedSuccessfulExecRecord = Union[
     TrustedSuccessfulExecContext,
     TrustedSuccessfulExecObservation,
     TrustedSuccessfulExecTerminal,
+    TrustedSbatchStdout,
 ]
+_ARGV_FIELDS = {'argv', 'argv_status', 'argv_bytes_total'}
+_E1_FIELDS = {'uid', 'gid', 'session_id', 'session_pid_namespace_inode', 'realtime_min_ns', 'realtime_max_ns'}
+_STDOUT_FIELDS = {'producer_instance_id', 'tgid', 'exec_boot_ns', 'boot_ns', 'bytes_written', 'prefix'}
 
 
 def _encoded_bytes(value: bytes) -> dict[str, str]:
@@ -108,16 +115,25 @@ def _record(value: TrustedSuccessfulExecRecord) -> dict[str, object]:
                 "userspace_write_failures",
             )
         }
+    elif isinstance(value, TrustedSbatchStdout):
+        kind = 'sbatch_stdout'
+        payload = {field: getattr(value, field) for field in _STDOUT_FIELDS}
+        payload['prefix'] = _encoded_bytes(value.prefix)
     else:
         raise TrustedSuccessfulExecCodecError(
             "successful-exec record type is invalid"
         )
-    if value.schema_version == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02:
+    if value.schema_version != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01:
         if isinstance(value, TrustedSuccessfulExecObservation):
             payload.update(argv=_encoded_bytes(value.argv), argv_status=value.argv_status,
                            argv_bytes_total=value.argv_bytes_total)
         elif isinstance(value, TrustedSuccessfulExecTerminal):
             payload.update(argv_read_failures=value.argv_read_failures, argv_truncations=value.argv_truncations)
+    if value.schema_version == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1:
+        if isinstance(value, TrustedSuccessfulExecObservation):
+            payload.update({field: getattr(value, field) for field in _E1_FIELDS})
+        elif isinstance(value, TrustedSuccessfulExecTerminal):
+            payload.update(stdout_captured=value.stdout_captured, stdout_dropped=value.stdout_dropped)
     return {
         "payload": payload,
         "record_kind": kind,
@@ -164,7 +180,8 @@ def decode_trusted_successful_exec_record(
             {"payload", "record_kind", "schema_version"},
         )
         schema = outer['schema_version']
-        if schema not in {TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01, TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02}:
+        if schema not in {TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01, TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02,
+                          TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1}:
             raise ValueError
         kind = outer["record_kind"]
         data = outer["payload"]
@@ -189,10 +206,11 @@ def decode_trusted_successful_exec_record(
                 "device_minor", "exec_pid", "file_mode", "file_size",
                 "filename", "filename_truncated", "inode", "old_pid",
                 "producer_instance_id", "sequence", "tgid",
-            } | ({'argv', 'argv_status', 'argv_bytes_total'} if schema == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02 else set()))
+            } | (_ARGV_FIELDS if schema != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01 else set())
+              | (_E1_FIELDS if schema == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1 else set()))
             value = TrustedSuccessfulExecObservation(
                 schema_version=schema,
-                argv=_decoded_bytes(data['argv']) if schema == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02 else None,
+                argv=_decoded_bytes(data['argv']) if schema != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01 else None,
                 argv_status=data.get('argv_status'), argv_bytes_total=data.get('argv_bytes_total'),
                 producer_instance_id=data["producer_instance_id"],
                 sequence=data["sequence"],
@@ -209,7 +227,11 @@ def decode_trusted_successful_exec_record(
                 file_mode=data["file_mode"],
                 filename=_decoded_bytes(data["filename"]),
                 filename_truncated=data["filename_truncated"],
+                **{field: data.get(field) for field in _E1_FIELDS},
             )
+        elif kind == 'sbatch_stdout' and schema == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1:
+            data = _exact(data, _STDOUT_FIELDS)
+            value = TrustedSbatchStdout(**dict(data, prefix=_decoded_bytes(data['prefix'])))
         elif kind == "terminal":
             data = _exact(data, {
                 "abi_records_rejected", "error_code",
@@ -218,7 +240,8 @@ def decode_trusted_successful_exec_record(
                 "producer_instance_id", "ring_events_submitted",
                 "ring_reservation_failures", "runtime_failures", "status",
                 "userspace_events_received", "userspace_write_failures",
-            } | ({'argv_read_failures', 'argv_truncations'} if schema == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02 else set()))
+            } | ({'argv_read_failures', 'argv_truncations'} if schema != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01 else set())
+              | ({'stdout_captured', 'stdout_dropped'} if schema == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1 else set()))
             value = TrustedSuccessfulExecTerminal(
                 schema_version=schema, argv_read_failures=data.get('argv_read_failures', 0),
                 argv_truncations=data.get('argv_truncations', 0),
@@ -234,6 +257,7 @@ def decode_trusted_successful_exec_record(
                 userspace_write_failures=data["userspace_write_failures"],
                 runtime_failures=data["runtime_failures"],
                 error_code=data["error_code"],
+                stdout_captured=data.get('stdout_captured', 0), stdout_dropped=data.get('stdout_dropped', 0),
             )
         else:
             raise ValueError
@@ -260,7 +284,7 @@ def encode_trusted_successful_exec_stream(
     return b"".join(encode_trusted_successful_exec_record(item) for item in records)
 
 
-def decode_trusted_successful_exec_stream(
+def decode_successful_exec_with_stdout(
     payload: bytes,
 ) -> tuple[TrustedSuccessfulExecRecord, ...]:
     if not isinstance(payload, bytes) or not payload:
@@ -274,7 +298,7 @@ def decode_trusted_successful_exec_stream(
         or not isinstance(records[0], TrustedSuccessfulExecContext)
         or not isinstance(records[-1], TrustedSuccessfulExecTerminal)
         or any(
-            not isinstance(item, TrustedSuccessfulExecObservation)
+            not isinstance(item, (TrustedSuccessfulExecObservation, TrustedSbatchStdout))
             for item in records[1:-1]
         )
     ):
@@ -285,7 +309,11 @@ def decode_trusted_successful_exec_stream(
     terminal = records[-1]
     assert isinstance(context, TrustedSuccessfulExecContext)
     assert isinstance(terminal, TrustedSuccessfulExecTerminal)
-    observations = records[1:-1]
+    observations = [item for item in records[1:-1] if isinstance(item, TrustedSuccessfulExecObservation)]
+    stdout = [item for item in records[1:-1] if isinstance(item, TrustedSbatchStdout)]
+    keys = [(item.tgid, item.exec_boot_ns) for item in stdout]
+    exec_keys = {(item.tgid, item.boot_ns) for item in observations
+                 if item.filename == SITE_SBATCH_FILENAME and not item.filename_truncated}
     sequences = tuple(item.sequence for item in observations)
     boot_times = tuple(item.boot_ns for item in observations)
     if (
@@ -294,9 +322,11 @@ def decode_trusted_successful_exec_stream(
         or terminal.argv_truncations != sum(item.argv_status == 'truncated' for item in observations)
         or terminal.producer_instance_id != context.producer_instance_id
         or terminal.observations_written != len(observations)
+        or terminal.stdout_captured != len(stdout)
+        or len(set(keys)) != len(keys) or not set(keys) <= exec_keys
         or any(
             item.producer_instance_id != context.producer_instance_id
-            for item in observations
+            for item in records[1:-1]
         )
         or sequences != tuple(range(1, len(observations) + 1))
         or boot_times != tuple(sorted(boot_times))
@@ -305,3 +335,8 @@ def decode_trusted_successful_exec_stream(
             "successful-exec stream accounting disagrees"
         )
     return records
+
+
+def decode_trusted_successful_exec_stream(payload: bytes) -> tuple[TrustedSuccessfulExecRecord, ...]:
+    """Verify the complete stream and project it onto the existing exec interface."""
+    return tuple(item for item in decode_successful_exec_with_stdout(payload) if not isinstance(item, TrustedSbatchStdout))

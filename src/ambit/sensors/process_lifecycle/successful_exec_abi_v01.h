@@ -1,7 +1,12 @@
 #ifndef AMBIT_SUCCESSFUL_EXEC_ABI_V01_H
 #define AMBIT_SUCCESSFUL_EXEC_ABI_V01_H
 
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+#define AMBIT_SUCCESSFUL_EXEC_ABI_VERSION 3U
+#define AMBIT_SBATCH_STDOUT_CAPACITY 64U
+#else
 #define AMBIT_SUCCESSFUL_EXEC_ABI_VERSION 2U
+#endif
 #define AMBIT_SUCCESSFUL_EXEC_FILENAME_CAPACITY 512U
 #define AMBIT_SUCCESSFUL_EXEC_ARGV_CAPACITY 1024U
 #define AMBIT_SUCCESSFUL_EXEC_ARGV_COMPLETE 1U
@@ -28,6 +33,10 @@ struct ambit_successful_exec_counters_v01 {
     ambit_success_u64 ring_events_submitted;
     ambit_success_u64 ring_reservation_failures;
     ambit_success_u64 identity_read_failures;
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    ambit_success_u64 stdout_submitted;
+    ambit_success_u64 stdout_dropped;
+#endif
 };
 
 struct ambit_successful_exec_record_v01 {
@@ -54,7 +63,25 @@ struct ambit_successful_exec_record_v01 {
     ambit_success_u32 argv_length;
     ambit_success_u32 argv_status;
     ambit_success_u8 argv[AMBIT_SUCCESSFUL_EXEC_ARGV_CAPACITY];
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    ambit_success_u32 uid;
+    ambit_success_u32 gid;
+    ambit_success_u32 session_id;
+    ambit_success_u32 session_pid_namespace_inode;
+#endif
 };
+
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+struct ambit_sbatch_stdout_record_e1 {
+    ambit_success_u16 abi_version;
+    ambit_success_u16 record_size;
+    ambit_success_u32 tgid;
+    ambit_success_u64 exec_boot_ns;
+    ambit_success_u64 boot_ns;
+    ambit_success_u64 bytes_written;
+    ambit_success_u8 prefix[AMBIT_SBATCH_STDOUT_CAPACITY];
+};
+#endif
 
 static inline int ambit_successful_exec_valid_arguments(
     const struct ambit_successful_exec_record_v01 *record)

@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-12-05 — E1 native submission observation
+
+The E1 fixed controls resolved same-second submissions from one POSIX session using distinct IDs printed by the site `sbatch`. The five S3 reruns passed their science checks and the native child-ancestry recount. Node 4 reported an incomplete network transfer source. The S3 capture retained all delivery terminals. [Stage D results and scope](../../review/isc27_v4/stage_d/summary.md)
+
 ## 2026-12-03 — GR4J archive selection
 
 The paper pipeline reproduced the sealed E912 qualification in two clean offline replays and checked the historical GR4J release. The E331–E350 agent-only cohort is frozen and unstarted. [Release, evidence and first-block command](87_shared_input_ensemble_qualification.md#frozen-three-source-paper-campaign-3-december-2026)

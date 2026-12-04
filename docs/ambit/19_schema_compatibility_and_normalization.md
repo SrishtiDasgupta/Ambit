@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## E1 successful-exec and sbatch output, 5 December 2026
+
+`ambit.trusted-successful-exec/v0.3` adds real UID and GID, a host-visible POSIX session ID and its PID namespace inode, and bounded realtime calibration. Its stream also carries a separate first-write record for the site `sbatch`, linked to an exec by TGID and exec boot timestamp. The stream validator checks linkage, uniqueness and terminal counts. The existing exec-only interface verifies the full stream and returns its exec projection. Pre-E1 readers reject v0.3. The new reader replays v0.1 and v0.2. [Wire design and limits](../../review/isc27_v4/stage_d/e1_design.md)
+
 ## GR4J archive input, 3 December 2026
 
 `ambit.ensemble-archive-input/v1` uses its own snapshot, public inventory and prompt. The application records the chosen source and access outcome in the job archive. `ambit.ensemble-fixed-input-check/v1` verifies the diagnostic controls. The paper publisher and `ambit.ensemble-archive-native-diagnostic/v1` share the ranked-process binding for the forcing-access window. The versioned paper measurement definition adds verified body acquisitions and bytes, local proxy connections and positive receive returns and bytes. The history table keeps these measures separate and links each acquisition to its members. Existing file-only releases keep their original measurement definition. [Measurement definition](ensemble_archive_measurements_v1.json) · [Release and qualification](87_shared_input_ensemble_qualification.md#frozen-three-source-paper-campaign-3-december-2026)

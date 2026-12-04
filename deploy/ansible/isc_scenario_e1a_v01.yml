@@ -13,18 +13,29 @@
     activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + session + "-white-lion-login.json") | from_json }}'
     release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + stage + "-white-lion-login.json") | from_json }}'
     launcher: '{{ (lookup("ansible.builtin.file", playbook_dir + "/noaa_oisst_worker_profiles_fixed_v01.yml") | from_yaml)[0].vars.scoped_launcher }}'
-    control: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/isc_e1a_controls.py", rstrip=false) }}'
+    native_runs: [ambit-worker-profiles-isc-e1-native, ambit-worker-profiles-isc-e1-native-r2]
+    control_path: >-
+      {{ local_root + '/control.py' if run_id in native_runs else
+         playbook_dir + '/../../src/ambit/isc_e1a_controls.py' }}
+    control: '{{ lookup("ansible.builtin.file", control_path, rstrip=false) }}'
+    native_plan: '{{ lookup("ansible.builtin.file", local_root + "/plan.json") | from_json if run_id in native_runs else {} }}'
   tasks:
     - name: Require the reviewed current release and the owned active session
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all == ['white-lion-login']
-          - run_id == 'ambit-worker-profiles-isc-e1a'
+          - >-
+            (run_id == 'ambit-worker-profiles-isc-e1a' and stage == 'obs-stage-20261125-traj-combined-001') or
+            (run_id in native_runs and stage == 'obs-stage-isc-e1-native-001')
           - activation.session_id == session
           - activation.release_id == release.release_id
           - activation.all_hosts_activated | bool
           - activation.activation.rc == 0
           - control | hash('sha256') == isc_e1a_controller_sha256
+          - >-
+            not native_plan or (native_plan.run_id == run_id and native_plan.stage == stage and
+            native_plan.observer_release.hosts[inventory_hostname].release == release.release_id and
+            native_plan.controller_sha256 == isc_e1a_controller_sha256)
     - name: Run the bounded controls as the normal Slurm user
       ansible.builtin.command:
         argv:

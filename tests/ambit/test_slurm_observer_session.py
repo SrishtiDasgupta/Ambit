@@ -132,6 +132,34 @@ def test_scoped_notice_lifetime_covers_a_long_capture(tmp_path):
     assert '"--maximum-seconds" "9000"' in plan['units']['notices']
 
 
+@pytest.mark.parametrize('floor,valid', [(None, True), ('0', True), ('123', True), ('-1', False),
+                                        ('9223372036854775808', False), ('bad', False)])
+def test_storage_readiness_accepts_the_delivery_stream_boundary(monkeypatch, tmp_path, floor, valid):
+    payload = b'configuration bytes'
+    monkeypatch.setattr(driver, 'safe_read', lambda path: payload)
+    prefix = ['/usr/bin/python3.10', '-I', '-S', '-c', 'bootstrap', 'bundle']
+    plan = dict(root=str(tmp_path), commands=dict(capture=prefix))
+    binding = dict(schema_version='ambit.slurm-observer-capture-session/v0.4', collector_pids={})
+    profile = dict(storage=dict(workers=1))
+    argv = prefix + ['src.ambit.observer_delivery_worker', '--configuration',
+                     str(tmp_path / 'capture' / 'storage-delivery-configuration.json'),
+                     '--configuration-sha256', hashlib.sha256(payload).hexdigest(),
+                     '--trusted-uid', '0', '--report', 'report', '--ready-fd', '3']
+    if floor is not None:
+        argv.extend(('--new-streams-after', floor))
+    checkpoint = dict(schema_version='ambit.slurm-observer-capture-ready/v0.1', capture_owner_pid=42,
+        binding_sha256=hashlib.sha256(driver.canonical(binding)).hexdigest(),
+        profile_sha256=hashlib.sha256(driver.canonical(profile)).hexdigest(), measurement_complete=False,
+        recording_readers={}, delivery_workers=[dict(pid=1 << 30, command=argv)])
+    if valid:
+        # A valid command proceeds to verifying the live process, which is absent here.
+        with pytest.raises(FileNotFoundError):
+            driver.verify_storage_ready(plan, dict(capture_profile=profile), binding, checkpoint, 42)
+    else:
+        with pytest.raises(ValueError, match='storage actor stream boundary|storage actor configuration'):
+            driver.verify_storage_ready(plan, dict(capture_profile=profile), binding, checkpoint, 42)
+
+
 @pytest.mark.parametrize('name', ['', '../other', 'a/b', 'x\nExecStart=bad', 'x%H', 'x'*50])
 def test_session_identity_cannot_escape_storage_or_inject_systemd_directives(name):
     with pytest.raises(ValueError):

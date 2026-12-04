@@ -1,0 +1,92 @@
+---
+- name: Copy the reviewed E1 build from White Lion login
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    pickup: '{{ e1_build_path | default("/tmp/ambit-e1-build.i28zvybt") }}'
+    results_root: '{{ playbook_dir }}/../../temp/isc-e1-native-qualification{{ e1_attempt_suffix | default("") }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname == 'white-lion-login'
+          - pickup is match('^/tmp/ambit-e1-build\.[A-Za-z0-9_-]+$')
+          - (e1_attempt_suffix | default('')) is match('^(|-[0-9]{3})$')
+    - ansible.builtin.fetch:
+        src: '{{ pickup }}/{{ item }}'
+        dest: '{{ results_root }}/artifacts/{{ item }}'
+        flat: true
+      loop: [successful_exec_e1, successful_exec_e1.bpf.o]
+
+- name: Qualify E1 using a private cgroup on the five White Lion kernels
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    results_root: '{{ playbook_dir }}/../../temp/isc-e1-native-qualification{{ e1_attempt_suffix | default("") }}'
+    targets: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    artifact_pins:
+      successful_exec_e1: '{{ e1_collector_sha256 | default("6e3cd2c3519a15987868fa51fc5af9bda924af8d7483da4a2d0a629ba05c8e40") }}'
+      successful_exec_e1.bpf.o: '{{ e1_bpf_sha256 | default("9840e8e11f12bed1fc10dfbe9dff79c269faad910b1c96da2cbf4088e1bf7836") }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == targets | sort
+          - artifact_pins.values() | reject('match', '^[0-9a-f]{64}$') | list | length == 0
+    - ansible.builtin.tempfile:
+        state: directory
+        prefix: ambit-e1-qual.
+      register: scope
+    - ansible.builtin.copy:
+        src: '{{ results_root }}/artifacts/{{ item.key }}'
+        dest: '{{ scope.path }}/{{ item.key }}'
+        owner: root
+        group: root
+        mode: '{{ "0555" if item.key == "successful_exec_e1" else "0444" }}'
+      loop: '{{ artifact_pins | dict2items }}'
+    - ansible.builtin.stat:
+        path: '{{ scope.path }}/{{ item.key }}'
+        checksum_algorithm: sha256
+      loop: '{{ artifact_pins | dict2items }}'
+      register: transferred
+    - ansible.builtin.assert:
+        that:
+          - item.stat.isreg and item.stat.uid == 0
+          - item.stat.checksum == item.item.value
+      loop: '{{ transferred.results }}'
+      loop_control:
+        label: '{{ item.item.key }}'
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/isc_e1_qualification_probe.py", rstrip=false) }}'
+          - '{{ scope.path }}'
+          - '{{ inventory_hostname }}'
+        expand_argument_vars: false
+      register: probe
+      failed_when: false
+    - ansible.builtin.find:
+        paths: '{{ scope.path }}'
+        patterns: ['events.jsonl', 'events.jsonl.partial', 'sensor.stderr', 'witness.json']
+        file_type: file
+      register: native_products
+    - ansible.builtin.fetch:
+        src: '{{ item.path }}'
+        dest: '{{ results_root }}/{{ inventory_hostname }}/{{ item.path | basename }}'
+        flat: true
+      loop: '{{ native_products.files }}'
+      loop_control:
+        label: '{{ item.path | basename }}'
+    - ansible.builtin.assert:
+        that:
+          - probe.rc == 0
+          - probe.stdout | length > 0
+          - (probe.stdout | from_json).error is not defined
+          - (probe.stdout | from_json).collector_rc == 0
+        fail_msg: 'Inspect the exported witness and sensor.stderr for {{ inventory_hostname }}.'

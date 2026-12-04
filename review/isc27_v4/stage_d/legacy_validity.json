@@ -1,0 +1,22 @@
+{
+  "byte_identical_replays": {
+    "stage_b": {
+      "answers.json": "93d5bb1e1d4685c8fe6567c40926f15db88b02ba65a888d0cacb78f8b820ed07",
+      "evidence_excerpts.json": "3d816ac0f55c20f40296bc7327a8e9f867c8e18f692b3d9e4293a6a176b9bb37",
+      "runs.json": "b145ea27d24fd7993460b548893250e271f12b216a41c78c48d194241ff245e5"
+    },
+    "stage_c": {
+      "answers.json": "969d6e9bb71d9264f576511aad2dfb2e9d4a607c94b5a8fb81a6377b776e25d5",
+      "evidence_excerpts.json": "d77434238c7a69a892d0513bcb9e07f602b30200054010c9aa70a628e5b57866",
+      "runs.json": "612b64f22d26e1e65f8115341ab467807f04791474a3ea3108d74e2bc9417979"
+    }
+  },
+  "contract_sha256": "8cae0af409436d5071481c5caf749a6f471ca20a25f5a3366b236c4635db30f4",
+  "scenarios": [
+    "S1",
+    "S2",
+    "S2b",
+    "S4"
+  ],
+  "schema": "ambit.isc-e1-legacy-validity/v1"
+}

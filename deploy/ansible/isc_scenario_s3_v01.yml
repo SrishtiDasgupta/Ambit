@@ -13,21 +13,37 @@
     activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + session + "-white-lion-login.json") | from_json }}'
     release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + stage + "-white-lion-login.json") | from_json }}'
     launcher: '{{ (lookup("ansible.builtin.file", playbook_dir + "/noaa_oisst_worker_profiles_fixed_v01.yml") | from_yaml)[0].vars.scoped_launcher }}'
-    control: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/isc_s3_restart_chain.py", rstrip=false) }}'
-    qualification: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../review/isc27_v4/stage_c/e1a_qualification.json") | from_json }}'
+    native: '{{ run_id == "ambit-worker-profiles-isc-s3-e1" }}'
+    control_path: >-
+      {{ local_root + '/control.py' if native else playbook_dir + '/../../src/ambit/isc_s3_restart_chain.py' }}
+    control: '{{ lookup("ansible.builtin.file", control_path, rstrip=false) }}'
+    qualification_path: >-
+      {{ playbook_dir + '/../../review/isc27_v4/' +
+         ('stage_d/e1_live_qualification.json' if native else 'stage_c/e1a_qualification.json') }}
+    qualification_bytes: '{{ lookup("ansible.builtin.file", qualification_path, rstrip=false) }}'
+    qualification: '{{ qualification_bytes | from_json }}'
+    native_plan: '{{ lookup("ansible.builtin.file", local_root + "/plan.json") | from_json if native else {} }}'
     reference: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/ambit-worker-profiles-traj-t001/plan.json") | from_json }}'
   tasks:
     - name: Require the reviewed current release and the owned active session
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all == ['white-lion-login']
-          - run_id == 'ambit-worker-profiles-isc-s3r1'
+          - >-
+            (run_id == 'ambit-worker-profiles-isc-s3r1' and stage == 'obs-stage-20261125-traj-combined-001') or
+            (native and stage == 'obs-stage-isc-e1-native-001')
           - activation.session_id == session
           - activation.release_id == release.release_id
           - activation.all_hosts_activated | bool
           - activation.activation.rc == 0
           - qualification.qualified | bool
           - control | hash('sha256') == isc_s3_controller_sha256
+          - >-
+            not native or (native_plan.run_id == run_id and native_plan.stage == stage and
+            native_plan.observer_release.hosts[inventory_hostname].release == release.release_id and
+            native_plan.controller_sha256 == isc_s3_controller_sha256 and
+            native_plan.e1_live_qualification_sha256 == (qualification_bytes | hash('sha256')) and
+            qualification.contention_verified)
     - name: Run the bounded controls as the normal Slurm user
       ansible.builtin.command:
         argv:

@@ -4,8 +4,12 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 
+from .isc_e1_live_plan import S3
 from .isc_scenario_stage_b_recheck import captures, document
+from .schemas.trusted_successful_exec import TrustedSbatchStdout
+from .storage.json_trusted_successful_exec import decode_successful_exec_with_stdout
 from .study_history_noaa import life_sources
 from .worker_profile_replay import _native_notices, _rank_process_intervals
 
@@ -15,6 +19,12 @@ ROOT = Path("temp/ambit-worker-profiles-isc-s3r1")
 def recount(root: Path = ROOT) -> dict:
     cases = document(root / "ordinary/controller-result.json")["cases"]
     _, data, digests, receipt = captures(root, "white-lion-node4")
+    native = root.name == S3
+    output_by_exec = {}
+    if native:
+        for event in decode_successful_exec_with_stdout(data["success/events.jsonl"]):
+            if isinstance(event, TrustedSbatchStdout):
+                output_by_exec[event.tgid, event.exec_boot_ns] = event
     binding, _, lifecycle, execs = life_sources(data)
     notices = _native_notices(data["notices.jsonl"], "white-lion-node4", binding["boot_id"])
     intervals, _ = _rank_process_intervals(lifecycle, execs, notices)
@@ -48,6 +58,17 @@ def recount(root: Path = ROOT) -> dict:
                              and all(health[source]["status"] == "clean" for source in ("success", "process"))),
                    parent_submission_rank=task, native_sequences=[event.sequence for event in records],
                    native_submit_member_sha256=digests["success/events.jsonl"], accounting_queries_succeeded=account_ok)
+        if native:
+            matching_output = []
+            for event in records:
+                output = output_by_exec.get((event.tgid, event.boot_ns))
+                if output is None or output.bytes_written != len(output.prefix):
+                    continue
+                pattern = re.escape(case["child"].encode("ascii")) + rb"(?:;[A-Za-z0-9._-]+)?\n"
+                if re.fullmatch(pattern, output.prefix) and output.boot_ns <= last:
+                    matching_output.append(event.sequence)
+            row.update(verified=row["verified"] and len(matching_output) == 1,
+                       matching_job_id_write_sequences=matching_output)
         rows.append(row)
     return dict(schema="ambit.isc-s3-independent/v1", rows=rows)
 
@@ -55,7 +76,8 @@ def recount(root: Path = ROOT) -> dict:
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("destination", type=Path)
+    cli.add_argument("--root", type=Path, default=ROOT)
     args = cli.parse_args()
     with args.destination.open("x", encoding="utf-8") as file:
-        json.dump(recount(), file, indent=2, sort_keys=True)
+        json.dump(recount(args.root), file, indent=2, sort_keys=True)
         file.write("\n")

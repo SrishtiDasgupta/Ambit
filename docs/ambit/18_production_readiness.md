@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## E1 submission attribution, 5 December 2026
+
+The E1 exec sensor attached on White Lion login and nodes 4–7. Independent userspace witnesses matched 160 site `sbatch` first writes across the bounded bursts. The live login, in-job and same-second contention controls resolved all five jobs by the printed job ID and agreed with live scheduler records. The S3 fixed rerun used the qualified release. Broader performance claims require the separately authorized overhead comparison. [Native qualification](../../review/isc27_v4/stage_d/native_qualification.json) · [Live controls](../../review/isc27_v4/stage_d/e1_live_qualification.json)
+
 ## GR4J archive input, 3 December 2026
 
 The three-source adapter passed the E912 White Lion qualification on login and node 4. All 11 fixed controls met their expected outcomes. Native replay covered the file-backed and worker-proxy input windows, including both witnessed proxy refusals. The model pilot used four project-backed jobs and passed the independent member and mean checks. The normal paper reader reproduced the sealed qualification and historical GR4J data. The separate E331–E350 agent cohort is frozen and unstarted. Current site custody, assets, queue and storage remain operator preflight checks. [Qualification](87_shared_input_ensemble_qualification.md#e912-qualification-results-3-december-2026) · [Release and operator entry](87_shared_input_ensemble_qualification.md#frozen-three-source-paper-campaign-3-december-2026)

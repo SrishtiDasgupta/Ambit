@@ -1,0 +1,105 @@
+{
+  "rows": [
+    {
+      "accounting_queries_succeeded": true,
+      "child": "15267",
+      "matching_job_id_write_sequences": [
+        238
+      ],
+      "native_sequences": [
+        238
+      ],
+      "native_submit_member_sha256": "780c3f6a9fbb7da377f6987eb2e70bc6de8ddf6191f8fdc058e0d81abb907c48",
+      "parent": "15266",
+      "parent_submission_rank": [
+        15266,
+        1,
+        0
+      ],
+      "run_id": "ambit-worker-profiles-isc-s3-e1/s3-01",
+      "science": "passed",
+      "verified": true
+    },
+    {
+      "accounting_queries_succeeded": true,
+      "child": "15269",
+      "matching_job_id_write_sequences": [
+        357
+      ],
+      "native_sequences": [
+        357
+      ],
+      "native_submit_member_sha256": "780c3f6a9fbb7da377f6987eb2e70bc6de8ddf6191f8fdc058e0d81abb907c48",
+      "parent": "15268",
+      "parent_submission_rank": [
+        15268,
+        1,
+        0
+      ],
+      "run_id": "ambit-worker-profiles-isc-s3-e1/s3-02",
+      "science": "passed",
+      "verified": true
+    },
+    {
+      "accounting_queries_succeeded": true,
+      "child": "15271",
+      "matching_job_id_write_sequences": [
+        475
+      ],
+      "native_sequences": [
+        475
+      ],
+      "native_submit_member_sha256": "780c3f6a9fbb7da377f6987eb2e70bc6de8ddf6191f8fdc058e0d81abb907c48",
+      "parent": "15270",
+      "parent_submission_rank": [
+        15270,
+        1,
+        0
+      ],
+      "run_id": "ambit-worker-profiles-isc-s3-e1/s3-03",
+      "science": "passed",
+      "verified": true
+    },
+    {
+      "accounting_queries_succeeded": true,
+      "child": "15273",
+      "matching_job_id_write_sequences": [
+        592
+      ],
+      "native_sequences": [
+        592
+      ],
+      "native_submit_member_sha256": "780c3f6a9fbb7da377f6987eb2e70bc6de8ddf6191f8fdc058e0d81abb907c48",
+      "parent": "15272",
+      "parent_submission_rank": [
+        15272,
+        1,
+        0
+      ],
+      "run_id": "ambit-worker-profiles-isc-s3-e1/s3-04",
+      "science": "passed",
+      "verified": true
+    },
+    {
+      "accounting_queries_succeeded": true,
+      "child": "15275",
+      "matching_job_id_write_sequences": [
+        712
+      ],
+      "native_sequences": [
+        712
+      ],
+      "native_submit_member_sha256": "780c3f6a9fbb7da377f6987eb2e70bc6de8ddf6191f8fdc058e0d81abb907c48",
+      "parent": "15274",
+      "parent_submission_rank": [
+        15274,
+        1,
+        0
+      ],
+      "run_id": "ambit-worker-profiles-isc-s3-e1/s3-05",
+      "science": "passed",
+      "verified": true
+    }
+  ],
+  "schema": "ambit.isc-s3-independent/v1"
+}

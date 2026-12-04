@@ -21,12 +21,17 @@
 #include <sys/stat.h>
 #include <sys/statfs.h>
 #include <sys/syscall.h>
+#include <time.h>
 #include <unistd.h>
 
 #define AMBIT_SUCCESS_CGROUP_HANDLE_BYTES 8U
 #define AMBIT_SUCCESS_HOST_CAPACITY 256U
 #define AMBIT_SUCCESS_LINE_CAPACITY 4096U
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+#define AMBIT_SUCCESS_SCHEMA "ambit.trusted-successful-exec/v0.3"
+#else
 #define AMBIT_SUCCESS_SCHEMA "ambit.trusted-successful-exec/v0.2"
+#endif
 
 enum collector_exit {
     COLLECTOR_EXIT_CLEAN = 0,
@@ -72,6 +77,13 @@ struct collector {
     ambit_success_u64 abi_records_rejected;
     ambit_success_u64 userspace_write_failures;
     ambit_success_u64 runtime_failures;
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    struct bpf_link *stdout_links[3];
+    ambit_success_u64 stdout_written;
+    ambit_success_u64 initial_offset_min;
+    ambit_success_u64 initial_offset_max;
+    ambit_success_u64 initial_boot_high;
+#endif
     int callback_failed;
 };
 
@@ -533,6 +545,9 @@ static int valid_record(
         || record->inode == 0U
         || record->file_mode == 0U
         || record->filename[record->filename_length] != 0U
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+        || record->session_id == 0U || record->session_pid_namespace_inode == 0U
+#endif
     )
         return 0;
     for (index = 0U; index < sizeof(record->reserved1); ++index) {
@@ -542,6 +557,84 @@ static int valid_record(
     return ambit_successful_exec_valid_arguments(record);
 }
 
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+static int read_clock(clockid_t type, ambit_success_u64 *value)
+{
+    struct timespec time;
+    if (clock_gettime(type, &time) != 0 || time.tv_sec < 0 || time.tv_nsec < 0
+        || time.tv_nsec >= 1000000000L
+        || (ambit_success_u64)time.tv_sec > (UINT64_MAX - (ambit_success_u64)time.tv_nsec) / 1000000000U)
+        return -1;
+    *value = (ambit_success_u64)time.tv_sec * 1000000000U + (ambit_success_u64)time.tv_nsec;
+    return 0;
+}
+
+static int sample_clock(ambit_success_u64 *minimum, ambit_success_u64 *maximum,
+                        ambit_success_u64 *boot_low, ambit_success_u64 *boot_high)
+{
+    ambit_success_u64 real;
+    if (read_clock(CLOCK_BOOTTIME, boot_low) != 0 || read_clock(CLOCK_REALTIME, &real) != 0
+        || read_clock(CLOCK_BOOTTIME, boot_high) != 0 || *boot_high < *boot_low || real < *boot_high)
+        return -1;
+    *minimum = real - *boot_high;
+    *maximum = real - *boot_low;
+    return 0;
+}
+
+static void append_realtime(struct json_builder *builder, const struct collector *collector,
+                            ambit_success_u64 boot_ns)
+{
+    ambit_success_u64 minimum = 0U, maximum = 0U, before, after;
+    int valid = sample_clock(&minimum, &maximum, &before, &after) == 0
+        && collector->initial_boot_high <= boot_ns && boot_ns <= before;
+    if (minimum > collector->initial_offset_min)
+        minimum = collector->initial_offset_min;
+    if (maximum < collector->initial_offset_max)
+        maximum = collector->initial_offset_max;
+    valid = valid && maximum - minimum <= 5000000U && UINT64_MAX - maximum >= boot_ns;
+    append_literal(builder, ",\"realtime_max_ns\":");
+    if (valid)
+        append_u64(builder, boot_ns + maximum);
+    else
+        append_literal(builder, "null");
+    append_literal(builder, ",\"realtime_min_ns\":");
+    if (valid)
+        append_u64(builder, boot_ns + minimum);
+    else
+        append_literal(builder, "null");
+}
+
+static int append_stdout(struct collector *collector, const struct ambit_sbatch_stdout_record_e1 *record)
+{
+    char line[AMBIT_SUCCESS_LINE_CAPACITY];
+    struct json_builder builder = {line, sizeof(line), 0U, 0};
+    size_t length = record->bytes_written > AMBIT_SBATCH_STDOUT_CAPACITY
+        ? AMBIT_SBATCH_STDOUT_CAPACITY : (size_t)record->bytes_written;
+
+    if (record->abi_version != AMBIT_SUCCESSFUL_EXEC_ABI_VERSION || record->record_size != sizeof(*record)
+        || record->tgid == 0U || record->boot_ns < record->exec_boot_ns)
+        return 0; /* Kernel count detects a rejected stdout record. */
+    append_literal(&builder, "{\"payload\":{\"boot_ns\":");
+    append_u64(&builder, record->boot_ns);
+    append_literal(&builder, ",\"bytes_written\":");
+    append_u64(&builder, record->bytes_written);
+    append_literal(&builder, ",\"exec_boot_ns\":");
+    append_u64(&builder, record->exec_boot_ns);
+    append_literal(&builder, ",\"prefix\":");
+    append_base64_byte_object(&builder, record->prefix, length);
+    append_literal(&builder, ",\"producer_instance_id\":");
+    append_json_string(&builder, collector->options->producer_instance_id);
+    append_literal(&builder, ",\"tgid\":");
+    append_u64(&builder, record->tgid);
+    append_literal(&builder, "},\"record_kind\":\"sbatch_stdout\",\"schema_version\":\"" AMBIT_SUCCESS_SCHEMA "\"}\n");
+    if (builder.overflow || write_all(collector->stream_fd, line, builder.length) != 0) {
+        collector->callback_failed = 1;
+        return 1;
+    }
+    collector->stdout_written++;
+    return 0;
+}
+#endif
 
 static int append_observation(
     struct collector *collector,
@@ -589,16 +682,33 @@ static int append_observation(
     );
     append_literal(&builder, ",\"filename_truncated\":");
     append_literal(&builder, record->filename_truncated ? "true" : "false");
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    append_literal(&builder, ",\"gid\":");
+    append_u64(&builder, record->gid);
+#endif
     append_literal(&builder, ",\"inode\":");
     append_u64(&builder, record->inode);
     append_literal(&builder, ",\"old_pid\":");
     append_u64(&builder, record->old_pid);
     append_literal(&builder, ",\"producer_instance_id\":");
     append_json_string(&builder, collector->options->producer_instance_id);
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    append_realtime(&builder, collector, record->boot_ns);
+#endif
     append_literal(&builder, ",\"sequence\":");
     append_u64(&builder, collector->next_sequence);
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    append_literal(&builder, ",\"session_id\":");
+    append_u64(&builder, record->session_id);
+    append_literal(&builder, ",\"session_pid_namespace_inode\":");
+    append_u64(&builder, record->session_pid_namespace_inode);
+#endif
     append_literal(&builder, ",\"tgid\":");
     append_u64(&builder, record->tgid);
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    append_literal(&builder, ",\"uid\":");
+    append_u64(&builder, record->uid);
+#endif
     append_literal(
         &builder,
         "},\"record_kind\":\"observation\",\"schema_version\":\""
@@ -621,6 +731,10 @@ static int receive_record(void *opaque, void *data, size_t size)
     struct collector *collector = opaque;
     const struct ambit_successful_exec_record_v01 *record = data;
 
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    if (size == sizeof(struct ambit_sbatch_stdout_record_e1))
+        return append_stdout(collector, data);
+#endif
     collector->userspace_events_received++;
     if (!valid_record(record, size)) {
         collector->abi_records_rejected++;
@@ -693,6 +807,22 @@ static int start_runtime(struct collector *collector)
         collector->link = NULL;
         return -1;
     }
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    {
+        const char *names[] = {"on_sbatch_write_enter", "on_sbatch_write_exit", "on_sbatch_process_exit"};
+        const char *probes[] = {"sys_enter", "sys_exit", "sched_process_exit"};
+        for (size_t index = 0U; index < sizeof(names) / sizeof(*names); ++index) {
+            program = bpf_object__find_program_by_name(object, names[index]);
+            if (program == NULL)
+                return -1;
+            collector->stdout_links[index] = bpf_program__attach_raw_tracepoint(program, probes[index]);
+            if (libbpf_get_error(collector->stdout_links[index]) != 0) {
+                collector->stdout_links[index] = NULL;
+                return -1;
+            }
+        }
+    }
+#endif
     memset(&config, 0, sizeof(config));
     config.target_cgroup_id = collector->target_cgroup_id;
     config.scope_match = collector->options->scope_match;
@@ -736,12 +866,26 @@ static int aggregate_counters(
         ADD_COUNTER(ring_events_submitted);
         ADD_COUNTER(ring_reservation_failures);
         ADD_COUNTER(identity_read_failures);
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+        ADD_COUNTER(stdout_submitted);
+        ADD_COUNTER(stdout_dropped);
+#endif
 #undef ADD_COUNTER
     }
     free(per_cpu);
     return 0;
 }
 
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+static ambit_success_u64 stdout_losses(const struct collector *collector,
+                const struct ambit_successful_exec_counters_v01 *kernel)
+{
+    const ambit_success_u64 gap = kernel->stdout_submitted > collector->stdout_written
+        ? kernel->stdout_submitted - collector->stdout_written
+        : collector->stdout_written - kernel->stdout_submitted;
+    return UINT64_MAX - kernel->stdout_dropped < gap ? UINT64_MAX : kernel->stdout_dropped + gap;
+}
+#endif
 
 static int append_terminal(
     struct collector *collector,
@@ -780,6 +924,12 @@ static int append_terminal(
     append_u64(&builder, collector->runtime_failures);
     append_literal(&builder, ",\"status\":");
     append_json_string(&builder, clean ? "stopped" : "failed");
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    append_literal(&builder, ",\"stdout_captured\":");
+    append_u64(&builder, collector->stdout_written);
+    append_literal(&builder, ",\"stdout_dropped\":");
+    append_u64(&builder, stdout_losses(collector, kernel));
+#endif
     append_literal(&builder, ",\"userspace_events_received\":");
     append_u64(&builder, collector->userspace_events_received);
     append_literal(&builder, ",\"userspace_write_failures\":");
@@ -806,10 +956,25 @@ static int append_terminal(
 }
 
 
+static void detach(struct collector *collector)
+{
+    if (collector->link != NULL) {
+        bpf_link__destroy(collector->link);
+        collector->link = NULL;
+    }
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    for (size_t index = 0U; index < sizeof(collector->stdout_links) / sizeof(*collector->stdout_links); ++index) {
+        if (collector->stdout_links[index] != NULL) {
+            bpf_link__destroy(collector->stdout_links[index]);
+            collector->stdout_links[index] = NULL;
+        }
+    }
+#endif
+}
+
 static void release(struct collector *collector)
 {
-    if (collector->link != NULL)
-        bpf_link__destroy(collector->link);
+    detach(collector);
     if (collector->ring != NULL)
         ring_buffer__free(collector->ring);
     ambit_process_bpf_unload_v01(&collector->load);
@@ -889,6 +1054,10 @@ static const char *failure_code(
         return "abi-record-rejected";
     if (collector->userspace_write_failures != 0U)
         return "userspace-write-failure";
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    if (stdout_losses(collector, kernel) != 0U)
+        return "sbatch-stdout-loss";
+#endif
     if (
         kernel->kernel_events_observed
             != kernel->ring_events_submitted
@@ -935,6 +1104,14 @@ int main(int argc, char **argv)
     collector.config_map_fd = -1;
     collector.counters_map_fd = -1;
     collector.next_sequence = 1U;
+#ifdef AMBIT_SUCCESSFUL_EXEC_E1
+    {
+        ambit_success_u64 boot_low;
+        if (sample_clock(&collector.initial_offset_min, &collector.initial_offset_max,
+                         &boot_low, &collector.initial_boot_high) != 0)
+            goto done;
+    }
+#endif
     if (
         open_sources(&collector) != 0
         || append_context(&collector) != 0
@@ -963,10 +1140,7 @@ int main(int argc, char **argv)
         ) != 0
     )
         collector.runtime_failures++;
-    if (collector.link != NULL) {
-        bpf_link__destroy(collector.link);
-        collector.link = NULL;
-    }
+    detach(&collector);
     do {
         consumed = ring_buffer__consume(collector.ring);
     } while (consumed > 0 && !collector.callback_failed);

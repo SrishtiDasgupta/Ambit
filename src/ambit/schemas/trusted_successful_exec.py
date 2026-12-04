@@ -10,8 +10,11 @@ from dataclasses import dataclass
 
 TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01 = "ambit.trusted-successful-exec/v0.1"
 TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02 = "ambit.trusted-successful-exec/v0.2"
+TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1 = "ambit.trusted-successful-exec/v0.3"
 SUCCESSFUL_EXEC_ARGV_CAPACITY = 1024
-_SCHEMAS = {TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01, TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02}
+_SCHEMAS = {TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01, TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V02,
+            TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1}
+SITE_SBATCH_FILENAME = b"/usr/bin/sbatch"
 _MAX_U64 = (1 << 64) - 1
 _MAX_U32 = (1 << 32) - 1
 _TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
@@ -116,6 +119,12 @@ class TrustedSuccessfulExecObservation:
     argv: bytes | None = None
     argv_status: str | None = None
     argv_bytes_total: int | None = None
+    uid: int | None = None
+    gid: int | None = None
+    session_id: int | None = None
+    session_pid_namespace_inode: int | None = None
+    realtime_min_ns: int | None = None
+    realtime_max_ns: int | None = None
 
     @property
     def observed_argv(self) -> tuple[bytes, ...] | None:
@@ -146,6 +155,18 @@ class TrustedSuccessfulExecObservation:
             if not valid:
                 raise TrustedSuccessfulExecValidationError('argument capture status disagrees')
         _text(self.producer_instance_id, "producer_instance_id")
+        identity = (self.uid, self.gid, self.session_id, self.session_pid_namespace_inode)
+        bounds = (self.realtime_min_ns, self.realtime_max_ns)
+        if self.schema_version == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1:
+            for name, value in zip(('uid', 'gid', 'session_id', 'session_pid_namespace_inode'), identity, strict=True):
+                _integer(value, name, maximum=_MAX_U32, zero=name in {'uid', 'gid'})
+            if bounds != (None, None):
+                _integer(self.realtime_min_ns, 'realtime_min_ns')
+                _integer(self.realtime_max_ns, 'realtime_max_ns')
+                if self.realtime_min_ns > self.realtime_max_ns:
+                    raise TrustedSuccessfulExecValidationError('realtime interval is reversed')
+        elif any(value is not None for value in (*identity, *bounds)):
+            raise TrustedSuccessfulExecValidationError('legacy successful exec has no E1 fields')
         for value, field, zero in (
             (self.sequence, "sequence", False),
             (self.boot_ns, "boot_ns", True),
@@ -190,6 +211,27 @@ class TrustedSuccessfulExecObservation:
 
 
 @dataclass(frozen=True)
+class TrustedSbatchStdout:
+    producer_instance_id: str
+    tgid: int
+    exec_boot_ns: int
+    boot_ns: int
+    bytes_written: int
+    prefix: bytes
+    schema_version: str = TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1
+
+    def __post_init__(self) -> None:
+        _text(self.producer_instance_id, 'producer_instance_id')
+        _integer(self.tgid, 'tgid', maximum=_MAX_U32)
+        _integer(self.exec_boot_ns, 'exec_boot_ns', zero=True)
+        _integer(self.boot_ns, 'boot_ns', zero=True)
+        _integer(self.bytes_written, 'bytes_written', zero=True)
+        if (self.schema_version != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1 or self.boot_ns < self.exec_boot_ns
+                or not isinstance(self.prefix, bytes) or len(self.prefix) != min(64, self.bytes_written)):
+            raise TrustedSuccessfulExecValidationError('invalid limited sbatch stdout record')
+
+
+@dataclass(frozen=True)
 class TrustedSuccessfulExecTerminal:
     producer_instance_id: str
     status: TrustedSuccessfulExecStatus
@@ -206,12 +248,18 @@ class TrustedSuccessfulExecTerminal:
     schema_version: str = TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01
     argv_read_failures: int = 0
     argv_truncations: int = 0
+    stdout_captured: int = 0
+    stdout_dropped: int = 0
 
     def __post_init__(self) -> None:
         if self.schema_version not in _SCHEMAS:
             raise TrustedSuccessfulExecValidationError('unsupported successful-exec schema')
         _integer(self.argv_read_failures, 'argv_read_failures', zero=True)
         _integer(self.argv_truncations, 'argv_truncations', zero=True)
+        _integer(self.stdout_captured, 'stdout_captured', zero=True)
+        _integer(self.stdout_dropped, 'stdout_dropped', zero=True)
+        if self.schema_version != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1 and (self.stdout_captured or self.stdout_dropped):
+            raise TrustedSuccessfulExecValidationError('legacy successful exec has no stdout accounting')
         if (self.schema_version == TRUSTED_SUCCESSFUL_EXEC_SCHEMA_V01
                 and (self.argv_read_failures or self.argv_truncations)):
             raise TrustedSuccessfulExecValidationError('v0.1 does not contain argument accounting')
@@ -254,6 +302,7 @@ class TrustedSuccessfulExecTerminal:
             and self.abi_records_rejected == 0
             and self.userspace_write_failures == 0
             and self.runtime_failures == 0
+            and self.stdout_dropped == 0
         )
         if clean:
             if (

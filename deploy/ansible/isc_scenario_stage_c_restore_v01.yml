@@ -20,7 +20,7 @@
   tasks:
     - ansible.builtin.assert:
         that:
-          - campaign_observer_run in ['ambit-worker-profiles-isc-s4','ambit-worker-profiles-isc-s2b','ambit-worker-profiles-isc-e1a','ambit-worker-profiles-isc-s3','ambit-worker-profiles-isc-s3r1']
+          - campaign_observer_run in ['ambit-worker-profiles-isc-s4','ambit-worker-profiles-isc-s2b','ambit-worker-profiles-isc-e1a','ambit-worker-profiles-isc-s3','ambit-worker-profiles-isc-s3r1','ambit-worker-profiles-isc-e1-native','ambit-worker-profiles-isc-e1-native-r2','ambit-worker-profiles-isc-s3-e1']
           - plan.run_id == campaign_observer_run
           - target.schema == 'ambit.campaign-observer-release/v1'
           - ansible_play_hosts_all | sort == target.hosts.keys() | list | sort

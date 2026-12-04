@@ -1,0 +1,100 @@
+---
+- name: Stage the witnessed E1 exec pair and compatible runtime without activation
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  become_user: root
+  any_errors_fatal: true
+  vars:
+    local_temp: '{{ playbook_dir }}/../../temp'
+    stage: obs-stage-isc-e1-native-001
+    base: '{{ lookup("ansible.builtin.file", local_temp + "/obs-stage-20261125-traj-combined-001-" + inventory_hostname + ".json") | from_json }}'
+    report: '{{ local_temp }}/{{ stage }}-{{ inventory_hostname }}.json'
+    qualification: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../review/isc27_v4/stage_d/native_qualification.json") | from_json }}'
+    replacements:
+      runtime.pyz: '{{ local_temp }}/{{ stage }}/runtime.pyz'
+      successful_exec_bpf: '{{ local_temp }}/isc-e1-native-qualification-004/artifacts/successful_exec_e1.bpf.o'
+      successful_exec_collector: '{{ local_temp }}/isc-e1-native-qualification-004/artifacts/successful_exec_e1'
+    replacement_pins:
+      runtime.pyz: '{{ e1_runtime_sha256 }}'
+      successful_exec_bpf: '{{ qualification.artifact_sha256["successful_exec_e1.bpf.o"] }}'
+      successful_exec_collector: '{{ qualification.artifact_sha256.successful_exec_e1 }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == (qualification.hosts | map(attribute='host') | sort)
+          - qualification.hosts | rejectattr('passed') | list | length == 0
+          - base.release_id is match('^[0-9a-f]{64}$')
+          - replacement_pins.values() | reject('match', '^[0-9a-f]{64}$') | list | length == 0
+    - ansible.builtin.stat:
+        path: '{{ report }}'
+        follow: false
+      delegate_to: localhost
+      become: false
+      register: existing
+    - ansible.builtin.assert:
+        that: [not existing.stat.exists]
+    - ansible.builtin.tempfile:
+        path: /var/lib/ambit/deployment/slurm-observer
+        state: directory
+        prefix: '{{ stage }}.'
+      register: incoming
+    - ansible.builtin.copy:
+        src: '{{ item.value }}'
+        dest: '{{ incoming.path }}/{{ item.key }}'
+        owner: root
+        group: root
+        mode: '0444'
+        force: false
+      loop: '{{ replacements | dict2items }}'
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            from hashlib import sha256
+            import json, os, sys
+            from pathlib import Path
+            incoming, host, baseline, new_pins = sys.argv[1:]
+            incoming, baseline, new_pins = Path(incoming), json.loads(baseline), json.loads(new_pins)
+            if os.uname().nodename != host:
+                raise ValueError('staging host differs from inventory')
+            if sha256((incoming / 'runtime.pyz').read_bytes()).hexdigest() != new_pins['runtime.pyz']:
+                raise ValueError('staged E1 runtime digest differs')
+            sys.path.insert(0, str(incoming / 'runtime.pyz'))
+            from src.ambit.slurm_observer_release import ARTIFACTS, _BASE, _file, stage_release, verify_release
+            previous = _BASE / baseline['release_id']
+            if verify_release(previous) != baseline or not set(new_pins) <= set(ARTIFACTS):
+                raise ValueError('installed observer release differs from the baseline receipt')
+            for role in ARTIFACTS:
+                if role not in new_pins:
+                    with (incoming / role).open('xb') as target:
+                        target.write(_file(previous / role, 0, read=True))
+                    (incoming / role).chmod(0o444)
+            profile = baseline['capture_profile']
+            candidate = stage_release(
+                incoming, _BASE, baseline['artifacts'] | new_pins,
+                storage_policy=profile.get('storage'),
+                filesystem_ring_capacity_bytes=profile.get('filesystem_ring_capacity_bytes'),
+                recording_policy=profile.get('recording_policy'), maximum_seconds=profile['maximum_seconds'],
+                unix_socket_path_context=profile.get('unix_socket_path_context', False),
+                filesystem_capture_cgroup=profile.get('filesystem_capture_cgroup'),
+                source_selection=profile.get('source_selection'),
+            )
+            print(json.dumps(candidate))
+          - '{{ incoming.path }}'
+          - '{{ inventory_hostname }}'
+          - '{{ base | to_json }}'
+          - '{{ replacement_pins | to_json }}'
+        expand_argument_vars: false
+      register: candidate
+    - ansible.builtin.copy:
+        content: '{{ candidate.stdout | from_json | to_nice_json }}'
+        dest: '{{ report }}'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

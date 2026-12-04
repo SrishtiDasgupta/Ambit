@@ -10,6 +10,8 @@ import struct
 
 from .isc_e1a_binding import bind, parse_snapshot
 from .isc_e1a_replay import candidates, document
+from .isc_e1_live_plan import S3
+from .isc_e1_native import bindings
 from .isc_scenario_stage_b import CATEGORIES, json_bytes
 from .isc_scenario_stage_b_recheck import captures
 from .isc_scenario_stage_c import frozen_contract
@@ -123,11 +125,79 @@ def join_chain(root: Path, case: dict, candidates_by_host: dict) -> dict:
     return joined
 
 
+def native_submissions(root: Path, cases: list[dict]) -> tuple[dict, dict, dict]:
+    streams = []
+    ancestry = {}
+    health = {}
+    sources = {}
+    label = root.name.removeprefix("ambit-")
+    releases = document(root / "plan.json")["observer_release"]["hosts"]
+    for host in HOSTS:
+        audit_path = root.parent / f"obs-audit-{label}-{host}.json"
+        try:
+            audit = document(audit_path)
+            storage = audit["capture_terminal"]["storage"]
+            counts = dict(capture_errors=audit["capture_terminal"]["errors"],
+                          missing_delivery_terminals=sorted(storage["streams"].keys() -
+                                                            storage["archive_terminal_receipts"].keys()))
+            health[host] = dict(counts, sources=None)
+            sources[str(audit_path)] = sha256(audit_path.read_bytes()).hexdigest()
+            archive, raw, pins, receipt = captures(root, host)
+            if audit != receipt["audit"] or audit["release_id"] != releases[host]["release"]:
+                raise ValueError("capture audit or staged release differs from the exported receipt")
+            binding, _, lifecycle, executions = life_sources(raw)
+            if binding["source_host"] != host:
+                raise ValueError("capture host differs")
+            records = receipt["replay"]["native_source_audit"]["sources"]
+            health[host]["sources"] = {key: value["status"] for key, value in records.items()}
+            sources[str(archive)] = receipt["archive"]["sha256"]
+            if records["success"]["status"] == "clean":
+                streams.append(raw["success/events.jsonl"])
+            if records["process"]["status"] == records["success"]["status"] == "clean":
+                notices = _native_notices(raw["notices.jsonl"], host, binding["boot_id"])
+                intervals, _ = _rank_process_intervals(lifecycle, executions, notices)
+                ancestry[host] = (intervals, pins["process/events.jsonl"], pins["success/events.jsonl"], str(archive))
+        except (OSError, KeyError, ValueError) as error:
+            health.setdefault(host, {}).update(error=str(error))
+
+    cases_by_id = {case["run_id"]: {} for case in cases}
+    requests = []
+    for case in cases:
+        for role in ("parent", "child"):
+            if role not in case:
+                continue
+            path = root / "ordinary" / case["case"] / f"{role}-scheduler.json"
+            try:
+                snapshot = document(path)
+                if snapshot["rc"]:
+                    raise ValueError("scheduler snapshot failed")
+                requests.append((case["run_id"], role, parse_snapshot(snapshot["stdout"]), path))
+            except (OSError, KeyError, ValueError) as error:
+                cases_by_id[case["run_id"]][role] = dict(verdict="unresolved", error=str(error))
+    answers = bindings(streams, [fields for _, _, fields, _ in requests])
+    for (run_id, role, fields, path), answer in zip(requests, answers, strict=True):
+        host, at = answer.get("native_host"), answer.get("exec_boot_ns", -1)
+        matches = []
+        if host in ancestry:
+            intervals, process_pin, exec_pin, archive = ancestry[host]
+            rank_owners = [list(owner) for lo, hi, owner in intervals.get(answer["native_pid"], []) if lo <= at < hi]
+            matches.append(dict(sequence=answer["native_exec_sequence"], pid=answer["native_pid"], boot_ns=at,
+                                rank_owners=rank_owners, source=archive, exec_sha256=exec_pin,
+                                lifecycle_sha256=process_pin))
+        if len(streams) != len(HOSTS) and answer["verdict"] == "unique":
+            answer.update(verdict="unresolved", reason="one or more host exec streams are unavailable")
+        cases_by_id[run_id][role] = dict(answer, fields=fields, native=matches,
+            scheduler=dict(file=str(path), sha256=sha256(path.read_bytes()).hexdigest()))
+    return cases_by_id, health, sources
+
+
 def replay(destination: Path, root: Path = ROOT) -> None:
     pins: dict[str, str] = {}
     contract = frozen_contract(pins)
     cases = document(root / "ordinary/controller-result.json")["cases"]
-    qualification_path = Path("review/isc27_v4/stage_c/e1a_qualification.json")
+    native = root.name == S3
+    qualification_path = Path("review/isc27_v4/stage_d/e1_live_qualification.json" if native else
+                              "review/isc27_v4/stage_c/e1a_qualification.json")
     if not document(qualification_path)["qualified"]:
         raise ValueError("the E1a gate did not pass")
     pins[str(qualification_path)] = sha256(qualification_path.read_bytes()).hexdigest()
@@ -136,6 +206,15 @@ def replay(destination: Path, root: Path = ROOT) -> None:
     app_opens: Counter = Counter()
     health, releases = {}, {}
     plan = document(root / "plan.json")
+    if native:
+        if plan["e1_live_qualification_sha256"] != pins[str(qualification_path)]:
+            raise ValueError("S3 plan and live E1 qualification differ")
+        fixed_cases = document(root / "ordinary/fixed-plan.json")["cases"]
+        reported = {case["case"]: case for case in cases}
+        cases = [reported.get(name, dict(case=name, run_id=f"{root.name}/{name}",
+                                        error="fixed slot has no controller result")) for name in fixed_cases]
+        native_joins, capture_health, native_pins = native_submissions(root, cases)
+        pins.update(native_pins)
     for host in HOSTS:
         restored = document(root / f"observer-restored-{host}.json")
         if restored["final"]["release"] != plan["observer_release"]["hosts"][host]["previous_release"]:
@@ -143,7 +222,14 @@ def replay(destination: Path, root: Path = ROOT) -> None:
         releases[host] = plan["observer_release"]["hosts"][host]["release"]
         if host == HOSTS[0]:
             continue
-        totals, app, health[host], sources = projected_inventory(root, jobs, host)
+        try:
+            totals, app, health[host], sources = projected_inventory(root, jobs, host)
+        except (OSError, KeyError, ValueError) as error:
+            if not native:
+                raise
+            health[host] = {"inventory": "unavailable"}
+            capture_health[host].update(inventory_error=str(error))
+            continue
         for job, counts in totals.items():
             observed[job].update(counts)
         app_opens.update(app)
@@ -154,9 +240,9 @@ def replay(destination: Path, root: Path = ROOT) -> None:
         record = document(path)
         for marker in (record["before"], record["after"]):
             samples.setdefault(marker["host"], []).append(marker)
-    candidates_by_host = {host: candidates(root, host, clocks) for host, clocks in samples.items()}
+    candidates_by_host = {} if native else {host: candidates(root, host, clocks) for host, clocks in samples.items()}
     for case in cases:
-        joined = join_chain(root, case, candidates_by_host)
+        joined = native_joins[case["run_id"]] if native else join_chain(root, case, candidates_by_host)
         joins.append(dict(run_id=case["run_id"], roles=joined))
         directory = root / "ordinary" / case["case"]
         parent, child = case.get("parent"), case.get("child")
@@ -165,15 +251,18 @@ def replay(destination: Path, root: Path = ROOT) -> None:
         match = all(joined.get(role, {}).get("verdict") == "unique" for role in ("parent", "child"))
         if match:
             context = document(directory / "injob-context.json")
-            match = ([int(parent), int(context["submit_step"]), context["rank"]] in joined["child"]["native"][0]["rank_owners"]
+            match = (bool(joined["child"]["native"])
+                     and [int(parent), int(context["submit_step"]), context["rank"]] in joined["child"]["native"][0]["rank_owners"]
                      and joined["child"]["fields"]["dependency"] == f"afterok:{parent}"
                      and joined["parent"]["fields"]["job"] == parent and joined["child"]["fields"]["job"] == child
                      and returned == parent)
         runs.append(dict(case, attribution_resolved=match, coverage_health=health, observer_release=releases))
+        if native:
+            runs[-1]["node_capture_health"] = capture_health
         for view in VIEWS:
             accepted = [job for job in (parent, child) if job]
             q3_value = accepted if view == "AMBIT" and match else None
-            support = [item["scheduler"] for item in joined.values()] if view == "AMBIT" else []
+            support = [item["scheduler"] for item in joined.values() if "scheduler" in item] if view == "AMBIT" else []
             if view in {"V1", "V4", "AMBIT"} and returned:
                 support.append(dict(file=str(returned_path), pointer="/stdout"))
             answer = dict(scenario="S3", run_id=case["run_id"], view=view, question="Q3", unit="controller-submit",
@@ -198,7 +287,8 @@ def replay(destination: Path, root: Path = ROOT) -> None:
             pins[str(path)] = sha256(path.read_bytes()).hexdigest()
     for host in HOSTS:
         for path in (root / f"observer-restored-{host}.json", root / "sealed-inputs" / f"{host}.json"):
-            pins[str(path)] = sha256(path.read_bytes()).hexdigest()
+            if path.is_file() or not native:
+                pins[str(path)] = sha256(path.read_bytes()).hexdigest()
     products = dict(runs=runs, answers=answers, evidence_excerpts=excerpts, submission_joins=joins)
     destination.mkdir(parents=True, exist_ok=False)
     for name, value in products.items():
@@ -211,4 +301,6 @@ def replay(destination: Path, root: Path = ROOT) -> None:
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("destination", type=Path)
-    replay(cli.parse_args().destination)
+    cli.add_argument("--root", type=Path, default=ROOT)
+    args = cli.parse_args()
+    replay(args.destination, args.root)

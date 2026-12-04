@@ -1,0 +1,81 @@
+{
+  "hosts": [
+    {
+      "host": "white-lion-login",
+      "jobs_submitted": 0,
+      "readiness_error": "storage actor configuration disagrees",
+      "receipt_sha256": "c45a40689b607472d8b259fa07c94f4e6d7598012f5d41fb46becd4219f3d775",
+      "release": "9ad338ee3485296fa5f8fdfccf02075b7fd3fdb2244f6f91ee0da72b9b99b113",
+      "rollback": {
+        "evidence_retained": true,
+        "operator_driver_sha256": "61f30842e4078e8d207ed9f289a002fa4a931ff066c2c3f24438abba02ef16b1",
+        "restored": true,
+        "session_id": "obs-live-worker-profiles-isc-e1-native",
+        "verification": "owned-observers-stopped",
+        "workload_signals_sent": 0
+      }
+    },
+    {
+      "host": "white-lion-node4",
+      "jobs_submitted": 0,
+      "readiness_error": "storage actor configuration disagrees",
+      "receipt_sha256": "289e3d6cb7da77ef3dd6e4f8941d374a2189960ae94257f79367d57c80345648",
+      "release": "0bb56cfeb289359e709f46f1b94862232137bffda0a17ce924b366bd236c299f",
+      "rollback": {
+        "evidence_retained": true,
+        "operator_driver_sha256": "61f30842e4078e8d207ed9f289a002fa4a931ff066c2c3f24438abba02ef16b1",
+        "restored": true,
+        "session_id": "obs-live-worker-profiles-isc-e1-native",
+        "verification": "owned-observers-stopped",
+        "workload_signals_sent": 0
+      }
+    },
+    {
+      "host": "white-lion-node5",
+      "jobs_submitted": 0,
+      "readiness_error": "storage actor configuration disagrees",
+      "receipt_sha256": "d38dbb9e53e3714628ea697520fc1c3585de62515c0374683caecabec676a4b0",
+      "release": "a0685977f897166120c15e9e0f9fcd61f103597b03bbafe50d8e1ff3528dca37",
+      "rollback": {
+        "evidence_retained": true,
+        "operator_driver_sha256": "61f30842e4078e8d207ed9f289a002fa4a931ff066c2c3f24438abba02ef16b1",
+        "restored": true,
+        "session_id": "obs-live-worker-profiles-isc-e1-native",
+        "verification": "owned-observers-stopped",
+        "workload_signals_sent": 0
+      }
+    },
+    {
+      "host": "white-lion-node6",
+      "jobs_submitted": 0,
+      "readiness_error": "storage actor configuration disagrees",
+      "receipt_sha256": "1bf205f0574b6d19a90670d646eb71d8a75dcc6653ef8cd1d2d58926388847ed",
+      "release": "912cfb8a0dd5ece188b6e06eaf3c81f4e3d5e10a5866dd8caaf7469309005baa",
+      "rollback": {
+        "evidence_retained": true,
+        "operator_driver_sha256": "61f30842e4078e8d207ed9f289a002fa4a931ff066c2c3f24438abba02ef16b1",
+        "restored": true,
+        "session_id": "obs-live-worker-profiles-isc-e1-native",
+        "verification": "owned-observers-stopped",
+        "workload_signals_sent": 0
+      }
+    },
+    {
+      "host": "white-lion-node7",
+      "jobs_submitted": 0,
+      "readiness_error": "storage actor configuration disagrees",
+      "receipt_sha256": "a66aae7b570a56dc46e5928c989e94be9453511f8c6be1ac20216b446501dd82",
+      "release": "ef348526abf1d81afec2a06e56d09f653a9ff88ce1872c21c780adcf61977a16",
+      "rollback": {
+        "evidence_retained": true,
+        "operator_driver_sha256": "61f30842e4078e8d207ed9f289a002fa4a931ff066c2c3f24438abba02ef16b1",
+        "restored": true,
+        "session_id": "obs-live-worker-profiles-isc-e1-native",
+        "verification": "owned-observers-stopped",
+        "workload_signals_sent": 0
+      }
+    }
+  ],
+  "session_id": "obs-live-worker-profiles-isc-e1-native",
+  "stage_activated": false
+}

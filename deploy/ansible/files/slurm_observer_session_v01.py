@@ -290,6 +290,11 @@ def verify_storage_ready(plan: dict, release: dict, binding: dict, checkpoint: d
         expected |= {'--record-fd', '--ready-fd'} if 'recording_worker' in module else {'--report'}
         if 'delivery_worker' in module and '--ready-fd' in options:
             expected.add('--ready-fd')
+        if 'delivery_worker' in module and '--new-streams-after' in options:
+            expected.add('--new-streams-after')
+            boundary = options['--new-streams-after']
+            if not re.fullmatch(r'(?:0|[1-9][0-9]{0,18})', boundary) or int(boundary) >= 2**63:
+                raise ValueError('invalid storage actor stream boundary')
         recording = profile.get('recording_policy')
         if ('recording_worker' in module and configuration.parent.name == 'filesystem'
                 and recording is not None and recording['filesystem_prefetch_bytes'] == 0):
