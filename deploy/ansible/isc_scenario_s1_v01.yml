@@ -1,0 +1,90 @@
+---
+- name: Run the fixed NOAA silent-fallback qualification and repetitions
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    run_id: ambit-worker-profiles-isc-s1
+    run_root: '/nfshome/user_srishti/{{ run_id }}'
+    local_root: '{{ playbook_dir }}/../../temp/{{ run_id }}'
+    stage: obs-stage-20261125-traj-combined-001
+    session: obs-live-worker-profiles-isc-s1
+    activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + session + "-white-lion-login.json") | from_json }}'
+    release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + stage + "-white-lion-login.json") | from_json }}'
+    legacy_play: '{{ (lookup("ansible.builtin.file", playbook_dir + "/noaa_oisst_worker_profiles_fixed_v01.yml") | from_yaml)[0].vars }}'
+    host_reference: '{{ lookup("ansible.builtin.file",playbook_dir + "/../../temp/noaa-worker-profile-preflight-white-lion-login.json") | from_json }}'
+    pilot: '{{ lookup("ansible.builtin.file",playbook_dir + "/../../temp/ambit-oisst-20261120t205347z/workload-reports.json") | from_json }}'
+    control: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/isc_noaa_silent_fallback.py", rstrip=false) }}'
+    sources:
+      worker.py: '{{ control }}'
+      workflow.py: '{{ lookup("ansible.builtin.file",playbook_dir + "/../../src/ambit/isc_noaa_oisst_workflow.py",rstrip=false) }}'
+      profile.py: '{{ lookup("ansible.builtin.file",playbook_dir + "/../../src/ambit/worker_execution_profiles.py",rstrip=false) }}'
+      mount_probe.py: '{{ lookup("ansible.builtin.file",playbook_dir + "/files/lammps_profile_worker_v01.py",rstrip=false) }}'
+      worker_policy.py: '{{ lookup("ansible.builtin.file",playbook_dir + "/files/common_worker_policy_v04.py",rstrip=false) }}'
+    fixed_driver: '{{ lookup("ansible.builtin.file",playbook_dir + "/files/noaa_oisst_worker_profiles_fixed_v01.py",rstrip=false) }}'
+  tasks:
+    - name: Require the reviewed candidate and owned active observer session
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - activation.session_id == session
+          - activation.release_id == release.release_id
+          - activation.all_hosts_activated | bool
+          - activation.activation.rc == 0
+          - host_reference.python.rc == 0
+          - pilot.unresolved == {}
+          - control | hash('sha256') == isc_s1_controller_sha256
+          - sources["workflow.py"] | hash('sha256') == isc_s1_workflow_sha256
+    - name: Run the qualification and fixed repetitions as the normal Slurm user
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ legacy_play.scoped_launcher }}'
+          - '{{ release.capture_profile.filesystem_capture_cgroup }}'
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ control }}'
+          - controller
+        expand_argument_vars: false
+        stdin: >-
+          {{ {"fixed_driver":fixed_driver,"sources":sources,"deployment_pins":host_reference.pins,
+              "fixture_pins":{"manifest.json":pilot.reports["frozen/manifest.json"].sha256,
+              "reference.json":pilot.reports["frozen/reference.json"].sha256}} | to_json }}
+      async: 2180
+      poll: 5
+      register: result
+      failed_when: false
+    - name: Preserve controller output before interpreting it
+      ansible.builtin.copy:
+        content: '{{ result | to_nice_json }}'
+        dest: '{{ local_root }}/fixed-controller.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+    - name: Inventory bounded control receipts
+      ansible.builtin.find:
+        paths: '{{ run_root }}'
+        patterns: ['result.json','controller-result.json','fixed-plan.json','launch.json','validation.json','worker-*.json','science-begin-*.json','science-end-*.json','slurm.stdout','slurm.stderr','profile.sbatch']
+        recurse: true
+        file_type: file
+      register: control_records
+    - name: Fetch fixed receipts and ordinary site records
+      ansible.builtin.fetch:
+        src: '{{ item.path }}'
+        dest: '{{ local_root }}/ordinary/{{ item.path | regex_replace("^" + run_root + "/", "") }}'
+        flat: true
+      loop: '{{ control_records.files }}'
+      loop_control:
+        label: '{{ item.path | regex_replace("^" + run_root + "/", "") }}'
+    - name: Require fixed control closure
+      ansible.builtin.assert:
+        that: result.rc == 0

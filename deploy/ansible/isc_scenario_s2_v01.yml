@@ -1,0 +1,91 @@
+---
+- name: Run the fixed GR4J node-local cache controls
+  hosts: login
+  gather_facts: false
+  become: true
+  become_user: root
+  vars:
+    run_id: ambit-worker-profiles-isc-s2
+    run_root: '/nfshome/user_srishti/{{ run_id }}'
+    local_root: '{{ playbook_dir }}/../../temp/{{ run_id }}'
+    stage: obs-stage-20261125-traj-combined-001
+    session: obs-live-worker-profiles-isc-s2
+    activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + session + "-white-lion-login.json") | from_json }}'
+    release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + stage + "-white-lion-login.json") | from_json }}'
+    legacy_play: '{{ (lookup("ansible.builtin.file", playbook_dir + "/noaa_oisst_worker_profiles_fixed_v01.yml") | from_yaml)[0].vars }}'
+    control: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/isc_gr4j_node_cache.py", rstrip=false) }}'
+    sources:
+      worker.py: '{{ control }}'
+      workflow.py: '{{ lookup("ansible.builtin.file",playbook_dir + "/../../src/ambit/noaa_oisst_workflow.py",rstrip=false) }}'
+      profile.py: '{{ lookup("ansible.builtin.file",playbook_dir + "/../../src/ambit/worker_execution_profiles.py",rstrip=false) }}'
+      mount_probe.py: '{{ lookup("ansible.builtin.file",playbook_dir + "/files/lammps_profile_worker_v01.py",rstrip=false) }}'
+      worker_policy.py: '{{ lookup("ansible.builtin.file",playbook_dir + "/files/common_worker_policy_v04.py",rstrip=false) }}'
+      ensemble_science.py: '{{ lookup("ansible.builtin.file",playbook_dir + "/../../src/ambit/ensemble_science.py",rstrip=false) }}'
+    current: '{{ lookup("ansible.builtin.file",playbook_dir + "/../../temp/ambit-worker-profiles-ens-e912/plan.json") | from_json }}'
+    stale: '{{ lookup("ansible.builtin.file",playbook_dir + "/../../temp/ambit-worker-profiles-ens-e004/plan.json") | from_json }}'
+    reference: '{{ lookup("ansible.builtin.file",playbook_dir + "/../../temp/ambit-ensemble-fixture-001/private-reference.json",rstrip=false) }}'
+  tasks:
+    - name: Require the reviewed candidate and owned active observer session
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - activation.session_id == session
+          - activation.release_id == release.release_id
+          - activation.all_hosts_activated | bool
+          - activation.activation.rc == 0
+          - control | hash('sha256') == isc_s2_controller_sha256
+          - current.forcing_sha256 != stale.forcing_sha256
+          - current.reference_sha256 == stale.reference_sha256
+    - name: Run the fixed cache and member jobs as the normal Slurm user
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ legacy_play.scoped_launcher }}'
+          - '{{ release.capture_profile.filesystem_capture_cgroup }}'
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ control }}'
+          - controller
+        expand_argument_vars: false
+        stdin: >-
+          {{ {"sources":sources,"runtime_pins":current.runtime_pins,
+              "current_forcing":current.forcing,"current_sha256":current.forcing_sha256,
+              "stale_forcing":stale.forcing,"stale_sha256":stale.forcing_sha256,
+              "reference":reference,"reference_sha256":current.reference_sha256} | to_json }}
+      async: 3000
+      poll: 5
+      register: result
+      failed_when: false
+    - name: Preserve controller output before interpreting it
+      ansible.builtin.copy:
+        content: '{{ result | to_nice_json }}'
+        dest: '{{ local_root }}/fixed-controller.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false
+    - name: Inventory bounded control receipts
+      ansible.builtin.find:
+        paths: '{{ run_root }}'
+        patterns: ['result.json','controller-result.json','fixed-plan.json','*-launch.json','*-submission.json','staged-*.json','member-*.json','*.stdout','*.stderr','*.sbatch']
+        recurse: true
+        file_type: file
+      register: control_records
+    - name: Fetch fixed receipts and ordinary site records
+      ansible.builtin.fetch:
+        src: '{{ item.path }}'
+        dest: '{{ local_root }}/ordinary/{{ item.path | regex_replace("^" + run_root + "/", "") }}'
+        flat: true
+      loop: '{{ control_records.files }}'
+      loop_control:
+        label: '{{ item.path | regex_replace("^" + run_root + "/", "") }}'
+    - name: Require fixed control closure
+      ansible.builtin.assert:
+        that: result.rc == 0

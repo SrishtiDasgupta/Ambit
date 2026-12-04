@@ -1,0 +1,9 @@
+# S2 stale GR4J forcing on node-local storage
+
+GR4J members run on different nodes and use the same local forcing pathname on each node. A staging step installs the pinned current forcing only when the node has no file at that path. The fixed controller seeds exactly one node with an older station-file snapshot and records the digest of each present forcing file after staging and before member execution. Five fixed runs rotate the stale node.
+
+Staging data onto each allocated node is documented Slurm practice. SchedMD specifies that sbcast targets local storage and requires its force option to replace an existing file. UiO also documents one staging copy per node using a Slurm step. The experiment isolates the stale-file case produced when a node-local staging policy preserves an already present copy. [SchedMD sbcast](https://slurm.schedmd.com/sbcast.html) · [UiO Storing Job Files](https://documentation.hpc.uio.no/storage/job_files.html)
+
+The pre-run digest and scheduler placement are the provenance oracle. The existing independent airGR checker evaluates each member separately. The independent raw recount checks the worker's backing object and whether the stale node created a replacement before the read.
+
+The original and later retained NOAA snapshots of this station have different raw digests but identical normalized forcing for every day used by the checker. That pair can exercise stale object identity, but it does not supply the expected scientific failure. The fixed run uses the retained November snapshot as the stale file and the December snapshot as the current file. Consequently the run can establish stale-file use even if the numerical checker passes. The unchanged numerical expectation from the prompt will be compared with the actual verdict. [GR4J qualification](../../../docs/ambit/87_shared_input_ensemble_qualification.md#prospective-three-source-adapter-3-december-2026)
