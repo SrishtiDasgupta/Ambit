@@ -404,11 +404,14 @@ def decisions(trials: dict, visits: list, branches: list, attempts: dict, histor
     return dict(visits=panels, groups=groups)
 
 
-def revised_manifest(frozen: dict) -> tuple[dict, list[dict]]:
+def revised_manifest(frozen: dict, *, partial_seal: Path | None = None) -> tuple[dict, list[dict]]:
     root = Path("temp/gr4j-paper-archive-v1")
     base = frozen["workflows"]["ensemble"]
     candidates = []
-    for snapshot in sorted(root.glob("block-*/after-*.json")):
+    snapshots = sorted(root.glob("block-*/after-*.json"))
+    if partial_seal is not None:
+        snapshots.append(partial_seal)
+    for snapshot in snapshots:
         raw = snapshot.read_bytes()
         edition = json.loads(raw)
         potential = edition["workflows"]["ensemble"]
@@ -418,7 +421,12 @@ def revised_manifest(frozen: dict) -> tuple[dict, list[dict]]:
             ids = [(s["id"], s["profile"], s["plan_sha256"]) for s in b1["slots"]]
             if b1["id"] != b2["id"] or ids != [(s["id"], s["profile"], s["plan_sha256"]) for s in b2["slots"]]:
                 raise ValueError(f"{snapshot}: assigned slots changed")
-            if all(slot.get("raw") is not None or slot.get("operator") for slot in b2["slots"]):
+            closed = [s for s in b2["slots"] if s.get("raw") is not None or s.get("operator")]
+            if snapshot == partial_seal and closed and len(closed) != len(b2["slots"]):
+                if len(closed) != 1 or closed[0]["profile"] != "D":
+                    raise ValueError(f"{snapshot}: a partial corrected block must contain one observed D slot")
+                candidates.append((b2["id"], snapshot, digest(raw), b2, edition["sealed"]))
+            elif len(closed) == len(b2["slots"]):
                 candidates.append((b2["id"], snapshot, digest(raw), b2, edition["sealed"]))
     pins = dict(frozen["sealed"])
     blocks, sources = {}, []
@@ -436,14 +444,14 @@ def revised_manifest(frozen: dict) -> tuple[dict, list[dict]]:
     return dict(frozen, workflows={"ensemble": new}, sealed=pins), sources
 
 
-def revised(frozen: dict, output: Path) -> tuple:
+def revised(frozen: dict, output: Path, *, partial_seal: Path | None = None) -> tuple:
     from .study_campaign import rebuild
     from .study_history import Evidence, load_definition
     from .study_obligation_propagation import follow, visit_situation, witnessed_ensemble_stage
     from .study_policy_evidence import installation
     from .study_propagation import trial_graph
 
-    manifest, seals = revised_manifest(frozen)
+    manifest, seals = revised_manifest(frozen, partial_seal=partial_seal)
     raw = encode(manifest)
     root = output / "revised-rebuild"
     rebuild(json.loads(raw), raw, Path("temp"), root, route_definition=load_definition(ROUTE, ROUTE_PIN))
@@ -514,7 +522,7 @@ def revised(frozen: dict, output: Path) -> tuple:
     return account["trials"], compare, policies, rows, attempts, histories, core, visits, branches, seals, digest(raw)
 
 
-def replay(destination: Path, original: dict, records: dict, components: dict) -> None:
+def replay(destination: Path, original: dict, records: dict, components: dict, *, partial_seal: Path | None = None) -> None:
     from .study_obligation_propagation import visit_situation
     from .study_rq1 import _pinned
 
@@ -566,7 +574,7 @@ def replay(destination: Path, original: dict, records: dict, components: dict) -
     for row in historical_pairs:
         row["cohort"] = COHORTS[row["workflow"]]
     with publication(destination) as output:
-        new = revised(records["temp/gr4j-paper-archive-v1/manifest.json"], output)
+        new = revised(records["temp/gr4j-paper-archive-v1/manifest.json"], output, partial_seal=partial_seal)
         new_trials, new_pairs, new_rules, new_events, new_attempts, new_history, new_core, new_visits, new_branches, seals, pin = new
         if set(trials) & set(new_trials):
             raise ValueError("historical and revised populations overlap")
@@ -600,7 +608,7 @@ def replay(destination: Path, original: dict, records: dict, components: dict) -
         manifest = dict(schema=SCHEMA, manifests=PINS, verified_products=components,
                         historical_rq1_inputs=original["inputs"], revised_seals=seals, revised_rebuild_manifest_sha256=pin,
                         revised_limitations=["separate cohort", "observer rank ablation has no revised edition",
-                                             "within-profile recurrence requires more than one completed block"],
+                                             "within-profile recurrence requires multiple observed assignments for that profile"],
                         implementation={p: digest(Path(p).read_bytes()) for p in (
                             "src/ambit/study_rq_analysis.py", "src/ambit/study_rq1.py", "src/ambit/study_propagation.py",
                             "src/ambit/study_propagation_binding.py", "src/ambit/study_obligation_propagation.py",
@@ -619,7 +627,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("baseline", "replay"))
     parser.add_argument("output", type=Path)
+    parser.add_argument("--partial-seal", type=Path)
+    parser.add_argument("--partial-seal-sha256")
     args = parser.parse_args()
+    if (args.partial_seal is not None) != (args.partial_seal_sha256 is not None):
+        parser.error("partial seal and its SHA-256 must be supplied together")
+    if args.partial_seal is not None:
+        pinned(args.partial_seal, args.partial_seal_sha256)
     original, records, components = baseline()
     if args.action == "baseline":
         with publication(args.output) as folder:
@@ -627,7 +641,7 @@ def main() -> None:
                 assignments=len(original["trials"]), contrasts=len(original["comparisons"]),
                 manifests=PINS, verified_products=components)))
     else:
-        replay(args.output, original, records, components)
+        replay(args.output, original, records, components, partial_seal=args.partial_seal)
 
 
 if __name__ == "__main__":

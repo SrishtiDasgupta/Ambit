@@ -196,6 +196,19 @@ checksum verification in
 [Package replay](../../temp/gr4j-paper-archive-v1/block-01/package-replay.log) ·
 [Shared-storage receipt](../../temp/gr4j-paper-archive-v1/block-01/NFS-VERIFIED.json)
 
+### Corrected profile D follow-up
+
+E338, E339, E345 and E349 ran on 4 December 2026 using the E332
+configuration. Each independently passed all four members and the daily
+mean. The four trials accepted 18 jobs including two failed project-file
+attempts. Sixteen worker archive acquisitions each verified 5,208,030
+scientific input bytes. E338 and E339 used the existing observer-terminal
+recovery without resubmitting a trial. E349's worker transfer capture
+remains incomplete and its receive bytes are a witnessed subtotal.
+The revised cohort contains five observed D slots and one observed slot
+for each other profile. Only block 01 supports the revised same-edition
+profile contrasts. [Allocation receipts, separate populations and replay](../../output/gr4j_independent_review/README.md#corrected-d-follow-up)
+
 ## White Lion results
 
 Each job had one completed numeric step `.0` on node 4, with one CPU, 3,072 MiB of requested memory and a 10-minute Slurm limit. The assignment action deadline was 30 minutes. Every member completed once and had one recorded attempt in each case. Aggregation ran on login upon a separate controller request after the member jobs.

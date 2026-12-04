@@ -137,7 +137,94 @@ def ordinary_extract(destination, rows):
     write_json(destination/"ordinary-receipts.json.gz",records)
 
 
-def export(destination, *, with_custody=False):
+def corrected_inputs(replay, accounting):
+    """Load sealed corrected arms from the normal RQ replay."""
+    from src.ambit.attributed_operations import digest
+    from src.ambit.study_history import Evidence
+    from src.ambit.study_propagation import trial_graph
+
+    receipt = json.loads((replay / "receipt.json").read_bytes())
+    datasets = {}
+    for kind in ("rq1", "rq2", "rq3"):
+        raw = (replay / f"{kind}.json").read_bytes()
+        if digest(raw) != receipt["products"][f"{kind}.json"]:
+            raise ValueError(f"{kind}: replay product changed")
+        datasets[kind] = json.loads(raw)
+    evidence = replay / "revised-rebuild/evidence"
+    root = replay / "revised-rebuild/workflows/ensemble"
+    raw = (evidence / "campaign-lock.json").read_bytes()
+    if digest(raw) != receipt["revised_rebuild_manifest_sha256"]:
+        raise ValueError("corrected cohort manifest changed")
+    manifest = json.loads(raw)
+    inputs = Evidence(evidence, manifest["sealed"])
+    history = json.loads((root / "history/history.json").read_bytes())["trials"]
+    table = json.loads((root / "table/manifest.json").read_bytes())
+    raw = (root / "table/operations.jsonl").read_bytes()
+    if digest(raw) != table["operations_sha256"]:
+        raise ValueError("corrected operation table changed")
+    ops = group(json.loads(line) for line in raw.splitlines())
+    extra, cpu = {}, {}
+    reference_plan = "ambit-worker-profiles-ens-e332/plan.json"
+
+    def comparable_plan(source):
+        plan = json.loads(inputs.read(source))
+        plan.pop("run_id")
+        plan["agent_assignment"].pop("id")
+        return plan
+
+    reference = comparable_plan(reference_plan)
+    for block in manifest["workflows"]["ensemble"]["blocks"]:
+        for slot in block["slots"]:
+            key = slot["id"]
+            if slot["profile"] != "D" or slot.get("raw") is None:
+                continue
+            run = key.partition("/")[0]
+            if comparable_plan(run + "/plan.json") != reference:
+                raise ValueError(f"{run}: plan diverges from E332")
+            archive = run + "/agent-records.tar.gz"
+            journal = inputs.archive(archive)
+            graph = trial_graph("ensemble", history[key], {e["id"]: e for e in ops.get(key, [])}, inputs,
+                                list(MEMBERS), mode="full", rank={"evidence": {}, "ordinary_rank_placements": 0},
+                                rank_address={})
+            evidence_path = run + "/campaign-derived/qualification.json"
+            replayed = json.loads((evidence / evidence_path).read_bytes())
+            diagnostics = replayed["cases"][0]
+            proof = json.loads(journal.get("journal/hermes-outcome.json", b"{}"))
+            ordinary = {}
+            for name, blob in journal.items():
+                if re.search(r"/(?:m[1-4]-result|forcing-access|staged-object|transfer-intent|transfer-exit|accounting|accepted|scientific-verdict|result-receipt)\.json$", name):
+                    contents = json.loads(blob)
+                    contents.pop("series", None)
+                    ordinary[name] = dict(contents=contents, original_member_sha256=digest(blob))
+            jobs = set(table["trials"][key]["accepted_jobs"])
+            if jobs:
+                allocation = json.loads((accounting / f"gr4j-corrected-d-{run.rsplit('-', 1)[-1]}-sacct.json").read_bytes())
+                evidence_jobs = {r.split("|", 1)[0] for r in allocation["rows"]}
+                if jobs != evidence_jobs or jobs != set(allocation["job_ids"]):
+                    raise ValueError(f"{run}: allocation accounting differs from accepted jobs")
+                for line in allocation["rows"]:
+                    row = dict(zip(allocation["fields"], line.split("|"), strict=True))
+                    if int(row["ElapsedRaw"]) * int(row["AllocCPUS"]) != int(row["CPUTimeRAW"]):
+                        raise ValueError(f"{run}: Slurm allocated CPU-seconds disagree")
+                    cpu[row["JobIDRaw"]] = row
+            extra[key] = dict(
+                closure=table["trials"][key]["state"], scientific_verdict=table["trials"][key]["science"],
+                provider_status=proof.get("turn_exit_reason") or ("completed" if proof.get("completed") else "unresolved"),
+                policy_verification=table["trials"][key].get("policy", table["trials"][key].get("policy_status")),
+                checker_artifact=evidence_path, trial_evidence=run,
+                graph={kind: graph[kind] for kind in ("attempts", "retries", "links", "visits", "backend_attempts")},
+                custody={name: pin for name, pin in inputs.pins.items() if name.startswith(run + "/")},
+                traffic=dict(source=evidence_path, coverage=replayed["forcing_native_sources"], jobs=[
+                    {k: j.get(k) for k in ("job", "source", "archive_acquisition", "forcing_native",
+                                            "application_input_result", "proxy_refusal_verified", "coverage_reason")}
+                    for j in diagnostics["jobs"]]),
+                ordinary=dict(state=table["trials"][key]["state"], journal=archive, journal_sha256=inputs.pins[archive],
+                    records=ordinary, checker={k: diagnostics[k] for k in ("science", "grouping_verified",
+                    "independently_completed_members", "inputs_verified")}))
+    return datasets, history, ops, extra, cpu, receipt
+
+
+def export(destination, *, with_custody=False, corrected_replay=None, accounting=None):
     with (SNAP/"COHORT_MANIFEST.csv").open(newline="", encoding="utf-8") as file:
         cohort = [row for row in csv.DictReader(file) if row["workflow"] == "ensemble"]
     selected, superseded, parallel = [], [], []
@@ -165,6 +252,41 @@ def export(destination, *, with_custody=False):
             operations.update(group(row for line in file if (row := json.loads(line))["trial"] in keys))
     for kind in ("attempts","retries","links","visits"):
         historical[kind] = group(row for row in load(f"historical-graph/{kind}.json")["rows"] if row["trial"] in keys)
+    corrected, cpu = {}, {}
+    if corrected_replay:
+        datasets, recent, native, corrected, cpu, receipt = corrected_inputs(corrected_replay, accounting)
+        for key in corrected:
+            histories[key], operations[key] = recent[key], native.get(key, [])
+            arms[key] = datasets["rq1"]["trials"][key]
+            attempt_cost[key] = datasets["rq3"]["trials"][key]
+        for row in selected:
+            if trial_key(row) in corrected:
+                row.update({name: value for name, value in corrected[trial_key(row)].items()
+                            if name not in {"graph", "ordinary", "custody", "traffic"}})
+        write_json(destination / "corrected-replay-receipt.json", receipt)
+        write_json(destination / "corrected-custody.json", {k: row["custody"] for k, row in corrected.items()})
+        write_json(destination / "corrected-forcing-traffic.json.gz", {k: row["traffic"] for k, row in corrected.items()})
+        preflight = accounting.parent
+        evidence = {
+            "provider": "gr4j-corrected-d-provider-receipt.json",
+            "observer": "isc-overhead-preflight-gr4j-d-20261204.json",
+            "archive_route": "gr4j-corrected-d-route-probe/archive-preflight.json",
+            "policy_login": "policy-separation-gr4j-corrected-d-02-05-white-lion-login.json",
+            "policy_node4": "policy-separation-gr4j-corrected-d-02-05-white-lion-node4.json",
+        }
+        write_json(destination / "corrected-preflight.json", {
+            name: {"source": str(preflight / file), "record": json.loads((preflight / file).read_bytes())}
+            for name, file in evidence.items()})
+        write_json(destination / "corrected-rq1.json.gz", {
+            "comparisons": [r for r in datasets["rq1"]["comparisons"] if r["cohort"] == "ensemble-archive"],
+            "coverage": [r for r in datasets["rq1"]["coverage"] if r["cohort"] == "ensemble-archive"]})
+        write_json(destination / "corrected-rq2.json.gz", {
+            "visits": [v for v in datasets["rq2"]["visits"] if v["cohort"] == "ensemble-archive"],
+            "groups": [g for g in datasets["rq2"]["groups"] if g["cohort"] == "ensemble-archive"]})
+        write_json(destination / "corrected-rq3.json.gz", {
+            "trials": {k: v for k, v in datasets["rq3"]["trials"].items() if v["cohort"] == "ensemble-archive"},
+            "delivery": [r for r in datasets["rq3"]["delivery"] if r["cohort"] == "ensemble-archive"]})
+        write_json(destination / "corrected-slurm-accounting.json", cpu)
 
     def reports(rows):
         detailed, trials, jobs, members = {}, [], [], []
@@ -191,6 +313,10 @@ def export(destination, *, with_custody=False):
                 checker_source=row["checker_artifact"], trial_evidence=row["trial_evidence"],
                 **{metric: scope["total"] for metric,scope in measures.items()}))
             for job in job_details:
+                if corrected_replay:
+                    allocation = cpu.get(job["job"], {})
+                    job.update(elapsed_seconds=allocation.get("ElapsedRaw"), allocated_cpus=allocation.get("AllocCPUS"),
+                               allocated_cpu_seconds=allocation.get("CPUTimeRAW"))
                 jobs.append(dict(trial=number(key),block=row["block"],profile=row["profile"],**job))
             pointer=key.replace("/", "~1")
             for member in MEMBERS:
@@ -210,7 +336,9 @@ def export(destination, *, with_custody=False):
                     forcing_occurrence_ids=";".join(edge["occurrence"] for edge in links),
                     evidence=f"execution-histories.json.gz#/{pointer}/units/{member}"))
             graph = None
-            if not pending and row["experiment_version"]=="ensemble-archive":
+            if key in corrected:
+                graph = corrected[key]["graph"]
+            elif not pending and row["experiment_version"]=="ensemble-archive":
                 full = load(f"revised-graph/{key.split('/')[0]}.json")
                 graph = {kind:full[kind] for kind in ("attempts","retries","links","visits")}
             elif not pending:
@@ -225,6 +353,11 @@ def export(destination, *, with_custody=False):
     other,_,_,_=reports(parallel)
     if with_custody:
         ordinary_extract(destination, selected + superseded + parallel)
+    if corrected_replay:
+        with gzip.open(destination / "ordinary-receipts.json.gz", "rt") as file:
+            ordinary = json.load(file)
+        ordinary.update({k: row["ordinary"] for k, row in corrected.items()})
+        write_json(destination / "ordinary-receipts.json.gz", ordinary)
     write_csv(destination/"cohort.csv",trials)
     write_csv(destination/"superseded-d.csv",old_d)
     write_csv(destination/"jobs.csv",jobs)
@@ -262,7 +395,14 @@ if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination",type=Path)
     parser.add_argument("--with-custody", action="store_true", help="rebuild ordinary packed journal excerpts")
+    parser.add_argument("--corrected-replay", type=Path)
+    parser.add_argument("--accounting", type=Path)
     args=parser.parse_args()
     if not args.destination.is_dir():
         parser.error("destination must be an existing directory")
-    export(args.destination, with_custody=args.with_custody)
+    if bool(args.corrected_replay) != bool(args.accounting):
+        parser.error("--corrected-replay and --accounting must be supplied together")
+    if args.corrected_replay and args.with_custody:
+        parser.error("restore the original ordinary-receipts export before adding the corrected replay")
+    export(args.destination, with_custody=args.with_custody,
+           corrected_replay=args.corrected_replay, accounting=args.accounting)

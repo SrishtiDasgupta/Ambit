@@ -22,7 +22,9 @@
             "tests/ambit/test_study_obligation_propagation.py", "tests/ambit/test_isc_propagation_release.py",
             "tests/ambit/test_ensemble_archive_paper.py", "tests/ambit/test_study_heat_iterations.py"]
            if rq_action == "test" else ["scripts.check_isc_rq_analysis_v01", rq_output] if rq_action == "audit"
-           else ["src.ambit.study_rq_analysis", rq_action, rq_output]) }}'
+           else ["src.ambit.study_rq_analysis", rq_action, rq_output]
+           + (["--partial-seal", rq_partial_seal, "--partial-seal-sha256", rq_partial_seal_sha256]
+              if rq_partial_seal is defined else [])) }}'
       register: replay
     - ansible.builtin.debug:
         var: replay.stdout_lines

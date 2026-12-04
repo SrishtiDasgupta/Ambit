@@ -1,0 +1,24 @@
+---
+- name: Export the corrected GR4J review from reconciled evidence
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_remote_tmp: '{{ lookup("env", "ANSIBLE_LOCAL_TEMP") }}/localhost'
+  tasks:
+    - ansible.builtin.command:
+        chdir: '{{ playbook_dir }}/../..'
+        argv:
+          - /Users/di54nuv/CodeBase/flexcluster/venv/ambit-py311/bin/python
+          - -B
+          - -m
+          - output.gr4j_independent_review.export_review
+          - '{{ review_destination }}'
+          - --corrected-replay
+          - '{{ review_replay }}'
+          - --accounting
+          - '{{ review_accounting }}'
+      register: exported
+    - ansible.builtin.debug:
+        var: exported.stdout

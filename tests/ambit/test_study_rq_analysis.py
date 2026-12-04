@@ -6,6 +6,22 @@ import pytest
 from src.ambit import study_rq_analysis
 
 
+def test_revised_partial_seal_keeps_unrun_peer_assignments(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    block = {"id": "ensemble-02", "slots": [
+        {"id": profile, "profile": profile, "plan_sha256": profile} for profile in "ABCD"]}
+    frozen = {"workflows": {"ensemble": {"blocks": [block]}}, "sealed": {}}
+    sealed = json.loads(json.dumps(frozen))
+    sealed["workflows"]["ensemble"]["blocks"][0]["slots"][3]["raw"] = {}
+    sealed["sealed"]["D/journal"] = "digest"
+    path = Path("partial.json")
+    path.write_text(json.dumps(sealed))
+    combined, receipts = study_rq_analysis.revised_manifest(frozen, partial_seal=path)
+    assert combined == sealed
+    assert receipts[0]["path"] == "partial.json"
+    assert all("raw" not in slot for slot in block["slots"])
+
+
 @pytest.fixture(scope="module")
 def products(tmp_path_factory):
     if not Path("temp/isc-propagation-corrected-release/manifest.json").is_file():

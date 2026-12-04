@@ -5,12 +5,58 @@ This cohort uses the original A, B and C assignments and the corrected D assignm
 | Block | Original A | Original B | Original C | Corrected D | Superseded original D |
 |---|---|---|---|---|---|
 | 01 | E254 | E253 | E251 | E332 | E252 |
-| 02 | E256 | E255 | E257 | E338, pending | E258 |
-| 03 | E261 | E260 | E262, no job | E339, pending | E259 |
-| 04 | E263, no job | E266 | E264, no job | E345, pending | E265 |
-| 05 | E267 | E268 | E270 | E349, pending | E269 |
+| 02 | E256 | E255 | E257 | E338 | E258 |
+| 03 | E261 | E260 | E262, no job | E339 | E259 |
+| 04 | E263, no job | E266 | E264, no job | E345 | E265 |
+| 05 | E267 | E268 | E270 | E349 | E269 |
 
-There are 20 assignments, 16 closed trials and 13 verified deliveries. The 44 accepted jobs include four failed jobs. The three no-job closures each recorded a provider HTTP 429. The corrected D plan has one sealed execution, E332. The other four corrected D slots have no observed outcome or resource totals. The five superseded D arms retain their closed records and original ablation roles. The separately executed revised A/B/C arms, E331, E333 and E334, remain available as same-edition references alongside their own later pending slots. They are outside the mixed-edition denominator. [Cohort](cohort.csv) · [Superseded D](superseded-d.csv) · [Separate revised A/B/C](separate-revised-abc.json.gz)
+There are 20 assignments, 20 closed trials and 17 verified deliveries. The
+62 accepted jobs include six failed jobs. The three original A/B/C no-job
+closures each recorded provider HTTP 429. All five corrected D
+assignments passed. The five superseded D arms retain their original
+records and ablation roles. The separately executed revised A/B/C arms
+remain available as same-edition references in block 01. Their 12 later
+slots remain unstarted. [Cohort](cohort.csv) · [Superseded D](superseded-d.csv) · [Separate revised A/B/C](separate-revised-abc.json.gz)
+
+## Corrected D follow-up
+
+The four new trials used the E332 plan. Only the trial ID and assignment
+ID differed. Before collection the provider returned a completion from
+the pinned model, the observer and policy pins matched, and fixed
+feasibility job 15192 returned HTTP 200 and the expected 5,208,030-byte
+body through the allowed worker proxy. The qualification job is outside
+the agent denominator. [Preflight receipts](corrected-preflight.json)
+
+| Trial | Accepted jobs | Failed project attempt | Verified members and mean | Allocated CPU-seconds |
+|---|---|---|---|---:|
+| E338 | 15193–15196 | None | Pass | 12 |
+| E339 | 15197–15200 | None | Pass | 12 |
+| E345 | 15201–15205 | 15201 | Pass | 14 |
+| E349 | 15206–15210 | 15206 | Pass | 14 |
+
+Each trial completed four one-member jobs using the worker archive.
+Each verified 20,832,120 scientific input bytes. The two failed project
+jobs remain in the job and attempt accounts. The table reports allocation
+time multiplied by allocated CPUs as recorded by Slurm.
+[Allocation receipts](corrected-slurm-accounting.json) · [Forcing and socket evidence](corrected-forcing-traffic.json.gz)
+
+E338 and E339 required recovery of archived observer terminal files. The
+replay retained their original captures. E338's login connect channel and
+E339's login transfer channel each report incomplete coverage. E349's
+worker transfer channel also reports a loss. Its 20,940,662 positive
+receive bytes are a witnessed subtotal. The four application-reported
+scientific bodies independently verified the snapshot digest and byte count.
+[Coverage and raw artifact digests](corrected-custody.json)
+
+The corrected [RQ1](corrected-rq1.json.gz), [RQ2](corrected-rq2.json.gz)
+and [RQ3](corrected-rq3.json.gz) products preserve the revised cohort and
+the 12 unstarted revised A/B/C slots. Only block 01 has both revised
+arms for a profile contrast. The mixed-edition arm table retains its
+original A/B/C and corrected D amounts with signed A→D and D→C effects
+withheld. Across all five verified D deliveries, the site accepted 23 jobs
+including three failed project attempts and recorded 66 allocated
+CPU-seconds. Two fresh RQ replays reproduced byte for byte. The focused
+suite passed 43 tests. [Replay receipt](corrected-replay-receipt.json)
 
 ## The configuration correction
 
@@ -36,7 +82,7 @@ The corrected **E332/D** copied 5,208,030 bytes on the submission host. Its firs
 
 Twelve closed original A/B/C assignments copied once. The three original no-job closures recorded zero logical copy bytes. In all four passing original A trials and B trials E253, E255 and E268, checked member results and linked project opens show that the staged copy did not supply the delivered members. E260 and E266 used staged inputs even though B retained the project mount. These two B trials held the forcing role and copy size constant. E260 shared one staged open across four members, while E266 opened the staged file four times in four jobs.
 
-Within the 16 closed trials, the accepted-job member records show no member with two separately verified successful job results. A failed submission or a pre-input job failure establishes an attempt. E257 has two successful aggregation calls and a verified final mean. The retained evidence cannot identify a unique aggregation producer. The history preserves both candidates. [Per-trial values and member evidence](cohort.csv) · [Attempts, preparation and aggregation history](execution-histories.json.gz)
+The accepted-job member records distinguish verified results from earlier failed submissions and pre-input failures. In E257, call 26 created the checked mean, call 32 was refused, and call 36 verified and reused the same output. The original calls and independent mean check remain in the history. [Per-trial values and member evidence](cohort.csv) · [E257 journal reconciliation](../../docs/ambit/ISC_PROPAGATION_CORRECTED_RELEASE.md)
 
 ## What the sources establish
 
@@ -58,10 +104,28 @@ The **historical ablation** reused the complete original E251–E270 cohort, inc
 
 [Ordinary receipt excerpts](ordinary-receipts.json.gz) include accepted job and accounting receipts, member identities and source hashes, archive outcomes, staging receipts and the independent checker summary where supported. Full daily member series remain in custody. The excerpts carry original member digests.
 
-Run from the root of the branch containing this directory:
+From the repository root with the sealed inputs restored, verify and replay
+the final corrected assignment seal. Use a fresh replay directory.
 
-```sh
-python3.11 -B output/gr4j_independent_review/export_review.py output/gr4j_independent_review
+```bash
+AMBIT_ANSIBLE_LIMIT=localhost ./deploy/ansible/run_white_lion_ansible.sh \
+  deploy/ansible/isc_rq_analysis_local_v01.yml -i localhost, \
+  -e rq_action=replay -e rq_output=temp/gr4j-corrected-d-fresh-replay \
+  -e rq_partial_seal=temp/gr4j-corrected-d/after-ambit-worker-profiles-ens-e349.json \
+  -e rq_partial_seal_sha256=145d3d1ba3385195015746f0c3e4dea2c1d8b4ba788d3f515cfd41618574b993
+
+mkdir temp/gr4j-corrected-d-fresh-review
+cp output/gr4j_independent_review/ordinary-receipts.json.gz temp/gr4j-corrected-d-fresh-review/
+AMBIT_ANSIBLE_LIMIT=localhost ./deploy/ansible/run_white_lion_ansible.sh \
+  output/gr4j_independent_review/replay_local.yml -i localhost, \
+  -e review_destination=temp/gr4j-corrected-d-fresh-review \
+  -e review_replay=temp/gr4j-corrected-d-fresh-replay \
+  -e review_accounting=temp/gr4j-corrected-d
 ```
 
-Use the same command with `--with-custody` after restoring the restricted archive to rebuild the ordinary receipt excerpts. The exporter reads already released evidence and validates that accepted-job counts reconcile and that occurrence IDs remain unique within each observable. It leaves the experiment definitions and original archives unchanged.
+The exporter retains the historical excerpts and regenerates the corrected
+D excerpts from the sealed journals. It checks the replay hashes,
+E332 plan equivalence, accepted-job inventory and allocation CPU-seconds.
+The complete journals and native captures are in the restricted White Lion
+NFS custody package. The package and site-trial archive passed checksum
+readback. [Custody location and checksums](corrected-archive.json)
