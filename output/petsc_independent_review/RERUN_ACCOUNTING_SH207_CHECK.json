@@ -1,0 +1,1 @@
+{"assignment": "ambit-worker-profiles-heat-sh207", "fields": ["JobIDRaw", "State", "ExitCode", "Submit", "Eligible", "Start", "End", "ElapsedRaw", "AllocCPUS", "NNodes", "CPUTimeRAW", "TotalCPU", "Suspended"], "job_ids": [], "recorded_utc": "2026-12-04T07:50:11.678089+00:00", "rows": [], "schema": "ambit.petsc-slurm-accounting/v1", "scope": "verified no accepted jobs"}

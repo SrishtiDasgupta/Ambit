@@ -1,0 +1,9 @@
+{
+    "generation_calls": 1,
+    "has_completion": true,
+    "model": "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025",
+    "served_model": "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025",
+    "started": "2026-12-04T07:48:09.653434+00:00",
+    "status": 200,
+    "trial_actions": 0
+}
