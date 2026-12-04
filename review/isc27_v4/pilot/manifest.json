@@ -1,0 +1,22 @@
+{
+  "contract": {
+    "path": "docs/ambit/isc_view_questions_v2.json",
+    "sha256": "135fd8d67b9f10591b6d871197cb6cef3a3a7b056bd58c220068715baf2c710a"
+  },
+  "pilot_reader": {
+    "src/ambit/isc_view_first_test.py": "b257bca3e9abb873a8a851578236673376c9d13dcb0ff5580ade9ba27c899d36",
+    "src/ambit/isc_view_first_test_recheck.py": "38ef5928902058a7004f756023218cc070b00fec14a1ceb7cf4b0c7af9b536e3",
+    "tests/ambit/test_isc_view_first_test.py": "fee69469bf4fa98f7f9a785502f85d65270d883e510c52d074ddea4613475f79"
+  },
+  "schema": "ambit.isc27-pilot-packaging/v1",
+  "stored_sha256": {
+    "answers.json.gz": "43590ff0c57b8bfd110327b7649dc359a1bc59ff91c8db7e27de44cf773de35c",
+    "contract.sha256": "ef1466252ba2849eff3ece27dbe889d1431dfe8a65d3397c8f665e6faa9d4aa1",
+    "facts.json": "c0a348afb726e349b2add7688abfe1c9e1234c3cfc286704fbce751423207ed3",
+    "prompt.sha256": "4cef762c81c11d9054d5eea1873dcb622299977a80c314ef139c8978a96dacc9",
+    "receipt.json": "4cbf0822c1840e479b22584346582761bd49d7432e0c6d8e76f25bfd759ba575",
+    "recheck.json": "16a0b8ea7aecb4bd79920a6246360a62dd5851e2edadc11ab0c2786cbed0f9fe",
+    "summary.md": "ddd00ee898894d7d8dc17a1c19c506b536565cfde5ed99cf4160424614cada4f"
+  },
+  "uncompressed_answers_sha256": "c8dfe8016d2efe52c55bfd1ba4c7c478a8f32f04ab4780c471cc3e1ea1a1cda7"
+}

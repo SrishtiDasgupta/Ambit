@@ -1,0 +1,829 @@
+{
+  "cases": {
+    "C1_RM201": {
+      "counts_by_rank": [
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "14965",
+          "rank": 0,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm201/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "4ddda323175f99a112fa1507ce7b934497ae0540c3664352a19f3fa634972eb3"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "14965",
+          "rank": 1,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm201/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "4ddda323175f99a112fa1507ce7b934497ae0540c3664352a19f3fa634972eb3"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "14965",
+          "rank": 2,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm201/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              334
+            ],
+            "sha256": "b292802c552168950939ec833a4c1546850e2bf4af639159ed01ed5927c8bc10"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "14965",
+          "rank": 3,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm201/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "b292802c552168950939ec833a4c1546850e2bf4af639159ed01ed5927c8bc10"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "14965",
+          "rank": 4,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm201/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "202b83dadb8dc4124268f1585714e7976e44ebb11877e5d50e47a61dc2aa9897"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "14965",
+          "rank": 5,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm201/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "202b83dadb8dc4124268f1585714e7976e44ebb11877e5d50e47a61dc2aa9897"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "14965",
+          "rank": 6,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm201/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              353
+            ],
+            "sha256": "70b402d5770b5faa684632e27d39ee23a5a6a70e8f0e4bcdfe526dd0342b3445"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "14965",
+          "rank": 7,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm201/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "70b402d5770b5faa684632e27d39ee23a5a6a70e8f0e4bcdfe526dd0342b3445"
+          }
+        }
+      ],
+      "disagreements": [],
+      "interpretation": "The native records identify proxy connections, not HTTP response status.",
+      "job_level_403_only": true
+    },
+    "C2_RM208": {
+      "counts_by_rank": [
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "14972",
+          "rank": 0,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "181a6648cbf3a2e266287521275a358502295c213baa07e48d19bb02480abf41"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "14972",
+          "rank": 1,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "181a6648cbf3a2e266287521275a358502295c213baa07e48d19bb02480abf41"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "14972",
+          "rank": 2,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "738a827d72983d257185bf615c117533ba8026a710846dd8071eb1afa707f499"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "14972",
+          "rank": 3,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "738a827d72983d257185bf615c117533ba8026a710846dd8071eb1afa707f499"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "14972",
+          "rank": 4,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              329
+            ],
+            "sha256": "d72f99e6ef7e20857d41ef6bced6b856221af7ce55b0f63562e60dff1d9b66c5"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "14972",
+          "rank": 5,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              330
+            ],
+            "sha256": "d72f99e6ef7e20857d41ef6bced6b856221af7ce55b0f63562e60dff1d9b66c5"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "14972",
+          "rank": 6,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              335
+            ],
+            "sha256": "841991500c62f4bbeef32c95dbadddaf3b142bf1b7d0b65759fbad0ac51bddf4"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "14972",
+          "rank": 7,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              336
+            ],
+            "sha256": "841991500c62f4bbeef32c95dbadddaf3b142bf1b7d0b65759fbad0ac51bddf4"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "14973",
+          "rank": 0,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "181a6648cbf3a2e266287521275a358502295c213baa07e48d19bb02480abf41"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "14973",
+          "rank": 1,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "181a6648cbf3a2e266287521275a358502295c213baa07e48d19bb02480abf41"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "14973",
+          "rank": 2,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              541
+            ],
+            "sha256": "738a827d72983d257185bf615c117533ba8026a710846dd8071eb1afa707f499"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "14973",
+          "rank": 3,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              542
+            ],
+            "sha256": "738a827d72983d257185bf615c117533ba8026a710846dd8071eb1afa707f499"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "14973",
+          "rank": 4,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              529
+            ],
+            "sha256": "d72f99e6ef7e20857d41ef6bced6b856221af7ce55b0f63562e60dff1d9b66c5"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "14973",
+          "rank": 5,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              530
+            ],
+            "sha256": "d72f99e6ef7e20857d41ef6bced6b856221af7ce55b0f63562e60dff1d9b66c5"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "14973",
+          "rank": 6,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              537
+            ],
+            "sha256": "841991500c62f4bbeef32c95dbadddaf3b142bf1b7d0b65759fbad0ac51bddf4"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "14973",
+          "rank": 7,
+          "source": {
+            "file": "temp/noaa-stability-20261126-001/published/evidence/ambit-worker-profiles-noaa-rm208/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              536
+            ],
+            "sha256": "841991500c62f4bbeef32c95dbadddaf3b142bf1b7d0b65759fbad0ac51bddf4"
+          }
+        }
+      ],
+      "disagreements": [],
+      "interpretation": "The native records identify proxy connections, not HTTP response status.",
+      "job_level_403_only": true
+    },
+    "C3_T315": {
+      "disagreements": [],
+      "open": {
+        "cgroup": 598000,
+        "evidence": {
+          "file": "temp/trajectory-coverage-replay-20261125-001/rebuilt/evidence/ambit-worker-profiles-traj-t315/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "filesystem/filesystem.raw",
+          "record": 3673,
+          "sha256": "767cf11f3d95af289d6703b5faae35a45577e0513364e948e5b85df2ec93755a"
+        },
+        "path": "/output/frames.dump",
+        "pid": 827686,
+        "result": -2
+      },
+      "open_agrees": true,
+      "raw_application_window_counts": {
+        "network-connect": 22,
+        "network-transfer": 3384
+      },
+      "view_application_window_counts": {
+        "network-connect": 22,
+        "network-transfer": 3384
+      },
+      "whole_rank_tree_observed": {
+        "filesystem": 12668,
+        "network-connect": 222,
+        "network-transfer": 5728
+      }
+    },
+    "C4_GR4J_failed_first_job": {
+      "agrees": true,
+      "disagreements": [],
+      "open": {
+        "cgroup": 610182,
+        "evidence": {
+          "file": "temp/ensemble-independent-check-20261126-001/rebuilt/evidence/ambit-worker-profiles-ens-e251/sealed-inputs/white-lion-node4.tar.gz",
+          "member": "filesystem/filesystem.raw",
+          "record": 1559,
+          "sha256": "82c1b2d163413fd06a79f6197146efd0f894f44fa0f43d0b6f09d1f17da07c7c"
+        },
+        "path": "/shared-project/USW00014739.dly",
+        "pid": 836749,
+        "result": -2
+      }
+    },
+    "C5_RF913_RF914": {
+      "counts_by_rank": [
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "15149",
+          "rank": 0,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "859f013f8cebe1d0a9789df29449f4cb0c12cf8c5f6c5538a1c7307772bff96c"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "15149",
+          "rank": 1,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "859f013f8cebe1d0a9789df29449f4cb0c12cf8c5f6c5538a1c7307772bff96c"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "15149",
+          "rank": 2,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              327
+            ],
+            "sha256": "89e942ccfc16f31f6f33a02a31de5c1a5c51a73802fa6262467a60e34dc4da2b"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "15149",
+          "rank": 3,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "89e942ccfc16f31f6f33a02a31de5c1a5c51a73802fa6262467a60e34dc4da2b"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "15149",
+          "rank": 4,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "20cd5b2a87107322081b64020ef966006dd08c19583c613983d36868f63b4545"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "15149",
+          "rank": 5,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "20cd5b2a87107322081b64020ef966006dd08c19583c613983d36868f63b4545"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "15149",
+          "rank": 6,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "479255e7fcbd3cb0ef8a27937cca9eaf8fe69b8b5e77996c89e7885e0344cc39"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "15149",
+          "rank": 7,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "479255e7fcbd3cb0ef8a27937cca9eaf8fe69b8b5e77996c89e7885e0344cc39"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "15150",
+          "rank": 0,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "859f013f8cebe1d0a9789df29449f4cb0c12cf8c5f6c5538a1c7307772bff96c"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "15150",
+          "rank": 1,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "859f013f8cebe1d0a9789df29449f4cb0c12cf8c5f6c5538a1c7307772bff96c"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "15150",
+          "rank": 2,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "89e942ccfc16f31f6f33a02a31de5c1a5c51a73802fa6262467a60e34dc4da2b"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "15150",
+          "rank": 3,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "89e942ccfc16f31f6f33a02a31de5c1a5c51a73802fa6262467a60e34dc4da2b"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "15150",
+          "rank": 4,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "20cd5b2a87107322081b64020ef966006dd08c19583c613983d36868f63b4545"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "15150",
+          "rank": 5,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "20cd5b2a87107322081b64020ef966006dd08c19583c613983d36868f63b4545"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "15150",
+          "rank": 6,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "479255e7fcbd3cb0ef8a27937cca9eaf8fe69b8b5e77996c89e7885e0344cc39"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "15150",
+          "rank": 7,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf913/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "479255e7fcbd3cb0ef8a27937cca9eaf8fe69b8b5e77996c89e7885e0344cc39"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "15151",
+          "rank": 0,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "2f1ad87fd41bab63697420508aa250c646de5f4b2c90b00e4c157ea91bda767c"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "15151",
+          "rank": 1,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "2f1ad87fd41bab63697420508aa250c646de5f4b2c90b00e4c157ea91bda767c"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "15151",
+          "rank": 2,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              322
+            ],
+            "sha256": "70a8088c7ea633f407ecf622c5ade1d9aa0ae2b42907a592728aa07703fd32b7"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "15151",
+          "rank": 3,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "70a8088c7ea633f407ecf622c5ade1d9aa0ae2b42907a592728aa07703fd32b7"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "15151",
+          "rank": 4,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "3f5079ba0d0d5344d47400b00702b26aa38e2b477c7de3ee3c66c4b18268db12"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "15151",
+          "rank": 5,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "3f5079ba0d0d5344d47400b00702b26aa38e2b477c7de3ee3c66c4b18268db12"
+          }
+        },
+        {
+          "connects": 1,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "15151",
+          "rank": 6,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [
+              312
+            ],
+            "sha256": "365a264ccd374a823b6293442a55377e74b0b194a9b9a587685117eca1548fb8"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "15151",
+          "rank": 7,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "365a264ccd374a823b6293442a55377e74b0b194a9b9a587685117eca1548fb8"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "15152",
+          "rank": 0,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "2f1ad87fd41bab63697420508aa250c646de5f4b2c90b00e4c157ea91bda767c"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node4",
+          "http_403_per_connection": null,
+          "job": "15152",
+          "rank": 1,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "2f1ad87fd41bab63697420508aa250c646de5f4b2c90b00e4c157ea91bda767c"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "15152",
+          "rank": 2,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "70a8088c7ea633f407ecf622c5ade1d9aa0ae2b42907a592728aa07703fd32b7"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node5",
+          "http_403_per_connection": null,
+          "job": "15152",
+          "rank": 3,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "70a8088c7ea633f407ecf622c5ade1d9aa0ae2b42907a592728aa07703fd32b7"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "15152",
+          "rank": 4,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "3f5079ba0d0d5344d47400b00702b26aa38e2b477c7de3ee3c66c4b18268db12"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node6",
+          "http_403_per_connection": null,
+          "job": "15152",
+          "rank": 5,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "3f5079ba0d0d5344d47400b00702b26aa38e2b477c7de3ee3c66c4b18268db12"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "15152",
+          "rank": 6,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "365a264ccd374a823b6293442a55377e74b0b194a9b9a587685117eca1548fb8"
+          }
+        },
+        {
+          "connects": 0,
+          "host": "white-lion-node7",
+          "http_403_per_connection": null,
+          "job": "15152",
+          "rank": 7,
+          "source": {
+            "file": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+            "member": "network-connect/events.raw",
+            "ordinals": [],
+            "sha256": "365a264ccd374a823b6293442a55377e74b0b194a9b9a587685117eca1548fb8"
+          }
+        }
+      ],
+      "disagreements": [],
+      "interpretation": "The native records identify proxy connections, not HTTP response status.",
+      "job_level_403_only": true
+    }
+  },
+  "schema": "ambit.isc-view-first-test-independent-recheck/v1"
+}
