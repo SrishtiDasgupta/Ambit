@@ -1,0 +1,2798 @@
+{
+  "pathname_recount": {
+    "failed_opens": 148346,
+    "trials": {
+      "ambit-worker-profiles-traj-t301": {
+        "admission_sha256": "ea9cb6e0c3f35bf14920c413f9a6271f43c744005be19d3a33718ffdd8cc49ae",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15050",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15050",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15051",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15051",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15050",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15050",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15051",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15051",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15050",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15050",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15051",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15051",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15050",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15050",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15051",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15051",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t302": {
+        "admission_sha256": "496728c9cdb2d769aff7609d2da8206caf488156d54a3a475fb763dfb31cf414",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15052",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15052",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15053",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15053",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15052",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15052",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15053",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15053",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15052",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15052",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15053",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15053",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15052",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15052",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15053",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15053",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t303": {
+        "admission_sha256": "cd04ad19fd27375d3312bc58885d78152bbdd58c90ea7cabfd5c31f770e57acf",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15054",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15054",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15055",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15055",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15054",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15054",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15055",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15055",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15054",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15054",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15055",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15055",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15054",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15054",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15055",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15055",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t304": {
+        "admission_sha256": "75eafc9c17339a370e8606bcc65ddf022009cca8cfdb1a54177a9a78a3ab9353",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15056",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15056",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15057",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15057",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15056",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15056",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15057",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15057",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15056",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15056",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15057",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15057",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15056",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15056",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15057",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15057",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t305": {
+        "admission_sha256": "e205d4d7d7421736b39469a6f2439953a3bea5b529ef1904eead69b65fa47109",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15058",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15058",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15059",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15059",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15058",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15058",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15059",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15059",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15058",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15058",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15059",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15059",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15058",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15058",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15059",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15059",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t306": {
+        "admission_sha256": "46731bb4e5d5951269b57d5d2e8b3f111c9eedb4b631b08a1adc854b08b3dea7",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15060",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15060",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15061",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15061",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15060",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15060",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15061",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15061",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15060",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15060",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15061",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15061",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15060",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15060",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15061",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15061",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t307": {
+        "admission_sha256": "cd0be10c09020d9eb32115a326262a806b7f5ef134c543396cff1dc8feafe447",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15062",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15062",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15063",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15063",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15062",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15062",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15063",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15063",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15062",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15062",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15063",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15063",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15062",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15062",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15063",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15063",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t308": {
+        "admission_sha256": "28c9b9bb43b11e3ed5756bb7f8b55ba945d3b33af5c2210e9f6831617154d0d8",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15064",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15064",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15065",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15065",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15064",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15064",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15065",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15065",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15064",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15064",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15065",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15065",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15064",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15064",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15065",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15065",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t309": {
+        "admission_sha256": "eb99d7b2b4759371e5039682793fcd154d46c5444111351cd5156d2243ebfc8c",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15066",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15066",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15067",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15067",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15066",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15066",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15067",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15067",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15066",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15066",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15067",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15067",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15066",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15066",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15067",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15067",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t310": {
+        "admission_sha256": "df5e6f664e760f1e2a257992db3e6cfc2923c864fe15cff382f39b94ea110fc5",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15068",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15068",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15069",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15069",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15068",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15068",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15069",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15069",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15068",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15068",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15069",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15069",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15068",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15068",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15069",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15069",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t311": {
+        "admission_sha256": "80b7a051b9801b10c86c5a333de8bd9c22ada83fb62dff435992982c4129db0a",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15070",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15070",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15071",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15071",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15070",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15070",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15071",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15071",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15070",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15070",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15071",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15071",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15070",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15070",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15071",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15071",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t312": {
+        "admission_sha256": "d6e03aae4f03e8b98ff2c00f3af625369b5691c0eb501c9ea023ef8d0699eb91",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15072",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15072",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15073",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15073",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15072",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15072",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15073",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15073",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15072",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15072",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15073",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15073",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15072",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15072",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15073",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15073",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t313": {
+        "admission_sha256": "0570fdd99be77474561c60e1400d23507d183788bb391e1abcaaaddbaf1dcafc",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15074",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15074",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15075",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15075",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15074",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15074",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15075",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15075",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15074",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15074",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15075",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15075",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15074",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15074",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15075",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15075",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t314": {
+        "admission_sha256": "021db9884b0597fbfe07f9102acf797ea9b1c344412c9f04d030d0e05ca8e171",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15076",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15076",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15077",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15077",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15076",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15076",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15077",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15077",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15076",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15076",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15077",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15077",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15076",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15076",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15077",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15077",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t315": {
+        "admission_sha256": "93a0e3a5c44590c018666fcbffd473417a3913c159672cff48395c48b0e4f6be",
+        "windows": [
+          {
+            "enoent": 439,
+            "failed": 443,
+            "host": "white-lion-node4",
+            "job": "15078",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15078",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15079",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15079",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15080",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15080",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15078",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15078",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15079",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15079",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15080",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15080",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15078",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15078",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15079",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15079",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15080",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15080",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15078",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15078",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15079",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15079",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15080",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15080",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t316": {
+        "admission_sha256": "c6c9036ba97a13abeb58ae9f88b41877cf3c4a5396ebcdee8158c518941c81ee",
+        "windows": [
+          {
+            "enoent": 439,
+            "failed": 443,
+            "host": "white-lion-node4",
+            "job": "15081",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15081",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15082",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15082",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15083",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15083",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15081",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15081",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15082",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15082",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15083",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15083",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15081",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15081",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15082",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15082",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15083",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15083",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15081",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15081",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15082",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15082",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15083",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15083",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t317": {
+        "admission_sha256": "629e01de685c28da65bfb04538d1ecb8e8838e5445eda5ae2c0e100bbb961f6f",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15084",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15084",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15085",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15085",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15084",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15084",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15085",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15085",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15084",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15084",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15085",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15085",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15084",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15084",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15085",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15085",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t318": {
+        "admission_sha256": "d5b488df758ce547647c6cbf051ae08cc2d340f8d9057389971a004468864f63",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15086",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15086",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15087",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15087",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15086",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15086",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15087",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15087",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15086",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15086",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15087",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15087",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15086",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15086",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15087",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15087",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t319": {
+        "admission_sha256": "956b52512f3986229938babe77bd5999b2423f6c2e1012493599baed1df8f1a3",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15088",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15088",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15089",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15089",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15088",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15088",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15089",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15089",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15088",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15088",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15089",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15089",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15088",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15088",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15089",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15089",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      },
+      "ambit-worker-profiles-traj-t320": {
+        "admission_sha256": "fc83bce812c76faf62be9c99ee8f7997f906171233b9d7f322b2752c9483cb6f",
+        "windows": [
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15090",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15090",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node4",
+            "job": "15091",
+            "rank": 0,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node4",
+            "job": "15091",
+            "rank": 1,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15090",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15090",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node5",
+            "job": "15091",
+            "rank": 2,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node5",
+            "job": "15091",
+            "rank": 3,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15090",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15090",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node6",
+            "job": "15091",
+            "rank": 4,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node6",
+            "job": "15091",
+            "rank": 5,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15090",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15090",
+            "rank": 7,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 441,
+            "host": "white-lion-node7",
+            "job": "15091",
+            "rank": 6,
+            "unnamed_failed": 0
+          },
+          {
+            "enoent": 438,
+            "failed": 442,
+            "host": "white-lion-node7",
+            "job": "15091",
+            "rank": 7,
+            "unnamed_failed": 0
+          }
+        ]
+      }
+    },
+    "unnamed_failed": 0,
+    "windows": 336
+  },
+  "pathname_recount_sha256": "6ba8efdc4cbd17b1fa5de5361b5bf97f35672f2d01d5b8d8facc55d8e6417d69"
+}

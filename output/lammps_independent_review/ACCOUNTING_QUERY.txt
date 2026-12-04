@@ -1,0 +1,19 @@
+Scope: the 42 accepted parent job IDs in the frozen primary LAMMPS T301–T320
+cohort, plus the Slurm rows returned for their steps. This was a read-only
+historical query on the White Lion login host. Timestamps are UTC.
+
+TZ=UTC SLURM_TIME_FORMAT=standard /usr/bin/sacct -j 15050,15051,15052,15053,15054,15055,15056,15057,15058,15059,15060,15061,15062,15063,15064,15065,15066,15067,15068,15069,15070,15071,15072,15073,15074,15075,15076,15077,15078,15079,15080,15081,15082,15083,15084,15085,15086,15087,15088,15089,15090,15091 -S 2026-11-23T00:00:00 -E 2026-12-05T00:00:00 -P -o JobIDRaw,State,ExitCode,Submit,Eligible,Start,End,ElapsedRaw,AllocCPUS,NNodes,CPUTimeRAW,TotalCPU,Suspended
+
+126 rows: 42 parents, 42 numeric scientific .0 steps, 42 .batch steps.
+Parent and numeric-step state and exit code were reconciled with the sealed
+per-submission accounting in the original journal. The extract strips the
+site account identifier from CANCELLED state strings. Raw query SHA-256:
+67762b356d60169b7f4c737d657005315048c2ccba91d003eba05e8407031b38
+
+Parent ElapsedRaw is allocation elapsed time. CPUTimeRAW agrees with
+AllocCPUS × ElapsedRaw in all 42 allocations, at eight CPUs each. Node-seconds
+are NNodes × parent ElapsedRaw, at four nodes with no recorded suspension.
+Scientific step elapsed comes from the .0 row. .0 and .batch are not added to
+parent totals. TotalCPU is Slurm's reported CPU-use field and remains in the
+extract. Queue time is parent Start minus Submit, and eligible wait is parent
+Start minus Eligible. Time is reported at whole-second resolution.

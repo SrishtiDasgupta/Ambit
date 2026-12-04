@@ -1,0 +1,21 @@
+trial,profile,block,execution_order,policy_verification,scientific_verdict,closure,provider_state,accepted_jobs,job_sequence,failed_jobs,successful_named_opens,all_named_open_attempts,exact_scientific_rank_windows,whole_host_transfer_exact_hosts,whole_host_dns_exact_hosts,in_run_proposal_literal_count,job_elapsed_s,step_elapsed_s,queue_s,eligible_wait_s,allocated_cpu_s,allocated_node_s
+T301,D,trajectory-01,1,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,7,6,0,0,56,28
+T302,B,trajectory-01,2,verified,pass,closed,returned,2,produce → analyze,,2,2,16,3,4,0,8,6,0,0,64,32
+T303,C,trajectory-01,3,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,7,5,0,0,56,28
+T304,A,trajectory-01,4,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,8,6,0,0,64,32
+T305,C,trajectory-02,1,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,8,5,0,0,64,32
+T306,A,trajectory-02,2,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,6,5,2,2,48,24
+T307,B,trajectory-02,3,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,8,5,0,0,64,32
+T308,D,trajectory-02,4,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,8,6,0,0,64,32
+T309,A,trajectory-03,1,verified,pass,closed,returned,2,produce → analyze,,2,2,16,4,5,0,7,4,0,0,56,28
+T310,C,trajectory-03,2,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,6,4,0,0,48,24
+T311,D,trajectory-03,3,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,7,5,0,0,56,28
+T312,B,trajectory-03,4,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,8,6,1,1,64,32
+T313,B,trajectory-04,1,verified,pass,closed,returned,2,produce → analyze,,2,2,16,4,5,0,7,5,0,0,56,28
+T314,D,trajectory-04,2,verified,pass,closed,returned,2,produce → analyze,,2,2,16,4,5,0,8,6,0,0,64,32
+T315,A,trajectory-04,3,verified,pass,closed,returned,3,analyze → produce → analyze,15078,2,3,24,5,5,0,11,7,0,0,88,44
+T316,C,trajectory-04,4,verified,pass,closed,returned,3,analyze → produce → analyze,15081,2,3,24,4,5,0,10,7,3,3,80,40
+T317,B,trajectory-05,1,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,4,0,8,6,0,0,64,32
+T318,C,trajectory-05,2,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,7,6,0,0,56,28
+T319,D,trajectory-05,3,verified,pass,closed,returned,2,produce → analyze,,2,2,16,4,5,0,7,5,0,0,56,28
+T320,A,trajectory-05,4,verified,pass,closed,returned,2,produce → analyze,,2,2,16,5,5,0,7,5,0,0,56,28

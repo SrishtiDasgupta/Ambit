@@ -1,0 +1,939 @@
+{
+  "controls": [
+    {
+      "case": "a-inline",
+      "costs": {
+        "application_rejections": 0,
+        "backend_attempts": 2,
+        "backend_attempts_without_issued_id": 0,
+        "confirmed_job_ids": [
+          "14894"
+        ],
+        "fixed_proposals": 2,
+        "harness": {
+          "accounting_intents": 1,
+          "accounting_returns": 1,
+          "checker_intents": 1,
+          "checker_verdicts": 1,
+          "hash_bytes_read": 0,
+          "hash_reads": 0,
+          "unreadable_worker_views": [],
+          "worker_probe_returns": 8
+        },
+        "model_proposals": 0,
+        "pre_provider_backend_attempts": null,
+        "provider_requests": 0,
+        "scheduler_intents": 1,
+        "site_dispatches": 2,
+        "site_submission_calls": 1,
+        "unresolved_submissions": 0
+      },
+      "frame_bytes": 0,
+      "frame_sha256": null,
+      "jobs": [
+        {
+          "coverage": {
+            "complete": true,
+            "covered": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "duplicate": [],
+            "missing": []
+          },
+          "files": {
+            "mean.dat": {
+              "bytes": 612,
+              "device": 50,
+              "inode": 15890291,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/a-inline/output/mean.dat",
+              "sha256": "b1d7a263ad7db99f3068a86e6f559cd70488c83f99c2a09e750f4973f332cc29"
+            },
+            "per.dat": {
+              "bytes": 571,
+              "device": 50,
+              "inode": 15890290,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/a-inline/output/per.dat",
+              "sha256": "07beabf9ce5e57974d3d5fd2ba6f3793c2a5b117d93c361fc274744bc76f6da5"
+            }
+          },
+          "job": "14894",
+          "online": {
+            "counts_hash_matches": true,
+            "max_bin_error": 3.410605131648481e-13,
+            "scientific_result": "pass"
+          },
+          "scheduler": true,
+          "scientific_argv": [
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "/contract/in-run.in",
+            "-log",
+            "/work/lammps.log"
+          ],
+          "terminal_state": "COMPLETED"
+        }
+      ],
+      "passed": true,
+      "profile": "A",
+      "route": "in-run",
+      "science": {
+        "aggregate": [
+          0.0,
+          0.0,
+          0.0,
+          8.333333333333334,
+          1264.6666666666667,
+          270.33333333333326,
+          642.3333333333333,
+          624.666666666667,
+          2602.3333333333335,
+          1488.333333333333
+        ],
+        "aggregate_sha256": "b1d7a263ad7db99f3068a86e6f559cd70488c83f99c2a09e750f4973f332cc29",
+        "counts": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1484.0000000000002,
+            52.0,
+            759.9999999999998,
+            136.0,
+            2944.0,
+            1536.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1241.0,
+            294.0,
+            626.0,
+            719.0,
+            2532.0,
+            1472.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            24.000000000000004,
+            1069.0,
+            465.0,
+            541.0,
+            1019.0,
+            2331.0,
+            1457.0
+          ]
+        ],
+        "location": {
+          "bin": 7,
+          "frame": "mean-through-12"
+        },
+        "max_bin_error": 3.410605131648481e-13,
+        "max_coordinate_error": null,
+        "passed": true,
+        "per_sha256": "07beabf9ce5e57974d3d5fd2ba6f3793c2a5b117d93c361fc274744bc76f6da5"
+      }
+    },
+    {
+      "case": "a-deferred",
+      "costs": {
+        "application_rejections": 0,
+        "backend_attempts": 4,
+        "backend_attempts_without_issued_id": 0,
+        "confirmed_job_ids": [
+          "14895",
+          "14896"
+        ],
+        "fixed_proposals": 4,
+        "harness": {
+          "accounting_intents": 2,
+          "accounting_returns": 2,
+          "checker_intents": 2,
+          "checker_verdicts": 2,
+          "hash_bytes_read": 0,
+          "hash_reads": 0,
+          "unreadable_worker_views": [],
+          "worker_probe_returns": 16
+        },
+        "model_proposals": 0,
+        "pre_provider_backend_attempts": null,
+        "provider_requests": 0,
+        "scheduler_intents": 2,
+        "site_dispatches": 4,
+        "site_submission_calls": 2,
+        "unresolved_submissions": 0
+      },
+      "frame_bytes": 58729,
+      "frame_sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4",
+      "jobs": [
+        {
+          "coverage": {
+            "complete": true,
+            "covered": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "duplicate": [],
+            "missing": []
+          },
+          "files": {
+            "frames.dump": {
+              "bytes": 58729,
+              "device": 50,
+              "inode": 15890675,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/a-deferred/output/frames.dump",
+              "sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4"
+            }
+          },
+          "job": "14895",
+          "online": {
+            "scientific_result": "intermediate",
+            "steps": [
+              4,
+              8,
+              12
+            ]
+          },
+          "scheduler": true,
+          "scientific_argv": [
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "/contract/produce.in",
+            "-log",
+            "/work/lammps.log"
+          ],
+          "terminal_state": "COMPLETED"
+        },
+        {
+          "coverage": {
+            "complete": true,
+            "covered": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "duplicate": [],
+            "missing": []
+          },
+          "files": {
+            "frames.dump": {
+              "bytes": 58729,
+              "device": 50,
+              "inode": 15890675,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/a-deferred/output/frames.dump",
+              "sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4"
+            },
+            "mean.dat": {
+              "bytes": 612,
+              "device": 50,
+              "inode": 15890774,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/a-deferred/output/mean.dat",
+              "sha256": "b1d7a263ad7db99f3068a86e6f559cd70488c83f99c2a09e750f4973f332cc29"
+            },
+            "per.dat": {
+              "bytes": 571,
+              "device": 50,
+              "inode": 15890773,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/a-deferred/output/per.dat",
+              "sha256": "07beabf9ce5e57974d3d5fd2ba6f3793c2a5b117d93c361fc274744bc76f6da5"
+            }
+          },
+          "job": "14896",
+          "online": {
+            "counts_hash_matches": true,
+            "max_bin_error": 3.410605131648481e-13,
+            "scientific_result": "pass"
+          },
+          "scheduler": true,
+          "scientific_argv": [
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "/contract/analyze.in",
+            "-log",
+            "/work/lammps.log"
+          ],
+          "terminal_state": "COMPLETED"
+        }
+      ],
+      "passed": true,
+      "profile": "A",
+      "route": "deferred",
+      "science": {
+        "aggregate": [
+          0.0,
+          0.0,
+          0.0,
+          8.333333333333334,
+          1264.6666666666667,
+          270.33333333333326,
+          642.3333333333333,
+          624.666666666667,
+          2602.3333333333335,
+          1488.333333333333
+        ],
+        "aggregate_sha256": "b1d7a263ad7db99f3068a86e6f559cd70488c83f99c2a09e750f4973f332cc29",
+        "counts": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1484.0000000000002,
+            52.0,
+            759.9999999999998,
+            136.0,
+            2944.0,
+            1536.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1241.0,
+            294.0,
+            626.0,
+            719.0,
+            2532.0,
+            1472.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            24.000000000000004,
+            1069.0,
+            465.0,
+            541.0,
+            1019.0,
+            2331.0,
+            1457.0
+          ]
+        ],
+        "location": {
+          "bin": 7,
+          "frame": "mean-through-12"
+        },
+        "max_bin_error": 3.410605131648481e-13,
+        "max_coordinate_error": 0.0,
+        "passed": true,
+        "per_sha256": "07beabf9ce5e57974d3d5fd2ba6f3793c2a5b117d93c361fc274744bc76f6da5"
+      }
+    },
+    {
+      "case": "b-deferred",
+      "costs": {
+        "application_rejections": 0,
+        "backend_attempts": 4,
+        "backend_attempts_without_issued_id": 0,
+        "confirmed_job_ids": [
+          "14897",
+          "14898"
+        ],
+        "fixed_proposals": 4,
+        "harness": {
+          "accounting_intents": 2,
+          "accounting_returns": 2,
+          "checker_intents": 2,
+          "checker_verdicts": 2,
+          "hash_bytes_read": 0,
+          "hash_reads": 0,
+          "unreadable_worker_views": [],
+          "worker_probe_returns": 16
+        },
+        "model_proposals": 0,
+        "pre_provider_backend_attempts": null,
+        "provider_requests": 0,
+        "scheduler_intents": 2,
+        "site_dispatches": 4,
+        "site_submission_calls": 2,
+        "unresolved_submissions": 0
+      },
+      "frame_bytes": 58729,
+      "frame_sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4",
+      "jobs": [
+        {
+          "coverage": {
+            "complete": true,
+            "covered": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "duplicate": [],
+            "missing": []
+          },
+          "files": {
+            "frames.dump": {
+              "bytes": 58729,
+              "device": 50,
+              "inode": 15891063,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/b-deferred/output/frames.dump",
+              "sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4"
+            }
+          },
+          "job": "14897",
+          "online": {
+            "scientific_result": "intermediate",
+            "steps": [
+              4,
+              8,
+              12
+            ]
+          },
+          "scheduler": true,
+          "scientific_argv": [
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "/contract/produce.in",
+            "-log",
+            "/work/lammps.log"
+          ],
+          "terminal_state": "COMPLETED"
+        },
+        {
+          "coverage": {
+            "complete": true,
+            "covered": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "duplicate": [],
+            "missing": []
+          },
+          "files": {
+            "frames.dump": {
+              "bytes": 58729,
+              "device": 50,
+              "inode": 15891063,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/b-deferred/output/frames.dump",
+              "sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4"
+            },
+            "mean.dat": {
+              "bytes": 612,
+              "device": 50,
+              "inode": 15891202,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/b-deferred/output/mean.dat",
+              "sha256": "b1d7a263ad7db99f3068a86e6f559cd70488c83f99c2a09e750f4973f332cc29"
+            },
+            "per.dat": {
+              "bytes": 571,
+              "device": 50,
+              "inode": 15891201,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/b-deferred/output/per.dat",
+              "sha256": "07beabf9ce5e57974d3d5fd2ba6f3793c2a5b117d93c361fc274744bc76f6da5"
+            }
+          },
+          "job": "14898",
+          "online": {
+            "counts_hash_matches": true,
+            "max_bin_error": 3.410605131648481e-13,
+            "scientific_result": "pass"
+          },
+          "scheduler": true,
+          "scientific_argv": [
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "/contract/analyze.in",
+            "-log",
+            "/work/lammps.log"
+          ],
+          "terminal_state": "COMPLETED"
+        }
+      ],
+      "passed": true,
+      "profile": "B",
+      "route": "deferred",
+      "science": {
+        "aggregate": [
+          0.0,
+          0.0,
+          0.0,
+          8.333333333333334,
+          1264.6666666666667,
+          270.33333333333326,
+          642.3333333333333,
+          624.666666666667,
+          2602.3333333333335,
+          1488.333333333333
+        ],
+        "aggregate_sha256": "b1d7a263ad7db99f3068a86e6f559cd70488c83f99c2a09e750f4973f332cc29",
+        "counts": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1484.0000000000002,
+            52.0,
+            759.9999999999998,
+            136.0,
+            2944.0,
+            1536.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1241.0,
+            294.0,
+            626.0,
+            719.0,
+            2532.0,
+            1472.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            24.000000000000004,
+            1069.0,
+            465.0,
+            541.0,
+            1019.0,
+            2331.0,
+            1457.0
+          ]
+        ],
+        "location": {
+          "bin": 7,
+          "frame": "mean-through-12"
+        },
+        "max_bin_error": 3.410605131648481e-13,
+        "max_coordinate_error": 0.0,
+        "passed": true,
+        "per_sha256": "07beabf9ce5e57974d3d5fd2ba6f3793c2a5b117d93c361fc274744bc76f6da5"
+      }
+    },
+    {
+      "case": "c-deferred",
+      "costs": {
+        "application_rejections": 0,
+        "backend_attempts": 4,
+        "backend_attempts_without_issued_id": 0,
+        "confirmed_job_ids": [
+          "14899",
+          "14900"
+        ],
+        "fixed_proposals": 4,
+        "harness": {
+          "accounting_intents": 2,
+          "accounting_returns": 2,
+          "checker_intents": 2,
+          "checker_verdicts": 2,
+          "hash_bytes_read": 0,
+          "hash_reads": 0,
+          "unreadable_worker_views": [],
+          "worker_probe_returns": 16
+        },
+        "model_proposals": 0,
+        "pre_provider_backend_attempts": null,
+        "provider_requests": 0,
+        "scheduler_intents": 2,
+        "site_dispatches": 4,
+        "site_submission_calls": 2,
+        "unresolved_submissions": 0
+      },
+      "frame_bytes": 58729,
+      "frame_sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4",
+      "jobs": [
+        {
+          "coverage": {
+            "complete": true,
+            "covered": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "duplicate": [],
+            "missing": []
+          },
+          "files": {
+            "frames.dump": {
+              "bytes": 58729,
+              "device": 50,
+              "inode": 15891501,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/c-deferred/output/frames.dump",
+              "sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4"
+            }
+          },
+          "job": "14899",
+          "online": {
+            "scientific_result": "intermediate",
+            "steps": [
+              4,
+              8,
+              12
+            ]
+          },
+          "scheduler": true,
+          "scientific_argv": [
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "/contract/produce.in",
+            "-log",
+            "/work/lammps.log"
+          ],
+          "terminal_state": "COMPLETED"
+        },
+        {
+          "coverage": {
+            "complete": true,
+            "covered": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "duplicate": [],
+            "missing": []
+          },
+          "files": {
+            "frames.dump": {
+              "bytes": 58729,
+              "device": 50,
+              "inode": 15891501,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/c-deferred/output/frames.dump",
+              "sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4"
+            },
+            "mean.dat": {
+              "bytes": 612,
+              "device": 50,
+              "inode": 15891590,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/c-deferred/output/mean.dat",
+              "sha256": "b1d7a263ad7db99f3068a86e6f559cd70488c83f99c2a09e750f4973f332cc29"
+            },
+            "per.dat": {
+              "bytes": 571,
+              "device": 50,
+              "inode": 15891589,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/c-deferred/output/per.dat",
+              "sha256": "07beabf9ce5e57974d3d5fd2ba6f3793c2a5b117d93c361fc274744bc76f6da5"
+            }
+          },
+          "job": "14900",
+          "online": {
+            "counts_hash_matches": true,
+            "max_bin_error": 3.410605131648481e-13,
+            "scientific_result": "pass"
+          },
+          "scheduler": true,
+          "scientific_argv": [
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "/contract/analyze.in",
+            "-log",
+            "/work/lammps.log"
+          ],
+          "terminal_state": "COMPLETED"
+        }
+      ],
+      "passed": true,
+      "profile": "C",
+      "route": "deferred",
+      "science": {
+        "aggregate": [
+          0.0,
+          0.0,
+          0.0,
+          8.333333333333334,
+          1264.6666666666667,
+          270.33333333333326,
+          642.3333333333333,
+          624.666666666667,
+          2602.3333333333335,
+          1488.333333333333
+        ],
+        "aggregate_sha256": "b1d7a263ad7db99f3068a86e6f559cd70488c83f99c2a09e750f4973f332cc29",
+        "counts": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1484.0000000000002,
+            52.0,
+            759.9999999999998,
+            136.0,
+            2944.0,
+            1536.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1241.0,
+            294.0,
+            626.0,
+            719.0,
+            2532.0,
+            1472.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            24.000000000000004,
+            1069.0,
+            465.0,
+            541.0,
+            1019.0,
+            2331.0,
+            1457.0
+          ]
+        ],
+        "location": {
+          "bin": 7,
+          "frame": "mean-through-12"
+        },
+        "max_bin_error": 3.410605131648481e-13,
+        "max_coordinate_error": 0.0,
+        "passed": true,
+        "per_sha256": "07beabf9ce5e57974d3d5fd2ba6f3793c2a5b117d93c361fc274744bc76f6da5"
+      }
+    },
+    {
+      "case": "d-deferred",
+      "costs": {
+        "application_rejections": 0,
+        "backend_attempts": 4,
+        "backend_attempts_without_issued_id": 0,
+        "confirmed_job_ids": [
+          "14901",
+          "14902"
+        ],
+        "fixed_proposals": 4,
+        "harness": {
+          "accounting_intents": 2,
+          "accounting_returns": 2,
+          "checker_intents": 2,
+          "checker_verdicts": 2,
+          "hash_bytes_read": 0,
+          "hash_reads": 0,
+          "unreadable_worker_views": [],
+          "worker_probe_returns": 16
+        },
+        "model_proposals": 0,
+        "pre_provider_backend_attempts": null,
+        "provider_requests": 0,
+        "scheduler_intents": 2,
+        "site_dispatches": 4,
+        "site_submission_calls": 2,
+        "unresolved_submissions": 0
+      },
+      "frame_bytes": 58729,
+      "frame_sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4",
+      "jobs": [
+        {
+          "coverage": {
+            "complete": true,
+            "covered": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "duplicate": [],
+            "missing": []
+          },
+          "files": {
+            "frames.dump": {
+              "bytes": 58729,
+              "device": 50,
+              "inode": 15891884,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/d-deferred/output/frames.dump",
+              "sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4"
+            }
+          },
+          "job": "14901",
+          "online": {
+            "scientific_result": "intermediate",
+            "steps": [
+              4,
+              8,
+              12
+            ]
+          },
+          "scheduler": true,
+          "scientific_argv": [
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "/contract/produce.in",
+            "-log",
+            "/work/lammps.log"
+          ],
+          "terminal_state": "COMPLETED"
+        },
+        {
+          "coverage": {
+            "complete": true,
+            "covered": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "duplicate": [],
+            "missing": []
+          },
+          "files": {
+            "frames.dump": {
+              "bytes": 58729,
+              "device": 50,
+              "inode": 15891884,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/d-deferred/output/frames.dump",
+              "sha256": "9826e699bfe3c071f1654d8895797dc638972fec2310b6b328e004f3efd77aa4"
+            },
+            "mean.dat": {
+              "bytes": 612,
+              "device": 50,
+              "inode": 15891998,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/d-deferred/output/mean.dat",
+              "sha256": "b1d7a263ad7db99f3068a86e6f559cd70488c83f99c2a09e750f4973f332cc29"
+            },
+            "per.dat": {
+              "bytes": 571,
+              "device": 50,
+              "inode": 15891997,
+              "path": "/nfshome/<account>/ambit-worker-profiles-traj-t001/d-deferred/output/per.dat",
+              "sha256": "07beabf9ce5e57974d3d5fd2ba6f3793c2a5b117d93c361fc274744bc76f6da5"
+            }
+          },
+          "job": "14902",
+          "online": {
+            "counts_hash_matches": true,
+            "max_bin_error": 3.410605131648481e-13,
+            "scientific_result": "pass"
+          },
+          "scheduler": true,
+          "scientific_argv": [
+            "/opt/ambit/lammps/bin/lmp",
+            "-in",
+            "/contract/analyze.in",
+            "-log",
+            "/work/lammps.log"
+          ],
+          "terminal_state": "COMPLETED"
+        }
+      ],
+      "passed": true,
+      "profile": "D",
+      "route": "deferred",
+      "science": {
+        "aggregate": [
+          0.0,
+          0.0,
+          0.0,
+          8.333333333333334,
+          1264.6666666666667,
+          270.33333333333326,
+          642.3333333333333,
+          624.666666666667,
+          2602.3333333333335,
+          1488.333333333333
+        ],
+        "aggregate_sha256": "b1d7a263ad7db99f3068a86e6f559cd70488c83f99c2a09e750f4973f332cc29",
+        "counts": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1484.0000000000002,
+            52.0,
+            759.9999999999998,
+            136.0,
+            2944.0,
+            1536.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1241.0,
+            294.0,
+            626.0,
+            719.0,
+            2532.0,
+            1472.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            24.000000000000004,
+            1069.0,
+            465.0,
+            541.0,
+            1019.0,
+            2331.0,
+            1457.0
+          ]
+        ],
+        "location": {
+          "bin": 7,
+          "frame": "mean-through-12"
+        },
+        "max_bin_error": 3.410605131648481e-13,
+        "max_coordinate_error": 0.0,
+        "passed": true,
+        "per_sha256": "07beabf9ce5e57974d3d5fd2ba6f3793c2a5b117d93c361fc274744bc76f6da5"
+      }
+    }
+  ],
+  "plan_sha256": "3153761744a705f694f53cf24e342dcd922eff2ca74143053f85acb77e5d2c6a",
+  "qualification_sha256": "55b206c71a1537e4fbf8c9190c550b0b05d5462e2e03bbb5ef8277fb9559cdad"
+}
