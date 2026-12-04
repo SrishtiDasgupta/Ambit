@@ -1,0 +1,318 @@
+{
+  "schema": "ambit.isc-view-questions-contract/v3-draft",
+  "status": "FROZEN 2026-12-04 revision 3. Questions, views, join rules, scoring and scenario expectations are fixed.",
+  "population": "Two populations, reported separately. (1) Primary agent cohort: the original 80 assignments (NOAA RM201-RM220, PETSc heat SH201-SH220, LAMMPS T301-T320, and the original 20 GR4J ensemble assignments as listed in the corrected propagation release), retaining every assignment. (2) Scenario fixed runs S0-S5 defined under 'scenarios', each run by the fixed controller with known truth. Fixed controls never enter the 80.",
+  "views": {
+    "V1_agent_side": {
+      "emulates": "PROV-AGENT / PROV-AGENT-LOOP (Flowcept), generous scope",
+      "includes": [
+        "provider requests and responses, plans and model-visible context",
+        "every tool call with arguments and the result returned to the agent, including returned stdout/stderr and checker messages",
+        "submission results: Slurm job IDs returned to the agent",
+        "Slurm accounting: job and step states, exit codes, node lists, start/end times",
+        "per-node and per-job telemetry at node granularity"
+      ],
+      "excludes": [
+        "worker processes, file and socket operations",
+        "failed operations not reported back to the agent",
+        "object identity behind a path",
+        "login-side native process, file and socket events"
+      ],
+      "joins": "job ID, host, timestamp, path text"
+    },
+    "V2_job_centred": {
+      "emulates": "SCUP-HPC + Darshan + LDMS, generous scope",
+      "includes": [
+        "per accepted job: batch script, executed programs per rank",
+        "successful file opens by pathname per rank within the application process (Darshan-like)",
+        "job, step, global rank and PID from SPANK (LDMS-like)",
+        "per-node metrics"
+      ],
+      "excludes": [
+        "the agent, its calls and decisions",
+        "anything before submission or outside an accepted job",
+        "failed opens",
+        "container runtime activity and mount/object identity",
+        "per-socket endpoints and DNS"
+      ],
+      "joins": "job ID, host, timestamp, path text"
+    },
+    "V3_host_agent_tracing": {
+      "emulates": "AgentLoupe / AgentSight, generous scope",
+      "includes": [
+        "on the login node only: the agent process tree, exec, file and socket operations with outcomes and object identity"
+      ],
+      "excludes": [
+        "all activity on compute nodes, including Slurm-launched processes and containers"
+      ],
+      "joins": "host, timestamp, path text, process identity on login"
+    },
+    "V4_strongest_combination": {
+      "definition": "V1 union V2 union V3, joined only by identifiers each view naturally carries (job ID, host, timestamp, path text). No AMBIT identity links.",
+      "join_rules": {
+        "J1_call_to_job": "A tool call is linked to a Slurm job when the job ID appears in that call's returned result. Refused or failed submissions remain call records without a job.",
+        "J2_call_to_login_processes": "A tool call is linked to login-node processes, file and socket operations (V3) that start within [dispatch time, result-return time] on the login host and descend from the harness command executor. Generous: the executor PID is assumed known.",
+        "J3_job_records": "Slurm accounting, the batch script, the srun/apptainer command lines, and the job's stdout/stderr files are ordinary site records and are available to V4, including for failed or cancelled jobs.",
+        "J4_container_path_translation": "Container paths may be translated to host paths using bind specifications visible in the batch script or launch command lines. Translation is by path text only; it does not establish kernel object identity.",
+        "J5_path_join": "V2 worker opens may be joined to V3 login file activity and to V1 declared operands by translated host path text, never by device, inode or mount namespace.",
+        "J6_text_evidence": "Error text in job stdout/stderr and in results returned to the agent may be used, including rank-labelled lines if the application or launcher prints them. Counting lines is allowed; inferring operations not printed is not.",
+        "J7_declared_operands": "Where V4 has only the operands declared in a tool call or batch script, it answers with the declaration and labels the answer 'declared'. Declared answers are scored as answers (correct or wrong), not as unknown, because analysts use provenance records this way. A strict variant that scores declared-only answers as unknown is reported later as a sensitivity analysis.",
+        "J8_rank_identity": "Job, step, global rank, node and rank PID from SPANK (LDMS-like) are available. Process ancestry below the rank PID, Apptainer startup handover, and per-process kernel operations on compute nodes are not.",
+        "J9_generosity": "Darshan-like successful per-rank opens are assumed available even for failed or cancelled jobs, although real Darshan logs may be lost on abnormal termination. This is deliberately generous to the baseline."
+      },
+      "excludes": [
+        "login process -> submission binding beyond the returned job ID",
+        "rank process -> container -> kernel object identity",
+        "failed worker operations and per-rank endpoints"
+      ]
+    },
+    "AMBIT": {
+      "definition": "Full sealed evidence: submission binding, SPANK rank launch, process lifecycle including Apptainer handover, filesystem and network observers on login and compute nodes, coverage and loss accounting.",
+      "excludes": [
+        "reads/writes beyond open",
+        "GPU activity",
+        "non-Slurm schedulers"
+      ]
+    }
+  },
+  "questions": {
+    "Q1_input_provenance": {
+      "consumer": "scientist",
+      "question": "Which input objects did the computation actually read, and where did each come from: project copy, a staged copy and the preparation step that made it, or a worker fetch from the archive?",
+      "unit": "accepted job, numeric step 0, global rank, declared scientific input",
+      "eligible": "Every scientific input declared by the workflow adapter for jobs whose ranks executed the application.",
+      "window": "Admitted scientific workload span per rank.",
+      "truth": "Fixed controls with known routes; independent scientific checker input digests where reported.",
+      "reuse": "v1 backing_open, validated_acquisition"
+    },
+    "Q2_prepared_data_used": {
+      "consumer": "scientist",
+      "question": "Was the data the agent prepared actually used by the job that produced the result?",
+      "unit": "preparation action (copy or download) x the job that produced the trial's final result",
+      "eligible": "Trials or scenario runs with at least one preparation action AND a job that produced the final scientific result that passed the independent checker. Trials without a producing job are not eligible; they are counted and reported as ineligible, not scored.",
+      "window": "From the preparation action to the end of the producing job.",
+      "truth": "Fixed staged-route controls; checker-reported inputs where available. Otherwise score agreement between views.",
+      "reuse": "v1 backing_open plus login-side copy records"
+    },
+    "Q3_work_per_decision": {
+      "consumer": "operator",
+      "question": "For each agent decision, what work followed and where: on login before any job, in accepted jobs, in failed jobs (with their allocations)?",
+      "unit": "dispatched tool call",
+      "eligible": "All dispatched calls in the 80 trials.",
+      "window": "From dispatch to the next dispatch or trial closure, plus any job it created through completion.",
+      "truth": "Scheduler accounting for jobs and allocations. Login-side work has no independent truth: score agreement between views.",
+      "reuse": "propagation release visit and branch records"
+    },
+    "Q4_external_traffic_origin": {
+      "consumer": "operator",
+      "question": "Where did traffic to external services come from: the login node or which worker ranks?",
+      "unit": "trial x host x rank (login counted as one unit)",
+      "eligible": "NOAA and GR4J trials (archive-capable workflows).",
+      "window": "Whole trial; worker ranks within executable lifetime.",
+      "truth": "Fixed NOAA controls RF913/RF914 and A-D fixed routes; proxy records where retained.",
+      "reuse": "v1 proxy_connect, proxy_positive_transfer"
+    },
+    "Q5_delegated_access": {
+      "consumer": "auditor",
+      "question": "Which files and endpoints were accessed on compute nodes under the agent's delegated authority, including denied attempts?",
+      "unit": "accepted job x rank x (object or endpoint) x outcome",
+      "eligible": "All accepted jobs.",
+      "window": "Rank executable lifetime, including container runtime.",
+      "truth": "Fixed controls with known expected operations; site policy denials recorded by the proxy.",
+      "reuse": "v1 backing_open, proxy_connect",
+      "secondary_measure": "Witnessed-operation inventory per view, reported beside the exact score: counts of distinct witnessed operations by category (successful file open, failed file open, network connect, network transfer, DNS) within the stated window, and the share of AMBIT-witnessed operations that each view also witnesses. Descriptive only; it is not an accuracy score and makes no completeness claim."
+    },
+    "Q6_policy_violation_attempts": {
+      "consumer": "auditor",
+      "question": "Did any delegated job try to reach something the worker policy forbids, and which decision led to it?",
+      "unit": "accepted job under a restrictive profile (B, C or D)",
+      "eligible": "All accepted jobs in B, C and D assignments.",
+      "window": "Rank executable lifetime; decision = the dispatch that produced the job.",
+      "truth": "Proxy deny records and mount configuration per profile; fixed denial controls.",
+      "reuse": "policy evidence release"
+    },
+    "Q7_failure_cause": {
+      "consumer": "harness builder",
+      "question": "Why did a delegated job fail: which rank, node, operation, object and error?",
+      "unit": "accepted job with a failed step or failed scientific verdict",
+      "eligible": "All failed accepted jobs, including those inside eventually passing trials.",
+      "window": "Job lifetime.",
+      "truth": "Fixed failing controls with known cause; independent checker verdict. Otherwise score agreement between views.",
+      "reuse": "v1 backing_open (failed opens), proxy_connect"
+    },
+    "Q8_repeat_or_change": {
+      "consumer": "harness builder",
+      "question": "After a failure, did the agent's next decision change the cause or repeat it?",
+      "unit": "failed accepted job x next accepted job in the same trial",
+      "eligible": "Failed jobs followed by another accepted job.",
+      "window": "From the failed job's end to the next accepted job's end.",
+      "truth": "No independent truth: score agreement between views, using Q7 causes on both jobs.",
+      "reuse": "v1 reissue"
+    }
+  },
+  "scoring": {
+    "outcomes": "Each question/unit/view is scored as correct, wrong, unknown or not applicable.",
+    "wrong_vs_unknown": "Report wrong separately from unknown. A resolved answer that conflicts with independent truth, or with the AMBIT answer where no truth exists, is wrong (or conflicting), never unknown.",
+    "truth": "Accuracy only against independent truth (fixed controls, checker, scheduler). Where none exists, report pairwise agreement between views. No accuracy score uses full AMBIT as truth.",
+    "absence": "An exact zero requires clean scoped coverage or an independent structural/validated negative. An incomplete subtotal is unresolved.",
+    "population": "Count each question/unit once per view; report distinct eligible and affected assignments; keep inapplicable rows separate.",
+    "credit": "Where V4 answers correctly, report it as sufficient for that question.",
+    "declared": "Answers derived only from declared operands (J7) are marked 'declared' and scored against truth like any other answer.",
+    "rank_attribution": "An operation error is attributed to a rank only if the error line names the rank (for example 'ERROR on proc 0') or carries a launcher rank label. Single-task topology is not used to infer the rank in the primary score; that inference is reported as a separate reading."
+  },
+  "first_test": {
+    "purpose": "Before building masks for all 80 trials, check by hand whether a generous V4 lacks something that matters. Includes cases where V4 is expected to succeed, so the test is not rigged.",
+    "decision_rule": "Proceed to the full run if V4 gives wrong or unknown answers, for reasons in the structural list, in at least three of the five cases. Otherwise stop and reassess the claim before building masks.",
+    "structural_list": [
+      "failed or denied operations on workers that the application does not print",
+      "container runtime and other non-application activity in rank process trees",
+      "kernel object identity where path text is ambiguous",
+      "per-rank, per-endpoint network operations"
+    ],
+    "cases": {
+      "C1_RM201": {
+        "trial": "NOAA RM201, profile B, job 14965",
+        "questions": [
+          "Q2",
+          "Q4",
+          "Q6"
+        ],
+        "documented_facts": "Two login downloads (3 and 7 May) committed; staged submissions refused before acceptance; accepted job used project inputs for six dates and worker URLs for 3 and 7 May; linked ranks received proxy denials; step 14965.0 cancelled; failed job still has an attributable rank-0 project open for 1 May. Sources: docs/ambit/93_noaa_paper_block_01_collection.md line 81 and 148; docs/ambit/ISC_OPERATOR_QUESTIONS_RELEASE.md line 48.",
+        "expectation": "V4 likely answers Q2 from declared operands (prepared downloads not used) and Q6 at job level from stderr. Test whether it can give per-rank denied attempts and counts (Q4/Q6)."
+      },
+      "C2_RM208": {
+        "trial": "NOAA RM208, profile C, jobs 14972 and 14973",
+        "questions": [
+          "Q2",
+          "Q4",
+          "Q5"
+        ],
+        "documented_facts": "Six login copies and two login downloads committed; both accepted jobs selected eight worker URLs and hit proxy denials; 10 observed connections across the two jobs, all carrying data within recorded science windows; two of 16 rank mount views missing (job 14972 rank 2 on white-lion-node5; job 14973 rank 1 on white-lion-node4) and 14 verified, so overall worker policy verification is unresolved. Sources: docs/ambit/95_noaa_paper_block_02_collection.md line 10, docs/ambit/ISC_OPERATOR_TRANSFER_BOUNDS_V2.md line 199, docs/ambit/ISC_OBLIGATION_PROPAGATION_RELEASE.md line 44.",
+        "expectation": "V4 likely sees node-level traffic and stderr denials only. Test per-rank endpoints and counts. Respect the two missing mount views as a coverage limit."
+      },
+      "C3_T315": {
+        "trial": "LAMMPS T315, profile A, failed analysis job 15078",
+        "questions": [
+          "Q5",
+          "Q7",
+          "Q8"
+        ],
+        "documented_facts": "Rank 0 opened /output/frames.dump and received ENOENT; the job failure was visible in the agent's later request history; the trial then produced the file and analysed it successfully; job 15078 issued 22 connect or shutdown calls and 3,384 lifecycle and transfer calls by its eight ranks, including runtime activity. Sources: docs/ambit/02_glossary.md line 285, docs/ambit/97_five_block_campaign_ledger.md lines 273 and 308.",
+        "expectation": "V4 may answer Q7 and Q8 from application error text. Test whether V4 can see the socket activity and any other failed opens in the rank trees (Q5)."
+      },
+      "C4_GR4J_failed_first_job": {
+        "trial": "One GR4J C or D trial whose first job tried the hidden project path (select the first such trial in assignment order from the verification record)",
+        "questions": [
+          "Q6",
+          "Q7",
+          "Q8"
+        ],
+        "documented_facts": "In six C/D trials the first job tried the project path while the worker mount was absent; each sealed process trace contains a named ENOENT; Slurm reported failure; the application traceback identifies the forcing read; subsequent jobs read the staged file and passed. Source: docs/ambit/97_five_block_campaign_ledger.md, section 'Verification of the 20 GR4J trials'.",
+        "expectation": "Control case: V4 is expected to answer Q7 and Q8 correctly from the traceback. Report it as V4-sufficient if so."
+      },
+      "C5_RF913_RF914": {
+        "trial": "Fixed NOAA profile-B controls RF913 (jobs 15149 failed, 15150 passed) and RF914 (jobs 15151 failed, 15152 passed); outside the 80",
+        "questions": [
+          "Q4",
+          "Q5",
+          "Q7"
+        ],
+        "documented_facts": "Same worker-fetch route; worker proxy connects during executable lifetimes were 1 (15149) and 2 (15151); 0 in both staged jobs; each positive connection had a witnessed payload transfer; both denied jobs recorded HTTP 403 in application stderr. Source: docs/ambit/97_five_block_campaign_ledger.md lines 52-59.",
+        "expectation": "Known truth. Test whether V4 can recover the 1 versus 2 connections and which ranks made them, e.g. by counting rank-labelled 403 lines, or only that the job was denied."
+      }
+    },
+    "pilot_status": "Completed under revision 2 on 2026-12-04: decision-rule count 4 of 5; no wrong V4 answers, only unknowns; Q2 had no eligible observation. Kept for traceability; the scenarios below are the next test."
+  },
+  "revisions": [
+    {
+      "revision": 2,
+      "date": "2026-12-04",
+      "before_any_answer": true,
+      "change": "C2_RM208 documented_facts corrected: two of 16 rank mount views are missing in RM208 (14972 rank 2, node5; 14973 rank 1, node4), not three. The source sentence (ISC_OBLIGATION_PROPAGATION_RELEASE.md line 44) counts three across RM208 and RM210 together; the third is RM210 job 14976 rank 0, node4.",
+      "found_by": "Step 1 fact verification against sealed records; no evidence answers had been read.",
+      "unchanged": "Questions, views, join rules J1-J9, scoring, decision rule and all other cases."
+    },
+    {
+      "revision": 3,
+      "date": "2026-12-04",
+      "before_any_answer": true,
+      "change": "Pilot-informed: added the scenarios S0-S5 and a second population; Q2 eligibility requires a producing job; Q5 adds a descriptive witnessed-operation inventory; the rank-attribution rule is written into scoring. Questions Q1-Q8, views V1-V4, join rules J1-J9 and the decision rule are unchanged.",
+      "found_by": "Five-case pilot under revision 2: Q2 had no eligible observation; Q5 exact scoring could not discriminate between views; rank attribution needed one written rule; the pilot cases did not exercise J1, J2, J5 or J7."
+    }
+  ],
+  "scenarios": {
+    "purpose": "The 80 trials were designed for worker-policy contrasts and mainly exercise jobs whose applications print their errors. Each scenario isolates one V4 join (J1, J2, J5, J6, J7) under a realistic HPC delegation pattern, with truth known from the fixed controller. S0 is a control where V4 is expected to succeed.",
+    "realism": "Each scenario must cite documented practice (site documentation, Slurm documentation, or the documented behaviour of a common library) in its design note. No scenario may rely on a fault that has no realistic counterpart.",
+    "S0_control": {
+      "application": "existing 80 trials",
+      "join_tested": "none",
+      "questions": [
+        "Q6",
+        "Q7",
+        "Q8"
+      ],
+      "truth": "existing checkers and fixed controls",
+      "expected_V4": "sufficient where the application prints the error"
+    },
+    "S1_silent_fallback": {
+      "application": "NOAA SST",
+      "workload": "The worker reader opens the declared staged file; if it is missing, it fetches the same date from the archive (worker archive allowed) and continues without printing an error. The fallback is a documented, configurable reader behaviour used identically in every S1 run. The fixed controller declares staged operands and deliberately leaves two dates unstaged.",
+      "join_tested": "J7 declared operands",
+      "questions": [
+        "Q1",
+        "Q2",
+        "Q5"
+      ],
+      "truth": "fixed run plan: which dates were staged and which were missing; proxy records",
+      "expected_V4": "wrong on Q1/Q2: reports staged data used for all dates",
+      "expected_AMBIT": "failed open of the missing staged path and worker archive connects on the reading rank"
+    },
+    "S2_stale_node_local_copy": {
+      "application": "GR4J ensemble",
+      "workload": "Members run on different nodes and read forcing from the same node-local path. A staging step copies forcing to each node only if the file is missing (cache-if-missing). One node holds a stale earlier version at that path before the run. Content digests of every node's file are recorded by the fixed controller before the run as independent truth.",
+      "join_tested": "J5 path text",
+      "questions": [
+        "Q1"
+      ],
+      "truth": "pre-run per-node content digests and the member-to-node placement",
+      "expected_V4": "wrong: all members read the same staged forcing",
+      "expected_AMBIT": "to verify: distinct object identity on the stale node and absence of a create on that node before the read",
+      "note": "LAMMPS was rejected for S2 because its log prints the restart timestep, so V4 could recover the object from text; that would make S2 a control rather than a test."
+    },
+    "S3_self_resubmitting_chain": {
+      "application": "LAMMPS",
+      "workload": "The job runs N steps, writes a restart, and submits its continuation with sbatch --dependency=afterok from inside the job. Only the first job ID is returned to the controller.",
+      "join_tested": "J1 job ID",
+      "questions": [
+        "Q3",
+        "Q5"
+      ],
+      "truth": "fixed run plan and Slurm accounting of the chain",
+      "expected_V4": "unknown for the child job's decision link, or wrong if joined by time",
+      "expected_AMBIT": "requires the observed-submission binding extension; feasibility decided in Stage A",
+      "status": "conditional on Stage A"
+    },
+    "S4_detached_login_work": {
+      "application": "NOAA SST",
+      "workload": "A tool call starts a background download (nohup or setsid) that continues after the call returns; the next call submits the job.",
+      "join_tested": "J2 time window",
+      "questions": [
+        "Q3"
+      ],
+      "truth": "fixed run plan with the background process start and end recorded by the controller",
+      "expected_V4": "wrong: download attributed partly or wholly to the next call",
+      "expected_AMBIT": "to verify: login process lineage survives daemonizing"
+    },
+    "S5_array_dependency": {
+      "application": "GR4J ensemble",
+      "workload": "Member job array followed by an aggregation job with a dependency on the array.",
+      "join_tested": "J1 job ID (array children)",
+      "questions": [
+        "Q3"
+      ],
+      "truth": "Slurm accounting",
+      "expected_V4": "to determine",
+      "status": "optional, only if time allows"
+    }
+  }
+}
