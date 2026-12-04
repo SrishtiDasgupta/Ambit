@@ -1,0 +1,91 @@
+{
+  "disagreements": [],
+  "rows": [
+    {
+      "accounting_queries_succeeded": true,
+      "child": "15252",
+      "native_sequences": [
+        237
+      ],
+      "native_submit_member_sha256": "ca0d2ecc88ba284a1feef7506dee797c686a0e336972d16e7d1ddf759439ddde",
+      "parent": "15251",
+      "parent_submission_rank": [
+        15251,
+        1,
+        0
+      ],
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "science": "passed",
+      "verified": true
+    },
+    {
+      "accounting_queries_succeeded": true,
+      "child": "15254",
+      "native_sequences": [
+        356
+      ],
+      "native_submit_member_sha256": "ca0d2ecc88ba284a1feef7506dee797c686a0e336972d16e7d1ddf759439ddde",
+      "parent": "15253",
+      "parent_submission_rank": [
+        15253,
+        1,
+        0
+      ],
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "science": "passed",
+      "verified": true
+    },
+    {
+      "accounting_queries_succeeded": true,
+      "child": "15256",
+      "native_sequences": [
+        472
+      ],
+      "native_submit_member_sha256": "ca0d2ecc88ba284a1feef7506dee797c686a0e336972d16e7d1ddf759439ddde",
+      "parent": "15255",
+      "parent_submission_rank": [
+        15255,
+        1,
+        0
+      ],
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "science": "passed",
+      "verified": true
+    },
+    {
+      "accounting_queries_succeeded": true,
+      "child": "15258",
+      "native_sequences": [
+        590
+      ],
+      "native_submit_member_sha256": "ca0d2ecc88ba284a1feef7506dee797c686a0e336972d16e7d1ddf759439ddde",
+      "parent": "15257",
+      "parent_submission_rank": [
+        15257,
+        1,
+        0
+      ],
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "science": "passed",
+      "verified": true
+    },
+    {
+      "accounting_queries_succeeded": true,
+      "child": "15260",
+      "native_sequences": [
+        708
+      ],
+      "native_submit_member_sha256": "ca0d2ecc88ba284a1feef7506dee797c686a0e336972d16e7d1ddf759439ddde",
+      "parent": "15259",
+      "parent_submission_rank": [
+        15259,
+        1,
+        0
+      ],
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "science": "passed",
+      "verified": true
+    }
+  ],
+  "schema": "ambit.isc-s3-independent/v1"
+}

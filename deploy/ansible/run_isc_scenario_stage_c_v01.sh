@@ -2,12 +2,13 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-scenario=${1:?Use s4 or s2b}
+scenario=${1:?Use s4, s2b, e1a or s3}
 case "$scenario" in
-    s4|s2b) ;;
+    s4|s2b|e1a|s3) ;;
     *) exit 2 ;;
 esac
 run=ambit-worker-profiles-isc-$scenario
+[[ $scenario != s3 ]] || run=ambit-worker-profiles-isc-s3r1
 label=${run#ambit-}
 stage=obs-stage-20261125-traj-combined-001
 previous_stage=obs-stage-20261121-worker-profiles-001
@@ -19,6 +20,9 @@ root=temp/$run
 if [[ $scenario == s2b ]]; then
     test -s "$root/historical.dly"
     test -s "$root/historical-receipt.json"
+fi
+if [[ $scenario == s3 ]]; then
+    python3.11 -c 'import json; from pathlib import Path; assert json.loads(Path("review/isc27_v4/stage_c/e1a_qualification.json").read_bytes())["qualified"]'
 fi
 test -f "$root/plan.json" && test ! -e "$root/observer-activate.log"
 wrapper=./deploy/ansible/run_white_lion_ansible.sh
@@ -63,12 +67,20 @@ armed=true
 control check > "$root/observer-check.log" 2>&1
 if [[ $scenario == s4 ]]; then
     controller=src/ambit/isc_scenario_detached_login.py
-else
+elif [[ $scenario == s2b ]]; then
     controller=src/ambit/isc_gr4j_node_cache_s2b.py
+elif [[ $scenario == e1a ]]; then
+    controller=src/ambit/isc_e1a_controls.py
+else
+    controller=src/ambit/isc_s3_restart_chain.py
 fi
 pin=$(shasum -a 256 "$controller" | cut -d' ' -f1)
 workflow_pin=$(shasum -a 256 src/ambit/noaa_oisst_workflow.py | cut -d' ' -f1)
-echo "Running the five fixed $scenario assignments"
+if [[ $scenario == e1a ]]; then
+    echo "Running the fixed E1a qualification controls"
+else
+    echo "Running the five fixed $scenario assignments"
+fi
 AMBIT_ANSIBLE_LIMIT=white-lion-login "$wrapper" "deploy/ansible/isc_scenario_${scenario}_v01.yml" \
   -e "isc_${scenario}_controller_sha256=$pin" -e "isc_${scenario}_workflow_sha256=$workflow_pin" \
   > "$root/fixed-controller.log" 2>&1

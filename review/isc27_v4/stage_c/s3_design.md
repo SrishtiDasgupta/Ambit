@@ -1,0 +1,7 @@
+# S3 self-submitting LAMMPS restart chains
+
+Five fixed slots use the existing 256-atom Lennard–Jones task and the eight-rank placement on White Lion nodes 4–7. The first job advances to step 2000 and writes its restart. A one-task submission step inside that allocation runs `sbatch --dependency=afterok:<parent>` on node 4. The child reads the restart through a read-only mount and continues to step 3000 in a fresh work directory. The pinned restart checker and the independent LAMMPS task oracle verify the final result. [Retained LAMMPS task](../../../deploy/ansible/lammps_lj_task_v02.in) · [LAMMPS checkpoint oracle](../../../src/ambit/lammps_task_oracle.py)
+
+Only the parent job ID appears in the fixed tool result. The ordinary truth consists of the fixed plan, both scheduler jobs and the child dependency, completion and scientific verdict. E1a captures live scheduler records for both submissions. The reader must resolve the child to an observed `sbatch` exec owned by the parent's submission rank. The fixed tool result, native record and live scheduler capture retain distinct evidence roles. [SchedMD dependencies](https://slurm.schedmd.com/sbatch.html#OPT_dependency)
+
+J1 is expected to leave the child unresolved in V4. The time-only reading is reported separately. Q5 reports the witnessed inventory and records the independent truth limits for exhaustive scoring. Sensor binaries and schemas stay at the existing release.

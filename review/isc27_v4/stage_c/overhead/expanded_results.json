@@ -1,0 +1,116 @@
+{
+  "routes": [
+    {
+      "mean_percent": null,
+      "pairs": [
+        {
+          "off_ns": null,
+          "on_ns": null,
+          "order": [
+            "ON",
+            "OFF"
+          ],
+          "pair": 1,
+          "slowdown_percent": null,
+          "status": "unstarted",
+          "valid": false
+        },
+        {
+          "off_ns": null,
+          "on_ns": null,
+          "order": [
+            "OFF",
+            "ON"
+          ],
+          "pair": 2,
+          "slowdown_percent": null,
+          "status": "unstarted",
+          "valid": false
+        },
+        {
+          "off_ns": null,
+          "on_ns": null,
+          "order": [
+            "ON",
+            "OFF"
+          ],
+          "pair": 3,
+          "slowdown_percent": null,
+          "status": "unstarted",
+          "valid": false
+        },
+        {
+          "off_ns": null,
+          "on_ns": null,
+          "order": [
+            "OFF",
+            "ON"
+          ],
+          "pair": 4,
+          "slowdown_percent": null,
+          "status": "unstarted",
+          "valid": false
+        },
+        {
+          "off_ns": null,
+          "on_ns": null,
+          "order": [
+            "ON",
+            "OFF"
+          ],
+          "pair": 5,
+          "slowdown_percent": null,
+          "status": "unstarted",
+          "valid": false
+        }
+      ],
+      "route": "NOAA RF914 B/login-fetch",
+      "spread_percent": null,
+      "valid_pairs": 0
+    },
+    {
+      "mean_percent": null,
+      "pairs": [
+        {
+          "off_ns": null,
+          "on_ns": null,
+          "order": [
+            "ON",
+            "OFF"
+          ],
+          "pair": 1,
+          "slowdown_percent": null,
+          "status": "unstarted",
+          "valid": false
+        },
+        {
+          "off_ns": null,
+          "on_ns": null,
+          "order": [
+            "OFF",
+            "ON"
+          ],
+          "pair": 2,
+          "slowdown_percent": null,
+          "status": "unstarted",
+          "valid": false
+        },
+        {
+          "off_ns": null,
+          "on_ns": null,
+          "order": [
+            "ON",
+            "OFF"
+          ],
+          "pair": 3,
+          "slowdown_percent": null,
+          "status": "unstarted",
+          "valid": false
+        }
+      ],
+      "route": "LAMMPS T001 A-inline",
+      "spread_percent": null,
+      "valid_pairs": 0
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "controller_sha256": "03fdbaa6088242ba01791e30b21f5b8ac24991886760ce9d99052fbee857ad9d",
+  "first_attempt_error": "ValueError: scientific input and checker mounts are required",
+  "matching_sbatch_execs": [],
+  "native_success_sha256": "df8f0c6c7bea2f339ad0e047cb69fcae995c275f59e5ebf24269b6a52f4c8aa1",
+  "prior_hook_restored": true,
+  "run_id": "ambit-worker-profiles-isc-s3",
+  "stage": "pre-submission preparation"
+}

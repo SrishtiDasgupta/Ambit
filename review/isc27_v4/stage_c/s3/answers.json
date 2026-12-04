@@ -1,0 +1,4009 @@
+{
+  "rows": [
+    {
+      "child_decision_link": null,
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-01/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15251",
+        "15252"
+      ],
+      "independently_returned_parent": "15251",
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15251",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 260,
+          "network transfer": 1449846,
+          "successful file open": 6476
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1461413,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15252",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 460,
+          "network transfer": 763158,
+          "successful file open": 12387
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 785404,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [],
+      "expected": [
+        "15251",
+        "15252"
+      ],
+      "independently_returned_parent": null,
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15251",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 260,
+          "network transfer": 1449846,
+          "successful file open": 6476
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 2112
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1461413,
+          "numerator": 2112
+        },
+        "total": 2112
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15252",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 460,
+          "network transfer": 763158,
+          "successful file open": 12387
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 4224
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 785404,
+          "numerator": 4224
+        },
+        "total": 4224
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [],
+      "expected": [
+        "15251",
+        "15252"
+      ],
+      "independently_returned_parent": null,
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15251",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 260,
+          "network transfer": 1449846,
+          "successful file open": 6476
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1461413,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15252",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 460,
+          "network transfer": 763158,
+          "successful file open": 12387
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 785404,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-01/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15251",
+        "15252"
+      ],
+      "independently_returned_parent": "15251",
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": "child unresolved",
+      "temporal_reading": "timestamp proximity cannot independently establish ownership",
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15251",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 260,
+          "network transfer": 1449846,
+          "successful file open": 6476
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 2112
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1461413,
+          "numerator": 2112
+        },
+        "total": 2112
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15252",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 460,
+          "network transfer": 763158,
+          "successful file open": 12387
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 4224
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 785404,
+          "numerator": 4224
+        },
+        "total": 4224
+      }
+    },
+    {
+      "child_decision_link": "15252",
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-01/parent-scheduler.json",
+          "sha256": "857a2f86d529279451e17fd127163b0265608317b50feb420cc3719498390a49"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-01/child-scheduler.json",
+          "sha256": "f7decfd5e18087a849627e82b97bcea5ba30bd477881f9b16f8b7fe23192de20"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-01/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15251",
+        "15252"
+      ],
+      "independently_returned_parent": "15251",
+      "label": "resolved",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "correct",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": [
+        "15251",
+        "15252"
+      ],
+      "view": "AMBIT"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15251",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 260,
+          "network transfer": 1449846,
+          "successful file open": 6476
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 260,
+          "network transfer": 1449846,
+          "successful file open": 6476
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1461413,
+          "numerator": 1461413
+        },
+        "total": 1461413
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-01",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15252",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 460,
+          "network transfer": 763158,
+          "successful file open": 12387
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 460,
+          "network transfer": 763158,
+          "successful file open": 12387
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 785404,
+          "numerator": 785404
+        },
+        "total": 785404
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-02/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15253",
+        "15254"
+      ],
+      "independently_returned_parent": "15253",
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15253",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 252,
+          "network transfer": 1428085,
+          "successful file open": 6475
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1439643,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15254",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9396,
+          "network connect": 460,
+          "network transfer": 720811,
+          "successful file open": 12362
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 743029,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [],
+      "expected": [
+        "15253",
+        "15254"
+      ],
+      "independently_returned_parent": null,
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15253",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 252,
+          "network transfer": 1428085,
+          "successful file open": 6475
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 2112
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1439643,
+          "numerator": 2112
+        },
+        "total": 2112
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15254",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9396,
+          "network connect": 460,
+          "network transfer": 720811,
+          "successful file open": 12362
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 4224
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 743029,
+          "numerator": 4224
+        },
+        "total": 4224
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [],
+      "expected": [
+        "15253",
+        "15254"
+      ],
+      "independently_returned_parent": null,
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15253",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 252,
+          "network transfer": 1428085,
+          "successful file open": 6475
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1439643,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15254",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9396,
+          "network connect": 460,
+          "network transfer": 720811,
+          "successful file open": 12362
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 743029,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-02/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15253",
+        "15254"
+      ],
+      "independently_returned_parent": "15253",
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": "child unresolved",
+      "temporal_reading": "timestamp proximity cannot independently establish ownership",
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15253",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 252,
+          "network transfer": 1428085,
+          "successful file open": 6475
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 2112
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1439643,
+          "numerator": 2112
+        },
+        "total": 2112
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15254",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9396,
+          "network connect": 460,
+          "network transfer": 720811,
+          "successful file open": 12362
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 4224
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 743029,
+          "numerator": 4224
+        },
+        "total": 4224
+      }
+    },
+    {
+      "child_decision_link": "15254",
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-02/parent-scheduler.json",
+          "sha256": "47a2787378e85e7bfc222871b6b7571bd406d0d53547599aad2133f6a6d3b45e"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-02/child-scheduler.json",
+          "sha256": "3c1ee820018e326bfa3280fefe04bfbb366ad93d47a1a9b4badba301d60762eb"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-02/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15253",
+        "15254"
+      ],
+      "independently_returned_parent": "15253",
+      "label": "resolved",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "correct",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": [
+        "15253",
+        "15254"
+      ],
+      "view": "AMBIT"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15253",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 252,
+          "network transfer": 1428085,
+          "successful file open": 6475
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 4831,
+          "network connect": 252,
+          "network transfer": 1428085,
+          "successful file open": 6475
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1439643,
+          "numerator": 1439643
+        },
+        "total": 1439643
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15254",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9396,
+          "network connect": 460,
+          "network transfer": 720811,
+          "successful file open": 12362
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 9396,
+          "network connect": 460,
+          "network transfer": 720811,
+          "successful file open": 12362
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 743029,
+          "numerator": 743029
+        },
+        "total": 743029
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-03/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15255",
+        "15256"
+      ],
+      "independently_returned_parent": "15255",
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15255",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4828,
+          "network connect": 253,
+          "network transfer": 1426500,
+          "successful file open": 6453
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1438034,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15256",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 459,
+          "network transfer": 723607,
+          "successful file open": 12381
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 745846,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [],
+      "expected": [
+        "15255",
+        "15256"
+      ],
+      "independently_returned_parent": null,
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15255",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4828,
+          "network connect": 253,
+          "network transfer": 1426500,
+          "successful file open": 6453
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 2112
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1438034,
+          "numerator": 2112
+        },
+        "total": 2112
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15256",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 459,
+          "network transfer": 723607,
+          "successful file open": 12381
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 4224
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 745846,
+          "numerator": 4224
+        },
+        "total": 4224
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [],
+      "expected": [
+        "15255",
+        "15256"
+      ],
+      "independently_returned_parent": null,
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15255",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4828,
+          "network connect": 253,
+          "network transfer": 1426500,
+          "successful file open": 6453
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1438034,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15256",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 459,
+          "network transfer": 723607,
+          "successful file open": 12381
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 745846,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-03/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15255",
+        "15256"
+      ],
+      "independently_returned_parent": "15255",
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": "child unresolved",
+      "temporal_reading": "timestamp proximity cannot independently establish ownership",
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15255",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4828,
+          "network connect": 253,
+          "network transfer": 1426500,
+          "successful file open": 6453
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 2112
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1438034,
+          "numerator": 2112
+        },
+        "total": 2112
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15256",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 459,
+          "network transfer": 723607,
+          "successful file open": 12381
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 4224
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 745846,
+          "numerator": 4224
+        },
+        "total": 4224
+      }
+    },
+    {
+      "child_decision_link": "15256",
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-03/parent-scheduler.json",
+          "sha256": "9976ebc4e59c4708de498389096d2fc7decb68a155723000ba67015f0b7d1f96"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-03/child-scheduler.json",
+          "sha256": "06c7c7af98fb545d3813879218a7ef174f28566ae71b943fcc699e5c4901f58e"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-03/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15255",
+        "15256"
+      ],
+      "independently_returned_parent": "15255",
+      "label": "resolved",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "correct",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": [
+        "15255",
+        "15256"
+      ],
+      "view": "AMBIT"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15255",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4828,
+          "network connect": 253,
+          "network transfer": 1426500,
+          "successful file open": 6453
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 4828,
+          "network connect": 253,
+          "network transfer": 1426500,
+          "successful file open": 6453
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1438034,
+          "numerator": 1438034
+        },
+        "total": 1438034
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-03",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15256",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 459,
+          "network transfer": 723607,
+          "successful file open": 12381
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 9399,
+          "network connect": 459,
+          "network transfer": 723607,
+          "successful file open": 12381
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 745846,
+          "numerator": 745846
+        },
+        "total": 745846
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-04/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15257",
+        "15258"
+      ],
+      "independently_returned_parent": "15257",
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15257",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4829,
+          "network connect": 252,
+          "network transfer": 1436269,
+          "successful file open": 6460
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1447810,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15258",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9408,
+          "network connect": 460,
+          "network transfer": 734717,
+          "successful file open": 12445
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 757030,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [],
+      "expected": [
+        "15257",
+        "15258"
+      ],
+      "independently_returned_parent": null,
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15257",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4829,
+          "network connect": 252,
+          "network transfer": 1436269,
+          "successful file open": 6460
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 2112
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1447810,
+          "numerator": 2112
+        },
+        "total": 2112
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15258",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9408,
+          "network connect": 460,
+          "network transfer": 734717,
+          "successful file open": 12445
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 4224
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 757030,
+          "numerator": 4224
+        },
+        "total": 4224
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [],
+      "expected": [
+        "15257",
+        "15258"
+      ],
+      "independently_returned_parent": null,
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15257",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4829,
+          "network connect": 252,
+          "network transfer": 1436269,
+          "successful file open": 6460
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1447810,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15258",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9408,
+          "network connect": 460,
+          "network transfer": 734717,
+          "successful file open": 12445
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 757030,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-04/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15257",
+        "15258"
+      ],
+      "independently_returned_parent": "15257",
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": "child unresolved",
+      "temporal_reading": "timestamp proximity cannot independently establish ownership",
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15257",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4829,
+          "network connect": 252,
+          "network transfer": 1436269,
+          "successful file open": 6460
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 2112
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1447810,
+          "numerator": 2112
+        },
+        "total": 2112
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15258",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9408,
+          "network connect": 460,
+          "network transfer": 734717,
+          "successful file open": 12445
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 4224
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 757030,
+          "numerator": 4224
+        },
+        "total": 4224
+      }
+    },
+    {
+      "child_decision_link": "15258",
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-04/parent-scheduler.json",
+          "sha256": "f90e041d10bdb9e06ff4d150312ccb63ccd97aadf06bfd6bb7b8918717b53c2b"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-04/child-scheduler.json",
+          "sha256": "543b767e36e0256868a1ec4b474401a90d4e1b419df77852c4d89f60ad881518"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-04/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15257",
+        "15258"
+      ],
+      "independently_returned_parent": "15257",
+      "label": "resolved",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "correct",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": [
+        "15257",
+        "15258"
+      ],
+      "view": "AMBIT"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15257",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4829,
+          "network connect": 252,
+          "network transfer": 1436269,
+          "successful file open": 6460
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 4829,
+          "network connect": 252,
+          "network transfer": 1436269,
+          "successful file open": 6460
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1447810,
+          "numerator": 1447810
+        },
+        "total": 1447810
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-04",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15258",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9408,
+          "network connect": 460,
+          "network transfer": 734717,
+          "successful file open": 12445
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 9408,
+          "network connect": 460,
+          "network transfer": 734717,
+          "successful file open": 12445
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 757030,
+          "numerator": 757030
+        },
+        "total": 757030
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-05/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15259",
+        "15260"
+      ],
+      "independently_returned_parent": "15259",
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15259",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4827,
+          "network connect": 253,
+          "network transfer": 1410408,
+          "successful file open": 6443
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1421931,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15260",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9402,
+          "network connect": 460,
+          "network transfer": 717656,
+          "successful file open": 12411
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 739929,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [],
+      "expected": [
+        "15259",
+        "15260"
+      ],
+      "independently_returned_parent": null,
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15259",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4827,
+          "network connect": 253,
+          "network transfer": 1410408,
+          "successful file open": 6443
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 2112
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1421931,
+          "numerator": 2112
+        },
+        "total": 2112
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15260",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9402,
+          "network connect": 460,
+          "network transfer": 717656,
+          "successful file open": 12411
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 4224
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 739929,
+          "numerator": 4224
+        },
+        "total": 4224
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [],
+      "expected": [
+        "15259",
+        "15260"
+      ],
+      "independently_returned_parent": null,
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15259",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4827,
+          "network connect": 253,
+          "network transfer": 1410408,
+          "successful file open": 6443
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1421931,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15260",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9402,
+          "network connect": 460,
+          "network transfer": 717656,
+          "successful file open": 12411
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 739929,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "child_decision_link": null,
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-05/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15259",
+        "15260"
+      ],
+      "independently_returned_parent": "15259",
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "strict_j1": "child unresolved",
+      "temporal_reading": "timestamp proximity cannot independently establish ownership",
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15259",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4827,
+          "network connect": 253,
+          "network transfer": 1410408,
+          "successful file open": 6443
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 2112
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1421931,
+          "numerator": 2112
+        },
+        "total": 2112
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": "not emulated",
+      "unit": "15260",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9402,
+          "network connect": 460,
+          "network transfer": 717656,
+          "successful file open": 12411
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 4224
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 739929,
+          "numerator": 4224
+        },
+        "total": 4224
+      }
+    },
+    {
+      "child_decision_link": "15260",
+      "evidence": [
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-05/parent-scheduler.json",
+          "sha256": "70ab78337282023edb1519b2fe91ad4f8b229c1660b76287c3049168eb587956"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-05/child-scheduler.json",
+          "sha256": "5eaa8e8715e3ba63af0763def93c6f8780745a438d63d383b0a88e8c0eb39f6d"
+        },
+        {
+          "file": "temp/ambit-worker-profiles-isc-s3r1/ordinary/s3-05/returned-tool-result.json",
+          "pointer": "/stdout"
+        }
+      ],
+      "expected": [
+        "15259",
+        "15260"
+      ],
+      "independently_returned_parent": "15259",
+      "label": "resolved",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "correct",
+      "strict_j1": null,
+      "temporal_reading": null,
+      "unit": "controller-submit",
+      "value": [
+        "15259",
+        "15260"
+      ],
+      "view": "AMBIT"
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15259",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 4827,
+          "network connect": 253,
+          "network transfer": 1410408,
+          "successful file open": 6443
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 4827,
+          "network connect": 253,
+          "network transfer": 1410408,
+          "successful file open": 6443
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 1421931,
+          "numerator": 1421931
+        },
+        "total": 1421931
+      }
+    },
+    {
+      "coverage_health": {
+        "white-lion-node4": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node5": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node6": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        },
+        "white-lion-node7": {
+          "filesystem": "clean",
+          "network-connect": "clean",
+          "network-dns": "clean",
+          "network-transfer": "clean",
+          "process": "clean",
+          "success": "clean"
+        }
+      },
+      "label": "unknown",
+      "question": "Q5",
+      "reason": "The independent oracle covers the run and its outputs. It has no exhaustive operation list.",
+      "run_id": "ambit-worker-profiles-isc-s3r1/s3-05",
+      "scenario": "S3",
+      "score": "unknown",
+      "telemetry": null,
+      "unit": "15260",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 9402,
+          "network connect": 460,
+          "network transfer": 717656,
+          "successful file open": 12411
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 9402,
+          "network connect": 460,
+          "network transfer": 717656,
+          "successful file open": 12411
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 739929,
+          "numerator": 739929
+        },
+        "total": 739929
+      }
+    }
+  ]
+}

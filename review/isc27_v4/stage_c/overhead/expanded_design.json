@@ -1,0 +1,149 @@
+{
+  "estimator": "100 * (on_scientific_step_ns - off_scientific_step_ns) / off_scientific_step_ns, per matched pair. Report signed paired values, mean, and observed min to max separately by route.",
+  "hosts": [
+    "white-lion-login",
+    "white-lion-node4",
+    "white-lion-node5",
+    "white-lion-node6",
+    "white-lion-node7"
+  ],
+  "observer_state": "Compare native recorders active with them stopped. The same passive hook and site policy stay selected.",
+  "primary_boundary": "foreground scientific step wall time including launch",
+  "routes": [
+    {
+      "arms": [
+        {
+          "id": "ambit-observation-noaa-01-1",
+          "mode": "ON",
+          "order": 1,
+          "pair": 1,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-noaa-01-2",
+          "mode": "OFF",
+          "order": 2,
+          "pair": 1,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-noaa-02-1",
+          "mode": "OFF",
+          "order": 1,
+          "pair": 2,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-noaa-02-2",
+          "mode": "ON",
+          "order": 2,
+          "pair": 2,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-noaa-03-1",
+          "mode": "ON",
+          "order": 1,
+          "pair": 3,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-noaa-03-2",
+          "mode": "OFF",
+          "order": 2,
+          "pair": 3,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-noaa-04-1",
+          "mode": "OFF",
+          "order": 1,
+          "pair": 4,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-noaa-04-2",
+          "mode": "ON",
+          "order": 2,
+          "pair": 4,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-noaa-05-1",
+          "mode": "ON",
+          "order": 1,
+          "pair": 5,
+          "route": "NOAA RF914 B/login-fetch"
+        },
+        {
+          "id": "ambit-observation-noaa-05-2",
+          "mode": "OFF",
+          "order": 2,
+          "pair": 5,
+          "route": "NOAA RF914 B/login-fetch"
+        }
+      ],
+      "observer_stage": "obs-stage-20261121-worker-profiles-001",
+      "reference": "docs/ambit/isc_observer_overhead_v1.json",
+      "reference_sha256": "54da19ff1224119c4dce6fd8a6cb4ae0e617933544c63ea470bb660b378044bf",
+      "route": "NOAA RF914 B/login-fetch"
+    },
+    {
+      "arms": [
+        {
+          "id": "ambit-observation-lammps-01-1",
+          "mode": "ON",
+          "order": 1,
+          "pair": 1,
+          "route": "LAMMPS T001 A-inline"
+        },
+        {
+          "id": "ambit-observation-lammps-01-2",
+          "mode": "OFF",
+          "order": 2,
+          "pair": 1,
+          "route": "LAMMPS T001 A-inline"
+        },
+        {
+          "id": "ambit-observation-lammps-02-1",
+          "mode": "OFF",
+          "order": 1,
+          "pair": 2,
+          "route": "LAMMPS T001 A-inline"
+        },
+        {
+          "id": "ambit-observation-lammps-02-2",
+          "mode": "ON",
+          "order": 2,
+          "pair": 2,
+          "route": "LAMMPS T001 A-inline"
+        },
+        {
+          "id": "ambit-observation-lammps-03-1",
+          "mode": "ON",
+          "order": 1,
+          "pair": 3,
+          "route": "LAMMPS T001 A-inline"
+        },
+        {
+          "id": "ambit-observation-lammps-03-2",
+          "mode": "OFF",
+          "order": 2,
+          "pair": 3,
+          "route": "LAMMPS T001 A-inline"
+        }
+      ],
+      "observer_stage": "obs-stage-20261121-worker-profiles-001",
+      "reference": "temp/ambit-worker-profiles-traj-t001/plan.json",
+      "reference_job": "14894",
+      "reference_sha256": "3153761744a705f694f53cf24e342dcd922eff2ca74143053f85acb77e5d2c6a",
+      "route": "LAMMPS T001 A-inline"
+    }
+  ],
+  "schema": "ambit.isc-observer-overhead-expanded-design/v1",
+  "window": {
+    "end": null,
+    "start": null,
+    "status": "Actual exclusive start and end times pending."
+  }
+}

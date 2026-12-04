@@ -22,3 +22,9 @@ The checker found one failing member with an explicit forcing error in 5 of 5 as
 The [RF914 overhead report](overhead/summary.md) lists the paired arms and available timing. The [E1 design](e1_design.md) gives the sensor and scheduler changes, qualification work and estimate.
 
 The five stale members each failed on the first missing date, 25 December 2020. The other fifteen members passed. The independent recheck matched all twenty reads to the prepared or seeded objects and found zero replacement creates in all five stale-node windows. Only one member per run used the stale copy. The scheduler jobs completed and the independent checker rejected each ensemble. The S4 verification and S2b recount both reproduced across two fresh replays.
+
+## E1a and S3
+
+The login and in-job E1a controls matched uniquely. Both same-session contention submissions retained two candidates and were ambiguous. All five S3 LAMMPS chains passed the scientific checker and E1a resolved all five child submissions. The independent recheck found zero disagreements. [E1a qualification](e1a_result.md) · [S3 results](s3/summary.md)
+
+The expanded overhead schedule has five NOAA RF914 pairs and three LAMMPS T001 inline pairs. The actual start and end of the exclusive window remain pending. No timing arm has been submitted. [Expanded overhead schedule](overhead/expanded_design.md)

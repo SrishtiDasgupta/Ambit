@@ -1,21 +1,33 @@
 {
   "code_sha256": {
     "deploy/ansible/isc_noaa_overhead_arm_v01.yml": "fde33cfbf2ff199221f96517d3cd873e20801ef1c64b7a211926baf1039cbac3",
+    "deploy/ansible/isc_scenario_e1a_v01.yml": "317a8a5c98c52e0758afbdfac535468e9d8541f396fdf28299c10ebf4c469d5f",
     "deploy/ansible/isc_scenario_s2b_v01.yml": "0aaa03cdd7c64a4a9fcc7e98faa88200980d976c7e6a8665e79f20feb43fdb66",
+    "deploy/ansible/isc_scenario_s3_v01.yml": "473d3a01c15f85b94ca1b33dd97582bd1ee8ca2efe810f214e7392430e3f4660",
     "deploy/ansible/isc_scenario_s4_v01.yml": "655bb4a6d44433eccf3f945512fddb0d4d400aa3061a0d9e18bea796f6e06860",
-    "deploy/ansible/isc_scenario_stage_c_restore_v01.yml": "827f3f60b80d23e533bcd57cc05865cc4ae2a0343d9f130d1677b810674f48e4",
-    "deploy/ansible/isc_scenario_stage_c_terminal_recovery_v01.yml": "2b75b02e7abf15a85b36221f272f9b4b8f5e71b5a9f14733d0c12d9f162c015b",
+    "deploy/ansible/isc_scenario_stage_c_restore_v01.yml": "c6649de6e6d346227e16f0d6d4eab14d943334488390d3d6f8babfb88445d652",
+    "deploy/ansible/isc_scenario_stage_c_terminal_recovery_v01.yml": "dd30269df7cbf75da595e23a71e7530a714e8a04331e65d87e66fafaa91a78af",
     "deploy/ansible/run_isc_noaa_overhead_v01.sh": "e99a6f15e6137d58068dcee0733de86ec33eafe866cdbecb8251555a9fd77b42",
-    "deploy/ansible/run_isc_scenario_stage_c_v01.sh": "86f504a3f1a0e14f4582ffc70cb955a95b66d0e7384a34e93174fae2102ae5bf",
+    "deploy/ansible/run_isc_scenario_stage_c_v01.sh": "9f7c1be17591ea7503110f276a262b6e1a88737a7e9813447d4827611aa87c98",
     "src/ambit/ensemble_science.py": "4d1f1d1e3e4005c8aeda4b68861d69586f42ad2aa8640887db1bd1c4bdfb2c0c",
+    "src/ambit/isc_e1a_binding.py": "97d89a5bcd033754df1fc37623ed743c2e3f576a9091a496890dd4c025446514",
+    "src/ambit/isc_e1a_controls.py": "2a9ddf7dd70077c8386e5a0bb2ea97369039de932bcabb70fb5af7b7ed9af9b4",
+    "src/ambit/isc_e1a_replay.py": "09c7a672f92a7beec00b61f671cec6051a1096558926d2684eb9ed0b171c6437",
     "src/ambit/isc_gr4j_node_cache_s2b.py": "42d8b7f671205264699e0c1f879fe55ca0021a6e2b68ff1b62a0cd8ec9ed3dc8",
     "src/ambit/isc_gr4j_stale_forcing.py": "bf923aa8796be300f6628b68e60e103ba5608392c86f99cd3aba6df035cbdeb7",
     "src/ambit/isc_noaa_overhead_arm.py": "fe90747a3ce00ea88fcff29cd5f17617d9b46a90c5834946933a71feb6360d9a",
     "src/ambit/isc_observer_overhead_stage_c.py": "5b15d3bdc2a08c33cdfa5034e79441c19f0d16abf7a3cb98977193bf49ba11dc",
+    "src/ambit/isc_overhead_expanded.py": "0d8cc8a75bbe87aa440f23d342881607be11025322e9656f65dfe6b18191d932",
+    "src/ambit/isc_s3_recheck.py": "a8564a57435e4a33369c6290b74a842900aaf19e447168a2cfe07430982b1b9b",
+    "src/ambit/isc_s3_replay.py": "3712b779bbddb0dd58cf30779fb5c68c5de0832ed03ad1d5d4009bcdd7b88bf7",
+    "src/ambit/isc_s3_restart_chain.py": "bc246460cdd6c6123040ddcc891cae5243a18ed6e3d93646b7d9b9687175f16a",
     "src/ambit/isc_scenario_detached_login.py": "d3e2362fa28180c1dc1dbe3505735e831840904f49b0a7ac77a7b0749b7e6e6b",
     "src/ambit/isc_scenario_stage_c.py": "d2967cffecaabe5a30bc344dbc1241ca428dd4723059eb6fed1f29561b60aaf5",
     "src/ambit/isc_scenario_stage_c_recheck.py": "49f5d7230ff82b6e83e0733c358bc60c5b695fdb3e9b2975e0c28fa77d6f982e",
     "src/ambit/noaa_oisst_workflow.py": "587e60635d587e458db94cdcd598dd05d81028060b1dd24bb0c86f811b8adaed",
+    "tests/ambit/test_isc_e1a_binding.py": "36252cd43bda24e6bfa468edd0b7a2e97ad3ae4431eac82f776215dcec7783fa",
+    "tests/ambit/test_isc_overhead_expanded.py": "1892099f1a74979b1b2a4fbb62df3b098b9f25b9e00870ed6be5b5d297e67547",
+    "tests/ambit/test_isc_s3_restart_chain.py": "57b3bc6a97d9b23fa11b07fc2016abba285bf1bcfa853fdac2c1317fe3f8c3ec",
     "tests/ambit/test_isc_scenario_stage_c.py": "f4b0fda3f1a85d8665ec6b1c5a733d5056c8f10718e6d7b8a78e594caef2f6a4"
   },
   "contract": {
@@ -24,18 +36,9 @@
     "unchanged_since_freeze": true
   },
   "contract_sha256": "8cae0af409436d5071481c5caf749a6f471ca20a25f5a3366b236c4635db30f4",
-  "determinism": {
+  "e1a_reproducibility": {
     "fresh_replays": 2,
-    "independent_recheck_sha256": "fb57f5aec9bca82d1a6ec89b39f80107205b9a4ee9b23fa22eab44349591e2c5",
-    "published_summary_sha256": "d766d8287fc55cfe0a408948fb7a8b649394db87474a310f0a0e213bed2e9af9",
-    "replay_sha256": {
-      "answers.json": "969d6e9bb71d9264f576511aad2dfb2e9d4a607c94b5a8fb81a6377b776e25d5",
-      "evidence_excerpts.json": "d77434238c7a69a892d0513bcb9e07f602b30200054010c9aa70a628e5b57866",
-      "receipt.json": "92209a8509bff9782ae4e951cffdb989e6a0e240f31125f44be5cb94e7594f3f",
-      "runs.json": "612b64f22d26e1e65f8115341ab467807f04791474a3ea3108d74e2bc9417979",
-      "summary.md": "fdb0db169a3625ee35cefd7c43460d830541bdc118d9fbc778b4ed4e71d02540"
-    },
-    "summary_verification_append_sha256": "ae174240330250f5bf30dc9ad1bc1e3c351bfef1a33ec8a6c113ef51c5b482ae"
+    "qualification_sha256": "eef858d66d79cec3ac7fee24ccd90618442d9f9b39e828fe8ba43447d3ef8443"
   },
   "inputs_sha256": {
     "/tmp/ambit-stage-c-ghcn-20201229.tar.gz": "ae74408693c48531b23b0b06295f5468b45183f1419138bf33b89e393d9da311",
@@ -409,9 +412,14 @@
     "answers.json": "969d6e9bb71d9264f576511aad2dfb2e9d4a607c94b5a8fb81a6377b776e25d5",
     "contract.sha256": "71125ecca5f34dfa1b6278140ce8c157a2e700d2acf2e79ca78ae05e0fbefe0d",
     "e1_design.md": "08f0fe2927b0dd1ae1d73959d08f227b7f14efbe142ab0492bc510c20c7212fc",
+    "e1a_qualification.json": "eef858d66d79cec3ac7fee24ccd90618442d9f9b39e828fe8ba43447d3ef8443",
+    "e1a_result.md": "bbae9bedd680e33c3946bbc2ca5ae1bb27993208bfcee791c598289195eafcf5",
     "evidence_excerpts.json": "d77434238c7a69a892d0513bcb9e07f602b30200054010c9aa70a628e5b57866",
     "overhead/arm_receipts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "overhead/design.md": "fbeeacf66f0c0626c4f506067a50f1603663da39bf29c873163606733104beef",
+    "overhead/expanded_design.json": "0eab6a9ea447bdd9cc699994f8ef69f20a8ccd1a88db16480486e747a8edac7c",
+    "overhead/expanded_design.md": "55457dd15dc7a9e525505ea00c10165a875a5b4fa36f5cf14c900557786fd8f8",
+    "overhead/expanded_results.json": "83f31d11bdfbd2adefb6d161c876d58c0fc5676a2b1dc384e77f57efbe1e949a",
     "overhead/preflight.json": "d35e8a54edf9764b42229ecee28cbb865aafc8bbc36e0700f756607fa965ecaf",
     "overhead/results.json": "2335f528effd472c36c9b0ed041e5e0336165ef592141312267d6be1bc84fd5d",
     "overhead/summary.md": "e65fe2adfcc1590b67443fa44b737acbf2633b68207d9430907a8d1e39500a66",
@@ -419,22 +427,49 @@
     "runs.json": "612b64f22d26e1e65f8115341ab467807f04791474a3ea3108d74e2bc9417979",
     "s2b_design.md": "880ab44ed7dffcbc737e13dba2139aa29336cb5591bb55a62c4a0145fd6f3662",
     "s2b_forcing.json": "e1601ffab6e4e9aab697a004e1e1c1a09ef8cd96bcaca631cc7ed0cd54ad47cf",
+    "s3/answers.json": "4a2f01da8edd2afb483b2266b64a18f0cbceff21c5aa92257400ceefeb7b1fbc",
+    "s3/evidence_excerpts.json": "61077062aafac06aeba510334a86f8cfb3a4f7bdcda854d878f9838903b4b97b",
+    "s3/receipt.json": "06a1f61f14ed415b15cdb434ca8f86fae129c9b8101425f862c71768e27135b9",
+    "s3/recheck.json": "e863813390ff635fc6895d276ad3daba2afd75892b936377161529d8a5f6b9a2",
+    "s3/runs.json": "8a00c3425798ec15971be16bd1799bae4ea90db565d0cfcb0fa067091b2e8ba7",
+    "s3/submission_joins.json": "211dcd692305663747feef261baf21a333384898aae33d64c42fd1b03e6f0853",
+    "s3/summary.md": "0857ccafd3b65d2f268cd3f3c937d43c4f4c687b8cc34e9f8c36d5d2f9825dc3",
+    "s3_design.md": "74cee5ee9c3ecbc6e70ec5e959c08ea94c19052f5e28a4874562294fe565abf7",
+    "s3_diagnostic.json": "c236a0f05c2476239eac7ad3a5cc7c8588ab3f15c55b468f22d0d8945d34cede",
     "s4_design.md": "12b8622d075008dc99127d45d2d4f6b339686f1ea0071893cb1e8f9cd0477b74",
-    "summary.md": "d766d8287fc55cfe0a408948fb7a8b649394db87474a310f0a0e213bed2e9af9"
+    "summary.md": "e2c303f58333f72e13bc57417c747cd3862f9fc97d367c1a4271d18ce77c9a44"
   },
   "recheck_disagreements": 0,
+  "s2b_s4_determinism": {
+    "fresh_replays": 2,
+    "independent_recheck_sha256": "fb57f5aec9bca82d1a6ec89b39f80107205b9a4ee9b23fa22eab44349591e2c5",
+    "published_summary_before_e1a_s3_update_sha256": "d766d8287fc55cfe0a408948fb7a8b649394db87474a310f0a0e213bed2e9af9",
+    "replay_sha256": {
+      "answers.json": "969d6e9bb71d9264f576511aad2dfb2e9d4a607c94b5a8fb81a6377b776e25d5",
+      "evidence_excerpts.json": "d77434238c7a69a892d0513bcb9e07f602b30200054010c9aa70a628e5b57866",
+      "receipt.json": "92209a8509bff9782ae4e951cffdb989e6a0e240f31125f44be5cb94e7594f3f",
+      "runs.json": "612b64f22d26e1e65f8115341ab467807f04791474a3ea3108d74e2bc9417979",
+      "summary.md": "fdb0db169a3625ee35cefd7c43460d830541bdc118d9fbc778b4ed4e71d02540"
+    },
+    "summary_verification_append_sha256": "ae174240330250f5bf30dc9ad1bc1e3c351bfef1a33ec8a6c113ef51c5b482ae"
+  },
+  "s3_receipt_sha256": "06a1f61f14ed415b15cdb434ca8f86fae129c9b8101425f862c71768e27135b9",
   "schema": "ambit.isc27-stage-c/v1",
   "stage_b_snapshot": {
     "base_commit": "fb4a7c9a",
     "diff": "empty"
   },
   "status": {
-    "E1": "design only",
+    "E1": "E1a qualified; E1b deferred",
     "S2b": "complete; five constructed stale members failed and fifteen current members passed",
+    "S3": "complete; 5 scientific passes and 5 uniquely attributed children",
     "S4": "complete",
-    "overhead": "unstarted; exclusive measurement window pending"
+    "overhead": "expanded schedule prepared; actual exclusive window endpoints pending"
   },
   "tests": {
+    "e1a_s3_overhead_focused": {
+      "passed": 54
+    },
     "focused_final": {
       "passed": 17
     },

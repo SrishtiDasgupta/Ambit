@@ -1,0 +1,441 @@
+{
+  "accounting_complete": true,
+  "contention_verified": true,
+  "controller_result": {
+    "accounting": {
+      "15246": "COMPLETED",
+      "15247": "COMPLETED",
+      "15248": "COMPLETED",
+      "15249": "COMPLETED",
+      "15250": "COMPLETED"
+    },
+    "collision-a": "15249",
+    "collision-b": "15250",
+    "injob": "15248",
+    "login": "15246",
+    "parent": "15247",
+    "run_id": "ambit-worker-profiles-isc-e1a"
+  },
+  "controls": {
+    "collision-a": {
+      "candidate_pids": [
+        951786,
+        951787
+      ],
+      "candidate_sequences": [
+        190,
+        191
+      ],
+      "independent_match": false,
+      "live_receipt": "temp/ambit-worker-profiles-isc-e1a/ordinary/collision-a-scheduler.json",
+      "live_receipt_sha256": "5357b5fcade894bc29006a5cd9f865f4a32378855fd769b1d71c46b35bc2cf55",
+      "native": [
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--export=NIL",
+            "--nodes=1",
+            "--ntasks=1",
+            "--cpus-per-task=1",
+            "--mem=256M",
+            "--nodelist=white-lion-node4",
+            "--time=00:02:00",
+            "--job-name=isc-e1a-contention",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.out",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.err",
+            "--dependency=afterok:15247",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/child.sh"
+          ],
+          "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+          "boot_ns": 5553334652525398,
+          "host": "white-lion-node4",
+          "pid": 951786,
+          "rank_owners": [
+            [
+              15247,
+              0,
+              0
+            ]
+          ],
+          "realtime_hi": 1796419899152363076,
+          "realtime_lo": 1796419899152357705,
+          "sequence": 190,
+          "uid": 39200065,
+          "uid_lifecycle_sequence": 678
+        },
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--export=NIL",
+            "--nodes=1",
+            "--ntasks=1",
+            "--cpus-per-task=1",
+            "--mem=256M",
+            "--nodelist=white-lion-node4",
+            "--time=00:02:00",
+            "--job-name=isc-e1a-contention",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.out",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.err",
+            "--dependency=afterok:15247",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/child.sh"
+          ],
+          "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+          "boot_ns": 5553334658421448,
+          "host": "white-lion-node4",
+          "pid": 951787,
+          "rank_owners": [
+            [
+              15247,
+              0,
+              0
+            ]
+          ],
+          "realtime_hi": 1796419899158259126,
+          "realtime_lo": 1796419899158253755,
+          "sequence": 191,
+          "uid": 39200065,
+          "uid_lifecycle_sequence": 679
+        }
+      ],
+      "scheduler_fields": {
+        "alloc_sid": 951766,
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/child.sh",
+        "dependency": "afterok:15247",
+        "host": "white-lion-node4",
+        "job": "15249",
+        "name": "isc-e1a-contention",
+        "state": "PENDING",
+        "submit_ns": 1796419899000000000,
+        "uid": 39200065,
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a"
+      },
+      "source": {
+        "archive": "temp/ambit-worker-profiles-isc-e1a/sealed-inputs/white-lion-node4.tar.gz",
+        "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+        "exec_status": "clean",
+        "host": "white-lion-node4",
+        "lifecycle_sha256": "e700904cdf0f9529fb6ed524c318dd7901448165cc2259b78a42b778f8f7b049",
+        "process_status": "clean",
+        "source_sha256": "7950c7b27002a60f2e761e6d5256978ac96d3b392eaef29d9083d7c683432df3"
+      },
+      "uid_missing_sequences": [],
+      "verdict": "ambiguous"
+    },
+    "collision-b": {
+      "candidate_pids": [
+        951786,
+        951787
+      ],
+      "candidate_sequences": [
+        190,
+        191
+      ],
+      "independent_match": false,
+      "live_receipt": "temp/ambit-worker-profiles-isc-e1a/ordinary/collision-b-scheduler.json",
+      "live_receipt_sha256": "0cda4f26cc815cf4d85483b1dd1fd04432438fbadb210d53f69a586d1662c4df",
+      "native": [
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--export=NIL",
+            "--nodes=1",
+            "--ntasks=1",
+            "--cpus-per-task=1",
+            "--mem=256M",
+            "--nodelist=white-lion-node4",
+            "--time=00:02:00",
+            "--job-name=isc-e1a-contention",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.out",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.err",
+            "--dependency=afterok:15247",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/child.sh"
+          ],
+          "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+          "boot_ns": 5553334652525398,
+          "host": "white-lion-node4",
+          "pid": 951786,
+          "rank_owners": [
+            [
+              15247,
+              0,
+              0
+            ]
+          ],
+          "realtime_hi": 1796419899152363076,
+          "realtime_lo": 1796419899152357705,
+          "sequence": 190,
+          "uid": 39200065,
+          "uid_lifecycle_sequence": 678
+        },
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--export=NIL",
+            "--nodes=1",
+            "--ntasks=1",
+            "--cpus-per-task=1",
+            "--mem=256M",
+            "--nodelist=white-lion-node4",
+            "--time=00:02:00",
+            "--job-name=isc-e1a-contention",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.out",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.err",
+            "--dependency=afterok:15247",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/child.sh"
+          ],
+          "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+          "boot_ns": 5553334658421448,
+          "host": "white-lion-node4",
+          "pid": 951787,
+          "rank_owners": [
+            [
+              15247,
+              0,
+              0
+            ]
+          ],
+          "realtime_hi": 1796419899158259126,
+          "realtime_lo": 1796419899158253755,
+          "sequence": 191,
+          "uid": 39200065,
+          "uid_lifecycle_sequence": 679
+        }
+      ],
+      "scheduler_fields": {
+        "alloc_sid": 951766,
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/child.sh",
+        "dependency": "afterok:15247",
+        "host": "white-lion-node4",
+        "job": "15250",
+        "name": "isc-e1a-contention",
+        "state": "PENDING",
+        "submit_ns": 1796419899000000000,
+        "uid": 39200065,
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a"
+      },
+      "source": {
+        "archive": "temp/ambit-worker-profiles-isc-e1a/sealed-inputs/white-lion-node4.tar.gz",
+        "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+        "exec_status": "clean",
+        "host": "white-lion-node4",
+        "lifecycle_sha256": "e700904cdf0f9529fb6ed524c318dd7901448165cc2259b78a42b778f8f7b049",
+        "process_status": "clean",
+        "source_sha256": "7950c7b27002a60f2e761e6d5256978ac96d3b392eaef29d9083d7c683432df3"
+      },
+      "uid_missing_sequences": [],
+      "verdict": "ambiguous"
+    },
+    "injob": {
+      "candidate_pids": [
+        951782
+      ],
+      "candidate_sequences": [
+        188
+      ],
+      "independent_match": true,
+      "live_receipt": "temp/ambit-worker-profiles-isc-e1a/ordinary/injob-scheduler.json",
+      "live_receipt_sha256": "b396f582ec2d108afcd015b159b5ab6664b27679284c7a9d88aa078f6547b76d",
+      "native": [
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--export=NIL",
+            "--nodes=1",
+            "--ntasks=1",
+            "--cpus-per-task=1",
+            "--mem=256M",
+            "--nodelist=white-lion-node4",
+            "--time=00:02:00",
+            "--job-name=isc-e1a-injob",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.out",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.err",
+            "--dependency=afterok:15247",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/child.sh"
+          ],
+          "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+          "boot_ns": 5553333795216622,
+          "host": "white-lion-node4",
+          "pid": 951782,
+          "rank_owners": [
+            [
+              15247,
+              0,
+              0
+            ]
+          ],
+          "realtime_hi": 1796419898295054300,
+          "realtime_lo": 1796419898295048929,
+          "sequence": 188,
+          "uid": 39200065,
+          "uid_lifecycle_sequence": 669
+        }
+      ],
+      "scheduler_fields": {
+        "alloc_sid": 951766,
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/child.sh",
+        "dependency": "afterok:15247",
+        "host": "white-lion-node4",
+        "job": "15248",
+        "name": "isc-e1a-injob",
+        "state": "PENDING",
+        "submit_ns": 1796419898000000000,
+        "uid": 39200065,
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a"
+      },
+      "source": {
+        "archive": "temp/ambit-worker-profiles-isc-e1a/sealed-inputs/white-lion-node4.tar.gz",
+        "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+        "exec_status": "clean",
+        "host": "white-lion-node4",
+        "lifecycle_sha256": "e700904cdf0f9529fb6ed524c318dd7901448165cc2259b78a42b778f8f7b049",
+        "process_status": "clean",
+        "source_sha256": "7950c7b27002a60f2e761e6d5256978ac96d3b392eaef29d9083d7c683432df3"
+      },
+      "uid_missing_sequences": [],
+      "verdict": "unique"
+    },
+    "login": {
+      "candidate_pids": [
+        645183
+      ],
+      "candidate_sequences": [
+        215
+      ],
+      "independent_match": true,
+      "live_receipt": "temp/ambit-worker-profiles-isc-e1a/ordinary/login-scheduler.json",
+      "live_receipt_sha256": "7623c3f3965deb4aec1a79a455016d69376fe8bf48713262db6cd06065616048",
+      "native": [
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--export=NIL",
+            "--nodes=1",
+            "--ntasks=1",
+            "--cpus-per-task=1",
+            "--mem=256M",
+            "--nodelist=white-lion-node4",
+            "--time=00:02:00",
+            "--job-name=isc-e1a-login",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.out",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.err",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/child.sh"
+          ],
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "boot_ns": 1397629144331650,
+          "host": "white-lion-login",
+          "pid": 645183,
+          "rank_owners": [],
+          "realtime_hi": 1796419887505838941,
+          "realtime_lo": 1796419887505827264,
+          "sequence": 215,
+          "uid": 39200065,
+          "uid_lifecycle_sequence": 692
+        }
+      ],
+      "scheduler_fields": {
+        "alloc_sid": 645177,
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/child.sh",
+        "dependency": null,
+        "host": "white-lion-login",
+        "job": "15246",
+        "name": "isc-e1a-login",
+        "state": "PENDING",
+        "submit_ns": 1796419887000000000,
+        "uid": 39200065,
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a"
+      },
+      "source": {
+        "archive": "temp/ambit-worker-profiles-isc-e1a/sealed-inputs/white-lion-login.tar.gz",
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "exec_status": "clean",
+        "host": "white-lion-login",
+        "lifecycle_sha256": "b476a1ec06a71a280203c29672bd8badda5c16a3439ce7e39ac74d2c8caaec57",
+        "process_status": "clean",
+        "source_sha256": "fa757047986a969faba3924f03d8be72c34e4f2e2e73f0bc0aad7b5b8c2ae716"
+      },
+      "uid_missing_sequences": [],
+      "verdict": "unique"
+    },
+    "parent": {
+      "candidate_pids": [
+        645211
+      ],
+      "candidate_sequences": [
+        245
+      ],
+      "independent_match": true,
+      "live_receipt": "temp/ambit-worker-profiles-isc-e1a/ordinary/parent-scheduler.json",
+      "live_receipt_sha256": "ce42fc524a5eb3e9c214f2d983ed7578f78698a7a587a10d392a07e2f81c4c2c",
+      "native": [
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--export=NIL",
+            "--nodes=1",
+            "--ntasks=1",
+            "--cpus-per-task=1",
+            "--mem=256M",
+            "--nodelist=white-lion-node4",
+            "--time=00:02:00",
+            "--job-name=isc-e1a-parent",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.out",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/%j.err",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/parent.sh"
+          ],
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "boot_ns": 1397639447483666,
+          "host": "white-lion-login",
+          "pid": 645211,
+          "rank_owners": [],
+          "realtime_hi": 1796419897808990957,
+          "realtime_lo": 1796419897808979280,
+          "sequence": 245,
+          "uid": 39200065,
+          "uid_lifecycle_sequence": 775
+        }
+      ],
+      "scheduler_fields": {
+        "alloc_sid": 645177,
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a/parent.sh",
+        "dependency": null,
+        "host": "white-lion-login",
+        "job": "15247",
+        "name": "isc-e1a-parent",
+        "state": "PENDING",
+        "submit_ns": 1796419897000000000,
+        "uid": 39200065,
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-e1a"
+      },
+      "source": {
+        "archive": "temp/ambit-worker-profiles-isc-e1a/sealed-inputs/white-lion-login.tar.gz",
+        "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "exec_status": "clean",
+        "host": "white-lion-login",
+        "lifecycle_sha256": "b476a1ec06a71a280203c29672bd8badda5c16a3439ce7e39ac74d2c8caaec57",
+        "process_status": "clean",
+        "source_sha256": "fa757047986a969faba3924f03d8be72c34e4f2e2e73f0bc0aad7b5b8c2ae716"
+      },
+      "uid_missing_sequences": [],
+      "verdict": "unique"
+    }
+  },
+  "injob_parent_rank_verified": true,
+  "login_verified": true,
+  "qualified": true,
+  "schema": "ambit.isc-e1a-qualification/v1",
+  "successful_exec_uid": "absent in successful-exec schema; unique native lifecycle exec UID used when available"
+}
