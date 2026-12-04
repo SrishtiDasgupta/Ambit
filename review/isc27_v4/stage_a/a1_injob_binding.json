@@ -1,0 +1,130 @@
+{
+  "controller_handoff": {
+    "after": {
+      "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+      "boottime_ns": 5540758891886547,
+      "host": "white-lion-node4",
+      "pid": 944158,
+      "ppid": 944144,
+      "realtime_ns": 1796407323391720775,
+      "sid": 944143,
+      "uid": 39200065
+    },
+    "argv": [
+      "/usr/bin/sbatch",
+      "--parsable",
+      "--nodes=1",
+      "--ntasks=1",
+      "--cpus-per-task=1",
+      "--mem=256M",
+      "--nodelist=white-lion-node4",
+      "--time=00:02:00",
+      "--export=NIL",
+      "--job-name=isc-a1-child",
+      "--dependency=afterok:15213",
+      "--output=child.stdout",
+      "--error=child.stderr",
+      "child.sbatch"
+    ],
+    "before": {
+      "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+      "boottime_ns": 5540758859021100,
+      "host": "white-lion-node4",
+      "pid": 944158,
+      "ppid": 944144,
+      "realtime_ns": 1796407323358858510,
+      "sid": 944143,
+      "uid": 39200065
+    },
+    "rc": 0,
+    "stderr": "sbatch: error: No PATH environment variable\n",
+    "stdout": "15214\n"
+  },
+  "evidence": {
+    "child_accounting": "temp/ambit-worker-profiles-isc-a002/ordinary/accounting-15214-01.json",
+    "exec": {
+      "file": "temp/ambit-worker-profiles-isc-a002/sealed-inputs/white-lion-node4.tar.gz",
+      "member": "obs-replay-worker-profiles-isc-a002/success/events.jsonl",
+      "record": 202,
+      "sha256": "655b75e76aa7980e1677805df946d4c0f6da3dc26b3c64ee6dfb5ab236c3c096"
+    },
+    "fork": {
+      "file": "temp/ambit-worker-profiles-isc-a002/sealed-inputs/white-lion-node4.tar.gz",
+      "member": "obs-replay-worker-profiles-isc-a002/process/events.jsonl",
+      "record": 682,
+      "sha256": "c2f08adf112567cc4d15614b93fb76d505dcc76052240d175ff5720535f1fa07"
+    },
+    "parent_accounting": "temp/ambit-worker-profiles-isc-a002/ordinary/accounting-15213-02.json",
+    "scheduler": {
+      "file": "temp/ambit-worker-profiles-isc-a002/ordinary/child-scheduler.json",
+      "pointer": "/stdout"
+    },
+    "submit_stdout": {
+      "file": "temp/ambit-worker-profiles-isc-a002/ordinary/child-submit.json",
+      "pointer": "/stdout"
+    }
+  },
+  "field_limit": "The observer did not record the POSIX session ID in the exec event. The fixed controller witnessed its own session before and after the synchronous child process, which inherited the session.",
+  "fields": {
+    "allocation_session": 944143,
+    "dependency": "afterok:15213(unfulfilled)",
+    "submit_host": "white-lion-node4",
+    "submit_time": "2026-12-04T18:02:03",
+    "uid": 39200065
+  },
+  "job_ids": [
+    "15213",
+    "15214"
+  ],
+  "native_exec": {
+    "argv": [
+      "/usr/bin/sbatch",
+      "--parsable",
+      "--nodes=1",
+      "--ntasks=1",
+      "--cpus-per-task=1",
+      "--mem=256M",
+      "--nodelist=white-lion-node4",
+      "--time=00:02:00",
+      "--export=NIL",
+      "--job-name=isc-a1-child",
+      "--dependency=afterok:15213",
+      "--output=child.stdout",
+      "--error=child.stderr",
+      "child.sbatch"
+    ],
+    "boot_ns": 5540758863711408,
+    "parent_fork_record": 682,
+    "parent_step_rank": [
+      [
+        5540758859213591,
+        5540758889420873,
+        [
+          15213,
+          0,
+          0
+        ]
+      ]
+    ],
+    "pid": 944159,
+    "record": 202
+  },
+  "observer_release": "3b28bd7c8441c3149f3068af08b050f03633ff3f0ba8e4266b35c6005e11aaed",
+  "recovery": {
+    "held_job": "15212",
+    "outcome": "cancelled-before-workload",
+    "previous_run": "ambit-worker-profiles-isc-a001",
+    "reason": "site user environment retrieval held the job and sacct did not support AllocSID"
+  },
+  "run_id": "ambit-worker-profiles-isc-a002",
+  "schema": "ambit.isc27-scenario-a1-injob-audit/v1",
+  "source_health": {
+    "filesystem": "clean",
+    "network-connect": "clean",
+    "network-dns": "clean",
+    "network-transfer": "clean",
+    "process": "clean",
+    "success": "clean"
+  },
+  "verdict": "unique-match"
+}

@@ -1,0 +1,367 @@
+{
+  "copies": [
+    {
+      "controller_pid": 634207,
+      "copy_end_ns": 1384742189806894,
+      "copy_parent_when_observed": 1,
+      "copy_pid": 634211,
+      "copy_sha256": "09471fb88cc2f0cacebecbecbaf1f4865277a409b73d7958bd24b027151f2a9d",
+      "copy_sid": 634202,
+      "copy_start_ns": 1384742162952902,
+      "dispatch_ns": 1384741058945502,
+      "evidence": {
+        "capture": "temp/ambit-worker-profiles-isc-a001/sealed-inputs/white-lion-login.tar.gz",
+        "controller": "temp/ambit-worker-profiles-isc-a001/ordinary/controller-result.json",
+        "filesystem": {
+          "member": "obs-replay-worker-profiles-isc-a001-r2/filesystem/filesystem.raw",
+          "sha256": "53ba74527151d4ecf7adab5a45cffbf7060fd824e9e3d84805aabf52a5cb1f58"
+        },
+        "process": {
+          "member": "obs-replay-worker-profiles-isc-a001-r2/process/events.jsonl",
+          "sha256": "8933c5702504398a8d959dfa8a12624e3e4d8140fae8ddb0ffca2afd3860bf2f"
+        }
+      },
+      "execs": [
+        {
+          "argv": [
+            "/usr/bin/bash",
+            "-c",
+            "/usr/bin/nohup /usr/bin/python3.10 /nfshome/user_srishti/ambit-worker-profiles-isc-a001/control.py copy /nfshome/user_srishti/ambit-worker-profiles-isc-a001 nohup </dev/null >\"$1\" 2>&1 & printf \"%s\\n\" \"$!\"",
+            "isc-detached",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-a001/nohup-worker.log"
+          ],
+          "pid": 634210,
+          "record": 215
+        },
+        {
+          "argv": [
+            "/usr/bin/nohup",
+            "/usr/bin/python3.10",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-a001/control.py",
+            "copy",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-a001",
+            "nohup"
+          ],
+          "pid": 634211,
+          "record": 216
+        },
+        {
+          "argv": [
+            "/usr/bin/python3.10",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-a001/control.py",
+            "copy",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-a001",
+            "nohup"
+          ],
+          "pid": 634211,
+          "record": 217
+        }
+      ],
+      "file_records": [
+        {
+          "device": [
+            0,
+            50
+          ],
+          "inode": 14705466,
+          "mount_id": 825,
+          "ordinal": 488,
+          "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-a001/copy-source.txt",
+          "result": 3
+        },
+        {
+          "device": [
+            0,
+            50
+          ],
+          "inode": 14705469,
+          "mount_id": 825,
+          "ordinal": 489,
+          "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-a001/nohup-copy.txt",
+          "result": 4
+        }
+      ],
+      "forks": [
+        {
+          "boot_ns": 1384741062935017,
+          "child_pid": 634211,
+          "parent_pid": 634210,
+          "sequence": 692
+        },
+        {
+          "boot_ns": 1384741059260599,
+          "child_pid": 634210,
+          "parent_pid": 634207,
+          "sequence": 690
+        },
+        {
+          "boot_ns": 1384740794056278,
+          "child_pid": 634207,
+          "parent_pid": 634205,
+          "sequence": 680
+        },
+        {
+          "boot_ns": 1384740561579094,
+          "child_pid": 634205,
+          "parent_pid": 634204,
+          "sequence": 668
+        },
+        {
+          "boot_ns": 1384740553766959,
+          "child_pid": 634204,
+          "parent_pid": 634203,
+          "sequence": 667
+        },
+        {
+          "boot_ns": 1384740549033308,
+          "child_pid": 634203,
+          "parent_pid": 634202,
+          "sequence": 666
+        },
+        {
+          "boot_ns": 1384740545703978,
+          "child_pid": 634202,
+          "parent_pid": 634201,
+          "sequence": 665
+        },
+        {
+          "boot_ns": 1384740542123709,
+          "child_pid": 634201,
+          "parent_pid": 634200,
+          "sequence": 664
+        },
+        {
+          "boot_ns": 1384740305356825,
+          "child_pid": 634200,
+          "parent_pid": 634199,
+          "sequence": 662
+        },
+        {
+          "boot_ns": 1384740302837535,
+          "child_pid": 634199,
+          "parent_pid": 634198,
+          "sequence": 660
+        },
+        {
+          "boot_ns": 1384740301414251,
+          "child_pid": 634198,
+          "parent_pid": 634197,
+          "sequence": 659
+        },
+        {
+          "boot_ns": 1384740275265243,
+          "child_pid": 634197,
+          "parent_pid": 634196,
+          "sequence": 657
+        },
+        {
+          "boot_ns": 1384740267876262,
+          "child_pid": 634196,
+          "parent_pid": 633615,
+          "sequence": 654
+        }
+      ],
+      "return_ns": 1384741070955253,
+      "source_health": {
+        "filesystem": "clean",
+        "network-connect": "clean",
+        "network-dns": "clean",
+        "network-transfer": "clean",
+        "process": "clean",
+        "success": "clean"
+      },
+      "variant": "nohup",
+      "verdict": "linked"
+    },
+    {
+      "controller_pid": 634207,
+      "copy_end_ns": 1384743414022399,
+      "copy_parent_when_observed": 1,
+      "copy_pid": 634215,
+      "copy_sha256": "09471fb88cc2f0cacebecbecbaf1f4865277a409b73d7958bd24b027151f2a9d",
+      "copy_sid": 634214,
+      "copy_start_ns": 1384743393480221,
+      "dispatch_ns": 1384742301776673,
+      "evidence": {
+        "capture": "temp/ambit-worker-profiles-isc-a001/sealed-inputs/white-lion-login.tar.gz",
+        "controller": "temp/ambit-worker-profiles-isc-a001/ordinary/controller-result.json",
+        "filesystem": {
+          "member": "obs-replay-worker-profiles-isc-a001-r2/filesystem/filesystem.raw",
+          "sha256": "53ba74527151d4ecf7adab5a45cffbf7060fd824e9e3d84805aabf52a5cb1f58"
+        },
+        "process": {
+          "member": "obs-replay-worker-profiles-isc-a001-r2/process/events.jsonl",
+          "sha256": "8933c5702504398a8d959dfa8a12624e3e4d8140fae8ddb0ffca2afd3860bf2f"
+        }
+      },
+      "execs": [
+        {
+          "argv": [
+            "/usr/bin/bash",
+            "-c",
+            "/usr/bin/setsid --fork /usr/bin/python3.10 /nfshome/user_srishti/ambit-worker-profiles-isc-a001/control.py copy /nfshome/user_srishti/ambit-worker-profiles-isc-a001 setsid </dev/null >\"$1\" 2>&1 & printf \"%s\\n\" \"$!\"",
+            "isc-detached",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-a001/setsid-worker.log"
+          ],
+          "pid": 634212,
+          "record": 218
+        },
+        {
+          "argv": [
+            "/usr/bin/setsid",
+            "--fork",
+            "/usr/bin/python3.10",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-a001/control.py",
+            "copy",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-a001",
+            "setsid"
+          ],
+          "pid": 634213,
+          "record": 219
+        },
+        {
+          "argv": [
+            "/usr/bin/python3.10",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-a001/control.py",
+            "copy",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-a001",
+            "setsid"
+          ],
+          "pid": 634214,
+          "record": 220
+        }
+      ],
+      "file_records": [
+        {
+          "device": [
+            0,
+            50
+          ],
+          "inode": 14705466,
+          "mount_id": 825,
+          "ordinal": 618,
+          "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-a001/copy-source.txt",
+          "result": 3
+        },
+        {
+          "device": [
+            0,
+            50
+          ],
+          "inode": 14705473,
+          "mount_id": 825,
+          "ordinal": 619,
+          "path": "/nfshome/user_srishti/ambit-worker-profiles-isc-a001/setsid-copy.txt",
+          "result": 4
+        }
+      ],
+      "forks": [
+        {
+          "boot_ns": 1384742389722508,
+          "child_pid": 634215,
+          "parent_pid": 634214,
+          "sequence": 705
+        },
+        {
+          "boot_ns": 1384742316823150,
+          "child_pid": 634214,
+          "parent_pid": 634213,
+          "sequence": 702
+        },
+        {
+          "boot_ns": 1384742305626922,
+          "child_pid": 634213,
+          "parent_pid": 634212,
+          "sequence": 699
+        },
+        {
+          "boot_ns": 1384742302158025,
+          "child_pid": 634212,
+          "parent_pid": 634207,
+          "sequence": 697
+        },
+        {
+          "boot_ns": 1384740794056278,
+          "child_pid": 634207,
+          "parent_pid": 634205,
+          "sequence": 680
+        },
+        {
+          "boot_ns": 1384740561579094,
+          "child_pid": 634205,
+          "parent_pid": 634204,
+          "sequence": 668
+        },
+        {
+          "boot_ns": 1384740553766959,
+          "child_pid": 634204,
+          "parent_pid": 634203,
+          "sequence": 667
+        },
+        {
+          "boot_ns": 1384740549033308,
+          "child_pid": 634203,
+          "parent_pid": 634202,
+          "sequence": 666
+        },
+        {
+          "boot_ns": 1384740545703978,
+          "child_pid": 634202,
+          "parent_pid": 634201,
+          "sequence": 665
+        },
+        {
+          "boot_ns": 1384740542123709,
+          "child_pid": 634201,
+          "parent_pid": 634200,
+          "sequence": 664
+        },
+        {
+          "boot_ns": 1384740305356825,
+          "child_pid": 634200,
+          "parent_pid": 634199,
+          "sequence": 662
+        },
+        {
+          "boot_ns": 1384740302837535,
+          "child_pid": 634199,
+          "parent_pid": 634198,
+          "sequence": 660
+        },
+        {
+          "boot_ns": 1384740301414251,
+          "child_pid": 634198,
+          "parent_pid": 634197,
+          "sequence": 659
+        },
+        {
+          "boot_ns": 1384740275265243,
+          "child_pid": 634197,
+          "parent_pid": 634196,
+          "sequence": 657
+        },
+        {
+          "boot_ns": 1384740267876262,
+          "child_pid": 634196,
+          "parent_pid": 633615,
+          "sequence": 654
+        }
+      ],
+      "return_ns": 1384742312897013,
+      "source_health": {
+        "filesystem": "clean",
+        "network-connect": "clean",
+        "network-dns": "clean",
+        "network-transfer": "clean",
+        "process": "clean",
+        "success": "clean"
+      },
+      "variant": "setsid",
+      "verdict": "linked"
+    }
+  ],
+  "job_ids": [],
+  "run_id": "ambit-worker-profiles-isc-a001",
+  "schema": "ambit.isc27-scenario-a2-lineage/v1",
+  "verdict": "linked-both"
+}
