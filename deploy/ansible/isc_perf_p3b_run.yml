@@ -24,6 +24,11 @@
         src: '{{ local }}/staged/{{ inventory_hostname }}.json'
         dest: '{{ work }}/staged.json'
         mode: '0444'
+    - ansible.builtin.copy:
+        content: '{{ {"end_epoch":p3b_window_end | int} | to_json }}'
+        dest: '{{ work }}/window.json'
+        mode: '0444'
+      when: p3b_window_end is defined
     - ansible.builtin.shell: |
         set -eu
         cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic isc_perf_workload.c -o bench

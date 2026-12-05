@@ -68,7 +68,7 @@ def dataset(tmp_path, *, filesystem_capacity=262144):
     return root,seal(root),profile,binding,notice,witness
 
 
-@pytest.mark.parametrize('capacity', [262144, 4194304])
+@pytest.mark.parametrize('capacity', [262144, 4194304, 64 << 20, 128 << 20])
 def test_archived_control_replay_retains_independent_process_and_file_checks(tmp_path, capacity):
     root,pin,profile,binding,notice,witness=dataset(tmp_path, filesystem_capacity=capacity)
     inputs=controls.load_archived_calibration_inputs(root,replay_pin=pin,capture_pin=CAPTURE_PIN,

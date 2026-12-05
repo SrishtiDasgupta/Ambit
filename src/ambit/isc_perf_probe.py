@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import pwd
@@ -102,8 +103,17 @@ def live_snapshot(pids: dict, starts: dict, bpftool: str) -> tuple[dict, dict]:
     return {}, {}
 
 
+def block_deadlines(work_deadline: float | None) -> tuple[float, float]:
+    if work_deadline is None:
+        return STOP - 600, STOP - 180
+    if not math.isfinite(work_deadline) or work_deadline <= START:
+        raise ValueError("invalid experiment workload deadline")
+    return work_deadline, work_deadline
+
+
 def block(root: Path, group: Path, arm: Path, affinity: list[int], bpftool: str,
-          offered_rate: int | None = None) -> None:
+          offered_rate: int | None = None, *, work_deadline: float | None = None) -> None:
+    last_start, hard_stop = block_deadlines(work_deadline)
     pids = json.loads((arm / "pids.json").read_bytes())
     lifetimes = arm / "lifetimes.json"
     starts = json.loads(lifetimes.read_bytes()) if lifetimes.exists() else None
@@ -129,13 +139,13 @@ def block(root: Path, group: Path, arm: Path, affinity: list[int], bpftool: str,
         modes = (name,)
     for mode in modes:
         path = arm / (mode + ".json")
-        if not START <= time.time() < STOP - 600:
+        if not START <= time.time() < last_start:
             raise TimeoutError("window closed to new benchmark cells")
         before_bpf, before = snapshot()
         start = time.monotonic_ns()
         args = [mode, "100000", "1000"] if offered_rate is None else [str(offered_rate), "5000"]
         proc = subprocess.run([root / "bench", *args], cwd="/tmp", env={"LC_ALL": "C"},
-                              preexec_fn=child_setup, capture_output=True, timeout=min(600, STOP-time.time()-180))
+                              preexec_fn=child_setup, capture_output=True, timeout=min(600, max(0,hard_stop-time.time())))
         end = time.monotonic_ns()
         after_bpf, after = snapshot()
         if offered_rate is not None:

@@ -1,0 +1,21 @@
+---
+- name: Recover the original native filesystem queue reports from qualification
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname is match('^white-lion-(node[1-5]|login)$')
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -c,
+               "import json,pathlib; root=pathlib.Path('/tmp'); files=sorted(p for a in ('a1','a2') for p in (root/('ambit-p3b-qual-shared-'+a)/'results').glob('*/capture/filesystem/collector.stdout')); print(json.dumps({p.relative_to(root).as_posix():p.read_text() for p in files}))"]
+      changed_when: false
+      register: diagnostics
+    - ansible.builtin.copy:
+        content: '{{ diagnostics.stdout | from_json | to_nice_json }}'
+        dest: '{{ p3b_export }}/{{ inventory_hostname }}.json'
+        mode: '0444'
+        force: false
+      delegate_to: localhost
+      become: false

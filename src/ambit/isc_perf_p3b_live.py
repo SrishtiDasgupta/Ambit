@@ -74,7 +74,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
     if (manifest['artifacts'] != config['artifacts'] or os.cpu_count()!=platform['vcpus'] or
             os.uname().nodename != platform['host'] or os.uname().release != platform['kernel'] or actual_cpu != platform['cpu_model']):
         raise ValueError('release or guest measurements differ')
-    if not p0.START <= time.time() < p0.STOP-120:
+    if not p0.START <= time.time() < p0.STOP-180:
         raise TimeoutError('outside measurement window')
     host = platform['host']
     if kind != 'qual' and host not in ('white-lion-node1','white-lion-login'):
@@ -87,7 +87,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
     expected_cpus = profile['recording_policy']['cpu_affinity']
     affinity = sorted(os.sched_getaffinity(0))
     hook = Path('/etc/slurm/plugstack.conf')
-    report = dict(platform=platform, release=release, ring_mib=ring, mode=mode, placement=placement,
+    report = dict(platform=platform, release=release, window_end_epoch=p0.STOP, ring_mib=ring, mode=mode, placement=placement,
                   arm=slug, workload=kind, offered=rate, workload_cpu=0, hook_before=design.digest(hook),
                   boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
                   workload_sha256=design.digest(work/('bench' if kind=='micro' else 'opens')),
@@ -127,7 +127,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
             os.setuid(account.pw_uid)
         start_ticks = cpu_ticks()
         if kind == 'micro':
-            child = subprocess.Popen([sys.executable,'-I','-S','-B',str(work/'isc_perf_probe.py'),'block',
+            child = subprocess.Popen([sys.executable,'-I','-S','-B',str(work/'isc_perf_p3b_live.py'),'block',
                 str(work),str(group),str(result),'[0]',program],start_new_session=True)
         else:
             with (result/'bins.jsonl').open('xb') as out:
@@ -139,7 +139,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
             if end_ticks is None:
                 end_ticks = cpu_ticks()
             return True
-        return time.time() >= p0.STOP-75
+        return time.time() >= p0.STOP-180
     try:
         if any((owner/key).exists() for key in ('owner.json','s')):
             raise ValueError('an observer is already active')
@@ -200,7 +200,7 @@ def run(work, phase, placement):
     else:
         raise ValueError('unknown phase')
     for index,(mode,ring,rate) in enumerate(cells):
-        if time.time() >= p0.STOP-120:
+        if time.time() >= p0.STOP-180:
             break
         slug = f'{index:02d}-{mode}'
         arm = run_arm(work,config,slug,mode,ring,placement,phase,rate)
@@ -208,4 +208,14 @@ def run(work, phase, placement):
 
 
 if __name__ == '__main__':
-    run(Path(sys.argv[1]),sys.argv[2],sys.argv[3])
+    is_block = sys.argv[1] == 'block'
+    work = Path(sys.argv[2] if is_block else sys.argv[1])
+    window_file = work/'window.json'
+    if window_file.exists():
+        p0.STOP = float(json.loads(window_file.read_bytes())['end_epoch'])
+    p0.block_deadlines(p0.STOP-180)
+    if is_block:
+        _,_,_,group,arm,cpus,program = sys.argv
+        p0.block(work,Path(group),Path(arm),json.loads(cpus),program,work_deadline=p0.STOP-180)
+    else:
+        run(work,sys.argv[2],sys.argv[3])

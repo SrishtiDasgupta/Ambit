@@ -85,3 +85,50 @@ def test_rate_generator_checks_positive_and_negative_opens(tmp_path):
     assert all(b['elapsed_ns']>=20_000_000 and b['present']>0 and b['missing']>0 for b in bins)
     (tmp_path/'p3b-missing').touch()
     assert subprocess.run([exe,'1000','20'],cwd=tmp_path).returncode!=0
+
+
+def test_p3b_harness_uses_its_own_work_deadline_with_legacy_defaults():
+    from src.ambit.isc_perf_probe import block_deadlines, STOP
+    assert block_deadlines(None) == (STOP-600, STOP-180)
+    assert block_deadlines(STOP-180) == (STOP-180, STOP-180)
+    with pytest.raises(ValueError):
+        block_deadlines(float('nan'))
+
+
+def test_p3b_replay_validates_family_samples_and_count():
+    from src.ambit.isc_perf_p3b_report import check_timing_samples
+    valid = dict(operation='tcp_connect', iterations=100000, warmup=1000,
+                 q25_ns=10, median_ns=20, q75_ns=30, maximum_ns=40)
+    check_timing_samples('connect', [valid])
+    for changed in (dict(warmup=0), dict(iterations=99999), dict(q75_ns=19),
+                    dict(operation='fork_exec_wait')):
+        with pytest.raises(ValueError):
+            check_timing_samples('connect', [dict(valid, **changed)])
+    with pytest.raises(ValueError):
+        check_timing_samples('connect', [valid, valid])
+
+
+def test_p3b_open_witness_binds_bins_counts_and_filesystem_terminal():
+    from src.ambit.isc_perf_p3b_report import check_open_witness
+    counts = dict(missing=6, present=6)
+    bins = [dict(pid=8, elapsed_ns=2000000000, missing=2, present=2)] * 3
+    witness = dict(matched=True, expected=counts, observed=counts, terminal_sha256='aa')
+    receipt = dict(terminal_sha256='aa')
+    check_open_witness('rate', bins, witness, receipt)
+    for changed in (dict(terminal_sha256='bb'), dict(observed=dict(missing=4,present=6)),
+                    dict(expected=dict(missing=4,present=6))):
+        with pytest.raises(ValueError):
+            check_open_witness('rate', bins, dict(witness, **changed), receipt)
+    check_open_witness('rate', bins, dict(witness, matched=False, observed=dict(missing=4,present=6)), receipt)
+
+
+def test_p3b_final_receipt_requires_complete_grid_and_scheduler_restoration():
+    from src.ambit.isc_perf_p3b_review import check_final_state
+    valid = dict(unattempted=0, missing_minimal_qualifications=[],
+                 scheduler={'placement-reserve-a3': dict(exact_configuration_restored=True)})
+    check_final_state(valid)
+    for changed in (dict(unattempted=1), dict(scheduler={}),
+                    dict(scheduler={'placement-reserve-a3': dict(exact_configuration_restored=False)}),
+                    dict(missing_minimal_qualifications=[['white-lion-node3', 64]])):
+        with pytest.raises(ValueError):
+            check_final_state(dict(valid, **changed))

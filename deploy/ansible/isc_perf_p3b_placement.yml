@@ -70,13 +70,21 @@
                'import json,os; print(json.dumps(dict(job=os.environ["SLURM_JOB_ID"],cpu=sorted(os.sched_getaffinity(0)),host=os.uname().nodename)))']
       register: job
       when: inventory_hostname == 'white-lion-login'
+    - name: Verify the application CPU mask on each resized guest
+      ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/srun, '--immediate=20',
+               -N5, -n5, '--ntasks-per-node=1', '-c{{ 7 if action=="reserve" else 8 }}',
+               '-w', 'white-lion-node[1-5]', '--time=00:01:00', '--cpu-bind=none', /usr/bin/python3, -I, -c,
+               'import json,os; print(json.dumps(dict(job=os.environ["SLURM_JOB_ID"],cpu=sorted(os.sched_getaffinity(0)),host=os.uname().nodename)))']
+      register: fleet_job
+      when: inventory_hostname == 'white-lion-login' and action != 'inspect'
     - ansible.builtin.stat:
         path: /etc/slurm/slurm.conf
         checksum_algorithm: sha256
       register: final_config
     - ansible.builtin.copy:
         dest: '{{ p3b_export }}/{{ inventory_hostname }}.json'
-        content: '{{ {"before":preflight.stdout | from_json, "slurm":sched.stdout | default(none), "allocation":job.stdout | default(none), "after_sha256":final_config.stat.checksum} | to_nice_json }}'
+        content: '{{ {"before":preflight.stdout | from_json, "slurm":sched.stdout | default(none), "allocation":job.stdout | default(none), "fleet_allocation":fleet_job.stdout_lines | default([]), "after_sha256":final_config.stat.checksum} | to_nice_json }}'
         mode: '0444'
         force: false
       become: false
@@ -86,3 +94,10 @@
           - (job.stdout | from_json).cpu == range(0,7 if action=='reserve' else 8) | list
           - (job.stdout | from_json).host == 'white-lion-node1'
       when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.assert:
+        that:
+          - records | map(attribute='host') | sort == target_hosts | reject('in', ['white-lion-mgmt','white-lion-login']) | sort
+          - records | selectattr('cpu','equalto', range(0,7 if action=='reserve' else 8) | list) | list | length == 5
+      vars:
+        records: '{{ fleet_job.stdout_lines | map("from_json") | list }}'
+      when: inventory_hostname == 'white-lion-login' and action != 'inspect'

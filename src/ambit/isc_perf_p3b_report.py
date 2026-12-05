@@ -9,10 +9,37 @@ import tarfile
 from .isc_perf_delivery_report import closure, diagnostic, enabled, pin, tails
 from .isc_perf_p3b import abba, steal
 from .isc_perf_probe import MODES
-from .isc_perf_report import check_programs
+from .isc_perf_report import check_programs, collector_delta
 
 
-def read_block(path: Path, staged: dict) -> list[dict]:
+def check_timing_samples(family: str, samples: list[dict]) -> None:
+    operations = {
+        'local': {'file_read', 'file_write'}, 'pipe': {'pipe_read', 'pipe_write'},
+        'tcp': {'tcp_send', 'tcp_recv'}, 'udp': {'udp_sendto', 'udp_recvfrom'},
+        'unix': {'unix_read', 'unix_write'}, 'open': {'existing_open_close', 'missing_open'},
+        'connect': {'tcp_connect'}, 'exec': {'fork_exec_wait'},
+    }
+    if len(samples) != len(operations[family]) or {r['operation'] for r in samples} != operations[family]:
+        raise ValueError(f'{family} benchmark operation inventory differs')
+    for row in samples:
+        if (row['iterations'] != 100000 or row['warmup'] != 1000 or
+                not 0 <= row['q25_ns'] <= row['median_ns'] <= row['q75_ns'] <= row['maximum_ns']):
+            raise ValueError(f'{family} benchmark sample differs from the timing protocol')
+
+
+def check_open_witness(phase: str, bins: list[dict], witness: dict, receipt: dict) -> None:
+    duration = 60_000_000 if phase == 'qual' else 2_000_000_000
+    if (len(bins) != 3 or len({b['pid'] for b in bins}) != 1 or
+            any(b['elapsed_ns'] < duration or min(b['present'], b['missing']) <= 0 for b in bins)):
+        raise ValueError('open witness lacks three complete workload intervals')
+    expected = {key: sum(b[key] for b in bins) for key in ('present', 'missing')}
+    if (witness['expected'] != expected or witness['terminal_sha256'] != receipt.get('terminal_sha256') or
+            (witness['matched'] and witness['observed'] != expected)):
+        raise ValueError('open witness counts or filesystem terminal differ')
+
+
+def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
+               qualification_stdout: dict | None = None) -> list[dict]:
     phase,placement,attempt = path.parent.name.split('-')
     rows = []
     with tarfile.open(path,'r:gz') as archive:
@@ -76,6 +103,9 @@ def read_block(path: Path, staged: dict) -> list[dict]:
                 raise ValueError('native filesystem operating point differs')
             native_stdout = files.get(root+'capture/filesystem/collector.stdout')
             queue = capture.get('filesystem_output_health')
+            if phase=='qual' and native_stdout is None and qualification_stdout is not None and queue:
+                source = f"ambit-p3b-qual-shared-{attempt}/{root}capture/filesystem/collector.stdout"
+                native_stdout = qualification_stdout[source].encode()
             if native_stdout is not None and queue:
                 from .observer_capture_storage import decode_filesystem_queue_health
                 from hashlib import sha256
@@ -86,27 +116,50 @@ def read_block(path: Path, staged: dict) -> list[dict]:
                     raise ValueError('filesystem queue diagnostic differs from closure')
         row = dict(host=host,platform=arm['platform'],phase=phase,placement=placement,attempt=attempt,index=i,
                    mode=mode,ring_mib=ring,release=arm['release'],boot_id=arm['boot_id'],steal=observed,
+                   window_end_epoch=arm.get('window_end_epoch'),
                    workload_sha256=arm['workload_sha256'],error=arm.get('error'),capture_errors=capture.get('errors'),
                    queue=health['filesystem_queue_health'],missing_terminals=health['missing_delivery_terminals'],
                    channels={r:{k:c.get(k) for k in ('status','ring_reservation_failures','native_terminal','delivery_diagnostic',
                              'records_archived','archive_receipt')} for r,c in health['channels'].items()},
                    collectors=arm.get('collector_threads',{}),slurm=arm.get('slurm'),program_tags=attached,
+                   preexisting_program_tags=sorted({p['tag'] for p in item('off-programs.json',[])}),
                    qualified=False, work_completed=not arm.get('error'), capture_clean=clean if mode!='off' else None)
         if phase in ('qual','rate'):
             bins = arm.get('bins',[])
+            if arm.get('witness'):
+                check_open_witness(phase, bins, arm['witness'], row['channels']['filesystem']['archive_receipt'] or {})
             row.update(bins=bins, offered=arm['offered'], witness=arm.get('witness'),
                        slowest_open_rate=min((1e9*(b['present']+b['missing'])/b['elapsed_ns'] for b in bins),default=None))
             row['qualified'] = bool(clean and len(bins)==3 and (row['witness'] or {}).get('matched'))
         else:
             ops = {}
+            resources = {}
+            hz = (ticks_by_boot or {}).get(arm['boot_id'])
             for family in MODES:
                 data = item(family+'.json',{})
                 if not data or data['rc']!=0:
                     continue
-                live = set(data['collector_before'])==set(data['collector_after'])==enabled(mode)
+                check_timing_samples(family, data['operations'])
+                if data['mode'] != family or data['end_ns'] <= data['start_ns']:
+                    raise ValueError(f'{family} benchmark identity or timing differs')
+                off_programs = item('off-programs.json', [])
+                live = (set(data['collector_before']) == set(data['collector_after']) == enabled(mode)
+                        and check_programs(data['bpf_before'], off_programs) == attached
+                        and check_programs(data['bpf_after'], off_programs) == attached)
+                before,after = data['collector_before'],data['collector_after']
+                elapsed = data['end_ns'] - data['start_ns']
+                resources[family] = dict(elapsed_ns=elapsed,clock_ticks_per_second=hz,collectors={})
+                for role in sorted(set(before) & set(after)):
+                    first,last = before[role],after[role]
+                    if (first['pid'],first['start_ticks'])!=(last['pid'],last['start_ticks']):
+                        raise ValueError('collector lifetime changed across operation')
+                    metrics = collector_delta(first,last,hz,elapsed) if hz is not None else {}
+                    metrics.update(cpu_ticks=last['cpu_ticks']-first['cpu_ticks'],peak_rss_kib=last['peak_rss_kib'])
+                    resources[family]['collectors'][role] = metrics
                 for op in data['operations']:
                     ops[op['operation']] = dict(op,profile_present=live)
             row['operations'] = ops
+            row['resource_costs'] = resources
             row['qualified'] = bool(clean and len(ops)==14 and all(o['profile_present'] for o in ops.values()))
         rows.append(row)
     return rows
@@ -156,11 +209,22 @@ def rate_summary(rows: list[dict]) -> list[dict]:
                        (value.get('native_terminal') or {}).get('pending_update_failures',0)>0
                        for value in row['channels'].values())
         first_loss = next((r for r in cells if detected_loss(r)),None)
+        roles = sorted({role for r in cells for role in r['channels']})
+        rings = {}
+        for role in roles:
+            counts = [r['channels'][role]['ring_reservation_failures'] for r in cells
+                      if r['channels'][role].get('ring_reservation_failures') is not None]
+            rings[role] = dict(arms_with_counters=len(counts),total=sum(counts) if counts else None)
+        queues = [r['queue']['counters'] for r in cells if r.get('queue')]
+        delivery_gaps = sum(bool(r.get('missing_terminals')) for r in cells)
+
         results.append(dict(host=host,placement=placement,ring_mib=mib,profile=mode,
             grid_complete=[r['offered'] for r in cells]==[1000,4000,16000,64000,256000,0],
             highest_tested_lossless=point(best),first_failed_setting=point(first),first_detected_loss=point(first_loss),
             clean_at_higher_setting_after_failure=bool(first and any(r['index']>first['index'] for r in valid)),
-            unpaced_clean=any(r['offered']==0 for r in valid)))
+            unpaced_clean=any(r['offered']==0 for r in valid),per_channel_ring_failures=rings,
+            arms_with_missing_delivery_terminals=delivery_gaps,queue_reports=len(queues),
+            writer_overflow_incidents=sum(q['overflow_failures'] for q in queues) if queues else None))
     return results
 
 
