@@ -75,6 +75,7 @@ def closure(mode: str, capture: dict, terminals: dict, diagnostics: dict) -> dic
     return dict(channels=channels, zero_loss=clean if expected else None,
                 capture_complete=capture.get("capture_lifecycle_complete"),
                 raw_sources_finalized=capture.get("raw_sources_finalized"),
+                filesystem_queue_health=capture.get("filesystem_output_health"),
                 missing_delivery_terminals=sorted(expected-set(receipts)), errors=capture.get("errors"),
                 storage_errors=storage.get("errors"))
 
@@ -341,7 +342,7 @@ def failures(micros: dict) -> list:
                    reason=info.get("error", "pilot OFF on an earlier runtime"), stderr=rec.get("stderr"),
                    live_executable_witnesses=[load(p) for p in root.glob("network-identity-*.json")]))
         else:
-            error_lines = [l for l in log.read_text(errors="replace").splitlines() if "[ERROR]" in l or "fatal:" in l]
+            error_lines = [l for l in log.read_text(errors="replace").splitlines() if "[ERROR]" in l or "fatal:" in l or '"assertion":' in l]
             rows.append(dict(attempt=log.stem, reason="setup failed before workload output", errors=error_lines))
     return rows
 
@@ -351,16 +352,19 @@ def summary(data: dict, tests: str) -> str:
     lines = ["# P3 delivery review", "", "**Stage E promotion is on hold.** The delivery comparison passed for "
              f"{sum(x['records'] for x in verified):,} records ({sum(x['bytes'] for x in verified):,} bytes) "
              "from one fixed NOAA RF914 and one fixed LAMMPS T001 control. All 60 host/channel streams match "
-             "their sealed input and direct output byte for byte. An additional Stage D successful-exec stream "
+             "their sealed input and direct output byte for byte, including four empty NOAA streams. An additional Stage D successful-exec stream "
              "containing site sbatch first-write records also matched. These tests replay the same serialized records "
              "through each writer. They establish byte and order preservation at the output boundary.", "",
              "All sixteen numbered compute hosts have inactive FULL and DEFAULT releases with one collector CPU "
              "in their recording policy. Node 1 uses guest CPU 3. Nodes 2–16 use guest CPU 1. "
-             "The measured login profiles use CPU 15. The live checks read every collector thread’s affinity "
+             "Node 4 is the compute host used for the accepted P0 baseline. It has two x86-64 guest CPUs, "
+             "one thread per guest core, and 15,900 MiB (15.5 GiB) of Slurm-configured memory. The filesystem "
+             "ring capacity was 16 MiB. The measured login profiles use CPU 15. The live checks read every collector thread’s affinity "
              "and placed the load generator on CPU 0 in all three profiles. Slurm still offers both CPUs on nodes "
              "2–16 for jobs. Reserving one would leave one application CPU on each of the four fixed-route nodes, "
              "where the existing route places two ranks. The eight-rank route and scheduler allocation have not "
-             "been requalified. These measurements establish isolated single-worker behavior.", "",
+             "been requalified. These measurements establish isolated single-worker behavior. "
+             "Nodes 1–3 also lack the local spool and shared archive directories specified by the staged profiles.", "",
              "## Sustained loopback TCP", "", "| Host | Profile | Highest verified sustained rate (operations/s) | "
              "Offered round trips/s at that point | Clean trials |", "| --- | --- | ---: | ---: | ---: |"]
     for host in HOSTS:
@@ -432,15 +436,16 @@ def summary(data: dict, tests: str) -> str:
                     val, = (r["median_ns"] for r in cell["operations"] if r["operation"] == name)
                     values.append(f"{val:,}" + ("*" if extra else "") + ("†" if not cell["finishes_with_profile"] else ""))
                 lines.append(f"| {name} | " + " | ".join(values) + " |")
-        lines += ["", "| Mixed block | Process | Success | Filesystem | Connect | DNS | Transfer | Delivery receipts missing |",
-                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |"]
+        lines += ["", "| Mixed block | Process | Success | Filesystem | Connect | DNS | Transfer | Capture closed cleanly | Delivery receipts missing |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |"]
         for mode in MODES:
             health = blocks[mode]["health"]
             values = [str(health["channels"][r]["ring_reservation_failures"]) if
                       health["channels"][r]["ring_reservation_failures"] is not None else
                       ("off" if health["channels"][r]["status"] == "disabled" else "unknown") for r in ROLES]
             missing = ", ".join(health["missing_delivery_terminals"]) or "none"
-            lines.append(f"| {mode.upper()} | " + " | ".join(values) + f" | {missing} |")
+            clean = "off" if mode == "off" else ("yes" if health["capture_complete"] else "no")
+            lines.append(f"| {mode.upper()} | " + " | ".join(values) + f" | {clean} | {missing} |")
         lines += ["", "Counts come from each producer at closure. Process and successful-exec counts come from "
                   "authenticated last segments. A disabled channel has no loss estimate.", ""]
     lines += ["## Effect on delivery writes", ""]
@@ -453,7 +458,21 @@ def summary(data: dict, tests: str) -> str:
                       "The byte totals include successfully delivered traffic from the node-wide collector."]
     lines += ["", "P0 used different CPU placement. This comparison describes write aggregation. "
               "End-to-end scientific slowdown requires paired application runs on the chosen Stage E placement.", ""]
+    for host in HOSTS:
+        for mode in ("full","default"):
+            health = data["micro"][host]["blocks"][mode]["health"]
+            queue = health.get("filesystem_queue_health") or {}
+            counts = queue.get("counters", {})
+            if counts.get("overflow_failures"):
+                lines += [f"In the {mode.upper()} mixed block on {host}, the filesystem writer reported "
+                          f"{counts['overflow_failures']} queue overflow" + ("" if counts["overflow_failures"] == 1 else "s") +
+                          f", with {counts['written_bytes']:,} bytes "
+                          "written. Zero filesystem ring reservation failures can coexist with this userspace loss.", ""]
     lines += ["## Expectations that did not hold", "",
+              "The first fleet inventory hit a privilege-escalation timeout. Its read-only retry succeeded across "
+              "all 17 hosts. Two early login FULL attempts stopped at the executable identity check before timing. "
+              "A subsequent FULL setup referenced an unissued candidate manifest, and an initial DEFAULT setup "
+              "rejected the length of its run name. These pre-workload failures are retained separately in the results.", "",
               "The native login mixed stress block overflowed the filesystem output queue. Attempt 04 recorded "
               "one queue overflow after 29,519,616 accepted bytes. The sampling harness originally lost the rest of "
               "that block when the process exited. Recovery retained the failure and measured the source population "
@@ -517,6 +536,13 @@ def publish(output: Path) -> None:
                 raise ValueError("incomplete rate grid")
             rates[mode] = dict(trials=trials, bound=bounds(trials))
             evidence.extend((manifest, tar, tar.parent / "ansible.log"))
+        stage_d = load(TEMP / f"obs-stage-isc-e1-native-001-{host}.json")["artifacts"]
+        current = load(TEMP / f"obs-stage-isc-p3-r3-full-{host}.json")["artifacts"]
+        for role, expected in stage_d.items():
+            if role != "runtime.pyz" and not role.endswith("_collector") and current.get(role) != expected:
+                raise ValueError(f"{host}/{role} differs from qualified Stage D")
+        if baseline[host]["full"]["program_tags"] != micros[host]["full_program_tags"]:
+            raise ValueError("live kernel program tags differ from accepted P0")
         rate_grid[host] = rates
         if len({c["workload_sha256"] for value in rates.values() for c in value["trials"] if c.get("bins")}) != 1:
             raise ValueError("rate workload differs between profiles")
@@ -569,6 +595,7 @@ def publish(output: Path) -> None:
           releases={h:v["inactive_releases"] for h,v in result["cpu_placement"].items()},
           measured_artifacts={h:load(TEMP/f"obs-stage-isc-p3-r3-full-{h}.json")["artifacts"] for h in HOSTS},
           outputs_sha256={n:pin(output/n) for n in ("design.md","equivalence.json","results.json","summary.md")},
+          stage_d_kernel_objects_unchanged=True, live_program_tags_match_p0=True,
           stage_e_release=result["stage_e_release"]))
 
 
