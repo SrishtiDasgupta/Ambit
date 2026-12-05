@@ -1,0 +1,103 @@
+{
+  "attempted": {
+    "followup": 48,
+    "micro": 96,
+    "qual": 16,
+    "rate": 96
+  },
+  "identical": true,
+  "missing_minimal_qualifications": [],
+  "results_sha256": "f1e799925eb70d84a39f1683e6dfb2715ec337917e1e204932c8c96aa009da4c",
+  "scheduler": {
+    "placement-reserve-a3": {
+      "allocations": {
+        "reserved": {
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "job": "15328",
+          "nodes": [
+            "white-lion-node1",
+            "white-lion-node2",
+            "white-lion-node3",
+            "white-lion-node4",
+            "white-lion-node5"
+          ]
+        },
+        "restored": {
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "job": "15330",
+          "nodes": [
+            "white-lion-node1",
+            "white-lion-node2",
+            "white-lion-node3",
+            "white-lion-node4",
+            "white-lion-node5"
+          ]
+        }
+      },
+      "exact_configuration_restored": true
+    },
+    "placement-reserve-a4": {
+      "allocations": {
+        "reserved": {
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "job": "15332",
+          "nodes": [
+            "white-lion-node1",
+            "white-lion-node2",
+            "white-lion-node3",
+            "white-lion-node4",
+            "white-lion-node5"
+          ]
+        },
+        "restored": {
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "job": "15334",
+          "nodes": [
+            "white-lion-node1",
+            "white-lion-node2",
+            "white-lion-node3",
+            "white-lion-node4",
+            "white-lion-node5"
+          ]
+        }
+      },
+      "exact_configuration_restored": true
+    }
+  },
+  "summary_sha256": "89d84bf633a43f20ef99b104672d9f58d59eabc24cb391b7566665f66de22651",
+  "unattempted": 0
+}

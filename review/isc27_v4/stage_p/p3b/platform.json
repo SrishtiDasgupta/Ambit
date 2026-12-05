@@ -1,0 +1,2096 @@
+{
+  "fleet": {
+    "white-lion-login": {
+      "clock_ticks_by_boot": {
+        "acad24cb-4270-41f7-ba06-7cb80f595f26": 100
+      },
+      "guest": {
+        "active": false,
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+        "host": "white-lion-login",
+        "jobs": "",
+        "kernel": "5.15.0-203-generic",
+        "metadata": {
+          "hostId": null,
+          "hostname": "white-lion-login.novalocal",
+          "instance_type": null,
+          "name": "white-lion-login",
+          "uuid": "80e48294-be51-47b9-ac3f-b170b48e39c5"
+        },
+        "mounts": {
+          "/nfshome": "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4",
+          "/var/lib": "/      /dev/vda1 ext4"
+        },
+        "paths": {
+          "/nfshome/obs-fast-20261119-001-white-lion-login": true,
+          "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-login": true
+        },
+        "slurm": null,
+        "slurm_defs": [
+          "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+        ],
+        "space": {
+          "/nfshome": 338350309376,
+          "/var/lib": 2930167808
+        },
+        "vcpus": 16
+      },
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xxlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xxlarge",
+          "original_name": "compute-inhpc.xxlarge",
+          "ram": 202752,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 16
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+        "name": "white-lion-login"
+      },
+      "qualification_stdout": {
+        "ambit-p3b-qual-shared-a1/results/00-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n",
+        "ambit-p3b-qual-shared-a1/results/01-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n"
+      },
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "fb78a0b20f01a8c6b1f6eb8e9bc2de85521df1e5f3ab858babc3b291cea949cf",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "acfe61e07f3042871cbbef545a63807f5f2340f43f7ba54d4b5c970afdae0109",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xxlarge",
+          "host": "white-lion-login",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-203-generic",
+          "server_id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+          "vcpus": 16
+        },
+        "predecessor": "639dfc886d56282bab2f1627a1238c1d37a6e0f04a0e6e2b5fd6a27b01635ad2",
+        "releases": {
+          "128-reserved-default": "e1243c286f9c8e543f0468e97ef3cf9c2035a1009984971f44e18c8ce51151bb",
+          "128-reserved-full": "78204a7394d92bd613fcade3e78a2201b415f5c676b6207c8fc1cda8a2ae51c3",
+          "128-shared-default": "91e97f47534a11987f8088cff4cfba6a82c3486de337372a698bde710bcaee2e",
+          "128-shared-full": "e741bc5f762097a240e5874733b68d59691a73bca18f33bd41ff0cd753283bbf",
+          "64-reserved-default": "5f1351a31e3d4fb8331f9ef28b96f98ed756ccf3f2509c27aa00765650b89bb4",
+          "64-reserved-full": "5af64e77d654dbfc1c2267eb89049e452839c7aa4f4629e8e4a76af0112878ef",
+          "64-shared-default": "db6974508337da769380d293675c865d44c567cb2aef924135a80c61275399f8",
+          "64-shared-full": "cf4228d69ec4177ce1dccda26c8fd0d6198823f42f45c21d8d795913e6f827a3"
+        }
+      }
+    },
+    "white-lion-node1": {
+      "clock_ticks_by_boot": {
+        "18b582a8-3102-4c81-91ee-76d11a6442b0": 100
+      },
+      "guest": {
+        "active": false,
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+        "host": "white-lion-node1",
+        "jobs": "",
+        "kernel": "5.15.0-204-generic",
+        "metadata": {
+          "hostId": null,
+          "hostname": "white-lion-node1.novalocal",
+          "instance_type": null,
+          "name": "white-lion-node1",
+          "uuid": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb"
+        },
+        "mounts": {
+          "/nfshome": "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4",
+          "/var/lib": "/      /dev/vda1 ext4"
+        },
+        "paths": {
+          "/nfshome/obs-fast-20261119-001-white-lion-node1": false,
+          "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node1": false
+        },
+        "slurm": "NodeName=white-lion-node1 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node1 NodeHostName=white-lion-node1 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98688 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:12:19 SlurmdStartTime=2026-12-05T12:45:05 LastBusyTime=2026-12-05T12:45:05 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0",
+        "slurm_defs": [
+          "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+        ],
+        "space": {
+          "/nfshome": 338350309376,
+          "/var/lib": 9300398080
+        },
+        "vcpus": 8
+      },
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+        "id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+        "name": "white-lion-node1"
+      },
+      "qualification_stdout": {
+        "ambit-p3b-qual-shared-a1/results/00-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n",
+        "ambit-p3b-qual-shared-a1/results/01-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n"
+      },
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "acfe61e07f3042871cbbef545a63807f5f2340f43f7ba54d4b5c970afdae0109",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node1",
+          "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+          "vcpus": 8
+        },
+        "predecessor": "bf7b1c819a1dc84c53869c2274b7835dc152e78e8640e5e137a9249abe0fc894",
+        "releases": {
+          "128-reserved-default": "a308d9d6f8e5aeb5429314057ed4401888040ee69b7d588ee6ef09643e110de4",
+          "128-reserved-full": "de8088065c7ebf364a3b1017d9d58dee0c678f9ab1e0dd0867ed49f9770ebc82",
+          "128-shared-default": "17bab886d21f6b3f8ec97ef260275bd1e1437d9afd2264dc958bdf4cdf0dc58b",
+          "128-shared-full": "db516d4409f0c689c788135986c0356dfc2d61c298ca79267c8bec44c3fb48d5",
+          "64-reserved-default": "fa653c891a2c1b7e63901d3609d3c3ea802346aee89dd1c38f4d71debfd78b69",
+          "64-reserved-full": "8548a92be20d1090d2396d48f8c82eeb91acebf62f089bd892845f37fa535487",
+          "64-shared-default": "ee61bb4a2612c1b9697a8ab93aac8cb5de7ef92527ec527fb49a3bba2fc772fc",
+          "64-shared-full": "99b20d876e2731d1ab2e175da6bb01a68c6ca3cb01329ab1f435e26d6023e160"
+        }
+      },
+      "storage_provisioned": {
+        "archive": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+        "created": [
+          "/var/lib/ambit/storage-qualification",
+          "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node1",
+          "/nfshome/obs-fast-20261119-001-white-lion-node1"
+        ],
+        "host": "white-lion-node1",
+        "spool": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node1"
+      }
+    },
+    "white-lion-node2": {
+      "clock_ticks_by_boot": {
+        "6d9ba941-774e-4a1d-a856-3ccee5fafd60": 100
+      },
+      "guest": {
+        "active": false,
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+        "host": "white-lion-node2",
+        "jobs": "",
+        "kernel": "5.15.0-204-generic",
+        "metadata": {
+          "hostId": null,
+          "hostname": "white-lion-node2.novalocal",
+          "instance_type": null,
+          "name": "white-lion-node2",
+          "uuid": "8bab7641-35db-457b-bb4f-102f406a761a"
+        },
+        "mounts": {
+          "/nfshome": "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4",
+          "/var/lib": "/      /dev/vda1 ext4"
+        },
+        "paths": {
+          "/nfshome/obs-fast-20261119-001-white-lion-node2": false,
+          "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node2": false
+        },
+        "slurm": "NodeName=white-lion-node2 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node2 NodeHostName=white-lion-node2 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98693 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:18:42 SlurmdStartTime=2026-12-05T12:45:05 LastBusyTime=2026-12-05T12:45:05 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0",
+        "slurm_defs": [
+          "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+        ],
+        "space": {
+          "/nfshome": 338350309376,
+          "/var/lib": 9518944256
+        },
+        "vcpus": 8
+      },
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "8bab7641-35db-457b-bb4f-102f406a761a",
+        "name": "white-lion-node2"
+      },
+      "qualification_stdout": {
+        "ambit-p3b-qual-shared-a1/results/00-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n",
+        "ambit-p3b-qual-shared-a1/results/01-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n"
+      },
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "acfe61e07f3042871cbbef545a63807f5f2340f43f7ba54d4b5c970afdae0109",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node2",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "8bab7641-35db-457b-bb4f-102f406a761a",
+          "vcpus": 8
+        },
+        "predecessor": "b85a15affa188a24063c6f3711600f9571012e4aa3482a5e032967e0f2325272",
+        "releases": {
+          "128-reserved-default": "3cc79d46a34783851480587b9ccfef62fd060bc7c5fef288d38795c975a621b9",
+          "128-reserved-full": "1b14fa52f4fa774d7f701475309d40066760ab749277e87f43d99025b054b2ea",
+          "128-shared-default": "30bcccf146951e543252c6e13e93143cf5159afb4b30b9f3e82394c96c11c9d7",
+          "128-shared-full": "f2f97671fc80bed90937d5eea948f5d9c353a8e803cccf2a584073ad73a8a582",
+          "64-reserved-default": "686ff67b9f3b7d1928c89c0c031cf8fe1ef784eb880fbb862770e2df3ca1a11d",
+          "64-reserved-full": "532dd9c96f87317060ef4d43ff80d956f2aa00e5ecede9aebddf9495ed992354",
+          "64-shared-default": "9bce8528db4a34e6b5caad5361db95669d25ae45c1983241a2bb4f6e31500652",
+          "64-shared-full": "427ae2328d482795ba5c0b6d6747b341253af08524d8fcf2ad47253eff2e38cd"
+        }
+      },
+      "storage_provisioned": {
+        "archive": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+        "created": [
+          "/var/lib/ambit/storage-qualification",
+          "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node2",
+          "/nfshome/obs-fast-20261119-001-white-lion-node2"
+        ],
+        "host": "white-lion-node2",
+        "spool": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node2"
+      }
+    },
+    "white-lion-node3": {
+      "clock_ticks_by_boot": {
+        "6d542b33-273e-40df-b731-1753f8226b17": 100
+      },
+      "guest": {
+        "active": false,
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+        "host": "white-lion-node3",
+        "jobs": "",
+        "kernel": "5.15.0-204-generic",
+        "metadata": {
+          "hostId": null,
+          "hostname": "white-lion-node3.novalocal",
+          "instance_type": null,
+          "name": "white-lion-node3",
+          "uuid": "689e84a3-5a47-4371-b419-40effc94fe0d"
+        },
+        "mounts": {
+          "/nfshome": "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4",
+          "/var/lib": "/      /dev/vda1 ext4"
+        },
+        "paths": {
+          "/nfshome/obs-fast-20261119-001-white-lion-node3": false,
+          "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node3": false
+        },
+        "slurm": "NodeName=white-lion-node3 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node3 NodeHostName=white-lion-node3 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98735 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:23:05 SlurmdStartTime=2026-12-05T12:45:05 LastBusyTime=2026-12-05T12:46:18 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0",
+        "slurm_defs": [
+          "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+        ],
+        "space": {
+          "/nfshome": 338350309376,
+          "/var/lib": 2177134592
+        },
+        "vcpus": 8
+      },
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+        "name": "white-lion-node3"
+      },
+      "qualification_stdout": {
+        "ambit-p3b-qual-shared-a1/results/00-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n",
+        "ambit-p3b-qual-shared-a1/results/01-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n"
+      },
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "acfe61e07f3042871cbbef545a63807f5f2340f43f7ba54d4b5c970afdae0109",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node3",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+          "vcpus": 8
+        },
+        "predecessor": "3ee63054174b31031c9586486aeb6fdfc877adbbaff3e8bb5727e5f8917aadf2",
+        "releases": {
+          "128-reserved-default": "7129cb741dc3ef8090f146401ff293202a97b8d4f475bc31fd44ffd2c34ad620",
+          "128-reserved-full": "7d2b9150e02886122a635bcdc376b6b1e002c0168be179cc5d34abe6937cb12f",
+          "128-shared-default": "d61420f78642103bdaebdcd6525dd1db0e9f6714426bcd8633b660e6e3164e4e",
+          "128-shared-full": "1f74c38ad2d4f623577fff5619d0046f3cc6874fcebed0a58ffe8867165bfa9a",
+          "64-reserved-default": "d7d991b1c6654cacefafdf0a354987a40407eb86ada922ce6870da5adb99f3c6",
+          "64-reserved-full": "0bf2ee7dc388723e5ee8b9101ab25be54e5d4d129e3e46cf2b0e5c1ebf2e2678",
+          "64-shared-default": "b30b5a23f8f53814bdbd85418c33ad4771035ea978a4c680053a2c376709b49a",
+          "64-shared-full": "2cfb52fefe9c2b819bc5316f6e370bc360d1de44b0f3570d939bd934014e1ad2"
+        }
+      },
+      "storage_provisioned": {
+        "archive": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+        "created": [
+          "/var/lib/ambit/storage-qualification",
+          "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node3",
+          "/nfshome/obs-fast-20261119-001-white-lion-node3"
+        ],
+        "host": "white-lion-node3",
+        "spool": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node3"
+      }
+    },
+    "white-lion-node4": {
+      "clock_ticks_by_boot": {
+        "17375e48-2dbe-4782-ab30-ce16b53ae466": 100
+      },
+      "guest": {
+        "active": false,
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+        "host": "white-lion-node4",
+        "jobs": "",
+        "kernel": "5.15.0-204-generic",
+        "metadata": {
+          "hostId": null,
+          "hostname": "white-lion-node4.novalocal",
+          "instance_type": null,
+          "name": "white-lion-node4",
+          "uuid": "6531fab4-0155-4741-b3d4-0f04d99c9374"
+        },
+        "mounts": {
+          "/nfshome": "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4",
+          "/var/lib": "/      /dev/vda1 ext4"
+        },
+        "paths": {
+          "/nfshome/obs-fast-20261119-001-white-lion-node4": true,
+          "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node4": true
+        },
+        "slurm": "NodeName=white-lion-node4 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node4 NodeHostName=white-lion-node4 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98633 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:28:25 SlurmdStartTime=2026-12-05T12:45:05 LastBusyTime=2026-12-05T12:46:18 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0",
+        "slurm_defs": [
+          "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+        ],
+        "space": {
+          "/nfshome": 338350309376,
+          "/var/lib": 2286661632
+        },
+        "vcpus": 8
+      },
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+        "name": "white-lion-node4"
+      },
+      "qualification_stdout": {
+        "ambit-p3b-qual-shared-a1/results/01-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n",
+        "ambit-p3b-qual-shared-a2/results/00-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n",
+        "ambit-p3b-qual-shared-a2/results/01-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n"
+      },
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "acfe61e07f3042871cbbef545a63807f5f2340f43f7ba54d4b5c970afdae0109",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node4",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+          "vcpus": 8
+        },
+        "predecessor": "124785d869714702d4765b4a2ba29a3a2dc2fca9105ecd5f2e23ddb3336c90ee",
+        "releases": {
+          "128-reserved-default": "0471e7ed95494390e986ca06b3f91f8aac281865bc7f5f8615a3315c851cfc6b",
+          "128-reserved-full": "af0b2ec86d8f329809c0574c9073f48e677599cb46f92aff498809274939e6b1",
+          "128-shared-default": "1edf0dc797b3a5926922c9fb258e36df911e5493b4c639184b677de941761330",
+          "128-shared-full": "d49048514447fad03a54d599758f8ee1c932e2975f3621d485d9672543f838d4",
+          "64-reserved-default": "af1d812374e15634126c9810d2921619b7221469d17cc26250a496007160b3b0",
+          "64-reserved-full": "b718689b9cc00204628b78a00f4c2f135982f2116c552e937fb2e73d3b8bed46",
+          "64-shared-default": "7a111ce2804fa25fc8db65db11faa16d2dd1c5bb56cd12298cc7739aa8275f34",
+          "64-shared-full": "7ff0f2cac686cbd67bf95a3fee1ee9116ee51099324fda2aa4734fbd01b8b791"
+        }
+      }
+    },
+    "white-lion-node5": {
+      "clock_ticks_by_boot": {
+        "8f9f8d52-98c8-4e35-99d1-f09be23617ec": 100
+      },
+      "guest": {
+        "active": false,
+        "affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+        "host": "white-lion-node5",
+        "jobs": "",
+        "kernel": "5.15.0-204-generic",
+        "metadata": {
+          "hostId": null,
+          "hostname": "white-lion-node5.novalocal",
+          "instance_type": null,
+          "name": "white-lion-node5",
+          "uuid": "57f62336-cf02-4bec-af48-a2f2f2b26609"
+        },
+        "mounts": {
+          "/nfshome": "/nfshome 10.0.1.155:/mnt/nfs_storage/nfshome nfs4",
+          "/var/lib": "/      /dev/vda1 ext4"
+        },
+        "paths": {
+          "/nfshome/obs-fast-20261119-001-white-lion-node5": true,
+          "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node5": true
+        },
+        "slurm": "NodeName=white-lion-node5 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node5 NodeHostName=white-lion-node5 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98712 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:31:29 SlurmdStartTime=2026-12-05T12:45:05 LastBusyTime=2026-12-05T12:46:18 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0",
+        "slurm_defs": [
+          "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+          "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+        ],
+        "space": {
+          "/nfshome": 338350309376,
+          "/var/lib": 4763467776
+        },
+        "vcpus": 8
+      },
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+        "name": "white-lion-node5"
+      },
+      "qualification_stdout": {
+        "ambit-p3b-qual-shared-a1/results/01-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n",
+        "ambit-p3b-qual-shared-a2/results/00-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n",
+        "ambit-p3b-qual-shared-a2/results/01-full/capture/filesystem/collector.stdout": "AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 {\"schema_version\":\"ambit.filesystem-async-output/v0.1\",\"capacity_bytes\":67108864,\"accepted_bytes\":153216,\"written_bytes\":153216,\"maximum_queued_bytes\":65184,\"overflow_failures\":0,\"write_failed\":0,\"shutdown_timeouts\":0,\"poll_wait_calls\":0,\"poll_wait_nanoseconds\":0,\"poll_clock_errors\":0,\"shutdown_milliseconds\":5000,\"memory_bytes_are_durable\":false}\n"
+      },
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "acfe61e07f3042871cbbef545a63807f5f2340f43f7ba54d4b5c970afdae0109",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node5",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+          "vcpus": 8
+        },
+        "predecessor": "5304ec99ed0aaf7d019319a3e5d13e3dc5029143740a940a93df11867bc908e5",
+        "releases": {
+          "128-reserved-default": "2174aa75bdcf33f26f7f384d67fa33bd5208ff93b08b60405024a18fdd1e22c6",
+          "128-reserved-full": "2b9148453ebc2b84d3e4babf89cd53760eafa164b3a66d722897f4de286c676f",
+          "128-shared-default": "bbce7560872b1dd4c944ec300263493015b190370bf9a5894cc9e264c2db7aaa",
+          "128-shared-full": "c32b73e19b98d2123cb32cc00e2b1e8da4b88a77c3d0f9b7698b3c8d2291cc36",
+          "64-reserved-default": "7864dbb8704858847814b8bdb1f3e8f473b38934a23506e3f2762160b0284bfe",
+          "64-reserved-full": "a1fd8a3d855e4cd3e9dd2343a67d944e9390e86239aa3ef696bd567ec7cc29ba",
+          "64-shared-default": "a1ec14eb2868aca57653fa6542bd214de092bd92e5cec57181a23a8f37fbab5f",
+          "64-shared-full": "83f1779f2c05e6f0c717664f38cf65c9c59b5eff784321b269fd3346da5a62e5"
+        }
+      }
+    }
+  },
+  "placements": {
+    "placement-inspect": {
+      "white-lion-login": {
+        "allocation": "{\"job\": \"15326\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node1\"}",
+        "before": {
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xxlarge",
+          "host": "white-lion-login",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-203-generic",
+          "server_id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+          "vcpus": 16
+        },
+        "slurm": null
+      },
+      "white-lion-mgmt": {
+        "allocation": null,
+        "before": {
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf"
+        },
+        "slurm": null
+      },
+      "white-lion-node1": {
+        "allocation": null,
+        "before": {
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node1",
+          "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node1 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.21 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node1 NodeHostName=white-lion-node1 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98540 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:12:19 SlurmdStartTime=2026-12-05T12:45:05 LastBusyTime=2026-12-05T12:45:05 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node2": {
+        "allocation": null,
+        "before": {
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node2",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "8bab7641-35db-457b-bb4f-102f406a761a",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node2 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.15 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node2 NodeHostName=white-lion-node2 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98558 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:18:42 SlurmdStartTime=2026-12-05T12:45:05 LastBusyTime=2026-12-05T12:45:05 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node3": {
+        "allocation": null,
+        "before": {
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node3",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node3 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.21 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node3 NodeHostName=white-lion-node3 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98584 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:23:05 SlurmdStartTime=2026-12-05T12:45:05 LastBusyTime=2026-12-05T12:46:18 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node4": {
+        "allocation": null,
+        "before": {
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node4",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node4 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.23 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node4 NodeHostName=white-lion-node4 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98394 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:28:25 SlurmdStartTime=2026-12-05T12:45:05 LastBusyTime=2026-12-05T12:46:18 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node5": {
+        "allocation": null,
+        "before": {
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node5",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node5 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.27 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node5 NodeHostName=white-lion-node5 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98450 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:31:29 SlurmdStartTime=2026-12-05T12:45:05 LastBusyTime=2026-12-05T12:46:18 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      }
+    },
+    "placement-reserve-a3": {
+      "white-lion-login": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": "{\"job\": \"15327\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node1\"}",
+        "before": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [
+          "{\"job\": \"15328\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node1\"}",
+          "{\"job\": \"15328\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node2\"}",
+          "{\"job\": \"15328\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node4\"}",
+          "{\"job\": \"15328\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node3\"}",
+          "{\"job\": \"15328\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node5\"}"
+        ],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xxlarge",
+          "host": "white-lion-login",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-203-generic",
+          "server_id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+          "vcpus": 16
+        },
+        "slurm": null
+      },
+      "white-lion-mgmt": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "a29fd979-1aef-4fa7-af43-fd83d04cbea6",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "slurm": null
+      },
+      "white-lion-node1": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node1",
+          "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node1 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=7 CPUTot=8 CPULoad=1.19 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node1 NodeHostName=white-lion-node1 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=83558 Sockets=8 Boards=1 CoreSpecCount=1 CPUSpecList=7 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:12:18 SlurmdStartTime=2026-12-05T14:17:09 LastBusyTime=2026-12-05T14:17:09 ResumeAfterTime=None CfgTRES=cpu=7,mem=99500M,billing=7 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node2": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "6d9ba941-774e-4a1d-a856-3ccee5fafd60",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node2",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "8bab7641-35db-457b-bb4f-102f406a761a",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node2 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=7 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node2 NodeHostName=white-lion-node2 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98553 Sockets=8 Boards=1 CoreSpecCount=1 CPUSpecList=7 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:18:41 SlurmdStartTime=2026-12-05T14:17:09 LastBusyTime=2026-12-05T14:17:09 ResumeAfterTime=None CfgTRES=cpu=7,mem=99500M,billing=7 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node3": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "6d542b33-273e-40df-b731-1753f8226b17",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node3",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node3 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=7 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node3 NodeHostName=white-lion-node3 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98579 Sockets=8 Boards=1 CoreSpecCount=1 CPUSpecList=7 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:23:04 SlurmdStartTime=2026-12-05T14:17:09 LastBusyTime=2026-12-05T14:17:09 ResumeAfterTime=None CfgTRES=cpu=7,mem=99500M,billing=7 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node4": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "17375e48-2dbe-4782-ab30-ce16b53ae466",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node4",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node4 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=7 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node4 NodeHostName=white-lion-node4 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98366 Sockets=8 Boards=1 CoreSpecCount=1 CPUSpecList=7 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:28:24 SlurmdStartTime=2026-12-05T14:17:09 LastBusyTime=2026-12-05T14:17:09 ResumeAfterTime=None CfgTRES=cpu=7,mem=99500M,billing=7 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node5": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "8f9f8d52-98c8-4e35-99d1-f09be23617ec",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node5",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node5 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=7 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node5 NodeHostName=white-lion-node5 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98452 Sockets=8 Boards=1 CoreSpecCount=1 CPUSpecList=7 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:31:28 SlurmdStartTime=2026-12-05T14:17:09 LastBusyTime=2026-12-05T14:17:09 ResumeAfterTime=None CfgTRES=cpu=7,mem=99500M,billing=7 AllocTRES= CurrentWatts=0 AveWatts=0"
+      }
+    },
+    "placement-reserve-a4": {
+      "white-lion-login": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": "{\"job\": \"15331\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node1\"}",
+        "before": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [
+          "{\"job\": \"15332\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node4\"}",
+          "{\"job\": \"15332\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node5\"}",
+          "{\"job\": \"15332\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node1\"}",
+          "{\"job\": \"15332\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node2\"}",
+          "{\"job\": \"15332\", \"cpu\": [0, 1, 2, 3, 4, 5, 6], \"host\": \"white-lion-node3\"}"
+        ],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xxlarge",
+          "host": "white-lion-login",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-203-generic",
+          "server_id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+          "vcpus": 16
+        },
+        "slurm": null
+      },
+      "white-lion-mgmt": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "a29fd979-1aef-4fa7-af43-fd83d04cbea6",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "slurm": null
+      },
+      "white-lion-node1": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node1",
+          "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node1 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=7 CPUTot=8 CPULoad=0.99 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node1 NodeHostName=white-lion-node1 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=76754 Sockets=8 Boards=1 CoreSpecCount=1 CPUSpecList=7 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:12:19 SlurmdStartTime=2026-12-05T14:53:33 LastBusyTime=2026-12-05T14:53:33 ResumeAfterTime=None CfgTRES=cpu=7,mem=99500M,billing=7 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node2": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "6d9ba941-774e-4a1d-a856-3ccee5fafd60",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node2",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "8bab7641-35db-457b-bb4f-102f406a761a",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node2 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=7 CPUTot=8 CPULoad=0.01 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node2 NodeHostName=white-lion-node2 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98550 Sockets=8 Boards=1 CoreSpecCount=1 CPUSpecList=7 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:18:42 SlurmdStartTime=2026-12-05T14:53:33 LastBusyTime=2026-12-05T14:53:33 ResumeAfterTime=None CfgTRES=cpu=7,mem=99500M,billing=7 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node3": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "6d542b33-273e-40df-b731-1753f8226b17",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node3",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node3 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=7 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node3 NodeHostName=white-lion-node3 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98565 Sockets=8 Boards=1 CoreSpecCount=1 CPUSpecList=7 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:23:04 SlurmdStartTime=2026-12-05T14:53:33 LastBusyTime=2026-12-05T14:53:33 ResumeAfterTime=None CfgTRES=cpu=7,mem=99500M,billing=7 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node4": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "17375e48-2dbe-4782-ab30-ce16b53ae466",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node4",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node4 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=7 CPUTot=8 CPULoad=0.04 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node4 NodeHostName=white-lion-node4 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98354 Sockets=8 Boards=1 CoreSpecCount=1 CPUSpecList=7 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:28:25 SlurmdStartTime=2026-12-05T14:53:33 LastBusyTime=2026-12-05T14:53:33 ResumeAfterTime=None CfgTRES=cpu=7,mem=99500M,billing=7 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node5": {
+        "after_sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871",
+        "allocation": null,
+        "before": {
+          "boot_id": "8f9f8d52-98c8-4e35-99d1-f09be23617ec",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node5",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node5 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=7 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node5 NodeHostName=white-lion-node5 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98443 Sockets=8 Boards=1 CoreSpecCount=1 CPUSpecList=7 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:31:28 SlurmdStartTime=2026-12-05T14:53:33 LastBusyTime=2026-12-05T14:53:33 ResumeAfterTime=None CfgTRES=cpu=7,mem=99500M,billing=7 AllocTRES= CurrentWatts=0 AveWatts=0"
+      }
+    },
+    "placement-restore-a3": {
+      "white-lion-login": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": "{\"job\": \"15329\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node1\"}",
+        "before": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [
+          "{\"job\": \"15330\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node4\"}",
+          "{\"job\": \"15330\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node3\"}",
+          "{\"job\": \"15330\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node1\"}",
+          "{\"job\": \"15330\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node2\"}",
+          "{\"job\": \"15330\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node5\"}"
+        ],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xxlarge",
+          "host": "white-lion-login",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-203-generic",
+          "server_id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+          "vcpus": 16
+        },
+        "slurm": null
+      },
+      "white-lion-mgmt": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "a29fd979-1aef-4fa7-af43-fd83d04cbea6",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "slurm": null
+      },
+      "white-lion-node1": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node1",
+          "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node1 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=1.24 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node1 NodeHostName=white-lion-node1 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=76747 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:12:19 SlurmdStartTime=2026-12-05T14:52:19 LastBusyTime=2026-12-05T14:52:19 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node2": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "6d9ba941-774e-4a1d-a856-3ccee5fafd60",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node2",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "8bab7641-35db-457b-bb4f-102f406a761a",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node2 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node2 NodeHostName=white-lion-node2 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98554 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:18:42 SlurmdStartTime=2026-12-05T14:52:19 LastBusyTime=2026-12-05T14:52:19 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node3": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "6d542b33-273e-40df-b731-1753f8226b17",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node3",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node3 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node3 NodeHostName=white-lion-node3 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98574 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:23:04 SlurmdStartTime=2026-12-05T14:52:19 LastBusyTime=2026-12-05T14:52:19 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node4": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "17375e48-2dbe-4782-ab30-ce16b53ae466",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node4",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node4 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.03 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node4 NodeHostName=white-lion-node4 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98345 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:28:25 SlurmdStartTime=2026-12-05T14:52:19 LastBusyTime=2026-12-05T14:52:19 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node5": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "8f9f8d52-98c8-4e35-99d1-f09be23617ec",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node5",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node5 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node5 NodeHostName=white-lion-node5 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98450 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:31:28 SlurmdStartTime=2026-12-05T14:52:19 LastBusyTime=2026-12-05T14:52:19 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      }
+    },
+    "placement-restore-a4": {
+      "white-lion-login": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": "{\"job\": \"15333\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node1\"}",
+        "before": {
+          "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [
+          "{\"job\": \"15334\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node1\"}",
+          "{\"job\": \"15334\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node4\"}",
+          "{\"job\": \"15334\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node3\"}",
+          "{\"job\": \"15334\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node5\"}",
+          "{\"job\": \"15334\", \"cpu\": [0, 1, 2, 3, 4, 5, 6, 7], \"host\": \"white-lion-node2\"}"
+        ],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xxlarge",
+          "host": "white-lion-login",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-203-generic",
+          "server_id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+          "vcpus": 16
+        },
+        "slurm": null
+      },
+      "white-lion-mgmt": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "a29fd979-1aef-4fa7-af43-fd83d04cbea6",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "slurm": null
+      },
+      "white-lion-node1": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node1",
+          "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node1 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=1.40 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node1 NodeHostName=white-lion-node1 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=71027 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:12:19 SlurmdStartTime=2026-12-05T15:17:10 LastBusyTime=2026-12-05T15:17:10 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node2": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "6d9ba941-774e-4a1d-a856-3ccee5fafd60",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node2",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "8bab7641-35db-457b-bb4f-102f406a761a",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node2 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node2 NodeHostName=white-lion-node2 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98562 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:18:42 SlurmdStartTime=2026-12-05T15:17:10 LastBusyTime=2026-12-05T15:17:10 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node3": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "6d542b33-273e-40df-b731-1753f8226b17",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node3",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node3 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node3 NodeHostName=white-lion-node3 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98565 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:23:04 SlurmdStartTime=2026-12-05T15:17:10 LastBusyTime=2026-12-05T15:17:10 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node4": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "17375e48-2dbe-4782-ab30-ce16b53ae466",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node4",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node4 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node4 NodeHostName=white-lion-node4 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98352 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:28:25 SlurmdStartTime=2026-12-05T15:17:10 LastBusyTime=2026-12-05T15:17:10 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      },
+      "white-lion-node5": {
+        "after_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+        "allocation": null,
+        "before": {
+          "boot_id": "8f9f8d52-98c8-4e35-99d1-f09be23617ec",
+          "cgroup": [
+            "# Ansible managed",
+            "# Slurm cgroup configuration ",
+            "",
+            "ConstrainCores=yes",
+            "ConstrainRAMSpace=yes",
+            "ConstrainDevices=no",
+            "ConstrainSwapSpace=no",
+            "",
+            "AllowedRAMSpace=99.5",
+            "AllowedSwapSpace=50"
+          ],
+          "clock_ticks_per_second": 100,
+          "lines": [
+            "NodeName=white-lion-node1 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node2 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node3 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node4 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7",
+            "NodeName=white-lion-node5 CPUs=8 RealMemory=99500 MemSpecLimit=2048 State=UNKNOWN CpuSpecList=7"
+          ],
+          "path": "/etc/slurm/slurm.conf",
+          "sha256": "cf09feb43f64b1956a52783c2fc5e12388b47dc3e52bc94544b5996d7ac30871"
+        },
+        "fleet_allocation": [],
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node5",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+          "vcpus": 8
+        },
+        "slurm": "NodeName=white-lion-node5 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node5 NodeHostName=white-lion-node5 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=98434 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:31:28 SlurmdStartTime=2026-12-05T15:17:10 LastBusyTime=2026-12-05T15:17:10 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0"
+      }
+    }
+  }
+}

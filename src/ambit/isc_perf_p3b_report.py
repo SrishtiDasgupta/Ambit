@@ -38,6 +38,17 @@ def check_open_witness(phase: str, bins: list[dict], witness: dict, receipt: dic
         raise ValueError('open witness counts or filesystem terminal differ')
 
 
+def snapshot_issue(inventory: dict, baseline: list[dict], attached: dict) -> str | None:
+    try:
+        programs = check_programs(inventory, baseline)
+    except ValueError as exc:
+        return str(exc)
+    if programs != attached:
+        affected = sorted(r for r in programs.keys() | attached.keys() if programs.get(r) != attached.get(r))
+        return 'attached program set differs for ' + ', '.join(affected)
+    return None
+
+
 def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
                qualification_stdout: dict | None = None) -> list[dict]:
     phase,placement,attempt = path.parent.name.split('-')
@@ -144,12 +155,14 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
                 if data['mode'] != family or data['end_ns'] <= data['start_ns']:
                     raise ValueError(f'{family} benchmark identity or timing differs')
                 off_programs = item('off-programs.json', [])
+                attachment_issues = {side:reason for side in ('before','after') if
+                                     (reason := snapshot_issue(data['bpf_'+side], off_programs, attached))}
                 live = (set(data['collector_before']) == set(data['collector_after']) == enabled(mode)
-                        and check_programs(data['bpf_before'], off_programs) == attached
-                        and check_programs(data['bpf_after'], off_programs) == attached)
+                        and not attachment_issues)
                 before,after = data['collector_before'],data['collector_after']
                 elapsed = data['end_ns'] - data['start_ns']
-                resources[family] = dict(elapsed_ns=elapsed,clock_ticks_per_second=hz,collectors={})
+                resources[family] = dict(elapsed_ns=elapsed,clock_ticks_per_second=hz,collectors={},
+                                         attachment_issues=attachment_issues)
                 for role in sorted(set(before) & set(after)):
                     first,last = before[role],after[role]
                     if (first['pid'],first['start_ticks'])!=(last['pid'],last['start_ticks']):

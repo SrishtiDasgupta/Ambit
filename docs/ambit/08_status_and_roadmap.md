@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-12-05 — P3b on the resized compute nodes
+
+The local spools and shared archive roots are in place on nodes 1–3. Nova inventory and Slurm allocation witnesses establish eight vCPUs on each of nodes 1–5. The single-vCPU collector reservation reduced application capacity across those nodes from 40 to 35 vCPUs. On node1 and login the filesystem ring reported zero failed reservations in 96 open-rate trials, while 22 trials overflowed the 64 MiB writer queue. Two additional trials lacked an enabled source's archive terminal. The review gives the achieved rates, raw counters, ABBA timing distributions and a separate control for timings affected by a preceding open storm. [P3b measurements](../../review/isc27_v4/stage_p/p3b/summary.md)
+
 ## 2026-12-05 — P3 collector delivery
 
 The fixed RF914 and T001 controls reproduced all 60 serialized streams through direct and buffered delivery. A supplemental E1 stream reproduced the sbatch output records. The delivery review reports per-source loss, achieved TCP rates and the limit imposed by compute-node CPU placement. [Fixed-control evidence](../../review/isc27_v4/stage_p/p3_delivery/equivalence.json)

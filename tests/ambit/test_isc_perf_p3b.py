@@ -150,3 +150,12 @@ def test_p3b_followup_uses_original_cells_and_reports_separately():
     def off(samples): return next(r['run_median_ns']['median'] for r in samples if r['profile']=='off')
     assert off(micro_summary(rows)) == 17
     assert off(micro_summary(rows, phase='followup')) == 23
+
+
+def test_p3b_detached_program_during_a_timed_operation_is_ineligible():
+    from src.ambit.isc_perf_p3b_report import snapshot_issue
+    before = {'filesystem': dict(programs=[dict(id=12,tag='fs')],links=[dict(prog_id=12)])}
+    after = {'filesystem': dict(programs=[dict(id=12,tag='fs')],links=[])}
+    assert snapshot_issue(before, [], {'filesystem':['fs']}) is None
+    assert 'filesystem' in snapshot_issue(after, [], {'filesystem':['fs']})
+    assert snapshot_issue({}, [], {'filesystem':['fs']})

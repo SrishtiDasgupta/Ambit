@@ -195,6 +195,14 @@ def render(result, fleet, placements):
                 else:
                     estimates.append('unavailable (n=0)')
             lines.append('| '+' | '.join((host,op,*estimates))+' |')
+        counts = {}
+        for operation in ('tcp_connect','fork_exec_wait','existing_open_close'):
+            counts[operation] = sum((val or {}).get('n',0) for (host,op,mode),val in cells.items()
+                                    if mode!='off' and op==operation)
+        scheduled = sum(r['phase']=='followup' and r['mode']!='off' for r in rows)
+        lines += ['', f"Of {scheduled} observer-on follow-up arms, {counts['tcp_connect']} retained the full scheduled "
+                  f"profile through TCP connect, {counts['fork_exec_wait']} through fork/exec and "
+                  f"{counts['existing_open_close']} through the open workload. The last count limits the reserved-CPU open latency estimate."]
     flagged = len(result['steal_above_five_percent'])
     sampled = sum(r['steal'] is not None for r in rows)
     lines += ['','## Expectations and retained failures','',
@@ -253,6 +261,7 @@ def render(result, fleet, placements):
                      "The three-bin minima and the offered settings identify the tested bounds.")
     if comparisons:
         lines.append(f"FULL's highest verified open rate was lower than DEFAULT's in {sum(comparisons)} of {len(comparisons)} matched comparisons with bounds for both profiles.")
+    lines.extend(['', 'P3b measures individual operations and open-stream delivery. Whole-application measurements on the earlier Stage D release averaged 30.7% slowdown over five NOAA pairs and 24.4% over three LAMMPS pairs. Whole-application slowdown on the resized P3b DEFAULT release remains unmeasured. [Stage D paired application times](../../stage_d/overhead/summary.md)'])
     lines.extend(['','Recompute the results from the committed evidence with '
                   '`python3.11 -m src.ambit.isc_perf_p3b_review recheck` from the repository root.'])
     return '\n'.join(lines)+'\n'
@@ -339,7 +348,7 @@ def make_receipt(root: Path, out: Path) -> dict:
         'tests/ambit/test_isc_perf_p3b.py','tests/ambit/test_observer_recording_policy.py',
         'tests/ambit/test_observer_filesystem_buffer.py','tests/ambit/test_observer_archived_native_calibration.py'))
     tests = {}
-    for name in ('regression-01','method-tests-final','method-report-tests','archived-replay','window-tests','offline-review-tests','followup-tests','portable-full','portable-host','portable-host-final','portable-replay-final','portable-followup-final'):
+    for name in ('regression-01','method-tests-final','method-report-tests','archived-replay','window-tests','offline-review-tests','followup-tests','portable-full','portable-host','portable-host-final','portable-replay-final','portable-followup-final','portable-release-final','final-link-check'):
         log = root/(name+'.log')
         if log.exists():
             lines = log.read_text().splitlines()
@@ -357,7 +366,8 @@ def make_receipt(root: Path, out: Path) -> dict:
                     | set(root.glob('*.log')) | set(root.glob('*-*/ansible.log'))
                     | {root/'runtime.pyz', Path('temp/isc-p3-build-c01/filesystem_async'),
                        Path('temp/isc-p3-build-c01/SHA256SUMS'),Path('temp/isc-p3-source-c01.tar.gz'),
-                       Path('review/isc27_v4/stage_p/p3_delivery/receipt.json')})
+                       Path('review/isc27_v4/stage_p/p3_delivery/receipt.json'),
+                       Path('review/isc27_v4/stage_d/overhead/summary.md')})
     changed = {}
     for host,current in fleet.items():
         prior = json.loads((root/(host+'.json')).read_bytes())['base']
@@ -371,7 +381,8 @@ def make_receipt(root: Path, out: Path) -> dict:
                 sources_sha256={str(p):sha(p) for p in sorted(sources)},
                 preparation_sha256={str(p):sha(p) for p in inputs}, platforms_and_releases=fleet,
                 window_extension=json.loads((root/'window-extension.json').read_bytes()) if (root/'window-extension.json').exists() else None,
-                arm_receipts=runs, tests=tests, outputs_sha256={str(p.relative_to(out)):sha(p) for p in outputs})
+                arm_receipts=runs, final_portable_test='portable-release-final', tests=tests,
+                outputs_sha256={str(p.relative_to(out)):sha(p) for p in outputs})
 
 
 if __name__ == '__main__':

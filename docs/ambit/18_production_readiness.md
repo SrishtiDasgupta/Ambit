@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## P3b delivery on the eight-vCPU compute pool, 5 December 2026
+
+The batched E1 release with a 64 MiB asynchronous filesystem writer passed the witnessed successful-open and ENOENT controls at both 64 and 128 MiB filesystem ring sizes on login and nodes 1–5. All 96 rate arms returned filesystem ring counters with zero failed reservations. The writer overflowed in 22 arms, and two additional arms lacked an enabled source's archive terminal. Both outcomes exclude those arms from the lossless bounds. On node1 with DEFAULT and the 128 MiB ring, the highest verified rate across three consecutive two-second intervals was 192,888 opens/s with shared CPUs and elevated collector priority, and 63,986 opens/s with ordinary-priority collectors pinned to one reserved vCPU. Qualification is specific to the tested placement, workload and duration. [Measured bounds and delivery failures](../../review/isc27_v4/stage_p/p3b/summary.md)
+
 ## P3 delivery qualification, 5 December 2026
 
 The P3 candidate requires matching native and delivery terminals before a throughput trial qualifies as loss-free. On fifteen numbered compute nodes Slurm offers both available guest CPUs. Reserving one changes the placement of the fixed eight-rank routes. The approved E1 kernel release and the transfer v0.3 source remain the basis of the delivery evaluation. [Qualification design](../../review/isc27_v4/stage_p/p3_delivery/design.md)
