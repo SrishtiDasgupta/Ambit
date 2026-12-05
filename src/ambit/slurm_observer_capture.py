@@ -648,7 +648,7 @@ def run_passive_node_capture(
                 native_terminal = _file(destination / 'filesystem/collector-terminal.json', trusted_uid,
                     maximum=1048576, read=True)
                 filesystem_output_health = decode_filesystem_queue_health(stdout,
-                    events_written=json.loads(native_terminal)['events_written'])
+                    events_written=json.loads(native_terminal)['events_written'], ring_bytes=filesystem_ring_capacity(profile))
                 filesystem_output_health.update(collector_stdout_sha256=hashlib.sha256(stdout).hexdigest(),
                     collector_terminal_sha256=hashlib.sha256(native_terminal).hexdigest())
                 _write(destination / 'filesystem/collector-output-health.json', filesystem_output_health)

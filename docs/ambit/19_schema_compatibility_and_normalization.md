@@ -6152,3 +6152,7 @@ the complete preserved qualification package and requires its six cells, counts
 and input digests before installing the receipt. Profiles without this exact object
 or with a receipt/artifact disagreement fail closed.
 
+
+## Stage P3b continuous filesystem capture
+
+For a continuous profile selecting a 64 MiB or 128 MiB filesystem ring, the P3b native asynchronous writer reports a 64 MiB capacity in its v0.1 queue diagnostic. The replay verifier binds that value to the release profile. Earlier operating points retain the 16 MiB diagnostic check and existing record representation. [Filesystem delivery operating points](44_continuous_observation_storage.md#stage-p3b-filesystem-delivery-operating-points)

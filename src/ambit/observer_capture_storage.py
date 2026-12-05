@@ -40,7 +40,7 @@ def decode_recording_policy(value: dict) -> dict:
     return result
 
 
-def decode_filesystem_queue_health(payload: bytes, *, events_written: int) -> dict:
+def decode_filesystem_queue_health(payload: bytes, *, events_written: int, ring_bytes: int = 262144) -> dict:
     """Retain native queue failures; clean here covers this handoff only."""
     prefix = b'AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 '
     lines = [line[len(prefix):] for line in payload.splitlines() if line.startswith(prefix)]
@@ -50,11 +50,12 @@ def decode_filesystem_queue_health(payload: bytes, *, events_written: int) -> di
     numeric = {'capacity_bytes', 'accepted_bytes', 'written_bytes', 'maximum_queued_bytes',
         'overflow_failures', 'write_failed', 'shutdown_timeouts', 'shutdown_milliseconds',
         'poll_wait_calls', 'poll_wait_nanoseconds', 'poll_clock_errors'}
+    queue_capacity = (64 << 20) if ring_bytes in (64 << 20, 128 << 20) else (16 << 20)
     if (not isinstance(value, dict) or set(value) != numeric | {'schema_version', 'memory_bytes_are_durable'}
             or value['schema_version'] != 'ambit.filesystem-async-output/v0.1'
             or value['memory_bytes_are_durable'] is not False
             or any(type(value[key]) is not int or not 0 <= value[key] < 2**64 for key in numeric)
-            or value['capacity_bytes'] != 16777216 or value['shutdown_milliseconds'] != 5000
+            or value['capacity_bytes'] != queue_capacity or value['shutdown_milliseconds'] != 5000
             or value['maximum_queued_bytes'] > min(value['capacity_bytes'], value['accepted_bytes'])
             or value['written_bytes'] > value['accepted_bytes'] or value['accepted_bytes'] % 672
             or value['write_failed'] not in (0, 1)
@@ -80,7 +81,8 @@ def verify_filesystem_output_evidence(profile: dict, terminal: dict,
     if recording is not None and recording['filesystem_output_mode'] == 'native-async-v0.1':
         stdout = payloads[stdout_name]
         native = payloads['filesystem/collector-terminal.json']
-        health = decode_filesystem_queue_health(stdout, events_written=json.loads(native)['events_written'])
+        health = decode_filesystem_queue_health(stdout, events_written=json.loads(native)['events_written'],
+                                               ring_bytes=profile.get('filesystem_ring_capacity_bytes', 262144))
         health.update(collector_stdout_sha256=hashlib.sha256(stdout).hexdigest(),
                       collector_terminal_sha256=hashlib.sha256(native).hexdigest())
         if (json.loads(payloads[health_name]) != health or terminal.get('filesystem_output_health') != health

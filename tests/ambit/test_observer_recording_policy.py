@@ -197,3 +197,16 @@ def test_synchronous_filesystem_clean_closure_without_async_queue_line(tmp_path)
         trusted_uid=os.geteuid(), on_ready=ready.append, stop_requested=lambda: bool(ready))
     assert (tmp_path / 'out/filesystem/collector.stdout').read_bytes() == b''
     assert result['capture_lifecycle_complete'], result['errors']
+
+
+@pytest.mark.parametrize('ring', [64 << 20, 128 << 20])
+def test_large_ring_queue_health_checks_declared_capacity_and_reports_overflow(ring):
+    prefix = b'AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01 '
+    health = dict(queue(), capacity_bytes=64 << 20)
+    assert decode_filesystem_queue_health(prefix + canonical(health), events_written=64, ring_bytes=ring)['clean']
+    health['overflow_failures'] = 1
+    assert not decode_filesystem_queue_health(prefix + canonical(health), events_written=64, ring_bytes=ring)['clean']
+    with pytest.raises(ValueError):
+        decode_filesystem_queue_health(prefix + canonical(queue()), events_written=64, ring_bytes=ring)
+    with pytest.raises(ValueError):
+        decode_filesystem_queue_health(prefix + canonical(health), events_written=64)

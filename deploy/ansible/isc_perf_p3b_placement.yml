@@ -1,0 +1,88 @@
+---
+- name: Inspect and change only the five resized Slurm node definitions
+  hosts: head:compute:login
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    target_hosts: [white-lion-mgmt,white-lion-login,white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4,white-lion-node5]
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == target_hosts | sort
+          - action in ['inspect','reserve','restore']
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, -h]
+      register: jobs
+      changed_when: false
+      failed_when: jobs.rc != 0 or jobs.stdout | trim | length != 0
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -c
+          - |
+            import hashlib,json,os,re,sys
+            from pathlib import Path
+            config = Path('/etc/slurm/slurm.conf')
+            lines = [s for s in config.read_text().splitlines() if re.match(r'^NodeName=white-lion-node[1-5]\s',s)]
+            names = {s.split()[0] for s in lines}
+            if len(names)!=5 or len(lines)!=5 or any('CPUs=8' not in s.split() or 'CoreSpecCount=' in s or
+                    any(t.lower().startswith('cpuspeclist=') and t!='CpuSpecList=7' for t in s.split()) for s in lines):
+                raise ValueError('unexpected live node definitions')
+            if sys.argv[1]=='inspect' and any('CpuSpecList=' in s for s in lines):
+                raise ValueError('expected initial unreserved placement')
+            print(json.dumps(dict(path=str(config.resolve()),sha256=hashlib.sha256(config.read_bytes()).hexdigest(),lines=lines,clock_ticks_per_second=os.sysconf('SC_CLK_TCK'),
+                boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                cgroup=Path('/etc/slurm/cgroup.conf').read_text().splitlines())))
+          - '{{ action }}'
+      register: preflight
+      changed_when: false
+    - ansible.builtin.replace:
+        path: /etc/slurm/slurm.conf
+        regexp: '^(NodeName=white-lion-node[1-5] (?![^\n]*CpuSpecList=)[^\n]*)$'
+        replace: '\1 CpuSpecList=7'
+        backup: true
+      when: action == 'reserve'
+    - ansible.builtin.replace:
+        path: /etc/slurm/slurm.conf
+        regexp: '^(NodeName=white-lion-node[1-5] [^\n]*) CpuSpecList=7$'
+        replace: '\1'
+      when: action == 'restore'
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, reconfigure]
+      when: action != 'inspect' and inventory_hostname == 'white-lion-mgmt'
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, show, node, '{{ inventory_hostname }}', -o]
+      register: sched
+      until: expected in sched.stdout.split()
+      retries: 12
+      delay: 2
+      changed_when: false
+      vars:
+        expected: '{{ "CPUEfctv=7" if action=="reserve" else "CPUEfctv=8" }}'
+      when: inventory_hostname is match('^white-lion-node[1-5]$')
+    - name: Verify the full eligible application mask in a real allocation
+      ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/srun, '--immediate=20', -N1, -n1,
+               '-c{{ 7 if action=="reserve" else 8 }}', '-w', white-lion-node1,
+               '--time=00:01:00', '--cpu-bind=none', /usr/bin/python3, -I, -c,
+               'import json,os; print(json.dumps(dict(job=os.environ["SLURM_JOB_ID"],cpu=sorted(os.sched_getaffinity(0)),host=os.uname().nodename)))']
+      register: job
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.stat:
+        path: /etc/slurm/slurm.conf
+        checksum_algorithm: sha256
+      register: final_config
+    - ansible.builtin.copy:
+        dest: '{{ p3b_export }}/{{ inventory_hostname }}.json'
+        content: '{{ {"before":preflight.stdout | from_json, "slurm":sched.stdout | default(none), "allocation":job.stdout | default(none), "after_sha256":final_config.stat.checksum} | to_nice_json }}'
+        mode: '0444'
+        force: false
+      become: false
+      delegate_to: localhost
+    - ansible.builtin.assert:
+        that:
+          - (job.stdout | from_json).cpu == range(0,7 if action=='reserve' else 8) | list
+          - (job.stdout | from_json).host == 'white-lion-node1'
+      when: inventory_hostname == 'white-lion-login'

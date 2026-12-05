@@ -1,0 +1,47 @@
+---
+- name: Inspect the resized compute pool and login comparison host
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname is match('^white-lion-(node[1-5]|login)$')
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -c
+          - |
+            import json, os, platform, subprocess, urllib.request
+            from pathlib import Path
+            def command(*args):
+                return subprocess.check_output(args, text=True).strip()
+            host = platform.node()
+            cpu = Path('/proc/cpuinfo').read_text()
+            paths = [Path(p) / ('obs-fast-20261119-001-' + host) for p in
+                     ('/var/lib/ambit/storage-qualification', '/nfshome')]
+            try:
+                with urllib.request.urlopen('http://169.254.169.254/openstack/latest/meta_data.json', timeout=3) as data:
+                    meta = json.load(data)
+            except OSError:
+                meta = {}
+            print(json.dumps(dict(host=host, vcpus=os.cpu_count(), affinity=sorted(os.sched_getaffinity(0)),
+                cpu_model=next(row.split(':',1)[1].strip() for row in cpu.splitlines() if row.startswith('model name')),
+                kernel=platform.release(), metadata={k:meta.get(k) for k in ('uuid','name','hostname','hostId','instance_type')},
+                slurm=command('scontrol','show','node',host,'-o') if '-node' in host else None,
+                slurm_defs=[l for l in Path('/etc/slurm/slurm.conf').read_text().splitlines() if l.startswith('NodeName=white-lion-node') and l.split()[0].split('node')[-1] in list('12345')],
+                jobs=command('squeue','-h','-o','%i %T %N'),
+                paths={str(p):p.is_dir() for p in paths},
+                mounts={str(p):command('findmnt','-n','-T',str(p),'-o','TARGET,SOURCE,FSTYPE') for p in (Path('/var/lib'),Path('/nfshome'))},
+                space={str(p):os.statvfs(p).f_bavail*os.statvfs(p).f_frsize for p in (Path('/var/lib'),Path('/nfshome'))},
+                active=Path('/run/ambit-slurm-observer/owner.json').exists())))
+      changed_when: false
+      register: probe
+    - ansible.builtin.copy:
+        content: '{{ probe.stdout | from_json | to_nice_json }}'
+        dest: '{{ p3b_export }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

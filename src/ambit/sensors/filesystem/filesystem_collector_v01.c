@@ -587,13 +587,16 @@ int main(int argc, char **argv)
         return 74;
 #if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
     if (record_output_fd != 0) {
+        /* Keep the same writer budget for both large-ring operating points. */
+        size_t queue_bytes = (ring_bytes == (64U << 20) || ring_bytes == (128U << 20))
+            ? (64U << 20) : (16U << 20);
         if (ambit_async_start_v01(&queue, output.descriptor,
 #ifdef AMBIT_DELIVERY_BATCH_V01
                 sizeof(output.delivery.data),
 #else
                 sizeof(output.batch),
 #endif
-                16U * 1024U * 1024U, 5000U, asynchronous_record_write, &output) != 0) {
+                queue_bytes, 5000U, asynchronous_record_write, &output) != 0) {
             (void)close(output.descriptor);
             return 74;
         }

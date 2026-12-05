@@ -1,0 +1,53 @@
+---
+- name: Run a fixed P3b block and export its receipts
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    work: '/tmp/ambit-p3b-{{ phase }}-{{ placement }}-{{ attempt }}'
+    local: '{{ playbook_dir }}/../../temp/isc-p3b'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname is match('^white-lion-(node[1-5]|login)$')
+          - phase in ['qual','rate','micro'] and placement in ['shared','reserved']
+          - phase == 'qual' or inventory_hostname in ['white-lion-node1','white-lion-login']
+          - attempt is match('^[a-z0-9]{1,6}$')
+    - ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0755', '{{ work }}']
+    - ansible.builtin.unarchive:
+        src: '{{ local }}/tools-{{ attempt }}.tar.gz'
+        dest: '{{ work }}'
+        owner: root
+        group: root
+    - ansible.builtin.copy:
+        src: '{{ local }}/staged/{{ inventory_hostname }}.json'
+        dest: '{{ work }}/staged.json'
+        mode: '0444'
+    - ansible.builtin.shell: |
+        set -eu
+        cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic isc_perf_workload.c -o bench
+        cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic isc_perf_open_rate.c -o opens
+        cc -std=gnu11 -O2 -Wall -Wextra -Werror isc_perf_bpf.c -o inventory -lbpf
+        touch p3b-present
+        /usr/bin/python3.10 -I -S -B isc_perf_p3b_live.py '{{ work }}' '{{ phase }}' '{{ placement }}'
+      args:
+        chdir: '{{ work }}'
+      register: run
+      failed_when: false
+      async: 7300
+      poll: 6
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -c,
+               '{{ lookup("file", playbook_dir + "/../../src/ambit/isc_perf_p3b_export.py", rstrip=false) }}',
+               '{{ work }}']
+        expand_argument_vars: false
+    - ansible.builtin.fetch:
+        src: '{{ work }}/export.tar.gz'
+        dest: '{{ local }}/{{ phase }}-{{ placement }}-{{ attempt }}/{{ inventory_hostname }}.tar.gz'
+        flat: true
+    - ansible.builtin.debug:
+        var: run.stdout_lines
+    - ansible.builtin.assert:
+        that: run.rc | default(1) == 0
+        fail_msg: '{{ run.stderr | default("no runner result") }}'

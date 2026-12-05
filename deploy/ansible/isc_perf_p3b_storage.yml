@@ -1,0 +1,49 @@
+---
+- name: Provision the resized nodes' per-host evidence roots
+  hosts: compute
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname in ['white-lion-node1','white-lion-node2','white-lion-node3']
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -c
+          - |
+            import json, os, platform, stat, subprocess, sys
+            from pathlib import Path
+            host = platform.node()
+            storage = json.loads(sys.argv[1])
+            if host != sys.argv[2] or os.cpu_count() != 8:
+                raise ValueError('host identity or topology differs')
+            suffix = 'obs-fast-20261119-001-' + host
+            spool = Path('/var/lib/ambit/storage-qualification') / suffix
+            archive = Path('/nfshome') / suffix
+            if (str(spool),str(archive)) != (storage['spool'],storage['archive']):
+                raise ValueError('release storage paths differ')
+            def fstype(path):
+                return subprocess.check_output(['findmnt','-n','-T',path,'-o','FSTYPE'],text=True).strip()
+            if fstype('/nfshome') not in ('nfs','nfs4') or fstype('/var/lib') not in ('ext4','xfs'):
+                raise ValueError('unexpected backing store')
+            created = []
+            for path in (spool.parents[1], spool.parent, spool, archive):
+                if path.resolve() != path:
+                    raise ValueError('storage path contains symlink')
+                try:
+                    path.mkdir(mode=0o700)
+                    created.append(str(path))
+                except FileExistsError:
+                    pass
+                info = path.lstat()
+                if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & (0o077 if path in (spool,archive) else 0o022):
+                    raise ValueError('storage ownership or permissions differ: ' + str(path))
+            print(json.dumps(dict(created=created, spool=str(spool), archive=str(archive), host=host)))
+          - '{{ (lookup("file", playbook_dir + "/../../temp/isc-p3-fleet/" + inventory_hostname + ".json") | from_json).releases.full.capture_profile.storage | to_json }}'
+          - '{{ inventory_hostname }}'
+      register: storage
+      changed_when: (storage.stdout | from_json).created | length > 0
+    - ansible.builtin.debug:
+        var: storage.stdout

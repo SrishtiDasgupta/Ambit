@@ -85,3 +85,13 @@ def test_replay_refuses_context_ring_different_from_selected_candidate(tmp_path)
     result = audit_native_sources(selected, binding, terminal, payloads)
     assert result['sources']['filesystem']['status'] == 'incomplete', result
     assert result['all_sources_clean'] is False
+
+
+@pytest.mark.parametrize('capacity', [64 << 20, 128 << 20])
+def test_p3b_continuous_launch_preserves_large_ring(tmp_path, capacity):
+    value = continuous_profile(tmp_path)
+    value['filesystem_ring_capacity_bytes'] = capacity
+    assert decode(value) == value
+    binding = dict(session_id='p3b', source_host='host', boot_id='boot',
+                   producer_instance_id='producer', target_cgroup_id=123)
+    assert collector_commands(value, binding, tmp_path, 3)['filesystem'][5] == str(capacity)

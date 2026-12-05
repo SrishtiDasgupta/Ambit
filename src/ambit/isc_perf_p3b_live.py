@@ -1,0 +1,211 @@
+"""One independently closed observer session per P3b workload arm (trusted host)."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import pwd
+import signal
+import subprocess
+import sys
+import time
+
+# The deployment play creates this root-owned, non-writable source directory.
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import isc_perf_p3b as design
+import isc_perf_probe as p0
+from isc_perf_delivery_sweep import native_tails
+
+
+def cpu_ticks():
+    return [int(v) for v in Path('/proc/stat').read_text().splitlines()[0].split()[1:]]
+
+
+def pinned(path, pin):
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != pin:
+        raise ValueError(f'archive digest differs at {path}')
+    return data
+
+
+def open_witness(capture, workload, group_id):
+    from src.ambit.filesystem_sensor_abi import _RECORD
+    receipt = capture['storage']['archive_terminal_receipts']['filesystem']
+    stream = Path(receipt['archive_root'])/'streams'/receipt['stream_id']
+    terminal = json.loads(pinned(stream/'terminal.json',receipt['terminal_sha256']))
+    if (terminal['source_context']['channel'] != 'filesystem' or terminal['stream_id'] != receipt['stream_id']
+            or terminal['source_context']['capture_session_id'] != capture['session_id']):
+        raise ValueError('filesystem archive source differs')
+    pid = workload[0]['pid']
+    count = {'present':0,'missing':0}
+    total = 0
+    for part in terminal['segments']:
+        directory = stream/f"{part['ordinal']:020d}"
+        desc = json.loads(pinned(directory/'commit.json',part['descriptor_sha256']))
+        data = pinned(directory/'payload',desc['payload_sha256'])
+        if (len(data) != desc['record_count']*680 or desc['stream_id'] != receipt['stream_id']
+                or desc['ordinal'] != part['ordinal']):
+            raise ValueError('invalid fixed-record segment')
+        total += desc['record_count']
+        for pos in range(0,len(data),680):
+            if data[pos:pos+8] != (672).to_bytes(8,'big'):
+                raise ValueError('invalid native record frame')
+            fields = _RECORD.unpack_from(data,pos+8)
+            if fields[14] == pid and fields[6] == group_id:
+                name = fields[-4].rstrip(b'\0')
+                if name == b'p3b-present' and fields[7] >= 0:
+                    count['present'] += 1
+                elif name == b'p3b-missing' and fields[7] == -2:
+                    count['missing'] += 1
+    expected = {key:sum(b[key] for b in workload) for key in count}
+    return dict(observed=count, expected=expected, matched=count==expected and total==terminal['record_count'],
+                terminal_sha256=receipt['terminal_sha256'])
+
+
+def run_arm(work, config, slug, mode, ring, placement, kind, rate):
+    base = Path('/opt/ambit/slurm-observer')
+    release = config['releases'][f"{ring}-{placement}-{'full' if mode=='off' else mode}"]
+    sys.path.insert(0,str(base/release/'runtime.pyz'))
+    from src.ambit.slurm_observer_release import verify_release
+    from src.ambit.slurm_observer_capture import capture_channels, run_passive_node_capture
+    manifest = verify_release(base/release)
+    profile = manifest['capture_profile']
+    platform = config['platform']
+    actual_cpu = next(s.split(':',1)[1].strip() for s in Path('/proc/cpuinfo').read_text().splitlines() if s.startswith('model name'))
+    if (manifest['artifacts'] != config['artifacts'] or os.cpu_count()!=platform['vcpus'] or
+            os.uname().nodename != platform['host'] or os.uname().release != platform['kernel'] or actual_cpu != platform['cpu_model']):
+        raise ValueError('release or guest measurements differ')
+    if not p0.START <= time.time() < p0.STOP-120:
+        raise TimeoutError('outside measurement window')
+    host = platform['host']
+    if kind != 'qual' and host not in ('white-lion-node1','white-lion-login'):
+        raise ValueError('not a measurement host')
+    result = work/'results'/slug
+    result.mkdir(mode=0o700)
+    session = f'{work.name}-{slug}'
+    group = Path(profile['filesystem_capture_cgroup'])/session
+    owner = Path('/run/ambit-slurm-observer')
+    expected_cpus = profile['recording_policy']['cpu_affinity']
+    affinity = sorted(os.sched_getaffinity(0))
+    hook = Path('/etc/slurm/plugstack.conf')
+    report = dict(platform=platform, release=release, ring_mib=ring, mode=mode, placement=placement,
+                  arm=slug, workload=kind, offered=rate, workload_cpu=0, hook_before=design.digest(hook),
+                  boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                  workload_sha256=design.digest(work/('bench' if kind=='micro' else 'opens')),
+                  inventory_sha256=design.digest(work/'inventory'))
+    program = str(work/'inventory')
+    child = None
+    owns_group = False
+    start_ticks = None
+    end_ticks = None
+    def ready(binding):
+        nonlocal child, start_ticks
+        pids = binding['collector_pids']
+        if set(pids) != (set() if mode=='off' else set(capture_channels(profile))):
+            raise ValueError('collector set differs')
+        states = {}
+        for role, pid in pids.items():
+            states[role] = {}
+            for task in (Path('/proc')/str(pid)/'task').iterdir():
+                tid = int(task.name)
+                want_nice = -5 if placement=='shared' else 0
+                os.setpriority(os.PRIO_PROCESS,tid,want_nice)
+                mask = sorted(os.sched_getaffinity(tid))
+                nice = os.getpriority(os.PRIO_PROCESS,tid)
+                if mask != expected_cpus or nice != want_nice:
+                    raise ValueError('collector placement or priority differs')
+                states[role][tid] = dict(cpus=mask,nice=nice)
+        report['collector_threads'] = states
+        p0.save(result/'pids.json',pids)
+        p0.save(result/'lifetimes.json',{role:p0._start_ticks(pid) for role,pid in pids.items()})
+        p0.save(result/'programs.json',p0.bpf_state(pids,program))
+        account = pwd.getpwnam('user_srishti')
+        def enter():
+            (group/'cgroup.procs').write_text(str(os.getpid()))
+            os.sched_setaffinity(0,[0])
+            os.initgroups(account.pw_name,account.pw_gid)
+            os.setgid(account.pw_gid)
+            os.setuid(account.pw_uid)
+        start_ticks = cpu_ticks()
+        if kind == 'micro':
+            child = subprocess.Popen([sys.executable,'-I','-S','-B',str(work/'isc_perf_probe.py'),'block',
+                str(work),str(group),str(result),'[0]',program],start_new_session=True)
+        else:
+            with (result/'bins.jsonl').open('xb') as out:
+                child = subprocess.Popen([work/'opens',str(rate),'60' if kind=='qual' else '2000'],
+                    cwd=work, preexec_fn=enter, stdout=out, start_new_session=True)
+    def finished():
+        nonlocal end_ticks
+        if child is not None and child.poll() is not None:
+            if end_ticks is None:
+                end_ticks = cpu_ticks()
+            return True
+        return time.time() >= p0.STOP-75
+    try:
+        if any((owner/key).exists() for key in ('owner.json','s')):
+            raise ValueError('an observer is already active')
+        if not host.endswith('login'):
+            detail = subprocess.check_output(['scontrol','show','node',host,'-o'],text=True)
+            report['slurm'] = detail
+            effective = 'CPUEfctv=7' if placement=='reserved' else 'CPUEfctv=8'
+            if effective not in detail.split() or 'CPUAlloc=0' not in detail.split() or 'State=IDLE' not in detail.split():
+                raise ValueError('live scheduler placement or availability differs')
+        if subprocess.check_output(['squeue','-h']).strip():
+            raise ValueError('cluster has active jobs')
+        group.mkdir()
+        owns_group = True
+        p0.save(result/'off-programs.json',json.loads(subprocess.check_output([program,'programs'])))
+        if mode=='off':
+            ready({'collector_pids':{}})
+            child.wait(timeout=min(540,p0.STOP-time.time()-70))
+            finished()
+        else:
+            os.sched_setaffinity(0,expected_cpus)
+            capture = run_passive_node_capture(profile,result/'capture',session_id=session,trusted_uid=0,
+                                                on_ready=ready,stop_requested=finished)
+            report['terminal'] = capture
+            report['tails'] = native_tails({'terminal':capture})
+        if child is None or child.poll()!=0 or end_ticks is None:
+            raise ValueError('workload incomplete')
+        if kind != 'micro':
+            bins = [json.loads(row) for row in (result/'bins.jsonl').read_text().splitlines()]
+            if len(bins)!=3 or len({b['pid'] for b in bins})!=1 or any(b['elapsed_ns']<(60000000 if kind=='qual' else 2000000000) for b in bins):
+                raise ValueError('incomplete rate bins')
+            report['bins'] = bins
+            report['witness'] = open_witness(capture,bins,group.stat().st_ino)
+    except Exception as exc:
+        report['error'] = repr(exc)
+    finally:
+        if child is not None and child.poll() is None:
+            os.killpg(child.pid,signal.SIGTERM)
+            child.wait(timeout=10)
+        os.sched_setaffinity(0,affinity)
+        if owns_group:
+            group.rmdir()
+        report['hook_after'] = design.digest(hook)
+        report['steal'] = design.steal(start_ticks,end_ticks) if start_ticks and end_ticks else None
+        p0.save(result/'arm.json',report)
+    return report
+
+
+def run(work, phase, placement):
+    config = json.loads((work/'staged.json').read_bytes())
+    (work/'results').mkdir()
+    if phase=='qual':
+        cells = [('full',ring,1000) for ring in (64,128)]
+    elif phase=='rate':
+        cells = [(mode,ring,rate) for ring in (64,128) for mode in ('default','full')
+                 for rate in (1000,4000,16000,64000,256000,0)]
+    elif phase=='micro':
+        cells = [(mode,128,None) for mode in design.abba()]
+    else:
+        raise ValueError('unknown phase')
+    for index,(mode,ring,rate) in enumerate(cells):
+        if time.time() >= p0.STOP-120:
+            break
+        slug = f'{index:02d}-{mode}'
+        arm = run_arm(work,config,slug,mode,ring,placement,phase,rate)
+        print(slug,arm.get('error','finished'),flush=True)
+
+
+if __name__ == '__main__':
+    run(Path(sys.argv[1]),sys.argv[2],sys.argv[3])
