@@ -14,6 +14,7 @@ from types import ModuleType
 
 RETAINED = Path("/nfshome/user_srishti/ambit-oisst-20261120t205347z")
 ARM_IDS = tuple(f"ambit-noaa-observation-h{index:02}" for index in range(1, 5))
+E1_ARM = re.compile(r"ambit-observation-e1-noaa-0[1-5]-[12]")
 SITE_SRUN = "/usr/local/bin/flexcluster-ambit-srun"
 BOUNDARY = "foreground-scientific-step-including-launch"
 TIMER = f"""#!/usr/bin/python3.10
@@ -72,8 +73,10 @@ def wait_for_job(job: str, cwd: Path, command) -> dict:
 def controller() -> None:
     data = json.load(sys.stdin)
     arm, design = data["arm"], data["design"]
+    window = design.get("submission_window_s")
+    expanded = window is not None and E1_ARM.fullmatch(arm["id"]) is not None
     if (socket.gethostname() != "white-lion-login" or os.getuid() == 0
-            or arm["id"] not in ARM_IDS or arm not in design["arms"]
+            or not (arm["id"] in ARM_IDS or expanded) or arm not in design["arms"]
             or arm["case"] != "login-fetch" or arm["planned_jobs"] != 1):
         raise ValueError("unexpected overhead arm, host or identity")
     root = Path("/nfshome/user_srishti") / arm["id"]
@@ -120,6 +123,8 @@ def controller() -> None:
     publish(case / "preparation.json", preparation)
 
     def submit(argv: list[str], cwd: Path, *, timeout: float) -> dict:
+        if expanded and not window[0] <= time.time() < window[1]:
+            raise ValueError("the exclusive window closed before submission")
         argv = submission_command([arg for arg in argv if arg != "--wait"], design["job_limit_minutes"])
         publish(case / "submission-argv.json", {"argv": argv})
         record["submission_start_ns"] = time.monotonic_ns()

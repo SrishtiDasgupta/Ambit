@@ -11,6 +11,7 @@
     oisst_observer_receipt: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_id + "-" + inventory_hostname + ".json") | from_json }}'
     oisst_observer_release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + observer_session_stage_id + "-" + inventory_hostname + ".json") | from_json }}'
     oisst_driver_pin: '{{ (oisst_observer_receipt.prepare.stdout | from_json).operator_driver_sha256 }}'
+    oisst_receipt_suffix: '{{ ambit_oisst_receipt_suffix | default("") }}'
 
   tasks:
     - name: Confirm the fixed scope and owned action
@@ -21,6 +22,9 @@
           - observer_session_stage_id is match('^obs-stage-[a-z0-9-]{1,48}$')
           - ambit_oisst_run_id == ('ambit-' + (observer_session_id | regex_replace('^obs-live-', '')))
           - ambit_oisst_observer_action in ['check', 'stop', 'rollback']
+          - >-
+            oisst_receipt_suffix == '' or (oisst_receipt_suffix == '-post' and ambit_oisst_observer_action == 'check'
+            and ambit_oisst_run_id is match('^ambit-worker-profiles-isc-oh[0-9]{2}$'))
           - ambit_oisst_observer_action != 'rollback' or ambit_oisst_run_id is match('^ambit-worker-profiles-noaa-r[fm][0-9]{3}$')
 
     - name: Bind the host and runtime to the successful activation
@@ -104,7 +108,7 @@
     - name: Preserve the per-host operation result on the Mac
       ansible.builtin.copy:
         content: '{{ oisst_observer_result | to_nice_json }}'
-        dest: '{{ playbook_dir }}/../../temp/{{ ambit_oisst_run_id }}/observer-{{ ambit_oisst_observer_action }}-{{ inventory_hostname }}.json'
+        dest: '{{ playbook_dir }}/../../temp/{{ ambit_oisst_run_id }}/observer-{{ ambit_oisst_observer_action }}{{ oisst_receipt_suffix }}-{{ inventory_hostname }}.json'
         mode: '0600'
         force: false
       delegate_to: localhost

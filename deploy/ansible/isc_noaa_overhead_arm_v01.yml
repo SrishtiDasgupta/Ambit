@@ -5,7 +5,8 @@
   become: true
   become_user: root
   vars:
-    design_raw: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../docs/ambit/isc_observer_overhead_v1.json", rstrip=false) }}'
+    design_path: '{{ "temp/isc-e1-overhead/noaa.json" if overhead_e1 | default(false) | bool else "docs/ambit/isc_observer_overhead_v1.json" }}'
+    design_raw: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../" + design_path, rstrip=false) }}'
     design: '{{ design_raw | from_json }}'
     chosen: '{{ design.arms | selectattr("id", "equalto", overhead_arm_id) | list }}'
     arm: '{{ chosen[0] }}'
@@ -20,7 +21,10 @@
         that:
           - ansible_play_hosts_all == ['white-lion-login']
           - chosen | length == 1
-          - overhead_arm_id is match('^ambit-noaa-observation-h0[1-4]$')
+          - >-
+            (not (overhead_e1 | default(false) | bool) and overhead_arm_id is match('^ambit-noaa-observation-h0[1-4]$')) or
+            ((overhead_e1 | default(false) | bool) and overhead_arm_id is match('^ambit-observation-e1-noaa-0[1-5]-[12]$') and
+            design.stage == 'obs-stage-isc-e1-native-001')
           - design_raw | hash('sha256') == overhead_design_sha256
           - reference_raw | hash('sha256') == design.reference_pins["temp/ambit-worker-profiles-noaa-rf914/bundle.json"]
           - controller | hash('sha256') == overhead_controller_sha256
@@ -34,7 +38,7 @@
           - -B
           - -c
           - '{{ legacy_play.scoped_launcher }}'
-          - '/sys/fs/cgroup/ambit-noaa-{{ design.stage }}'
+          - '{{ design.scoped_login_cgroup | default("/sys/fs/cgroup/ambit-noaa-" + design.stage) }}'
           - /usr/bin/python3.10
           - -I
           - -S
