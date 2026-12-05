@@ -1,6 +1,10 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "../collector_record_output_v01.h"
+#ifdef AMBIT_DELIVERY_BATCH_V01
+#include "../collector_delivery_batch_v01.h"
+#endif
+
 
 #if defined(AMBIT_NETWORK_SOCKET_LISTEN_ACCEPT_COLLECTOR_V03) \
     || defined(AMBIT_NETWORK_SOCKET_TRANSFER_COLLECTOR_V03) \
@@ -130,6 +134,10 @@ typedef ambit_netq_u64 ambit_collector_u64;
  * Both preserve admitted ABI bytes verbatim.
  */
 struct output_state {
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    struct ambit_delivery_batch_v01 delivery;
+#endif
+
     int descriptor;
     ambit_collector_u64 records_received;
     ambit_collector_u64 records_written;
@@ -549,7 +557,11 @@ static int receive_record(void *opaque, void *data, size_t size)
             report_rejected_record(record, size);
         return -1;
     }
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    if (ambit_delivery_append(&output->delivery, record, size, ambit_delivery_fd, &output->descriptor) != 0) {
+#else
     if (write_all(output->descriptor, record, size) != 0) {
+#endif
         output->write_failures++;
         return -1;
     }
@@ -595,7 +607,7 @@ static int pending_operations(struct bpf_object *object)
     return found ? 0 : -1;
 }
 
-static int drain_admitted_calls(struct bpf_object *object, struct ring_buffer *ring)
+static int drain_admitted_calls(struct bpf_object *object, struct ring_buffer *ring, struct output_state *output)
 {
     struct timespec now;
     ambit_collector_u64 started;
@@ -613,7 +625,14 @@ static int drain_admitted_calls(struct bpf_object *object, struct ring_buffer *r
             return 0;
         if (pending < 0)
             return 81;
+#ifdef AMBIT_DELIVERY_BATCH_V01
+        consumed = ring_buffer__poll(ring, ambit_delivery_wait(&output->delivery, 20));
+        if (ambit_delivery_tick(&output->delivery, ambit_delivery_fd, &output->descriptor) != 0)
+            return 79;
+#else
+        (void)output;
         consumed = ring_buffer__poll(ring, 20);
+#endif
         if (consumed < 0 && consumed != -EINTR)
             return 79;
         if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
@@ -1139,7 +1158,15 @@ int main(int argc, char **argv)
     }
 #endif
     while (!stopping) {
+#ifdef AMBIT_DELIVERY_BATCH_V01
+        int consumed = ring_buffer__poll(ring, ambit_delivery_wait(&output.delivery, 100));
+        if (ambit_delivery_tick(&output.delivery, ambit_delivery_fd, &output.descriptor) != 0) {
+            runtime_status = 76;
+            break;
+        }
+#else
         int consumed = ring_buffer__poll(ring, 100);
+#endif
 
         if (consumed == -EINTR)
             continue;
@@ -1175,7 +1202,7 @@ cleanup:
     }
 #endif
     if (object != NULL && ring != NULL) {
-        const int drained = drain_admitted_calls(object, ring);
+        const int drained = drain_admitted_calls(object, ring, &output);
 
         if (drained != 0) {
             (void)fprintf(stderr, "%s: admitted-call drain failed status=%d\n",
@@ -1212,6 +1239,12 @@ cleanup:
     if (object != NULL && map_fd(object, AMBIT_COUNTS_MAP) >= 0
         && aggregate_counters(map_fd(object, AMBIT_COUNTS_MAP), &counts) != 0)
         runtime_status = runtime_status == 0 ? 77 : runtime_status;
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    if (ambit_delivery_flush(&output.delivery, ambit_delivery_fd, &output.descriptor) < 0)
+        output.write_failures = output.write_failures ? output.write_failures : 1U;
+    output.records_written = output.delivery.written / sizeof(struct AMBIT_COLLECTOR_RECORD);
+    ambit_delivery_report(&output.delivery);
+#endif
     if (ambit_record_output_sync_v01(output.descriptor, record_output_fd != 0) != 0
         || close(output.descriptor) != 0)
         output.write_failures++;

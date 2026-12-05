@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## P3 delivery compatibility, 5 December 2026
+
+The delivery build buffers serialized records for six existing collectors. It uses the qualified E1 and transfer v0.3 kernel objects. Producer record layouts, per-source sequence ordering and archive receipt checks retain their existing versions. DEFAULT omits the combined transfer/lifecycle source. FULL includes it. A disabled source has no measured loss count. [Byte comparisons on the fixed controls](../../review/isc27_v4/stage_p/p3_delivery/equivalence.json)
+
 ## Stage P E1 attachment compatibility, 5 December 2026
 
 The P1 E1 collector reads the return value at `syscalls/sys_exit_write`. P1 uses the Stage D successful-exec and first-write layouts, the original successful-exec to first-write join, and the same runtime archive. The bounded burst and live Slurm controls matched the original witness criteria. The six historical Stage B/C outputs regenerated for S1, S2, S2b and S4 matched their Stage D digests. [Historical replay](../../review/isc27_v4/stage_p/p1_quickfix/legacy_validity.json) · [Qualification](../../review/isc27_v4/stage_p/p1_quickfix/e1_live_qualification.json)

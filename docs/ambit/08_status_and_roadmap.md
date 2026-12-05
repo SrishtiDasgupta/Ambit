@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-12-05 — P3 collector delivery
+
+The fixed RF914 and T001 controls reproduced all 60 serialized streams through direct and buffered delivery. A supplemental E1 stream reproduced the sbatch output records. The delivery review reports per-source loss, achieved TCP rates and the limit imposed by compute-node CPU placement. [Fixed-control evidence](../../review/isc27_v4/stage_p/p3_delivery/equivalence.json)
+
 ## 2026-12-05 — E1 write-return qualification
 
 The Stage P candidate passed the five-host kernel witness and uniquely bound all five live Slurm controls. The original host hooks were restored. The Stage P baseline identifies costs in regular file I/O and transfer delivery. The prospective socket-only design encounters an existing dependency on the numeric file descriptor in canonical operation identity. [Live E1 qualification](../../review/isc27_v4/stage_p/p1_quickfix/e1_live_qualification.json) · [Measured baseline](../../review/isc27_v4/stage_p/p0_baseline/summary.md)

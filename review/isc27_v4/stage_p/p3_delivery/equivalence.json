@@ -1,0 +1,921 @@
+{
+  "boundary": "same sealed serialized input supplied to both delivery writers",
+  "byte_identical": true,
+  "streams": [
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "b4f30c8f9f2ae092a699c997974f12b95cda5574237f757268fe14044611d054",
+      "bytes": 872133,
+      "channel": "process",
+      "control": "noaa-rf914",
+      "host": "white-lion-login",
+      "input_sha256": "f27326cb6d980c3ab3d5e5e3cff542d7b88baf035a5a51f9d9ea74f5df854276",
+      "member": "process/events.jsonl",
+      "output_sha256": {
+        "batched": "f27326cb6d980c3ab3d5e5e3cff542d7b88baf035a5a51f9d9ea74f5df854276",
+        "direct": "f27326cb6d980c3ab3d5e5e3cff542d7b88baf035a5a51f9d9ea74f5df854276"
+      },
+      "records": 1793
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "b4f30c8f9f2ae092a699c997974f12b95cda5574237f757268fe14044611d054",
+      "bytes": 382751,
+      "channel": "success",
+      "control": "noaa-rf914",
+      "host": "white-lion-login",
+      "input_sha256": "0167fb9616cd4efc0d7b01510babf13bf2a8deb869a03314d11151d50dd31a15",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "0167fb9616cd4efc0d7b01510babf13bf2a8deb869a03314d11151d50dd31a15",
+        "direct": "0167fb9616cd4efc0d7b01510babf13bf2a8deb869a03314d11151d50dd31a15"
+      },
+      "records": 527
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "b4f30c8f9f2ae092a699c997974f12b95cda5574237f757268fe14044611d054",
+      "bytes": 9464448,
+      "channel": "filesystem",
+      "control": "noaa-rf914",
+      "host": "white-lion-login",
+      "input_sha256": "4837feea4ae4fd30f452ad5ab00ecd45c0f8f8d38f27fb2fe2a7654fd050e82e",
+      "member": "filesystem/filesystem.raw",
+      "output_sha256": {
+        "batched": "4837feea4ae4fd30f452ad5ab00ecd45c0f8f8d38f27fb2fe2a7654fd050e82e",
+        "direct": "4837feea4ae4fd30f452ad5ab00ecd45c0f8f8d38f27fb2fe2a7654fd050e82e"
+      },
+      "records": 14084
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "b4f30c8f9f2ae092a699c997974f12b95cda5574237f757268fe14044611d054",
+      "bytes": 544544,
+      "channel": "network-connect",
+      "control": "noaa-rf914",
+      "host": "white-lion-login",
+      "input_sha256": "b258e79bf229b3d614f5a109396b949ff5d07a48f6303320bc166ddf6bf67bf1",
+      "member": "network-connect/events.raw",
+      "output_sha256": {
+        "batched": "b258e79bf229b3d614f5a109396b949ff5d07a48f6303320bc166ddf6bf67bf1",
+        "direct": "b258e79bf229b3d614f5a109396b949ff5d07a48f6303320bc166ddf6bf67bf1"
+      },
+      "records": 1547
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "b4f30c8f9f2ae092a699c997974f12b95cda5574237f757268fe14044611d054",
+      "bytes": 35520,
+      "channel": "network-dns",
+      "control": "noaa-rf914",
+      "host": "white-lion-login",
+      "input_sha256": "a59efd75e052b0109b8ad64a011f8ce01e9ec7fbef7e5cd85d5fb024d68dd85c",
+      "member": "network-dns/events.raw",
+      "output_sha256": {
+        "batched": "a59efd75e052b0109b8ad64a011f8ce01e9ec7fbef7e5cd85d5fb024d68dd85c",
+        "direct": "a59efd75e052b0109b8ad64a011f8ce01e9ec7fbef7e5cd85d5fb024d68dd85c"
+      },
+      "records": 30
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "b4f30c8f9f2ae092a699c997974f12b95cda5574237f757268fe14044611d054",
+      "bytes": 5756608,
+      "channel": "network-transfer",
+      "control": "noaa-rf914",
+      "host": "white-lion-login",
+      "input_sha256": "b2fda71582baa02d7c0a12708073353ccc08e8f5053189f8ff64d01ef6229ae2",
+      "member": "network-transfer/events.raw",
+      "output_sha256": {
+        "batched": "b2fda71582baa02d7c0a12708073353ccc08e8f5053189f8ff64d01ef6229ae2",
+        "direct": "b2fda71582baa02d7c0a12708073353ccc08e8f5053189f8ff64d01ef6229ae2"
+      },
+      "records": 16354
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "14c668c2bea49f99a4fa33ddc197366e5f1743aaa8a6c0fcd3d7808542ca970d",
+      "bytes": 655701,
+      "channel": "process",
+      "control": "noaa-rf914",
+      "host": "white-lion-node4",
+      "input_sha256": "8a746316db121be5987a9825422e54a8c4b19b143767e997fa2bac6d51bc9aea",
+      "member": "process/events.jsonl",
+      "output_sha256": {
+        "batched": "8a746316db121be5987a9825422e54a8c4b19b143767e997fa2bac6d51bc9aea",
+        "direct": "8a746316db121be5987a9825422e54a8c4b19b143767e997fa2bac6d51bc9aea"
+      },
+      "records": 1323
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "14c668c2bea49f99a4fa33ddc197366e5f1743aaa8a6c0fcd3d7808542ca970d",
+      "bytes": 203809,
+      "channel": "success",
+      "control": "noaa-rf914",
+      "host": "white-lion-node4",
+      "input_sha256": "d433893625219491ddd516d1beefdf812de644387170177d60858057c85a8b55",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "d433893625219491ddd516d1beefdf812de644387170177d60858057c85a8b55",
+        "direct": "d433893625219491ddd516d1beefdf812de644387170177d60858057c85a8b55"
+      },
+      "records": 263
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "14c668c2bea49f99a4fa33ddc197366e5f1743aaa8a6c0fcd3d7808542ca970d",
+      "bytes": 4509792,
+      "channel": "filesystem",
+      "control": "noaa-rf914",
+      "host": "white-lion-node4",
+      "input_sha256": "fb58093f656508c2e0bf35b503b5b576a64ec52f5dca77287e863ceebc00a1cc",
+      "member": "filesystem/filesystem.raw",
+      "output_sha256": {
+        "batched": "fb58093f656508c2e0bf35b503b5b576a64ec52f5dca77287e863ceebc00a1cc",
+        "direct": "fb58093f656508c2e0bf35b503b5b576a64ec52f5dca77287e863ceebc00a1cc"
+      },
+      "records": 6711
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "14c668c2bea49f99a4fa33ddc197366e5f1743aaa8a6c0fcd3d7808542ca970d",
+      "bytes": 234432,
+      "channel": "network-connect",
+      "control": "noaa-rf914",
+      "host": "white-lion-node4",
+      "input_sha256": "2f1ad87fd41bab63697420508aa250c646de5f4b2c90b00e4c157ea91bda767c",
+      "member": "network-connect/events.raw",
+      "output_sha256": {
+        "batched": "2f1ad87fd41bab63697420508aa250c646de5f4b2c90b00e4c157ea91bda767c",
+        "direct": "2f1ad87fd41bab63697420508aa250c646de5f4b2c90b00e4c157ea91bda767c"
+      },
+      "records": 666
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "14c668c2bea49f99a4fa33ddc197366e5f1743aaa8a6c0fcd3d7808542ca970d",
+      "bytes": 0,
+      "channel": "network-dns",
+      "control": "noaa-rf914",
+      "host": "white-lion-node4",
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "network-dns/events.raw",
+      "output_sha256": {
+        "batched": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "direct": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "records": 0
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "14c668c2bea49f99a4fa33ddc197366e5f1743aaa8a6c0fcd3d7808542ca970d",
+      "bytes": 2167968,
+      "channel": "network-transfer",
+      "control": "noaa-rf914",
+      "host": "white-lion-node4",
+      "input_sha256": "5bff14df14db33dcf72d07e12e785e90639f487ca33932b8ea93eec50d648bf7",
+      "member": "network-transfer/events.raw",
+      "output_sha256": {
+        "batched": "5bff14df14db33dcf72d07e12e785e90639f487ca33932b8ea93eec50d648bf7",
+        "direct": "5bff14df14db33dcf72d07e12e785e90639f487ca33932b8ea93eec50d648bf7"
+      },
+      "records": 6159
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "0dc2d8fcfad0fa81b855459bd5b02d70c7761dc489d2b9c94a957370b16335ca",
+      "bytes": 690271,
+      "channel": "process",
+      "control": "noaa-rf914",
+      "host": "white-lion-node5",
+      "input_sha256": "e09108913bb3d2bf0cb6db2312edf35d9a37418ed05a88b02129377ec9a5739b",
+      "member": "process/events.jsonl",
+      "output_sha256": {
+        "batched": "e09108913bb3d2bf0cb6db2312edf35d9a37418ed05a88b02129377ec9a5739b",
+        "direct": "e09108913bb3d2bf0cb6db2312edf35d9a37418ed05a88b02129377ec9a5739b"
+      },
+      "records": 1394
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "0dc2d8fcfad0fa81b855459bd5b02d70c7761dc489d2b9c94a957370b16335ca",
+      "bytes": 225261,
+      "channel": "success",
+      "control": "noaa-rf914",
+      "host": "white-lion-node5",
+      "input_sha256": "a082473726f52d0e7bf42c876df9710aa91ac7ad3da7cddf4908566f89b5ec89",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "a082473726f52d0e7bf42c876df9710aa91ac7ad3da7cddf4908566f89b5ec89",
+        "direct": "a082473726f52d0e7bf42c876df9710aa91ac7ad3da7cddf4908566f89b5ec89"
+      },
+      "records": 301
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "0dc2d8fcfad0fa81b855459bd5b02d70c7761dc489d2b9c94a957370b16335ca",
+      "bytes": 3851904,
+      "channel": "filesystem",
+      "control": "noaa-rf914",
+      "host": "white-lion-node5",
+      "input_sha256": "22f80c9ea35514c403522ffd7d7b3a26d1d2e673d2c09a06b971394950724d5b",
+      "member": "filesystem/filesystem.raw",
+      "output_sha256": {
+        "batched": "22f80c9ea35514c403522ffd7d7b3a26d1d2e673d2c09a06b971394950724d5b",
+        "direct": "22f80c9ea35514c403522ffd7d7b3a26d1d2e673d2c09a06b971394950724d5b"
+      },
+      "records": 5732
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "0dc2d8fcfad0fa81b855459bd5b02d70c7761dc489d2b9c94a957370b16335ca",
+      "bytes": 217184,
+      "channel": "network-connect",
+      "control": "noaa-rf914",
+      "host": "white-lion-node5",
+      "input_sha256": "70a8088c7ea633f407ecf622c5ade1d9aa0ae2b42907a592728aa07703fd32b7",
+      "member": "network-connect/events.raw",
+      "output_sha256": {
+        "batched": "70a8088c7ea633f407ecf622c5ade1d9aa0ae2b42907a592728aa07703fd32b7",
+        "direct": "70a8088c7ea633f407ecf622c5ade1d9aa0ae2b42907a592728aa07703fd32b7"
+      },
+      "records": 617
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "0dc2d8fcfad0fa81b855459bd5b02d70c7761dc489d2b9c94a957370b16335ca",
+      "bytes": 0,
+      "channel": "network-dns",
+      "control": "noaa-rf914",
+      "host": "white-lion-node5",
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "network-dns/events.raw",
+      "output_sha256": {
+        "batched": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "direct": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "records": 0
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "0dc2d8fcfad0fa81b855459bd5b02d70c7761dc489d2b9c94a957370b16335ca",
+      "bytes": 1920512,
+      "channel": "network-transfer",
+      "control": "noaa-rf914",
+      "host": "white-lion-node5",
+      "input_sha256": "aac49a64ad4764581759223a1fbdf4009b43084fa491b0eefa03d08960f65ec7",
+      "member": "network-transfer/events.raw",
+      "output_sha256": {
+        "batched": "aac49a64ad4764581759223a1fbdf4009b43084fa491b0eefa03d08960f65ec7",
+        "direct": "aac49a64ad4764581759223a1fbdf4009b43084fa491b0eefa03d08960f65ec7"
+      },
+      "records": 5456
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "221c9691fecd214c616bfbc239d916d82f11d20eb2e55be6314f7c7cb84154cc",
+      "bytes": 675690,
+      "channel": "process",
+      "control": "noaa-rf914",
+      "host": "white-lion-node6",
+      "input_sha256": "b985b530da39ebb2114b11df84fc1d344fcf8e1c142b49854af63d3c6dfb4d93",
+      "member": "process/events.jsonl",
+      "output_sha256": {
+        "batched": "b985b530da39ebb2114b11df84fc1d344fcf8e1c142b49854af63d3c6dfb4d93",
+        "direct": "b985b530da39ebb2114b11df84fc1d344fcf8e1c142b49854af63d3c6dfb4d93"
+      },
+      "records": 1365
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "221c9691fecd214c616bfbc239d916d82f11d20eb2e55be6314f7c7cb84154cc",
+      "bytes": 225234,
+      "channel": "success",
+      "control": "noaa-rf914",
+      "host": "white-lion-node6",
+      "input_sha256": "6467b51f6d777765571f093d46512c1d3c2ad41f534dacd1101637e83f48c18e",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "6467b51f6d777765571f093d46512c1d3c2ad41f534dacd1101637e83f48c18e",
+        "direct": "6467b51f6d777765571f093d46512c1d3c2ad41f534dacd1101637e83f48c18e"
+      },
+      "records": 301
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "221c9691fecd214c616bfbc239d916d82f11d20eb2e55be6314f7c7cb84154cc",
+      "bytes": 3905664,
+      "channel": "filesystem",
+      "control": "noaa-rf914",
+      "host": "white-lion-node6",
+      "input_sha256": "227d38b46e2e8a40cc76bb4c491448555a2eb74a31b958450fb2186620b32c63",
+      "member": "filesystem/filesystem.raw",
+      "output_sha256": {
+        "batched": "227d38b46e2e8a40cc76bb4c491448555a2eb74a31b958450fb2186620b32c63",
+        "direct": "227d38b46e2e8a40cc76bb4c491448555a2eb74a31b958450fb2186620b32c63"
+      },
+      "records": 5812
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "221c9691fecd214c616bfbc239d916d82f11d20eb2e55be6314f7c7cb84154cc",
+      "bytes": 215072,
+      "channel": "network-connect",
+      "control": "noaa-rf914",
+      "host": "white-lion-node6",
+      "input_sha256": "3f5079ba0d0d5344d47400b00702b26aa38e2b477c7de3ee3c66c4b18268db12",
+      "member": "network-connect/events.raw",
+      "output_sha256": {
+        "batched": "3f5079ba0d0d5344d47400b00702b26aa38e2b477c7de3ee3c66c4b18268db12",
+        "direct": "3f5079ba0d0d5344d47400b00702b26aa38e2b477c7de3ee3c66c4b18268db12"
+      },
+      "records": 611
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "221c9691fecd214c616bfbc239d916d82f11d20eb2e55be6314f7c7cb84154cc",
+      "bytes": 0,
+      "channel": "network-dns",
+      "control": "noaa-rf914",
+      "host": "white-lion-node6",
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "network-dns/events.raw",
+      "output_sha256": {
+        "batched": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "direct": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "records": 0
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "221c9691fecd214c616bfbc239d916d82f11d20eb2e55be6314f7c7cb84154cc",
+      "bytes": 1937760,
+      "channel": "network-transfer",
+      "control": "noaa-rf914",
+      "host": "white-lion-node6",
+      "input_sha256": "8dc636981d0072f74c449ebfa5a2b113f6eea0a965d4c87f66b0d0f93da443fc",
+      "member": "network-transfer/events.raw",
+      "output_sha256": {
+        "batched": "8dc636981d0072f74c449ebfa5a2b113f6eea0a965d4c87f66b0d0f93da443fc",
+        "direct": "8dc636981d0072f74c449ebfa5a2b113f6eea0a965d4c87f66b0d0f93da443fc"
+      },
+      "records": 5505
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "ffd5899de2df68d6716f98c252ff86384135d80a48a27e20682297e803845aa5",
+      "bytes": 638319,
+      "channel": "process",
+      "control": "noaa-rf914",
+      "host": "white-lion-node7",
+      "input_sha256": "f0494e407688251a33dd370b6d23b89ac30426aaf40726d247e3b146f8c8ac0a",
+      "member": "process/events.jsonl",
+      "output_sha256": {
+        "batched": "f0494e407688251a33dd370b6d23b89ac30426aaf40726d247e3b146f8c8ac0a",
+        "direct": "f0494e407688251a33dd370b6d23b89ac30426aaf40726d247e3b146f8c8ac0a"
+      },
+      "records": 1289
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "ffd5899de2df68d6716f98c252ff86384135d80a48a27e20682297e803845aa5",
+      "bytes": 207526,
+      "channel": "success",
+      "control": "noaa-rf914",
+      "host": "white-lion-node7",
+      "input_sha256": "e2a53a8114a35e86645278431063c194c5cd785915891d1a1ce453dcc106e421",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "e2a53a8114a35e86645278431063c194c5cd785915891d1a1ce453dcc106e421",
+        "direct": "e2a53a8114a35e86645278431063c194c5cd785915891d1a1ce453dcc106e421"
+      },
+      "records": 276
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "ffd5899de2df68d6716f98c252ff86384135d80a48a27e20682297e803845aa5",
+      "bytes": 3808896,
+      "channel": "filesystem",
+      "control": "noaa-rf914",
+      "host": "white-lion-node7",
+      "input_sha256": "fa9c0192348b83fc82476c764c4239c1cc48765f7f116163cdf07a4915eae9a9",
+      "member": "filesystem/filesystem.raw",
+      "output_sha256": {
+        "batched": "fa9c0192348b83fc82476c764c4239c1cc48765f7f116163cdf07a4915eae9a9",
+        "direct": "fa9c0192348b83fc82476c764c4239c1cc48765f7f116163cdf07a4915eae9a9"
+      },
+      "records": 5668
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "ffd5899de2df68d6716f98c252ff86384135d80a48a27e20682297e803845aa5",
+      "bytes": 213664,
+      "channel": "network-connect",
+      "control": "noaa-rf914",
+      "host": "white-lion-node7",
+      "input_sha256": "365a264ccd374a823b6293442a55377e74b0b194a9b9a587685117eca1548fb8",
+      "member": "network-connect/events.raw",
+      "output_sha256": {
+        "batched": "365a264ccd374a823b6293442a55377e74b0b194a9b9a587685117eca1548fb8",
+        "direct": "365a264ccd374a823b6293442a55377e74b0b194a9b9a587685117eca1548fb8"
+      },
+      "records": 607
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "ffd5899de2df68d6716f98c252ff86384135d80a48a27e20682297e803845aa5",
+      "bytes": 0,
+      "channel": "network-dns",
+      "control": "noaa-rf914",
+      "host": "white-lion-node7",
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "member": "network-dns/events.raw",
+      "output_sha256": {
+        "batched": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "direct": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "records": 0
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "ffd5899de2df68d6716f98c252ff86384135d80a48a27e20682297e803845aa5",
+      "bytes": 1907840,
+      "channel": "network-transfer",
+      "control": "noaa-rf914",
+      "host": "white-lion-node7",
+      "input_sha256": "2730ae2c08f626dab1e2b44adb6c5f9c0a8c78943556325da8a8afb9fea6837d",
+      "member": "network-transfer/events.raw",
+      "output_sha256": {
+        "batched": "2730ae2c08f626dab1e2b44adb6c5f9c0a8c78943556325da8a8afb9fea6837d",
+        "direct": "2730ae2c08f626dab1e2b44adb6c5f9c0a8c78943556325da8a8afb9fea6837d"
+      },
+      "records": 5420
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "6c7e2bcef411c9acc7032906943a1dd8ec5903e14f002d1f6233fecb78cf2f4c",
+      "bytes": 2186785,
+      "channel": "process",
+      "control": "traj-t001",
+      "host": "white-lion-login",
+      "input_sha256": "cb2604d20d50a16341145a233be931a5b3e8888c5488f1767cb0f244f7884c1b",
+      "member": "process/events.jsonl",
+      "output_sha256": {
+        "batched": "cb2604d20d50a16341145a233be931a5b3e8888c5488f1767cb0f244f7884c1b",
+        "direct": "cb2604d20d50a16341145a233be931a5b3e8888c5488f1767cb0f244f7884c1b"
+      },
+      "records": 4505
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "6c7e2bcef411c9acc7032906943a1dd8ec5903e14f002d1f6233fecb78cf2f4c",
+      "bytes": 940582,
+      "channel": "success",
+      "control": "traj-t001",
+      "host": "white-lion-login",
+      "input_sha256": "6f9e09f46cf18605393a656623e898235b16398555e149bc5709467254770aa1",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "6f9e09f46cf18605393a656623e898235b16398555e149bc5709467254770aa1",
+        "direct": "6f9e09f46cf18605393a656623e898235b16398555e149bc5709467254770aa1"
+      },
+      "records": 1342
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "6c7e2bcef411c9acc7032906943a1dd8ec5903e14f002d1f6233fecb78cf2f4c",
+      "bytes": 20828640,
+      "channel": "filesystem",
+      "control": "traj-t001",
+      "host": "white-lion-login",
+      "input_sha256": "5ad61a709ccd6301eb6bf885b1fffe54ed18e840204ba0db8975d41e2739d30c",
+      "member": "filesystem/filesystem.raw",
+      "output_sha256": {
+        "batched": "5ad61a709ccd6301eb6bf885b1fffe54ed18e840204ba0db8975d41e2739d30c",
+        "direct": "5ad61a709ccd6301eb6bf885b1fffe54ed18e840204ba0db8975d41e2739d30c"
+      },
+      "records": 30995
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "6c7e2bcef411c9acc7032906943a1dd8ec5903e14f002d1f6233fecb78cf2f4c",
+      "bytes": 1478048,
+      "channel": "network-connect",
+      "control": "traj-t001",
+      "host": "white-lion-login",
+      "input_sha256": "26d9fab7cdebd1341876e5d6c32e653a966c04519abe11e2065e7663f745ad1a",
+      "member": "network-connect/events.raw",
+      "output_sha256": {
+        "batched": "26d9fab7cdebd1341876e5d6c32e653a966c04519abe11e2065e7663f745ad1a",
+        "direct": "26d9fab7cdebd1341876e5d6c32e653a966c04519abe11e2065e7663f745ad1a"
+      },
+      "records": 4199
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "6c7e2bcef411c9acc7032906943a1dd8ec5903e14f002d1f6233fecb78cf2f4c",
+      "bytes": 80512,
+      "channel": "network-dns",
+      "control": "traj-t001",
+      "host": "white-lion-login",
+      "input_sha256": "ddee35102e03eccd74e3fd7e3a05dcc8c3d7604944d5e3bdec340d2f0a554685",
+      "member": "network-dns/events.raw",
+      "output_sha256": {
+        "batched": "ddee35102e03eccd74e3fd7e3a05dcc8c3d7604944d5e3bdec340d2f0a554685",
+        "direct": "ddee35102e03eccd74e3fd7e3a05dcc8c3d7604944d5e3bdec340d2f0a554685"
+      },
+      "records": 68
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "6c7e2bcef411c9acc7032906943a1dd8ec5903e14f002d1f6233fecb78cf2f4c",
+      "bytes": 15787552,
+      "channel": "network-transfer",
+      "control": "traj-t001",
+      "host": "white-lion-login",
+      "input_sha256": "93599bbe2a6f74ab44249938b6d56bba1d8ecfb97c606d20125df93d41895073",
+      "member": "network-transfer/events.raw",
+      "output_sha256": {
+        "batched": "93599bbe2a6f74ab44249938b6d56bba1d8ecfb97c606d20125df93d41895073",
+        "direct": "93599bbe2a6f74ab44249938b6d56bba1d8ecfb97c606d20125df93d41895073"
+      },
+      "records": 44851
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "42c2586f1d21942b875c5407761d1b17ecbbb59e7b089dc6bcd4ee072bff9fb0",
+      "bytes": 2016865,
+      "channel": "process",
+      "control": "traj-t001",
+      "host": "white-lion-node4",
+      "input_sha256": "989e6de2bd56dc499d60138d75c607b073b8b5bbfcf2c439b8c13fb0209ec982",
+      "member": "process/events.jsonl",
+      "output_sha256": {
+        "batched": "989e6de2bd56dc499d60138d75c607b073b8b5bbfcf2c439b8c13fb0209ec982",
+        "direct": "989e6de2bd56dc499d60138d75c607b073b8b5bbfcf2c439b8c13fb0209ec982"
+      },
+      "records": 4051
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "42c2586f1d21942b875c5407761d1b17ecbbb59e7b089dc6bcd4ee072bff9fb0",
+      "bytes": 498147,
+      "channel": "success",
+      "control": "traj-t001",
+      "host": "white-lion-node4",
+      "input_sha256": "5c3301de5bbd0994a558d114e5179dd1fa1b668a8e27c1525de6a64ee43015c1",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "5c3301de5bbd0994a558d114e5179dd1fa1b668a8e27c1525de6a64ee43015c1",
+        "direct": "5c3301de5bbd0994a558d114e5179dd1fa1b668a8e27c1525de6a64ee43015c1"
+      },
+      "records": 595
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "42c2586f1d21942b875c5407761d1b17ecbbb59e7b089dc6bcd4ee072bff9fb0",
+      "bytes": 23084544,
+      "channel": "filesystem",
+      "control": "traj-t001",
+      "host": "white-lion-node4",
+      "input_sha256": "c852f5402e7940f7afeedf4ae6783677d13928ec80296322d6d3888439c72456",
+      "member": "filesystem/filesystem.raw",
+      "output_sha256": {
+        "batched": "c852f5402e7940f7afeedf4ae6783677d13928ec80296322d6d3888439c72456",
+        "direct": "c852f5402e7940f7afeedf4ae6783677d13928ec80296322d6d3888439c72456"
+      },
+      "records": 34352
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "42c2586f1d21942b875c5407761d1b17ecbbb59e7b089dc6bcd4ee072bff9fb0",
+      "bytes": 511808,
+      "channel": "network-connect",
+      "control": "traj-t001",
+      "host": "white-lion-node4",
+      "input_sha256": "220f706595cba70822ddc8165e20bb5cfdafa7f8cf72c512c5eec669638ebafc",
+      "member": "network-connect/events.raw",
+      "output_sha256": {
+        "batched": "220f706595cba70822ddc8165e20bb5cfdafa7f8cf72c512c5eec669638ebafc",
+        "direct": "220f706595cba70822ddc8165e20bb5cfdafa7f8cf72c512c5eec669638ebafc"
+      },
+      "records": 1454
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "42c2586f1d21942b875c5407761d1b17ecbbb59e7b089dc6bcd4ee072bff9fb0",
+      "bytes": 18944,
+      "channel": "network-dns",
+      "control": "traj-t001",
+      "host": "white-lion-node4",
+      "input_sha256": "3045af0897389ecb9503b32ed3ab9da6655dad360533935be4c283eda47d9088",
+      "member": "network-dns/events.raw",
+      "output_sha256": {
+        "batched": "3045af0897389ecb9503b32ed3ab9da6655dad360533935be4c283eda47d9088",
+        "direct": "3045af0897389ecb9503b32ed3ab9da6655dad360533935be4c283eda47d9088"
+      },
+      "records": 16
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "42c2586f1d21942b875c5407761d1b17ecbbb59e7b089dc6bcd4ee072bff9fb0",
+      "bytes": 20291392,
+      "channel": "network-transfer",
+      "control": "traj-t001",
+      "host": "white-lion-node4",
+      "input_sha256": "262b7f1351921bb32281b15bdff4375c5d89b3c88ff9de4376b950e9bba868e8",
+      "member": "network-transfer/events.raw",
+      "output_sha256": {
+        "batched": "262b7f1351921bb32281b15bdff4375c5d89b3c88ff9de4376b950e9bba868e8",
+        "direct": "262b7f1351921bb32281b15bdff4375c5d89b3c88ff9de4376b950e9bba868e8"
+      },
+      "records": 57646
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "9876168519a830bd1092405974132d2b8d9c61239e07d630fecbe965f0119809",
+      "bytes": 1775272,
+      "channel": "process",
+      "control": "traj-t001",
+      "host": "white-lion-node5",
+      "input_sha256": "9221e4021e5e1b9757add91b844d7178598a44964b1321790a2f64098121c547",
+      "member": "process/events.jsonl",
+      "output_sha256": {
+        "batched": "9221e4021e5e1b9757add91b844d7178598a44964b1321790a2f64098121c547",
+        "direct": "9221e4021e5e1b9757add91b844d7178598a44964b1321790a2f64098121c547"
+      },
+      "records": 3562
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "9876168519a830bd1092405974132d2b8d9c61239e07d630fecbe965f0119809",
+      "bytes": 464472,
+      "channel": "success",
+      "control": "traj-t001",
+      "host": "white-lion-node5",
+      "input_sha256": "c5fd89d58e3ff2c14ec74cd38011e327208a753a3c3b6265167876ded54b097b",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "c5fd89d58e3ff2c14ec74cd38011e327208a753a3c3b6265167876ded54b097b",
+        "direct": "c5fd89d58e3ff2c14ec74cd38011e327208a753a3c3b6265167876ded54b097b"
+      },
+      "records": 578
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "9876168519a830bd1092405974132d2b8d9c61239e07d630fecbe965f0119809",
+      "bytes": 20652576,
+      "channel": "filesystem",
+      "control": "traj-t001",
+      "host": "white-lion-node5",
+      "input_sha256": "6a2746a2fcb877642dc65c165ce82c533d6b9bd13f70768cdda18d676527a081",
+      "member": "filesystem/filesystem.raw",
+      "output_sha256": {
+        "batched": "6a2746a2fcb877642dc65c165ce82c533d6b9bd13f70768cdda18d676527a081",
+        "direct": "6a2746a2fcb877642dc65c165ce82c533d6b9bd13f70768cdda18d676527a081"
+      },
+      "records": 30733
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "9876168519a830bd1092405974132d2b8d9c61239e07d630fecbe965f0119809",
+      "bytes": 371008,
+      "channel": "network-connect",
+      "control": "traj-t001",
+      "host": "white-lion-node5",
+      "input_sha256": "56a5bf860942cab47d7fd0ba47395bb6ebefd63842a271ceacf63e5ffd725714",
+      "member": "network-connect/events.raw",
+      "output_sha256": {
+        "batched": "56a5bf860942cab47d7fd0ba47395bb6ebefd63842a271ceacf63e5ffd725714",
+        "direct": "56a5bf860942cab47d7fd0ba47395bb6ebefd63842a271ceacf63e5ffd725714"
+      },
+      "records": 1054
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "9876168519a830bd1092405974132d2b8d9c61239e07d630fecbe965f0119809",
+      "bytes": 18944,
+      "channel": "network-dns",
+      "control": "traj-t001",
+      "host": "white-lion-node5",
+      "input_sha256": "a089b67ae0a638edbf552a436b9cd1269a207c1f80259e9599e2a79852a120e3",
+      "member": "network-dns/events.raw",
+      "output_sha256": {
+        "batched": "a089b67ae0a638edbf552a436b9cd1269a207c1f80259e9599e2a79852a120e3",
+        "direct": "a089b67ae0a638edbf552a436b9cd1269a207c1f80259e9599e2a79852a120e3"
+      },
+      "records": 16
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "9876168519a830bd1092405974132d2b8d9c61239e07d630fecbe965f0119809",
+      "bytes": 19152672,
+      "channel": "network-transfer",
+      "control": "traj-t001",
+      "host": "white-lion-node5",
+      "input_sha256": "b78fbf28d795c91ea0276de3813e321b7be89956b15123988d0bde02ca674557",
+      "member": "network-transfer/events.raw",
+      "output_sha256": {
+        "batched": "b78fbf28d795c91ea0276de3813e321b7be89956b15123988d0bde02ca674557",
+        "direct": "b78fbf28d795c91ea0276de3813e321b7be89956b15123988d0bde02ca674557"
+      },
+      "records": 54411
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "1e7340177ed6e7efa9c20d1766956a56fb5530f9a01784745290c644bd730585",
+      "bytes": 1749719,
+      "channel": "process",
+      "control": "traj-t001",
+      "host": "white-lion-node6",
+      "input_sha256": "2f9fc6889d9c5b877a6f28b3d071782be33970622e14bf9a11f090a521839e9d",
+      "member": "process/events.jsonl",
+      "output_sha256": {
+        "batched": "2f9fc6889d9c5b877a6f28b3d071782be33970622e14bf9a11f090a521839e9d",
+        "direct": "2f9fc6889d9c5b877a6f28b3d071782be33970622e14bf9a11f090a521839e9d"
+      },
+      "records": 3510
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "1e7340177ed6e7efa9c20d1766956a56fb5530f9a01784745290c644bd730585",
+      "bytes": 451733,
+      "channel": "success",
+      "control": "traj-t001",
+      "host": "white-lion-node6",
+      "input_sha256": "7caa86f2d6652877f96e8305be41254cf28911c1a000055f8e559ef97e22b81e",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "7caa86f2d6652877f96e8305be41254cf28911c1a000055f8e559ef97e22b81e",
+        "direct": "7caa86f2d6652877f96e8305be41254cf28911c1a000055f8e559ef97e22b81e"
+      },
+      "records": 560
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "1e7340177ed6e7efa9c20d1766956a56fb5530f9a01784745290c644bd730585",
+      "bytes": 20652576,
+      "channel": "filesystem",
+      "control": "traj-t001",
+      "host": "white-lion-node6",
+      "input_sha256": "6bfd59ec312074e7ea5e13b16569b448337d10a1de902c8e5e39d6a94e89aa63",
+      "member": "filesystem/filesystem.raw",
+      "output_sha256": {
+        "batched": "6bfd59ec312074e7ea5e13b16569b448337d10a1de902c8e5e39d6a94e89aa63",
+        "direct": "6bfd59ec312074e7ea5e13b16569b448337d10a1de902c8e5e39d6a94e89aa63"
+      },
+      "records": 30733
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "1e7340177ed6e7efa9c20d1766956a56fb5530f9a01784745290c644bd730585",
+      "bytes": 375232,
+      "channel": "network-connect",
+      "control": "traj-t001",
+      "host": "white-lion-node6",
+      "input_sha256": "80a597d41cde9c9217c528bf40514a743e9967439623ee999df717e480a5e8a4",
+      "member": "network-connect/events.raw",
+      "output_sha256": {
+        "batched": "80a597d41cde9c9217c528bf40514a743e9967439623ee999df717e480a5e8a4",
+        "direct": "80a597d41cde9c9217c528bf40514a743e9967439623ee999df717e480a5e8a4"
+      },
+      "records": 1066
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "1e7340177ed6e7efa9c20d1766956a56fb5530f9a01784745290c644bd730585",
+      "bytes": 16576,
+      "channel": "network-dns",
+      "control": "traj-t001",
+      "host": "white-lion-node6",
+      "input_sha256": "4386a5885a177aad12e2da9089e70c5969979c8144c6c2df80ac88280e193c8e",
+      "member": "network-dns/events.raw",
+      "output_sha256": {
+        "batched": "4386a5885a177aad12e2da9089e70c5969979c8144c6c2df80ac88280e193c8e",
+        "direct": "4386a5885a177aad12e2da9089e70c5969979c8144c6c2df80ac88280e193c8e"
+      },
+      "records": 14
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "1e7340177ed6e7efa9c20d1766956a56fb5530f9a01784745290c644bd730585",
+      "bytes": 19087552,
+      "channel": "network-transfer",
+      "control": "traj-t001",
+      "host": "white-lion-node6",
+      "input_sha256": "16fdd115ad2f2c7b906c47a7715b044388462e0889d6368cb1374c3e54868446",
+      "member": "network-transfer/events.raw",
+      "output_sha256": {
+        "batched": "16fdd115ad2f2c7b906c47a7715b044388462e0889d6368cb1374c3e54868446",
+        "direct": "16fdd115ad2f2c7b906c47a7715b044388462e0889d6368cb1374c3e54868446"
+      },
+      "records": 54226
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "6d3bca93c8b0808670d35bcc1ae591e182af118cc261424d90085a9d09600d2c",
+      "bytes": 1733479,
+      "channel": "process",
+      "control": "traj-t001",
+      "host": "white-lion-node7",
+      "input_sha256": "7cc40f322678656cc188e41b78566a0e89aff55ec6785e7693463aaad632a4c3",
+      "member": "process/events.jsonl",
+      "output_sha256": {
+        "batched": "7cc40f322678656cc188e41b78566a0e89aff55ec6785e7693463aaad632a4c3",
+        "direct": "7cc40f322678656cc188e41b78566a0e89aff55ec6785e7693463aaad632a4c3"
+      },
+      "records": 3477
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "6d3bca93c8b0808670d35bcc1ae591e182af118cc261424d90085a9d09600d2c",
+      "bytes": 440113,
+      "channel": "success",
+      "control": "traj-t001",
+      "host": "white-lion-node7",
+      "input_sha256": "6a54d288f95203dd57e0128c525202d2d514b171e5b69fafa921dde827db90f2",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "6a54d288f95203dd57e0128c525202d2d514b171e5b69fafa921dde827db90f2",
+        "direct": "6a54d288f95203dd57e0128c525202d2d514b171e5b69fafa921dde827db90f2"
+      },
+      "records": 543
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "6d3bca93c8b0808670d35bcc1ae591e182af118cc261424d90085a9d09600d2c",
+      "bytes": 20642496,
+      "channel": "filesystem",
+      "control": "traj-t001",
+      "host": "white-lion-node7",
+      "input_sha256": "d5b2180380451153400a757d083e10d34f8dd36590ab65d90f393fa42ba9b464",
+      "member": "filesystem/filesystem.raw",
+      "output_sha256": {
+        "batched": "d5b2180380451153400a757d083e10d34f8dd36590ab65d90f393fa42ba9b464",
+        "direct": "d5b2180380451153400a757d083e10d34f8dd36590ab65d90f393fa42ba9b464"
+      },
+      "records": 30718
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "6d3bca93c8b0808670d35bcc1ae591e182af118cc261424d90085a9d09600d2c",
+      "bytes": 366784,
+      "channel": "network-connect",
+      "control": "traj-t001",
+      "host": "white-lion-node7",
+      "input_sha256": "3f9f86688220e5da93dd33f64df679860f376f66ef69f0aff870605cbf2e7002",
+      "member": "network-connect/events.raw",
+      "output_sha256": {
+        "batched": "3f9f86688220e5da93dd33f64df679860f376f66ef69f0aff870605cbf2e7002",
+        "direct": "3f9f86688220e5da93dd33f64df679860f376f66ef69f0aff870605cbf2e7002"
+      },
+      "records": 1042
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "6d3bca93c8b0808670d35bcc1ae591e182af118cc261424d90085a9d09600d2c",
+      "bytes": 18944,
+      "channel": "network-dns",
+      "control": "traj-t001",
+      "host": "white-lion-node7",
+      "input_sha256": "dc5e9329f67bda586c4e92379d55df3c08a01270dc0ceb4ea06c0125effa5726",
+      "member": "network-dns/events.raw",
+      "output_sha256": {
+        "batched": "dc5e9329f67bda586c4e92379d55df3c08a01270dc0ceb4ea06c0125effa5726",
+        "direct": "dc5e9329f67bda586c4e92379d55df3c08a01270dc0ceb4ea06c0125effa5726"
+      },
+      "records": 16
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "6d3bca93c8b0808670d35bcc1ae591e182af118cc261424d90085a9d09600d2c",
+      "bytes": 18832000,
+      "channel": "network-transfer",
+      "control": "traj-t001",
+      "host": "white-lion-node7",
+      "input_sha256": "1dab62ad3d5ae34dd7eb871847b60ee7b13a6953f483e04b705ed934157e8cf3",
+      "member": "network-transfer/events.raw",
+      "output_sha256": {
+        "batched": "1dab62ad3d5ae34dd7eb871847b60ee7b13a6953f483e04b705ed934157e8cf3",
+        "direct": "1dab62ad3d5ae34dd7eb871847b60ee7b13a6953f483e04b705ed934157e8cf3"
+      },
+      "records": 53500
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-isc-s3-e1/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "fa23d4040c475a327880b414d84f849341b6446f045591fa07a69a9357da75fc",
+      "bytes": 1683443,
+      "channel": "success",
+      "control": "isc-s3-e1",
+      "host": "white-lion-login",
+      "input_sha256": "0b54989ae80d199372e45ad2d568dd41fb1e8acd205c8acf2eb3364a9ecd2a39",
+      "member": "success/events.jsonl",
+      "output_sha256": {
+        "batched": "0b54989ae80d199372e45ad2d568dd41fb1e8acd205c8acf2eb3364a9ecd2a39",
+        "direct": "0b54989ae80d199372e45ad2d568dd41fb1e8acd205c8acf2eb3364a9ecd2a39"
+      },
+      "records": 2043
+    }
+  ]
+}

@@ -428,6 +428,17 @@ int main(int argc, char **argv)
         }
         if (!stop_requested) {
             struct timespec remaining = poll_interval;
+#ifdef AMBIT_DELIVERY_BATCH_V01
+            if (collector.writer.delivery.used) {
+                int wait_ms = ambit_delivery_wait(&collector.writer.delivery, 100);
+                long limit = (long)wait_ms * 1000000L;
+                if (remaining.tv_sec || remaining.tv_nsec > limit) {
+                    remaining.tv_sec = 0;
+                    remaining.tv_nsec = limit;
+                }
+            }
+#endif
+
 
             while (
                 nanosleep(&remaining, &remaining) != 0

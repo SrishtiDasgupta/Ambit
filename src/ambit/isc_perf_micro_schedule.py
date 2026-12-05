@@ -16,6 +16,11 @@ def accepted(root: Path, host: str, mode: str) -> bool:
     if not (data / "report.json").is_file() or not (data / "execution.json").is_file():
         return False
     info = json.loads((data / "report.json").read_bytes())
+    if root.name.startswith("isc-p3-"):
+        selected = "full" if mode == "off" else mode
+        manifest = root.parent / f"obs-stage-isc-p3-r3-{selected}-{host}.json"
+        if not manifest.exists() or info["release"] != json.loads(manifest.read_bytes())["release_id"]:
+            return False
     return (info["host"] == host and info["mode"] == mode and "error" not in info
             and info["predecessor_before"] == info["predecessor_after"]
             and json.loads((data / "execution.json").read_bytes()).get("rc") == 0
@@ -23,9 +28,11 @@ def accepted(root: Path, host: str, mode: str) -> bool:
 
 
 def fixed_cells(series: str) -> list[tuple[str, str]]:
-    if series not in {"p0", "p1"}:
+    if series not in {"p0", "p1", "p3"}:
         raise ValueError(f"unknown benchmark series {series}")
     modes = list(SELECTION) if series == "p0" else ["off", "full"]
+    if series == "p3":
+        modes = ["off", "full", "default"]
     return [(host, mode) for host in HOSTS
             for mode in (modes if host == HOSTS[0] else reversed(modes))]
 
@@ -54,4 +61,6 @@ def run(attempt: int, *, series: str = "p0") -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--attempt", required=True, type=int, choices=range(1, 100))
-    run(parser.parse_args().attempt)
+    parser.add_argument("--series", choices=("p0", "p1", "p3"), default="p0")
+    args = parser.parse_args()
+    run(args.attempt, series=args.series)

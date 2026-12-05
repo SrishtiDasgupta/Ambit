@@ -158,6 +158,13 @@ static enum ambit_process_stream_status_v01 write_all(
 )
 {
     size_t offset = 0U;
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    if (ambit_delivery_flush(&writer->delivery, ambit_delivery_fd, &writer->data_fd) < 0) {
+        writer->userspace_write_failures++;
+        writer->state = AMBIT_PROCESS_STREAM_IO_FAILED;
+        return AMBIT_PROCESS_STREAM_IO;
+    }
+#endif
 
     while (offset < length) {
         ssize_t written = write(writer->data_fd, data + offset, length - offset);
@@ -439,7 +446,16 @@ enum ambit_process_stream_status_v01 ambit_process_stream_writer_event_v01(
     );
     if (status != AMBIT_PROCESS_STREAM_OK)
         return status;
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    status = ambit_delivery_append(&writer->delivery, line, line_length, ambit_delivery_fd, &writer->data_fd) == 0
+        ? AMBIT_PROCESS_STREAM_OK : AMBIT_PROCESS_STREAM_IO;
+    if (status != AMBIT_PROCESS_STREAM_OK) {
+        writer->userspace_write_failures++;
+        writer->state = AMBIT_PROCESS_STREAM_IO_FAILED;
+    }
+#else
     status = write_all(writer, line, line_length);
+#endif
     free(line);
     if (status != AMBIT_PROCESS_STREAM_OK)
         return status;
@@ -517,6 +533,9 @@ enum ambit_process_stream_status_v01 ambit_process_stream_writer_finish_v01(
         writer->state = AMBIT_PROCESS_STREAM_IO_FAILED;
         return AMBIT_PROCESS_STREAM_IO;
     }
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    ambit_delivery_report(&writer->delivery);
+#endif
     if (close(writer->data_fd) != 0) {
         writer->data_fd = -1;
         writer->state = AMBIT_PROCESS_STREAM_IO_FAILED;
@@ -575,6 +594,11 @@ enum ambit_process_stream_status_v01 ambit_process_stream_writer_abort_v01(
     )
         return AMBIT_PROCESS_STREAM_STATE;
     if (writer->data_fd >= 0) {
+#ifdef AMBIT_DELIVERY_BATCH_V01
+        if (ambit_delivery_flush(&writer->delivery, ambit_delivery_fd, &writer->data_fd) != 0)
+            failed = 1;
+        ambit_delivery_report(&writer->delivery);
+#endif
         if (!writer->pipe_output && fdatasync(writer->data_fd) != 0)
             failed = 1;
         if (close(writer->data_fd) != 0)

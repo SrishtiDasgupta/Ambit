@@ -330,6 +330,18 @@ def _members(root: Path, uid: int) -> list[Path]:
     return paths
 
 
+def _await_native_exec(process: subprocess.Popen, timeout_seconds: int) -> None:
+    # On a single CPU, procfs can still expose our interpreter after Popen
+    # returns. Wait only for this fork/exec transition. The subsequent custody
+    # snapshot checks UID and the actual executable digest independently.
+    deadline = time.monotonic() + timeout_seconds
+    child = Path('/proc') / str(process.pid) / 'exe'
+    while os.path.samefile(child, '/proc/self/exe'):
+        if process.poll() is not None or time.monotonic() >= deadline:
+            raise ValueError('native collector did not complete exec')
+        time.sleep(0.001)
+
+
 def run_passive_node_capture(
     profile: dict[str, object], destination: Path, *, session_id: str, trusted_uid: int = 0,
     stop_requested: Callable[[], bool] = lambda: False,
@@ -506,6 +518,7 @@ def run_passive_node_capture(
                     role, prefix = _NETWORK[name]
                     config = network_configuration(profile, binding)
                     if platform_fixture is None:
+                        _await_native_exec(handles[name], profile['readiness_timeout_seconds'])
                         context = DynamicNetworkLinuxSystem(cluster_name=profile['cluster_name']).context(
                             NetworkHandle(role, handles[name], None, profile[prefix + '_collector_sha256']), config, producer_started)
                     else:
@@ -629,7 +642,8 @@ def run_passive_node_capture(
                 os.fsync(fd)
             finally:
                 os.close(fd)
-            stdout = _file(destination / 'filesystem/collector.stdout', trusted_uid, maximum=1048576, read=True)
+            stdout = _file(destination / 'filesystem/collector.stdout', trusted_uid, maximum=1048576,
+                           read=True, allow_empty=recording_policy['filesystem_output_mode'] == 'synchronous-v0.1')
             if recording_policy['filesystem_output_mode'] == 'native-async-v0.1':
                 native_terminal = _file(destination / 'filesystem/collector-terminal.json', trusted_uid,
                     maximum=1048576, read=True)

@@ -73,27 +73,80 @@ def bpf_state(pids: dict, bpftool: str) -> dict:
     return result
 
 
-def block(root: Path, group: Path, arm: Path, affinity: list[int], bpftool: str) -> None:
+def _start_ticks(pid: int) -> int | None:
+    try:
+        # A zombie has no running executable. The session owner can reap it
+        # while a diagnostic snapshot is in progress.
+        stat = (Path("/proc") / str(pid) / "stat").read_text().rsplit(") ", 1)[1].split()
+        return None if stat[0] in ("Z", "X") else int(stat[19])
+    except (FileNotFoundError, ProcessLookupError):
+        return None
+
+
+def live_snapshot(pids: dict, starts: dict, bpftool: str) -> tuple[dict, dict]:
+    def surviving(candidates):
+        return {r: pid for r, pid in candidates.items() if starts[r] is not None and _start_ticks(pid) == starts[r]}
+    live = surviving(pids)
+    while live:
+        try:
+            metrics = {r: proc_metrics(pid) for r, pid in live.items()}
+            native = bpf_state(live, bpftool)
+        except (OSError, ValueError, KeyError, StopIteration, subprocess.CalledProcessError):
+            remaining = surviving(live)
+            if live == remaining:
+                raise
+            live = remaining
+            continue
+        remaining = surviving(live)
+        return ({r: native[r] for r in remaining}, {r: metrics[r] for r in remaining})
+    return {}, {}
+
+
+def block(root: Path, group: Path, arm: Path, affinity: list[int], bpftool: str,
+          offered_rate: int | None = None) -> None:
     pids = json.loads((arm / "pids.json").read_bytes())
+    lifetimes = arm / "lifetimes.json"
+    starts = json.loads(lifetimes.read_bytes()) if lifetimes.exists() else None
+    def snapshot():
+        if starts is not None:
+            return live_snapshot(pids, starts, bpftool)
+        return bpf_state(pids, bpftool) if pids else {}, {n:proc_metrics(pid) for n,pid in pids.items()}
     account = pwd.getpwnam("user_srishti")
     def child_setup():
         (group / "cgroup.procs").write_text(str(os.getpid()))
         os.sched_setaffinity(0, affinity)
+        if sorted(os.sched_getaffinity(0)) != affinity:
+            raise ValueError("workload CPU placement differs")
         os.initgroups(account.pw_name, account.pw_gid)
         os.setgid(account.pw_gid)
         os.setuid(account.pw_uid)
-    for mode in MODES:
+    modes = MODES if offered_rate is None else ("rate",)
+    single = root / "single-workload.json"
+    if single.exists():
+        name = json.loads(single.read_bytes())
+        if offered_rate is not None or name not in MODES or not root.name.startswith("ambit-p3-s-"):
+            raise ValueError("invalid supplemental workload")
+        modes = (name,)
+    for mode in modes:
         path = arm / (mode + ".json")
         if not START <= time.time() < STOP - 600:
             raise TimeoutError("window closed to new benchmark cells")
-        before_bpf = bpf_state(pids, bpftool) if pids else {}
-        before = {name: proc_metrics(pid) for name, pid in pids.items()}
+        before_bpf, before = snapshot()
         start = time.monotonic_ns()
-        proc = subprocess.run([root / "bench", mode, "100000", "1000"], cwd="/tmp", env={"LC_ALL": "C"},
+        args = [mode, "100000", "1000"] if offered_rate is None else [str(offered_rate), "5000"]
+        proc = subprocess.run([root / "bench", *args], cwd="/tmp", env={"LC_ALL": "C"},
                               preexec_fn=child_setup, capture_output=True, timeout=min(600, STOP-time.time()-180))
         end = time.monotonic_ns()
-        after = {name: proc_metrics(pid) for name, pid in pids.items()}
-        after_bpf = bpf_state(pids, bpftool) if pids else {}
+        after_bpf, after = snapshot()
+        if offered_rate is not None:
+            bins = json.loads(proc.stdout) if proc.returncode == 0 else []
+            save(path, dict(offered_round_trips_per_second=offered_rate, bins=bins,
+                            bpf_before=before_bpf, bpf_after=after_bpf, rc=proc.returncode,
+                            stderr=proc.stderr.decode(errors="replace")))
+            if proc.returncode or len(bins) != 3 or any(
+                    b["elapsed_ns"] < 5_000_000_000 or b["round_trips"] <= 0 for b in bins):
+                raise ValueError("incomplete rate workload")
+            continue
         rows = [json.loads(line) for line in proc.stdout.splitlines()]
         save(path, dict(mode=mode, start_ns=start, end_ns=end, operations=rows,
                         collector_before=before, collector_after=after, bpf_before=before_bpf,
@@ -104,7 +157,7 @@ def block(root: Path, group: Path, arm: Path, affinity: list[int], bpftool: str)
             raise ValueError("benchmark count differs")
 
 
-def run(root: Path, variant: str, host: str, bpftool: str) -> None:
+def run(root: Path, variant: str, host: str, bpftool: str, offered_rate: int | None = None) -> None:
     if (os.geteuid() != 0 or host != os.uname().nodename or host not in HOSTS or
             not START <= time.time() < STOP - 600):
         raise ValueError("benchmark host, identity or window differs")
@@ -122,13 +175,20 @@ def run(root: Path, variant: str, host: str, bpftool: str) -> None:
     if verify_release(installed) != baseline or verify_release(release_dir) != selected:
         raise ValueError("Stage D manifest differs")
     profile = selected["capture_profile"]
-    if (profile.get("source_selection") != SELECTION[variant] or
+    delivery = root.name.startswith("ambit-p3-")
+    selection = "benchmark-minus-transfer-v1" if delivery and variant == "default" else SELECTION[variant]
+    if (profile.get("source_selection") != selection or
             any(base_pin != selected["artifacts"][role] for role, base_pin in baseline["artifacts"].items()
                 if role != "runtime.pyz")):
         raise ValueError("benchmark sensor bytes or source set differs")
     arm = root / variant
     arm.mkdir(mode=0o700)
     original_affinity = sorted(os.sched_getaffinity(0))
+    app_cpus = [0] if delivery else original_affinity
+    reserved = profile.get("recording_policy", {}).get("cpu_affinity", [])
+    if delivery and (reserved != ([15] if host == HOSTS[0] else [1]) or
+                     not set(app_cpus + reserved) <= set(original_affinity) or set(app_cpus) & set(reserved)):
+        raise ValueError("P3 placement differs")
     session = f"{root.name}-{variant}"
     group = Path(profile["filesystem_capture_cgroup"]) / session
     active_hook = Path("/etc/slurm/plugstack.conf")
@@ -143,15 +203,26 @@ def run(root: Path, variant: str, host: str, bpftool: str) -> None:
         pids = binding["collector_pids"]
         if set(pids) != (set() if variant == "off" else set(capture_channels(profile))):
             raise ValueError("live collector set differs from planned arm")
+        if delivery:
+            starts = {role:_start_ticks(pid) for role,pid in pids.items()}
+            if any(v is None for v in starts.values()):
+                raise ValueError("collector exited before readiness")
+            save(arm / "lifetimes.json", starts)
+            thread_masks = {role: {t.name: sorted(os.sched_getaffinity(int(t.name)))
+                                   for t in (Path("/proc") / str(pid) / "task").iterdir()} for role, pid in pids.items()}
+            if any(mask != reserved for threads in thread_masks.values() for mask in threads.values()):
+                raise ValueError("live collector CPU placement differs from the release")
+            save(arm / "placement.json", dict(collector_threads=thread_masks, workload=app_cpus, observer=reserved))
         save(arm / "pids.json", pids)
         proc = subprocess.Popen([sys.executable, "-I", "-S", "-B", __file__, "block", str(root),
-                                 str(group), str(arm), json.dumps(original_affinity), bpftool],
+                                 str(group), str(arm), json.dumps(app_cpus), bpftool,
+                                 *([] if offered_rate is None else [str(offered_rate)])],
                                 start_new_session=True)
     report = dict(host=host, mode=variant, base_release=baseline["release_id"], release=selected["release_id"],
                   artifacts=selected["artifacts"],
                   runtime_sha256=digest(runtime), profile=profile, workload_uid=pwd.getpwnam("user_srishti").pw_uid,
                   workload_sha256=digest(root / "bench"), workload_source_sha256=digest(root / "bench.c"),
-                  workload_affinity=original_affinity, workload_cgroup=str(group), tick_hz=os.sysconf("SC_CLK_TCK"),
+                  workload_affinity=app_cpus, workload_cgroup=str(group), tick_hz=os.sysconf("SC_CLK_TCK"),
                   boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(), kernel=os.uname().release)
     try:
         if variant == "off":
@@ -192,8 +263,8 @@ if __name__ == "__main__":
         print(json.dumps(dict(metrics=metrics, bpf=bpf, host=os.uname().nodename,
                               tick_hz=os.sysconf("SC_CLK_TCK"), monotonic_ns=time.monotonic_ns())))
     elif sys.argv[1] == "block":
-        _, _, work, scope, out, cpus, tool = sys.argv
-        block(Path(work), Path(scope), Path(out), json.loads(cpus), tool)
+        _, _, work, scope, out, cpus, tool, *rate = sys.argv
+        block(Path(work), Path(scope), Path(out), json.loads(cpus), tool, int(rate[0]) if rate else None)
     else:
-        _, _, work, mode, host_name, tool = sys.argv
-        run(Path(work), mode, host_name, tool)
+        _, _, work, mode, host_name, tool, *rate = sys.argv
+        run(Path(work), mode, host_name, tool, int(rate[0]) if rate else None)

@@ -1,6 +1,10 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "../collector_record_output_v01.h"
+#ifdef AMBIT_DELIVERY_BATCH_V01
+#include "../collector_delivery_batch_v01.h"
+#endif
+
 
 #include <bpf/bpf.h>
 #include <bpf/libbpf.h>
@@ -19,6 +23,10 @@
 #include "network_dns_dynamic_abi_v02.h"
 
 struct capture {
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    struct ambit_delivery_batch_v01 delivery;
+#endif
+
     int descriptor;
     uint64_t received, rejected, written, write_failures;
 };
@@ -77,7 +85,11 @@ static int receive_record(void *context, void *data, size_t size)
         capture->rejected++;
         return 0;
     }
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    if (ambit_delivery_append(&capture->delivery, data, size, ambit_delivery_fd, &capture->descriptor) != 0) {
+#else
     if (write_all(capture->descriptor, data, size) != 0) {
+#endif
         capture->write_failures++;
         stopping = 1;
     } else
@@ -257,7 +269,13 @@ int main(int argc, char **argv)
         || write_all((int)ready, "1", 1) != 0 || close((int)ready) != 0)
         goto cleanup;
     while (!stopping) {
+#ifdef AMBIT_DELIVERY_BATCH_V01
+        int result = ring_buffer__poll(ring, ambit_delivery_wait(&capture.delivery, 25));
+        if (ambit_delivery_tick(&capture.delivery, ambit_delivery_fd, &capture.descriptor) != 0)
+            stopping = 1;
+#else
         int result = ring_buffer__poll(ring, 25);
+#endif
         if (result < 0 && result != -EINTR)
             goto cleanup;
     }
@@ -274,6 +292,12 @@ int main(int argc, char **argv)
         if (result == 0)
             break;
     }
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    if (ambit_delivery_flush(&capture.delivery, ambit_delivery_fd, &capture.descriptor) < 0)
+        capture.write_failures = capture.write_failures ? capture.write_failures : 1U;
+    capture.written = capture.delivery.written / sizeof(struct ambit_dns2_record);
+    ambit_delivery_report(&capture.delivery);
+#endif
     if (ambit_record_output_sync_v01(capture.descriptor, record_output_fd != 0) != 0
         || sum_counts(counters_fd, &counter) != 0
         || pending_count(bpf_object__find_map_fd_by_name(object, "dns2_pending"), &queries) != 0

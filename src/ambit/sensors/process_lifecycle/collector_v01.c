@@ -356,9 +356,19 @@ enum ambit_process_collector_status_v01 ambit_process_collector_poll_v01(
         return AMBIT_PROCESS_COLLECTOR_STATE;
     if (timeout_milliseconds < 0)
         return AMBIT_PROCESS_COLLECTOR_CONFIGURATION;
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    timeout_milliseconds = ambit_delivery_wait(&collector->writer.delivery, timeout_milliseconds);
+#endif
     runtime_status = collector->runtime_ops->poll(
         &collector->runtime, timeout_milliseconds
     );
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    if (ambit_delivery_tick(&collector->writer.delivery, ambit_delivery_fd, &collector->writer.data_fd) != 0) {
+        collector->writer.userspace_write_failures++;
+        abort_collector(collector, 1);
+        return AMBIT_PROCESS_COLLECTOR_STREAM;
+    }
+#endif
     if (runtime_status == AMBIT_PROCESS_BPF_RUNTIME_OK)
         return AMBIT_PROCESS_COLLECTOR_OK;
     if (collector->callback_failure == AMBIT_PROCESS_COLLECTOR_DECODE)

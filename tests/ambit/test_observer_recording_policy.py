@@ -186,3 +186,14 @@ def test_wrong_live_cpu_allowance_fails_before_creating_output(tmp_path):
         run_fixture_capture(value, tmp_path / 'never-created', session_id='wrong-cpu-policy',
             trusted_uid=os.geteuid())
     assert not (tmp_path / 'never-created').exists()
+
+
+def test_synchronous_filesystem_clean_closure_without_async_queue_line(tmp_path):
+    value = executable_sources(tmp_path)
+    value['recording_policy'] = dict(policy(), filesystem_output_mode='synchronous-v0.1',
+                                     filesystem_prefetch_bytes=16777216)
+    ready = []
+    result = run_fixture_capture(value, tmp_path / 'out', session_id='sync-policy-fixture',
+        trusted_uid=os.geteuid(), on_ready=ready.append, stop_requested=lambda: bool(ready))
+    assert (tmp_path / 'out/filesystem/collector.stdout').read_bytes() == b''
+    assert result['capture_lifecycle_complete'], result['errors']

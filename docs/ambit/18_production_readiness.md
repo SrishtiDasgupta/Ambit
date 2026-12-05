@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## P3 delivery qualification, 5 December 2026
+
+The P3 candidate requires matching native and delivery terminals before a throughput trial qualifies as loss-free. On fifteen numbered compute nodes Slurm offers both available guest CPUs. Reserving one changes the placement of the fixed eight-rank routes. The approved E1 kernel release and the transfer v0.3 source remain the basis of the delivery evaluation. [Qualification design](../../review/isc27_v4/stage_p/p3_delivery/design.md)
+
 ## Stage P E1 write-return qualification, 5 December 2026
 
 On login and nodes 4–7, the candidate matched 160 first stdout writes and 165 successful execs against the Stage D userspace witness. The live controls resolved all five jobs independently, including 15324 and 15325 from the same session and second. All six source terminals were clean on all five hosts. These controls qualify E1 submission attribution on this release. Application slowdown and capture health under stress have separate measurements. [Native witness](../../review/isc27_v4/stage_p/p1_quickfix/native_qualification.json) · [Live controls](../../review/isc27_v4/stage_p/p1_quickfix/e1_live_qualification.json)

@@ -467,3 +467,19 @@ def test_permission_producer_cannot_be_added_to_the_closed_passive_profile(tmp_p
     config['executable_handoff_collector'] = '/opt/permission-producer'
     with pytest.raises(ValueError, match='schema'):
         decode_capture_profile((json.dumps(config, sort_keys=True, separators=(',', ':')) + '\n').encode())
+
+
+def test_network_context_waits_for_child_exec_without_consuming_the_ready_pipe(monkeypatch):
+    from src.ambit.slurm_observer_capture import _await_native_exec
+    from types import SimpleNamespace
+    sampled = []
+    transitions = iter((True, True, False))
+    def samefile(child, parent):
+        sampled.append((str(child), str(parent)))
+        return next(transitions)
+    monkeypatch.setattr(os.path, 'samefile', samefile)
+    _await_native_exec(SimpleNamespace(pid=1234, poll=lambda: None), 1)
+    assert sampled == [('/proc/1234/exe', '/proc/self/exe')] * 3
+    monkeypatch.setattr(os.path, 'samefile', lambda *_: True)
+    with pytest.raises(ValueError, match='exec'):
+        _await_native_exec(SimpleNamespace(pid=1234, poll=lambda: 1), 1)

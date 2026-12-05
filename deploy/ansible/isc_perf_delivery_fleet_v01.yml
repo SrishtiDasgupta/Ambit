@@ -1,0 +1,56 @@
+---
+- name: Export only the measured node 4 artifacts
+  hosts: white-lion-node4
+  gather_facts: false
+  become: true
+  vars:
+    stage_source: '{{ lookup("file", playbook_dir + "/../../temp/obs-stage-isc-p3-r3-full-white-lion-node4.json") | from_json }}'
+  tasks:
+    - ansible.builtin.tempfile:
+        state: directory
+      register: export_root
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, -c,
+               '{{ lookup("file", playbook_dir + "/../../src/ambit/isc_perf_delivery_fleet.py", rstrip=false) }}',
+               package, '{{ stage_source | to_json }}', '{{ export_root.path }}/candidate.tar.gz']
+        expand_argument_vars: false
+    - ansible.builtin.fetch:
+        src: '{{ export_root.path }}/candidate.tar.gz'
+        dest: '{{ playbook_dir }}/../../temp/isc-p3-fleet/candidate.tar.gz'
+        flat: true
+
+- name: Stage inactive profiles using the measured binaries on each numbered compute host
+  hosts: compute
+  gather_facts: false
+  become: true
+  vars:
+    stage_source: '{{ lookup("file", playbook_dir + "/../../temp/obs-stage-isc-p3-r3-full-white-lion-node4.json") | from_json }}'
+    topology: '{{ lookup("file", playbook_dir + "/../../temp/isc-p3-inventory/" + inventory_hostname + ".json") | from_json }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname is match('^white-lion-node([1-9]|1[0-6])$')
+          - topology.host == inventory_hostname
+    - ansible.builtin.file:
+        path: /opt/ambit/slurm-observer
+        state: directory
+    - ansible.builtin.tempfile:
+        state: directory
+      register: staging
+    - ansible.builtin.copy:
+        src: '{{ playbook_dir }}/../../temp/isc-p3-fleet/candidate.tar.gz'
+        dest: '{{ staging.path }}/candidate.tar.gz'
+        mode: '0400'
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, -c,
+               '{{ lookup("file", playbook_dir + "/../../src/ambit/isc_perf_delivery_fleet.py", rstrip=false) }}',
+               install, '{{ stage_source | to_json }}', '{{ staging.path }}', '{{ topology.cpus.keys() | map("int") | max }}']
+        expand_argument_vars: false
+      register: output
+    - ansible.builtin.copy:
+        content: '{{ output.stdout | from_json | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/isc-p3-fleet/{{ inventory_hostname }}.json'
+        mode: '0444'
+        force: false
+      delegate_to: localhost
+      become: false

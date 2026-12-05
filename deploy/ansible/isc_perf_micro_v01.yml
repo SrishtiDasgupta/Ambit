@@ -5,7 +5,7 @@
   gather_facts: false
   vars:
     series: '{{ perf_series | default("p0") }}'
-    stage: '{{ "obs-stage-isc-p1-e1" if series == "p1" else "obs-stage-isc-e1-native-001" }}'
+    stage: '{{ "obs-stage-isc-p1-e1" if series == "p1" else ("obs-stage-isc-p3-r3-full" if series == "p3" else "obs-stage-isc-e1-native-001") }}'
     work: '/tmp/ambit-{{ series }}-{{ perf_attempt }}'
     evidence: '{{ playbook_dir }}/../../temp/isc-{{ series }}-{{ perf_attempt }}/{{ inventory_hostname }}'
     mode: '{{ perf_mode }}'
@@ -13,10 +13,10 @@
     - ansible.builtin.assert:
         that:
           - inventory_hostname in ['white-lion-login', 'white-lion-node4']
-          - perf_attempt is match('^[a-z0-9-]{1,14}$')
-          - series in ['p0', 'p1']
+          - perf_attempt is match('^[a-z0-9-]{1,20}$')
+          - series in ['p0', 'p1', 'p3']
           - series != 'p1' or mode in ['off', 'full']
-          - mode in ['off', 'full', 'minus-transfer', 'minus-dns', 'core']
+          - (series == 'p3' and mode in ['off', 'full', 'default']) or (series != 'p3' and mode in ['off', 'full', 'minus-transfer', 'minus-dns', 'core'])
     - name: Require the qualified host release before starting P1 timing
       ansible.builtin.assert:
         that:
@@ -46,10 +46,21 @@
         - {src: '{{ playbook_dir }}/../../src/ambit/isc_perf_probe.py', name: probe.py}
         - {src: '{{ playbook_dir }}/../../temp/{{ stage }}-{{ inventory_hostname }}.json', name: baseline.json}
     - ansible.builtin.copy:
-        src: '{{ playbook_dir }}/../../temp/obs-stage-isc-p0-{{ mode }}-{{ inventory_hostname }}.json'
+        src: '{{ playbook_dir }}/../../temp/obs-stage-isc-{{ "p3-r3" if series == "p3" else series }}-{{ mode }}-{{ inventory_hostname }}.json'
         dest: '{{ work }}/{{ mode }}.json'
         mode: '0444'
       when: mode not in ['off', 'full']
+    - name: Select a single fixed operation family for a supplemental fresh capture
+      when: perf_operation is defined
+      block:
+        - ansible.builtin.assert:
+            that:
+              - series == 'p3' and perf_attempt.startswith('s-')
+              - perf_operation in ['local','pipe','tcp','udp','unix','open','connect','exec']
+        - ansible.builtin.copy:
+            content: '{{ perf_operation | to_json }}'
+            dest: '{{ work }}/single-workload.json'
+            mode: '0444'
     - ansible.builtin.command:
         argv: [/usr/bin/cc, -std=c11, -O2, -Wall, -Wextra, -Werror, -pedantic,
                '{{ work }}/bench.c', -o, '{{ work }}/bench']
@@ -76,6 +87,24 @@
         force: false
       delegate_to: localhost
       become: false
+    - name: Read the two JSONL producer terminals from their sealed final segments
+      ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, -c,
+               '{{ lookup("file", playbook_dir + "/../../src/ambit/isc_perf_delivery_sweep.py", rstrip=false) }}',
+               tails, '{{ work }}/{{ mode }}/report.json']
+        expand_argument_vars: false
+      register: tails
+      when: series == 'p3' and mode != 'off' and run.rc | default(1) == 0
+      failed_when: false
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ tails | to_nice_json }}'
+        dest: '{{ evidence }}/native-tail-extraction.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false
+      when: series == 'p3' and mode != 'off' and run.rc | default(1) == 0
     - ansible.builtin.find:
         paths: '{{ work }}/{{ mode }}'
         recurse: true

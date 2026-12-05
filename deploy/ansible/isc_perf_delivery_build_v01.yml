@@ -1,0 +1,32 @@
+---
+- name: Build userspace delivery collectors on the Stage D login toolchain
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    local: '{{ playbook_dir }}/../../temp/isc-p3-build-{{ delivery_attempt }}/'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - delivery_attempt is match('^[a-z][0-9]{2}$')
+    - ansible.builtin.tempfile:
+        state: directory
+        prefix: ambit-delivery-build.
+      register: build
+    - ansible.builtin.copy:
+        src: '{{ playbook_dir }}/../../temp/isc-p3-source-{{ delivery_attempt }}.tar.gz'
+        dest: '{{ build.path }}/source.tar.gz'
+    - ansible.builtin.shell: |
+        set -eu
+        cd '{{ build.path }}'
+        tar -xzf source.tar.gz
+        chown -R user_srishti .
+        /usr/sbin/runuser -u user_srishti -- /bin/bash scripts/prepare_isc_delivery_v01.sh src/ambit/sensors "$PWD/out"
+        cat out/SHA256SUMS
+    - ansible.builtin.fetch:
+        src: '{{ build.path }}/out/{{ item }}'
+        dest: '{{ local }}{{ item }}'
+        flat: true
+      loop: [process_collector, successful_exec_collector, filesystem_synchronous, filesystem_async,
+             network_connect_shutdown_collector, network_lifecycle_transfer_collector, network_dns_collector, SHA256SUMS]

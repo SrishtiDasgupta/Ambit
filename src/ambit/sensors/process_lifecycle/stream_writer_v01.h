@@ -1,6 +1,9 @@
 #ifndef AMBIT_PROCESS_LIFECYCLE_STREAM_WRITER_V01_H
 #define AMBIT_PROCESS_LIFECYCLE_STREAM_WRITER_V01_H
 
+#ifdef AMBIT_DELIVERY_BATCH_V01
+#include "../collector_delivery_batch_v01.h"
+#endif
 #include "control_jsonl_v01.h"
 #include "event_jsonl_v01.h"
 
@@ -29,6 +32,10 @@ enum ambit_process_stream_state_v01 {
 };
 
 struct ambit_process_stream_writer_v01 {
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    struct ambit_delivery_batch_v01 delivery;
+#endif
+
     int data_fd;
     int directory_fd;
     enum ambit_process_stream_state_v01 state;

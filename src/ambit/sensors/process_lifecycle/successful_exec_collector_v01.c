@@ -1,6 +1,10 @@
 #define _GNU_SOURCE
 
 #include "../collector_record_output_v01.h"
+#ifdef AMBIT_DELIVERY_BATCH_V01
+#include "../collector_delivery_batch_v01.h"
+#endif
+
 
 #include "bpf_load_v01.h"
 #include "json_writer_v01.h"
@@ -59,6 +63,10 @@ struct options {
 };
 
 struct collector {
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    struct ambit_delivery_batch_v01 delivery;
+#endif
+
     const struct options *options;
     struct ambit_process_bpf_load_v01 load;
     struct bpf_link *link;
@@ -478,6 +486,15 @@ static int publish_noreplace(
 }
 
 
+static int append_stream(struct collector *collector, const char *line, size_t length)
+{
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    return ambit_delivery_append(&collector->delivery, line, length, ambit_delivery_fd, &collector->stream_fd);
+#else
+    return write_all(collector->stream_fd, line, length);
+#endif
+}
+
 static int append_context(struct collector *collector)
 {
     char line[AMBIT_SUCCESS_LINE_CAPACITY];
@@ -507,7 +524,10 @@ static int append_context(struct collector *collector)
     );
     if (
         builder.overflow
-        || write_all(collector->stream_fd, line, builder.length) != 0
+        || append_stream(collector, line, builder.length) != 0
+#ifdef AMBIT_DELIVERY_BATCH_V01
+        || ambit_delivery_flush(&collector->delivery, ambit_delivery_fd, &collector->stream_fd) != 0
+#endif
         || ambit_record_output_sync_v01(collector->stream_fd,
             collector->options->record_output_fd != 0) != 0
     )
@@ -627,7 +647,7 @@ static int append_stdout(struct collector *collector, const struct ambit_sbatch_
     append_literal(&builder, ",\"tgid\":");
     append_u64(&builder, record->tgid);
     append_literal(&builder, "},\"record_kind\":\"sbatch_stdout\",\"schema_version\":\"" AMBIT_SUCCESS_SCHEMA "\"}\n");
-    if (builder.overflow || write_all(collector->stream_fd, line, builder.length) != 0) {
+    if (builder.overflow || append_stream(collector, line, builder.length) != 0) {
         collector->callback_failed = 1;
         return 1;
     }
@@ -716,7 +736,7 @@ static int append_observation(
     );
     if (builder.overflow)
         return -1;
-    if (write_all(collector->stream_fd, line, builder.length) != 0)
+    if (append_stream(collector, line, builder.length) != 0)
         return -1;
     collector->observations_written++;
     collector->argv_read_failures += record->argv_status == AMBIT_SUCCESSFUL_EXEC_ARGV_UNAVAILABLE;
@@ -814,7 +834,13 @@ static int start_runtime(struct collector *collector)
             program = bpf_object__find_program_by_name(object, names[index]);
             if (program == NULL)
                 return -1;
+#ifdef AMBIT_DELIVERY_BATCH_V01
+            /* The delivery release uses the qualified Stage D E1 object. */
+            static const char *const probes[] = {"sys_enter", "sys_exit", "sched_process_exit"};
+            collector->stdout_links[index] = bpf_program__attach_raw_tracepoint(program, probes[index]);
+#else
             collector->stdout_links[index] = bpf_program__attach(program);
+#endif
             if (libbpf_get_error(collector->stdout_links[index]) != 0) {
                 collector->stdout_links[index] = NULL;
                 return -1;
@@ -940,7 +966,10 @@ static int append_terminal(
     );
     if (
         builder.overflow
-        || write_all(collector->stream_fd, line, builder.length) != 0
+        || append_stream(collector, line, builder.length) != 0
+#ifdef AMBIT_DELIVERY_BATCH_V01
+        || ambit_delivery_flush(&collector->delivery, ambit_delivery_fd, &collector->stream_fd) != 0
+#endif
         || ambit_record_output_sync_v01(collector->stream_fd,
             collector->options->record_output_fd != 0) != 0
         || (collector->options->record_output_fd == 0 && (publish_noreplace(
@@ -1125,8 +1154,18 @@ int main(int argc, char **argv)
     options.ready_fd = -1;
     while (!stop_requested && !collector.callback_failed) {
         poll_result = ring_buffer__poll(
+#ifdef AMBIT_DELIVERY_BATCH_V01
+            collector.ring, ambit_delivery_wait(&collector.delivery, (int)options.poll_milliseconds)
+#else
             collector.ring, (int)options.poll_milliseconds
+#endif
         );
+#ifdef AMBIT_DELIVERY_BATCH_V01
+        if (ambit_delivery_tick(&collector.delivery, ambit_delivery_fd, &collector.stream_fd) != 0) {
+            collector.userspace_write_failures++;
+            break;
+        }
+#endif
         if (poll_result < 0 && poll_result != -EINTR) {
             collector.runtime_failures++;
             break;
@@ -1151,6 +1190,12 @@ int main(int argc, char **argv)
         exit_code = COLLECTOR_EXIT_ABORTED_TRACE;
         goto done;
     }
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    if (ambit_delivery_flush(&collector.delivery, ambit_delivery_fd, &collector.stream_fd) != 0) {
+        exit_code = COLLECTOR_EXIT_ABORTED_TRACE;
+        goto done;
+    }
+#endif
     error_code = failure_code(&collector, &kernel);
     if (append_terminal(&collector, &kernel, error_code) != 0)
         exit_code = COLLECTOR_EXIT_ABORTED_TRACE;
@@ -1159,6 +1204,11 @@ int main(int argc, char **argv)
             ? COLLECTOR_EXIT_CLEAN : COLLECTOR_EXIT_FAILED_TRACE;
 
 done:
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    if (collector.stream_fd >= 0 && ambit_delivery_flush(&collector.delivery, ambit_delivery_fd, &collector.stream_fd) < 0)
+        exit_code = COLLECTOR_EXIT_ABORTED_TRACE;
+    ambit_delivery_report(&collector.delivery);
+#endif
     release(&collector);
     return exit_code;
 }

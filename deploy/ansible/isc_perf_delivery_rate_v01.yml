@@ -1,0 +1,48 @@
+---
+- name: Measure six independent TCP rates with a fixed delivery profile
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    work: '/tmp/ambit-p3-r-{{ perf_mode }}-{{ perf_attempt }}'
+    evidence: '{{ playbook_dir }}/../../temp/isc-p3-rates/{{ inventory_hostname }}/{{ perf_mode }}-{{ perf_attempt }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname in ['white-lion-login', 'white-lion-node4']
+          - perf_mode in ['off', 'full', 'default']
+          - perf_attempt is match('^[a-z][0-9]{2}$')
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader]
+      register: jobs
+      changed_when: false
+      failed_when: jobs.rc != 0 or jobs.stdout | trim | length != 0
+    - ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0755', '{{ work }}']
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ work }}/{{ item.name }}'
+        mode: '0444'
+      loop:
+        - {src: '{{ playbook_dir }}/../../src/ambit/isc_perf_delivery_rate.c', name: bench.c}
+        - {src: '{{ playbook_dir }}/../../src/ambit/isc_perf_delivery_sweep.py', name: sweep.py}
+        - {src: '{{ playbook_dir }}/../../src/ambit/isc_perf_probe.py', name: probe.py}
+        - {src: '{{ playbook_dir }}/../../src/ambit/isc_perf_bpf.c', name: inventory.c}
+        - {src: '{{ playbook_dir }}/../../temp/obs-stage-isc-p3-r3-full-{{ inventory_hostname }}.json', name: baseline.json}
+        - {src: '{{ playbook_dir }}/../../temp/obs-stage-isc-p3-r3-default-{{ inventory_hostname }}.json', name: default.json}
+    - ansible.builtin.command:
+        argv: [/usr/bin/cc, -std=c11, -O2, -Wall, -Wextra, -Werror, -pedantic, '{{ work }}/bench.c', -o, '{{ work }}/bench']
+    - ansible.builtin.command:
+        argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror, '{{ work }}/inventory.c', -o, '{{ work }}/inventory', -lbpf]
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ work }}/sweep.py', '{{ work }}', '{{ inventory_hostname }}', '{{ perf_mode }}']
+      async: 1600
+      poll: 6
+      register: trial
+      failed_when: false
+    - ansible.builtin.fetch:
+        src: '{{ work }}/results.tar.gz'
+        dest: '{{ evidence }}/results.tar.gz'
+        flat: true
+    - ansible.builtin.assert:
+        that: trial.rc | default(1) == 0

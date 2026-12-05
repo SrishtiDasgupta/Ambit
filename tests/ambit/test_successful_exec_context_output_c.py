@@ -10,8 +10,8 @@ import pytest
 from src.ambit.storage.json_trusted_successful_exec import decode_trusted_successful_exec_record
 
 
-@pytest.fixture(scope='module')
-def context_writer(tmp_path_factory):
+@pytest.fixture(scope='module', params=(False, True), ids=('direct', 'batched'))
+def context_writer(tmp_path_factory, request):
     compiler = shutil.which('cc')
     if compiler is None:
         pytest.skip('C compiler unavailable')
@@ -22,7 +22,9 @@ def context_writer(tmp_path_factory):
     # Compile the actual writer and its real serializer; only kernel startup is absent.
     options = production[production.index('struct options {'):production.index('struct collector {')]
     write_all = production[production.index('static int write_all('):production.index('static int publish_noreplace(')]
-    append_context = production[production.index('static int append_context('):production.index('static int valid_record(')]
+    append_context = production[production.index('static int append_stream('):production.index('static int valid_record(')]
+    if request.param:
+        write_all = ''
     directory = tmp_path_factory.mktemp('successful-exec-context-c')
     source = directory / 'context.c'
     source.write_text(r'''
@@ -40,6 +42,9 @@ static int checked_sync(int descriptor) {
 }
 #define fsync checked_sync
 #include "collector_record_output_v01.h"
+#ifdef AMBIT_DELIVERY_BATCH_V01
+#include "collector_delivery_batch_v01.h"
+#endif
 #include "json_writer_v01.h"
 #include "successful_exec_abi_v01.h"
 #define AMBIT_SUCCESS_LINE_CAPACITY 4096U
@@ -48,6 +53,9 @@ static int checked_sync(int descriptor) {
 struct collector {
     const struct options *options;
     int stream_fd;
+#ifdef AMBIT_DELIVERY_BATCH_V01
+    struct ambit_delivery_batch_v01 delivery;
+#endif
     ambit_success_u64 target_cgroup_id;
 };
 ''' + write_all + append_context + r'''
@@ -77,7 +85,7 @@ int main(int argc, char **argv) {
 ''')
     binary = directory / 'context'
     compiled = subprocess.run([compiler, '-std=c11', '-Wall', '-Wextra', '-Werror', '-pedantic',
-        '-I', str(sensors), '-I', str(lifecycle), str(source),
+        *(['-DAMBIT_DELIVERY_BATCH_V01'] if request.param else []), '-I', str(sensors), '-I', str(lifecycle), str(source),
         str(lifecycle / 'json_writer_v01.c'), '-o', str(binary)],
         capture_output=True, text=True, timeout=30)
     assert compiled.returncode == 0, compiled.stderr

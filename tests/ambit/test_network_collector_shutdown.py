@@ -52,6 +52,7 @@ struct bpf_link { int identity; };
 struct ring_buffer { int identity; };
 struct bpf_object { int identity; };
 struct counters { uint64_t kernel; };
+struct output_state { int unused; };
 static int active,admitting=1,exiting=1,inflight=1,queued=1,submitted=1,polls,clock_ticks;
 static ambit_collector_u64 received;
 static int detach_error=FAULT==1,drain_error=FAULT==2;
@@ -109,6 +110,7 @@ static int aggregate_counters(int fd,struct counters *value) {
 int main(void) {
     int ready_fd=-1,runtime_status=FAULT==3?91:0;
     struct counters counts={0};
+    struct output_state output={0};
     struct bpf_object backing_object={0},*object=&backing_object;
     struct ring_buffer backing_ring={0},*ring=&backing_ring;
     struct bpf_link backing[3]={{1},{2},{3}};

@@ -1,0 +1,48 @@
+---
+- name: Stage diagnostic delivery profiles with immutable Stage D objects
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    local: '{{ playbook_dir }}/../../temp'
+    manifest: '{{ local }}/obs-stage-isc-e1-native-001-{{ inventory_hostname }}.json'
+    pins: '{{ lookup("file", local + "/isc-p3-build-b03/pins-final.json") | from_json }}'
+    collector_pins: '{{ pins[inventory_hostname] }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname in ['white-lion-login','white-lion-node4']
+          - lookup('file', manifest, rstrip=false) | hash('sha256') == pins.baselines[inventory_hostname]
+    - ansible.builtin.tempfile:
+        path: /var/lib/ambit/deployment/slurm-observer
+        state: directory
+        prefix: stage-p3.
+      register: incoming
+    - ansible.builtin.copy:
+        src: '{{ local }}/isc-p3-build-b03/{{ ("filesystem_async" if inventory_hostname == "white-lion-login" else "filesystem_synchronous") if item == "filesystem_collector" else item }}'
+        dest: '{{ incoming.path }}/{{ item }}'
+        mode: '0444'
+      loop: [process_collector, successful_exec_collector, filesystem_collector, network_connect_shutdown_collector, network_dns_collector, network_lifecycle_transfer_collector]
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ incoming.path }}/{{ item.name }}'
+        mode: '0444'
+      loop:
+        - {src: '{{ local }}/isc-p3-runtime-final.pyz', name: runtime.pyz}
+        - {src: '{{ manifest }}', name: baseline.json}
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, -c,
+               '{{ lookup("file", playbook_dir + "/../../src/ambit/isc_perf_delivery_stage.py", rstrip=false) }}',
+               '{{ incoming.path }}', '{{ 15 if inventory_hostname == "white-lion-login" else 1 }}', '{{ collector_pins | to_json }}']
+        expand_argument_vars: false
+      register: variants
+    - ansible.builtin.copy:
+        content: '{{ item.value | to_nice_json }}'
+        dest: '{{ local }}/obs-stage-isc-p3-r3-{{ item.key }}-{{ inventory_hostname }}.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false
+      loop: '{{ (variants.stdout | from_json) | dict2items }}'
+      loop_control:
+        label: '{{ item.key }}'
