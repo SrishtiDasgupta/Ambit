@@ -1,0 +1,27 @@
+{
+  "candidate_built": false,
+  "cluster_runs": 0,
+  "decision": "stop",
+  "existing_wire_bytes": {
+    "v0.3": 352,
+    "v0.4": 400
+  },
+  "fixture": "successful receive; only numeric descriptor changed",
+  "gate": "existing reader uses the descriptor proposed for removal",
+  "observed": [
+    {
+      "byte_count": 12,
+      "operation_id": "record-sha256:11b505fa425b16c3c107b3c5319cd249d4bcdfa406e49c3e6ac057b3da703c73",
+      "raw_locator": "event-sequence:1",
+      "socket_fd": 7,
+      "socket_identity": "linux-socket-sha256:607b1e31c154c135655ebda380ba86f7ddd5f0bca9fa76d573ccc3bb9953dd2c"
+    },
+    {
+      "byte_count": 12,
+      "operation_id": "record-sha256:642ff72957aa549e34875c70b1e013cb012d84cb2e2d1b9252f8b60715d27f64",
+      "raw_locator": "event-sequence:1",
+      "socket_fd": 8,
+      "socket_identity": "linux-socket-sha256:607b1e31c154c135655ebda380ba86f7ddd5f0bca9fa76d573ccc3bb9953dd2c"
+    }
+  ]
+}

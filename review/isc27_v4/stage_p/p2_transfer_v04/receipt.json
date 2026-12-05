@@ -1,0 +1,21 @@
+{
+  "candidate_releases": {},
+  "code_sha256": {
+    "src/ambit/network_operation_normalizer.py": "b440823cbadf5564c1e3cdd07b82935d33f3e147a2bcace255ba5dd3a7fe26e9",
+    "src/ambit/schemas/network_operation_records.py": "57f9c451c6720d538af08d1b7ba83dc6ef28d897697378d3be61b8aa55cdadfb",
+    "src/ambit/sensors/network/network_socket_operation_abi_v03.h": "9b099981abf0ec8829bb72774221afe1dcad1b0095ee701de4bab9cfbc33c1b9",
+    "src/ambit/sensors/network/network_socket_transfer_v03.bpf.c": "5c58926ce9464d415e43b1f55569feb1aae15ecff86c0ca1885a23c0cefaead6",
+    "tests/ambit/test_network_operation_normalizer.py": "2e1d2617f46ebe0f98cc7ef3dc56954ff76088fab32156836a750b2afedd9fcd"
+  },
+  "inputs_sha256": {
+    "CODEX_PROMPT_STAGE_P_PERFORMANCE.md": "45842e6919cb4ba50d9c36c96b5d2ee956539d7866adc9eaeb9b8e7c8ab3bfb9",
+    "docs/ambit/isc_view_questions_v3.json": "8cae0af409436d5071481c5caf749a6f471ca20a25f5a3366b236c4635db30f4",
+    "review/isc27_v4/stage_p/p0_baseline/results.json": "04df20bc8229248ee6c9b1420b3f4675928ecc82b9d178e21edc4afdfe1441a6"
+  },
+  "outputs_sha256": {
+    "design.md": "b568df9826b88ba6cdc3dcde63c0eb6067c8c44b9442e90cbc0feedba1962ea2",
+    "results.json": "63ec28d4d939e7b288eb6ad55c84ecd5b75934be483ef6b44eef7a4db942678b",
+    "summary.md": "0d0fe1a19d98ca2d4acfdb05e97a2b2a6f1ba55454c9f9cef53d5d4bae7f41e2"
+  },
+  "reason": "Reader check failed before deployment"
+}
