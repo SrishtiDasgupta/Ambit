@@ -1,0 +1,104 @@
+{
+  "contract_sha256": "8cae0af409436d5071481c5caf749a6f471ca20a25f5a3366b236c4635db30f4",
+  "evidence_sha256": "c87fbc77ffbaef22343da7054a787a4d3c5981aeb31f6db5beec4111987d4583",
+  "hosts": [
+    "white-lion-login",
+    "white-lion-node1",
+    "white-lion-node2",
+    "white-lion-node3",
+    "white-lion-node4",
+    "white-lion-node5"
+  ],
+  "observer_so_sha256": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+  "ordinary_test_jobs": {
+    "lammps": "15345",
+    "noaa": "15344"
+  },
+  "policy_test_jobs": [
+    "15346",
+    "15347"
+  ],
+  "session": "obs-live-e2-anchor-01",
+  "setup_reservation_released": true,
+  "stage_e_measured_arms_at_check": 0,
+  "verified_saved_originals": {
+    "white-lion-login": {
+      "host": "white-lion-login",
+      "original_sha256": "b8f7ad4738bdc1c7d63b1cf9ee3f8161952ecd5b5b193c1878d397bba314d128",
+      "plugin_sha256": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+      "profile_stack_sha256": {
+        "default": "2b34acb2dcf2f842e946c2929a528117b0fc307b99f22befa96693ad9a8ef2cd",
+        "full": "1cbcf5cb4bbc4ce67e431064419aa9bb55c1b9bc605959623ec72e96814aef4a"
+      },
+      "saved_sha256": "b8f7ad4738bdc1c7d63b1cf9ee3f8161952ecd5b5b193c1878d397bba314d128",
+      "selected_sha256": "2b34acb2dcf2f842e946c2929a528117b0fc307b99f22befa96693ad9a8ef2cd",
+      "session": "obs-live-e2-anchor-01",
+      "state": "selected"
+    },
+    "white-lion-node1": {
+      "host": "white-lion-node1",
+      "original_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+      "plugin_sha256": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+      "profile_stack_sha256": {
+        "default": "e6591af731d7de5654c68740e7ef7a2066d4b2bb6558e9f2eaa568cdecc6478d",
+        "full": "5edf4ca3665e274ffdd63af1a8d1696a9c885923d9bb32fd361553ead2af6b87"
+      },
+      "saved_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+      "selected_sha256": "e6591af731d7de5654c68740e7ef7a2066d4b2bb6558e9f2eaa568cdecc6478d",
+      "session": "obs-live-e2-anchor-01",
+      "state": "selected"
+    },
+    "white-lion-node2": {
+      "host": "white-lion-node2",
+      "original_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+      "plugin_sha256": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+      "profile_stack_sha256": {
+        "default": "a3ad11a64167481d9a94c45a6a1225e8a886240291f8f48295bb128d1a797574",
+        "full": "2bf620c2abd62829b7104ef08f3a65b351a757bb366954f328e005d0d37f3f70"
+      },
+      "saved_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+      "selected_sha256": "a3ad11a64167481d9a94c45a6a1225e8a886240291f8f48295bb128d1a797574",
+      "session": "obs-live-e2-anchor-01",
+      "state": "selected"
+    },
+    "white-lion-node3": {
+      "host": "white-lion-node3",
+      "original_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+      "plugin_sha256": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+      "profile_stack_sha256": {
+        "default": "a797f91717233c05e9b88ac77a370364354718866de1edd2586d6c3245c6a6d4",
+        "full": "944ef8265ec261e02e1dccc9c0278ceb04b04a5fcc3c7e23c1723fdb6d5c79d5"
+      },
+      "saved_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+      "selected_sha256": "a797f91717233c05e9b88ac77a370364354718866de1edd2586d6c3245c6a6d4",
+      "session": "obs-live-e2-anchor-01",
+      "state": "selected"
+    },
+    "white-lion-node4": {
+      "host": "white-lion-node4",
+      "original_sha256": "21517da7ce455883c05b4b10dcd94995117a97bc84c996d4ab05e399bffe8e96",
+      "plugin_sha256": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+      "profile_stack_sha256": {
+        "default": "e75c4899fb1b842d4a2313def2196542b6f126ecb24107be29b4359e61f4d967",
+        "full": "4736af9ec6e23d5ac889b0d9c83e35b77a02792ab197d625ad10c8d706fd60bc"
+      },
+      "saved_sha256": "21517da7ce455883c05b4b10dcd94995117a97bc84c996d4ab05e399bffe8e96",
+      "selected_sha256": "e75c4899fb1b842d4a2313def2196542b6f126ecb24107be29b4359e61f4d967",
+      "session": "obs-live-e2-anchor-01",
+      "state": "selected"
+    },
+    "white-lion-node5": {
+      "host": "white-lion-node5",
+      "original_sha256": "387756330d6425ddf291047b9ac9e5afceda2599b4ecc63cc16f9d06b2736a88",
+      "plugin_sha256": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+      "profile_stack_sha256": {
+        "default": "c2d2e26101edcd4bdc36cb3f11932e54192c9e87bd963d90f857b7aeee6bae19",
+        "full": "17f19498a0bc3c2e3e064571ce0a434a61ad560d94f09f71c7d0cefca2124e14"
+      },
+      "saved_sha256": "387756330d6425ddf291047b9ac9e5afceda2599b4ecc63cc16f9d06b2736a88",
+      "selected_sha256": "c2d2e26101edcd4bdc36cb3f11932e54192c9e87bd963d90f857b7aeee6bae19",
+      "session": "obs-live-e2-anchor-01",
+      "state": "selected"
+    }
+  }
+}

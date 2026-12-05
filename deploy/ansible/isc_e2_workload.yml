@@ -64,7 +64,7 @@
               - route in ['noaa','gr4j','lammps'] and units | int > 0
               - slot is match('^(pilot|arm)-[a-z0-9-]{1,28}$')
         - name: Verify the exact installed scientific package before a qualified or measured slot
-          when: slot.startswith('arm-') or slot.startswith('pilot-qual-')
+          when: member_manifest_sha256 is defined or slot.startswith('arm-') or slot.startswith('pilot-qual-')
           ansible.builtin.command:
             argv:
               - /usr/sbin/runuser

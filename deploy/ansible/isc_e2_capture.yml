@@ -10,7 +10,7 @@
     - ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4','white-lion-node5']
-          - action in ['stage','before','after','start','stop','rollback','baseline','health','sources']
+          - action in ['stage','before','after','start','stop','rollback','baseline','anchor-state','health','sources']
           - session is match('^obs-live-e2-[a-z0-9-]{1,25}$')
           - mode in ['default','full','off']
           - label is match('^[a-z0-9-]{1,55}$')

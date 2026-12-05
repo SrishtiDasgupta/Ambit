@@ -8314,3 +8314,7 @@ The Stage E filesystem writer passed byte replay on NOAA RF914 and LAMMPS T001 a
 ## 2026-12-05 — E2 scientific workload sizing
 
 NOAA, LAMMPS and GR4J passed independent checks with OFF application phases of 236.399, 208.258 and 248.091 seconds on the resized pool. All nine calibration attempts are retained. The final workload sizes and the paired predictions are frozen. Measured profile comparisons still require the site hook decision and fresh Nova layout records. [E2 sizing](../../review/isc27_v4/stage_e/e2_overhead/sizing.md)
+
+## 2026-12-05 — Uniform passive hook on the E2 pool
+
+The operator verified the approved common passive hook on login and nodes 1–5. NOAA and LAMMPS passed with idle collectors. Each compute guest also returned the expected permitted and denied responses for the named archive. Original per-host configurations are available for E2 restoration. [Qualification jobs and receipt](../../review/isc27_v4/stage_e/e2_overhead/hook_qualification/summary.md)

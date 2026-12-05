@@ -11363,3 +11363,7 @@ When a new checkpoint is reached:
 ## 2026-12-05 — Stage E workload sizes frozen
 
 The three E2 scientific controls reached the requested 180–300 second phase on the original Slurm configuration. The workload and forecast freeze precedes every measured arm. The operator checked the installed hooks on login and nodes 1–5 and released the sizing reservation. [Design and site conditions](../../review/isc27_v4/stage_e/e2_overhead/design.md) · [Calibration and predicted added seconds](../../review/isc27_v4/stage_e/e2_overhead/sizing.md)
+
+## 2026-12-05 — E2 hook selection and worker-policy controls
+
+The six E2 guests now use the same passive Slurm hook. Two scientific jobs and two five-guest policy checks completed under the common idle configuration. The setup reservation closed. [Stage E hook qualification](../../review/isc27_v4/stage_e/e2_overhead/hook_qualification/summary.md)

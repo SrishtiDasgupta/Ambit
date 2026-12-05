@@ -180,6 +180,19 @@ def verify_control(row: dict, hosts: dict) -> None:
             raise ValueError('short control lacks lossless delivery, bound submission or a native scientific input')
 
 
+def select_seed(states: dict) -> tuple[str, bool]:
+    if set(states)!=set(HOSTS):
+        raise ValueError('incomplete guest inventory for the common hook')
+    choices={row['state'] for row in states.values()}
+    if choices=={'selected'}:
+        return SEED,False
+    if choices=={'original'}:
+        return SEED,True
+    if choices<={'original','restored'}:
+        return f'obs-live-e2-anchor-{time.time_ns():x}',True
+    raise ValueError('guest hooks disagree about the active Stage E selection')
+
+
 def campaign() -> None:
     work=frozen()
     hosts=specs()
@@ -189,16 +202,24 @@ def campaign() -> None:
     play('capture',dict(action='stage',session=SEED,mode='default',label='deploy'), 'deploy-measured-tools',HOSTS)
     play('reservation',dict(reservation_action='acquire',reservation_minutes=900),'extend-for-e2',HOSTS[:1])
     try:
-        observe('start',SEED,'default','e2-establish-anchor')
-        observe('stop',SEED,'default','e2-idle-anchor')
+        states,_=observe('anchor-state',SEED,'default','e2-hook-state')
+        seed,establish=select_seed(states)
+    except Exception:
+        play('reservation',dict(reservation_action='release'),'e2-reservation-hook-precheck-release',HOSTS[:1])
+        raise
+    try:
+        if establish:
+            observe('start',seed,'default','e2-establish-anchor')
+            observe('stop',seed,'default','e2-idle-anchor')
+        observe('before',seed,'off','e2-check-idle-hook')
         for mode,route,units in [('off','noaa',25000),('default','noaa',25000),('full','lammps',200)]:
             verify_control(measure(route,mode,-1,units,pilot=True),hosts)
         for route in CASES:
             for index,mode in enumerate(abba()):
                 measure(route,mode,index,work['units'][route])
     finally:
-        observe('rollback',SEED,'default','e2-restore-original')
-        observe('baseline',SEED,'default','e2-original-verified')
+        observe('rollback',seed,'default','e2-restore-original')
+        observe('baseline',seed,'default','e2-original-verified')
         play('reservation',dict(reservation_action='release'),'e2-reservation-released',HOSTS[:1])
         (WORK/'layout-requests/stop').touch()
 

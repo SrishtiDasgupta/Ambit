@@ -35,6 +35,16 @@ def ticks():
     return [int(s) for s in Path('/proc/stat').read_text().splitlines()[0].split()[1:]]
 
 
+def anchor_state(current: bytes, candidate: bytes, original: bytes, saved: bytes | None) -> str:
+    if saved is not None and saved != original:
+        raise ValueError('saved rollback target differs from the original preflight')
+    if current == candidate and saved == original:
+        return 'selected'
+    if current == original:
+        return 'original' if saved is None else 'restored'
+    raise ValueError('idle hook lacks a verified rollback target')
+
+
 def processes(binding, change):
     result={}
     for role,ident in binding['collectors'].items():
@@ -90,6 +100,30 @@ def run(op,session,mode):
     def unowned():
         if any(os.path.lexists(OWNER/n) for n in ('s','owner.json')):
             raise ValueError('active observer before OFF or new session')
+    if op=='anchor-state':
+        from session import safe_read
+        from src.ambit.slurm_observer_deployment import read_active_stack, require_optional_stack
+        unowned()
+        current=read_active_stack(STACK,service_directory_owner=(128,128))
+        original=site['before']['stack'].encode()
+        saved_path=ROOT/session/'original-plugstack.conf'
+        saved=safe_read(saved_path) if saved_path.exists() else None
+        state=anchor_state(current,expected,original,saved)
+        if state=='selected':
+            activation=read(ROOT/session/'activated.json')
+            if activation['session_id']!=session or activation['verification']!='optional-hook-selected':
+                raise ValueError('missing matching hook activation')
+        plugin=release['artifacts']['observer.so']
+        profiles={}
+        for profile in ('default','full'):
+            rid=site['staged']['releases']['128-shared-'+profile]
+            verified=verify_release(BASE/rid)
+            profiles[profile]=require_optional_stack(verified['plugstack'].encode(),BASE/rid/'observer.so')
+            if verified['artifacts']['observer.so']!=plugin:
+                raise ValueError('the observer hook differs by profile')
+        return dict(host=host,session=session,state=state,original_sha256=hashlib.sha256(original).hexdigest(),
+                    selected_sha256=hashlib.sha256(current).hexdigest(),saved_sha256=digest(saved_path) if saved is not None else None,
+                    plugin_sha256=plugin,profile_stack_sha256=profiles)
     if op=='start':
         empty()
         unowned()
