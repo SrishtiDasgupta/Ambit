@@ -1,0 +1,59 @@
+{
+    "accounting": [
+        [
+            "15342",
+            "COMPLETED",
+            "0:0",
+            "",
+            "white-lion-node[1-4]",
+            "2026-12-05T16:27:19",
+            "2026-12-05T16:31:17"
+        ],
+        [
+            "15342.batch",
+            "COMPLETED",
+            "0:0",
+            "1",
+            "white-lion-node1",
+            "2026-12-05T16:27:19",
+            "2026-12-05T16:31:17"
+        ],
+        [
+            "15342.0",
+            "COMPLETED",
+            "0:0",
+            "8",
+            "white-lion-node[1-4]",
+            "2026-12-05T16:27:20",
+            "2026-12-05T16:31:17"
+        ]
+    ],
+    "controller_end_ns": 1466195719289175,
+    "hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+    ],
+    "job": "15342",
+    "ranks": 8,
+    "reservation": "ambit-e2-20261205",
+    "route": "noaa",
+    "science": {
+        "body_ns": 236398773098,
+        "checked_ranks": 8,
+        "passed": true,
+        "units_per_rank": 4569000
+    },
+    "slot": "pilot-confirm-noaa-02",
+    "timer": {
+        "end_ns": 15537993832970,
+        "host": "white-lion-node1",
+        "job": "15342",
+        "rc": 0,
+        "start_ns": 15300534880091
+    },
+    "total_begin_ns": 1465778591076999,
+    "total_end_ns": 1466019421854682,
+    "units": 4569000
+}

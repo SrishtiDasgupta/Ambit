@@ -1,0 +1,56 @@
+{
+    "accounting": [
+        [
+            "15343",
+            "COMPLETED",
+            "0:0",
+            "",
+            "white-lion-node1",
+            "2026-12-05T16:34:20",
+            "2026-12-05T16:38:30"
+        ],
+        [
+            "15343.batch",
+            "COMPLETED",
+            "0:0",
+            "1",
+            "white-lion-node1",
+            "2026-12-05T16:34:20",
+            "2026-12-05T16:38:30"
+        ],
+        [
+            "15343.0",
+            "COMPLETED",
+            "0:0",
+            "1",
+            "white-lion-node1",
+            "2026-12-05T16:34:21",
+            "2026-12-05T16:38:30"
+        ]
+    ],
+    "controller_end_ns": 1466466080522929,
+    "hosts": [
+        "white-lion-node1"
+    ],
+    "job": "15343",
+    "ranks": 1,
+    "reservation": "ambit-e2-20261205",
+    "route": "gr4j",
+    "science": {
+        "body_ns": 248090506706,
+        "checked_ranks": 1,
+        "passed": true,
+        "units_per_rank": 32300
+    },
+    "slot": "pilot-confirm-gr4j-02",
+    "timer": {
+        "end_ns": 15970916589115,
+        "host": "white-lion-node1",
+        "job": "15343",
+        "rc": 0,
+        "start_ns": 15721531389623
+    },
+    "total_begin_ns": 1466202119496194,
+    "total_end_ns": 1466452353463012,
+    "units": 32300
+}

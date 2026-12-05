@@ -1,0 +1,65 @@
+{
+  "checked_original_configuration": {
+    "white-lion-login": {
+      "host": "white-lion-login",
+      "restored": true
+    },
+    "white-lion-node1": {
+      "host": "white-lion-node1",
+      "restored": true
+    },
+    "white-lion-node2": {
+      "host": "white-lion-node2",
+      "restored": true
+    },
+    "white-lion-node3": {
+      "host": "white-lion-node3",
+      "restored": true
+    },
+    "white-lion-node4": {
+      "host": "white-lion-node4",
+      "restored": true
+    },
+    "white-lion-node5": {
+      "host": "white-lion-node5",
+      "restored": true
+    }
+  },
+  "frozen_work_sha256": "4185b4268d2bd3bc5117632e10f3c76f627cbf20ec5eb2eb111a8470270ae08f",
+  "measured_e2_arms": 0,
+  "prediction_sha256": "97b730c88c458179c55ee24669f11fbf90e7275bdb21cd13fb267a16d41e6867",
+  "preregistration_commit": "0bf64e16994aa16f4050c0aa7529a99489aab785",
+  "reservation_released": true,
+  "sizing_jobs": [
+    "15343",
+    "15341",
+    "15340",
+    "15342",
+    "15339",
+    "15338",
+    "15336",
+    "15337",
+    "15335"
+  ],
+  "source_sha256": {
+    "pilot-confirm-gr4j-02.json": "07affdd2508ec435458268553750936fc96b703d994377ef514e05cdb9de8b72",
+    "pilot-confirm-gr4j-02.operands.json.gz": "47a4e1e3432167bb9bcb4e6f4691637d89bc9ffe716eb889751547686363e458",
+    "pilot-confirm-gr4j.json": "2e8cd203d4a882a4ebc13fb457a69192884177505342d4feb6123a38dcf9ed94",
+    "pilot-confirm-lammps.json": "628e45236539f9171cadc3ccf7857f35fc1c6cf30979847f5701b104df74890e",
+    "pilot-confirm-lammps.operands.json.gz": "13eae11c8ab6d1db569a79d66e9073951bad57c9c67e4487aa7adfe8a9a147a4",
+    "pilot-confirm-noaa-02.json": "e291c33aae6ca80f2c95a068edf2b59f41060df4ddc7ff9b19bbd3d056682a9d",
+    "pilot-confirm-noaa-02.operands.json.gz": "2cd369ae8b021ff37989ccaf0cdd80525d305d9c0e8ee5e7a4ceee05f5e887d9",
+    "pilot-confirm-noaa.json": "27c02c1f01e3e4d008138262bc4a57a5a27fbf330f8376e7b0626e7567b4e07a",
+    "pilot-gr4j-01.json": "b07a0bc006f5b070d8a27c52710fa34b935d9087d0ad19708eff317e67cb9082",
+    "pilot-lammps-01.json": "cd2233af8d064a18768c93a9418894dcdb12b949a3a5b6107a83548cff617d23",
+    "pilot-lammps-02.json": "ae638091db3f2e167e8ea835440d3305a29dd1be2cb6a16108a4c94382b1642d",
+    "pilot-noaa-01.json": "51f4ed481a826f11a1a7f993371f02a42a4d84cec0782f5d24b767fd6c34960c",
+    "workload-members.sha256.json": "85e245eecb79379d089b88fb3019e553beaf4c1d75de9d614fabbb32a515c56c",
+    "workload-spec.json": "28069cff82d6635ec083c29bfb3281c08cf626d3fd382da15661546b9eb93efa"
+  },
+  "verified_local_and_worker_object_mounts": {
+    "gr4j": 1,
+    "lammps": 8,
+    "noaa": 8
+  }
+}

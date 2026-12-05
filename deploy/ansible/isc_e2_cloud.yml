@@ -1,0 +1,36 @@
+---
+- name: Answer only Stage E Nova layout queries on the Mac
+  hosts: login
+  gather_facts: false
+  become: false
+  vars:
+    observer_cloud_environment:
+      OS_CLOUD: ''
+      OS_AUTH_TYPE: '{{ openstack.os_auth_type | default("password") }}'
+      OS_AUTH_URL: '{{ openstack.os_auth_url }}'
+      OS_PROJECT_NAME: '{{ openstack.os_project_name | default("") }}'
+      OS_PROJECT_ID: '{{ openstack.os_project_id | default("") }}'
+      OS_PROJECT_DOMAIN_NAME: '{{ openstack.os_project_domain_name | default("Default") }}'
+      OS_USER_DOMAIN_NAME: '{{ openstack.os_user_domain_name | default("Default") }}'
+      OS_USERNAME: '{{ openstack.os_username | default("") }}'
+      OS_PASSWORD: '{{ openstack.os_password | default("") }}'
+      OS_APPLICATION_CREDENTIAL_ID: '{{ openstack.os_application_credential_id | default("") }}'
+      OS_APPLICATION_CREDENTIAL_SECRET: '{{ openstack.os_application_credential_secret | default("") }}'
+      OS_REGION_NAME: '{{ openstack.os_region_name | default("") }}'
+      OS_IDENTITY_API_VERSION: '{{ openstack.os_identity_api_version | default("3") }}'
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all == ['white-lion-login']
+    - ansible.builtin.include_vars:
+        file: '{{ openstack_vault_file }}'
+      when: openstack_vault_file is defined
+      no_log: true
+    - name: Query Nova only when a Stage E arm requests a layout
+      ansible.builtin.command:
+        argv: ['/opt/homebrew/bin/python3.11', -I, -S, -B,
+               '{{ playbook_dir }}/../../src/ambit/isc_e2_cloud.py',
+               '{{ playbook_dir }}/../../temp/isc-e2', '{{ lookup("env", "HOME") }}/Library/Python/3.9/bin/openstack']
+      delegate_to: localhost
+      environment: '{{ observer_cloud_environment }}'
+      no_log: true
+      changed_when: false

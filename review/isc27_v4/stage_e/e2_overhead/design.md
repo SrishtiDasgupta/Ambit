@@ -1,0 +1,15 @@
+# Stage E application overhead
+
+DEFAULT is the primary comparison. FULL adds socket transfers. The ON profiles use elevated collector priority, shared CPUs and the 128 MiB filesystem ring. The prediction and order of arms were committed before the first sizing job. Workload sizing uses the original site configuration and ordinary application records. Qualification of the common observer hook and measured application trials are separate steps.
+
+Each NOAA job runs two ranks on each of nodes 1–4. The RF914 login process prepares the two missing dates. Each rank reads its day's object once, computes the original regional result and evaluates a fixed set of smaller spatial regions. An independent prefix-table algorithm checks the number of valid cells and the first two moments of the regional means per block.
+
+LAMMPS runs two ranks on each of nodes 1, 2, 4 and 5. The original T001 per-step and averaged radial distribution checks run before a 55,296-atom integration in the same process. The check of the extended integration verifies elapsed scientific steps, atom count and finite final state. The original histogram provides the stronger numerical reference for the initial 12 steps.
+
+GR4J runs one grouped worker on node1. It reads the E912 station input once and varies the production-store capacity across four-member parameter groups. The independent airGR Fortran implementation checks each member's annual discharge. The baseline group's daily discharges also have a frozen reference.
+
+The application-phase clock measures the slowest scientific worker body or, for LAMMPS, the extended integration loop. The Slurm step and end-to-end clocks are reported separately. Total time starts before input preparation and ends when the login controller observes terminal scheduler accounting. The independent checker runs after that endpoint. A failed scientific check stays attached to its assigned slot. Each ABBA pair uses the immediately adjacent OFF run in its own block. The descriptive uncertainty is the inclusive interquartile range across the paired slowdowns.
+
+The operator samples guest CPU counters before and after each arm, along with effective collector placement, running programs and free disk space. Nova describes the compute host beneath each VM. Two authenticated snapshots bracket the arm, and numeric-step Slurm accounting supplies the guests actually used. The result reports changes or missing observations. Per-channel ring loss, other native failure counters, the writer queue, notice delivery, archive closure and the evidence available for each question are retained separately from the scientific verdict.
+
+The site worker-access policy and Slurm observer use separate hooks. Nodes 1–3 started with the older mandatory AMBIT launch hook. The proposed common measurement configuration temporarily selects the passive AMBIT observer hook on all six guests, checks both the ordinary launch and the worker policy, and restores each original configuration after the campaign. Activation on nodes 1–3 requires the operator's decision about the existing mandatory hook. No measured trial uses the sizing jobs as its OFF partner.

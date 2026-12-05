@@ -1,0 +1,65 @@
+{
+    "accounting": [
+        [
+            "15337",
+            "COMPLETED",
+            "0:0",
+            "",
+            "white-lion-node[1-2,4-5]",
+            "2026-12-05T16:16:21",
+            "2026-12-05T16:16:29"
+        ],
+        [
+            "15337.batch",
+            "COMPLETED",
+            "0:0",
+            "1",
+            "white-lion-node1",
+            "2026-12-05T16:16:21",
+            "2026-12-05T16:16:29"
+        ],
+        [
+            "15337.0",
+            "COMPLETED",
+            "0:0",
+            "8",
+            "white-lion-node[1-2,4-5]",
+            "2026-12-05T16:16:22",
+            "2026-12-05T16:16:29"
+        ]
+    ],
+    "controller_end_ns": 1465131621136968,
+    "hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node4",
+        "white-lion-node5"
+    ],
+    "job": "15337",
+    "ranks": 8,
+    "reservation": "ambit-e2-20261205",
+    "route": "lammps",
+    "science": {
+        "body_ns": 4185120000,
+        "checked_ranks": 8,
+        "final_state": [
+            212.0,
+            55296.0,
+            0.7984018631014828,
+            -4.632084841176128
+        ],
+        "passed": true,
+        "reference_counts_sha256": "bb5b1da8eb776c3850417eb5a31eafef2d127baa8d7a4639bb9d455ab5bd7cac"
+    },
+    "slot": "pilot-lammps-02",
+    "timer": {
+        "end_ns": 14649966027637,
+        "host": "white-lion-node1",
+        "job": "15337",
+        "rc": 0,
+        "start_ns": 14642542965065
+    },
+    "total_begin_ns": 1465123264409421,
+    "total_end_ns": 1465131479879044,
+    "units": 200
+}

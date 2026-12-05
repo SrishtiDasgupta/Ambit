@@ -1,0 +1,46 @@
+---
+- name: Reserve the five approved Stage E compute guests
+  hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - reservation_action in ['acquire','create','extend','release']
+          - reservation_minutes | default(60) | int > 0
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, --format=%i]
+      register: jobs
+      changed_when: false
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, show, reservation, --oneliner]
+      register: prior
+      changed_when: false
+    - ansible.builtin.set_fact:
+        operation: >-
+          {{ ('extend' if 'ReservationName=ambit-e2-20261205 ' in prior.stdout else 'create')
+             if reservation_action == 'acquire' else reservation_action }}
+    - ansible.builtin.assert:
+        that:
+          - operation == 'extend' or jobs.stdout | trim == ''
+          - operation != 'create' or 'ReservationName=ambit-e2-20261205 ' not in prior.stdout
+          - >-
+            operation == 'create' or (prior.stdout_lines | select('search','ReservationName=ambit-e2-20261205 ') |
+            select('search','Users=user_srishti ') | select('search','Nodes=white-lion-node\[1-5\] ') | list | length == 1)
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, create, reservation, 'ReservationName=ambit-e2-20261205', 'Users=user_srishti',
+               'Nodes=white-lion-node[1-5]', StartTime=now, 'Duration={{ reservation_minutes | default(60) | int }}']
+      when: operation == 'create'
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, update, 'ReservationName=ambit-e2-20261205', 'Duration={{ reservation_minutes | int }}']
+      when: operation == 'extend'
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, delete, 'ReservationName=ambit-e2-20261205']
+      when: operation == 'release'
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, show, reservation, --oneliner]
+      changed_when: false
+      register: after
+    - ansible.builtin.debug:
+        var: after.stdout_lines

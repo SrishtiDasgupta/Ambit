@@ -1,0 +1,78 @@
+---
+- name: Operate the named Stage E session on the six measured guests
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    tools_root: /var/lib/ambit/deployment/isc-e2-operator-01
+    local_root: '{{ playbook_dir }}/../../temp/isc-e2'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4','white-lion-node5']
+          - action in ['stage','before','after','start','stop','rollback','baseline','health','sources']
+          - session is match('^obs-live-e2-[a-z0-9-]{1,25}$')
+          - mode in ['default','full','off']
+          - label is match('^[a-z0-9-]{1,55}$')
+          - action != 'start' or site_decision | default('') == 'temporary-passive-hook'
+    - name: Install only the root-owned operator and replay tools
+      when: action == 'stage'
+      block:
+        - ansible.builtin.file:
+            path: '{{ tools_root }}'
+            state: directory
+            mode: '0700'
+            owner: root
+            group: root
+        - ansible.builtin.copy:
+            src: '{{ item.src }}'
+            dest: '{{ tools_root }}/{{ item.name }}'
+            owner: root
+            group: root
+            mode: '0400'
+          loop:
+            - {src: files/slurm_observer_session_v01.py, name: session.py}
+            - {src: '../../src/ambit/isc_perf_probe.py', name: isc_perf_probe.py}
+            - {src: '../../src/ambit/isc_perf_bpf.c', name: isc_perf_bpf.c}
+            - {src: '../../src/ambit/isc_e2_site_capture.py', name: isc_e2_site_capture.py}
+            - {src: '../../src/ambit/isc_e2_site_sources.py', name: isc_e2_site_sources.py}
+            - {src: '../../src/ambit/isc_perf_delivery_sweep.py', name: isc_perf_delivery_sweep.py}
+            - {src: '{{ local_root }}/host-spec/{{ inventory_hostname }}.json', name: site.json}
+        - name: Compile the reviewed BPF inventory reader
+          ansible.builtin.command:
+            argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror, isc_perf_bpf.c, -o, inventory, -lbpf]
+            chdir: '{{ tools_root }}'
+    - name: Check, start, close or restore only the identified session
+      when: action not in ['stage','sources']
+      ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ tools_root }}/isc_e2_site_capture.py', '{{ action }}', '{{ session }}', '{{ mode }}']
+      register: witness
+      failed_when: false
+      changed_when: action in ['start','stop','rollback']
+      async: 900
+      poll: 2
+    - name: Recount question evidence after the slot
+      when: action == 'sources'
+      ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, -c,
+               'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_path(sys.argv.pop(1),run_name="__main__")',
+               '{{ tools_root }}','{{ tools_root }}/isc_e2_site_sources.py','{{ session }}','{{ mode }}']
+        stdin: '{{ lookup("file", local_root + "/" + ordinary_label + ".operands.json") }}'
+      register: recount
+      failed_when: false
+      changed_when: false
+      async: 3600
+      poll: 5
+    - ansible.builtin.copy:
+        content: '{{ result | to_nice_json }}'
+        dest: '{{ local_root }}/{{ label }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      vars:
+        result: '{{ recount if action == "sources" else witness }}'
+      when: action != 'stage'
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.assert:
+        that: (recount if action == 'sources' else witness).rc | default(1) == 0
+      when: action != 'stage'

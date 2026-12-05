@@ -1,0 +1,645 @@
+{
+  "body_seconds": {
+    "gr4j": 248.090506706,
+    "lammps": 208.258,
+    "noaa": 236.398773098
+  },
+  "chosen": {
+    "gr4j": "pilot-confirm-gr4j-02",
+    "lammps": "pilot-confirm-lammps",
+    "noaa": "pilot-confirm-noaa-02"
+  },
+  "package_id": "c03",
+  "package_sha256": "1f084a535bc819efa89c38ffec43da654904b65447ae721951ada4613f832dd1",
+  "pilots": {
+    "pilot-confirm-gr4j": "2e8cd203d4a882a4ebc13fb457a69192884177505342d4feb6123a38dcf9ed94",
+    "pilot-confirm-gr4j-02": "07affdd2508ec435458268553750936fc96b703d994377ef514e05cdb9de8b72",
+    "pilot-confirm-lammps": "628e45236539f9171cadc3ccf7857f35fc1c6cf30979847f5701b104df74890e",
+    "pilot-confirm-noaa": "27c02c1f01e3e4d008138262bc4a57a5a27fbf330f8376e7b0626e7567b4e07a",
+    "pilot-confirm-noaa-02": "e291c33aae6ca80f2c95a068edf2b59f41060df4ddc7ff9b19bbd3d056682a9d",
+    "pilot-gr4j-01": "b07a0bc006f5b070d8a27c52710fa34b935d9087d0ad19708eff317e67cb9082",
+    "pilot-lammps-01": "cd2233af8d064a18768c93a9418894dcdb12b949a3a5b6107a83548cff617d23",
+    "pilot-lammps-02": "ae638091db3f2e167e8ea835440d3305a29dd1be2cb6a16108a4c94382b1642d",
+    "pilot-noaa-01": "51f4ed481a826f11a1a7f993371f02a42a4d84cec0782f5d24b767fd6c34960c"
+  },
+  "predictions": {
+    "GR4J": {
+      "default": {
+        "cost_ns": {
+          "existing_open_close": 2307.5,
+          "file_read": 98.0,
+          "file_write": 126.5,
+          "fork_exec_wait": 42011.5,
+          "missing_open": 1261.0,
+          "pipe_read": 83.0,
+          "pipe_write": 99.0,
+          "tcp_connect": 15370.5,
+          "tcp_recv": 276.5,
+          "tcp_send": 532.5,
+          "udp_recvfrom": 91.5,
+          "udp_sendto": 540.5,
+          "unix_read": 90.5,
+          "unix_write": 113.0
+        },
+        "expected_extra_seconds": 0.0026419695,
+        "expected_slowdown_percent": 0.0011008206249999999,
+        "hosts": {
+          "white-lion-node4": {
+            "added_ns_by_operation": {
+              "existing_open_close": 1753700.0,
+              "fork_exec_wait": 420115.0,
+              "missing_open": 440089.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 0.0,
+              "tcp_send": 0.0,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 17104.5,
+              "unix-stream_send": 10961.0
+            },
+            "units": {
+              "existing_open_close": 760,
+              "fork_exec_wait": 10,
+              "missing_open": 349,
+              "tcp_connect": 0,
+              "tcp_receive": 0,
+              "tcp_send": 0,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 189,
+              "unix-stream_send": 97
+            }
+          }
+        },
+        "no_rank_overlap_seconds": 0.0026419695
+      },
+      "full": {
+        "cost_ns": {
+          "existing_open_close": 2298.0,
+          "file_read": 711.0,
+          "file_write": 747.0,
+          "fork_exec_wait": 41460.5,
+          "missing_open": 1213.0,
+          "pipe_read": 705.0,
+          "pipe_write": 732.5,
+          "tcp_connect": 14579.5,
+          "tcp_recv": 8191.0,
+          "tcp_send": 8562.5,
+          "udp_recvfrom": 1719.0,
+          "udp_sendto": 8553.5,
+          "unix_read": 1807.5,
+          "unix_write": 1834.5
+        },
+        "expected_extra_seconds": 0.003103986,
+        "expected_slowdown_percent": 0.0012933275,
+        "hosts": {
+          "white-lion-node4": {
+            "added_ns_by_operation": {
+              "existing_open_close": 1746480.0,
+              "fork_exec_wait": 414605.0,
+              "missing_open": 423337.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 0.0,
+              "tcp_send": 0.0,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 341617.5,
+              "unix-stream_send": 177946.5
+            },
+            "units": {
+              "existing_open_close": 760,
+              "fork_exec_wait": 10,
+              "missing_open": 349,
+              "tcp_connect": 0,
+              "tcp_receive": 0,
+              "tcp_send": 0,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 189,
+              "unix-stream_send": 97
+            }
+          }
+        },
+        "no_rank_overlap_seconds": 0.003103986
+      }
+    },
+    "LAMMPS": {
+      "default": {
+        "cost_ns": {
+          "existing_open_close": 2307.5,
+          "file_read": 98.0,
+          "file_write": 126.5,
+          "fork_exec_wait": 42011.5,
+          "missing_open": 1261.0,
+          "pipe_read": 83.0,
+          "pipe_write": 99.0,
+          "tcp_connect": 15370.5,
+          "tcp_recv": 276.5,
+          "tcp_send": 532.5,
+          "udp_recvfrom": 91.5,
+          "udp_sendto": 540.5,
+          "unix_read": 90.5,
+          "unix_write": 113.0
+        },
+        "expected_extra_seconds": 0.33525383011544263,
+        "expected_slowdown_percent": 0.13968909588143444,
+        "hosts": {
+          "white-lion-node4": {
+            "added_ns_by_operation": {
+              "existing_open_close": 4229647.5,
+              "fork_exec_wait": 1260345.0,
+              "missing_open": 1735136.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 382847182.9859155,
+              "tcp_send": 249656021.24999997,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 40363.0,
+              "unix-stream_send": 26103.0
+            },
+            "units": {
+              "existing_open_close": 1833,
+              "fork_exec_wait": 30,
+              "missing_open": 1376,
+              "tcp_connect": 0,
+              "tcp_receive": 1384619.106639839,
+              "tcp_send": 468837.59859154926,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 446,
+              "unix-stream_send": 231
+            }
+          },
+          "white-lion-node5": {
+            "added_ns_by_operation": {
+              "existing_open_close": 4229647.5,
+              "fork_exec_wait": 1302356.5,
+              "missing_open": 1736397.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 413426496.58802813,
+              "tcp_send": 249747744.64285713,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 38915.0,
+              "unix-stream_send": 26103.0
+            },
+            "units": {
+              "existing_open_close": 1833,
+              "fork_exec_wait": 31,
+              "missing_open": 1377,
+              "tcp_connect": 0,
+              "tcp_receive": 1495213.3692152917,
+              "tcp_send": 469009.8490945674,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 430,
+              "unix-stream_send": 231
+            }
+          },
+          "white-lion-node6": {
+            "added_ns_by_operation": {
+              "existing_open_close": 4227340.0,
+              "fork_exec_wait": 1302356.5,
+              "missing_open": 1736397.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 382884233.9859155,
+              "tcp_send": 249627266.24999997,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 39820.0,
+              "unix-stream_send": 26103.0
+            },
+            "units": {
+              "existing_open_close": 1832,
+              "fork_exec_wait": 31,
+              "missing_open": 1377,
+              "tcp_connect": 0,
+              "tcp_receive": 1384753.106639839,
+              "tcp_send": 468783.59859154926,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 440,
+              "unix-stream_send": 231
+            }
+          },
+          "white-lion-node7": {
+            "added_ns_by_operation": {
+              "existing_open_close": 4229647.5,
+              "fork_exec_wait": 1302356.5,
+              "missing_open": 1736397.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 359645038.7605634,
+              "tcp_send": 246443075.35714287,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 39729.5,
+              "unix-stream_send": 26103.0
+            },
+            "units": {
+              "existing_open_close": 1833,
+              "fork_exec_wait": 31,
+              "missing_open": 1377,
+              "tcp_connect": 0,
+              "tcp_receive": 1300705.384305835,
+              "tcp_send": 462803.89738430583,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 439,
+              "unix-stream_send": 231
+            }
+          }
+        },
+        "no_rank_overlap_seconds": 0.6705076602308853
+      },
+      "full": {
+        "cost_ns": {
+          "existing_open_close": 2298.0,
+          "file_read": 711.0,
+          "file_write": 747.0,
+          "fork_exec_wait": 41460.5,
+          "missing_open": 1213.0,
+          "pipe_read": 705.0,
+          "pipe_write": 732.5,
+          "tcp_connect": 14579.5,
+          "tcp_recv": 8191.0,
+          "tcp_send": 8562.5,
+          "udp_recvfrom": 1719.0,
+          "udp_sendto": 8553.5,
+          "unix_read": 1807.5,
+          "unix_write": 1834.5
+        },
+        "expected_extra_seconds": 8.135779172557344,
+        "expected_slowdown_percent": 3.38990798856556,
+        "hosts": {
+          "white-lion-node4": {
+            "added_ns_by_operation": {
+              "existing_open_close": 4212234.0,
+              "fork_exec_wait": 1243815.0,
+              "missing_open": 1669088.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 11341415102.486921,
+              "tcp_send": 4014421937.9401407,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 806145.0,
+              "unix-stream_send": 423769.5
+            },
+            "units": {
+              "existing_open_close": 1833,
+              "fork_exec_wait": 30,
+              "missing_open": 1376,
+              "tcp_connect": 0,
+              "tcp_receive": 1384619.106639839,
+              "tcp_send": 468837.59859154926,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 446,
+              "unix-stream_send": 231
+            }
+          },
+          "white-lion-node5": {
+            "added_ns_by_operation": {
+              "existing_open_close": 4212234.0,
+              "fork_exec_wait": 1285275.5,
+              "missing_open": 1670301.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 12247292707.242455,
+              "tcp_send": 4015896832.8722334,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 777225.0,
+              "unix-stream_send": 423769.5
+            },
+            "units": {
+              "existing_open_close": 1833,
+              "fork_exec_wait": 31,
+              "missing_open": 1377,
+              "tcp_connect": 0,
+              "tcp_receive": 1495213.3692152917,
+              "tcp_send": 469009.8490945674,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 430,
+              "unix-stream_send": 231
+            }
+          },
+          "white-lion-node6": {
+            "added_ns_by_operation": {
+              "existing_open_close": 4209936.0,
+              "fork_exec_wait": 1285275.5,
+              "missing_open": 1670301.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 11342512696.486921,
+              "tcp_send": 4013959562.9401407,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 795300.0,
+              "unix-stream_send": 423769.5
+            },
+            "units": {
+              "existing_open_close": 1832,
+              "fork_exec_wait": 31,
+              "missing_open": 1377,
+              "tcp_connect": 0,
+              "tcp_receive": 1384753.106639839,
+              "tcp_send": 468783.59859154926,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 440,
+              "unix-stream_send": 231
+            }
+          },
+          "white-lion-node7": {
+            "added_ns_by_operation": {
+              "existing_open_close": 4212234.0,
+              "fork_exec_wait": 1285275.5,
+              "missing_open": 1670301.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 10654077802.849094,
+              "tcp_send": 3962758371.353119,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 793492.5,
+              "unix-stream_send": 423769.5
+            },
+            "units": {
+              "existing_open_close": 1833,
+              "fork_exec_wait": 31,
+              "missing_open": 1377,
+              "tcp_connect": 0,
+              "tcp_receive": 1300705.384305835,
+              "tcp_send": 462803.89738430583,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 439,
+              "unix-stream_send": 231
+            }
+          }
+        },
+        "no_rank_overlap_seconds": 16.271558345114688
+      }
+    },
+    "NOAA": {
+      "default": {
+        "cost_ns": {
+          "existing_open_close": 2307.5,
+          "file_read": 98.0,
+          "file_write": 126.5,
+          "fork_exec_wait": 42011.5,
+          "missing_open": 1261.0,
+          "pipe_read": 83.0,
+          "pipe_write": 99.0,
+          "tcp_connect": 15370.5,
+          "tcp_recv": 276.5,
+          "tcp_send": 532.5,
+          "udp_recvfrom": 91.5,
+          "udp_sendto": 540.5,
+          "unix_read": 90.5,
+          "unix_write": 113.0
+        },
+        "expected_extra_seconds": 0.00255353875,
+        "expected_slowdown_percent": 0.0010639744791666667,
+        "hosts": {
+          "white-lion-node4": {
+            "added_ns_by_operation": {
+              "existing_open_close": 3507400.0,
+              "fork_exec_wait": 756207.0,
+              "missing_open": 781820.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 0.0,
+              "tcp_send": 0.0,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 34933.0,
+              "unix-stream_send": 22374.0
+            },
+            "units": {
+              "existing_open_close": 1520,
+              "fork_exec_wait": 18,
+              "missing_open": 620,
+              "tcp_connect": 0,
+              "tcp_receive": 0,
+              "tcp_send": 0,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 386,
+              "unix-stream_send": 198
+            }
+          },
+          "white-lion-node5": {
+            "added_ns_by_operation": {
+              "existing_open_close": 3512015.0,
+              "fork_exec_wait": 756207.0,
+              "missing_open": 781820.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 0.0,
+              "tcp_send": 0.0,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 34661.5,
+              "unix-stream_send": 22374.0
+            },
+            "units": {
+              "existing_open_close": 1522,
+              "fork_exec_wait": 18,
+              "missing_open": 620,
+              "tcp_connect": 0,
+              "tcp_receive": 0,
+              "tcp_send": 0,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 383,
+              "unix-stream_send": 198
+            }
+          },
+          "white-lion-node6": {
+            "added_ns_by_operation": {
+              "existing_open_close": 3505092.5,
+              "fork_exec_wait": 756207.0,
+              "missing_open": 781820.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 0.0,
+              "tcp_send": 0.0,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 35023.5,
+              "unix-stream_send": 22374.0
+            },
+            "units": {
+              "existing_open_close": 1519,
+              "fork_exec_wait": 18,
+              "missing_open": 620,
+              "tcp_connect": 0,
+              "tcp_receive": 0,
+              "tcp_send": 0,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 387,
+              "unix-stream_send": 198
+            }
+          },
+          "white-lion-node7": {
+            "added_ns_by_operation": {
+              "existing_open_close": 3502785.0,
+              "fork_exec_wait": 756207.0,
+              "missing_open": 781820.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 0.0,
+              "tcp_send": 0.0,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 34933.0,
+              "unix-stream_send": 22374.0
+            },
+            "units": {
+              "existing_open_close": 1518,
+              "fork_exec_wait": 18,
+              "missing_open": 620,
+              "tcp_connect": 0,
+              "tcp_receive": 0,
+              "tcp_send": 0,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 386,
+              "unix-stream_send": 198
+            }
+          }
+        },
+        "no_rank_overlap_seconds": 0.0051070775
+      },
+      "full": {
+        "cost_ns": {
+          "existing_open_close": 2298.0,
+          "file_read": 711.0,
+          "file_write": 747.0,
+          "fork_exec_wait": 41460.5,
+          "missing_open": 1213.0,
+          "pipe_read": 705.0,
+          "pipe_write": 732.5,
+          "tcp_connect": 14579.5,
+          "tcp_recv": 8191.0,
+          "tcp_send": 8562.5,
+          "udp_recvfrom": 1719.0,
+          "udp_sendto": 8553.5,
+          "unix_read": 1807.5,
+          "unix_write": 1834.5
+        },
+        "expected_extra_seconds": 0.0030261175,
+        "expected_slowdown_percent": 0.0012608822916666668,
+        "hosts": {
+          "white-lion-node4": {
+            "added_ns_by_operation": {
+              "existing_open_close": 3492960.0,
+              "fork_exec_wait": 746289.0,
+              "missing_open": 752060.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 0.0,
+              "tcp_send": 0.0,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 697695.0,
+              "unix-stream_send": 363231.0
+            },
+            "units": {
+              "existing_open_close": 1520,
+              "fork_exec_wait": 18,
+              "missing_open": 620,
+              "tcp_connect": 0,
+              "tcp_receive": 0,
+              "tcp_send": 0,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 386,
+              "unix-stream_send": 198
+            }
+          },
+          "white-lion-node5": {
+            "added_ns_by_operation": {
+              "existing_open_close": 3497556.0,
+              "fork_exec_wait": 746289.0,
+              "missing_open": 752060.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 0.0,
+              "tcp_send": 0.0,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 692272.5,
+              "unix-stream_send": 363231.0
+            },
+            "units": {
+              "existing_open_close": 1522,
+              "fork_exec_wait": 18,
+              "missing_open": 620,
+              "tcp_connect": 0,
+              "tcp_receive": 0,
+              "tcp_send": 0,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 383,
+              "unix-stream_send": 198
+            }
+          },
+          "white-lion-node6": {
+            "added_ns_by_operation": {
+              "existing_open_close": 3490662.0,
+              "fork_exec_wait": 746289.0,
+              "missing_open": 752060.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 0.0,
+              "tcp_send": 0.0,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 699502.5,
+              "unix-stream_send": 363231.0
+            },
+            "units": {
+              "existing_open_close": 1519,
+              "fork_exec_wait": 18,
+              "missing_open": 620,
+              "tcp_connect": 0,
+              "tcp_receive": 0,
+              "tcp_send": 0,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 387,
+              "unix-stream_send": 198
+            }
+          },
+          "white-lion-node7": {
+            "added_ns_by_operation": {
+              "existing_open_close": 3488364.0,
+              "fork_exec_wait": 746289.0,
+              "missing_open": 752060.0,
+              "tcp_connect": 0.0,
+              "tcp_receive": 0.0,
+              "tcp_send": 0.0,
+              "udp_receive": 0.0,
+              "udp_send": 0.0,
+              "unix-stream_receive": 697695.0,
+              "unix-stream_send": 363231.0
+            },
+            "units": {
+              "existing_open_close": 1518,
+              "fork_exec_wait": 18,
+              "missing_open": 620,
+              "tcp_connect": 0,
+              "tcp_receive": 0,
+              "tcp_send": 0,
+              "udp_receive": 0,
+              "udp_send": 0,
+              "unix-stream_receive": 386,
+              "unix-stream_send": 198
+            }
+          }
+        },
+        "no_rank_overlap_seconds": 0.006052235
+      }
+    }
+  },
+  "preregistration_sha256": "97b730c88c458179c55ee24669f11fbf90e7275bdb21cd13fb267a16d41e6867",
+  "units": {
+    "gr4j": 32300,
+    "lammps": 11470,
+    "noaa": 4569000
+  }
+}

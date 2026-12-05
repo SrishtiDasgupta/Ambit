@@ -1,0 +1,48 @@
+---
+- name: Read Stage E guest prerequisites and currently selected observer
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname is match('^white-lion-(node[1-5]|login)$')
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -c
+          - |
+            import hashlib, json, os, re, socket
+            from pathlib import Path
+            def pin(path):
+                s=hashlib.sha256()
+                with path.open('rb') as f:
+                    for part in iter(lambda:f.read(1048576), b''):
+                        s.update(part)
+                return s.hexdigest()
+            base=Path('/opt/ambit/slurm-observer')
+            spec=json.loads(__import__('sys').argv[1])
+            stack=Path('/etc/slurm/plugstack.conf')
+            selected=re.fullmatch(r'optional /opt/ambit/slurm-observer/([0-9a-f]{64})/observer.so notice-socket=/run/ambit-slurm-observer/s\n',stack.read_text())
+            targets=['/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif','/usr/bin/apptainer','/usr/local/bin/flexcluster-ambit-srun','/etc/slurm/flexcluster-ambit.plugstack.conf','/opt/flexcluster/ambit-egress/ambit-egress.so']
+            retained=Path('/nfshome/user_srishti/ambit-oisst-20261120t205347z')
+            info=dict(host=socket.gethostname(),boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                      stack=stack.read_text(),stack_sha256=pin(stack),previous_release=selected[1] if selected else None,
+                      previous_runtime=pin(base/selected[1]/'runtime.pyz') if selected else None,
+                      staged={k:pin(base/v/'runtime.pyz') for k,v in spec['releases'].items()},
+                      prerequisites={p:pin(Path(p)) if Path(p).is_file() else None for p in targets},
+                      session_dirs={d:Path(d).is_dir() for d in ['/var/lib/ambit/observer-sessions','/run/ambit-slurm-observer']},
+                      free={p:os.statvfs(p).f_bavail*os.statvfs(p).f_frsize for p in ['/var/lib','/nfshome']},
+                      fixture={k:str((retained/k).exists()) for k in ['venv/lib/python3.10/site-packages','inputs','frozen/manifest.json','frozen/reference.json']})
+            print(json.dumps(info))
+          - '{{ lookup("file", playbook_dir + "/../../review/isc27_v4/stage_e/writer/evidence/staged/" + inventory_hostname + ".json") }}'
+      register: probe
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ probe.stdout | from_json | to_nice_json }}'
+        dest: '{{ platform_output }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+        force: false
+      delegate_to: localhost
+      become: false

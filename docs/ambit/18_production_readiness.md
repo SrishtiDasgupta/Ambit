@@ -8310,3 +8310,7 @@ downstream gates. This checkpoint therefore does not claim complete `G` or permi
 ## 2026-12-05 — Stage E filesystem writer
 
 The Stage E filesystem writer passed byte replay on NOAA RF914 and LAMMPS T001 and the twelve-arm node1 open-rate grid. Active archive throughput at the highest clean settings was 53.3 MiB/s for DEFAULT and 54.1 MiB/s for FULL. These six-second trials establish burst capacity and include archive drain in a separate end-to-end rate. [Writer qualification](../../review/isc27_v4/stage_e/writer/summary.md)
+
+## 2026-12-05 — E2 scientific workload sizing
+
+NOAA, LAMMPS and GR4J passed independent checks with OFF application phases of 236.399, 208.258 and 248.091 seconds on the resized pool. All nine calibration attempts are retained. The final workload sizes and the paired predictions are frozen. Measured profile comparisons still require the site hook decision and fresh Nova layout records. [E2 sizing](../../review/isc27_v4/stage_e/e2_overhead/sizing.md)

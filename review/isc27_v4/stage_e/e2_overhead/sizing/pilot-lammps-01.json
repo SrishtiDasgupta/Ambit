@@ -1,0 +1,56 @@
+{
+    "accounting": [
+        [
+            "15336",
+            "FAILED",
+            "15:0",
+            "",
+            "white-lion-node[1-2,4-5]",
+            "2026-12-05T16:15:03",
+            "2026-12-05T16:15:05"
+        ],
+        [
+            "15336.batch",
+            "FAILED",
+            "15:0",
+            "1",
+            "white-lion-node1",
+            "2026-12-05T16:15:03",
+            "2026-12-05T16:15:05"
+        ],
+        [
+            "15336.0",
+            "FAILED",
+            "1:0",
+            "8",
+            "white-lion-node[1-2,4-5]",
+            "2026-12-05T16:15:04",
+            "2026-12-05T16:15:05"
+        ]
+    ],
+    "controller_end_ns": 1465047799867092,
+    "error": "ValueError('scientific step or scheduler failed')",
+    "hosts": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node4",
+        "white-lion-node5"
+    ],
+    "job": "15336",
+    "ranks": 8,
+    "reservation": "ambit-e2-20261205",
+    "route": "lammps",
+    "slot": "pilot-lammps-01",
+    "slurm.err": " such file or directory: '/job-inputs/stage-marker'\nTraceback (most recent call last):\n  File \"/contract/worker.py\", line 26, in <module>\n    main()\n  File \"/contract/worker.py\", line 18, in main\n    check_worker_view(cell, project, relative, work, rank, archive_object)\n  File \"/contract/worker_policy.py\", line 53, in check_worker_view\n    or Path(\"/job-inputs/stage-marker\").read_text() != \"job-staged\\n\"):\n  File \"/usr/lib/python3.10/pathlib.py\", line 1134, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/job-inputs/stage-marker'\nTraceback (most recent call last):\n  File \"/contract/worker.py\", line 26, in <module>\n    main()\n  File \"/contract/worker.py\", line 18, in main\n    check_worker_view(cell, project, relative, work, rank, archive_object)\n  File \"/contract/worker_policy.py\", line 53, in check_worker_view\n    or Path(\"/job-inputs/stage-marker\").read_text() != \"job-staged\\n\"):\n  File \"/usr/lib/python3.10/pathlib.py\", line 1134, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/job-inputs/stage-marker'\nTraceback (most recent call last):\n  File \"/contract/worker.py\", line 26, in <module>\n    main()\n  File \"/contract/worker.py\", line 18, in main\n    check_worker_view(cell, project, relative, work, rank, archive_object)\n  File \"/contract/worker_policy.py\", line 53, in check_worker_view\n    or Path(\"/job-inputs/stage-marker\").read_text() != \"job-staged\\n\"):\n  File \"/usr/lib/python3.10/pathlib.py\", line 1134, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/job-inputs/stage-marker'\nTraceback (most recent call last):\n  File \"/contract/worker.py\", line 26, in <module>\n    main()\n  File \"/contract/worker.py\", line 18, in main\n    check_worker_view(cell, project, relative, work, rank, archive_object)\n  File \"/contract/worker_policy.py\", line 53, in check_worker_view\n    or Path(\"/job-inputs/stage-marker\").read_text() != \"job-staged\\n\"):\n  File \"/usr/lib/python3.10/pathlib.py\", line 1134, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/job-inputs/stage-marker'\nTraceback (most recent call last):\n  File \"/contract/worker.py\", line 26, in <module>\n    main()\n  File \"/contract/worker.py\", line 18, in main\n    check_worker_view(cell, project, relative, work, rank, archive_object)\n  File \"/contract/worker_policy.py\", line 53, in check_worker_view\n    or Path(\"/job-inputs/stage-marker\").read_text() != \"job-staged\\n\"):\n  File \"/usr/lib/python3.10/pathlib.py\", line 1134, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/job-inputs/stage-marker'\nsrun: error: white-lion-node5: tasks 6-7: Exited with exit code 1\nsrun: Terminating StepId=15336.0\n[2026-12-05T16:15:05.761] error: *** STEP 15336.0 ON white-lion-node1 CANCELLED AT 2026-12-05T16:15:05 DUE TO TASK FAILURE ***\nsrun: error: white-lion-node1: tasks 0-1: Exited with exit code 1\nsrun: error: white-lion-node4: tasks 4-5: Exited with exit code 1\nsrun: error: white-lion-node2: task 2: Terminated\nsrun: error: white-lion-node2: task 3: Exited with exit code 1\nsrun: Force Terminated StepId=15336.0\n",
+    "slurm.out": "",
+    "timer": {
+        "end_ns": 14566281197207,
+        "host": "white-lion-node1",
+        "job": "15336",
+        "rc": 143,
+        "start_ns": 14564522296320
+    },
+    "total_begin_ns": 1465044849805128,
+    "total_end_ns": 1465047776646993,
+    "units": 200
+}
