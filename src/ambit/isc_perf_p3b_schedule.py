@@ -41,8 +41,8 @@ def window_end(path: Path | None) -> float:
     return value.timestamp()
 
 
-def measurements(placement, attempt, window):
-    for phase in ('rate','micro'):
+def measurements(placement, attempt, window, phases=('rate','micro')):
+    for phase in phases:
         end = window_end(window)
         if not START <= time.time() < end-180:
             raise TimeoutError('no time for another measurement block')
@@ -61,12 +61,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('placement',choices=('shared','reserved'))
     parser.add_argument('attempt')
+    parser.add_argument('--followup',action='store_true',help='reserved-placement timing follow-up')
     parser.add_argument('--window',type=Path,
                         help='operator-approved ISO end time, read before each block')
     args = parser.parse_args()
     end = window_end(args.window)
     if not args.attempt.isalnum() or len(args.attempt)>6:
         raise ValueError('invalid attempt label')
+    if args.followup and args.placement!='reserved':
+        raise ValueError('follow-up requires reserved placement')
     if missing := qualify(ROOT):
         raise ValueError(f'outstanding minimal qualifications: {sorted(missing)}')
     if not START <= time.time() < end-180:
@@ -79,7 +82,7 @@ if __name__ == '__main__':
                  ADMIN.removeprefix('white-lion-mgmt,'),diagnostics/f'export-{args.attempt}.log')
         try:
             witness('reserve',args.attempt)
-            measurements(args.placement,args.attempt,args.window)
+            measurements(args.placement,args.attempt,args.window,('followup',) if args.followup else ('rate','micro'))
         finally:
             witness('restore',args.attempt)
     else:

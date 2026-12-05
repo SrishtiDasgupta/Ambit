@@ -10,6 +10,9 @@ import sys
 import zipfile
 
 
+FOLLOWUP_FAMILIES = ('connect', 'exec', 'open')
+
+
 def abba() -> list[str]:
     arms = []
     for order in (('default','full'), ('full','default'), ('default','full')):

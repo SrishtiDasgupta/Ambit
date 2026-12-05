@@ -10,7 +10,8 @@
     - ansible.builtin.assert:
         that:
           - inventory_hostname is match('^white-lion-(node[1-5]|login)$')
-          - phase in ['qual','rate','micro'] and placement in ['shared','reserved']
+          - phase in ['qual','rate','micro','followup'] and placement in ['shared','reserved']
+          - phase != 'followup' or placement == 'reserved'
           - phase == 'qual' or inventory_hostname in ['white-lion-node1','white-lion-login']
           - attempt is match('^[a-z0-9]{1,6}$')
     - ansible.builtin.command:

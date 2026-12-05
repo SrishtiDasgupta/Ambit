@@ -132,3 +132,21 @@ def test_p3b_final_receipt_requires_complete_grid_and_scheduler_restoration():
                     dict(missing_minimal_qualifications=[['white-lion-node3', 64]])):
         with pytest.raises(ValueError):
             check_final_state(dict(valid, **changed))
+
+
+def test_p3b_followup_uses_original_cells_and_reports_separately():
+    from src.ambit.isc_perf_p3b import FOLLOWUP_FAMILIES
+    from src.ambit.isc_perf_p3b_report import micro_summary
+    from src.ambit.isc_perf_probe import benchmark_families
+    assert benchmark_families(None, FOLLOWUP_FAMILIES) == ('connect', 'exec', 'open')
+    with pytest.raises(ValueError):
+        benchmark_families(1000, FOLLOWUP_FAMILIES)
+    with pytest.raises(ValueError):
+        benchmark_families(None, ('open', 'open'))
+    base = dict(host='white-lion-node1', placement='reserved', mode='off', index=0, qualified=True,
+                steal=None)
+    rows = [dict(base,phase=phase, operations={'tcp_connect':dict(median_ns=n,profile_present=True)})
+            for phase,n in [('micro',17),('followup',23)]]
+    def off(samples): return next(r['run_median_ns']['median'] for r in samples if r['profile']=='off')
+    assert off(micro_summary(rows)) == 17
+    assert off(micro_summary(rows, phase='followup')) == 23

@@ -77,6 +77,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
     if not p0.START <= time.time() < p0.STOP-180:
         raise TimeoutError('outside measurement window')
     host = platform['host']
+    timing = kind in ('micro', 'followup')
     if kind != 'qual' and host not in ('white-lion-node1','white-lion-login'):
         raise ValueError('not a measurement host')
     result = work/'results'/slug
@@ -90,7 +91,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
     report = dict(platform=platform, release=release, window_end_epoch=p0.STOP, ring_mib=ring, mode=mode, placement=placement,
                   arm=slug, workload=kind, offered=rate, workload_cpu=0, hook_before=design.digest(hook),
                   boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
-                  workload_sha256=design.digest(work/('bench' if kind=='micro' else 'opens')),
+                  workload_sha256=design.digest(work/('bench' if timing else 'opens')),
                   inventory_sha256=design.digest(work/'inventory'))
     program = str(work/'inventory')
     child = None
@@ -126,9 +127,9 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
             os.setgid(account.pw_gid)
             os.setuid(account.pw_uid)
         start_ticks = cpu_ticks()
-        if kind == 'micro':
+        if timing:
             child = subprocess.Popen([sys.executable,'-I','-S','-B',str(work/'isc_perf_p3b_live.py'),'block',
-                str(work),str(group),str(result),'[0]',program],start_new_session=True)
+                str(work),str(group),str(result),'[0]',program,kind],start_new_session=True)
         else:
             with (result/'bins.jsonl').open('xb') as out:
                 child = subprocess.Popen([work/'opens',str(rate),'60' if kind=='qual' else '2000'],
@@ -166,7 +167,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
             report['tails'] = native_tails({'terminal':capture})
         if child is None or child.poll()!=0 or end_ticks is None:
             raise ValueError('workload incomplete')
-        if kind != 'micro':
+        if not timing:
             bins = [json.loads(row) for row in (result/'bins.jsonl').read_text().splitlines()]
             if len(bins)!=3 or len({b['pid'] for b in bins})!=1 or any(b['elapsed_ns']<(60000000 if kind=='qual' else 2000000000) for b in bins):
                 raise ValueError('incomplete rate bins')
@@ -195,7 +196,7 @@ def run(work, phase, placement):
     elif phase=='rate':
         cells = [(mode,ring,rate) for ring in (64,128) for mode in ('default','full')
                  for rate in (1000,4000,16000,64000,256000,0)]
-    elif phase=='micro':
+    elif phase=='micro' or (phase=='followup' and placement=='reserved'):
         cells = [(mode,128,None) for mode in design.abba()]
     else:
         raise ValueError('unknown phase')
@@ -215,7 +216,11 @@ if __name__ == '__main__':
         p0.STOP = float(json.loads(window_file.read_bytes())['end_epoch'])
     p0.block_deadlines(p0.STOP-180)
     if is_block:
-        _,_,_,group,arm,cpus,program = sys.argv
-        p0.block(work,Path(group),Path(arm),json.loads(cpus),program,work_deadline=p0.STOP-180)
+        group,arm,cpus,program = sys.argv[3:7]
+        kind = sys.argv[7] if len(sys.argv)>7 else 'micro'
+        if kind not in ('micro','followup'):
+            raise ValueError('unknown timing block')
+        p0.block(work,Path(group),Path(arm),json.loads(cpus),program,work_deadline=p0.STOP-180,
+                 families=design.FOLLOWUP_FAMILIES if kind=='followup' else None)
     else:
         run(work,sys.argv[2],sys.argv[3])

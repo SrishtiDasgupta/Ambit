@@ -38,21 +38,26 @@ def summarize(evidence, fleet):
             arm['qualified'] = False
             for sample in arm.get('operations',{}).values():
                 sample['profile_present'] = False
-    operating = [r for r in arms if r['phase'] in ('micro','rate')]
+    operating = [r for r in arms if r['phase'] in ('micro','rate','followup')]
     identifiers = [(r['host'],r['phase'],r['placement'],r['index']) for r in operating]
     if len(identifiers)!=len(set(identifiers)):
         raise ValueError('duplicate measurement slots require an explicit attempt policy')
     expected = {(h,phase,placement,i) for h in ('white-lion-node1','white-lion-login')
                 for phase in ('rate','micro') for placement in ('shared','reserved') for i in range(24)}
+    expected.update((h,'followup','reserved',i) for h in ('white-lion-node1','white-lion-login') for i in range(24))
     if set(identifiers)-expected:
         raise ValueError('measurement outside the fixed grid')
+    for host in ('white-lion-node1','white-lion-login'):
+        binaries = {r['workload_sha256'] for r in operating if r['host']==host and r['phase'] in ('micro','followup')}
+        if len(binaries)>1:
+            raise ValueError(f'{host} timing measurements used different workload executables')
     costs = micro_summary(arms)
     counts_below_five = [{k:r[k] for k in ('host','placement','profile','operation')} |
                          {'samples':(r['run_median_ns'] or {}).get('n',0)} for r in costs
                          if (r['run_median_ns'] or {}).get('n',0)<5]
     required_qual = {(h,n) for h in fleet for n in (64,128)}
     passed_qual = {(r['host'],r['ring_mib']) for r in arms if r['phase']=='qual' and r['qualified']}
-    return dict(arms=arms, rates=rate_summary(arms), costs=costs,
+    return dict(arms=arms, rates=rate_summary(arms), costs=costs, followup_costs=micro_summary(arms,phase='followup'),
                 missing_fixed_slots=sorted(expected-set(identifiers)), qualified_operating_points=sorted(passed_qual),
                 missing_minimal_qualifications=sorted(required_qual-passed_qual),
                 timings_with_fewer_than_five_live_profile_runs=counts_below_five,
@@ -168,17 +173,36 @@ def render(result, fleet, placements):
         for mode in ('off','default','full'):
             val = lookup[(*key,mode)]['run_median_ns']
             if val and val['n']>1:
-                cells.append(f"{val['median']:g} [{val['q25']:g}, {val['q75']:g}]")
+                cells.append(f"{val['median']:g} [{val['q25']:g}, {val['q75']:g}] (n={val['n']})")
             elif val:
                 cells.append(f"{val['median']:g} (n=1)")
             else:
-                cells.append('unavailable')
+                cells.append('unavailable (n=0)')
         lines.append('| '+' | '.join((*key,*cells))+' |')
+    if result['followup_costs']:
+        lines += ['', '## Reserved-CPU timing follow-up', '',
+                  'The supplemental ABBA blocks placed TCP connect and fork/exec before the open workload. Each group had six scheduled DEFAULT and FULL runs and twelve OFF runs. Values are median nanoseconds [Q1, Q3] across runs with all scheduled collectors and programs live before and after the operation. Counts show how many runs met that condition. The primary table above retains its original operation order and sample population.', '',
+                  '| Host | Operation | OFF | DEFAULT | FULL |', '|---|---|---:|---:|---:|']
+        cells = {(r['host'],r['operation'],r['profile']):r['run_median_ns'] for r in result['followup_costs']}
+        for host,op in sorted({k[:2] for k in cells}):
+            estimates = []
+            for mode in ('off','default','full'):
+                val = cells.get((host,op,mode))
+                if val and val['n']>1:
+                    estimates.append(f"{val['median']:g} [{val['q25']:g}, {val['q75']:g}] (n={val['n']})")
+                elif val:
+                    estimates.append(f"{val['median']:g} (n=1)")
+                else:
+                    estimates.append('unavailable (n=0)')
+            lines.append('| '+' | '.join((host,op,*estimates))+' |')
     flagged = len(result['steal_above_five_percent'])
+    sampled = sum(r['steal'] is not None for r in rows)
     lines += ['','## Expectations and retained failures','',
-              f"{flagged} workload intervals exceeded 5% aggregate steal. Every measured value and both /proc/stat samples are retained in results.json. Failures before workload start carry an unavailable workload steal fraction."]
+              f"Steal time was available for {sampled} of {len(rows)} attempted arms. "
+              f"Of the measured intervals, {flagged} exceeded 5% aggregate steal. Both /proc/stat samples are retained in results.json for each measured interval. A missing interval is recorded as unavailable."]
     lines.append('')
-    for phase,label in (('qual','qualification controls'),('rate','open-rate arms'),('micro','P0 timing arms')):
+    for phase,label in (('qual','qualification controls'),('rate','open-rate arms'),('micro','P0 timing arms'),
+                        ('followup','supplemental reserved-CPU timing arms')):
         subset = [r for r in rows if r['phase']==phase]
         clean = sum(r['qualified'] for r in subset)
         lines.append(f"- Of {len(subset)} {label}, {clean} met all closure and workload checks.")
@@ -253,7 +277,7 @@ def publish(root, out):
     if sum('storage_provisioned' in v for v in fleet.values())!=3:
         raise ValueError('missing storage provisioning record')
     for path in sorted(root.glob('*-*/*.tar.gz')):
-        if path.parent.name.split('-')[0] not in ('qual','rate','micro'):
+        if path.parent.name.split('-')[0] not in ('qual','rate','micro','followup'):
             continue
         dest = evidence/path.parent.name/path.name
         dest.parent.mkdir(exist_ok=True)
@@ -315,7 +339,7 @@ def make_receipt(root: Path, out: Path) -> dict:
         'tests/ambit/test_isc_perf_p3b.py','tests/ambit/test_observer_recording_policy.py',
         'tests/ambit/test_observer_filesystem_buffer.py','tests/ambit/test_observer_archived_native_calibration.py'))
     tests = {}
-    for name in ('regression-01','method-tests-final','method-report-tests','archived-replay','window-tests','offline-review-tests','portable-full','portable-host','portable-host-final','portable-replay-final'):
+    for name in ('regression-01','method-tests-final','method-report-tests','archived-replay','window-tests','offline-review-tests','followup-tests','portable-full','portable-host','portable-host-final','portable-replay-final','portable-followup-final'):
         log = root/(name+'.log')
         if log.exists():
             lines = log.read_text().splitlines()

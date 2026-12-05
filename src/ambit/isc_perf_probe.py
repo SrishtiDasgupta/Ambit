@@ -111,8 +111,17 @@ def block_deadlines(work_deadline: float | None) -> tuple[float, float]:
     return work_deadline, work_deadline
 
 
+def benchmark_families(offered_rate: int | None, families: tuple[str, ...] | None) -> tuple[str, ...]:
+    if families is None:
+        return MODES if offered_rate is None else ('rate',)
+    if offered_rate is not None or not families or len(set(families)) != len(families) or set(families)-set(MODES):
+        raise ValueError('invalid fixed timing benchmark selection')
+    return families
+
+
 def block(root: Path, group: Path, arm: Path, affinity: list[int], bpftool: str,
-          offered_rate: int | None = None, *, work_deadline: float | None = None) -> None:
+          offered_rate: int | None = None, *, work_deadline: float | None = None,
+          families: tuple[str, ...] | None = None) -> None:
     last_start, hard_stop = block_deadlines(work_deadline)
     pids = json.loads((arm / "pids.json").read_bytes())
     lifetimes = arm / "lifetimes.json"
@@ -130,11 +139,11 @@ def block(root: Path, group: Path, arm: Path, affinity: list[int], bpftool: str,
         os.initgroups(account.pw_name, account.pw_gid)
         os.setgid(account.pw_gid)
         os.setuid(account.pw_uid)
-    modes = MODES if offered_rate is None else ("rate",)
+    modes = benchmark_families(offered_rate, families)
     single = root / "single-workload.json"
     if single.exists():
         name = json.loads(single.read_bytes())
-        if offered_rate is not None or name not in MODES or not root.name.startswith("ambit-p3-s-"):
+        if families is not None or offered_rate is not None or name not in MODES or not root.name.startswith("ambit-p3-s-"):
             raise ValueError("invalid supplemental workload")
         modes = (name,)
     for mode in modes:

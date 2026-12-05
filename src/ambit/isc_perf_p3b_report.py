@@ -7,7 +7,7 @@ import statistics
 import tarfile
 
 from .isc_perf_delivery_report import closure, diagnostic, enabled, pin, tails
-from .isc_perf_p3b import abba, steal
+from .isc_perf_p3b import FOLLOWUP_FAMILIES, abba, steal
 from .isc_perf_probe import MODES
 from .isc_perf_report import check_programs, collector_delta
 
@@ -135,7 +135,8 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
             ops = {}
             resources = {}
             hz = (ticks_by_boot or {}).get(arm['boot_id'])
-            for family in MODES:
+            families = FOLLOWUP_FAMILIES if phase=='followup' else MODES
+            for family in families:
                 data = item(family+'.json',{})
                 if not data or data['rc']!=0:
                     continue
@@ -160,7 +161,7 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
                     ops[op['operation']] = dict(op,profile_present=live)
             row['operations'] = ops
             row['resource_costs'] = resources
-            row['qualified'] = bool(clean and len(ops)==14 and all(o['profile_present'] for o in ops.values()))
+            row['qualified'] = bool(clean and len(resources)==len(families) and all(o['profile_present'] for o in ops.values()))
         rows.append(row)
     return rows
 
@@ -228,11 +229,11 @@ def rate_summary(rows: list[dict]) -> list[dict]:
     return results
 
 
-def micro_summary(rows: list[dict]) -> list[dict]:
+def micro_summary(rows: list[dict], *, phase: str = 'micro') -> list[dict]:
     results = []
-    hosts = sorted({(r['host'],r['placement']) for r in rows if r['phase']=='micro'})
+    hosts = sorted({(r['host'],r['placement']) for r in rows if r['phase']==phase})
     for host,placement in hosts:
-        cells = {r['index']:r for r in rows if (r['phase'],r['host'],r['placement'])==('micro',host,placement)}
+        cells = {r['index']:r for r in rows if (r['phase'],r['host'],r['placement'])==(phase,host,placement)}
         operations = sorted({op for r in cells.values() for op in r['operations']})
         for mode in ('off','default','full'):
             for op in operations:
