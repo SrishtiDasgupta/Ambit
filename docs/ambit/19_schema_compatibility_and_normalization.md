@@ -183,6 +183,15 @@ enabled native streams and audits only their native semantics. The health
 record names the intentionally disabled network sources. Profiles without
 the field retain their full source set and prior release identity.
 
+The Stage P performance harness adds three diagnostic source selections to
+that profile. `benchmark-minus-transfer-v1` omits lifecycle/transfer,
+`benchmark-minus-dns-v1` omits DNS, and `benchmark-attribution-core-v1`
+omits both. Each includes socket connect/shutdown, process, successful exec
+and filesystem. An enabled network source must have its own context, records
+and terminal, even for an empty stream. The replay lists disabled sources
+and returns a null DNS count when DNS was disabled. The release manifest
+binds the selection to each capture. [Stage P design](../../review/isc27_v4/stage_p/p0_baseline/design.md)
+
 ## 2026-11-22 — PETSc cavity evidence
 
 The cavity replay uses archived SPANK, process, successful-exec and filesystem

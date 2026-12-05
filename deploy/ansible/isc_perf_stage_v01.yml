@@ -1,0 +1,42 @@
+---
+- name: Stage diagnostic source selections over the five Stage D releases
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    stage_hosts: [white-lion-login, white-lion-node4, white-lion-node5, white-lion-node6, white-lion-node7]
+    local: '{{ playbook_dir }}/../../temp'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == stage_hosts | sort
+          - perf_runtime_sha256 is match('^[a-f0-9]{64}$')
+    - ansible.builtin.tempfile:
+        path: /var/lib/ambit/deployment/slurm-observer
+        state: directory
+        prefix: stage-p0.
+      register: incoming
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ incoming.path }}/{{ item.name }}'
+        mode: '0444'
+      loop:
+        - {src: '{{ local }}/isc-stage-p-runtime.pyz', name: runtime.pyz}
+        - {src: '{{ local }}/obs-stage-isc-e1-native-001-{{ inventory_hostname }}.json', name: baseline.json}
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, -c,
+               '{{ lookup("file", playbook_dir + "/../../src/ambit/isc_perf_release.py", rstrip=false) }}',
+               stage, '{{ incoming.path }}', '{{ perf_runtime_sha256 }}']
+        expand_argument_vars: false
+      register: variants
+    - ansible.builtin.copy:
+        content: '{{ item.value | to_nice_json }}'
+        dest: '{{ local }}/obs-stage-isc-p0-{{ item.key }}-{{ inventory_hostname }}.json'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false
+      loop: '{{ (variants.stdout | from_json) | dict2items }}'
+      loop_control:
+        label: '{{ item.key }}'

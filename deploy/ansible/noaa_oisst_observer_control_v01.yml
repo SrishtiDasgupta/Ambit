@@ -24,7 +24,7 @@
           - ambit_oisst_observer_action in ['check', 'stop', 'rollback']
           - >-
             oisst_receipt_suffix == '' or (oisst_receipt_suffix == '-post' and ambit_oisst_observer_action == 'check'
-            and ambit_oisst_run_id is match('^ambit-worker-profiles-isc-oh[0-9]{2}$'))
+            and ambit_oisst_run_id is match('^ambit-worker-profiles-isc-(oh|p0)[0-9]{2}$'))
           - ambit_oisst_observer_action != 'rollback' or ambit_oisst_run_id is match('^ambit-worker-profiles-noaa-r[fm][0-9]{3}$')
 
     - name: Bind the host and runtime to the successful activation

@@ -44,7 +44,7 @@ class DynamicNetworkCapture:
     sources: tuple[DynamicNetworkComponent, ...]
     events: tuple[SourcedNetworkEvent, ...]
     socket_terminals: tuple[tuple[NetworkChannelComponentRole, NetworkSensorHealth], ...]
-    dns: DynamicDnsCapture
+    dns: DynamicDnsCapture | None
     failed_roles: tuple[NetworkChannelComponentRole, ...]
 
     @property
@@ -61,16 +61,18 @@ def _scope(context: NetworkSensorContext) -> tuple[object, ...]:
 
 def build_dynamic_network_capture(
     components: tuple[DynamicNetworkComponent, ...],
+    *, expected_roles: frozenset[NetworkChannelComponentRole] = frozenset(NetworkChannelComponentRole),
 ) -> DynamicNetworkCapture:
-    """Require all three native sources and preserve their independent accounting.
+    """Require exactly the declared native sources, defaulting to the full instrument.
 
     Callers must separately verify artifact digests, host custody and capture
     intervals. A clean result here does not prove controller lifetime coverage.
     """
     if (not isinstance(components, tuple)
             or not all(isinstance(item, DynamicNetworkComponent) for item in components)
-            or len(components) != len(NetworkChannelComponentRole)
-            or {item.role for item in components} != set(NetworkChannelComponentRole)):
+            or not expected_roles or not expected_roles <= frozenset(NetworkChannelComponentRole)
+            or len(components) != len(expected_roles)
+            or {item.role for item in components} != expected_roles):
         raise ValueError("dynamic network component set is incomplete or duplicated")
     sources = tuple(sorted(components, key=lambda item: item.role.value))
     if any(item.context.collector_euid != 0 or _scope(item.context) != _scope(sources[0].context)
@@ -105,8 +107,6 @@ def build_dynamic_network_capture(
         if status is NetworkSensorStatus.FAILED:
             failed.append(source.role)
         events.extend(SourcedNetworkEvent(source.role, item) for item in current)
-    if dns is None:
-        raise ValueError("dynamic network DNS source is missing")
     # This is presentation order within one boot clock, not a causal join.
     events.sort(key=lambda item: (item.event.common.boot_ns, item.role.value,
                                  item.event.common.sequence))

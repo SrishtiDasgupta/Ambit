@@ -159,15 +159,15 @@ class Schedule:
                 raise ValueError(f"{host}: observer OFF state, hook or site policy differs")
         return path
 
-    def activate(self, label: str, predecessor: str, previous_stage: str, log: Path) -> None:
+    def activate(self, label: str, predecessor: str, previous_stage: str, log: Path, *, stage: str = STAGE) -> None:
         self.call("slurm_observer_session_activate_v01", log, dict(observer_session_id=f"obs-live-{label}",
-            observer_session_stage_id=STAGE, observer_session_previous_stage_id=previous_stage,
+            observer_session_stage_id=stage, observer_session_previous_stage_id=previous_stage,
             observer_session_previous_session_id=predecessor, observer_session_hosts=self.hosts,
             observer_session_activate=True))
 
-    def control(self, label: str, action: str, log: Path, *, suffix: str = "") -> list[dict]:
+    def control(self, label: str, action: str, log: Path, *, suffix: str = "", stage: str = STAGE) -> list[dict]:
         self.call("noaa_oisst_observer_control_v01", log, dict(observer_session_id=f"obs-live-{label}",
-            observer_session_stage_id=STAGE, ambit_oisst_run_id=f"ambit-{label}",
+            observer_session_stage_id=stage, ambit_oisst_run_id=f"ambit-{label}",
             ambit_oisst_observer_action=action, ambit_oisst_receipt_suffix=suffix))
         return [json.loads(load(TEMP / f"ambit-{label}" / f"observer-{action}{suffix}-{host}.json")["stdout"])
                 for host in self.hosts]

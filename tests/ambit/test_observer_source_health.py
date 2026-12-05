@@ -178,6 +178,30 @@ def test_missing_source_does_not_hide_valid_peer_records(tmp_path):
     assert result['sources']['network-dns']['status'] == 'clean'
 
 
+@pytest.mark.parametrize(('selection', 'excluded'), [
+    ('benchmark-minus-transfer-v1', {'network-transfer'}),
+    ('benchmark-minus-dns-v1', {'network-dns'}),
+    ('benchmark-attribution-core-v1', {'network-dns', 'network-transfer'}),
+])
+def test_benchmark_selections_verify_every_enabled_source(tmp_path, selection, excluded):
+    from src.ambit.slurm_observer_capture import collector_commands
+    profile, binding, terminal, payloads = sources(tmp_path)
+    profile['source_selection'] = selection
+    for channel in excluded:
+        del binding['collector_pids'][channel]
+        del binding['network_sensor_instances'][channel]
+        del terminal['collector_exit_codes'][channel]
+        payloads = {k: v for k, v in payloads.items() if not k.startswith(channel + '/')}
+    enabled = set(binding['collector_pids'])
+    assert set(collector_commands(profile, binding, tmp_path, 3)) == enabled
+    report = audit_native_sources(profile, binding, terminal, payloads)
+    assert set(report['disabled_sources']) == excluded
+    assert set(report['enabled_sources']) == set(report['sources']) == enabled
+    assert report['all_sources_clean']
+    del payloads['network-connect/terminal.json']
+    assert not audit_native_sources(profile, binding, terminal, payloads)['all_sources_replayed']
+
+
 def test_stopped_process_with_ring_loss_cannot_look_clean(tmp_path):
     from src.ambit.storage.jsonl_process_sensor_records import decode_process_sensor_stream
     profile, binding, terminal, payloads = sources(tmp_path)

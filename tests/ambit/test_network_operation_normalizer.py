@@ -113,6 +113,12 @@ def test_normalizer_preserves_receive_with_explicitly_absent_peer() -> None:
     result = records[0]
     assert isinstance(result, NetworkSocketOperationRecord)
     assert result.operation is CanonicalNetworkOperation.RECEIVE
+    alternate, = normalize_network_operations(
+        run_id="run-001", artifact_id="network-jsonl",
+        records=(_context(), _started(), replace(event, socket_fd=8), _health(1)),
+    )
+    assert alternate.socket_identity == result.socket_identity
+    assert alternate.envelope.record_id != result.envelope.record_id
     assert result.remote_endpoint is None
 
 

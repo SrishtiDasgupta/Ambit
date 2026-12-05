@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## Stage P benchmark profiles, 5 December 2026
+
+Three diagnostic profiles use the Stage D sensor binaries with fewer enabled sources. Their capture scope follows the release manifest. An answer requiring a disabled source has unavailable evidence. The node 4 stress tests exposed filesystem and socket-transfer ring losses. Application timing and event completeness therefore have separate results. [Benchmark comparisons](../../review/isc27_v4/stage_p/p0_baseline/design.md)
+
 ## E1 submission attribution, 5 December 2026
 
 The E1 exec sensor attached on White Lion login and nodes 4–7. Independent userspace witnesses matched 160 site `sbatch` first writes across the bounded bursts. The live login, in-job and same-second contention controls resolved all five jobs by the printed job ID and agreed with live scheduler records. The S3 fixed rerun used the qualified release. Broader performance claims require the separately authorized overhead comparison. [Native qualification](../../review/isc27_v4/stage_d/native_qualification.json) · [Live controls](../../review/isc27_v4/stage_d/e1_live_qualification.json)

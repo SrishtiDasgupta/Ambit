@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-12-05 — Observer performance baseline
+
+The Stage P harness measures the Stage D native artifacts with the full observer and with explicitly selected sources. On node 4 the repeated open workload exhausted the filesystem ring. The closure records preserve the loss separately from workload timing. [Benchmark scope and evidence](../../review/isc27_v4/stage_p/p0_baseline/design.md)
+
 ## 2026-12-05 — E1 native submission observation
 
 The E1 fixed controls resolved same-second submissions from one POSIX session using distinct IDs printed by the site `sbatch`. The five S3 reruns passed their science checks and the native child-ancestry recount. Node 4 reported an incomplete network transfer source. The S3 capture retained all delivery terminals. [Stage D results and scope](../../review/isc27_v4/stage_d/summary.md)

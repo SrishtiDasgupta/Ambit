@@ -5,7 +5,7 @@
   become: true
   become_user: root
   vars:
-    design_path: '{{ "temp/isc-e1-overhead/noaa.json" if overhead_e1 | default(false) | bool else "docs/ambit/isc_observer_overhead_v1.json" }}'
+    design_path: '{{ "temp/isc-p0-macro/noaa.json" if overhead_p0 | default(false) | bool else ("temp/isc-e1-overhead/noaa.json" if overhead_e1 | default(false) | bool else "docs/ambit/isc_observer_overhead_v1.json") }}'
     design_raw: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../" + design_path, rstrip=false) }}'
     design: '{{ design_raw | from_json }}'
     chosen: '{{ design.arms | selectattr("id", "equalto", overhead_arm_id) | list }}'
@@ -24,7 +24,12 @@
           - >-
             (not (overhead_e1 | default(false) | bool) and overhead_arm_id is match('^ambit-noaa-observation-h0[1-4]$')) or
             ((overhead_e1 | default(false) | bool) and overhead_arm_id is match('^ambit-observation-e1-noaa-0[1-5]-[12]$') and
-            design.stage == 'obs-stage-isc-e1-native-001')
+            design.stage == 'obs-stage-isc-e1-native-001') or
+            ((overhead_p0 | default(false) | bool) and overhead_arm_id is match('^ambit-observation-p0-(full|core)-noaa-0[1-3]-[12]$')
+            and design.stage == 'obs-stage-isc-e1-native-001')
+          - >-
+            not (overhead_p0 | default(false) | bool) or
+            arm.observer_stage == ('obs-stage-isc-p0-core' if arm.setting == 'core' else 'obs-stage-isc-e1-native-001')
           - design_raw | hash('sha256') == overhead_design_sha256
           - reference_raw | hash('sha256') == design.reference_pins["temp/ambit-worker-profiles-noaa-rf914/bundle.json"]
           - controller | hash('sha256') == overhead_controller_sha256

@@ -14,10 +14,11 @@
     - ansible.builtin.assert:
         that:
           - ansible_play_hosts_all == ['white-lion-login']
-          - e1_arm is match('^ambit-observation-e1-lammps-0[1-3]-[12]$')
-          - plan.run_id is match('^ambit-worker-profiles-traj-t80[1-6]$')
+          - >-
+            (e1_arm is match('^ambit-observation-e1-lammps-0[1-3]-[12]$') and plan.run_id is match('^ambit-worker-profiles-traj-t80[1-6]$')) or
+            (e1_arm is match('^ambit-observation-p0-(full|core)-lammps-0[1-3]-[12]$') and plan.run_id is match('^ambit-worker-profiles-traj-t(84[1-9]|85[0-2])$'))
           - plan.e1_overhead_arm == e1_arm
-          - plan.stage == 'obs-stage-isc-e1-native-001'
+          - plan.stage == ('obs-stage-isc-p0-core' if e1_arm is match('^ambit-observation-p0-core-') else 'obs-stage-isc-e1-native-001')
           - raw | hash('sha256') == e1_plan_sha256
     - ansible.builtin.stat:
         path: '{{ remote }}'

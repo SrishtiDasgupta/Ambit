@@ -150,20 +150,21 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
         except (ValueError, TypeError, KeyError, AttributeError) as exc:
             reports[channel] = dict(status='invalid', error=str(exc))
     channels = capture_channels(profile)
-    if 'source_selection' not in profile:
+    network_channels = {channel: role for channel, (role, _) in _NETWORK.items() if channel in channels}
+    if network_channels:
         try:
             components = tuple(DynamicNetworkComponent(NetworkChannelComponentRole(role),
                 decode_network_sensor_record(payloads[channel + '/context.jsonl']),
                 payloads[channel + '/events.raw'], payloads[channel + '/terminal.json'])
-                for channel, (role, _) in _NETWORK.items())
+                for channel, role in network_channels.items())
             network = _replay_network_sources(profile, binding, terminal, components,
                                                session_schema=CONTINUOUS_SCHEMA)
-            for channel, (role, _) in _NETWORK.items():
+            for channel, role in network_channels.items():
                 reports[channel] = dict(status='incomplete' if role in network['failed_roles'] else 'clean',
                     health=json.loads(payloads[channel + '/terminal.json']),
                     collector_exit_code=terminal['collector_exit_codes'][channel])
         except (ValueError, TypeError, KeyError, AttributeError) as exc:
-            for channel in _NETWORK:
+            for channel in network_channels:
                 reports[channel] = dict(status='invalid', error=str(exc))
     result = dict(schema_version='ambit.observer-source-health/v0.1', sources=reports,
         all_sources_replayed=all(item['status'] != 'invalid' for item in reports.values()),
@@ -176,7 +177,7 @@ def audit_native_sources(profile: dict, binding: dict, terminal: dict,
                 or set(reports) != set(channels)):
             raise ValueError('selected observer source lifecycle inventory disagrees')
         result.update(source_selection=profile['source_selection'], enabled_sources=list(channels),
-                      disabled_sources=list(_NETWORK))
+                      disabled_sources=[channel for channel in _NETWORK if channel not in channels])
     if queue_health is not None:
         result['filesystem_output_health'] = queue_health
         if not queue_health['clean']:

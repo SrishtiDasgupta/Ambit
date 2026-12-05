@@ -60,6 +60,12 @@ _ROLES = ('process_collector', 'process_bpf', 'successful_exec_collector',
 _FILESYSTEM_ATTRIBUTION_CHANNELS = ('process', 'success', 'filesystem')
 _CHANNELS = (*_FILESYSTEM_ATTRIBUTION_CHANNELS, *_NETWORK)
 FILESYSTEM_ATTRIBUTION = 'filesystem-attribution-v1'
+_SELECTED_CHANNELS = {
+    FILESYSTEM_ATTRIBUTION: _FILESYSTEM_ATTRIBUTION_CHANNELS,
+    'benchmark-minus-transfer-v1': (*_FILESYSTEM_ATTRIBUTION_CHANNELS, 'network-dns', 'network-connect'),
+    'benchmark-minus-dns-v1': (*_FILESYSTEM_ATTRIBUTION_CHANNELS, 'network-connect', 'network-transfer'),
+    'benchmark-attribution-core-v1': (*_FILESYSTEM_ATTRIBUTION_CHANNELS, 'network-connect'),
+}
 _READY_TOKENS = {'process': _READY_TOKEN, 'success': b'ready\n', 'filesystem': b'1',
                  **dict.fromkeys(_NETWORK, b'1')}
 _BOUNDS = {'maximum_seconds': (1, 86400), 'maximum_output_bytes': (1, 268435456),
@@ -127,9 +133,11 @@ def capture_channels(profile: dict[str, object]) -> tuple[str, ...]:
     """Select one reviewed operator source set, with the historical full set as default."""
     if 'source_selection' not in profile:
         return _CHANNELS
-    if profile.get('schema_version') != CONTINUOUS_PROFILE or profile['source_selection'] != FILESYSTEM_ATTRIBUTION:
+    selection = profile['source_selection']
+    if (profile.get('schema_version') != CONTINUOUS_PROFILE or not isinstance(selection, str)
+            or selection not in _SELECTED_CHANNELS):
         raise ValueError('invalid continuous observer source selection')
-    return _FILESYSTEM_ATTRIBUTION_CHANNELS
+    return _SELECTED_CHANNELS[selection]
 
 
 def filesystem_ring_capacity(profile: dict[str, object]) -> int:
@@ -203,10 +211,14 @@ def _replay_network_sources(profile: dict, binding: dict, terminal: dict,
             or terminal.get('errors') != [] or terminal.get('budget_exceeded') is not False):
         raise ValueError('observer network capture binding disagrees')
     config = network_configuration(profile, binding)
-    capture = build_dynamic_network_capture(components)
+    from .network_channel_capture import NetworkChannelComponentRole
+    selected = {channel: role for channel, (role, _) in _NETWORK.items()
+                if channel in capture_channels(profile)}
+    capture = build_dynamic_network_capture(components, expected_roles=frozenset(
+        NetworkChannelComponentRole(role) for role in selected.values()))
     by_role = {source.role.value:source for source in capture.sources}
     pids = []
-    for channel,(role,_) in _NETWORK.items():
+    for channel, role in selected.items():
         context = by_role[role].context
         network_context_matches(context, config, role, binding['collectors_ready_boottime_ns'])
         if (context.node_name != binding['source_host'] or context.boot_id != binding['boot_id']
@@ -221,12 +233,13 @@ def _replay_network_sources(profile: dict, binding: dict, terminal: dict,
     stopped = terminal['capture_stopped_boottime_ns']
     if (type(stopped) is not int or stopped < binding['collectors_ready_boottime_ns']
             or any(item.event.common.boot_ns > stopped for item in capture.events)
-            or any(item.response_boot_ns > stopped for item in capture.dns.records)):
+            or (capture.dns is not None and any(item.response_boot_ns > stopped for item in capture.dns.records))):
         raise ValueError('observer network event exceeds capture interval')
     failed = sorted(set(role.value for role in capture.failed_roles) |
-        {role for channel,(role,_) in _NETWORK.items() if terminal['collector_exit_codes'][channel] != 0})
+        {role for channel, role in selected.items() if terminal['collector_exit_codes'][channel] != 0})
     return dict(network_channel_clean=not failed, failed_roles=failed, event_count=len(capture.events),
-        dns_wire_query_count=len(capture.dns.query_attempts), source_semantic_verification='replayed',
+        dns_wire_query_count=len(capture.dns.query_attempts) if capture.dns is not None else None,
+        source_semantic_verification='replayed',
         workflow_attribution='not-established', measurement_complete=False,
         full_workflow_qualified=False, not_applicable_established=False, verification='pass')
 

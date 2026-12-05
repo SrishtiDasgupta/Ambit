@@ -15,6 +15,7 @@ from types import ModuleType
 RETAINED = Path("/nfshome/user_srishti/ambit-oisst-20261120t205347z")
 ARM_IDS = tuple(f"ambit-noaa-observation-h{index:02}" for index in range(1, 5))
 E1_ARM = re.compile(r"ambit-observation-e1-noaa-0[1-5]-[12]")
+PERF_ARM = re.compile(r"ambit-observation-p0-(full|core)-noaa-0[1-3]-[12]")
 SITE_SRUN = "/usr/local/bin/flexcluster-ambit-srun"
 BOUNDARY = "foreground-scientific-step-including-launch"
 TIMER = f"""#!/usr/bin/python3.10
@@ -74,7 +75,8 @@ def controller() -> None:
     data = json.load(sys.stdin)
     arm, design = data["arm"], data["design"]
     window = design.get("submission_window_s")
-    expanded = window is not None and E1_ARM.fullmatch(arm["id"]) is not None
+    expanded = window is not None and (E1_ARM.fullmatch(arm["id"]) is not None
+                                       or PERF_ARM.fullmatch(arm["id"]) is not None)
     if (socket.gethostname() != "white-lion-login" or os.getuid() == 0
             or not (arm["id"] in ARM_IDS or expanded) or arm not in design["arms"]
             or arm["case"] != "login-fetch" or arm["planned_jobs"] != 1):

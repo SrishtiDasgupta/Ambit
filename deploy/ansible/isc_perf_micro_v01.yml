@@ -1,0 +1,76 @@
+---
+- name: Measure one ordered microbenchmark block using the Stage D native artifacts
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    work: '/tmp/ambit-p0-{{ perf_attempt }}'
+    evidence: '{{ playbook_dir }}/../../temp/isc-p0-{{ perf_attempt }}/{{ inventory_hostname }}'
+    mode: '{{ perf_mode }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname in ['white-lion-login', 'white-lion-node4']
+          - perf_attempt is match('^[a-z0-9-]{1,14}$')
+          - mode in ['off', 'full', 'minus-transfer', 'minus-dns', 'core']
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader]
+      register: queue
+      changed_when: false
+      failed_when: queue.rc != 0 or queue.stdout | trim | length > 0
+    - ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0755', '{{ work }}']
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ work }}/{{ item.name }}'
+        mode: '0444'
+      loop:
+        - {src: '{{ playbook_dir }}/../../src/ambit/isc_perf_workload.c', name: bench.c}
+        - {src: '{{ playbook_dir }}/../../src/ambit/isc_perf_bpf.c', name: inventory.c}
+        - {src: '{{ playbook_dir }}/../../src/ambit/isc_perf_probe.py', name: probe.py}
+        - {src: '{{ playbook_dir }}/../../temp/obs-stage-isc-e1-native-001-{{ inventory_hostname }}.json', name: baseline.json}
+    - ansible.builtin.copy:
+        src: '{{ playbook_dir }}/../../temp/obs-stage-isc-p0-{{ mode }}-{{ inventory_hostname }}.json'
+        dest: '{{ work }}/{{ mode }}.json'
+        mode: '0444'
+      when: mode not in ['off', 'full']
+    - ansible.builtin.command:
+        argv: [/usr/bin/cc, -std=c11, -O2, -Wall, -Wextra, -Werror, -pedantic,
+               '{{ work }}/bench.c', -o, '{{ work }}/bench']
+    - ansible.builtin.command:
+        argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror,
+               '{{ work }}/inventory.c', -o, '{{ work }}/inventory', -lbpf]
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ work }}/probe.py', run, '{{ work }}',
+               '{{ mode }}', '{{ inventory_hostname }}', '{{ work }}/inventory']
+      async: 1600
+      poll: 5
+      register: run
+      failed_when: false
+    - ansible.builtin.file:
+        path: '{{ evidence }}'
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.copy:
+        dest: '{{ evidence }}/execution.json'
+        content: '{{ run | to_nice_json }}'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.find:
+        paths: '{{ work }}/{{ mode }}'
+        recurse: true
+        patterns: ['*.json', '*.stderr', 'SHA256SUMS']
+      register: outputs
+    - ansible.builtin.fetch:
+        src: '{{ item.path }}'
+        dest: '{{ evidence }}/{{ item.path | relpath(work + "/" + mode) }}'
+        flat: true
+      loop: '{{ outputs.files }}'
+      loop_control:
+        label: '{{ item.path | basename }}'
+    - ansible.builtin.assert:
+        that: run.rc | default(1) == 0
