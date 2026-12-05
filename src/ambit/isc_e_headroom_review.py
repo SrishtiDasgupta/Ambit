@@ -110,7 +110,7 @@ def publish(work: Path, dest: Path) -> None:
         raise ValueError('job reused across campaigns')
     save(dest/'results.json',dict(bounds=bounds,jobs=jobs))
     lines=['# Observed application headroom', '',
-           f"The sealed sources contain {len(jobs)} scientific and staging jobs in nine campaigns. "
+           f"The sealed sources contain {len(jobs)} scientific and staging jobs in {len(CAMPAIGNS)} campaigns. "
            "Each peak is the greatest count in one 100 ms bin multiplied by ten. The capacity ratio uses "
            "the busiest observed compute host for that job. Native boot time sets the per-host bin edges. "
            "The JSON also gives an estimated job-wide peak using host UTC offsets. Cross-host clock alignment "
@@ -140,7 +140,7 @@ def publish(work: Path, dest: Path) -> None:
             'terminals remain observed lower bounds. Empty channels with complete source evidence can support a measured zero. '
             'The per-host compressed JSON preserves all nonempty bins, membership, operation counts and source digests.',
             '', 'S3 includes both the Stage C and Stage D five-chain series. Its earlier pre-submission diagnostic had no application job. '
-            'Fixed scientific controls include RF914, T001 and E912 with all their submitted fixed routes and retained failures.']
+            'Fixed scientific controls include RF913, RF914, T001 and E912 with all their submitted fixed routes and retained failures.']
     (dest/'summary.md').write_text('\n'.join(lines)+'\n')
     def pin(p):
         return hashlib.sha256(p.read_bytes()).hexdigest()

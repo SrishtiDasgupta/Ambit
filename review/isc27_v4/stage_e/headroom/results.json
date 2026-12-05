@@ -7528,6 +7528,316 @@
       "role": "scientific job"
     },
     {
+      "campaign": "noaa-rf913",
+      "case": "worker-fetch",
+      "job": 15149,
+      "joined_rank_steps": 8,
+      "metrics": {
+        "connects": {
+          "by_host": {
+            "white-lion-node4": 260,
+            "white-lion-node5": 340,
+            "white-lion-node6": 320,
+            "white-lion-node7": 340
+          },
+          "coverage_issues": {
+            "white-lion-node5": [
+              "network-connect archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node6": [
+              "network-connect archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node7": [
+              "network-connect archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ]
+          },
+          "estimated_all_host_peak_per_second": 720,
+          "highest_single_host_per_second": 340,
+          "observed_events": 213,
+          "peak_hosts": [
+            "white-lion-node5",
+            "white-lion-node7"
+          ],
+          "ratio": {
+            "default": 0.01228111488039604,
+            "full": 0.012718731775445543
+          }
+        },
+        "execs": {
+          "by_host": {
+            "white-lion-node4": 70,
+            "white-lion-node5": 70,
+            "white-lion-node6": 60,
+            "white-lion-node7": 40
+          },
+          "coverage_issues": {
+            "white-lion-node5": [
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node6": [
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node7": [
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ]
+          },
+          "estimated_all_host_peak_per_second": 190,
+          "highest_single_host_per_second": 70,
+          "observed_events": 72,
+          "peak_hosts": [
+            "white-lion-node4",
+            "white-lion-node5"
+          ],
+          "ratio": {
+            "default": 0.027397190845742575,
+            "full": 0.025211865776237623
+          }
+        },
+        "opens": {
+          "by_host": {
+            "white-lion-node4": 5690,
+            "white-lion-node5": 6610,
+            "white-lion-node6": 6650,
+            "white-lion-node7": 5990
+          },
+          "coverage_issues": {
+            "white-lion-node5": [
+              "filesystem archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node6": [
+              "filesystem archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node7": [
+              "filesystem archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ]
+          },
+          "estimated_all_host_peak_per_second": 14040,
+          "highest_single_host_per_second": 6650,
+          "observed_events": 7286,
+          "peak_hosts": [
+            "white-lion-node6"
+          ],
+          "ratio": {
+            "default": 0.034732432645216214,
+            "full": 0.031372905471147565
+          }
+        }
+      },
+      "operations_by_host": {
+        "white-lion-node4": {
+          "existing_open_close": 1321,
+          "fork_exec_wait": 18,
+          "missing_open": 554,
+          "other_connect": 51,
+          "other_failed_open": 3,
+          "unix-datagram_send": 2,
+          "unix-stream_receive": 389,
+          "unix-stream_send": 204
+        },
+        "white-lion-node5": {
+          "existing_open_close": 1330,
+          "fork_exec_wait": 18,
+          "missing_open": 521,
+          "other_connect": 54,
+          "other_failed_open": 2,
+          "tcp_receive": 1,
+          "tcp_send": 1,
+          "unix-datagram_send": 2,
+          "unix-stream_receive": 398,
+          "unix-stream_send": 212
+        },
+        "white-lion-node6": {
+          "existing_open_close": 1317,
+          "fork_exec_wait": 18,
+          "missing_open": 554,
+          "other_connect": 54,
+          "other_failed_open": 2,
+          "unix-datagram_send": 2,
+          "unix-stream_receive": 408,
+          "unix-stream_send": 218
+        },
+        "white-lion-node7": {
+          "existing_open_close": 1193,
+          "fork_exec_wait": 18,
+          "missing_open": 486,
+          "other_connect": 54,
+          "other_failed_open": 3,
+          "unix-datagram_send": 2,
+          "unix-stream_receive": 407,
+          "unix-stream_send": 218
+        }
+      },
+      "role": "fixed control"
+    },
+    {
+      "campaign": "noaa-rf913",
+      "case": "login-fetch",
+      "job": 15150,
+      "joined_rank_steps": 8,
+      "metrics": {
+        "connects": {
+          "by_host": {
+            "white-lion-node4": 380,
+            "white-lion-node5": 260,
+            "white-lion-node6": 320,
+            "white-lion-node7": 200
+          },
+          "coverage_issues": {
+            "white-lion-node5": [
+              "network-connect archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node6": [
+              "network-connect archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node7": [
+              "network-connect archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ]
+          },
+          "estimated_all_host_peak_per_second": 970,
+          "highest_single_host_per_second": 380,
+          "observed_events": 200,
+          "peak_hosts": [
+            "white-lion-node4"
+          ],
+          "ratio": {
+            "default": 0.013725951925148515,
+            "full": 0.01421505316079208
+          }
+        },
+        "execs": {
+          "by_host": {
+            "white-lion-node4": 60,
+            "white-lion-node5": 100,
+            "white-lion-node6": 90,
+            "white-lion-node7": 50
+          },
+          "coverage_issues": {
+            "white-lion-node5": [
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node6": [
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node7": [
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ]
+          },
+          "estimated_all_host_peak_per_second": 230,
+          "highest_single_host_per_second": 100,
+          "observed_events": 72,
+          "peak_hosts": [
+            "white-lion-node5"
+          ],
+          "ratio": {
+            "default": 0.03913884406534653,
+            "full": 0.03601695110891089
+          }
+        },
+        "opens": {
+          "by_host": {
+            "white-lion-node4": 6930,
+            "white-lion-node5": 5280,
+            "white-lion-node6": 6360,
+            "white-lion-node7": 4940
+          },
+          "coverage_issues": {
+            "white-lion-node5": [
+              "filesystem archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node6": [
+              "filesystem archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ],
+            "white-lion-node7": [
+              "filesystem archive terminal missing",
+              "process archive terminal missing",
+              "success archive terminal missing"
+            ]
+          },
+          "estimated_all_host_peak_per_second": 21110,
+          "highest_single_host_per_second": 6930,
+          "observed_events": 8570,
+          "peak_hosts": [
+            "white-lion-node4"
+          ],
+          "ratio": {
+            "default": 0.0361948508618569,
+            "full": 0.03269386991203799
+          }
+        }
+      },
+      "operations_by_host": {
+        "white-lion-node4": {
+          "existing_open_close": 1521,
+          "fork_exec_wait": 18,
+          "missing_open": 620,
+          "other_connect": 50,
+          "other_failed_open": 2,
+          "unix-datagram_send": 2,
+          "unix-stream_receive": 387,
+          "unix-stream_send": 198
+        },
+        "white-lion-node5": {
+          "existing_open_close": 1521,
+          "fork_exec_wait": 18,
+          "missing_open": 620,
+          "other_connect": 50,
+          "other_failed_open": 2,
+          "unix-datagram_send": 2,
+          "unix-stream_receive": 386,
+          "unix-stream_send": 198
+        },
+        "white-lion-node6": {
+          "existing_open_close": 1520,
+          "fork_exec_wait": 18,
+          "missing_open": 620,
+          "other_connect": 50,
+          "other_failed_open": 2,
+          "unix-datagram_send": 2,
+          "unix-stream_receive": 383,
+          "unix-stream_send": 198
+        },
+        "white-lion-node7": {
+          "existing_open_close": 1520,
+          "fork_exec_wait": 18,
+          "missing_open": 620,
+          "other_connect": 50,
+          "other_failed_open": 2,
+          "unix-datagram_send": 2,
+          "unix-stream_receive": 387,
+          "unix-stream_send": 198
+        }
+      },
+      "role": "fixed control"
+    },
+    {
       "campaign": "noaa-rf914",
       "case": "worker-fetch",
       "job": 15151,

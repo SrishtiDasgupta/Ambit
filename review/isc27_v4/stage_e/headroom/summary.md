@@ -1,6 +1,6 @@
 # Observed application headroom
 
-The sealed sources contain 74 scientific and staging jobs in nine campaigns. Each peak is the greatest count in one 100 ms bin multiplied by ten. The capacity ratio uses the busiest observed compute host for that job. Native boot time sets the per-host bin edges. The JSON also gives an estimated job-wide peak using host UTC offsets. Cross-host clock alignment was not qualified to a fraction of a bin.
+The sealed sources contain 76 scientific and staging jobs in 10 campaigns. Each peak is the greatest count in one 100 ms bin multiplied by ten. The capacity ratio uses the busiest observed compute host for that job. Native boot time sets the per-host bin edges. The JSON also gives an estimated job-wide peak using host UTC offsets. Cross-host clock alignment was not qualified to a fraction of a bin.
 
 | Node1 shared profile | Opens/s | Successful execs/s | Connects/s |
 |---|---:|---:|---:|
@@ -62,6 +62,8 @@ Open rates come from the Stage E grid. Exec and connect references are the highe
 | isc-s4 | 15233 | s4-03 (scientific job) | 7430 | 80 | 380 | 0.039 / 0.031 / 0.014 | 0.035 / 0.029 / 0.014 | closed |
 | isc-s4 | 15234 | s4-04 (scientific job) | 7160 | 70 | 380 | 0.037 / 0.027 / 0.014 | 0.034 / 0.025 / 0.014 | closed |
 | isc-s4 | 15235 | s4-05 (scientific job) | 7720 | 80 | 410 | 0.040 / 0.031 / 0.015 | 0.036 / 0.029 / 0.015 | closed |
+| noaa-rf913 | 15149 | worker-fetch (fixed control) | 6650 | 70 | 340 | 0.035 / 0.027 / 0.012 | 0.031 / 0.025 / 0.013 | partial |
+| noaa-rf913 | 15150 | login-fetch (fixed control) | 6930 | 100 | 380 | 0.036 / 0.039 / 0.014 | 0.033 / 0.036 / 0.014 | partial |
 | noaa-rf914 | 15151 | worker-fetch (fixed control) | 7240 | 90 | 390 | 0.038 / 0.035 / 0.014 | 0.034 / 0.032 / 0.015 | partial |
 | noaa-rf914 | 15152 | login-fetch (fixed control) | 6680 | 80 | 320 | 0.035 / 0.031 / 0.012 | 0.032 / 0.029 / 0.012 | partial |
 | traj-t001 | 14894 | a-inline (fixed control) | 5910 | 120 | 210 | 0.031 / 0.047 / 0.008 | 0.028 / 0.043 / 0.008 | closed |
@@ -88,4 +90,4 @@ Open rates come from the Stage E grid. Exec and connect references are the highe
 
 SPANK rank-entry records anchor native process lifetimes, including rank wrappers, container startup and descendants. Login orchestration and work outside those lifetimes have separate attribution. Counts on hosts with missing delivery terminals remain observed lower bounds. Empty channels with complete source evidence can support a measured zero. The per-host compressed JSON preserves all nonempty bins, membership, operation counts and source digests.
 
-S3 includes both the Stage C and Stage D five-chain series. Its earlier pre-submission diagnostic had no application job. Fixed scientific controls include RF914, T001 and E912 with all their submitted fixed routes and retained failures.
+S3 includes both the Stage C and Stage D five-chain series. Its earlier pre-submission diagnostic had no application job. Fixed scientific controls include RF913, RF914, T001 and E912 with all their submitted fixed routes and retained failures.

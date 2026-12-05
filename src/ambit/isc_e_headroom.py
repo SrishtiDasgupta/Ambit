@@ -20,7 +20,7 @@ from .worker_profile_replay import _native_notices, _rank_process_intervals
 BIN_NS = 100_000_000
 CHANNELS = {'opens':'filesystem','execs':'success','connects':'network-connect'}
 CAMPAIGNS = ('isc-s1','isc-s2','isc-s2b','isc-s3r1','isc-s3-e1','isc-s4',
-             'noaa-rf914','traj-t001','ens-e912')
+             'noaa-rf913','noaa-rf914','traj-t001','ens-e912')
 
 
 def job_owner(intervals: dict, pid: int, begin: int, end: int) -> int | None:
