@@ -1,0 +1,575 @@
+{
+  "byte_identical": true,
+  "p3b": "4905acded11600a6af0189dc9054fdaf65ed2238",
+  "ring_loss_fault": {
+    "abi_records_rejected": 0,
+    "disposition": "detected-incomplete",
+    "events_written": 30718,
+    "kernel_operations_observed": 30719,
+    "objects_enriched": 0,
+    "operation_boundary": "entry-admitted-openat",
+    "pending_misses": 0,
+    "pending_update_failures": 0,
+    "ring_events_submitted": 30718,
+    "ring_reservation_failures": 1,
+    "runtime_status": 0,
+    "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+    "syscall_entries_observed": 30719,
+    "syscall_exits_observed": 30719,
+    "unadmitted_exits": 0,
+    "userspace_events_received": 30718,
+    "userspace_write_failures": 0
+  },
+  "streams": [
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "b4f30c8f9f2ae092a699c997974f12b95cda5574237f757268fe14044611d054",
+      "bytes": 9464448,
+      "control": "noaa-rf914",
+      "host": "white-lion-login",
+      "input_sha256": "4837feea4ae4fd30f452ad5ab00ecd45c0f8f8d38f27fb2fe2a7654fd050e82e",
+      "outputs": {
+        "backpressure": {
+          "sha256": "4837feea4ae4fd30f452ad5ab00ecd45c0f8f8d38f27fb2fe2a7654fd050e82e",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 14084,
+            "kernel_operations_observed": 14084,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 14084,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 14084,
+            "syscall_exits_observed": 14084,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 14084,
+            "userspace_write_failures": 0
+          }
+        },
+        "p3b": {
+          "sha256": "4837feea4ae4fd30f452ad5ab00ecd45c0f8f8d38f27fb2fe2a7654fd050e82e",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 14084,
+            "kernel_operations_observed": 14084,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 14084,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 14084,
+            "syscall_exits_observed": 14084,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 14084,
+            "userspace_write_failures": 0
+          }
+        }
+      },
+      "records": 14084
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "14c668c2bea49f99a4fa33ddc197366e5f1743aaa8a6c0fcd3d7808542ca970d",
+      "bytes": 4509792,
+      "control": "noaa-rf914",
+      "host": "white-lion-node4",
+      "input_sha256": "fb58093f656508c2e0bf35b503b5b576a64ec52f5dca77287e863ceebc00a1cc",
+      "outputs": {
+        "backpressure": {
+          "sha256": "fb58093f656508c2e0bf35b503b5b576a64ec52f5dca77287e863ceebc00a1cc",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 6711,
+            "kernel_operations_observed": 6711,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 6711,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 6711,
+            "syscall_exits_observed": 6711,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 6711,
+            "userspace_write_failures": 0
+          }
+        },
+        "p3b": {
+          "sha256": "fb58093f656508c2e0bf35b503b5b576a64ec52f5dca77287e863ceebc00a1cc",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 6711,
+            "kernel_operations_observed": 6711,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 6711,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 6711,
+            "syscall_exits_observed": 6711,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 6711,
+            "userspace_write_failures": 0
+          }
+        }
+      },
+      "records": 6711
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "0dc2d8fcfad0fa81b855459bd5b02d70c7761dc489d2b9c94a957370b16335ca",
+      "bytes": 3851904,
+      "control": "noaa-rf914",
+      "host": "white-lion-node5",
+      "input_sha256": "22f80c9ea35514c403522ffd7d7b3a26d1d2e673d2c09a06b971394950724d5b",
+      "outputs": {
+        "backpressure": {
+          "sha256": "22f80c9ea35514c403522ffd7d7b3a26d1d2e673d2c09a06b971394950724d5b",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 5732,
+            "kernel_operations_observed": 5732,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 5732,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 5732,
+            "syscall_exits_observed": 5732,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 5732,
+            "userspace_write_failures": 0
+          }
+        },
+        "p3b": {
+          "sha256": "22f80c9ea35514c403522ffd7d7b3a26d1d2e673d2c09a06b971394950724d5b",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 5732,
+            "kernel_operations_observed": 5732,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 5732,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 5732,
+            "syscall_exits_observed": 5732,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 5732,
+            "userspace_write_failures": 0
+          }
+        }
+      },
+      "records": 5732
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "221c9691fecd214c616bfbc239d916d82f11d20eb2e55be6314f7c7cb84154cc",
+      "bytes": 3905664,
+      "control": "noaa-rf914",
+      "host": "white-lion-node6",
+      "input_sha256": "227d38b46e2e8a40cc76bb4c491448555a2eb74a31b958450fb2186620b32c63",
+      "outputs": {
+        "backpressure": {
+          "sha256": "227d38b46e2e8a40cc76bb4c491448555a2eb74a31b958450fb2186620b32c63",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 5812,
+            "kernel_operations_observed": 5812,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 5812,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 5812,
+            "syscall_exits_observed": 5812,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 5812,
+            "userspace_write_failures": 0
+          }
+        },
+        "p3b": {
+          "sha256": "227d38b46e2e8a40cc76bb4c491448555a2eb74a31b958450fb2186620b32c63",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 5812,
+            "kernel_operations_observed": 5812,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 5812,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 5812,
+            "syscall_exits_observed": 5812,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 5812,
+            "userspace_write_failures": 0
+          }
+        }
+      },
+      "records": 5812
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-noaa-rf914/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "ffd5899de2df68d6716f98c252ff86384135d80a48a27e20682297e803845aa5",
+      "bytes": 3808896,
+      "control": "noaa-rf914",
+      "host": "white-lion-node7",
+      "input_sha256": "fa9c0192348b83fc82476c764c4239c1cc48765f7f116163cdf07a4915eae9a9",
+      "outputs": {
+        "backpressure": {
+          "sha256": "fa9c0192348b83fc82476c764c4239c1cc48765f7f116163cdf07a4915eae9a9",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 5668,
+            "kernel_operations_observed": 5668,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 5668,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 5668,
+            "syscall_exits_observed": 5668,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 5668,
+            "userspace_write_failures": 0
+          }
+        },
+        "p3b": {
+          "sha256": "fa9c0192348b83fc82476c764c4239c1cc48765f7f116163cdf07a4915eae9a9",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 5668,
+            "kernel_operations_observed": 5668,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 5668,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 5668,
+            "syscall_exits_observed": 5668,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 5668,
+            "userspace_write_failures": 0
+          }
+        }
+      },
+      "records": 5668
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-login.tar.gz",
+      "archive_sha256": "6c7e2bcef411c9acc7032906943a1dd8ec5903e14f002d1f6233fecb78cf2f4c",
+      "bytes": 20828640,
+      "control": "traj-t001",
+      "host": "white-lion-login",
+      "input_sha256": "5ad61a709ccd6301eb6bf885b1fffe54ed18e840204ba0db8975d41e2739d30c",
+      "outputs": {
+        "backpressure": {
+          "sha256": "5ad61a709ccd6301eb6bf885b1fffe54ed18e840204ba0db8975d41e2739d30c",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 30995,
+            "kernel_operations_observed": 30995,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 30995,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 30995,
+            "syscall_exits_observed": 30995,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 30995,
+            "userspace_write_failures": 0
+          }
+        },
+        "p3b": {
+          "sha256": "5ad61a709ccd6301eb6bf885b1fffe54ed18e840204ba0db8975d41e2739d30c",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 30995,
+            "kernel_operations_observed": 30995,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 30995,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 30995,
+            "syscall_exits_observed": 30995,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 30995,
+            "userspace_write_failures": 0
+          }
+        }
+      },
+      "records": 30995
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node4.tar.gz",
+      "archive_sha256": "42c2586f1d21942b875c5407761d1b17ecbbb59e7b089dc6bcd4ee072bff9fb0",
+      "bytes": 23084544,
+      "control": "traj-t001",
+      "host": "white-lion-node4",
+      "input_sha256": "c852f5402e7940f7afeedf4ae6783677d13928ec80296322d6d3888439c72456",
+      "outputs": {
+        "backpressure": {
+          "sha256": "c852f5402e7940f7afeedf4ae6783677d13928ec80296322d6d3888439c72456",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 34352,
+            "kernel_operations_observed": 34352,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 34352,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 34352,
+            "syscall_exits_observed": 34352,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 34352,
+            "userspace_write_failures": 0
+          }
+        },
+        "p3b": {
+          "sha256": "c852f5402e7940f7afeedf4ae6783677d13928ec80296322d6d3888439c72456",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 34352,
+            "kernel_operations_observed": 34352,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 34352,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 34352,
+            "syscall_exits_observed": 34352,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 34352,
+            "userspace_write_failures": 0
+          }
+        }
+      },
+      "records": 34352
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node5.tar.gz",
+      "archive_sha256": "9876168519a830bd1092405974132d2b8d9c61239e07d630fecbe965f0119809",
+      "bytes": 20652576,
+      "control": "traj-t001",
+      "host": "white-lion-node5",
+      "input_sha256": "6a2746a2fcb877642dc65c165ce82c533d6b9bd13f70768cdda18d676527a081",
+      "outputs": {
+        "backpressure": {
+          "sha256": "6a2746a2fcb877642dc65c165ce82c533d6b9bd13f70768cdda18d676527a081",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 30733,
+            "kernel_operations_observed": 30733,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 30733,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 30733,
+            "syscall_exits_observed": 30733,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 30733,
+            "userspace_write_failures": 0
+          }
+        },
+        "p3b": {
+          "sha256": "6a2746a2fcb877642dc65c165ce82c533d6b9bd13f70768cdda18d676527a081",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 30733,
+            "kernel_operations_observed": 30733,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 30733,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 30733,
+            "syscall_exits_observed": 30733,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 30733,
+            "userspace_write_failures": 0
+          }
+        }
+      },
+      "records": 30733
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node6.tar.gz",
+      "archive_sha256": "1e7340177ed6e7efa9c20d1766956a56fb5530f9a01784745290c644bd730585",
+      "bytes": 20652576,
+      "control": "traj-t001",
+      "host": "white-lion-node6",
+      "input_sha256": "6bfd59ec312074e7ea5e13b16569b448337d10a1de902c8e5e39d6a94e89aa63",
+      "outputs": {
+        "backpressure": {
+          "sha256": "6bfd59ec312074e7ea5e13b16569b448337d10a1de902c8e5e39d6a94e89aa63",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 30733,
+            "kernel_operations_observed": 30733,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 30733,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 30733,
+            "syscall_exits_observed": 30733,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 30733,
+            "userspace_write_failures": 0
+          }
+        },
+        "p3b": {
+          "sha256": "6bfd59ec312074e7ea5e13b16569b448337d10a1de902c8e5e39d6a94e89aa63",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 30733,
+            "kernel_operations_observed": 30733,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 30733,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 30733,
+            "syscall_exits_observed": 30733,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 30733,
+            "userspace_write_failures": 0
+          }
+        }
+      },
+      "records": 30733
+    },
+    {
+      "archive": "temp/ambit-worker-profiles-traj-t001/sealed-inputs/white-lion-node7.tar.gz",
+      "archive_sha256": "6d3bca93c8b0808670d35bcc1ae591e182af118cc261424d90085a9d09600d2c",
+      "bytes": 20642496,
+      "control": "traj-t001",
+      "host": "white-lion-node7",
+      "input_sha256": "d5b2180380451153400a757d083e10d34f8dd36590ab65d90f393fa42ba9b464",
+      "outputs": {
+        "backpressure": {
+          "sha256": "d5b2180380451153400a757d083e10d34f8dd36590ab65d90f393fa42ba9b464",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 30718,
+            "kernel_operations_observed": 30718,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 30718,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 30718,
+            "syscall_exits_observed": 30718,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 30718,
+            "userspace_write_failures": 0
+          }
+        },
+        "p3b": {
+          "sha256": "d5b2180380451153400a757d083e10d34f8dd36590ab65d90f393fa42ba9b464",
+          "terminal": {
+            "abi_records_rejected": 0,
+            "disposition": "clean",
+            "events_written": 30718,
+            "kernel_operations_observed": 30718,
+            "objects_enriched": 0,
+            "operation_boundary": "entry-admitted-openat",
+            "pending_misses": 0,
+            "pending_update_failures": 0,
+            "ring_events_submitted": 30718,
+            "ring_reservation_failures": 0,
+            "runtime_status": 0,
+            "schema_version": "ambit.filesystem-collector-terminal/v0.2",
+            "syscall_entries_observed": 30718,
+            "syscall_exits_observed": 30718,
+            "unadmitted_exits": 0,
+            "userspace_events_received": 30718,
+            "userspace_write_failures": 0
+          }
+        }
+      },
+      "records": 30718
+    }
+  ]
+}

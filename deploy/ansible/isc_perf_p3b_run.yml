@@ -4,14 +4,16 @@
   become: true
   gather_facts: false
   vars:
-    work: '/tmp/ambit-p3b-{{ phase }}-{{ placement }}-{{ attempt }}'
-    local: '{{ playbook_dir }}/../../temp/isc-p3b'
+    stage_e: false
+    work: '/tmp/ambit-{{ "ew" if stage_e | bool else "p3b" }}-{{ phase }}-{{ placement }}-{{ attempt }}'
+    local: '{{ playbook_dir }}/../../temp/{{ "isc-e-writer" if stage_e | bool else "isc-p3b" }}'
   tasks:
     - ansible.builtin.assert:
         that:
           - inventory_hostname is match('^white-lion-(node[1-5]|login)$')
           - phase in ['qual','rate','micro','followup'] and placement in ['shared','reserved']
           - phase != 'followup' or placement == 'reserved'
+          - not (stage_e | bool) or (ansible_play_hosts_all == ['white-lion-node1'] and phase == 'rate' and placement == 'shared')
           - phase == 'qual' or inventory_hostname in ['white-lion-node1','white-lion-login']
           - attempt is match('^[a-z0-9]{1,6}$')
     - ansible.builtin.command:

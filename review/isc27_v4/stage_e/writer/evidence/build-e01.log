@@ -1,0 +1,45 @@
+
+PLAY [Build userspace delivery collectors on the Stage D login toolchain] ******
+
+TASK [ansible.builtin.assert] **************************************************
+Saturday 05 December 2026  16:42:00 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.tempfile] ************************************************
+Saturday 05 December 2026  16:42:00 +0100 (0:00:00.013)       0:00:00.020 ***** 
+changed: [white-lion-login]
+
+TASK [ansible.builtin.copy] ****************************************************
+Saturday 05 December 2026  16:42:02 +0100 (0:00:01.862)       0:00:01.883 ***** 
+changed: [white-lion-login]
+
+TASK [ansible.builtin.shell] ***************************************************
+Saturday 05 December 2026  16:42:04 +0100 (0:00:02.317)       0:00:04.200 ***** 
+changed: [white-lion-login]
+
+TASK [ansible.builtin.fetch] ***************************************************
+Saturday 05 December 2026  16:42:09 +0100 (0:00:04.735)       0:00:08.936 ***** 
+changed: [white-lion-login] => (item=process_collector)
+changed: [white-lion-login] => (item=successful_exec_collector)
+changed: [white-lion-login] => (item=filesystem_synchronous)
+changed: [white-lion-login] => (item=filesystem_async)
+changed: [white-lion-login] => (item=network_connect_shutdown_collector)
+changed: [white-lion-login] => (item=network_lifecycle_transfer_collector)
+changed: [white-lion-login] => (item=network_dns_collector)
+changed: [white-lion-login] => (item=SHA256SUMS)
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 05 December 2026  16:42:13 +0100 (0:00:03.841)       0:00:12.778 ***** 
+=============================================================================== 
+ansible.builtin.shell --------------------------------------------------- 4.74s
+ansible.builtin.fetch --------------------------------------------------- 3.84s
+ansible.builtin.copy ---------------------------------------------------- 2.32s
+ansible.builtin.tempfile ------------------------------------------------ 1.86s
+ansible.builtin.assert -------------------------------------------------- 0.01s

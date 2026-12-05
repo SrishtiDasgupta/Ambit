@@ -357,7 +357,7 @@ static ssize_t delivery_sink(void *opaque, const void *data, size_t size)
 #if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
     if (output->queue != NULL) {
         if (ambit_async_append_v01(output->queue, data, size) != 0) {
-            errno = ENOBUFS;
+            errno = output->queue->stop_requested ? EIO : ENOBUFS;
             return -1;
         }
         return (ssize_t)size;
@@ -601,6 +601,8 @@ int main(int argc, char **argv)
             return 74;
         }
         output.queue = &queue;
+        if (ring_bytes == (128U << 20))
+            queue.stop_requested = &stopping;
     }
 #endif
     memset(&config, 0, sizeof(config));
@@ -682,6 +684,9 @@ int main(int argc, char **argv)
 #if defined(AMBIT_FILESYSTEM_ASYNC_OUTPUT_V01)
     if (output.queue != NULL) {
         report_async_output(output.queue);
+        if (queue.stop_requested)
+            (void)dprintf(STDERR_FILENO, "ambit-filesystem-backpressure waits=%llu\n",
+                (unsigned long long)queue.pressure_waits);
         ambit_async_destroy_v01(output.queue);
     }
 #endif

@@ -27,7 +27,7 @@ def pinned(path, pin):
     return data
 
 
-def open_witness(capture, workload, group_id):
+def open_witness(capture, workload, group_id, archive_elapsed_ns=None):
     from src.ambit.filesystem_sensor_abi import _RECORD
     receipt = capture['storage']['archive_terminal_receipts']['filesystem']
     stream = Path(receipt['archive_root'])/'streams'/receipt['stream_id']
@@ -38,6 +38,7 @@ def open_witness(capture, workload, group_id):
     pid = workload[0]['pid']
     count = {'present':0,'missing':0}
     total = 0
+    segments = []
     for part in terminal['segments']:
         directory = stream/f"{part['ordinal']:020d}"
         desc = json.loads(pinned(directory/'commit.json',part['descriptor_sha256']))
@@ -46,6 +47,10 @@ def open_witness(capture, workload, group_id):
                 or desc['ordinal'] != part['ordinal']):
             raise ValueError('invalid fixed-record segment')
         total += desc['record_count']
+        if archive_elapsed_ns is not None:
+            segments.append(dict(ordinal=part['ordinal'],bytes=len(data),
+                                 begin_ns=(directory/'upload.lock').stat().st_mtime_ns,
+                                 end_ns=(directory/'commit.json').stat().st_mtime_ns))
         for pos in range(0,len(data),680):
             if data[pos:pos+8] != (672).to_bytes(8,'big'):
                 raise ValueError('invalid native record frame')
@@ -57,11 +62,14 @@ def open_witness(capture, workload, group_id):
                 elif name == b'p3b-missing' and fields[7] == -2:
                     count['missing'] += 1
     expected = {key:sum(b[key] for b in workload) for key in count}
-    return dict(observed=count, expected=expected, matched=count==expected and total==terminal['record_count'],
-                terminal_sha256=receipt['terminal_sha256'])
+    witness = dict(observed=count, expected=expected, matched=count==expected and total==terminal['record_count'],
+                   terminal_sha256=receipt['terminal_sha256'])
+    if archive_elapsed_ns is not None:
+        witness['archive_bandwidth'] = design.archive_bandwidth(segments, archive_elapsed_ns)
+    return witness
 
 
-def run_arm(work, config, slug, mode, ring, placement, kind, rate):
+def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_archive=False):
     base = Path('/opt/ambit/slurm-observer')
     release = config['releases'][f"{ring}-{placement}-{'full' if mode=='off' else mode}"]
     sys.path.insert(0,str(base/release/'runtime.pyz'))
@@ -98,8 +106,10 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
     owns_group = False
     start_ticks = None
     end_ticks = None
+    archive_start_ns = None
+    archive_elapsed_ns = None
     def ready(binding):
-        nonlocal child, start_ticks
+        nonlocal child, start_ticks, archive_start_ns
         pids = binding['collector_pids']
         if set(pids) != (set() if mode=='off' else set(capture_channels(profile))):
             raise ValueError('collector set differs')
@@ -127,6 +137,8 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
             os.setgid(account.pw_gid)
             os.setuid(account.pw_uid)
         start_ticks = cpu_ticks()
+        if measure_archive:
+            archive_start_ns = time.monotonic_ns()
         if timing:
             child = subprocess.Popen([sys.executable,'-I','-S','-B',str(work/'isc_perf_p3b_live.py'),'block',
                 str(work),str(group),str(result),'[0]',program,kind],start_new_session=True)
@@ -163,6 +175,8 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
             os.sched_setaffinity(0,expected_cpus)
             capture = run_passive_node_capture(profile,result/'capture',session_id=session,trusted_uid=0,
                                                 on_ready=ready,stop_requested=finished)
+            if archive_start_ns is not None:
+                archive_elapsed_ns = time.monotonic_ns() - archive_start_ns
             report['terminal'] = capture
             report['tails'] = native_tails({'terminal':capture})
         if child is None or child.poll()!=0 or end_ticks is None:
@@ -172,7 +186,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate):
             if len(bins)!=3 or len({b['pid'] for b in bins})!=1 or any(b['elapsed_ns']<(60000000 if kind=='qual' else 2000000000) for b in bins):
                 raise ValueError('incomplete rate bins')
             report['bins'] = bins
-            report['witness'] = open_witness(capture,bins,group.stat().st_ino)
+            report['witness'] = open_witness(capture,bins,group.stat().st_ino,archive_elapsed_ns)
     except Exception as exc:
         report['error'] = repr(exc)
     finally:
@@ -201,10 +215,15 @@ def run(work, phase, placement):
     else:
         raise ValueError('unknown phase')
     for index,(mode,ring,rate) in enumerate(cells):
+        writer_grid = work.name.startswith('ambit-ew-')
+        if writer_grid and (phase!='rate' or placement!='shared' or config['platform']['host']!='white-lion-node1'):
+            raise ValueError('unexpected Stage E rate design')
+        if writer_grid and ring!=128:
+            continue
         if time.time() >= p0.STOP-180:
             break
         slug = f'{index:02d}-{mode}'
-        arm = run_arm(work,config,slug,mode,ring,placement,phase,rate)
+        arm = run_arm(work,config,slug,mode,ring,placement,phase,rate,measure_archive=writer_grid)
         print(slug,arm.get('error','finished'),flush=True)
 
 

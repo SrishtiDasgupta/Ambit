@@ -1,0 +1,95 @@
+
+PLAY [Stage and verify the P3b profiles] ***************************************
+
+TASK [ansible.builtin.assert] **************************************************
+Saturday 05 December 2026  16:44:46 +0100 (0:00:00.007)       0:00:00.007 ***** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node4] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node5] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.tempfile] ************************************************
+Saturday 05 December 2026  16:44:46 +0100 (0:00:00.035)       0:00:00.043 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node4]
+changed: [white-lion-node3]
+changed: [white-lion-node2]
+changed: [white-lion-node1]
+changed: [white-lion-node5]
+
+TASK [ansible.builtin.copy] ****************************************************
+Saturday 05 December 2026  16:44:49 +0100 (0:00:03.185)       0:00:03.228 ***** 
+changed: [white-lion-node1] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/runtime.pyz', 'name': 'runtime.pyz'})
+changed: [white-lion-node3] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/runtime.pyz', 'name': 'runtime.pyz'})
+changed: [white-lion-node5] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/runtime.pyz', 'name': 'runtime.pyz'})
+changed: [white-lion-login] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/runtime.pyz', 'name': 'runtime.pyz'})
+changed: [white-lion-node4] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/runtime.pyz', 'name': 'runtime.pyz'})
+changed: [white-lion-node3] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/../isc-p3-build-e01/filesystem_async', 'name': 'filesystem_collector'})
+changed: [white-lion-node1] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/../isc-p3-build-e01/filesystem_async', 'name': 'filesystem_collector'})
+changed: [white-lion-node2] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/runtime.pyz', 'name': 'runtime.pyz'})
+changed: [white-lion-login] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/../isc-p3-build-e01/filesystem_async', 'name': 'filesystem_collector'})
+changed: [white-lion-node4] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/../isc-p3-build-e01/filesystem_async', 'name': 'filesystem_collector'})
+changed: [white-lion-node5] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/../isc-p3-build-e01/filesystem_async', 'name': 'filesystem_collector'})
+changed: [white-lion-node3] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/white-lion-node3.json', 'name': 'recipe.json'})
+changed: [white-lion-node1] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/white-lion-node1.json', 'name': 'recipe.json'})
+changed: [white-lion-login] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/white-lion-login.json', 'name': 'recipe.json'})
+changed: [white-lion-node2] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/../isc-p3-build-e01/filesystem_async', 'name': 'filesystem_collector'})
+changed: [white-lion-node5] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/white-lion-node5.json', 'name': 'recipe.json'})
+changed: [white-lion-node4] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/white-lion-node4.json', 'name': 'recipe.json'})
+changed: [white-lion-node2] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/../../temp/isc-e-writer/white-lion-node2.json', 'name': 'recipe.json'})
+
+TASK [ansible.builtin.command] *************************************************
+Saturday 05 December 2026  16:44:59 +0100 (0:00:09.557)       0:00:12.786 ***** 
+changed: [white-lion-login]
+changed: [white-lion-node3]
+changed: [white-lion-node4]
+changed: [white-lion-node5]
+changed: [white-lion-node1]
+changed: [white-lion-node2]
+
+TASK [ansible.builtin.copy] ****************************************************
+Saturday 05 December 2026  16:45:03 +0100 (0:00:03.880)       0:00:16.667 ***** 
+changed: [white-lion-node4 -> localhost]
+changed: [white-lion-login -> localhost]
+changed: [white-lion-node2 -> localhost]
+changed: [white-lion-node5 -> localhost]
+changed: [white-lion-node1 -> localhost]
+changed: [white-lion-node3 -> localhost]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node1           : ok=5    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node2           : ok=5    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node3           : ok=5    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node4           : ok=5    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+white-lion-node5           : ok=5    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Saturday 05 December 2026  16:45:04 +0100 (0:00:00.871)       0:00:17.539 ***** 
+=============================================================================== 
+ansible.builtin.copy ---------------------------------------------------- 9.56s
+ansible.builtin.command ------------------------------------------------- 3.88s
+ansible.builtin.tempfile ------------------------------------------------ 3.19s
+ansible.builtin.copy ---------------------------------------------------- 0.87s
+ansible.builtin.assert -------------------------------------------------- 0.04s

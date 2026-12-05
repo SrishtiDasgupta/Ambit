@@ -2227,3 +2227,7 @@ Completed reconstructed replay outputs can be relocated between campaign blocks 
 ## Stage P3b filesystem delivery operating points
 
 The continuous observer admits two additional filesystem ring capacities, 64 MiB and 128 MiB. At either capacity the P3b asynchronous filesystem writer uses a 64 MiB queue. Earlier capacities retain the 16 MiB writer budget. The native writer counts refused admissions and reports its high-water mark, accepted and written bytes, write failures and shutdown timeouts. Capture and archive replay check the reported capacity against the selected operating point and require a clean writer for clean closure. Per-host qualification and the open-storm controls use the existing record format and E1 kernel objects. [P3b design](../../review/isc27_v4/stage_p/p3b/design.md)
+
+## 2026-12-05 — Stage E filesystem writer
+
+With the Stage E writer and 128 MiB ring, the filesystem collector waits for space in the 64 MiB output queue. The producing callback keeps its current record while the kernel ring buffers new arrivals. Write failure and shutdown expiry still propagate incomplete closure. A stderr diagnostic counts waits independently of lost records. [Writer qualification](../../review/isc27_v4/stage_e/writer/summary.md)

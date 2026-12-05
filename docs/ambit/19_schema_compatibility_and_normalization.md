@@ -6156,3 +6156,7 @@ or with a receipt/artifact disagreement fail closed.
 ## Stage P3b continuous filesystem capture
 
 For a continuous profile selecting a 64 MiB or 128 MiB filesystem ring, the P3b native asynchronous writer reports a 64 MiB capacity in its v0.1 queue diagnostic. The replay verifier binds that value to the release profile. Earlier operating points retain the 16 MiB diagnostic check and existing record representation. [Filesystem delivery operating points](44_continuous_observation_storage.md#stage-p3b-filesystem-delivery-operating-points)
+
+## 2026-12-05 — Stage E filesystem writer
+
+Stage E admits the same filesystem event and terminal schemas. Writer pressure waits are an additive stderr diagnostic and carry no loss semantics. The P3b and candidate native writers reproduced the same ten sealed filesystem streams. [Writer qualification](../../review/isc27_v4/stage_e/writer/summary.md)

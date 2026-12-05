@@ -13,6 +13,21 @@ import zipfile
 FOLLOWUP_FAMILIES = ('connect', 'exec', 'open')
 
 
+def archive_bandwidth(segments: list[dict], elapsed_ns: int) -> dict:
+    """Filesystem payload bytes per wall second of publication, including readback."""
+    if elapsed_ns <= 0 or any(s['end_ns'] < s['begin_ns'] or s['bytes'] < 0 for s in segments):
+        raise ValueError('invalid archive publication interval')
+    total = sum(s['bytes'] for s in segments)
+    active = 0
+    last = 0
+    for s in sorted(segments, key=lambda s: s['begin_ns']):
+        active += max(0, s['end_ns'] - max(last, s['begin_ns']))
+        last = max(last, s['end_ns'])
+    return dict(bytes=total, publication_ns=active, end_to_end_ns=elapsed_ns, segments=segments,
+                active_publication_bytes_per_second=total*1e9/active if active else None,
+                end_to_end_bytes_per_second=total*1e9/elapsed_ns)
+
+
 def abba() -> list[str]:
     arms = []
     for order in (('default','full'), ('full','default'), ('default','full')):
@@ -85,7 +100,7 @@ def prepare(root: Path, build: Path) -> None:
         (root/f'{host}.json').write_text(json.dumps(package,sort_keys=True))
 
 
-def install(work: Path, recipe: dict) -> dict:
+def install(work: Path, recipe: dict, *, accepted_shared: bool = False) -> dict:
     platform, base = recipe['platform'],recipe['base']
     if (platform['host'] != os.uname().nodename or platform['kernel'] != os.uname().release
             or sorted(os.sched_getaffinity(0)) != list(range(platform['vcpus']))):
@@ -107,11 +122,18 @@ def install(work: Path, recipe: dict) -> dict:
                     filesystem_capture_cgroup=original['filesystem_capture_cgroup'],
                     unix_socket_path_context=original.get('unix_socket_path_context',False))
     releases = {}
-    for ring in (64,128):
-        for placement in ('shared','reserved'):
+    for ring in ((128,) if accepted_shared else (64,128)):
+        for placement in (('shared',) if accepted_shared else ('shared','reserved')):
             for mode in ('default','full'):
                 options = dict(settings, **operating_point(platform['vcpus'],ring,placement,mode))
                 want = build_release(pins,**options)
+                if accepted_shared:
+                    accepted = recipe['accepted']
+                    prior_profile = verify_release(_BASE/accepted['releases'][f'{ring}-{placement}-{mode}'])
+                    if (build_release(accepted['artifacts'],**options) != prior_profile or
+                            dict(accepted['artifacts'],filesystem_collector=recipe['writer']) != pins or
+                            accepted['platform']!=platform):
+                        raise ValueError('candidate differs from the accepted release beyond the writer')
                 path = _BASE/want['release_id']
                 actual = verify_release(path) if path.exists() else stage_release(work,_BASE,pins,**options)
                 if actual != want:
@@ -124,4 +146,5 @@ if __name__ == '__main__':
     if sys.argv[1] == 'prepare':
         prepare(Path(sys.argv[2]),Path(sys.argv[3]))
     else:
-        print(json.dumps(install(Path(sys.argv[2]),json.loads(Path(sys.argv[3]).read_bytes()))))
+        print(json.dumps(install(Path(sys.argv[2]),json.loads(Path(sys.argv[3]).read_bytes()),
+                                 accepted_shared=sys.argv[1]=='install-e')))

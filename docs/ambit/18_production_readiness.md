@@ -8307,3 +8307,6 @@ federation, multi-clock workflow-state evaluation, and reachability remain
 downstream gates. This checkpoint therefore does not claim complete `G` or permit
 `R-G`/`G-R` results.
 
+## 2026-12-05 — Stage E filesystem writer
+
+The Stage E filesystem writer passed byte replay on NOAA RF914 and LAMMPS T001 and the twelve-arm node1 open-rate grid. Active archive throughput at the highest clean settings was 53.3 MiB/s for DEFAULT and 54.1 MiB/s for FULL. These six-second trials establish burst capacity and include archive drain in a separate end-to-end rate. [Writer qualification](../../review/isc27_v4/stage_e/writer/summary.md)

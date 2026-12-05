@@ -1,9 +1,8 @@
 #ifndef AMBIT_COLLECTOR_ASYNC_OUTPUT_V01_H
 #define AMBIT_COLLECTOR_ASYNC_OUTPUT_V01_H
 
-/* Single producer, single writer. Admission never waits for pipe I/O or queue
- * space. Accepted bytes remain volatile until the downstream storage protocol
- * acknowledges them. A full queue is a reported failure, never silent loss. */
+/* Single producer, single writer. A collector can opt into waiting for space
+ * inside its ring callback. Only the producer thread reads its stop flag. */
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -27,6 +26,10 @@ struct ambit_async_output_v01 {
     struct timespec close_at;
     unsigned int shutdown_ms;
     int descriptor, original_flags, closing, joined, write_failed;
+    const volatile sig_atomic_t *stop_requested;
+    uint64_t pressure_waits;
+    int waiting_for_space, drain_started;
+    clockid_t wake_clock;
     ssize_t (*sink)(void *, const void *, size_t);
     void *sink_context;
 };
@@ -37,7 +40,7 @@ static inline int ambit_async_expired_v01(struct ambit_async_output_v01 *queue)
     int closing;
     uint64_t elapsed;
     (void)pthread_mutex_lock(&queue->mutex);
-    closing = queue->closing;
+    closing = queue->closing || queue->drain_started;
     started = queue->close_at;
     (void)pthread_mutex_unlock(&queue->mutex);
     if (!closing)
@@ -117,11 +120,14 @@ static inline void *ambit_async_worker_v01(void *opaque)
         (void)pthread_mutex_lock(&queue->mutex);
         if (failed) {
             queue->write_failed = 1;
+            (void)pthread_cond_broadcast(&queue->wake);
             (void)pthread_mutex_unlock(&queue->mutex);
             break;
         }
         queue->head = (queue->head + size) % queue->capacity_bytes;
         queue->queued_bytes -= size;
+        if (queue->waiting_for_space)
+            (void)pthread_cond_signal(&queue->wake);
         (void)pthread_mutex_unlock(&queue->mutex);
     }
     return NULL;
@@ -155,8 +161,22 @@ static inline int ambit_async_start_v01(struct ambit_async_output_v01 *queue,
         goto allocation_failed;
     if (pthread_mutex_init(&queue->mutex, NULL) != 0)
         goto allocation_failed;
-    if (pthread_cond_init(&queue->wake, NULL) != 0)
+    pthread_condattr_t attr;
+    if (pthread_condattr_init(&attr) != 0)
         goto mutex_failed;
+    queue->wake_clock = CLOCK_REALTIME;
+#if defined(__linux__)
+    if (pthread_condattr_setclock(&attr, CLOCK_MONOTONIC) != 0) {
+        (void)pthread_condattr_destroy(&attr);
+        goto mutex_failed;
+    }
+    queue->wake_clock = CLOCK_MONOTONIC;
+#endif
+    flags = pthread_cond_init(&queue->wake, &attr);
+    (void)pthread_condattr_destroy(&attr);
+    if (flags != 0)
+        goto mutex_failed;
+    flags = queue->original_flags;
     if (fcntl(descriptor, F_SETFL, flags | O_NONBLOCK) != 0)
         goto condition_failed;
     (void)sigemptyset(&blocked);
@@ -192,6 +212,39 @@ static inline int ambit_async_append_v01(struct ambit_async_output_v01 *queue,
     if (data == NULL || size == 0U || size > queue->block_bytes)
         return -1;
     (void)pthread_mutex_lock(&queue->mutex);
+    while (queue->stop_requested && !queue->closing && !queue->write_failed
+            && size > queue->capacity_bytes - queue->queued_bytes) {
+        struct timespec until;
+        int rc;
+        if (!queue->waiting_for_space) {
+            queue->waiting_for_space = 1;
+            ++queue->pressure_waits;
+        }
+        /* The normal drain is signalled by the writer. Periodic wakeups also
+         * let the main thread notice SIGTERM when the pipe is stalled. */
+        if (*queue->stop_requested && !queue->drain_started) {
+            if (clock_gettime(CLOCK_MONOTONIC, &queue->close_at) != 0) {
+                queue->write_failed = 1;
+                break;
+            }
+            queue->drain_started = 1;
+        }
+        if (clock_gettime(queue->wake_clock, &until) != 0) {
+            queue->write_failed = 1;
+            break;
+        }
+        until.tv_nsec += 20000000L;
+        if (until.tv_nsec >= 1000000000L) {
+            ++until.tv_sec;
+            until.tv_nsec -= 1000000000L;
+        }
+        rc = pthread_cond_timedwait(&queue->wake, &queue->mutex, &until);
+        if (rc != 0 && rc != ETIMEDOUT) {
+            queue->write_failed = 1;
+            break;
+        }
+    }
+    queue->waiting_for_space = 0;
     if (!queue->closing && !queue->write_failed && queue->overflow_failures == 0U) {
         if (size > queue->capacity_bytes - queue->queued_bytes) {
             queue->overflow_failures++;
@@ -220,7 +273,7 @@ static inline int ambit_async_finish_v01(struct ambit_async_output_v01 *queue)
     if (queue->joined)
         return -1;
     (void)pthread_mutex_lock(&queue->mutex);
-    if (clock_gettime(CLOCK_MONOTONIC, &queue->close_at) != 0)
+    if (!queue->drain_started && clock_gettime(CLOCK_MONOTONIC, &queue->close_at) != 0)
         queue->write_failed = 1;
     queue->closing = 1;
     (void)pthread_cond_signal(&queue->wake);

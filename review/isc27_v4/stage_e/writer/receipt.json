@@ -1,0 +1,22 @@
+{
+  "files": {
+    "design.md": "300683ef67fc90ff80d358055cd9c5f012032a2a3a9841cae9808b67dde2b5cf",
+    "evidence/build-e01.log": "81a2970f47657711a194c0d8df7277125409d202b6b01e56b59b8f6f2f065069",
+    "evidence/build.sha256": "64b3d91deae71dacbd52ac2b444188987d613e70feef7e9c42b3b7793eefa23c",
+    "evidence/equivalence.json": "0c2664090715e6da3382b6e155d2a4819e405c8fd3d58c01a0cd607bdef1ba35",
+    "evidence/input-digests.json": "2cbd8f7069cced75d7f08d595395403de2b30c043b6030d9708a4a6ff40bc241",
+    "evidence/rate-shared-e1/ansible.log": "6c512b85112e8adea8a023512518f9dd3f79bd0b33eb84e78bb3ffe452607e4d",
+    "evidence/rate-shared-e1/white-lion-node1.tar.gz": "253736add1a9874d3a9824cf8cf8d5b38d127f3b87af7c83552c87018baa5260",
+    "evidence/stage-01.log": "b9f9fd997897565fdf18b4143c99d5191a16c4dcb0c6c7af3696ce6b91223104",
+    "evidence/staged/white-lion-login.json": "c0ca97e6e04dd6e786a9d8716c37db9de9cd5b6d0a863c3f3a03371553949196",
+    "evidence/staged/white-lion-node1.json": "ded2c446f85469ee3bad0fe2fb8b0bf868d3e5092d490832dde668986fcc64b3",
+    "evidence/staged/white-lion-node2.json": "b496b5b3c0f4bdadfd094b1be877fd5ae77af5f240c63af3acc63051b648eb74",
+    "evidence/staged/white-lion-node3.json": "d5a9c9cd5d3bfc5644555cf2fabe359b03b110c1969a82c34262ac227cf65ee0",
+    "evidence/staged/white-lion-node4.json": "7380290eeccbc1ea8c0b7324f51b5bac99022113da5d00435472a91cf4d7dc15",
+    "evidence/staged/white-lion-node5.json": "550750746258ac487bdc1c2799491080683600df96c8b5853402cd46953bd5f8",
+    "evidence/writer-tests.log": "f1dcbd9b844e47efdee0b97b502fc416577555cd8e48e244fce5e981a6cde1bf",
+    "results.json": "33fcb1aabe140f55db2dd068db448a6d8ecab032e6e71d1260597e87817ba8d1",
+    "summary.md": "2ac3009cdf101fd60dd6b476bedc65a3b4c782feec55ad1db2bd2a2311d49cee"
+  },
+  "predecessor_results_sha256": "f1e799925eb70d84a39f1683e6dfb2715ec337917e1e204932c8c96aa009da4c"
+}

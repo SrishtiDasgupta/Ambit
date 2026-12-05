@@ -1,0 +1,17 @@
+{
+  "docs/ambit/isc_view_questions_v3.json": "8cae0af409436d5071481c5caf749a6f471ca20a25f5a3366b236c4635db30f4",
+  "scripts/prepare_isc_delivery_v01.sh": "a22c22e8c250dc92264d85b839c4f8342c20ad2b10b0fa8b657552cefeac5726",
+  "src/ambit/isc_e_writer_equivalence.py": "b1a94e68f2c4e043658373586ebdc307cffb14fa2052fd350a71401faa49be39",
+  "src/ambit/isc_e_writer_replay.c": "b34af251bad6da1a8a3d201caf38a71d42a93ef17d1060b6326160d7b140b46b",
+  "src/ambit/isc_e_writer_review.py": "8b2216cff7878454211e3b3f34af683963e1a4951392f7143d0010b6a592970e",
+  "src/ambit/isc_perf_p3b.py": "d981f6d204921fcc78fcd2473e23f3b7ade43b323655062908c7b5293d8cb5e8",
+  "src/ambit/isc_perf_p3b_live.py": "41f74fe853e3fdc2ed00211d715a76b5371b77673805c684e0cc9b20ba372fb5",
+  "src/ambit/sensors/collector_async_output_v01.h": "fe5d733ae51f63baa30ff4a42de956dea95057f75261afb2d818ec199d98838e",
+  "src/ambit/sensors/filesystem/filesystem_collector_v01.c": "2973fba95e2617d3ad50e27a149a3588772ad9037de2a86bb932921d08022762",
+  "temp/isc-e-writer/runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+  "temp/isc-e-writer/tools-e1.tar.gz": "e07d563dc5bbaa4772d21c7a90fda152442317cc0bcc19b48bedc9308047832c",
+  "temp/isc-p3-build-c01/SHA256SUMS": "f140ae962bdfd61437382d872aba995f9f593b9d6d2566e6011c06a0a24ffe8c",
+  "temp/isc-p3-build-e01/SHA256SUMS": "64b3d91deae71dacbd52ac2b444188987d613e70feef7e9c42b3b7793eefa23c",
+  "temp/isc-p3-source-c01.tar.gz": "e886dd05eb52b786a7ee7514993b6cf0583eb403c28495f5a425720d76d2bbe1",
+  "temp/isc-p3-source-e01.tar.gz": "cf408f2367781b51fe3fbd26554d82265170254503e8d78b74defacdee1d55dc"
+}
