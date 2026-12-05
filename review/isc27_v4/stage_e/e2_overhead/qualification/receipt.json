@@ -1,0 +1,98 @@
+{
+  "controls": [
+    {
+      "allocated_hostIds": {
+        "white-lion-node1": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+        "white-lion-node2": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "white-lion-node3": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "white-lion-node4": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a"
+      },
+      "changed_hosts": [],
+      "confirmed_after": true,
+      "evidence": "pilot-qual-off-noaa.json.gz",
+      "job": "15348",
+      "matched_input_ranks": [],
+      "mode": "off",
+      "science_pass": true,
+      "sha256": "dc0a9928d37ff2eb32aa15e26091db6b3b3cfb54e15b89ca19e515477e421bb4",
+      "slot": "pilot-qual-off-noaa",
+      "zero_loss_by_host": {
+        "white-lion-login": null,
+        "white-lion-node1": null,
+        "white-lion-node2": null,
+        "white-lion-node3": null,
+        "white-lion-node4": null,
+        "white-lion-node5": null
+      }
+    },
+    {
+      "allocated_hostIds": {
+        "white-lion-node1": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+        "white-lion-node2": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "white-lion-node3": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "white-lion-node4": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a"
+      },
+      "changed_hosts": [],
+      "confirmed_after": true,
+      "evidence": "pilot-qual-default-noaa.json.gz",
+      "job": "15349",
+      "matched_input_ranks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "mode": "default",
+      "science_pass": true,
+      "sha256": "d4d8bab9412b061299cc7b3911d922e26996b98e6b24434ed474b11872af58ac",
+      "slot": "pilot-qual-default-noaa",
+      "zero_loss_by_host": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true,
+        "white-lion-node4": true,
+        "white-lion-node5": true
+      }
+    },
+    {
+      "allocated_hostIds": {
+        "white-lion-node1": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+        "white-lion-node2": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "white-lion-node4": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "white-lion-node5": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a"
+      },
+      "changed_hosts": [],
+      "confirmed_after": true,
+      "evidence": "pilot-qual-full-lammps.json.gz",
+      "job": "15350",
+      "matched_input_ranks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "mode": "full",
+      "science_pass": true,
+      "sha256": "80bf92f0d14b5573087522a77a9026794a7d3421b6d9bb3c3d4f523c888067d6",
+      "slot": "pilot-qual-full-lammps",
+      "zero_loss_by_host": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true,
+        "white-lion-node4": true,
+        "white-lion-node5": true
+      }
+    }
+  ],
+  "measured_slots_consumed": 0
+}

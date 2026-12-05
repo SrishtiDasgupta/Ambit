@@ -25,7 +25,7 @@
         file: '{{ openstack_vault_file }}'
       when: openstack_vault_file is defined
       no_log: true
-    - name: Query Nova only when a Stage E arm requests a layout
+    - name: Serve placement requests until E2 finishes (leave this terminal open)
       ansible.builtin.command:
         argv: ['/opt/homebrew/bin/python3.11', -I, -S, -B,
                '{{ playbook_dir }}/../../src/ambit/isc_e2_cloud.py',

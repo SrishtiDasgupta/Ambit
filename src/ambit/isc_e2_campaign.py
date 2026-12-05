@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from statistics import median
 import subprocess
 import time
 
@@ -221,7 +222,7 @@ def campaign() -> None:
         observe('rollback',seed,'default','e2-restore-original')
         observe('baseline',seed,'default','e2-original-verified')
         play('reservation',dict(reservation_action='release'),'e2-reservation-released',HOSTS[:1])
-        (WORK/'layout-requests/stop').touch()
+    (WORK/'layout-requests/stop').touch()
 
 
 def publish() -> None:
@@ -277,18 +278,43 @@ def publish() -> None:
         lines+=['',f"{label} ({len(items)}). "+(', '.join(items) if items else 'None recorded.')]
     (DEST/'summary.md').write_text('\n'.join(lines)+'\n')
     save(DEST/'receipt.json',dict(preregistration_commit=PREDICTION_COMMIT, arms=len(rows), platform=hosts,
-         files={str(p.relative_to(DEST)):sha(p) for p in sorted(DEST.rglob('*')) if p.is_file() and p.name!='receipt.json'}))
+         files={str(p.relative_to(DEST)):sha(p) for p in sorted(DEST.rglob('*')) if p.is_file() and p!=DEST/'receipt.json'}))
+
+
+def publish_controls() -> None:
+    hosts={h:load(WORK/'host-spec'/(h+'.json')) for h in HOSTS}
+    out=DEST/'qualification'
+    out.mkdir(exist_ok=True)
+    controls=[]
+    for mode,route in [('off','noaa'),('default','noaa'),('full','lammps')]:
+        name=f'pilot-qual-{mode}-{route}'
+        path=WORK/(name+'.record.json')
+        row=load(path)
+        if (row['ordinary']['slot'],row['mode'],row['ordinary']['route'],row['index'])!=(name,mode,route,-1):
+            raise ValueError('control identity differs from its fixed slot')
+        verify_control(row,hosts)
+        result=summarize(row,hosts)
+        raw=out/(name+'.json.gz')
+        raw.write_bytes(gzip.compress(path.read_bytes(),mtime=0))
+        controls.append(dict(slot=name,mode=mode,job=result['job'],science_pass=result['science_pass'],
+                             allocated_hostIds=result['allocated_hostIds'],confirmed_after=not result['layout_unconfirmed_hosts'],
+                             changed_hosts=result['layout_changed_hosts'],matched_input_ranks=result['questions']['Q1']['matched_object_ranks'],
+                             zero_loss_by_host={h:d['zero_loss'] for h,d in result['delivery'].items()},
+                             evidence=raw.name,sha256=sha(raw)))
+    save(out/'receipt.json',dict(controls=controls,measured_slots_consumed=0))
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('action',choices=['prepare','campaign','publish'])
+    parser.add_argument('action',choices=['prepare','campaign','publish','publish-controls'])
     parser.add_argument('--site-decision',choices=['temporary-passive-hook'])
     args=parser.parse_args()
     if args.action=='prepare':
         specs()
     elif args.action=='publish':
         publish()
+    elif args.action=='publish-controls':
+        publish_controls()
     elif args.site_decision=='temporary-passive-hook':
         campaign()
     else:
