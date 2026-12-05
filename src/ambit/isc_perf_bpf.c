@@ -90,6 +90,22 @@ int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "programs") == 0) return programs();
     if (argc < 3) return 2;
+    if (argc == 4 && strcmp(argv[1], "write-tracepoint") == 0) {
+        char *end;
+        long pid = strtol(argv[2], &end, 10);
+        if (*end || pid <= 0 || pid > INT32_MAX) return 2;
+        long fd = strtol(argv[3], &end, 10);
+        if (*end || fd < 0 || fd > INT32_MAX) return 2;
+        char name[256] = {0};
+        __u32 size = sizeof(name), program = 0, type = 0;
+        __u64 offset = 0, address = 0;
+        if (bpf_task_fd_query((int)pid, (int)fd, 0, name, &size, &program, &type,
+                              &offset, &address) != 0 || type != BPF_FD_TYPE_TRACEPOINT
+                || !program || strcmp(name, "sys_exit_write") != 0) return 1;
+        printf("{\"prog_id\":%u,\"event\":\"sys_exit_write\",\"fd_type\":\"tracepoint\","
+               "\"pid\":%ld,\"fd\":%ld}\n", program, pid, fd);
+        return 0;
+    }
     if (argc >= 4 && strcmp(argv[1], "maps") == 0) {
         printf("[");
         for (int i = 3; i < argc; ++i) {

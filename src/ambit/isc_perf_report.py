@@ -142,7 +142,13 @@ def check_programs(inventory: dict, off_programs: list[dict]) -> dict:
     result = {}
     for role, owned in inventory.items():
         programs = owned["programs"]
-        if not programs or {p["id"] for p in programs} != {link["prog_id"] for link in owned["links"]}:
+        attached = {link["prog_id"] for link in owned["links"]}
+        for descriptor in owned.get("tracepoint_fds", []):
+            if (role != "success" or descriptor["fd_type"] != "tracepoint" or descriptor["event"] != "sys_exit_write"
+                    or not any(p["id"] == descriptor["prog_id"] and p["type"] == 5 for p in programs)):
+                raise ValueError(f"{role} unexpected perf attachment")
+            attached.add(descriptor["prog_id"])
+        if not programs or {p["id"] for p in programs} != attached:
             raise ValueError(f"{role} attached program inventory differs")
         tags = sorted(p["tag"] for p in programs)
         if off.intersection(tags):
@@ -151,17 +157,19 @@ def check_programs(inventory: dict, off_programs: list[dict]) -> dict:
     return result
 
 
-def micro(temp: Path) -> tuple[dict, list[Path]]:
+def micro(temp: Path, *, series: str = "p0") -> tuple[dict, list[Path]]:
+    from .isc_perf_micro_schedule import fixed_cells
+    expected_modes = {mode for _, mode in fixed_cells(series)}
     reports = {}
     files = []
     for host in HOSTS:
         sessions = {}
-        off_paths = list(temp.glob("isc-p0-*/" + host + "/bpf-off.json"))
+        off_paths = list(temp.glob(f"isc-{series}-*/" + host + "/bpf-off.json"))
         off_paths = [p for p in off_paths if accepted(p.parent.parent, host, "off")]
         if len(off_paths) != 1:
             raise ValueError(f"{host} needs a single completed OFF program inventory")
         off_programs = load(off_paths[0])
-        for folder in sorted(temp.glob("isc-p0-*/" + host)):
+        for folder in sorted(temp.glob(f"isc-{series}-*/" + host)):
             if not (folder / "report.json").is_file():
                 continue
             info = load(folder / "report.json")
@@ -211,8 +219,8 @@ def micro(temp: Path) -> tuple[dict, list[Path]]:
                 missing_delivery_terminals=sorted(storage.get("streams", {}).keys() -
                                                   storage.get("archive_terminal_receipts", {}).keys()),
                 hook_restored=info["predecessor_before"] == info["predecessor_after"])
-        if set(sessions) != set(SELECTION):
-            raise ValueError(f"{host} micro blocks pending: {set(SELECTION)-set(sessions)}")
+        if set(sessions) != expected_modes:
+            raise ValueError(f"{host} micro blocks pending: {expected_modes-set(sessions)}")
         for mode, cell in sessions.items():
             if cell["workload_sha256"] != sessions["full"]["workload_sha256"]:
                 raise ValueError(f"{host}/{mode} workload binary differs")

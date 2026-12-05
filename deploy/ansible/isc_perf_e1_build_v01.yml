@@ -1,0 +1,52 @@
+---
+- name: Build the write-return E1 candidate on the Stage D login toolchain
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    source: '{{ playbook_dir }}/../../src/ambit/sensors'
+    out: '{{ playbook_dir }}/../../temp/isc-e1-native-qualification-101/artifacts'
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all == ['white-lion-login']
+    - ansible.builtin.tempfile:
+        state: directory
+        prefix: ambit-e1-build.
+      register: build
+    - ansible.builtin.copy:
+        src: '{{ source }}/process_lifecycle/'
+        dest: '{{ build.path }}/process_lifecycle/'
+    - ansible.builtin.copy:
+        src: '{{ source }}/collector_record_output_v01.h'
+        dest: '{{ build.path }}/collector_record_output_v01.h'
+    - ansible.builtin.shell: |
+        set -eu
+        cd '{{ build.path }}'
+        cp /nfshome/user_srishti/Ambit/Ambit/build/vmlinux.h vmlinux.h
+        chown -R user_srishti .
+        /usr/sbin/runuser -u user_srishti -- /bin/sh <<'BUILD'
+        set -eu
+        clang -g -O2 -target bpf -mcpu=v3 -D__TARGET_ARCH_x86 -DAMBIT_SUCCESSFUL_EXEC_E1 \
+          -Wall -Werror -I . -c process_lifecycle/successful_exec_identity_v01.bpf.c -o successful_exec_e1.bpf.o
+        cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -DAMBIT_SUCCESSFUL_EXEC_E1 \
+          $(pkg-config --cflags libbpf) process_lifecycle/successful_exec_collector_v01.c \
+          process_lifecycle/bpf_load_v01.c process_lifecycle/json_writer_v01.c \
+          -o successful_exec_e1 $(pkg-config --libs libbpf)
+        pwd
+        sha256sum vmlinux.h successful_exec_e1 successful_exec_e1.bpf.o
+        clang --version
+        cc --version
+        BUILD
+      register: built
+    - ansible.builtin.fetch:
+        src: '{{ build.path }}/{{ item }}'
+        dest: '{{ out }}/{{ item }}'
+        flat: true
+      loop: [successful_exec_e1, successful_exec_e1.bpf.o]
+    - ansible.builtin.copy:
+        dest: '{{ out }}/build.json'
+        content: '{{ built | to_nice_json }}'
+        mode: '0400'
+        force: false
+      delegate_to: localhost
+      become: false

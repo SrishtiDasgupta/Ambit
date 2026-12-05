@@ -2,9 +2,9 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-scenario=${1:?Use s4, s2b, e1a, e1-native, e1-native-r2, s3 or s3-e1}
+scenario=${1:?Use s4, s2b, e1a, e1-native, e1-native-r2, e1-p1, s3 or s3-e1}
 case "$scenario" in
-    s4|s2b|e1a|e1-native|e1-native-r2|s3|s3-e1) ;;
+    s4|s2b|e1a|e1-native|e1-native-r2|e1-p1|s3|s3-e1) ;;
     *) exit 2 ;;
 esac
 run=ambit-worker-profiles-isc-$scenario
@@ -15,6 +15,11 @@ native=false
 if [[ $scenario == e1-native* || $scenario == s3-e1 ]]; then
     native=true
     stage=obs-stage-isc-e1-native-001
+fi
+if [[ $scenario == e1-p1 ]]; then
+    python3.11 -c 'from src.ambit.isc_perf_probe import START, STOP; import time; assert START <= time.time() < STOP-1200, "Stage P window closed to new live controls"'
+    native=true
+    stage=obs-stage-isc-p1-e1
 fi
 previous_stage=obs-stage-20261121-worker-profiles-001
 session=obs-live-$label
@@ -98,7 +103,7 @@ fi
 pin=$(shasum -a 256 "$controller" | cut -d' ' -f1)
 workflow_pin=$(shasum -a 256 src/ambit/noaa_oisst_workflow.py | cut -d' ' -f1)
 playbook="isc_scenario_${scenario}_v01"
-if [[ $scenario == e1-native* ]]; then
+if [[ $scenario == e1-native* || $scenario == e1-p1 ]]; then
     playbook=isc_scenario_e1a_v01
     echo "Running the fixed E1 native qualification controls"
     AMBIT_ANSIBLE_LIMIT=white-lion-login "$wrapper" "deploy/ansible/$playbook.yml" \

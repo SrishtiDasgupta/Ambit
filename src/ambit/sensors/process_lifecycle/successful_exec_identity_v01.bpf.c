@@ -236,11 +236,11 @@ int on_sbatch_write_enter(struct bpf_raw_tracepoint_args *context)
     return 0;
 }
 
-SEC("raw_tracepoint/sys_exit")
-int on_sbatch_write_exit(struct bpf_raw_tracepoint_args *context)
+SEC("tracepoint/syscalls/sys_exit_write")
+int on_sbatch_write_exit(struct trace_event_raw_sys_exit *context)
 {
     const ambit_success_u32 tid = (ambit_success_u32)bpf_get_current_pid_tgid();
-    const ambit_success_i64 result = (ambit_success_i64)context->args[1];
+    const ambit_success_i64 result = context->ret;
     struct sbatch_write *pending = bpf_map_lookup_elem(&ambit_sbatch_writes, &tid);
     struct ambit_successful_exec_counters_v01 *counter;
     struct ambit_sbatch_stdout_record_e1 *output;

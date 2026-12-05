@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Stage P E1 attachment compatibility, 5 December 2026
+
+The P1 E1 collector reads the return value at `syscalls/sys_exit_write`. P1 uses the Stage D successful-exec and first-write layouts, the original successful-exec to first-write join, and the same runtime archive. The bounded burst and live Slurm controls matched the original witness criteria. The six historical Stage B/C outputs regenerated for S1, S2, S2b and S4 matched their Stage D digests. [Historical replay](../../review/isc27_v4/stage_p/p1_quickfix/legacy_validity.json) · [Qualification](../../review/isc27_v4/stage_p/p1_quickfix/e1_live_qualification.json)
+
 ## E1 successful-exec and sbatch output, 5 December 2026
 
 `ambit.trusted-successful-exec/v0.3` adds real UID and GID, a host-visible POSIX session ID and its PID namespace inode, and bounded realtime calibration. Its stream also carries a separate first-write record for the site `sbatch`, linked to an exec by TGID and exec boot timestamp. The stream validator checks linkage, uniqueness and terminal counts. The existing exec-only interface verifies the full stream and returns its exec projection. Pre-E1 readers reject v0.3. The new reader replays v0.1 and v0.2. [Wire design and limits](../../review/isc27_v4/stage_d/e1_design.md)

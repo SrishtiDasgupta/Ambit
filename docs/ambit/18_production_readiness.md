@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## Stage P E1 write-return qualification, 5 December 2026
+
+On login and nodes 4–7, the candidate matched 160 first stdout writes and 165 successful execs against the Stage D userspace witness. The live controls resolved all five jobs independently, including 15324 and 15325 from the same session and second. All six source terminals were clean on all five hosts. These controls qualify E1 submission attribution on this release. Application slowdown and capture health under stress have separate measurements. [Native witness](../../review/isc27_v4/stage_p/p1_quickfix/native_qualification.json) · [Live controls](../../review/isc27_v4/stage_p/p1_quickfix/e1_live_qualification.json)
+
 ## Stage P benchmark profiles, 5 December 2026
 
 Three diagnostic profiles use the Stage D sensor binaries with fewer enabled sources. Their capture scope follows the release manifest. An answer requiring a disabled source has unavailable evidence. The node 4 stress tests exposed filesystem and socket-transfer ring losses. Application timing and event completeness therefore have separate results. [Benchmark comparisons](../../review/isc27_v4/stage_p/p0_baseline/design.md)

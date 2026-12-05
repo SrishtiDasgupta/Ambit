@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## 2026-12-05 — E1 write-return qualification
+
+The Stage P candidate passed the five-host kernel witness and uniquely bound all five live Slurm controls. The original host hooks were restored. The Stage P baseline identifies costs in regular file I/O and transfer delivery. The prospective socket-only design encounters an existing dependency on the numeric file descriptor in canonical operation identity. [Live E1 qualification](../../review/isc27_v4/stage_p/p1_quickfix/e1_live_qualification.json) · [Measured baseline](../../review/isc27_v4/stage_p/p0_baseline/summary.md)
+
 ## 2026-12-05 — Observer performance baseline
 
 The Stage P harness measures the Stage D native artifacts with the full observer and with explicitly selected sources. On node 4 the repeated open workload exhausted the filesystem ring. The closure records preserve the loss separately from workload timing. [Benchmark scope and evidence](../../review/isc27_v4/stage_p/p0_baseline/design.md)

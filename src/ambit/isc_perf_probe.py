@@ -65,6 +65,11 @@ def bpf_state(pids: dict, bpftool: str) -> dict:
         maps = inspect("maps", role, *(str(i) for i in sorted(owned["map_id"])))
         result[role] = dict(programs=[programs[i] for i in sorted(owned["prog_id"])],
                             maps=maps, links=[inspect("link", str(i)) for i in sorted(owned["link_id"])])
+        if role == "success" and owned["prog_id"] - {link["prog_id"] for link in result[role]["links"]}:
+            descriptors = Path("/proc") / str(pid) / "fd"
+            result[role]["tracepoint_fds"] = [
+                inspect("write-tracepoint", str(pid), entry.name) for entry in sorted(descriptors.iterdir())
+                if str(entry.readlink()) == "anon_inode:[perf_event]"]
     return result
 
 

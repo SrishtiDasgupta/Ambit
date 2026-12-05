@@ -7,14 +7,18 @@
   any_errors_fatal: true
   vars:
     local_temp: '{{ playbook_dir }}/../../temp'
-    stage: obs-stage-isc-e1-native-001
-    base: '{{ lookup("ansible.builtin.file", local_temp + "/obs-stage-20261125-traj-combined-001-" + inventory_hostname + ".json") | from_json }}'
+    performance: '{{ e1_performance | default(false) | bool }}'
+    stage: '{{ "obs-stage-isc-p1-e1" if performance else "obs-stage-isc-e1-native-001" }}'
+    predecessor: '{{ "obs-stage-isc-e1-native-001" if performance else "obs-stage-20261125-traj-combined-001" }}'
+    base: '{{ lookup("ansible.builtin.file", local_temp + "/" + predecessor + "-" + inventory_hostname + ".json") | from_json }}'
     report: '{{ local_temp }}/{{ stage }}-{{ inventory_hostname }}.json'
-    qualification: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../review/isc27_v4/stage_d/native_qualification.json") | from_json }}'
+    review: '{{ "stage_p/p1_quickfix" if performance else "stage_d" }}'
+    qualification: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../review/isc27_v4/" + review + "/native_qualification.json") | from_json }}'
+    build_dir: '{{ local_temp }}/isc-e1-native-qualification-{{ qualification.attempt }}/artifacts'
     replacements:
-      runtime.pyz: '{{ local_temp }}/{{ stage }}/runtime.pyz'
-      successful_exec_bpf: '{{ local_temp }}/isc-e1-native-qualification-004/artifacts/successful_exec_e1.bpf.o'
-      successful_exec_collector: '{{ local_temp }}/isc-e1-native-qualification-004/artifacts/successful_exec_e1'
+      runtime.pyz: '{{ local_temp }}/obs-stage-isc-e1-native-001/runtime.pyz'
+      successful_exec_bpf: '{{ build_dir }}/successful_exec_e1.bpf.o'
+      successful_exec_collector: '{{ build_dir }}/successful_exec_e1'
     replacement_pins:
       runtime.pyz: '{{ e1_runtime_sha256 }}'
       successful_exec_bpf: '{{ qualification.artifact_sha256["successful_exec_e1.bpf.o"] }}'
@@ -22,6 +26,8 @@
   tasks:
     - ansible.builtin.assert:
         that:
+          - (qualification.attempt | string) is match('^[0-9]{3}$')
+          - not performance or e1_runtime_sha256 == base.artifacts['runtime.pyz']
           - ansible_play_hosts_all | sort == (qualification.hosts | map(attribute='host') | sort)
           - qualification.hosts | rejectattr('passed') | list | length == 0
           - base.release_id is match('^[0-9a-f]{64}$')

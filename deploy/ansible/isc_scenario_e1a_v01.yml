@@ -13,7 +13,7 @@
     activation: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + session + "-white-lion-login.json") | from_json }}'
     release: '{{ lookup("ansible.builtin.file", playbook_dir + "/../../temp/" + stage + "-white-lion-login.json") | from_json }}'
     launcher: '{{ (lookup("ansible.builtin.file", playbook_dir + "/noaa_oisst_worker_profiles_fixed_v01.yml") | from_yaml)[0].vars.scoped_launcher }}'
-    native_runs: [ambit-worker-profiles-isc-e1-native, ambit-worker-profiles-isc-e1-native-r2]
+    native_runs: [ambit-worker-profiles-isc-e1-native, ambit-worker-profiles-isc-e1-native-r2, ambit-worker-profiles-isc-e1-p1]
     control_path: >-
       {{ local_root + '/control.py' if run_id in native_runs else
          playbook_dir + '/../../src/ambit/isc_e1a_controls.py' }}
@@ -26,7 +26,7 @@
           - ansible_play_hosts_all == ['white-lion-login']
           - >-
             (run_id == 'ambit-worker-profiles-isc-e1a' and stage == 'obs-stage-20261125-traj-combined-001') or
-            (run_id in native_runs and stage == 'obs-stage-isc-e1-native-001')
+            (run_id in native_runs and stage == ('obs-stage-isc-p1-e1' if run_id == 'ambit-worker-profiles-isc-e1-p1' else 'obs-stage-isc-e1-native-001'))
           - activation.session_id == session
           - activation.release_id == release.release_id
           - activation.all_hosts_activated | bool

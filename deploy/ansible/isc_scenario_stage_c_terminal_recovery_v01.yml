@@ -14,7 +14,9 @@
   tasks:
     - ansible.builtin.assert:
         that:
-          - recovery_run in ['ambit-worker-profiles-isc-s4','ambit-worker-profiles-isc-s2b','ambit-worker-profiles-isc-e1a','ambit-worker-profiles-isc-s3','ambit-worker-profiles-isc-s3r1','ambit-worker-profiles-isc-e1-native','ambit-worker-profiles-isc-e1-native-r2','ambit-worker-profiles-isc-s3-e1']
+          - >-
+            recovery_run in ['ambit-worker-profiles-isc-s4','ambit-worker-profiles-isc-s2b','ambit-worker-profiles-isc-e1a','ambit-worker-profiles-isc-s3','ambit-worker-profiles-isc-s3r1','ambit-worker-profiles-isc-e1-native','ambit-worker-profiles-isc-e1-native-r2','ambit-worker-profiles-isc-s3-e1'] or
+            (recovery_run == 'ambit-worker-profiles-isc-e1-p1' and recovery_stage == 'obs-stage-isc-p1-e1')
           - recovery_stage is match('^obs-stage-[a-z0-9-]{1,48}$')
           - ansible_play_hosts_all | sort == recovery_hosts | sort
           - recovery_hosts | intersect(['white-lion-login', 'white-lion-node4', 'white-lion-node5', 'white-lion-node6', 'white-lion-node7']) | length == recovery_hosts | length

@@ -1,0 +1,62 @@
+{
+  "artifact_sha256": {
+    "successful_exec_e1": "6b6c86325d491a0a8dc3939ea62e0741ead9c7db4e1e52c90819ed427dacefc3",
+    "successful_exec_e1.bpf.o": "cafb0229b613ebf43b35aee36d123410ccd23565580f34f1ac214495e5f496b3"
+  },
+  "attempt": "101",
+  "contract_sha256": "8cae0af409436d5071481c5caf749a6f471ca20a25f5a3366b236c4635db30f4",
+  "hosts": [
+    {
+      "host": "white-lion-login",
+      "kernel": "5.15.0-203-generic",
+      "passed": true,
+      "stdout_scope_negative_verified": true,
+      "successful_exec_sha256": "dc4a41041d62f66bd5a75553cd358df547d1ad65a02a83b6d39128eff5f2ab60",
+      "verified_execs": 33,
+      "verified_sbatch_first_writes": 32,
+      "witness_sha256": "9b7319319502a9c46aa86b9ad7b8ccc6c64ac138d79466fbcd607ced3b031075"
+    },
+    {
+      "host": "white-lion-node4",
+      "kernel": "5.15.0-194-generic",
+      "passed": true,
+      "stdout_scope_negative_verified": true,
+      "successful_exec_sha256": "3471e1c0820efc8bcb32d4c38b9bde5e3c7b80b7a3994e6ffb9e23f44bae72c2",
+      "verified_execs": 33,
+      "verified_sbatch_first_writes": 32,
+      "witness_sha256": "c4c015605a3cebb47a3956407c85aa022ee97b540abad8f6304840c355557214"
+    },
+    {
+      "host": "white-lion-node5",
+      "kernel": "5.15.0-194-generic",
+      "passed": true,
+      "stdout_scope_negative_verified": true,
+      "successful_exec_sha256": "e5b4c633363b2e6765a2ce5c08f668012d52c31cb333e776d932b4fd4fd167d8",
+      "verified_execs": 33,
+      "verified_sbatch_first_writes": 32,
+      "witness_sha256": "ef069fc325395ae0661c13ca1af74e660046c1b094f3958cb5f280f375c326b3"
+    },
+    {
+      "host": "white-lion-node6",
+      "kernel": "5.15.0-194-generic",
+      "passed": true,
+      "stdout_scope_negative_verified": true,
+      "successful_exec_sha256": "9face5cd62f4189d7476a74f4883e16f466171d7bb98d1c5eb1449602ff10dde",
+      "verified_execs": 33,
+      "verified_sbatch_first_writes": 32,
+      "witness_sha256": "3ad160af5f5580fc75938bb764f59b81f53e43516f6c6285963c7575fd5cf1f5"
+    },
+    {
+      "host": "white-lion-node7",
+      "kernel": "5.15.0-194-generic",
+      "passed": true,
+      "stdout_scope_negative_verified": true,
+      "successful_exec_sha256": "fb77ccd6f6aa46fed67cb41a6b04150aa294dc5e6cb3cfb1f70802613ad9c780",
+      "verified_execs": 33,
+      "verified_sbatch_first_writes": 32,
+      "witness_sha256": "44c30781b35b891315735d45e477ad3fc8fa929526909be687c1457a561b057e"
+    }
+  ],
+  "schema": "ambit.isc-e1-native-qualification/v1",
+  "slurm_jobs_submitted": 0
+}

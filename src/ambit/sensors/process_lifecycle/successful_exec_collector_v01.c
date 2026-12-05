@@ -810,12 +810,11 @@ static int start_runtime(struct collector *collector)
 #ifdef AMBIT_SUCCESSFUL_EXEC_E1
     {
         const char *names[] = {"on_sbatch_write_enter", "on_sbatch_write_exit", "on_sbatch_process_exit"};
-        const char *probes[] = {"sys_enter", "sys_exit", "sched_process_exit"};
         for (size_t index = 0U; index < sizeof(names) / sizeof(*names); ++index) {
             program = bpf_object__find_program_by_name(object, names[index]);
             if (program == NULL)
                 return -1;
-            collector->stdout_links[index] = bpf_program__attach_raw_tracepoint(program, probes[index]);
+            collector->stdout_links[index] = bpf_program__attach(program);
             if (libbpf_get_error(collector->stdout_links[index]) != 0) {
                 collector->stdout_links[index] = NULL;
                 return -1;
