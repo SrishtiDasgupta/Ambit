@@ -37,3 +37,30 @@ def test_node_counters_keep_nfs_ops_apart_from_interrupt_classes():
     assert node_counters(snapshot) == {
         "nfs:/nfshome:READ": 20, "interrupts:LOC": 59, "softirqs:NET_RX": 9,
     }
+
+
+def test_network_extension_only_removes_requested_channels():
+    from src.ambit.isc_d1_site import NETWORK_VARIANTS
+    from src.ambit.slurm_observer_capture import CONTINUOUS_PROFILE, capture_channels
+
+    base = set(capture_channels(dict(schema_version=CONTINUOUS_PROFILE,
+                                     source_selection="benchmark-minus-transfer-v1")))
+    assert set(NETWORK_VARIANTS) == {"no-dns", "no-dns-connect"}
+    for mode, removed in (("no-dns", {"network-dns"}),
+                          ("no-dns-connect", {"network-dns", "network-connect"})):
+        actual = set(capture_channels(dict(schema_version=CONTINUOUS_PROFILE,
+                                           source_selection=NETWORK_VARIANTS[mode])))
+        assert actual == base - removed
+
+
+def test_extension_schedules_fresh_default_controls():
+    for series, alternatives in (("dns", {"no-dns"}), ("dns-connect", {"no-dns", "no-dns-connect"})):
+        cells = list(schedule(series))
+        assert len(cells) == 24 * len(alternatives)
+        assert Counter((threads, mode) for threads, _, _, _, mode in cells if mode != "default") == {
+            (threads, mode): 6 for threads in (1, 8) for mode in alternatives
+        }
+        for i in range(0, len(cells), 4):
+            a, b, c, d = cells[i:i+4]
+            assert a[-1] == d[-1] == "default"
+            assert b[-1] == c[-1] == a[2] == d[2]

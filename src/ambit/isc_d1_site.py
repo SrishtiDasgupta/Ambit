@@ -19,10 +19,18 @@ WORK = Path(__file__).resolve().parent
 TRACE = Path("/sys/kernel/tracing/instances")
 
 
-def schedule():
+NETWORK_VARIANTS = {
+    "no-dns": "benchmark-attribution-core-v1",
+    "no-dns-connect": "filesystem-attribution-v1",
+}
+
+
+def schedule(series="base"):
+    variants = {"base": VARIANTS, "dns": ("no-dns",), "dns-connect": tuple(NETWORK_VARIANTS)}[series]
     for threads in (1, 8):
         for repeat in range(3):
-            modes = VARIANTS[repeat:] + VARIANTS[:repeat]
+            offset = repeat % len(variants)
+            modes = variants[offset:] + variants[:offset]
             for variant in modes:
                 base = "off" if variant == "default" else "default"
                 for member, mode in enumerate((base, variant, variant, base)):
@@ -101,6 +109,8 @@ def descendants():
 
 def profile_setup(profile, mode, capture):
     original = capture.subprocess.Popen
+    if mode in NETWORK_VARIANTS:
+        profile["source_selection"] = NETWORK_VARIANTS[mode]
     if mode == "local":
         archive = WORK / "local-archive"
         archive.mkdir(mode=0o700, exist_ok=True)
@@ -313,13 +323,18 @@ def main():
         raise ValueError("active observer or Slurm job")
     root = WORK / "results"
     root.mkdir()
-    cells = list(schedule())
-    if len(sys.argv) > 1 and sys.argv[1] == "qualify":
-        cells = [(1, 0, mode, 0, mode) for mode in ("off", *VARIANTS)]
+    action = sys.argv[1] if len(sys.argv) > 1 else "measure"
+    if action not in ("qualify", "measure"):
+        raise ValueError("unrecognized D1 action")
+    series = sys.argv[2] if len(sys.argv) > 2 else "base"
+    cells = list(schedule(series))
+    if action == "qualify":
+        modes = ("off", *VARIANTS) if series == "base" else ("off", *dict.fromkeys(cell[-1] for cell in cells))
+        cells = [(1, 0, mode, 0, mode) for mode in modes]
         counts = {1: (1_500_000_000, [])}
     else:
         counts = {threads: calibrate(threads) for threads in (1, 8)}
-    write(root / "design.json", dict(host=host, calibration=counts, cells=cells,
+    write(root / "design.json", dict(host=host, series=series, calibration=counts, cells=cells,
                                     release=verified["release_id"], platform=staged["platform"]))
     for index, cell in enumerate(cells, start=1):
         live = dict(part.split("=", 1) for part in output(
@@ -332,7 +347,7 @@ def main():
         report = run_arm(root, site, dict(verified["capture_profile"]), capture, slot, *cell,
                          counts[cell[0]][0])
         print(slot, cell, report.get("error", "closed"), flush=True)
-        if len(sys.argv) > 1 and (report.get("error") or
+        if action == "qualify" and (report.get("error") or
                 (cell[-1] != "off" and not report["terminal"]["capture_lifecycle_complete"])):
             raise ValueError(f"qualification failed: {slot}")
 

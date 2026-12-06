@@ -1,0 +1,11 @@
+# D1 design revision 2 · network-channel extension
+
+The original 240-arm D1 matrix had started when this revision was requested. Its first OFF arm on node1 had already closed. Keep the original assignments and evidence under the first design. Freeze the extension before its own qualification and measurements. Collect it after the original matrix with fresh, adjacent DEFAULT controls. No original timing is reused in an extension pair.
+
+DEFAULT's DNS collector attaches packet programs to the root cgroup. That scope can include the node's NFS archive traffic as well as workload traffic. Packet-hook overhead is therefore a candidate even when the timed loop makes no system calls. A channel ablation measures the combined effect of its kernel programs, collector and downstream storage work. It does not isolate a particular hook or prove that NFS explains the effect.
+
+On nodes 1 and 2, compare DEFAULT with DEFAULT without DNS. Also compare DEFAULT with DEFAULT without DNS and connect if at least 180 minutes remain in the original reservation window when the extension can start. This is a conservative allowance for 96 one-minute loops, observer setup and teardown, and qualification. If the optional comparison cannot fit, keep the DNS-only comparison. Preserve the existing window for the optional comparison. Record the admission time, remaining minutes and selected matrix before starting qualification.
+
+Use the same E2 binaries and storage settings, and the same fixed-work loop and per-arm counters as D1. The source selection disables DNS and leaves network-connect enabled in the first alternative. The second keeps process, successful exec and filesystem. Network transfer stays disabled in every extension arm. An OFF qualification checks for leftover programs on each host. Check the actual collector roles and attached programs in each qualification and measured arm.
+
+Run three ABBA blocks per alternative for each thread count and node. Six measurements of each alternative have six adjacent DEFAULT measurements. Recalibrate once per node and thread count before collecting these blocks, and keep the work fixed within each comparison. The extension adds 48 timed arms for DNS alone, or 96 for both alternatives.

@@ -58,13 +58,14 @@ def observer_delta(before, after):
     return result
 
 
-def read_host(path, host):
+def read_host(path, host, series="base"):
     with tarfile.open(path) as evidence:
         content = {entry.name: evidence.extractfile(entry).read() for entry in evidence
                    if entry.isfile() and entry.name.endswith(("arm.json", "design.json"))}
     design = json.loads(content.pop("results/design.json"))
-    cells = list(schedule())
-    if design["host"] != host or design["cells"] != [list(cell) for cell in cells]:
+    cells = list(schedule(series))
+    if (design["host"] != host or design.get("series", "base") != series
+            or design["cells"] != [list(cell) for cell in cells]):
         raise ValueError(f"{host} differs from the frozen D1 schedule")
     rows = []
     for index, cell in enumerate(cells, start=1):
@@ -94,11 +95,12 @@ def read_host(path, host):
     return rows, design
 
 
-def publish(directory):
+def publish(directory, series="base"):
+    destination = D1 if series == "base" else D1 / "network_extension"
     runs, designs, digests = [], {}, {}
     for host in NODES:
         path = directory / f"{host}.tar.gz"
-        rows, designs[host] = read_host(path, host)
+        rows, designs[host] = read_host(path, host, series)
         runs.extend(rows)
         digests[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
     pairs = []
@@ -109,7 +111,7 @@ def publish(directory):
             pairs.append(dict(host=base["host"], threads=base["threads"], comparison=base["comparison"],
                               base=base["slot"], changed=changed["slot"],
                               slowdown_percent=100*(y/x-1) if x and y and not base["error"] and not changed["error"] else None))
-    lines = ["# D1 interference diagnosis", "",
+    lines = [("# D1 interference diagnosis" if series == "base" else "# D1 network-channel extension"), "",
              "Percentages compare the changed arm with its neighboring baseline. DEFAULT uses OFF as "
              "its baseline. The remaining configurations use DEFAULT. The interquartile range is descriptive.", "",
              "| Host | Threads | Change | Paired n | Loop time change %, median [Q1, Q3] |",
@@ -127,13 +129,15 @@ def publish(directory):
     errors = [f'{r["slot"]} ({r["error"]})' for r in runs if r["error"]]
     lines += ["", f"Failed arms ({len(errors)})", "", *[f"- {error}" for error in errors]]
     result = dict(runs=runs, pairs=pairs, designs=designs)
-    (D1 / "summary.md").write_text("\n".join(lines)+"\n")
-    (D1 / "results.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
+    (destination / "summary.md").write_text("\n".join(lines)+"\n")
+    (destination / "results.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
     files = ("summary.md", "results.json", "e2_delivery.json", "e2_delivery.md", "design.md")
-    receipt = dict(arms=len(runs), pairs=len(pairs), raw_exports=digests,
-                   files={name: hashlib.sha256((D1 / name).read_bytes()).hexdigest() for name in files})
-    (D1 / "receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n")
+    if series != "base":
+        files = ("summary.md", "results.json", "design.md")
+    receipt = dict(series=series, arms=len(runs), pairs=len(pairs), raw_exports=digests,
+                   files={name: hashlib.sha256((destination / name).read_bytes()).hexdigest() for name in files})
+    (destination / "receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":
-    publish(Path(sys.argv[1]))
+    publish(Path(sys.argv[1]), *sys.argv[2:])
