@@ -1,0 +1,25 @@
+---
+- name: Hold node1 for the fixed 100 ms open-rate comparison
+  hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - rate_reservation_action in ['reserve','release']
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, create, reservation, ReservationName=ambit-poll100-rate,
+               Nodes=white-lion-node1, Users=user_srishti, StartTime=now, Duration=120]
+      when: rate_reservation_action == 'reserve'
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, delete, ReservationName=ambit-poll100-rate]
+      when: rate_reservation_action == 'release'
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, show, reservation, --oneliner]
+      register: state
+      changed_when: false
+    - ansible.builtin.assert:
+        that: (state.stdout_lines | select("match", "^ReservationName=ambit-poll100-rate ") | list | length) == (1 if rate_reservation_action == 'reserve' else 0)
+    - ansible.builtin.debug:
+        var: state.stdout_lines

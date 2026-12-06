@@ -69,7 +69,7 @@ def open_witness(capture, workload, group_id, archive_elapsed_ns=None):
     return witness
 
 
-def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_archive=False):
+def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_archive=False, poll100=False):
     base = Path('/opt/ambit/slurm-observer')
     release = config['releases'][f"{ring}-{placement}-{'full' if mode=='off' else mode}"]
     sys.path.insert(0,str(base/release/'runtime.pyz'))
@@ -126,6 +126,9 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
                     raise ValueError('collector placement or priority differs')
                 states[role][tid] = dict(cpus=mask,nice=nice)
         report['collector_threads'] = states
+        if poll100:
+            from isc_poll100 import witness
+            report['poll100']=witness({role:{'pid':pid} for role,pid in pids.items()})
         p0.save(result/'pids.json',pids)
         p0.save(result/'lifetimes.json',{role:p0._start_ticks(pid) for role,pid in pids.items()})
         p0.save(result/'programs.json',p0.bpf_state(pids,program))
@@ -160,7 +163,8 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
             detail = subprocess.check_output(['scontrol','show','node',host,'-o'],text=True)
             report['slurm'] = detail
             effective = 'CPUEfctv=7' if placement=='reserved' else 'CPUEfctv=8'
-            if effective not in detail.split() or 'CPUAlloc=0' not in detail.split() or 'State=IDLE' not in detail.split():
+            idle = 'State=IDLE' in detail.split() or poll100 and 'State=IDLE+RESERVED' in detail.split()
+            if effective not in detail.split() or 'CPUAlloc=0' not in detail.split() or not idle:
                 raise ValueError('live scheduler placement or availability differs')
         if subprocess.check_output(['squeue','-h']).strip():
             raise ValueError('cluster has active jobs')
@@ -173,8 +177,16 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
             finished()
         else:
             os.sched_setaffinity(0,expected_cpus)
-            capture = run_passive_node_capture(profile,result/'capture',session_id=session,trusted_uid=0,
-                                                on_ready=ready,stop_requested=finished)
+            if poll100:
+                from src.ambit import slurm_observer_capture
+                from isc_poll100 import wrap
+                original = wrap(slurm_observer_capture, profile)
+            try:
+                capture = run_passive_node_capture(profile,result/'capture',session_id=session,trusted_uid=0,
+                                                    on_ready=ready,stop_requested=finished)
+            finally:
+                if poll100:
+                    slurm_observer_capture.subprocess.Popen = original
             if archive_start_ns is not None:
                 archive_elapsed_ns = time.monotonic_ns() - archive_start_ns
             report['terminal'] = capture
@@ -202,7 +214,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
     return report
 
 
-def run(work, phase, placement):
+def run(work, phase, placement, *, poll100=False):
     config = json.loads((work/'staged.json').read_bytes())
     (work/'results').mkdir()
     if phase=='qual':
@@ -223,7 +235,7 @@ def run(work, phase, placement):
         if time.time() >= p0.STOP-180:
             break
         slug = f'{index:02d}-{mode}'
-        arm = run_arm(work,config,slug,mode,ring,placement,phase,rate,measure_archive=writer_grid)
+        arm = run_arm(work,config,slug,mode,ring,placement,phase,rate,measure_archive=writer_grid,poll100=poll100)
         print(slug,arm.get('error','finished'),flush=True)
 
 
@@ -242,4 +254,4 @@ if __name__ == '__main__':
         p0.block(work,Path(group),Path(arm),json.loads(cpus),program,work_deadline=p0.STOP-180,
                  families=design.FOLLOWUP_FAMILIES if kind=='followup' else None)
     else:
-        run(work,sys.argv[2],sys.argv[3])
+        run(work,sys.argv[2],sys.argv[3],poll100=sys.argv[4:]==["poll100"])

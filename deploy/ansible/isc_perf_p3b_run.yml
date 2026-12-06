@@ -5,6 +5,7 @@
   gather_facts: false
   vars:
     stage_e: false
+    poll100: false
     work: '/tmp/ambit-{{ "ew" if stage_e | bool else "p3b" }}-{{ phase }}-{{ placement }}-{{ attempt }}'
     local: '{{ playbook_dir }}/../../temp/{{ "isc-e-writer" if stage_e | bool else "isc-p3b" }}'
   tasks:
@@ -15,6 +16,7 @@
           - phase != 'followup' or placement == 'reserved'
           - not (stage_e | bool) or (ansible_play_hosts_all == ['white-lion-node1'] and phase == 'rate' and placement == 'shared')
           - phase == 'qual' or inventory_hostname in ['white-lion-node1','white-lion-login']
+          - not (poll100 | bool) or stage_e | bool
           - attempt is match('^[a-z0-9]{1,6}$')
     - ansible.builtin.command:
         argv: [/usr/bin/mkdir, -m, '0755', '{{ work }}']
@@ -37,8 +39,11 @@
         cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic isc_perf_workload.c -o bench
         cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic isc_perf_open_rate.c -o opens
         cc -std=gnu11 -O2 -Wall -Wextra -Werror isc_perf_bpf.c -o inventory -lbpf
+        {% if poll100 | bool %}
+        cc -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared isc_poll100.c -o poll100.so -ldl -lbpf
+        {% endif %}
         touch p3b-present
-        /usr/bin/python3.10 -I -S -B isc_perf_p3b_live.py '{{ work }}' '{{ phase }}' '{{ placement }}'
+        /usr/bin/python3.10 -I -S -B isc_perf_p3b_live.py '{{ work }}' '{{ phase }}' '{{ placement }}' {{ 'poll100' if poll100 | bool else '' }}
       args:
         chdir: '{{ work }}'
       register: run
