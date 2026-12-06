@@ -1,0 +1,8 @@
+{
+  "admission_time": "2026-12-06T11:45:40.347997+01:00",
+  "original_expiry": "2026-12-06T17:51:46+00:00",
+  "original_remaining_minutes": 426,
+  "reservation_minutes_requested": 426,
+  "series": "dns-connect",
+  "original_window_extended": false
+}

@@ -1,0 +1,14 @@
+{
+  "arms": 96,
+  "files": {
+    "design.md": "d9b3fc5e706307b65ddd8a7532fbeb1ba44326f0dcf8792972b40e77aa4da4bd",
+    "results.json": "3366257ecdfcdae4af4f56325d68b2841c12302826641e5922a501b90c0684b5",
+    "summary.md": "dc3e98a9f917a9e23b8043aaf03b3f4d92781e374d0073797f8eadb9acb8fe6e"
+  },
+  "pairs": 48,
+  "raw_exports": {
+    "white-lion-node1.tar.gz": "c5b945798bd65537208a2694fdd30f53229579d7185a935f2beaa60d3065a35a",
+    "white-lion-node2.tar.gz": "8b6c186ecd398309d955050df1a4f441e74d9e1cfae7081663cfd939f86affe6"
+  },
+  "series": "dns-connect"
+}

@@ -1,0 +1,129 @@
+
+PLAY [Reserve the two D1 guests and run the fixed diagnosis] *******************
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  11:45:40 +0100 (0:00:00.008)       0:00:00.008 ******* 
+ok: [white-lion-node1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [white-lion-node2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Acquire the named two-node reservation] **********************************
+Sunday 06 December 2026  11:45:41 +0100 (0:00:00.033)       0:00:00.042 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+changed: [white-lion-login]
+
+TASK [Read back the live reservation] ******************************************
+Sunday 06 December 2026  11:45:42 +0100 (0:00:01.820)       0:00:01.863 ******* 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+ok: [white-lion-login]
+
+TASK [ansible.builtin.debug] ***************************************************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.529)       0:00:02.392 ******* 
+ok: [white-lion-login] => {
+    "reservation.stdout": "ReservationName=ambit-d1-20261206 StartTime=2026-12-06T10:45:42 EndTime=2026-12-06T17:51:42 Duration=07:06:00 Nodes=white-lion-node[1-2] NodeCnt=2 CoreCnt=16 Features=(null) PartitionName=(null) Flags=SPEC_NODES TRES=cpu=16 Users=user_srishti Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null) MaxStartDelay=(null)"
+}
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.033)       0:00:02.426 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+
+TASK [ansible.builtin.copy] ****************************************************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.016)       0:00:02.443 ******* 
+skipping: [white-lion-login] => (item=isc_d1_site.py) 
+skipping: [white-lion-login] => (item=isc_d1_loop.c) 
+skipping: [white-lion-login] => (item=isc_d1_collector.c) 
+skipping: [white-lion-node1] => (item=isc_d1_site.py) 
+skipping: [white-lion-login] => (item=isc_perf_bpf.c) 
+skipping: [white-lion-node1] => (item=isc_d1_loop.c) 
+skipping: [white-lion-login] => (item=isc_perf_probe.py) 
+skipping: [white-lion-node1] => (item=isc_d1_collector.c) 
+skipping: [white-lion-node1] => (item=isc_perf_bpf.c) 
+skipping: [white-lion-login]
+skipping: [white-lion-node1] => (item=isc_perf_probe.py) 
+skipping: [white-lion-node2] => (item=isc_d1_site.py) 
+skipping: [white-lion-node1]
+skipping: [white-lion-node2] => (item=isc_d1_loop.c) 
+skipping: [white-lion-node2] => (item=isc_d1_collector.c) 
+skipping: [white-lion-node2] => (item=isc_perf_bpf.c) 
+skipping: [white-lion-node2] => (item=isc_perf_probe.py) 
+skipping: [white-lion-node2]
+
+TASK [ansible.builtin.copy] ****************************************************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.020)       0:00:02.463 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+
+TASK [Build and freeze the CPU loop and diagnostic adapter] ********************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.027)       0:00:02.491 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+
+TASK [Run D1 and retain all assigned outcomes] *********************************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.016)       0:00:02.508 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+
+TASK [Package diagnostic records and binaries manifest] ************************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.018)       0:00:02.526 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+
+TASK [ansible.builtin.fetch] ***************************************************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.015)       0:00:02.542 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.012)       0:00:02.555 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+
+TASK [Release only the named D1 reservation] ***********************************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.012)       0:00:02.568 ******* 
+skipping: [white-lion-login]
+skipping: [white-lion-node1]
+skipping: [white-lion-node2]
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=1    unreachable=0    failed=0    skipped=9    rescued=0    ignored=0   
+white-lion-node1           : ok=1    changed=0    unreachable=0    failed=0    skipped=12   rescued=0    ignored=0   
+white-lion-node2           : ok=1    changed=0    unreachable=0    failed=0    skipped=12   rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 06 December 2026  11:45:43 +0100 (0:00:00.012)       0:00:02.580 ******* 
+=============================================================================== 
+Acquire the named two-node reservation ---------------------------------- 1.82s
+Read back the live reservation ------------------------------------------ 0.53s
+ansible.builtin.debug --------------------------------------------------- 0.03s
+ansible.builtin.assert -------------------------------------------------- 0.03s
+ansible.builtin.copy ---------------------------------------------------- 0.03s
+ansible.builtin.copy ---------------------------------------------------- 0.02s
+Run D1 and retain all assigned outcomes --------------------------------- 0.02s
+ansible.builtin.command ------------------------------------------------- 0.02s
+Build and freeze the CPU loop and diagnostic adapter -------------------- 0.02s
+Package diagnostic records and binaries manifest ------------------------ 0.02s
+ansible.builtin.fetch --------------------------------------------------- 0.01s
+ansible.builtin.assert -------------------------------------------------- 0.01s
+Release only the named D1 reservation ----------------------------------- 0.01s
