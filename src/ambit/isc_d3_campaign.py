@@ -63,8 +63,8 @@ def observe(action, session, mode, label, strict=True):
     return e2.observe(action,session,mode,label,strict=strict,hosts=HOSTS)
 
 
-def reservation(action):
-    with (WORK/f"reservation-{action}.log").open("xb") as log:
+def reservation(action, work=WORK):
+    with (work/f"reservation-{action}.log").open("xb") as log:
         proc=e2.subprocess.run([e2.WRAPPER,"deploy/ansible/isc_d3_reservation.yml","-e",f"d3_action={action}"],
                               env=dict(e2.os.environ,AMBIT_ANSIBLE_LIMIT=HOSTS[0]),
                               stdout=log,stderr=e2.subprocess.STDOUT)
@@ -72,10 +72,10 @@ def reservation(action):
         raise RuntimeError(f"D3 reservation {action} failed")
 
 
-def scientific(slot, node, units, manifest):
+def scientific(slot, node, units, manifest, work=WORK):
     arguments = dict(e2_action="job",package_id=PACKAGE,route="noaa",slot=slot,units=units,
                      d3_node=node,member_manifest_sha256=manifest)
-    with (WORK/f"{slot}.intent.json").open("x") as intent:
+    with (work/f"{slot}.intent.json").open("x") as intent:
         json.dump(arguments,intent)
     path=e2.WORK/f"{slot}.json"
     success=e2.play("workload",arguments,f"{slot}-submit",HOSTS[:1],strict=False)
@@ -107,16 +107,17 @@ def collector_delta(before, after):
     return result
 
 
-def measure(node, block, member, mode, manifest, *, qualification=False):
+def measure(node, block, member, mode, manifest, *, qualification=False, poll100=False, work=WORK):
     key=f'{node[-1]}-{block}-{member}'
-    slot=f'{"pilot" if qualification else "arm"}-d3-{key}'
-    session=f'obs-live-e2-d3-{"q" if qualification else "m"}{key}'
+    tag="d3c" if poll100 else "d3"
+    slot=f'{"pilot" if qualification else "arm"}-{tag}-{key}'
+    session=f'obs-live-e2-{"p100-" if poll100 else ""}{tag}-{"q" if qualification else "m"}{key}'
     row=dict(slot=slot,node=node,block=block,member=member,mode=mode,diagnostics=[])
     if mode=="default":
         observe("start",session,mode,slot+"-start")
     try:
         row["before"],_=observe("before",session,mode,slot+"-before")
-        row["ordinary"]=scientific(slot,node,25_000 if qualification else UNITS,manifest)
+        row["ordinary"]=scientific(slot,node,25_000 if qualification else UNITS,manifest, work)
         row["after"],errors=observe("after",session,mode,slot+"-after",strict=False)
         row["diagnostics"].extend(errors)
     finally:
@@ -129,7 +130,7 @@ def measure(node, block, member, mode, manifest, *, qualification=False):
     if mode=="default":
         row["health"],errors=observe("health",session,mode,slot+"-health",strict=False)
         row["diagnostics"].extend(errors)
-    write(WORK/f"{slot}.json",row)
+    write(work/f"{slot}.json",row)
     print(slot,mode,row["ordinary"].get("job"),row["ordinary"].get("science",row["ordinary"].get("error")),flush=True)
     return row
 

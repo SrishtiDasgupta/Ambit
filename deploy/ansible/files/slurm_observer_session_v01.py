@@ -60,6 +60,12 @@ def session_plan(session_id: str, release: dict) -> dict:
         'notices': prefix + ['src.ambit.slurm_observer_service', '--socket', str(SOCKET_PARENT / 's'),
             '--output', str(root / 'notices'), '--maximum-bytes', '67108864', '--maximum-seconds', str(notice_seconds)],
     }
+    if session_id.startswith('obs-live-e2-p100-'):
+        adapter_root = Path(__file__).resolve().parent
+        for name in ('isc_poll100.py', 'poll100.so'):
+            safe_read(adapter_root/name)
+        commands['capture'] = ['/usr/bin/python3.10', '-I', '-S', '-B', str(adapter_root/'isc_poll100.py'),
+                               str(installed/'runtime.pyz'), *commands['capture'][7:]]
     def quote(value):
         if '\n' in value or '\0' in value:
             raise ValueError('invalid service argument')

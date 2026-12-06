@@ -11,7 +11,7 @@
         that:
           - >-
             (ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4','white-lion-node5'])
-            or (session.startswith('obs-live-e2-d3-') and
+            or ((session.startswith('obs-live-e2-d3-') or session.startswith('obs-live-e2-p100-')) and
                 ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3'])
           - action in ['stage','before','after','start','stop','rollback','baseline','anchor-state','health','sources']
           - session is match('^obs-live-e2-[a-z0-9-]{1,25}$')
@@ -37,6 +37,8 @@
             - {src: files/slurm_observer_session_v01.py, name: session.py}
             - {src: '../../src/ambit/isc_perf_probe.py', name: isc_perf_probe.py}
             - {src: '../../src/ambit/isc_perf_bpf.c', name: isc_perf_bpf.c}
+            - {src: '../../src/ambit/isc_poll100.py', name: isc_poll100.py}
+            - {src: '../../src/ambit/isc_poll100.c', name: isc_poll100.c}
             - {src: '../../src/ambit/isc_e2_site_capture.py', name: isc_e2_site_capture.py}
             - {src: '../../src/ambit/isc_e2_site_sources.py', name: isc_e2_site_sources.py}
             - {src: '../../src/ambit/isc_perf_delivery_sweep.py', name: isc_perf_delivery_sweep.py}
@@ -44,6 +46,12 @@
         - name: Compile the reviewed BPF inventory reader
           ansible.builtin.command:
             argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror, isc_perf_bpf.c, -o, inventory, -lbpf]
+            chdir: '{{ tools_root }}'
+        - name: Build the 100 ms DNS idle-poll adapter
+          when: session.startswith('obs-live-e2-p100-')
+          ansible.builtin.command:
+            argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror, -shared, -fPIC,
+                   isc_poll100.c, -o, poll100.so, -ldl, -lbpf]
             chdir: '{{ tools_root }}'
     - name: Check, start, close or restore only the identified session
       when: action not in ['stage','sources']

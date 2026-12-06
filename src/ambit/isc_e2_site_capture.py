@@ -184,7 +184,10 @@ def run(op,session,mode):
             else:
                 binding=driver('check')
                 point['collector_threads']=processes(binding,False)
-                if session.startswith('obs-live-e2-d3-'):
+                if session.startswith('obs-live-e2-p100-'):
+                    from isc_poll100 import witness
+                    point['poll100']=witness(binding['collectors'])
+                if session.startswith(('obs-live-e2-d3-','obs-live-e2-p100-')):
                     point['collector_cpu']={}
                     for role, identity in binding['collectors'].items():
                         pid=identity['pid']
