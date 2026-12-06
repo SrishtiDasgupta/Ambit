@@ -27,7 +27,7 @@ def watch(root: Path, executable: str) -> None:
     specs={h:json.loads((root/'host-spec'/(h+'.json')).read_bytes()) for h in HOSTS}
     requests=root/'layout-requests'
     requests.mkdir(exist_ok=True)
-    end=time.monotonic()+18*3600
+    end=time.monotonic()+(30 if root.name=="isc-e2b" else 18)*3600
     while time.monotonic()<end:
         if (requests/'stop').exists():
             return

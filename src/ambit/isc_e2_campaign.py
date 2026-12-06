@@ -82,8 +82,8 @@ def observe(action: str, session: str, mode: str, label: str, *, ordinary=None, 
     return responses,errors
 
 
-def live_layout(label: str) -> dict:
-    queue=WORK/'layout-requests'
+def live_layout(label: str, root=WORK) -> dict:
+    queue=root/'layout-requests'
     queue.mkdir(exist_ok=True)
     marker=queue/(label+'.request')
     with marker.open('x') as out:
@@ -135,21 +135,26 @@ def scientific(slot: str, route: str, units: int) -> dict:
     return result
 
 
-def measure(route: str, mode: str, index: int, units: int, *, pilot: bool=False) -> dict:
+def measure(route: str, mode: str, index: int, units: int, *, pilot: bool=False, poll100: bool=False) -> dict:
     slot=(f'pilot-qual-{mode}-{route}' if pilot else f'arm-{route}-{index+1:02d}')
     session='obs-live-e2-'+(f'q-{mode}' if pilot else f'{route}-{index+1:02d}')
+    layout_root=WORK
+    if poll100:
+        slot=slot.replace('pilot-qual-', 'pilot-e2b-').replace('arm-', 'arm-e2b-')
+        session=session.replace('obs-live-e2-', 'obs-live-e2-p100-e2b-')
+        layout_root=Path('temp/isc-e2b')
     row=dict(mode=mode,index=index,diagnostics=[],before={},after={},health={},sources={},operands={})
     observed=mode!='off'
     try:
         if observed:
             observe('start',session,mode,slot+'-start')
-        row['layout_before']=live_layout(slot+'-before')
+        row['layout_before']=live_layout(slot+'-before',layout_root)
         row['before'],_=observe('before',session,mode,slot+'-before')
         row['ordinary']=scientific(slot,route,units)
         row['after'],errors=observe('after',session,mode,slot+'-after',strict=False)
         row['diagnostics'].extend(errors)
         try:
-            row['layout_after']=live_layout(slot+'-after')
+            row['layout_after']=live_layout(slot+'-after',layout_root)
         except RuntimeError as err:
             row['diagnostics'].append(str(err))
     finally:

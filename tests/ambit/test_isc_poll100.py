@@ -25,3 +25,14 @@ def test_d3c_has_six_pairs_and_gate_accounts_for_off_drift():
     assert len(within["pairs"])==6 and within["meets_noise_gate"]
     assert not evaluate(rows([100., 103., 103., 100.]))["meets_noise_gate"]
     assert not evaluate(rows([None, 100., 100., 100.]))["meets_noise_gate"]
+
+
+def test_e2b_has_ten_alternating_abba_blocks():
+    from src.ambit.isc_e2b_campaign import modes
+
+    got=modes()
+    assert len(got)==40
+    assert {mode: got.count(mode) for mode in set(got)}=={"off":20,"default":10,"full":10}
+    for block in range(10):
+        on="default" if block%2==0 else "full"
+        assert got[block*4:(block+1)*4]==["off",on,on,"off"]

@@ -4,6 +4,7 @@
   gather_facts: false
   become: false
   vars:
+    layout_series: '{{ e2_layout_series | default("isc-e2") }}'
     observer_cloud_environment:
       OS_CLOUD: ''
       OS_AUTH_TYPE: '{{ openstack.os_auth_type | default("password") }}'
@@ -20,7 +21,9 @@
       OS_IDENTITY_API_VERSION: '{{ openstack.os_identity_api_version | default("3") }}'
   tasks:
     - ansible.builtin.assert:
-        that: ansible_play_hosts_all == ['white-lion-login']
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - layout_series in ['isc-e2','isc-e2b']
     - ansible.builtin.include_vars:
         file: '{{ openstack_vault_file }}'
       when: openstack_vault_file is defined
@@ -29,7 +32,7 @@
       ansible.builtin.command:
         argv: ['/opt/homebrew/bin/python3.11', -I, -S, -B,
                '{{ playbook_dir }}/../../src/ambit/isc_e2_cloud.py',
-               '{{ playbook_dir }}/../../temp/isc-e2', '{{ lookup("env", "HOME") }}/Library/Python/3.9/bin/openstack']
+               '{{ playbook_dir }}/../../temp/{{ layout_series }}', '{{ lookup("env", "HOME") }}/Library/Python/3.9/bin/openstack']
       delegate_to: localhost
       environment: '{{ observer_cloud_environment }}'
       no_log: true
