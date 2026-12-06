@@ -1,0 +1,4181 @@
+{
+    "host": "white-lion-node2",
+    "ranks": [
+        {
+            "body_end_ns": 112845047380395,
+            "body_start_ns": 112614221081010,
+            "boot": "6d9ba941-774e-4a1d-a856-3ccee5fafd60",
+            "job": "15479",
+            "major_faults": 33,
+            "minor_faults": 4460,
+            "observed_tids": [
+                117555
+            ],
+            "page_faults": 4493,
+            "perf_stat": "# started on Sun Dec  6 19:35:37 2026\n\n1899||raw_syscalls:sys_enter|230138721476|100.00||\n0||syscalls:sys_enter_socket|230138721476|100.00||\n0||syscalls:sys_enter_socketpair|230138721476|100.00||\n0||syscalls:sys_enter_bind|230138721476|100.00||\n0||syscalls:sys_enter_listen|230138721476|100.00||\n0||syscalls:sys_enter_accept4|230138721476|100.00||\n0||syscalls:sys_enter_accept|230138721476|100.00||\n0||syscalls:sys_enter_connect|230138721476|100.00||\n0||syscalls:sys_enter_getsockname|230138721476|100.00||\n0||syscalls:sys_enter_getpeername|230138677935|100.00||\n0||syscalls:sys_enter_sendto|230138651172|100.00||\n0||syscalls:sys_enter_recvfrom|230138626144|100.00||\n0||syscalls:sys_enter_setsockopt|230138601838|100.00||\n0||syscalls:sys_enter_getsockopt|230138576900|100.00||\n0||syscalls:sys_enter_shutdown|230138552116|100.00||\n0||syscalls:sys_enter_sendmsg|230138527374|100.00||\n0||syscalls:sys_enter_sendmmsg|230138502073|100.00||\n0||syscalls:sys_enter_recvmsg|230138476946|100.00||\n0||syscalls:sys_enter_recvmmsg|230138483676|100.00||\n0||syscalls:sys_enter_getrandom|230138467122|100.00||\n0||syscalls:sys_enter_io_uring_enter|230138449528|100.00||\n0||syscalls:sys_enter_io_uring_setup|230138432203|100.00||\n0||syscalls:sys_enter_io_uring_register|230138416565|100.00||\n0||syscalls:sys_enter_ioprio_set|230138399999|100.00||\n0||syscalls:sys_enter_ioprio_get|230138385306|100.00||\n0||syscalls:sys_enter_landlock_create_ruleset|230138361415|100.00||\n0||syscalls:sys_enter_landlock_add_rule|230138335693|100.00||\n0||syscalls:sys_enter_landlock_restrict_self|230138310656|100.00||\n0||syscalls:sys_enter_add_key|230138285240|100.00||\n0||syscalls:sys_enter_request_key|230138259733|100.00||\n0||syscalls:sys_enter_keyctl|230138233939|100.00||\n0||syscalls:sys_enter_mq_open|230138207391|100.00||\n0||syscalls:sys_enter_mq_unlink|230138181921|100.00||\n0||syscalls:sys_enter_mq_timedsend|230138155310|100.00||\n0||syscalls:sys_enter_mq_timedreceive|230138129077|100.00||\n0||syscalls:sys_enter_mq_notify|230138103103|100.00||\n0||syscalls:sys_enter_mq_getsetattr|230138057207|100.00||\n0||syscalls:sys_enter_shmget|230138028315|100.00||\n0||syscalls:sys_enter_shmctl|230138000584|100.00||\n0||syscalls:sys_enter_shmat|230137963327|100.00||\n0||syscalls:sys_enter_shmdt|230137935948|100.00||\n0||syscalls:sys_enter_semget|230137908762|100.00||\n0||syscalls:sys_enter_semctl|230137886304|100.00||\n0||syscalls:sys_enter_semtimedop|230137859671|100.00||\n0||syscalls:sys_enter_semop|230137832650|100.00||\n0||syscalls:sys_enter_msgget|230137806021|100.00||\n0||syscalls:sys_enter_msgctl|230137779244|100.00||\n0||syscalls:sys_enter_msgsnd|230137751935|100.00||\n0||syscalls:sys_enter_msgrcv|230137723931|100.00||\n0||syscalls:sys_enter_quotactl|230137696136|100.00||\n0||syscalls:sys_enter_quotactl_fd|230137668558|100.00||\n0||syscalls:sys_enter_name_to_handle_at|230137640884|100.00||\n0||syscalls:sys_enter_open_by_handle_at|230137613562|100.00||\n0||syscalls:sys_enter_flock|230137585701|100.00||\n0||syscalls:sys_enter_io_setup|230137557913|100.00||\n0||syscalls:sys_enter_io_destroy|230137529818|100.00||\n0||syscalls:sys_enter_io_submit|230137502043|100.00||\n0||syscalls:sys_enter_io_cancel|230137474269|100.00||\n0||syscalls:sys_enter_io_getevents|230137446108|100.00||\n0||syscalls:sys_enter_io_pgetevents|230137418458|100.00||\n0||syscalls:sys_enter_userfaultfd|230137390437|100.00||\n0||syscalls:sys_enter_eventfd2|230137362585|100.00||\n0||syscalls:sys_enter_eventfd|230137333737|100.00||\n0||syscalls:sys_enter_timerfd_create|230137305049|100.00||\n0||syscalls:sys_enter_timerfd_settime|230137276052|100.00||\n0||syscalls:sys_enter_timerfd_gettime|230137246984|100.00||\n0||syscalls:sys_enter_signalfd4|230137218082|100.00||\n0||syscalls:sys_enter_signalfd|230137189385|100.00||\n0||syscalls:sys_enter_epoll_create1|230137159960|100.00||\n0||syscalls:sys_enter_epoll_create|230137130921|100.00||\n0||syscalls:sys_enter_epoll_ctl|230137102153|100.00||\n0||syscalls:sys_enter_epoll_wait|230137072939|100.00||\n0||syscalls:sys_enter_epoll_pwait|230137042644|100.00||\n0||syscalls:sys_enter_epoll_pwait2|230137012650|100.00||\n0||syscalls:sys_enter_fanotify_init|230136981943|100.00||\n0||syscalls:sys_enter_fanotify_mark|230136951755|100.00||\n0||syscalls:sys_enter_inotify_init1|230136922140|100.00||\n0||syscalls:sys_enter_inotify_init|230136891975|100.00||\n0||syscalls:sys_enter_inotify_add_watch|230136861383|100.00||\n0||syscalls:sys_enter_inotify_rm_watch|230136831568|100.00||\n0||syscalls:sys_enter_fsopen|230136801071|100.00||\n0||syscalls:sys_enter_fspick|230136770158|100.00||\n0||syscalls:sys_enter_fsconfig|230136739672|100.00||\n0||syscalls:sys_enter_statfs|230136708525|100.00||\n0||syscalls:sys_enter_fstatfs|230136677908|100.00||\n0||syscalls:sys_enter_ustat|230136646698|100.00||\n3||syscalls:sys_enter_getcwd|230136615830|100.00||\n0||syscalls:sys_enter_utimensat|230136573025|100.00||\n0||syscalls:sys_enter_futimesat|230136539902|100.00||\n0||syscalls:sys_enter_utimes|230136539902|100.00||\n0||syscalls:sys_enter_utime|230136539902|100.00||\n0||syscalls:sys_enter_sync|230136539902|100.00||\n0||syscalls:sys_enter_syncfs|230136539902|100.00||\n0||syscalls:sys_enter_fsync|230136539902|100.00||\n0||syscalls:sys_enter_fdatasync|230136539902|100.00||\n0||syscalls:sys_enter_sync_file_range|230136539902|100.00||\n0||syscalls:sys_enter_vmsplice|230136539902|100.00||\n0||syscalls:sys_enter_splice|230136539902|100.00||\n0||syscalls:sys_enter_tee|230136539902|100.00||\n0||syscalls:sys_enter_setxattr|230136539902|100.00||\n0||syscalls:sys_enter_lsetxattr|230136539902|100.00||\n0||syscalls:sys_enter_fsetxattr|230136539902|100.00||\n0||syscalls:sys_enter_getxattr|230136539902|100.00||\n0||syscalls:sys_enter_lgetxattr|230136539902|100.00||\n0||syscalls:sys_enter_fgetxattr|230136539902|100.00||\n0||syscalls:sys_enter_listxattr|230136539902|100.00||\n0||syscalls:sys_enter_llistxattr|230136539902|100.00||\n0||syscalls:sys_enter_flistxattr|230136539902|100.00||\n0||syscalls:sys_enter_removexattr|230136539902|100.00||\n0||syscalls:sys_enter_lremovexattr|230136539902|100.00||\n0||syscalls:sys_enter_fremovexattr|230136539902|100.00||\n0||syscalls:sys_enter_umount|230136539902|100.00||\n0||syscalls:sys_enter_open_tree|230136539902|100.00||\n0||syscalls:sys_enter_mount|230136539902|100.00||\n0||syscalls:sys_enter_fsmount|230136539902|100.00||\n0||syscalls:sys_enter_move_mount|230136539902|100.00||\n0||syscalls:sys_enter_pivot_root|230136539902|100.00||\n0||syscalls:sys_enter_mount_setattr|230136539902|100.00||\n0||syscalls:sys_enter_sysfs|230136539902|100.00||\n0||syscalls:sys_enter_dup3|230136539902|100.00||\n0||syscalls:sys_enter_dup2|230136539902|100.00||\n0||syscalls:sys_enter_dup|230136539902|100.00||\n0||syscalls:sys_enter_select|230136570031|100.00||\n0||syscalls:sys_enter_pselect6|230136577545|100.00||\n0||syscalls:sys_enter_poll|230136586494|100.00||\n0||syscalls:sys_enter_ppoll|230136595216|100.00||\n0||syscalls:sys_enter_getdents|230136604362|100.00||\n20||syscalls:sys_enter_getdents64|230136613235|100.00||\n107||syscalls:sys_enter_ioctl|230136621691|100.00||\n0||syscalls:sys_enter_fcntl|230136630735|100.00||\n0||syscalls:sys_enter_mknodat|230136640058|100.00||\n0||syscalls:sys_enter_mknod|230136649201|100.00||\n0||syscalls:sys_enter_mkdirat|230136658509|100.00||\n0||syscalls:sys_enter_mkdir|230136667590|100.00||\n0||syscalls:sys_enter_rmdir|230136676464|100.00||\n0||syscalls:sys_enter_unlinkat|230136685559|100.00||\n0||syscalls:sys_enter_unlink|230136694186|100.00||\n0||syscalls:sys_enter_symlinkat|230136703328|100.00||\n0||syscalls:sys_enter_symlink|230136712246|100.00||\n0||syscalls:sys_enter_linkat|230136721374|100.00||\n0||syscalls:sys_enter_link|230136730134|100.00||\n0||syscalls:sys_enter_renameat2|230136738696|100.00||\n0||syscalls:sys_enter_renameat|230136747350|100.00||\n0||syscalls:sys_enter_rename|230136756216|100.00||\n0||syscalls:sys_enter_pipe2|230136764791|100.00||\n0||syscalls:sys_enter_pipe|230136773561|100.00||\n0||syscalls:sys_enter_execve|230136782205|100.00||\n0||syscalls:sys_enter_execveat|230136791275|100.00||\n0||syscalls:sys_enter_newstat|230136799814|100.00||\n0||syscalls:sys_enter_newlstat|230136808588|100.00||\n702||syscalls:sys_enter_newfstatat|230136817804|100.00||\n3||syscalls:sys_enter_newfstat|230136826017|100.00||\n0||syscalls:sys_enter_readlinkat|230136834750|100.00||\n0||syscalls:sys_enter_readlink|230136843622|100.00||\n0||syscalls:sys_enter_statx|230136852370|100.00||\n208||syscalls:sys_enter_lseek|230136861083|100.00||\n230||syscalls:sys_enter_read|230136870266|100.00||\n1||syscalls:sys_enter_write|230136879276|100.00||\n19||syscalls:sys_enter_pread64|230136888199|100.00||\n0||syscalls:sys_enter_pwrite64|230136897407|100.00||\n0||syscalls:sys_enter_readv|230136906369|100.00||\n0||syscalls:sys_enter_writev|230136914727|100.00||\n0||syscalls:sys_enter_preadv|230136923623|100.00||\n0||syscalls:sys_enter_preadv2|230136932646|100.00||\n0||syscalls:sys_enter_pwritev|230136942269|100.00||\n0||syscalls:sys_enter_pwritev2|230136950292|100.00||\n0||syscalls:sys_enter_sendfile64|230136961702|100.00||\n0||syscalls:sys_enter_copy_file_range|230136962894|100.00||\n0||syscalls:sys_enter_truncate|230136962894|100.00||\n0||syscalls:sys_enter_ftruncate|230136962894|100.00||\n0||syscalls:sys_enter_fallocate|230136962894|100.00||\n0||syscalls:sys_enter_faccessat|230136962894|100.00||\n0||syscalls:sys_enter_faccessat2|230136962894|100.00||\n0||syscalls:sys_enter_access|230136962894|100.00||\n0||syscalls:sys_enter_chdir|230136962894|100.00||\n0||syscalls:sys_enter_fchdir|230136962894|100.00||\n0||syscalls:sys_enter_chroot|230136962894|100.00||\n0||syscalls:sys_enter_fchmod|230136962894|100.00||\n0||syscalls:sys_enter_fchmodat|230136962894|100.00||\n0||syscalls:sys_enter_chmod|230136962894|100.00||\n0||syscalls:sys_enter_fchownat|230136962894|100.00||\n0||syscalls:sys_enter_chown|230136962894|100.00||\n0||syscalls:sys_enter_lchown|230136962894|100.00||\n0||syscalls:sys_enter_fchown|230136962894|100.00||\n0||syscalls:sys_enter_open|230136962894|100.00||\n189||syscalls:sys_enter_openat|230136962894|100.00||\n0||syscalls:sys_enter_openat2|230136908989|100.00||\n0||syscalls:sys_enter_creat|230136867875|100.00||\n141||syscalls:sys_enter_close|230136827699|100.00||\n0||syscalls:sys_enter_close_range|230136788522|100.00||\n0||syscalls:sys_enter_vhangup|230136748663|100.00||\n0||syscalls:sys_enter_memfd_create|230136708649|100.00||\n0||syscalls:sys_enter_memfd_secret|230136667894|100.00||\n0||syscalls:sys_enter_move_pages|230136627110|100.00||\n1||syscalls:sys_enter_mbind|230136586895|100.00||\n0||syscalls:sys_enter_set_mempolicy|230136545602|100.00||\n0||syscalls:sys_enter_migrate_pages|230136505047|100.00||\n0||syscalls:sys_enter_get_mempolicy|230136464652|100.00||\n0||syscalls:sys_enter_swapoff|230136424051|100.00||\n0||syscalls:sys_enter_swapon|230136383483|100.00||\n0||syscalls:sys_enter_madvise|230136342852|100.00||\n0||syscalls:sys_enter_process_madvise|230136303044|100.00||\n0||syscalls:sys_enter_process_vm_readv|230136261952|100.00||\n0||syscalls:sys_enter_process_vm_writev|230136221594|100.00||\n0||syscalls:sys_enter_msync|230136150098|100.00||\n1||syscalls:sys_enter_mremap|230136107923|100.00||\n38||syscalls:sys_enter_mprotect|230136067040|100.00||\n0||syscalls:sys_enter_pkey_mprotect|230136025793|100.00||\n0||syscalls:sys_enter_pkey_alloc|230135983667|100.00||\n0||syscalls:sys_enter_pkey_free|230135942499|100.00||\n17||syscalls:sys_enter_brk|230135900572|100.00||\n12||syscalls:sys_enter_munmap|230135858994|100.00||\n0||syscalls:sys_enter_remap_file_pages|230135816805|100.00||\n0||syscalls:sys_enter_mlock|230135774812|100.00||\n0||syscalls:sys_enter_mlock2|230135731862|100.00||\n0||syscalls:sys_enter_munlock|230135689036|100.00||\n0||syscalls:sys_enter_mlockall|230135647143|100.00||\n0||syscalls:sys_enter_munlockall|230135605456|100.00||\n0||syscalls:sys_enter_mincore|230135562742|100.00||\n0||syscalls:sys_enter_readahead|230135521290|100.00||\n0||syscalls:sys_enter_fadvise64|230135478605|100.00||\n0||syscalls:sys_enter_process_mrelease|230135435632|100.00||\n0||syscalls:sys_enter_rseq|230135391613|100.00||\n0||syscalls:sys_enter_perf_event_open|230135348997|100.00||\n0||syscalls:sys_enter_bpf|230135306222|100.00||\n0||syscalls:sys_enter_seccomp|230135262168|100.00||\n0||syscalls:sys_enter_kexec_file_load|230135218016|100.00||\n0||syscalls:sys_enter_kexec_load|230135174464|100.00||\n0||syscalls:sys_enter_acct|230135131212|100.00||\n0||syscalls:sys_enter_delete_module|230135087899|100.00||\n0||syscalls:sys_enter_init_module|230135044292|100.00||\n0||syscalls:sys_enter_finit_module|230134999731|100.00||\n0||syscalls:sys_enter_set_robust_list|230134956552|100.00||\n0||syscalls:sys_enter_get_robust_list|230134912894|100.00||\n17||syscalls:sys_enter_futex|230134869426|100.00||\n0||syscalls:sys_enter_getitimer|230134825304|100.00||\n0||syscalls:sys_enter_alarm|230134781141|100.00||\n0||syscalls:sys_enter_setitimer|230134737719|100.00||\n0||syscalls:sys_enter_timer_create|230134693659|100.00||\n0||syscalls:sys_enter_timer_gettime|230134649506|100.00||\n0||syscalls:sys_enter_timer_getoverrun|230134578044|100.00||\n0||syscalls:sys_enter_timer_settime|230134534096|100.00||\n0||syscalls:sys_enter_timer_delete|230134489027|100.00||\n0||syscalls:sys_enter_clock_settime|230134444722|100.00||\n0||syscalls:sys_enter_clock_gettime|230134400351|100.00||\n0||syscalls:sys_enter_clock_adjtime|230134354673|100.00||\n0||syscalls:sys_enter_clock_getres|230134309871|100.00||\n0||syscalls:sys_enter_clock_nanosleep|230134265076|100.00||\n0||syscalls:sys_enter_nanosleep|230134220526|100.00||\n0||syscalls:sys_enter_time|230134174939|100.00||\n0||syscalls:sys_enter_gettimeofday|230134127165|100.00||\n0||syscalls:sys_enter_settimeofday|230134081397|100.00||\n0||syscalls:sys_enter_adjtimex|230134035168|100.00||\n0||syscalls:sys_enter_kcmp|230133989743|100.00||\n0||syscalls:sys_enter_syslog|230133944126|100.00||\n0||syscalls:sys_enter_membarrier|230133898479|100.00||\n0||syscalls:sys_enter_sched_setscheduler|230133852365|100.00||\n0||syscalls:sys_enter_sched_setparam|230133806320|100.00||\n0||syscalls:sys_enter_sched_setattr|230133759951|100.00||\n0||syscalls:sys_enter_sched_getscheduler|230133713428|100.00||\n0||syscalls:sys_enter_sched_getparam|230133667094|100.00||\n0||syscalls:sys_enter_sched_getattr|230133620906|100.00||\n0||syscalls:sys_enter_sched_setaffinity|230133574832|100.00||\n1||syscalls:sys_enter_sched_getaffinity|230133528559|100.00||\n0||syscalls:sys_enter_sched_yield|230133482425|100.00||\n0||syscalls:sys_enter_sched_get_priority_max|230133408382|100.00||\n0||syscalls:sys_enter_sched_get_priority_min|230133361836|100.00||\n0||syscalls:sys_enter_sched_rr_get_interval|230133315510|100.00||\n0||syscalls:sys_enter_getgroups|230133268986|100.00||\n0||syscalls:sys_enter_setgroups|230133222071|100.00||\n0||syscalls:sys_enter_reboot|230133175167|100.00||\n0||syscalls:sys_enter_setns|230133128695|100.00||\n0||syscalls:sys_enter_pidfd_open|230133081897|100.00||\n0||syscalls:sys_enter_pidfd_getfd|230133034681|100.00||\n0||syscalls:sys_enter_setpriority|230132987665|100.00||\n0||syscalls:sys_enter_getpriority|230132940268|100.00||\n0||syscalls:sys_enter_setregid|230132884360|100.00||\n0||syscalls:sys_enter_setgid|230132837842|100.00||\n0||syscalls:sys_enter_setreuid|230132837842|100.00||\n0||syscalls:sys_enter_setuid|230132837842|100.00||\n0||syscalls:sys_enter_setresuid|230132837842|100.00||\n0||syscalls:sys_enter_getresuid|230132837842|100.00||\n0||syscalls:sys_enter_setresgid|230132837842|100.00||\n0||syscalls:sys_enter_getresgid|230132837842|100.00||\n0||syscalls:sys_enter_setfsuid|230132837842|100.00||\n0||syscalls:sys_enter_setfsgid|230132837842|100.00||\n1||syscalls:sys_enter_getpid|230132837842|100.00||\n1||syscalls:sys_enter_gettid|230132837842|100.00||\n0||syscalls:sys_enter_getppid|230132837842|100.00||\n0||syscalls:sys_enter_getuid|230132837842|100.00||\n0||syscalls:sys_enter_geteuid|230132837842|100.00||\n0||syscalls:sys_enter_getgid|230132837842|100.00||\n0||syscalls:sys_enter_getegid|230132787564|100.00||\n0||syscalls:sys_enter_times|230132737782|100.00||\n0||syscalls:sys_enter_setpgid|230132689059|100.00||\n0||syscalls:sys_enter_getpgid|230132638555|100.00||\n0||syscalls:sys_enter_getpgrp|230132590033|100.00||\n0||syscalls:sys_enter_getsid|230132541618|100.00||\n0||syscalls:sys_enter_setsid|230132493000|100.00||\n3||syscalls:sys_enter_newuname|230132436404|100.00||\n0||syscalls:sys_enter_sethostname|230132390887|100.00||\n0||syscalls:sys_enter_setdomainname|230132390887|100.00||\n0||syscalls:sys_enter_getrlimit|230132390887|100.00||\n0||syscalls:sys_enter_prlimit64|230132390887|100.00||\n0||syscalls:sys_enter_setrlimit|230132390887|100.00||\n0||syscalls:sys_enter_getrusage|230132390887|100.00||\n0||syscalls:sys_enter_umask|230132390887|100.00||\n0||syscalls:sys_enter_prctl|230132390887|100.00||\n0||syscalls:sys_enter_getcpu|230132339421|100.00||\n0||syscalls:sys_enter_sysinfo|230132288667|100.00||\n0||syscalls:sys_enter_restart_syscall|230132237507|100.00||\n0||syscalls:sys_enter_rt_sigprocmask|230132187525|100.00||\n0||syscalls:sys_enter_rt_sigpending|230132136544|100.00||\n0||syscalls:sys_enter_rt_sigtimedwait|230132085916|100.00||\n0||syscalls:sys_enter_kill|230132006980|100.00||\n0||syscalls:sys_enter_pidfd_send_signal|230131961007|100.00||\n0||syscalls:sys_enter_tgkill|230131961007|100.00||\n0||syscalls:sys_enter_tkill|230131961007|100.00||\n0||syscalls:sys_enter_rt_sigqueueinfo|230131961007|100.00||\n0||syscalls:sys_enter_rt_tgsigqueueinfo|230131961007|100.00||\n0||syscalls:sys_enter_sigaltstack|230131961007|100.00||\n1||syscalls:sys_enter_rt_sigaction|230131961007|100.00||\n0||syscalls:sys_enter_pause|230131961007|100.00||\n0||syscalls:sys_enter_rt_sigsuspend|230131961007|100.00||\n0||syscalls:sys_enter_ptrace|230131990254|100.00||\n0||syscalls:sys_enter_capget|230131997803|100.00||\n0||syscalls:sys_enter_capset|230132006624|100.00||\n0||syscalls:sys_enter_exit|230132015350|100.00||\n0||syscalls:sys_enter_exit_group|230132023918|100.00||\n0||syscalls:sys_enter_waitid|230132032646|100.00||\n0||syscalls:sys_enter_wait4|230132041317|100.00||\n0||syscalls:sys_enter_personality|230132049778|100.00||\n0||syscalls:sys_enter_set_tid_address|230132058302|100.00||\n0||syscalls:sys_enter_fork|230132066961|100.00||\n0||syscalls:sys_enter_vfork|230132075498|100.00||\n0||syscalls:sys_enter_clone|230132084276|100.00||\n0||syscalls:sys_enter_clone3|230132092770|100.00||\n0||syscalls:sys_enter_unshare|230132101799|100.00||\n137||syscalls:sys_enter_mmap|230132110493|100.00||\n0||syscalls:sys_enter_modify_ldt|230132119486|100.00||\n0||syscalls:sys_enter_ioperm|230132127816|100.00||\n0||syscalls:sys_enter_iopl|230132136982|100.00||\n0||syscalls:sys_enter_rt_sigreturn|230132139603|100.00||\n0||syscalls:sys_enter_arch_prctl|230132139603|100.00||\n4493||page-faults|230132139603|100.00||\n4460||minor-faults|230132139603|100.00||\n33||major-faults|230132139603|100.00||\n",
+            "perf_stderr": "",
+            "pid": 117555,
+            "process_start_ticks": 11261369,
+            "procfs_major_sample_delta": 30,
+            "procfs_minor_sample_delta": 4976,
+            "rank": 0,
+            "raw_entries": 1899,
+            "sample_seconds": 230.859850003,
+            "syscalls": [
+                {
+                    "count": 0,
+                    "name": "socket",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "socketpair",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "bind",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "listen",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "accept4",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "accept",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "connect",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getsockname",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getpeername",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sendto",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "recvfrom",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setsockopt",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getsockopt",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "shutdown",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sendmsg",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sendmmsg",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "recvmsg",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "recvmmsg",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getrandom",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_uring_enter",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_uring_setup",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_uring_register",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ioprio_set",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ioprio_get",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "landlock_create_ruleset",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "landlock_add_rule",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "landlock_restrict_self",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "add_key",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "request_key",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "keyctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_open",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_unlink",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_timedsend",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_timedreceive",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_notify",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_getsetattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "shmget",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "shmctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "shmat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "shmdt",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "semget",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "semctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "semtimedop",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "semop",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "msgget",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "msgctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "msgsnd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "msgrcv",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "quotactl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "quotactl_fd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "name_to_handle_at",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "open_by_handle_at",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "flock",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_setup",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_destroy",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_submit",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_cancel",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_getevents",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_pgetevents",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "userfaultfd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "eventfd2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "eventfd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timerfd_create",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timerfd_settime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timerfd_gettime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "signalfd4",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "signalfd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_create1",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_create",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_ctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_wait",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_pwait",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_pwait2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fanotify_init",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fanotify_mark",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "inotify_init1",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "inotify_init",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "inotify_add_watch",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "inotify_rm_watch",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fsopen",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fspick",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fsconfig",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "statfs",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fstatfs",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ustat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 3,
+                    "name": "getcwd",
+                    "per_second": 0.012994897120313539,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "utimensat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "futimesat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "utimes",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "utime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sync",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "syncfs",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fsync",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fdatasync",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sync_file_range",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "vmsplice",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "splice",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "tee",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "lsetxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fsetxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "lgetxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fgetxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "listxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "llistxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "flistxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "removexattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "lremovexattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fremovexattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "umount",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "open_tree",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mount",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fsmount",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "move_mount",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pivot_root",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mount_setattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sysfs",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "dup3",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "dup2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "dup",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "select",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pselect6",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "poll",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ppoll",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getdents",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 20,
+                    "name": "getdents64",
+                    "per_second": 0.08663264746875693,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 107,
+                    "name": "ioctl",
+                    "per_second": 0.46348466395784954,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fcntl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mknodat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mknod",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mkdirat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mkdir",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rmdir",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "unlinkat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "unlink",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "symlinkat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "symlink",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "linkat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "link",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "renameat2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "renameat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rename",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pipe2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pipe",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "execve",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "execveat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "newstat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "newlstat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 702,
+                    "name": "newfstatat",
+                    "per_second": 3.040805926153368,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 3,
+                    "name": "newfstat",
+                    "per_second": 0.012994897120313539,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "readlinkat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "readlink",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "statx",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 208,
+                    "name": "lseek",
+                    "per_second": 0.900979533675072,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 230,
+                    "name": "read",
+                    "per_second": 0.9962754458907046,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "write",
+                    "per_second": 0.004331632373437846,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 19,
+                    "name": "pread64",
+                    "per_second": 0.08230101509531908,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pwrite64",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "readv",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "writev",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "preadv",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "preadv2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pwritev",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pwritev2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sendfile64",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "copy_file_range",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "truncate",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ftruncate",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fallocate",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "faccessat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "faccessat2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "access",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "chdir",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fchdir",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "chroot",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fchmod",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fchmodat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "chmod",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fchownat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "chown",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "lchown",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fchown",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "open",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 189,
+                    "name": "openat",
+                    "per_second": 0.8186785185797529,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "openat2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "creat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 141,
+                    "name": "close",
+                    "per_second": 0.6107601646547363,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "close_range",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "vhangup",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "memfd_create",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "memfd_secret",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "move_pages",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "mbind",
+                    "per_second": 0.004331632373437846,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "set_mempolicy",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "migrate_pages",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "get_mempolicy",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "swapoff",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "swapon",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "madvise",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "process_madvise",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "process_vm_readv",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "process_vm_writev",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "msync",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "mremap",
+                    "per_second": 0.004331632373437846,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 38,
+                    "name": "mprotect",
+                    "per_second": 0.16460203019063815,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pkey_mprotect",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pkey_alloc",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pkey_free",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 17,
+                    "name": "brk",
+                    "per_second": 0.07363775034844339,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 12,
+                    "name": "munmap",
+                    "per_second": 0.051979588481254155,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "remap_file_pages",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mlock",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mlock2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "munlock",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mlockall",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "munlockall",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mincore",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "readahead",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fadvise64",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "process_mrelease",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rseq",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "perf_event_open",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "bpf",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "seccomp",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "kexec_file_load",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "kexec_load",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "acct",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "delete_module",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "init_module",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "finit_module",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "set_robust_list",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "get_robust_list",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 17,
+                    "name": "futex",
+                    "per_second": 0.07363775034844339,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getitimer",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "alarm",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setitimer",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timer_create",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timer_gettime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timer_getoverrun",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timer_settime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timer_delete",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clock_settime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clock_gettime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clock_adjtime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clock_getres",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clock_nanosleep",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "nanosleep",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "time",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "gettimeofday",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "settimeofday",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "adjtimex",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "kcmp",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "syslog",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "membarrier",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_setscheduler",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_setparam",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_setattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_getscheduler",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_getparam",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_getattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_setaffinity",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "sched_getaffinity",
+                    "per_second": 0.004331632373437846,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_yield",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_get_priority_max",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_get_priority_min",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_rr_get_interval",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getgroups",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setgroups",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "reboot",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setns",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pidfd_open",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pidfd_getfd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setpriority",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getpriority",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setregid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setreuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setresuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getresuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setresgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getresgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setfsuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setfsgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "getpid",
+                    "per_second": 0.004331632373437846,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "gettid",
+                    "per_second": 0.004331632373437846,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getppid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "geteuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getegid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "times",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setpgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getpgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getpgrp",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getsid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setsid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 3,
+                    "name": "newuname",
+                    "per_second": 0.012994897120313539,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sethostname",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setdomainname",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getrlimit",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "prlimit64",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setrlimit",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getrusage",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "umask",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "prctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getcpu",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sysinfo",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "restart_syscall",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigprocmask",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigpending",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigtimedwait",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "kill",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pidfd_send_signal",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "tgkill",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "tkill",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigqueueinfo",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_tgsigqueueinfo",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sigaltstack",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "rt_sigaction",
+                    "per_second": 0.004331632373437846,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pause",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigsuspend",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ptrace",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "capget",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "capset",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "exit",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "exit_group",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "waitid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "wait4",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "personality",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "set_tid_address",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fork",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "vfork",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clone",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clone3",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "unshare",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 137,
+                    "name": "mmap",
+                    "per_second": 0.5934336351609849,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "modify_ldt",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ioperm",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "iopl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigreturn",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "arch_prctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                }
+            ],
+            "thread_count": 1,
+            "threads_stable": true,
+            "trace_tids": [
+                117555
+            ],
+            "tracing_start_ns": 112614257171997,
+            "tracing_stop_ns": 112845117022000
+        },
+        {
+            "body_end_ns": 112842510972839,
+            "body_start_ns": 112614198940030,
+            "boot": "6d9ba941-774e-4a1d-a856-3ccee5fafd60",
+            "job": "15479",
+            "major_faults": 30,
+            "minor_faults": 4441,
+            "observed_tids": [
+                117556
+            ],
+            "page_faults": 4471,
+            "perf_stat": "# started on Sun Dec  6 19:35:37 2026\n\n1898||raw_syscalls:sys_enter|227709633419|100.00||\n0||syscalls:sys_enter_socket|227709649792|100.00||\n0||syscalls:sys_enter_socketpair|227709605947|100.00||\n0||syscalls:sys_enter_bind|227709588374|100.00||\n0||syscalls:sys_enter_listen|227709572791|100.00||\n0||syscalls:sys_enter_accept4|227709556469|100.00||\n0||syscalls:sys_enter_accept|227709540702|100.00||\n0||syscalls:sys_enter_connect|227709526189|100.00||\n0||syscalls:sys_enter_getsockname|227709510346|100.00||\n0||syscalls:sys_enter_getpeername|227709495402|100.00||\n0||syscalls:sys_enter_sendto|227709479626|100.00||\n0||syscalls:sys_enter_recvfrom|227709463992|100.00||\n0||syscalls:sys_enter_setsockopt|227709447303|100.00||\n0||syscalls:sys_enter_getsockopt|227709431361|100.00||\n0||syscalls:sys_enter_shutdown|227709416171|100.00||\n0||syscalls:sys_enter_sendmsg|227709399950|100.00||\n0||syscalls:sys_enter_sendmmsg|227709384896|100.00||\n0||syscalls:sys_enter_recvmsg|227709368661|100.00||\n0||syscalls:sys_enter_recvmmsg|227709351504|100.00||\n0||syscalls:sys_enter_getrandom|227709332826|100.00||\n0||syscalls:sys_enter_io_uring_enter|227709315169|100.00||\n0||syscalls:sys_enter_io_uring_setup|227709297247|100.00||\n0||syscalls:sys_enter_io_uring_register|227709247898|100.00||\n0||syscalls:sys_enter_ioprio_set|227709228784|100.00||\n0||syscalls:sys_enter_ioprio_get|227709209085|100.00||\n0||syscalls:sys_enter_landlock_create_ruleset|227709190449|100.00||\n0||syscalls:sys_enter_landlock_add_rule|227709172439|100.00||\n0||syscalls:sys_enter_landlock_restrict_self|227709153461|100.00||\n0||syscalls:sys_enter_add_key|227709135574|100.00||\n0||syscalls:sys_enter_request_key|227709116303|100.00||\n0||syscalls:sys_enter_keyctl|227709097942|100.00||\n0||syscalls:sys_enter_mq_open|227709080444|100.00||\n0||syscalls:sys_enter_mq_unlink|227709061950|100.00||\n0||syscalls:sys_enter_mq_timedsend|227709043352|100.00||\n0||syscalls:sys_enter_mq_timedreceive|227709023805|100.00||\n0||syscalls:sys_enter_mq_notify|227709005366|100.00||\n0||syscalls:sys_enter_mq_getsetattr|227708986468|100.00||\n0||syscalls:sys_enter_shmget|227708967333|100.00||\n0||syscalls:sys_enter_shmctl|227708948251|100.00||\n0||syscalls:sys_enter_shmat|227708929104|100.00||\n0||syscalls:sys_enter_shmdt|227708908699|100.00||\n0||syscalls:sys_enter_semget|227708890240|100.00||\n0||syscalls:sys_enter_semctl|227708869981|100.00||\n0||syscalls:sys_enter_semtimedop|227708849542|100.00||\n0||syscalls:sys_enter_semop|227708830183|100.00||\n0||syscalls:sys_enter_msgget|227708810437|100.00||\n0||syscalls:sys_enter_msgctl|227708790628|100.00||\n0||syscalls:sys_enter_msgsnd|227708749500|100.00||\n0||syscalls:sys_enter_msgrcv|227708727654|100.00||\n0||syscalls:sys_enter_quotactl|227708739041|100.00||\n0||syscalls:sys_enter_quotactl_fd|227708750239|100.00||\n0||syscalls:sys_enter_name_to_handle_at|227708760727|100.00||\n0||syscalls:sys_enter_open_by_handle_at|227708772067|100.00||\n0||syscalls:sys_enter_flock|227708783138|100.00||\n0||syscalls:sys_enter_io_setup|227708794256|100.00||\n0||syscalls:sys_enter_io_destroy|227708805158|100.00||\n0||syscalls:sys_enter_io_submit|227708816219|100.00||\n0||syscalls:sys_enter_io_cancel|227708827604|100.00||\n0||syscalls:sys_enter_io_getevents|227708839437|100.00||\n0||syscalls:sys_enter_io_pgetevents|227708850867|100.00||\n0||syscalls:sys_enter_userfaultfd|227708862544|100.00||\n0||syscalls:sys_enter_eventfd2|227708873869|100.00||\n0||syscalls:sys_enter_eventfd|227708885339|100.00||\n0||syscalls:sys_enter_timerfd_create|227708896594|100.00||\n0||syscalls:sys_enter_timerfd_settime|227708907449|100.00||\n0||syscalls:sys_enter_timerfd_gettime|227708918402|100.00||\n0||syscalls:sys_enter_signalfd4|227708929752|100.00||\n0||syscalls:sys_enter_signalfd|227708941199|100.00||\n0||syscalls:sys_enter_epoll_create1|227708952017|100.00||\n0||syscalls:sys_enter_epoll_create|227708963196|100.00||\n0||syscalls:sys_enter_epoll_ctl|227708973703|100.00||\n0||syscalls:sys_enter_epoll_wait|227708985078|100.00||\n0||syscalls:sys_enter_epoll_pwait|227709012238|100.00||\n0||syscalls:sys_enter_epoll_pwait2|227709075602|100.00||\n0||syscalls:sys_enter_fanotify_init|227709086565|100.00||\n0||syscalls:sys_enter_fanotify_mark|227709097653|100.00||\n0||syscalls:sys_enter_inotify_init1|227709108440|100.00||\n0||syscalls:sys_enter_inotify_init|227709119659|100.00||\n0||syscalls:sys_enter_inotify_add_watch|227709131452|100.00||\n0||syscalls:sys_enter_inotify_rm_watch|227709142139|100.00||\n0||syscalls:sys_enter_fsopen|227709153433|100.00||\n0||syscalls:sys_enter_fspick|227709164690|100.00||\n0||syscalls:sys_enter_fsconfig|227709175133|100.00||\n0||syscalls:sys_enter_statfs|227709186004|100.00||\n0||syscalls:sys_enter_fstatfs|227709196978|100.00||\n0||syscalls:sys_enter_ustat|227709208010|100.00||\n3||syscalls:sys_enter_getcwd|227709218739|100.00||\n0||syscalls:sys_enter_utimensat|227709230218|100.00||\n0||syscalls:sys_enter_futimesat|227709241178|100.00||\n0||syscalls:sys_enter_utimes|227709252009|100.00||\n0||syscalls:sys_enter_utime|227709263093|100.00||\n0||syscalls:sys_enter_sync|227709273920|100.00||\n0||syscalls:sys_enter_syncfs|227709285081|100.00||\n0||syscalls:sys_enter_fsync|227709296233|100.00||\n0||syscalls:sys_enter_fdatasync|227709307487|100.00||\n0||syscalls:sys_enter_sync_file_range|227709318087|100.00||\n0||syscalls:sys_enter_vmsplice|227709328933|100.00||\n0||syscalls:sys_enter_splice|227709339274|100.00||\n0||syscalls:sys_enter_tee|227709349926|100.00||\n0||syscalls:sys_enter_setxattr|227709360615|100.00||\n0||syscalls:sys_enter_lsetxattr|227709371838|100.00||\n0||syscalls:sys_enter_fsetxattr|227709382790|100.00||\n0||syscalls:sys_enter_getxattr|227709393638|100.00||\n0||syscalls:sys_enter_lgetxattr|227709404605|100.00||\n0||syscalls:sys_enter_fgetxattr|227709416411|100.00||\n0||syscalls:sys_enter_listxattr|227709428120|100.00||\n0||syscalls:sys_enter_llistxattr|227709438782|100.00||\n0||syscalls:sys_enter_flistxattr|227709449392|100.00||\n0||syscalls:sys_enter_removexattr|227709460157|100.00||\n0||syscalls:sys_enter_lremovexattr|227709470733|100.00||\n0||syscalls:sys_enter_fremovexattr|227709482053|100.00||\n0||syscalls:sys_enter_umount|227709492488|100.00||\n0||syscalls:sys_enter_open_tree|227709503313|100.00||\n0||syscalls:sys_enter_mount|227709513345|100.00||\n0||syscalls:sys_enter_fsmount|227709524526|100.00||\n0||syscalls:sys_enter_move_mount|227709535558|100.00||\n0||syscalls:sys_enter_pivot_root|227709546437|100.00||\n0||syscalls:sys_enter_mount_setattr|227709556850|100.00||\n0||syscalls:sys_enter_sysfs|227709567896|100.00||\n0||syscalls:sys_enter_dup3|227709579067|100.00||\n0||syscalls:sys_enter_dup2|227709589315|100.00||\n0||syscalls:sys_enter_dup|227709601124|100.00||\n0||syscalls:sys_enter_select|227709612418|100.00||\n0||syscalls:sys_enter_pselect6|227709623034|100.00||\n0||syscalls:sys_enter_poll|227709634953|100.00||\n0||syscalls:sys_enter_ppoll|227709645917|100.00||\n0||syscalls:sys_enter_getdents|227709657177|100.00||\n20||syscalls:sys_enter_getdents64|227709668049|100.00||\n107||syscalls:sys_enter_ioctl|227709678945|100.00||\n0||syscalls:sys_enter_fcntl|227709689431|100.00||\n0||syscalls:sys_enter_mknodat|227709701733|100.00||\n0||syscalls:sys_enter_mknod|227709713657|100.00||\n0||syscalls:sys_enter_mkdirat|227709724313|100.00||\n0||syscalls:sys_enter_mkdir|227709735694|100.00||\n0||syscalls:sys_enter_rmdir|227709747414|100.00||\n0||syscalls:sys_enter_unlinkat|227709758322|100.00||\n0||syscalls:sys_enter_unlink|227709769798|100.00||\n0||syscalls:sys_enter_symlinkat|227709781285|100.00||\n0||syscalls:sys_enter_symlink|227709792737|100.00||\n0||syscalls:sys_enter_linkat|227709803253|100.00||\n0||syscalls:sys_enter_link|227709814312|100.00||\n0||syscalls:sys_enter_renameat2|227709824486|100.00||\n0||syscalls:sys_enter_renameat|227709722878|100.00||\n0||syscalls:sys_enter_rename|227709689815|100.00||\n0||syscalls:sys_enter_pipe2|227709659668|100.00||\n0||syscalls:sys_enter_pipe|227709628031|100.00||\n0||syscalls:sys_enter_execve|227709597813|100.00||\n0||syscalls:sys_enter_execveat|227709567258|100.00||\n0||syscalls:sys_enter_newstat|227709536073|100.00||\n0||syscalls:sys_enter_newlstat|227709504479|100.00||\n701||syscalls:sys_enter_newfstatat|227709474528|100.00||\n3||syscalls:sys_enter_newfstat|227709444757|100.00||\n0||syscalls:sys_enter_readlinkat|227709414197|100.00||\n0||syscalls:sys_enter_readlink|227709384744|100.00||\n0||syscalls:sys_enter_statx|227709354790|100.00||\n208||syscalls:sys_enter_lseek|227709324270|100.00||\n229||syscalls:sys_enter_read|227709294878|100.00||\n1||syscalls:sys_enter_write|227709264809|100.00||\n16||syscalls:sys_enter_pread64|227709235332|100.00||\n0||syscalls:sys_enter_pwrite64|227709203123|100.00||\n0||syscalls:sys_enter_readv|227709172738|100.00||\n0||syscalls:sys_enter_writev|227709142523|100.00||\n0||syscalls:sys_enter_preadv|227709111539|100.00||\n0||syscalls:sys_enter_preadv2|227709079422|100.00||\n0||syscalls:sys_enter_pwritev|227709047413|100.00||\n0||syscalls:sys_enter_pwritev2|227709016279|100.00||\n0||syscalls:sys_enter_sendfile64|227708984898|100.00||\n0||syscalls:sys_enter_copy_file_range|227708954033|100.00||\n0||syscalls:sys_enter_truncate|227708923463|100.00||\n0||syscalls:sys_enter_ftruncate|227708893012|100.00||\n0||syscalls:sys_enter_fallocate|227708861644|100.00||\n0||syscalls:sys_enter_faccessat|227708796494|100.00||\n0||syscalls:sys_enter_faccessat2|227708762499|100.00||\n0||syscalls:sys_enter_access|227708730011|100.00||\n0||syscalls:sys_enter_chdir|227708697250|100.00||\n0||syscalls:sys_enter_fchdir|227708665769|100.00||\n0||syscalls:sys_enter_chroot|227708634317|100.00||\n0||syscalls:sys_enter_fchmod|227708601919|100.00||\n0||syscalls:sys_enter_fchmodat|227708569385|100.00||\n0||syscalls:sys_enter_chmod|227708536407|100.00||\n0||syscalls:sys_enter_fchownat|227708502973|100.00||\n0||syscalls:sys_enter_chown|227708468481|100.00||\n0||syscalls:sys_enter_lchown|227708436366|100.00||\n0||syscalls:sys_enter_fchown|227708400842|100.00||\n0||syscalls:sys_enter_open|227708368372|100.00||\n189||syscalls:sys_enter_openat|227708335417|100.00||\n0||syscalls:sys_enter_openat2|227708303327|100.00||\n0||syscalls:sys_enter_creat|227708272018|100.00||\n140||syscalls:sys_enter_close|227708237456|100.00||\n0||syscalls:sys_enter_close_range|227708205040|100.00||\n0||syscalls:sys_enter_vhangup|227708173337|100.00||\n0||syscalls:sys_enter_memfd_create|227708140471|100.00||\n0||syscalls:sys_enter_memfd_secret|227708106169|100.00||\n0||syscalls:sys_enter_move_pages|227708071890|100.00||\n1||syscalls:sys_enter_mbind|227708038899|100.00||\n0||syscalls:sys_enter_set_mempolicy|227707993248|100.00||\n0||syscalls:sys_enter_migrate_pages|227707962636|100.00||\n0||syscalls:sys_enter_get_mempolicy|227707973392|100.00||\n0||syscalls:sys_enter_swapoff|227707984166|100.00||\n0||syscalls:sys_enter_swapon|227707994596|100.00||\n0||syscalls:sys_enter_madvise|227708005321|100.00||\n0||syscalls:sys_enter_process_madvise|227708015461|100.00||\n0||syscalls:sys_enter_process_vm_readv|227708026579|100.00||\n0||syscalls:sys_enter_process_vm_writev|227708036990|100.00||\n0||syscalls:sys_enter_msync|227708047950|100.00||\n1||syscalls:sys_enter_mremap|227708058566|100.00||\n37||syscalls:sys_enter_mprotect|227708022931|100.00||\n0||syscalls:sys_enter_pkey_mprotect|227707989337|100.00||\n0||syscalls:sys_enter_pkey_alloc|227707953344|100.00||\n0||syscalls:sys_enter_pkey_free|227707918292|100.00||\n17||syscalls:sys_enter_brk|227707884514|100.00||\n12||syscalls:sys_enter_munmap|227707848528|100.00||\n0||syscalls:sys_enter_remap_file_pages|227707821085|100.00||\n0||syscalls:sys_enter_mlock|227707832110|100.00||\n0||syscalls:sys_enter_mlock2|227707843159|100.00||\n0||syscalls:sys_enter_munlock|227707854532|100.00||\n0||syscalls:sys_enter_mlockall|227707796009|100.00||\n0||syscalls:sys_enter_munlockall|227707760151|100.00||\n0||syscalls:sys_enter_mincore|227707724600|100.00||\n0||syscalls:sys_enter_readahead|227707683628|100.00||\n0||syscalls:sys_enter_fadvise64|227707657381|100.00||\n0||syscalls:sys_enter_process_mrelease|227707668633|100.00||\n0||syscalls:sys_enter_rseq|227707679500|100.00||\n0||syscalls:sys_enter_perf_event_open|227707690801|100.00||\n0||syscalls:sys_enter_bpf|227707701189|100.00||\n0||syscalls:sys_enter_seccomp|227707711839|100.00||\n0||syscalls:sys_enter_kexec_file_load|227707723673|100.00||\n0||syscalls:sys_enter_kexec_load|227707735114|100.00||\n0||syscalls:sys_enter_acct|227707745868|100.00||\n0||syscalls:sys_enter_delete_module|227707757153|100.00||\n0||syscalls:sys_enter_init_module|227707767758|100.00||\n0||syscalls:sys_enter_finit_module|227707778069|100.00||\n0||syscalls:sys_enter_set_robust_list|227707788399|100.00||\n0||syscalls:sys_enter_get_robust_list|227707799424|100.00||\n16||syscalls:sys_enter_futex|227707811908|100.00||\n0||syscalls:sys_enter_getitimer|227707822854|100.00||\n0||syscalls:sys_enter_alarm|227707834236|100.00||\n0||syscalls:sys_enter_setitimer|227707845668|100.00||\n0||syscalls:sys_enter_timer_create|227707856362|100.00||\n0||syscalls:sys_enter_timer_gettime|227707866943|100.00||\n0||syscalls:sys_enter_timer_getoverrun|227707878326|100.00||\n0||syscalls:sys_enter_timer_settime|227707889562|100.00||\n0||syscalls:sys_enter_timer_delete|227707900917|100.00||\n0||syscalls:sys_enter_clock_settime|227707911764|100.00||\n0||syscalls:sys_enter_clock_gettime|227707923049|100.00||\n0||syscalls:sys_enter_clock_adjtime|227707933670|100.00||\n0||syscalls:sys_enter_clock_getres|227707944432|100.00||\n0||syscalls:sys_enter_clock_nanosleep|227707955788|100.00||\n0||syscalls:sys_enter_nanosleep|227707966772|100.00||\n0||syscalls:sys_enter_time|227707977440|100.00||\n0||syscalls:sys_enter_gettimeofday|227707989057|100.00||\n0||syscalls:sys_enter_settimeofday|227707999729|100.00||\n0||syscalls:sys_enter_adjtimex|227708010624|100.00||\n0||syscalls:sys_enter_kcmp|227708021720|100.00||\n0||syscalls:sys_enter_syslog|227708032619|100.00||\n0||syscalls:sys_enter_membarrier|227708043291|100.00||\n0||syscalls:sys_enter_sched_setscheduler|227708055139|100.00||\n0||syscalls:sys_enter_sched_setparam|227708066555|100.00||\n0||syscalls:sys_enter_sched_setattr|227708077302|100.00||\n0||syscalls:sys_enter_sched_getscheduler|227708089244|100.00||\n0||syscalls:sys_enter_sched_getparam|227708035217|100.00||\n0||syscalls:sys_enter_sched_getattr|227707995193|100.00||\n0||syscalls:sys_enter_sched_setaffinity|227707955292|100.00||\n1||syscalls:sys_enter_sched_getaffinity|227707916053|100.00||\n0||syscalls:sys_enter_sched_yield|227707876389|100.00||\n0||syscalls:sys_enter_sched_get_priority_max|227707836008|100.00||\n0||syscalls:sys_enter_sched_get_priority_min|227707846773|100.00||\n0||syscalls:sys_enter_sched_rr_get_interval|227707857578|100.00||\n0||syscalls:sys_enter_getgroups|227707821600|100.00||\n0||syscalls:sys_enter_setgroups|227707783205|100.00||\n0||syscalls:sys_enter_reboot|227707743143|100.00||\n0||syscalls:sys_enter_setns|227707702397|100.00||\n0||syscalls:sys_enter_pidfd_open|227707661166|100.00||\n0||syscalls:sys_enter_pidfd_getfd|227707621363|100.00||\n0||syscalls:sys_enter_setpriority|227707579977|100.00||\n0||syscalls:sys_enter_getpriority|227707555890|100.00||\n0||syscalls:sys_enter_setregid|227707515430|100.00||\n0||syscalls:sys_enter_setgid|227707475174|100.00||\n0||syscalls:sys_enter_setreuid|227707431487|100.00||\n0||syscalls:sys_enter_setuid|227707398815|100.00||\n0||syscalls:sys_enter_setresuid|227707409392|100.00||\n0||syscalls:sys_enter_getresuid|227707420394|100.00||\n0||syscalls:sys_enter_setresgid|227707431520|100.00||\n0||syscalls:sys_enter_getresgid|227707442464|100.00||\n0||syscalls:sys_enter_setfsuid|227707454051|100.00||\n0||syscalls:sys_enter_setfsgid|227707465037|100.00||\n1||syscalls:sys_enter_getpid|227707476659|100.00||\n1||syscalls:sys_enter_gettid|227707486918|100.00||\n0||syscalls:sys_enter_getppid|227707497836|100.00||\n0||syscalls:sys_enter_getuid|227707508379|100.00||\n0||syscalls:sys_enter_geteuid|227707518853|100.00||\n0||syscalls:sys_enter_getgid|227707531001|100.00||\n0||syscalls:sys_enter_getegid|227707542034|100.00||\n0||syscalls:sys_enter_times|227707552637|100.00||\n0||syscalls:sys_enter_setpgid|227707563443|100.00||\n0||syscalls:sys_enter_getpgid|227707574343|100.00||\n0||syscalls:sys_enter_getpgrp|227707585108|100.00||\n0||syscalls:sys_enter_getsid|227707595884|100.00||\n0||syscalls:sys_enter_setsid|227707607334|100.00||\n3||syscalls:sys_enter_newuname|227707618331|100.00||\n0||syscalls:sys_enter_sethostname|227707629007|100.00||\n0||syscalls:sys_enter_setdomainname|227707640509|100.00||\n0||syscalls:sys_enter_getrlimit|227707651102|100.00||\n0||syscalls:sys_enter_prlimit64|227707662276|100.00||\n0||syscalls:sys_enter_setrlimit|227707673626|100.00||\n0||syscalls:sys_enter_getrusage|227707684898|100.00||\n0||syscalls:sys_enter_umask|227707696440|100.00||\n0||syscalls:sys_enter_prctl|227707708087|100.00||\n0||syscalls:sys_enter_getcpu|227707719479|100.00||\n0||syscalls:sys_enter_sysinfo|227707730344|100.00||\n0||syscalls:sys_enter_restart_syscall|227707741679|100.00||\n0||syscalls:sys_enter_rt_sigprocmask|227707753415|100.00||\n0||syscalls:sys_enter_rt_sigpending|227707766046|100.00||\n0||syscalls:sys_enter_rt_sigtimedwait|227707777410|100.00||\n0||syscalls:sys_enter_kill|227707788796|100.00||\n0||syscalls:sys_enter_pidfd_send_signal|227707799281|100.00||\n0||syscalls:sys_enter_tgkill|227707810679|100.00||\n0||syscalls:sys_enter_tkill|227707821971|100.00||\n0||syscalls:sys_enter_rt_sigqueueinfo|227707832831|100.00||\n0||syscalls:sys_enter_rt_tgsigqueueinfo|227707770620|100.00||\n0||syscalls:sys_enter_sigaltstack|227707725536|100.00||\n1||syscalls:sys_enter_rt_sigaction|227707680121|100.00||\n0||syscalls:sys_enter_pause|227707632513|100.00||\n0||syscalls:sys_enter_rt_sigsuspend|227707594912|100.00||\n0||syscalls:sys_enter_ptrace|227707606241|100.00||\n0||syscalls:sys_enter_capget|227707616680|100.00||\n0||syscalls:sys_enter_capset|227707627430|100.00||\n0||syscalls:sys_enter_exit|227707638067|100.00||\n0||syscalls:sys_enter_exit_group|227707648819|100.00||\n0||syscalls:sys_enter_waitid|227707658862|100.00||\n0||syscalls:sys_enter_wait4|227707669828|100.00||\n0||syscalls:sys_enter_personality|227707680969|100.00||\n0||syscalls:sys_enter_set_tid_address|227707691880|100.00||\n0||syscalls:sys_enter_fork|227707702680|100.00||\n0||syscalls:sys_enter_vfork|227707713800|100.00||\n0||syscalls:sys_enter_clone|227707725368|100.00||\n0||syscalls:sys_enter_clone3|227707736115|100.00||\n0||syscalls:sys_enter_unshare|227707747450|100.00||\n136||syscalls:sys_enter_mmap|227707758573|100.00||\n0||syscalls:sys_enter_modify_ldt|227707770696|100.00||\n0||syscalls:sys_enter_ioperm|227707781840|100.00||\n0||syscalls:sys_enter_iopl|227707792993|100.00||\n0||syscalls:sys_enter_rt_sigreturn|227707804283|100.00||\n0||syscalls:sys_enter_arch_prctl|227707815298|100.00||\n4471||page-faults|227707826851|100.00||\n4441||minor-faults|227707838564|100.00||\n30||major-faults|227707849529|100.00||\n",
+            "perf_stderr": "",
+            "pid": 117556,
+            "process_start_ticks": 11261369,
+            "procfs_major_sample_delta": 30,
+            "procfs_minor_sample_delta": 4976,
+            "rank": 1,
+            "raw_entries": 1898,
+            "sample_seconds": 228.621004728,
+            "syscalls": [
+                {
+                    "count": 0,
+                    "name": "socket",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "socketpair",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "bind",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "listen",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "accept4",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "accept",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "connect",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getsockname",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getpeername",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sendto",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "recvfrom",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setsockopt",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getsockopt",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "shutdown",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sendmsg",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sendmmsg",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "recvmsg",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "recvmmsg",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getrandom",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_uring_enter",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_uring_setup",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_uring_register",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ioprio_set",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ioprio_get",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "landlock_create_ruleset",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "landlock_add_rule",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "landlock_restrict_self",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "add_key",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "request_key",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "keyctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_open",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_unlink",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_timedsend",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_timedreceive",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_notify",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mq_getsetattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "shmget",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "shmctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "shmat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "shmdt",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "semget",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "semctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "semtimedop",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "semop",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "msgget",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "msgctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "msgsnd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "msgrcv",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "quotactl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "quotactl_fd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "name_to_handle_at",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "open_by_handle_at",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "flock",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_setup",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_destroy",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_submit",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_cancel",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_getevents",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "io_pgetevents",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "userfaultfd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "eventfd2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "eventfd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timerfd_create",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timerfd_settime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timerfd_gettime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "signalfd4",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "signalfd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_create1",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_create",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_ctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_wait",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_pwait",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "epoll_pwait2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fanotify_init",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fanotify_mark",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "inotify_init1",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "inotify_init",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "inotify_add_watch",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "inotify_rm_watch",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fsopen",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fspick",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fsconfig",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "statfs",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fstatfs",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ustat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 3,
+                    "name": "getcwd",
+                    "per_second": 0.013122153861449545,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "utimensat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "futimesat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "utimes",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "utime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sync",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "syncfs",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fsync",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fdatasync",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sync_file_range",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "vmsplice",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "splice",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "tee",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "lsetxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fsetxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "lgetxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fgetxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "listxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "llistxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "flistxattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "removexattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "lremovexattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fremovexattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "umount",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "open_tree",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mount",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fsmount",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "move_mount",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pivot_root",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mount_setattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sysfs",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "dup3",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "dup2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "dup",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "select",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pselect6",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "poll",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ppoll",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getdents",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 20,
+                    "name": "getdents64",
+                    "per_second": 0.08748102574299697,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 107,
+                    "name": "ioctl",
+                    "per_second": 0.46802348772503377,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fcntl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mknodat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mknod",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mkdirat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mkdir",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rmdir",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "unlinkat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "unlink",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "symlinkat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "symlink",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "linkat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "link",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "renameat2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "renameat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rename",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pipe2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pipe",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "execve",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "execveat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "newstat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "newlstat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 701,
+                    "name": "newfstatat",
+                    "per_second": 3.0662099522920436,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 3,
+                    "name": "newfstat",
+                    "per_second": 0.013122153861449545,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "readlinkat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "readlink",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "statx",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 208,
+                    "name": "lseek",
+                    "per_second": 0.9098026677271684,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 229,
+                    "name": "read",
+                    "per_second": 1.0016577447573154,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "write",
+                    "per_second": 0.0043740512871498485,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 16,
+                    "name": "pread64",
+                    "per_second": 0.06998482059439758,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pwrite64",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "readv",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "writev",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "preadv",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "preadv2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pwritev",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pwritev2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sendfile64",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "copy_file_range",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "truncate",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ftruncate",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fallocate",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "faccessat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "faccessat2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "access",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "chdir",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fchdir",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "chroot",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fchmod",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fchmodat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "chmod",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fchownat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "chown",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "lchown",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fchown",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "open",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 189,
+                    "name": "openat",
+                    "per_second": 0.8266956932713213,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "openat2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "creat",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 140,
+                    "name": "close",
+                    "per_second": 0.6123671802009788,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "close_range",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "vhangup",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "memfd_create",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "memfd_secret",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "move_pages",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "mbind",
+                    "per_second": 0.0043740512871498485,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "set_mempolicy",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "migrate_pages",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "get_mempolicy",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "swapoff",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "swapon",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "madvise",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "process_madvise",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "process_vm_readv",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "process_vm_writev",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "msync",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "mremap",
+                    "per_second": 0.0043740512871498485,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 37,
+                    "name": "mprotect",
+                    "per_second": 0.1618398976245444,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pkey_mprotect",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pkey_alloc",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pkey_free",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 17,
+                    "name": "brk",
+                    "per_second": 0.07435887188154743,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 12,
+                    "name": "munmap",
+                    "per_second": 0.05248861544579818,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "remap_file_pages",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mlock",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mlock2",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "munlock",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mlockall",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "munlockall",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "mincore",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "readahead",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fadvise64",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "process_mrelease",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rseq",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "perf_event_open",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "bpf",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "seccomp",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "kexec_file_load",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "kexec_load",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "acct",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "delete_module",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "init_module",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "finit_module",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "set_robust_list",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "get_robust_list",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 16,
+                    "name": "futex",
+                    "per_second": 0.06998482059439758,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getitimer",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "alarm",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setitimer",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timer_create",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timer_gettime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timer_getoverrun",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timer_settime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "timer_delete",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clock_settime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clock_gettime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clock_adjtime",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clock_getres",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clock_nanosleep",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "nanosleep",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "time",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "gettimeofday",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "settimeofday",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "adjtimex",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "kcmp",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "syslog",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "membarrier",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_setscheduler",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_setparam",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_setattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_getscheduler",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_getparam",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_getattr",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_setaffinity",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "sched_getaffinity",
+                    "per_second": 0.0043740512871498485,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_yield",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_get_priority_max",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_get_priority_min",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sched_rr_get_interval",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getgroups",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setgroups",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "reboot",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setns",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pidfd_open",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pidfd_getfd",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setpriority",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getpriority",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setregid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setreuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setresuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getresuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setresgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getresgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setfsuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setfsgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "getpid",
+                    "per_second": 0.0043740512871498485,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "gettid",
+                    "per_second": 0.0043740512871498485,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getppid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "geteuid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getegid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "times",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setpgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getpgid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getpgrp",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getsid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setsid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 3,
+                    "name": "newuname",
+                    "per_second": 0.013122153861449545,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sethostname",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setdomainname",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getrlimit",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "prlimit64",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "setrlimit",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getrusage",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "umask",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "prctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "getcpu",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sysinfo",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "restart_syscall",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigprocmask",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigpending",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigtimedwait",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "kill",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pidfd_send_signal",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "tgkill",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "tkill",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigqueueinfo",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_tgsigqueueinfo",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "sigaltstack",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 1,
+                    "name": "rt_sigaction",
+                    "per_second": 0.0043740512871498485,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "pause",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigsuspend",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ptrace",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "capget",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "capset",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "exit",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "exit_group",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "waitid",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "wait4",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "personality",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "set_tid_address",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "fork",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "vfork",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clone",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "clone3",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "unshare",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 136,
+                    "name": "mmap",
+                    "per_second": 0.5948709750523794,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "modify_ldt",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "ioperm",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "iopl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "rt_sigreturn",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                },
+                {
+                    "count": 0,
+                    "name": "arch_prctl",
+                    "per_second": 0.0,
+                    "running_percent": 100.0
+                }
+            ],
+            "thread_count": 1,
+            "threads_stable": true,
+            "trace_tids": [
+                117556
+            ],
+            "tracing_start_ns": 112614237784158,
+            "tracing_stop_ns": 112842858788886
+        }
+    ]
+}
