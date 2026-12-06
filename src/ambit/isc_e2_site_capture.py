@@ -184,6 +184,15 @@ def run(op,session,mode):
             else:
                 binding=driver('check')
                 point['collector_threads']=processes(binding,False)
+                if session.startswith('obs-live-e2-d3-'):
+                    point['collector_cpu']={}
+                    for role, identity in binding['collectors'].items():
+                        pid=identity['pid']
+                        stat=(Path('/proc')/str(pid)/'stat').read_text().rsplit(') ',1)[1].split()
+                        if int(stat[19])!=identity['start_ticks']:
+                            raise ValueError('collector changed during CPU sample')
+                        point['collector_cpu'][role]=dict(pid=pid,start_ticks=int(stat[19]),
+                            ticks=int(stat[11])+int(stat[12]),hz=os.sysconf('SC_CLK_TCK'))
                 from isc_perf_probe import bpf_state
                 inventory=bpf_state({k:v['pid'] for k,v in binding['collectors'].items()},str(TOOLS/'inventory'))
                 point['program_tags']={}

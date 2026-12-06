@@ -9,7 +9,10 @@
   tasks:
     - ansible.builtin.assert:
         that:
-          - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4','white-lion-node5']
+          - >-
+            (ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4','white-lion-node5'])
+            or (session.startswith('obs-live-e2-d3-') and
+                ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3'])
           - action in ['stage','before','after','start','stop','rollback','baseline','anchor-state','health','sources']
           - session is match('^obs-live-e2-[a-z0-9-]{1,25}$')
           - mode in ['default','full','off']

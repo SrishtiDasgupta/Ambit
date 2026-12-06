@@ -55,7 +55,8 @@ def play(name: str, args: dict, label: str, hosts: list[str], *, strict=True) ->
     return proc.returncode==0
 
 
-def observe(action: str, session: str, mode: str, label: str, *, ordinary=None, strict=True) -> tuple[dict,list[str]]:
+def observe(action: str, session: str, mode: str, label: str, *, ordinary=None, strict=True, hosts=None) -> tuple[dict,list[str]]:
+    hosts=HOSTS if hosts is None else hosts
     directory=WORK/label
     directory.mkdir()
     args=dict(action=action,session=session,mode=mode,label=label)
@@ -63,10 +64,10 @@ def observe(action: str, session: str, mode: str, label: str, *, ordinary=None, 
         args['site_decision']='temporary-passive-hook'
     if ordinary:
         args['ordinary_label']=ordinary
-    good=play('capture',args,label,HOSTS,strict=False)
+    good=play('capture',args,label,hosts,strict=False)
     responses={}
     errors=[]
-    for h in HOSTS:
+    for h in hosts:
         path=directory/(h+'.json')
         if path.exists():
             raw=load(path)

@@ -7,7 +7,7 @@
     package_root: '/nfshome/user_srishti/ambit-stage-e2-{{ package_id }}'
     archive: '/var/tmp/ambit-stage-e2-{{ package_id }}.tar.gz'
     run_root: '/nfshome/user_srishti/ambit-stage-e2-{{ package_id }}-runs'
-    reservation: ambit-e2-20261205
+    reservation: '{{ "ambit-e2-d3-20261206" if d3_node is defined else "ambit-e2-20261205" }}'
   tasks:
     - ansible.builtin.assert:
         that:
@@ -63,6 +63,7 @@
             that:
               - route in ['noaa','gr4j','lammps'] and units | int > 0
               - slot is match('^(pilot|arm)-[a-z0-9-]{1,28}$')
+              - d3_node is not defined or (package_id == 'd31' and route == 'noaa' and d3_node in ['white-lion-node1','white-lion-node2','white-lion-node3'])
         - name: Verify the exact installed scientific package before a qualified or measured slot
           when: member_manifest_sha256 is defined or slot.startswith('arm-') or slot.startswith('pilot-qual-')
           ansible.builtin.command:
@@ -90,7 +91,7 @@
         - ansible.builtin.shell: |
             set -eu
             printf '%s\n' "$$" > /sys/fs/cgroup/ambit-noaa-obs-stage-20261121-worker-profiles-001/cgroup.procs
-            exec /usr/sbin/runuser -u user_srishti -- /usr/bin/python3.10 -I -B '{{ package_root }}/isc_e2_site_job.py' '{{ package_root }}' '{{ run_root }}' '{{ slot }}' '{{ route }}' '{{ units | int }}' '{{ reservation }}'
+            exec /usr/sbin/runuser -u user_srishti -- /usr/bin/python3.10 -I -B '{{ package_root }}/isc_e2_site_job.py' '{{ package_root }}' '{{ run_root }}' '{{ slot }}' '{{ route }}' '{{ units | int }}' '{{ reservation }}' '{{ d3_node | default("") }}'
           register: job
           async: 2700
           poll: 6

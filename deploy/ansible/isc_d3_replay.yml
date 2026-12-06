@@ -1,0 +1,28 @@
+---
+- name: Read sealed NOAA archives and a current service inventory
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    local: '{{ playbook_dir }}/../../temp/isc-d3'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - inventory_hostname is match('^white-lion-(login|node[1-5])$')
+    - name: Replay without changing the recorded site or archives
+      ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, -c,
+               '{{ lookup("file", playbook_dir + "/../../src/ambit/isc_d3_replay.py", rstrip=false) }}',
+               '{{ inventory_hostname }}', '/opt/ambit/slurm-observer/{{ (lookup("file", local + "/inputs/" + inventory_hostname + ".json") | from_json).release }}/runtime.pyz']
+        stdin: '{{ lookup("file", local + "/inputs/" + inventory_hostname + ".json") }}'
+        expand_argument_vars: false
+      register: replay
+      changed_when: false
+      async: 1800
+      poll: 5
+    - ansible.builtin.copy:
+        content: '{{ replay.stdout | from_json | to_nice_json }}'
+        dest: '{{ local }}/replay/{{ inventory_hostname }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false

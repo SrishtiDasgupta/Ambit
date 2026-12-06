@@ -46,14 +46,17 @@ def save(path,value):
         out.write('\n')
 
 
-def measure(package: Path, series: Path, slot: str, route: str, units: int, reservation: str) -> dict:
+def measure(package: Path, series: Path, slot: str, route: str, units: int, reservation: str, node: str = "") -> dict:
     if (socket.gethostname()!='white-lion-login' or os.geteuid()==0 or
             not re.fullmatch(r'(?:pilot|arm)-[a-z0-9-]{1,28}',slot) or route not in HOSTS or
             units<1 or not re.fullmatch(r'ambit-e2-[a-z0-9-]+',reservation)):
         raise ValueError('invalid Stage E slot or controller')
     spec=json.loads((package/'spec.json').read_bytes())[route]
-    hosts=[f'white-lion-node{n}' for n in HOSTS[route]]
-    nranks=8 if len(hosts)==4 else 1
+    if node and (node not in ('white-lion-node1','white-lion-node2','white-lion-node3') or
+                 route != 'noaa' or reservation != 'ambit-e2-d3-20261206'):
+        raise ValueError('invalid single-node NOAA assignment')
+    hosts=[node] if node else [f'white-lion-node{n}' for n in HOSTS[route]]
+    nranks=2 if node else 8 if len(hosts)==4 else 1
     case=series/slot
     case.mkdir(mode=0o700)
     info=dict(route=route,slot=slot,units=units,hosts=hosts,ranks=nranks,reservation=reservation,job=None)
@@ -127,6 +130,8 @@ def measure(package: Path, series: Path, slot: str, route: str, units: int, rese
             step+=['--mpi=none']
             cmd=['/usr/bin/python3','-I','-B','/contract/science.py',route,str(units),str(project),
                  os.path.relpath(project,stage),'/shared-project/USW00014739.dly' if route=='gr4j' else '-']
+            if node:
+                cmd.append('2')
             prefix=['/usr/bin/bash','-c',SHIM,'e2-rank']
         step+=['--',*prefix,*appt,IMAGE,*cmd]
         (case/'timer.py').write_text(TIMER)
@@ -160,7 +165,7 @@ def measure(package: Path, series: Path, slot: str, route: str, units: int, rese
                 or not any(r[:4]==[job+'.0','COMPLETED','0:0',str(nranks)] for r in rows)):
             raise ValueError('scientific step or scheduler failed')
         from isc_e2_site_check import check
-        info['science']=check(package,case,route,units,job,hosts)
+        info['science']=check(package,case,route,units,job,hosts, nranks=nranks, noaa_rank_offset=2 if node else 0)
     except Exception as exc:
         info['error']=repr(exc)
         for key in ('slurm.err','slurm.out'):
@@ -174,4 +179,4 @@ def measure(package: Path, series: Path, slot: str, route: str, units: int, rese
 
 if __name__=='__main__':
     args=sys.argv[1:]
-    print(json.dumps(measure(Path(args[0]),Path(args[1]),args[2],args[3],int(args[4]),args[5]),sort_keys=True))
+    print(json.dumps(measure(Path(args[0]),Path(args[1]),args[2],args[3],int(args[4]),args[5],*args[6:]),sort_keys=True))

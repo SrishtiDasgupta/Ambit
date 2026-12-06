@@ -1,0 +1,9 @@
+# D3 NOAA slowdown diagnosis
+
+D3a replays the archived NOAA DEFAULT and FULL E2 sources on the four allocated workers. It retains each archive terminal digest and the compressed run digest. A local node phase spans the first rank start to the last rank finish. Process witnesses bound the phase in boot time. Verified rank cgroups come from the independent object identity and the successful input open. The archive data can establish rates of emitted records. Packet checks that emit no record lie outside those rates. The dated service inventory describes the site as observed during this review.
+
+D3b isolates one worker guest per Slurm job. It uses nodes 1–3 and two ranks per job. Each node receives the two E2 NOAA operands and region sequences previously assigned to E2 ranks 2 and 3. Each rank computes 4,569,000 regions. Slurm rank identities stay local to each two-rank job. The same independently checked NOAA results, B worker policy, Apptainer image, observer release and DEFAULT resource settings apply. The selected observer scope is login and the three D3 workers. Only one NOAA job runs at a time.
+
+Three ABBA blocks per worker give six OFF–DEFAULT comparisons on each node. The starting node rotates across blocks. The scientific timing is the slower rank body. Scheduler records establish the realized node and two-rank step. Qualification uses a separate OFF and DEFAULT short run on each worker. Temporary hook selection and reservation are restored at closure.
+
+Before and after samples bracket each submitted arm and include guest steal and collector CPU counters. They include some setup and verification time. The raw before and after samples preserve timing, process lifetime and collector identity. Scientific outcomes and capture health stay visible independently. E2b follows a separate task.

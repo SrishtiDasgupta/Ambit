@@ -60,7 +60,8 @@ def airgr_model(so: Path, weather):
     return model
 
 
-def check(package: Path, case: Path, route: str, units: int, job: str, hosts: list[str]) -> dict:
+def check(package: Path, case: Path, route: str, units: int, job: str, hosts: list[str], *,
+          nranks: int | None = None, noaa_rank_offset: int = 0) -> dict:
     from collections import Counter
     work=case/('route/work' if route=='noaa' else 'work')
     spec=read(package/'spec.json')[route]
@@ -68,7 +69,7 @@ def check(package: Path, case: Path, route: str, units: int, job: str, hosts: li
                   '/nfshome/user_srishti/ambit-oisst-20261120t205347z/venv/lib/python3.10/site-packages']
     import science
     import workflow
-    nranks=1 if route=='gr4j' else 8
+    nranks=nranks if nranks is not None else (1 if route=='gr4j' else 8)
     views=[read(work/f'view-{i}.json') for i in range(nranks)]
     identities=[read(work/f'enforcement-{i}.json') for i in range(nranks)] if route=='lammps' else views
     if route=='lammps' and any(v.get('verified') is not True for v in identities):
@@ -100,7 +101,7 @@ def check(package: Path, case: Path, route: str, units: int, job: str, hosts: li
         raise ValueError('scientific identity differs')
     if route=='noaa':
         original={r['date']:r for r in read(case/'contract/reference.json')['days']}
-        for rank,rec in enumerate(records):
+        for rank,rec in enumerate(records, start=noaa_rank_offset):
             day,pin=workflow.read_manifest(case/'contract/manifest.json')[rank]
             stage=day.isoformat() in ('2023-05-03','2023-05-07')
             operand=('/job-inputs/' if stage else '/shared-project/')+workflow.input_name(day)

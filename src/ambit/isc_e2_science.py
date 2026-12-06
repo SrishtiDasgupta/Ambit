@@ -103,7 +103,7 @@ def save(path: Path,value: dict):
         out.write('\n')
 
 
-def worker(route: str, units: int, project: str, relative: str, source: str) -> None:
+def worker(route: str, units: int, project: str, relative: str, source: str, noaa_rank_offset: str = "0") -> None:
     sys.path[:0]=['/contract','/dependencies']
     from worker_policy import check_worker_view
     import workflow
@@ -118,7 +118,8 @@ def worker(route: str, units: int, project: str, relative: str, source: str) -> 
     save(work/f'science-begin-{rank}.json',dict(**identity,body_start_ns=started,process=begin))
     if route=='noaa':
         entries=workflow.read_manifest(Path('/contract/manifest.json'))
-        date,digest=entries[rank]
+        scientific_rank=rank+int(noaa_rank_offset)
+        date,digest=entries[scientific_rank]
         folder=Path('/job-inputs' if json.loads(Path('/input-plan.json').read_bytes())[date.isoformat()]=='staged' else '/shared-project')
         path=folder/workflow.input_name(date)
         payload=path.read_bytes()
@@ -126,7 +127,7 @@ def worker(route: str, units: int, project: str, relative: str, source: str) -> 
         lat,grid=workflow.read_grid(payload,date)
         count,mean=workflow.summarize(lat,grid)
         result=dict(date=date.isoformat(),valid_cells=count,mean_anomaly_c=mean,
-                    regions=noaa_results(lat,grid,rank,units,False))
+                    regions=noaa_results(lat,grid,scientific_rank,units,False))
     elif route=='gr4j':
         import ensemble_model
         from ensemble_science import forcing,run_gr4j
