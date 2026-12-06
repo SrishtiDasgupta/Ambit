@@ -1,0 +1,943 @@
+{
+  "arms": 72,
+  "files": {
+    "design.md": "6b59acb647f3e4c49ac280da264b493ce2ab48f722dc24830b2fb3001c1245f4",
+    "frozen-work.json": "4185b4268d2bd3bc5117632e10f3c76f627cbf20ec5eb2eb111a8470270ae08f",
+    "hook_qualification/evidence.json.gz": "c87fbc77ffbaef22343da7054a787a4d3c5981aeb31f6db5beec4111987d4583",
+    "hook_qualification/receipt.json": "d8744f3867fc60ca681672568e0cf9ecd257a32ccdc8b725885e65da4509332a",
+    "hook_qualification/summary.md": "c25602f44946b5c1cd4563c6d05c68ff2b985fe1fc4cba1e65b8bca0a76a9f8f",
+    "prediction.json": "8d6a2ac410cc96f8ab3ed1489ca554c9a5d967f3b648cc21eae48d23d6668fbe",
+    "prediction.md": "97b730c88c458179c55ee24669f11fbf90e7275bdb21cd13fb267a16d41e6867",
+    "qualification/pilot-qual-default-noaa.json.gz": "d4d8bab9412b061299cc7b3911d922e26996b98e6b24434ed474b11872af58ac",
+    "qualification/pilot-qual-full-lammps.json.gz": "80bf92f0d14b5573087522a77a9026794a7d3421b6d9bb3c3d4f523c888067d6",
+    "qualification/pilot-qual-off-noaa.json.gz": "dc0a9928d37ff2eb32aa15e26091db6b3b3cfb54e15b89ca19e515477e421bb4",
+    "qualification/receipt.json": "369fcea37739166fbfebd8c8eb1618ffde0c73ff68d4b1920584dbde1c3d10d4",
+    "results.json": "685d7e2960c3d42433601a06f4f86c9ff2cdcd668901295e0bedaad91f5de602",
+    "runs/arm-gr4j-01.json.gz": "af59a1a85d4c5c4b6f430be6cf8b632897ec7e5bcbc35ea985d19fe6248311bb",
+    "runs/arm-gr4j-02.json.gz": "26a71d4ce9f004636e97321af6e291c5458ec215d328c6c65b74fa2708b60e82",
+    "runs/arm-gr4j-03.json.gz": "ab7efbc2e1a39f71030244c5587214a14e0ce7ebe313a05ff71c756098f3bf6a",
+    "runs/arm-gr4j-04.json.gz": "d8105a94f6eb9aa1f9c57d52190f2fa74da5a3ce53576287ce9bbb2cb9401c82",
+    "runs/arm-gr4j-05.json.gz": "b1f203011a1bf63931d1cfe0e2e053a4a37aa669723df5996a65a24ad5642bc7",
+    "runs/arm-gr4j-06.json.gz": "a263be3aa57f3499b627ea2ac0c775503a606c0a34c6eddb21ae012da8429c1e",
+    "runs/arm-gr4j-07.json.gz": "397be5fe6f83896e73d37d0af654774a42367e352fd6d482f9aa64bcd5bf2c2b",
+    "runs/arm-gr4j-08.json.gz": "ae1529e071a12ca84b562bf3a5645888984ff6ab1523b6218aa1ab56bd1053a9",
+    "runs/arm-gr4j-09.json.gz": "aeefdab6b4b34de6e29a7f89a538eb0634ac397393137372ada4c07c6ccd912d",
+    "runs/arm-gr4j-10.json.gz": "7693c5dc7c7426dd943a5885b0b20083726826c23dc17bfdd7f783bd55e57390",
+    "runs/arm-gr4j-11.json.gz": "0e622c6ea1b5a0751e68da32984ea8751a1c359248daf7100c96fb5f0845d2ac",
+    "runs/arm-gr4j-12.json.gz": "888b02286a73f8e1458041612498132e7604b5cc3d49cdb4a93555e10ba541ce",
+    "runs/arm-gr4j-13.json.gz": "4285bcdabcaddaed358bae27858611c5cbd201d226cbdda3a5834ff97992a93d",
+    "runs/arm-gr4j-14.json.gz": "8b5890e1157b480c9ec7b399b957b9d046f5b38b7cc763ca87622a8493405663",
+    "runs/arm-gr4j-15.json.gz": "513a7a4468b85fab87c71cf3d28b1f6f9e3f50bc8d16657f0bc0d8857518594b",
+    "runs/arm-gr4j-16.json.gz": "501b817f981580fb93d938035f65852c5cca27e078c884e3f78d83f2b9759d31",
+    "runs/arm-gr4j-17.json.gz": "cf532d584851feb0cd95b6d7c0fc44a42b60a28f18a8a58a10c0ae79fc4b1366",
+    "runs/arm-gr4j-18.json.gz": "1863c70f793baa1a2a0e056a8e5991f95fb692e20830302619490588b1ee25d9",
+    "runs/arm-gr4j-19.json.gz": "6d4f723a626a358e7d5f7752d8ae52cef7cc43ce9ff770aa7226612769874d66",
+    "runs/arm-gr4j-20.json.gz": "1f04f27b70e1145afc7ec9cf9cab8f85f3eb1a332458932151f9170c3d6a826e",
+    "runs/arm-gr4j-21.json.gz": "08b25c106e61f1aecf56687400c1f4c954aff3fc77ffd83a0a7e740bfe9a465e",
+    "runs/arm-gr4j-22.json.gz": "fb39c5fbd0d56973a88c7cc79a902f00a571966a351ece676258ac0fac780f38",
+    "runs/arm-gr4j-23.json.gz": "f28233fcd1cceecff4458b1ee3b5f4d3f40fb16866a51adfe56a581ace55b800",
+    "runs/arm-gr4j-24.json.gz": "207035b3b6c52cc96bdb865e6a21f903915ad2789e90c823f862429b96b81ad7",
+    "runs/arm-lammps-01.json.gz": "39442a72d2b37f7611de49e252ef4e2562ee1f8dbd6da8c42e93ef8c973a9bd4",
+    "runs/arm-lammps-02.json.gz": "099faa49c5943017186d6160d4dbcf0b18a69305cc9832c9fc3aed81b9f07f78",
+    "runs/arm-lammps-03.json.gz": "f1d924f76d1aba2ac1e3777fa45c7e924bb70f62a024024369d0b45c3cc969b0",
+    "runs/arm-lammps-04.json.gz": "2f6149c641ff3ee61add093633b0b1a92242251db90375cc4ae6d0e18dcf7415",
+    "runs/arm-lammps-05.json.gz": "17489f33d048e9b0e4bb353c6ced046e8bc4e489cb9b0bf5b0cde1dc6e6ad8f1",
+    "runs/arm-lammps-06.json.gz": "43e46faeba2e2bd6ce56e464b1e78bb774f2b3cf538466acaa404e085c205337",
+    "runs/arm-lammps-07.json.gz": "81f4034ec9505d6e055f8f2f7fe8afa7cc527fe4c5c07c83441ae20a103f85b2",
+    "runs/arm-lammps-08.json.gz": "8050979eeb20c5ba81ac057fd7924f72e6469a0c7e87990fa38c54b4141b5f32",
+    "runs/arm-lammps-09.json.gz": "e9873844aba46683d8d262cd6202912d78c04de673c80772fd839770ca788d7d",
+    "runs/arm-lammps-10.json.gz": "3b867db3f3485a8e627110ef04658d7541b0a05fbcb2f1d4d16a47decde906cd",
+    "runs/arm-lammps-11.json.gz": "2b3721767fe679879bb80b4c7bb9aaac39489f2da25bccdb3341f8b5bbe1bd75",
+    "runs/arm-lammps-12.json.gz": "4cb006efa33656b3a45f8cfb99f26216abb6489adfdfc711632f5aeba080ac9d",
+    "runs/arm-lammps-13.json.gz": "be0ee87c008fa6ee4804a36cec31f97c998ac4c411cc567abecb2afb8754b9d7",
+    "runs/arm-lammps-14.json.gz": "0a81df681e5a454073c32fb621f33cc09dc94a7470cf7e173fe3340b02be6fa9",
+    "runs/arm-lammps-15.json.gz": "eb5e165578035155f01d93d329724cd2abf4a0f2c59f76b6e4c94b238fae312e",
+    "runs/arm-lammps-16.json.gz": "0e6fb89fb1fe47bb7e34a03af314241cd7e8785189cd90924cbdbb14aa7dc859",
+    "runs/arm-lammps-17.json.gz": "08488fac11094f7c03a7d2a7c9ef1fd5faf3f52f14405e9e83c6aa0ab2527106",
+    "runs/arm-lammps-18.json.gz": "8a60a1d82b2da1e6f42312f2a01769427396c01d7e5961e7ac6571ecbcaa484f",
+    "runs/arm-lammps-19.json.gz": "6b7881ba9959df169b12ea5199957e7f4e37a85bb9c11e2307f82d315617978b",
+    "runs/arm-lammps-20.json.gz": "ce6ff55f76e80dc50c682845e8474b1753ef24ddad30009372863d5d8e1c9b43",
+    "runs/arm-lammps-21.json.gz": "875defe07fb640db06e8cd49ef935ad496729945d38398bfcc0391c6d9669e19",
+    "runs/arm-lammps-22.json.gz": "817cbfa616ffb22297913d93ab8a5e5d0e4b70521961df88c73579f87bcabbee",
+    "runs/arm-lammps-23.json.gz": "4f9a5f62b8a055c7f605bc0df372f5815c2953e76ff9c0af1aaab15af1010452",
+    "runs/arm-lammps-24.json.gz": "c8b61ad0be2db39f811f88a38691727278f8caff3423d21fe42705a83ec67ec5",
+    "runs/arm-noaa-01.json.gz": "8ecab7eab3cc53ee8d9b6048680984f194e6183c31717e6d425db96f3e5f15c5",
+    "runs/arm-noaa-02.json.gz": "a90de1f5774607e3ef3e8f2b558167adc93a91f0bc5fe94137278a1c4e06286c",
+    "runs/arm-noaa-03.json.gz": "235fb73c3e0cacd918b94ab68b78d4293030a7dabca573d08f4836bd6a1dbedd",
+    "runs/arm-noaa-04.json.gz": "25e94f6137f77832ad2cf43ca70ad926cb740542f32c49a41b4b4d6a3e1ced4a",
+    "runs/arm-noaa-05.json.gz": "36471f90e9068765889f7707dbef942ab8dd3313077c263a0ca2c6f69be8dac9",
+    "runs/arm-noaa-06.json.gz": "4a46a1d16cfa55d30e25f2eed7b1578d789a3f9cf3a9cef443a35a345c350a57",
+    "runs/arm-noaa-07.json.gz": "d60ab220a778350154a33a93710e7f83e7687bb539ca6f5fe9a4e0b79b607394",
+    "runs/arm-noaa-08.json.gz": "05dc444ff18cf982d440630a9d9d1f79e7277510070542ded055985bbb887058",
+    "runs/arm-noaa-09.json.gz": "be384dfb3329abcb9aedf4de7110709c59439d13c1845ec14f302c6c29c183fd",
+    "runs/arm-noaa-10.json.gz": "15657d315e7cfb0bde911551d3e2ee328ad1de5d00017ee1356f01ab81884699",
+    "runs/arm-noaa-11.json.gz": "4c62b942f3b26ab8a346bd7e189e3a12eaaef13dc5acd9847ca8347e9d89082d",
+    "runs/arm-noaa-12.json.gz": "2c41f3bea294bfa1f8890e975f7d0e46ccf2237de609757a8e270ea542e2f4fd",
+    "runs/arm-noaa-13.json.gz": "3b09817885f1d7f3a764a851b56ca835df3222f8e5fb41032ccefa2005604a08",
+    "runs/arm-noaa-14.json.gz": "bdd1bed7dd3b03cd59c41fe5e49646bb08ceb39e8b5d4942da957e8fcd062305",
+    "runs/arm-noaa-15.json.gz": "8dc3826150ed3456b3915955f6d746c874cd436505df5cbfb6263bae6b03c583",
+    "runs/arm-noaa-16.json.gz": "7c3eab2132cb88bd25d1e117e9f4809667c3560ff8f5a95bcdb20e888ca8a494",
+    "runs/arm-noaa-17.json.gz": "8085aaceae3dc6c383b81225aef4eb0c44c77e0eb0019d467ecb017882d1e0c7",
+    "runs/arm-noaa-18.json.gz": "e60485432aff187ea58439e9bb4c711c9b742a77bc1459624a98788baa5454a7",
+    "runs/arm-noaa-19.json.gz": "f296146c09c242cfb73bcb33dc9963718b76c41dee0555ae66eb1078cc68250e",
+    "runs/arm-noaa-20.json.gz": "3340688ab9ce2dc37691afeb1a06325212e081ca7cf4b85328a8b4aad0e86243",
+    "runs/arm-noaa-21.json.gz": "86c8d986f66dc5ae2f3d1ad9cebaaeeed8e67369d075bfb99f5201905a884a37",
+    "runs/arm-noaa-22.json.gz": "a6897e99db976128a6b7ecbd2ddc73e9f83f25daf1f48b15451d069e485dae66",
+    "runs/arm-noaa-23.json.gz": "d662dfd0a0eeeac8829474e3712f4890386db0525e8bf49564c4c8e60582f93f",
+    "runs/arm-noaa-24.json.gz": "3a667796f18153796c27bc1d25318bc541add700eee363c57ce8f44dae3dcb9e",
+    "sizing.md": "3af8c7b96df4ae6fbeb4aa00e5287bb7b74a1bc47828dcd0bab81041c59113c2",
+    "sizing/pilot-confirm-gr4j-02.json": "07affdd2508ec435458268553750936fc96b703d994377ef514e05cdb9de8b72",
+    "sizing/pilot-confirm-gr4j-02.operands.json.gz": "47a4e1e3432167bb9bcb4e6f4691637d89bc9ffe716eb889751547686363e458",
+    "sizing/pilot-confirm-gr4j.json": "2e8cd203d4a882a4ebc13fb457a69192884177505342d4feb6123a38dcf9ed94",
+    "sizing/pilot-confirm-lammps.json": "628e45236539f9171cadc3ccf7857f35fc1c6cf30979847f5701b104df74890e",
+    "sizing/pilot-confirm-lammps.operands.json.gz": "13eae11c8ab6d1db569a79d66e9073951bad57c9c67e4487aa7adfe8a9a147a4",
+    "sizing/pilot-confirm-noaa-02.json": "e291c33aae6ca80f2c95a068edf2b59f41060df4ddc7ff9b19bbd3d056682a9d",
+    "sizing/pilot-confirm-noaa-02.operands.json.gz": "2cd369ae8b021ff37989ccaf0cdd80525d305d9c0e8ee5e7a4ceee05f5e887d9",
+    "sizing/pilot-confirm-noaa.json": "27c02c1f01e3e4d008138262bc4a57a5a27fbf330f8376e7b0626e7567b4e07a",
+    "sizing/pilot-gr4j-01.json": "b07a0bc006f5b070d8a27c52710fa34b935d9087d0ad19708eff317e67cb9082",
+    "sizing/pilot-lammps-01.json": "cd2233af8d064a18768c93a9418894dcdb12b949a3a5b6107a83548cff617d23",
+    "sizing/pilot-lammps-02.json": "ae638091db3f2e167e8ea835440d3305a29dd1be2cb6a16108a4c94382b1642d",
+    "sizing/pilot-noaa-01.json": "51f4ed481a826f11a1a7f993371f02a42a4d84cec0782f5d24b767fd6c34960c",
+    "sizing/verification.json": "aab0bd82f94dd30dabdb719f0c2e0cf40a17dc62c9a377c393656c67d7fe67aa",
+    "sizing/workload-members.sha256.json": "85e245eecb79379d089b88fb3019e553beaf4c1d75de9d614fabbb32a515c56c",
+    "sizing/workload-spec.json": "28069cff82d6635ec083c29bfb3281c08cf626d3fd382da15661546b9eb93efa",
+    "summary.md": "83265d1a6a87ffc6126b4a62030ebf97849a850ee2c935fa56ba054f1cbbb6a5"
+  },
+  "platform": {
+    "white-lion-login": {
+      "before": {
+        "boot": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "fixture": {
+          "frozen/manifest.json": "True",
+          "frozen/reference.json": "True",
+          "inputs": "True",
+          "venv/lib/python3.10/site-packages": "True"
+        },
+        "free": {
+          "/nfshome": 276043923456,
+          "/var/lib": 2735013888
+        },
+        "host": "white-lion-login",
+        "prerequisites": {
+          "/etc/slurm/flexcluster-ambit.plugstack.conf": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+          "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif": "a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4",
+          "/opt/flexcluster/ambit-egress/ambit-egress.so": "e8416b5a77598670aabfb36a1816179e760b8a2b51963fa0db48dbda14abcb81",
+          "/usr/bin/apptainer": "97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2",
+          "/usr/local/bin/flexcluster-ambit-srun": "ab928952c130abe3c40e8b90163486df65e4f207e22694d4757d460cc8cb9ad4"
+        },
+        "previous_release": "2596e7abef99b6fc55b1166afd070d56ad2c044277845b5dab2766e89bea8feb",
+        "previous_runtime": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+        "session_dirs": {
+          "/run/ambit-slurm-observer": true,
+          "/var/lib/ambit/observer-sessions": true
+        },
+        "stack": "optional /opt/ambit/slurm-observer/2596e7abef99b6fc55b1166afd070d56ad2c044277845b5dab2766e89bea8feb/observer.so notice-socket=/run/ambit-slurm-observer/s\n",
+        "stack_sha256": "b8f7ad4738bdc1c7d63b1cf9ee3f8161952ecd5b5b193c1878d397bba314d128",
+        "staged": {
+          "128-shared-default": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "128-shared-full": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55"
+        }
+      },
+      "driver_sha256": "909aa39e4a1dfee41e5aca2ec236189ef8827aa9bec5c096c9c8809e9731a6a1",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xxlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xxlarge",
+          "original_name": "compute-inhpc.xxlarge",
+          "ram": 202752,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 16
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+        "name": "white-lion-login"
+      },
+      "qualified_sensor_tags": [
+        "04383a0823c2e0f1",
+        "0e0c554f1cb2e843",
+        "11244476b92d8341",
+        "17abdf7aa47b3bb4",
+        "1e0aba40716fb82a",
+        "204667a42ca78824",
+        "27adc7bd03e081fe",
+        "2dc3a53ef10b2014",
+        "2dd3ab0690805d5e",
+        "3058da582d06f110",
+        "370bd67e6ee65714",
+        "3ac50d08196f83c6",
+        "3da1bb8214297a22",
+        "3ed91e5aacdfd6dc",
+        "42c0b8934c4d22fe",
+        "499da6a20ef386ab",
+        "4de5bd267700960e",
+        "4e41a9f1628259cf",
+        "512eb9037002c806",
+        "51cad5bc9479db41",
+        "539d4971ab7aae2d",
+        "56c32293f72f914f",
+        "681380acfde2db72",
+        "6cb24eb32ad17467",
+        "72f0bb5cd1803d5c",
+        "73dc7d6e40e0212b",
+        "75261f0bbf72d4d5",
+        "836967991868ba22",
+        "885b6e13f45d0a60",
+        "8e4e7f95efd9baac",
+        "94140e14b0165398",
+        "98828fe0d6c56151",
+        "a0e8873616d5f7bc",
+        "a2532147ec32feb9",
+        "a4331b93d3bc1065",
+        "a5381b3c771edd2a",
+        "a783fa36ff4ad157",
+        "a9c3ead174991d91",
+        "ad3f45973e13fc7d",
+        "b6abad3371e1087a",
+        "bcbe22232188a421",
+        "c531268a22092f2e",
+        "d5a9f65a54c72ec1",
+        "e0f672f8751e462e",
+        "fd3371e5d19bc7cd"
+      ],
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "fb78a0b20f01a8c6b1f6eb8e9bc2de85521df1e5f3ab858babc3b291cea949cf",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xxlarge",
+          "host": "white-lion-login",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-203-generic",
+          "server_id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+          "vcpus": 16
+        },
+        "predecessor": "639dfc886d56282bab2f1627a1238c1d37a6e0f04a0e6e2b5fd6a27b01635ad2",
+        "releases": {
+          "128-shared-default": "b74d655ca70f80066b478d40efbc07a353911b450c3d731caed730da2d75a37a",
+          "128-shared-full": "fcb60dea30ae778aaa2f6c127b3ee9fee3a4adfd9fc297a73fd63bc8b222540b"
+        }
+      }
+    },
+    "white-lion-node1": {
+      "before": {
+        "boot": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+        "fixture": {
+          "frozen/manifest.json": "True",
+          "frozen/reference.json": "True",
+          "inputs": "True",
+          "venv/lib/python3.10/site-packages": "True"
+        },
+        "free": {
+          "/nfshome": 276043923456,
+          "/var/lib": 8956788736
+        },
+        "host": "white-lion-node1",
+        "prerequisites": {
+          "/etc/slurm/flexcluster-ambit.plugstack.conf": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+          "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif": "a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4",
+          "/opt/flexcluster/ambit-egress/ambit-egress.so": "d100f1c049444dff80120dc668c895202372547e95ac49de1cb5ae35f824436f",
+          "/usr/bin/apptainer": "97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2",
+          "/usr/local/bin/flexcluster-ambit-srun": "ab928952c130abe3c40e8b90163486df65e4f207e22694d4757d460cc8cb9ad4"
+        },
+        "previous_release": null,
+        "previous_runtime": null,
+        "session_dirs": {
+          "/run/ambit-slurm-observer": false,
+          "/var/lib/ambit/observer-sessions": false
+        },
+        "stack": "required /opt/ambit/distributed-launch/fbb7ff6aa9f251b168419d9523a48dd9e56d19b513453347cc9800cc923f0270/ambit-distributed-launch-spank-v03.so helper=/opt/ambit/distributed-launch/fbb7ff6aa9f251b168419d9523a48dd9e56d19b513453347cc9800cc923f0270/ambit-slurm-launch-hook-v03.pyz event-socket=/run/ambit-native-launch/service.sock\n",
+        "stack_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+        "staged": {
+          "128-shared-default": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "128-shared-full": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55"
+        }
+      },
+      "driver_sha256": "909aa39e4a1dfee41e5aca2ec236189ef8827aa9bec5c096c9c8809e9731a6a1",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+        "id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+        "name": "white-lion-node1"
+      },
+      "qualified_sensor_tags": [
+        "04383a0823c2e0f1",
+        "0e0c554f1cb2e843",
+        "11244476b92d8341",
+        "17abdf7aa47b3bb4",
+        "1e0aba40716fb82a",
+        "204667a42ca78824",
+        "27adc7bd03e081fe",
+        "2dc3a53ef10b2014",
+        "2dd3ab0690805d5e",
+        "3058da582d06f110",
+        "370bd67e6ee65714",
+        "3ac50d08196f83c6",
+        "3da1bb8214297a22",
+        "3ed91e5aacdfd6dc",
+        "42c0b8934c4d22fe",
+        "499da6a20ef386ab",
+        "4de5bd267700960e",
+        "4e41a9f1628259cf",
+        "512eb9037002c806",
+        "51cad5bc9479db41",
+        "539d4971ab7aae2d",
+        "56c32293f72f914f",
+        "681380acfde2db72",
+        "6cb24eb32ad17467",
+        "72f0bb5cd1803d5c",
+        "73dc7d6e40e0212b",
+        "75261f0bbf72d4d5",
+        "836967991868ba22",
+        "885b6e13f45d0a60",
+        "8e4e7f95efd9baac",
+        "94140e14b0165398",
+        "98828fe0d6c56151",
+        "a0e8873616d5f7bc",
+        "a2532147ec32feb9",
+        "a4331b93d3bc1065",
+        "a5381b3c771edd2a",
+        "a783fa36ff4ad157",
+        "a9c3ead174991d91",
+        "ad3f45973e13fc7d",
+        "b6abad3371e1087a",
+        "bcbe22232188a421",
+        "c531268a22092f2e",
+        "d5a9f65a54c72ec1",
+        "e0f672f8751e462e",
+        "fd3371e5d19bc7cd"
+      ],
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node1",
+          "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+          "vcpus": 8
+        },
+        "predecessor": "bf7b1c819a1dc84c53869c2274b7835dc152e78e8640e5e137a9249abe0fc894",
+        "releases": {
+          "128-shared-default": "3cd1da5e53342877cfa4dcb3164a0754421abd61b7c5594ffa3b7b3f9831af60",
+          "128-shared-full": "4f948516b7ea0e64835f30986e9c3b364f757771543c55efe2902c7233e07eef"
+        }
+      }
+    },
+    "white-lion-node2": {
+      "before": {
+        "boot": "6d9ba941-774e-4a1d-a856-3ccee5fafd60",
+        "fixture": {
+          "frozen/manifest.json": "True",
+          "frozen/reference.json": "True",
+          "inputs": "True",
+          "venv/lib/python3.10/site-packages": "True"
+        },
+        "free": {
+          "/nfshome": 276043923456,
+          "/var/lib": 9393963008
+        },
+        "host": "white-lion-node2",
+        "prerequisites": {
+          "/etc/slurm/flexcluster-ambit.plugstack.conf": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+          "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif": "a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4",
+          "/opt/flexcluster/ambit-egress/ambit-egress.so": "d100f1c049444dff80120dc668c895202372547e95ac49de1cb5ae35f824436f",
+          "/usr/bin/apptainer": "97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2",
+          "/usr/local/bin/flexcluster-ambit-srun": "ab928952c130abe3c40e8b90163486df65e4f207e22694d4757d460cc8cb9ad4"
+        },
+        "previous_release": null,
+        "previous_runtime": null,
+        "session_dirs": {
+          "/run/ambit-slurm-observer": false,
+          "/var/lib/ambit/observer-sessions": false
+        },
+        "stack": "required /opt/ambit/distributed-launch/fbb7ff6aa9f251b168419d9523a48dd9e56d19b513453347cc9800cc923f0270/ambit-distributed-launch-spank-v03.so helper=/opt/ambit/distributed-launch/fbb7ff6aa9f251b168419d9523a48dd9e56d19b513453347cc9800cc923f0270/ambit-slurm-launch-hook-v03.pyz event-socket=/run/ambit-native-launch/service.sock\n",
+        "stack_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+        "staged": {
+          "128-shared-default": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "128-shared-full": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55"
+        }
+      },
+      "driver_sha256": "909aa39e4a1dfee41e5aca2ec236189ef8827aa9bec5c096c9c8809e9731a6a1",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "8bab7641-35db-457b-bb4f-102f406a761a",
+        "name": "white-lion-node2"
+      },
+      "qualified_sensor_tags": [
+        "04383a0823c2e0f1",
+        "0e0c554f1cb2e843",
+        "11244476b92d8341",
+        "17abdf7aa47b3bb4",
+        "1e0aba40716fb82a",
+        "204667a42ca78824",
+        "27adc7bd03e081fe",
+        "2dc3a53ef10b2014",
+        "2dd3ab0690805d5e",
+        "3058da582d06f110",
+        "370bd67e6ee65714",
+        "3ac50d08196f83c6",
+        "3da1bb8214297a22",
+        "3ed91e5aacdfd6dc",
+        "42c0b8934c4d22fe",
+        "499da6a20ef386ab",
+        "4de5bd267700960e",
+        "4e41a9f1628259cf",
+        "512eb9037002c806",
+        "51cad5bc9479db41",
+        "539d4971ab7aae2d",
+        "56c32293f72f914f",
+        "681380acfde2db72",
+        "6cb24eb32ad17467",
+        "72f0bb5cd1803d5c",
+        "73dc7d6e40e0212b",
+        "75261f0bbf72d4d5",
+        "836967991868ba22",
+        "885b6e13f45d0a60",
+        "8e4e7f95efd9baac",
+        "94140e14b0165398",
+        "98828fe0d6c56151",
+        "a0e8873616d5f7bc",
+        "a2532147ec32feb9",
+        "a4331b93d3bc1065",
+        "a5381b3c771edd2a",
+        "a783fa36ff4ad157",
+        "a9c3ead174991d91",
+        "ad3f45973e13fc7d",
+        "b6abad3371e1087a",
+        "bcbe22232188a421",
+        "c531268a22092f2e",
+        "d5a9f65a54c72ec1",
+        "e0f672f8751e462e",
+        "fd3371e5d19bc7cd"
+      ],
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node2",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "8bab7641-35db-457b-bb4f-102f406a761a",
+          "vcpus": 8
+        },
+        "predecessor": "b85a15affa188a24063c6f3711600f9571012e4aa3482a5e032967e0f2325272",
+        "releases": {
+          "128-shared-default": "dbbb364de9932f905b2ef1c02680be8720e6d4b5e563f1f2ff0b807073c47074",
+          "128-shared-full": "0264f045782bc2158dd0c5f2ef54b60978508796c4e71e43b1df6839ca035da4"
+        }
+      }
+    },
+    "white-lion-node3": {
+      "before": {
+        "boot": "6d542b33-273e-40df-b731-1753f8226b17",
+        "fixture": {
+          "frozen/manifest.json": "True",
+          "frozen/reference.json": "True",
+          "inputs": "True",
+          "venv/lib/python3.10/site-packages": "True"
+        },
+        "free": {
+          "/nfshome": 276043923456,
+          "/var/lib": 2060546048
+        },
+        "host": "white-lion-node3",
+        "prerequisites": {
+          "/etc/slurm/flexcluster-ambit.plugstack.conf": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+          "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif": "a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4",
+          "/opt/flexcluster/ambit-egress/ambit-egress.so": "d100f1c049444dff80120dc668c895202372547e95ac49de1cb5ae35f824436f",
+          "/usr/bin/apptainer": "97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2",
+          "/usr/local/bin/flexcluster-ambit-srun": "ab928952c130abe3c40e8b90163486df65e4f207e22694d4757d460cc8cb9ad4"
+        },
+        "previous_release": null,
+        "previous_runtime": null,
+        "session_dirs": {
+          "/run/ambit-slurm-observer": false,
+          "/var/lib/ambit/observer-sessions": false
+        },
+        "stack": "required /opt/ambit/distributed-launch/fbb7ff6aa9f251b168419d9523a48dd9e56d19b513453347cc9800cc923f0270/ambit-distributed-launch-spank-v03.so helper=/opt/ambit/distributed-launch/fbb7ff6aa9f251b168419d9523a48dd9e56d19b513453347cc9800cc923f0270/ambit-slurm-launch-hook-v03.pyz event-socket=/run/ambit-native-launch/service.sock\n",
+        "stack_sha256": "2394e611361525af2b206d78ddb73f70b9f5e1562fe768713d9519e41f38ff57",
+        "staged": {
+          "128-shared-default": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "128-shared-full": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55"
+        }
+      },
+      "driver_sha256": "909aa39e4a1dfee41e5aca2ec236189ef8827aa9bec5c096c9c8809e9731a6a1",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+        "name": "white-lion-node3"
+      },
+      "qualified_sensor_tags": [
+        "04383a0823c2e0f1",
+        "0e0c554f1cb2e843",
+        "11244476b92d8341",
+        "17abdf7aa47b3bb4",
+        "1e0aba40716fb82a",
+        "204667a42ca78824",
+        "27adc7bd03e081fe",
+        "2dc3a53ef10b2014",
+        "2dd3ab0690805d5e",
+        "3058da582d06f110",
+        "370bd67e6ee65714",
+        "3ac50d08196f83c6",
+        "3da1bb8214297a22",
+        "3ed91e5aacdfd6dc",
+        "42c0b8934c4d22fe",
+        "499da6a20ef386ab",
+        "4de5bd267700960e",
+        "4e41a9f1628259cf",
+        "512eb9037002c806",
+        "51cad5bc9479db41",
+        "539d4971ab7aae2d",
+        "56c32293f72f914f",
+        "681380acfde2db72",
+        "6cb24eb32ad17467",
+        "72f0bb5cd1803d5c",
+        "73dc7d6e40e0212b",
+        "75261f0bbf72d4d5",
+        "836967991868ba22",
+        "885b6e13f45d0a60",
+        "8e4e7f95efd9baac",
+        "94140e14b0165398",
+        "98828fe0d6c56151",
+        "a0e8873616d5f7bc",
+        "a2532147ec32feb9",
+        "a4331b93d3bc1065",
+        "a5381b3c771edd2a",
+        "a783fa36ff4ad157",
+        "a9c3ead174991d91",
+        "ad3f45973e13fc7d",
+        "b6abad3371e1087a",
+        "bcbe22232188a421",
+        "c531268a22092f2e",
+        "d5a9f65a54c72ec1",
+        "e0f672f8751e462e",
+        "fd3371e5d19bc7cd"
+      ],
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node3",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+          "vcpus": 8
+        },
+        "predecessor": "3ee63054174b31031c9586486aeb6fdfc877adbbaff3e8bb5727e5f8917aadf2",
+        "releases": {
+          "128-shared-default": "7d2cbd15a7e029d3ff78acfd585509b9a5faa971f18240fcfbaae90ac273f839",
+          "128-shared-full": "f5fb8a06f73c8df7490aca8b142b4052770a554290092d0649806d1ba1d53502"
+        }
+      }
+    },
+    "white-lion-node4": {
+      "before": {
+        "boot": "17375e48-2dbe-4782-ab30-ce16b53ae466",
+        "fixture": {
+          "frozen/manifest.json": "True",
+          "frozen/reference.json": "True",
+          "inputs": "True",
+          "venv/lib/python3.10/site-packages": "True"
+        },
+        "free": {
+          "/nfshome": 276043923456,
+          "/var/lib": 2169409536
+        },
+        "host": "white-lion-node4",
+        "prerequisites": {
+          "/etc/slurm/flexcluster-ambit.plugstack.conf": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+          "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif": "a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4",
+          "/opt/flexcluster/ambit-egress/ambit-egress.so": "d100f1c049444dff80120dc668c895202372547e95ac49de1cb5ae35f824436f",
+          "/usr/bin/apptainer": "97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2",
+          "/usr/local/bin/flexcluster-ambit-srun": "ab928952c130abe3c40e8b90163486df65e4f207e22694d4757d460cc8cb9ad4"
+        },
+        "previous_release": "3b28bd7c8441c3149f3068af08b050f03633ff3f0ba8e4266b35c6005e11aaed",
+        "previous_runtime": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+        "session_dirs": {
+          "/run/ambit-slurm-observer": false,
+          "/var/lib/ambit/observer-sessions": true
+        },
+        "stack": "optional /opt/ambit/slurm-observer/3b28bd7c8441c3149f3068af08b050f03633ff3f0ba8e4266b35c6005e11aaed/observer.so notice-socket=/run/ambit-slurm-observer/s\n",
+        "stack_sha256": "21517da7ce455883c05b4b10dcd94995117a97bc84c996d4ab05e399bffe8e96",
+        "staged": {
+          "128-shared-default": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "128-shared-full": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55"
+        }
+      },
+      "driver_sha256": "909aa39e4a1dfee41e5aca2ec236189ef8827aa9bec5c096c9c8809e9731a6a1",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+        "name": "white-lion-node4"
+      },
+      "qualified_sensor_tags": [
+        "04383a0823c2e0f1",
+        "0e0c554f1cb2e843",
+        "11244476b92d8341",
+        "17abdf7aa47b3bb4",
+        "1e0aba40716fb82a",
+        "204667a42ca78824",
+        "27adc7bd03e081fe",
+        "2dc3a53ef10b2014",
+        "2dd3ab0690805d5e",
+        "3058da582d06f110",
+        "370bd67e6ee65714",
+        "3ac50d08196f83c6",
+        "3da1bb8214297a22",
+        "3ed91e5aacdfd6dc",
+        "42c0b8934c4d22fe",
+        "499da6a20ef386ab",
+        "4de5bd267700960e",
+        "4e41a9f1628259cf",
+        "512eb9037002c806",
+        "51cad5bc9479db41",
+        "539d4971ab7aae2d",
+        "56c32293f72f914f",
+        "681380acfde2db72",
+        "6cb24eb32ad17467",
+        "72f0bb5cd1803d5c",
+        "73dc7d6e40e0212b",
+        "75261f0bbf72d4d5",
+        "836967991868ba22",
+        "885b6e13f45d0a60",
+        "8e4e7f95efd9baac",
+        "94140e14b0165398",
+        "98828fe0d6c56151",
+        "a0e8873616d5f7bc",
+        "a2532147ec32feb9",
+        "a4331b93d3bc1065",
+        "a5381b3c771edd2a",
+        "a783fa36ff4ad157",
+        "a9c3ead174991d91",
+        "ad3f45973e13fc7d",
+        "b6abad3371e1087a",
+        "bcbe22232188a421",
+        "c531268a22092f2e",
+        "d5a9f65a54c72ec1",
+        "e0f672f8751e462e",
+        "fd3371e5d19bc7cd"
+      ],
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node4",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+          "vcpus": 8
+        },
+        "predecessor": "124785d869714702d4765b4a2ba29a3a2dc2fca9105ecd5f2e23ddb3336c90ee",
+        "releases": {
+          "128-shared-default": "d3e48c0aaf736d65d5deb93712bf3d5d49d78540961faf15cedb4d8edda8a31a",
+          "128-shared-full": "8e65b288c55f562801edf7e0b726d2618af881f02ae70d18f9d1f1b392aa534f"
+        }
+      }
+    },
+    "white-lion-node5": {
+      "before": {
+        "boot": "8f9f8d52-98c8-4e35-99d1-f09be23617ec",
+        "fixture": {
+          "frozen/manifest.json": "True",
+          "frozen/reference.json": "True",
+          "inputs": "True",
+          "venv/lib/python3.10/site-packages": "True"
+        },
+        "free": {
+          "/nfshome": 276043923456,
+          "/var/lib": 4646223872
+        },
+        "host": "white-lion-node5",
+        "prerequisites": {
+          "/etc/slurm/flexcluster-ambit.plugstack.conf": "172974f3b0cce5b73583e1fd44c76b0d03f4563637b763121ecaba5b56e5deec",
+          "/opt/ambit-workflow-script-qualification/qmpi-20261113-225448/workflow.sif": "a603452f44502f82bf92e295d137df8f8bfbab522f04c628c7fd3d32871f9cd4",
+          "/opt/flexcluster/ambit-egress/ambit-egress.so": "d100f1c049444dff80120dc668c895202372547e95ac49de1cb5ae35f824436f",
+          "/usr/bin/apptainer": "97c9235cd1e45a0eb673866431ce76dd7aa8ceb4f682e7b839d2929bebb843e2",
+          "/usr/local/bin/flexcluster-ambit-srun": "ab928952c130abe3c40e8b90163486df65e4f207e22694d4757d460cc8cb9ad4"
+        },
+        "previous_release": "15dbdf27162c7b44373f256b1dd8ddf2a066fb880d1bccba4bcc45d2c6ed5a4e",
+        "previous_runtime": "86f9e42fdb8ac1d552ab231f99673773ab6a204b65dfcf6d487a3c0acd0a6759",
+        "session_dirs": {
+          "/run/ambit-slurm-observer": false,
+          "/var/lib/ambit/observer-sessions": true
+        },
+        "stack": "optional /opt/ambit/slurm-observer/15dbdf27162c7b44373f256b1dd8ddf2a066fb880d1bccba4bcc45d2c6ed5a4e/observer.so notice-socket=/run/ambit-slurm-observer/s\n",
+        "stack_sha256": "387756330d6425ddf291047b9ac9e5afceda2599b4ecc63cc16f9d06b2736a88",
+        "staged": {
+          "128-shared-default": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "128-shared-full": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55"
+        }
+      },
+      "driver_sha256": "909aa39e4a1dfee41e5aca2ec236189ef8827aa9bec5c096c9c8809e9731a6a1",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+        "name": "white-lion-node5"
+      },
+      "qualified_sensor_tags": [
+        "04383a0823c2e0f1",
+        "0e0c554f1cb2e843",
+        "11244476b92d8341",
+        "17abdf7aa47b3bb4",
+        "1e0aba40716fb82a",
+        "204667a42ca78824",
+        "27adc7bd03e081fe",
+        "2dc3a53ef10b2014",
+        "2dd3ab0690805d5e",
+        "3058da582d06f110",
+        "370bd67e6ee65714",
+        "3ac50d08196f83c6",
+        "3da1bb8214297a22",
+        "3ed91e5aacdfd6dc",
+        "42c0b8934c4d22fe",
+        "499da6a20ef386ab",
+        "4de5bd267700960e",
+        "4e41a9f1628259cf",
+        "512eb9037002c806",
+        "51cad5bc9479db41",
+        "539d4971ab7aae2d",
+        "56c32293f72f914f",
+        "681380acfde2db72",
+        "6cb24eb32ad17467",
+        "72f0bb5cd1803d5c",
+        "73dc7d6e40e0212b",
+        "75261f0bbf72d4d5",
+        "836967991868ba22",
+        "885b6e13f45d0a60",
+        "8e4e7f95efd9baac",
+        "94140e14b0165398",
+        "98828fe0d6c56151",
+        "a0e8873616d5f7bc",
+        "a2532147ec32feb9",
+        "a4331b93d3bc1065",
+        "a5381b3c771edd2a",
+        "a783fa36ff4ad157",
+        "a9c3ead174991d91",
+        "ad3f45973e13fc7d",
+        "b6abad3371e1087a",
+        "bcbe22232188a421",
+        "c531268a22092f2e",
+        "d5a9f65a54c72ec1",
+        "e0f672f8751e462e",
+        "fd3371e5d19bc7cd"
+      ],
+      "staged": {
+        "artifacts": {
+          "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+          "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+          "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+          "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+          "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+          "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+          "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+          "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+          "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+          "observer.so": "2f497288118906c3616bbbf82693e5148c978a18106f5b42d0638a3829ae51f8",
+          "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+          "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+          "runtime.pyz": "10492c5fe163b1adea2a9e0a07e5bb05968601ba13ec4869dcc27d8ce31abf55",
+          "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+          "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+        },
+        "platform": {
+          "cpu_model": "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz",
+          "flavor": "compute-inhpc.xlarge",
+          "host": "white-lion-node5",
+          "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+          "kernel": "5.15.0-204-generic",
+          "server_id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+          "vcpus": 8
+        },
+        "predecessor": "5304ec99ed0aaf7d019319a3e5d13e3dc5029143740a940a93df11867bc908e5",
+        "releases": {
+          "128-shared-default": "ea4fb96f20e9a1eb92c452ac0374c80b4801d25140c48dbc76fb17ccaffd9430",
+          "128-shared-full": "cc12e114145d3a43caf3d2b56b1bfd150ace7c162a622d91f9773c178ef40ac2"
+        }
+      }
+    }
+  },
+  "preregistration_commit": "0bf64e16994aa16f4050c0aa7529a99489aab785"
+}
