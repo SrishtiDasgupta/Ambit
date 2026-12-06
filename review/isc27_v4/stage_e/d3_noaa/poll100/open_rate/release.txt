@@ -1,0 +1,50 @@
+
+PLAY [Hold node1 for the fixed 100 ms open-rate comparison] ********************
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  20:08:56 +0100 (0:00:00.007)       0:00:00.007 *******
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  20:08:56 +0100 (0:00:00.009)       0:00:00.016 *******
+skipping: [white-lion-login]
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  20:08:56 +0100 (0:00:00.006)       0:00:00.022 *******
+changed: [white-lion-login]
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  20:08:58 +0100 (0:00:01.897)       0:00:01.920 *******
+ok: [white-lion-login]
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  20:08:59 +0100 (0:00:00.526)       0:00:02.446 *******
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.debug] ***************************************************
+Sunday 06 December 2026  20:08:59 +0100 (0:00:00.034)       0:00:02.480 *******
+ok: [white-lion-login] => {
+    "state.stdout_lines": [
+        "No reservations in the system"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+TASKS RECAP ********************************************************************
+Sunday 06 December 2026  20:08:59 +0100 (0:00:00.012)       0:00:02.493 *******
+===============================================================================
+ansible.builtin.command ------------------------------------------------- 1.90s
+ansible.builtin.command ------------------------------------------------- 0.53s
+ansible.builtin.assert -------------------------------------------------- 0.03s
+ansible.builtin.debug --------------------------------------------------- 0.01s
+ansible.builtin.assert -------------------------------------------------- 0.01s
+ansible.builtin.command ------------------------------------------------- 0.01s

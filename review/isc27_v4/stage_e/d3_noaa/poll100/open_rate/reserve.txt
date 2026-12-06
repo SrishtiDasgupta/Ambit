@@ -1,0 +1,50 @@
+
+PLAY [Hold node1 for the fixed 100 ms open-rate comparison] ********************
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  19:59:02 +0100 (0:00:00.008)       0:00:00.008 *******
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  19:59:02 +0100 (0:00:00.013)       0:00:00.022 *******
+changed: [white-lion-login]
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  19:59:03 +0100 (0:00:00.634)       0:00:00.656 *******
+skipping: [white-lion-login]
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  19:59:03 +0100 (0:00:00.020)       0:00:00.677 *******
+ok: [white-lion-login]
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  19:59:03 +0100 (0:00:00.474)       0:00:01.152 *******
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.debug] ***************************************************
+Sunday 06 December 2026  19:59:03 +0100 (0:00:00.033)       0:00:01.185 *******
+ok: [white-lion-login] => {
+    "state.stdout_lines": [
+        "ReservationName=ambit-poll100-rate StartTime=2026-12-06T18:59:03 EndTime=2026-12-06T20:59:03 Duration=02:00:00 Nodes=white-lion-node1 NodeCnt=1 CoreCnt=8 Features=(null) PartitionName=(null) Flags=SPEC_NODES TRES=cpu=8 Users=user_srishti Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null) MaxStartDelay=(null)"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=5    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+TASKS RECAP ********************************************************************
+Sunday 06 December 2026  19:59:03 +0100 (0:00:00.010)       0:00:01.196 *******
+===============================================================================
+ansible.builtin.command ------------------------------------------------- 0.63s
+ansible.builtin.command ------------------------------------------------- 0.47s
+ansible.builtin.assert -------------------------------------------------- 0.03s
+ansible.builtin.command ------------------------------------------------- 0.02s
+ansible.builtin.assert -------------------------------------------------- 0.01s
+ansible.builtin.debug --------------------------------------------------- 0.01s
