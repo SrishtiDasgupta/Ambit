@@ -1,0 +1,3 @@
+# Keep native Ansible log padding in the evidence copies.
+evidence/*.log whitespace=-blank-at-eol
+network_extension/evidence/*.log whitespace=-blank-at-eol

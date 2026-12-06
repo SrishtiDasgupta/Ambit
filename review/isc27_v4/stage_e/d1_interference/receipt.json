@@ -1,0 +1,16 @@
+{
+  "arms": 240,
+  "files": {
+    "design.md": "cad58920b3bccedfe20e69ae8c80405702d0c3697f85a57c39f7b23674934548",
+    "e2_delivery.json": "0b5d8e60f62e640a961380c363962388f4f4c8c8cc349ce9aed5831c81be9dd7",
+    "e2_delivery.md": "b9d4235e4aaaa05719fc074432a2074948ac89ef2f8674bd3fa285da98336677",
+    "results.json": "1d4024eb6811603ee7b61090370e029ae516b9c09ac2486955f00ba6aee435de",
+    "summary.md": "d89b2e3929246208c14944491781cb1b894e4ae9db1a7f3cbf4fdeb92b303872"
+  },
+  "pairs": 120,
+  "raw_exports": {
+    "white-lion-node1.tar.gz": "fc5eb5052ddffc5c4973d2009bf1b14504b5174d314cbcbe46688efdc783d91e",
+    "white-lion-node2.tar.gz": "2972353a101410196e702c5801a25ac27bc9f391480dc37a4df29da056d1d198"
+  },
+  "series": "base"
+}

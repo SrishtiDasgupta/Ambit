@@ -127,7 +127,9 @@ def publish(directory, series="base"):
                                if values else "unavailable")
                 lines.append(f"| {host} | {threads} | {comparison} | {len(values)} | {description} |")
     errors = [f'{r["slot"]} ({r["error"]})' for r in runs if r["error"]]
-    lines += ["", f"Failed arms ({len(errors)})", "", *[f"- {error}" for error in errors]]
+    lines += ["", f"Failed arms ({len(errors)})"]
+    if errors:
+        lines += ["", *[f"- {error}" for error in errors]]
     result = dict(runs=runs, pairs=pairs, designs=designs)
     (destination / "summary.md").write_text("\n".join(lines)+"\n")
     (destination / "results.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
