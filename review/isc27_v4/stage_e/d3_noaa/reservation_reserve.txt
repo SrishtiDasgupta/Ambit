@@ -1,0 +1,63 @@
+
+PLAY [Hold only the three D3 compute nodes] ************************************
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  14:09:03 +0100 (0:00:00.004)       0:00:00.004 *******
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Require an idle Slurm queue before acquisition or release] ***************
+Sunday 06 December 2026  14:09:03 +0100 (0:00:00.009)       0:00:00.014 *******
+ok: [white-lion-login]
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  14:09:03 +0100 (0:00:00.571)       0:00:00.586 *******
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  14:09:03 +0100 (0:00:00.032)       0:00:00.619 *******
+changed: [white-lion-login]
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  14:09:04 +0100 (0:00:00.490)       0:00:01.110 *******
+skipping: [white-lion-login]
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  14:09:04 +0100 (0:00:00.024)       0:00:01.134 *******
+ok: [white-lion-login]
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  14:09:04 +0100 (0:00:00.504)       0:00:01.639 *******
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.debug] ***************************************************
+Sunday 06 December 2026  14:09:05 +0100 (0:00:00.037)       0:00:01.676 *******
+ok: [white-lion-login] => {
+    "state.stdout_lines": [
+        "ReservationName=ambit-e2-d3-20261206 StartTime=2026-12-06T13:09:04 EndTime=2026-12-06T20:09:04 Duration=07:00:00 Nodes=white-lion-node[1-3] NodeCnt=3 CoreCnt=24 Features=(null) PartitionName=(null) Flags=SPEC_NODES TRES=cpu=24 Users=user_srishti Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null) MaxStartDelay=(null)"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=7    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+TASKS RECAP ********************************************************************
+Sunday 06 December 2026  14:09:05 +0100 (0:00:00.012)       0:00:01.688 *******
+===============================================================================
+Require an idle Slurm queue before acquisition or release --------------- 0.57s
+ansible.builtin.command ------------------------------------------------- 0.50s
+ansible.builtin.command ------------------------------------------------- 0.49s
+ansible.builtin.assert -------------------------------------------------- 0.04s
+ansible.builtin.assert -------------------------------------------------- 0.03s
+ansible.builtin.command ------------------------------------------------- 0.02s
+ansible.builtin.debug --------------------------------------------------- 0.01s
+ansible.builtin.assert -------------------------------------------------- 0.01s
