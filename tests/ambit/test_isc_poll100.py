@@ -74,3 +74,21 @@ def test_perf_parser_preserves_unavailable_counts():
     assert got["raw_syscalls:sys_enter"]=={"count":42,"running_percent":100.0}
     assert got["syscalls:sys_enter_getpid"]["count"]==17
     assert got["page-faults"]["count"] is None
+
+
+def test_single_channel_closure_requires_clean_matching_archive():
+    from src.ambit.isc_d3d_campaign import selected_closure
+
+    health={"terminal":{"setup_ready":True,"stop_reason":"requested","budget_exceeded":False,
+                        "errors":[],"collector_failures":{},"collector_exit_codes":{"process":0},
+                        "capture_lifecycle_complete":False,
+                        "storage":{"errors":[],"archive_publication_complete_for_closed_streams":True,
+                                   "streams":{"process":{"status":"eof","pending_bytes":0,"stream_id":"a",
+                                                         "storage_terminal_sha256":"b"}},
+                                   "archive_terminal_receipts":{"process":{"stream_id":"a","terminal_sha256":"b"}},
+                                   "recording_readers":{"process":{"returncode":0,"forced":False}}}},
+            "channels":{"process":{"native_terminal":{"status":"stopped","ring_reservation_failures":0}}}}
+    assert selected_closure(health,{"process"})
+    assert not selected_closure(health,{"filesystem"})
+    health["terminal"]["storage"]["archive_terminal_receipts"]["process"]["terminal_sha256"]="different"
+    assert not selected_closure(health,{"process"})

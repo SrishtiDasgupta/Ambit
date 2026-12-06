@@ -46,6 +46,43 @@ def verify_sources(row):
                 raise ValueError(f"{host}: closed sources differ from the requested channels")
 
 
+def selected_closure(health,want):
+    """Check selected streams independently of the legacy filesystem presence test."""
+    terminal=health["terminal"]
+    storage=terminal["storage"]
+    streams=storage["streams"]
+    receipts=storage["archive_terminal_receipts"]
+    readers=storage["recording_readers"]
+    channels=health["channels"]
+    if (terminal["setup_ready"] is not True or terminal["stop_reason"]!="requested" or terminal["budget_exceeded"]
+            or terminal["errors"] or terminal["collector_failures"]
+            or terminal["collector_exit_codes"]!=dict.fromkeys(want,0) or storage["errors"]
+            or storage["archive_publication_complete_for_closed_streams"] is not True
+            or not set(streams)==set(receipts)==set(readers)==set(channels)==want):
+        return False
+    if "filesystem" in want and not terminal["capture_lifecycle_complete"]:
+        return False
+    for role in want:
+        stream,receipt,reader=(group[role] for group in (streams,receipts,readers))
+        raw=channels[role]["native_terminal"]
+        if (reader["returncode"]!=0 or reader["forced"] or stream["status"]!="eof" or stream["pending_bytes"]
+                or receipt["stream_id"]!=stream["stream_id"] or receipt["terminal_sha256"]!=stream["storage_terminal_sha256"]
+                or not raw or raw.get("disposition",raw.get("status")) not in ("clean","stopped")
+                or raw.get("ring_reservation_failures")!=0):
+            return False
+    return True
+
+
+def verify_qualification(row):
+    verify_sources(row)
+    ordinary=row["ordinary"]
+    if (not ordinary.get("science",{}).get("passed") or allocation(ordinary)!=[NODE] or
+            len(row.get("ranks",[]))!=2 or not all(r.get("matched_export") for r in row["ranks"]) or
+            row["diagnostics"] or any(not selected_closure(h,expected_sources(row["mode"]))
+                                      for h in row.get("health",{}).values())):
+        raise ValueError(f'{row["slot"]}: source or science qualification failed')
+
+
 def perform(variant,block,member,mode,manifest,*,qualification=False,diagnostic=False):
     key=f'{variant}-{block}{member}'
     slot=("pilot" if qualification else "arm")+f"-d3d-{key}"
@@ -82,48 +119,52 @@ def perform(variant,block,member,mode,manifest,*,qualification=False,diagnostic=
     write(WORK/f"{slot}.json",row)
     verify_sources(row)
     if qualification:
-        ordinary=row["ordinary"]
-        if (not ordinary.get("science",{}).get("passed") or allocation(ordinary)!=[NODE] or
-                len(row.get("ranks",[]))!=2 or not all(r.get("matched_export") for r in row["ranks"]) or
-                row["diagnostics"] or any(not h["terminal"]["capture_lifecycle_complete"]
-                                          for h in row.get("health",{}).values())):
-            raise ValueError(f"{slot}: source or science qualification failed")
+        verify_qualification(row)
     print(slot,mode,row["ordinary"].get("job"),row["ordinary"].get("science",row["ordinary"].get("error")),flush=True)
     return row
 
 
-def run():
+def run(resume=False):
     manifest=json.loads((d3.DEST/"frozen.json").read_bytes())["manifest_sha256"]
-    if any(WORK.glob("*.intent.json")) or not (WORK/"syscalls-check.json").exists():
-        raise ValueError("fresh unsubmitted slots and the syscall control are required")
+    intents={p.name for p in WORK.glob("*.intent.json")}
+    retained={"pilot-d3d-syscall.intent.json","pilot-d3d-proc-00.intent.json"} if resume else set()
+    if intents!=retained or not (WORK/"syscalls-check.json").exists():
+        raise ValueError("unexpected submitted slots or missing syscall control")
+    seed=SEED+"2" if resume else SEED
+    label="d3d-r2" if resume else "d3d"
     frozen=json.loads((DEST/"frozen.json").read_bytes())
     if frozen["arms"]!=[list(row) for row in schedule()] or frozen["units_per_rank"]!=d3.UNITS:
         raise ValueError("schedule differs from design")
     d3.e2.specs()
-    d3.e2.play("capture",dict(action="stage",session=SEED,mode="default",label="d3d-stage"),"d3d-stage",d3.HOSTS)
+    d3.e2.play("capture",dict(action="stage",session=seed,mode="default",label=label+"-stage"),label+"-stage",d3.HOSTS)
     d3.reservation("reserve",WORK,minutes=600)
     selected=False
     try:
-        states,_=d3.observe("anchor-state",SEED,"default","d3d-anchor-before")
+        states,_=d3.observe("anchor-state",seed,"default",label+"-anchor-before")
         if {s["state"] for s in states.values()}!={"original"}:
             raise ValueError("unexpected pre-D3d stack")
         selected=True
-        d3.observe("start",SEED,"default","d3d-anchor-start")
-        d3.observe("stop",SEED,"default","d3d-anchor-idle")
-        diagnostic=perform("syscall",0,0,"off",manifest,qualification=True,diagnostic=True)
+        d3.observe("start",seed,"default",label+"-anchor-start")
+        d3.observe("stop",seed,"default",label+"-anchor-idle")
+        if resume:
+            diagnostic=json.loads((WORK/"pilot-d3d-syscall.json").read_bytes())
+            verify_qualification(diagnostic)
+            verify_qualification(json.loads((WORK/"pilot-d3d-proc-00.json").read_bytes()))
+        else:
+            diagnostic=perform("syscall",0,0,"off",manifest,qualification=True,diagnostic=True)
         syscalls=json.loads((WORK/"syscalls-measure.json").read_bytes())
         if ([r["rank"] for r in syscalls["ranks"]]!=[0,1] or
                 {r["job"] for r in syscalls["ranks"]}!={diagnostic["ordinary"]["job"]}):
             raise ValueError("diagnostic syscall ranks do not belong to the admitted NOAA job")
-        for mode in VARIANTS:
+        for mode in (VARIANTS[1:] if resume else VARIANTS):
             perform(mode,0,0,mode,manifest,qualification=True)
         for case in schedule():
             perform(*case,manifest)
     finally:
         try:
             if selected:
-                d3.observe("rollback",SEED,"default","d3d-anchor-restore")
-                d3.observe("baseline",SEED,"default","d3d-anchor-verified")
+                d3.observe("rollback",seed,"default",label+"-anchor-restore")
+                d3.observe("baseline",seed,"default",label+"-anchor-verified")
         finally:
             d3.reservation("release",WORK)
 
@@ -143,7 +184,8 @@ def publish():
         record=dict(slot=slot,comparison=variant,mode=mode,block=block,member=member,job=ordinary["job"],
                     enabled_sources=sorted(expected_sources(mode)),error=ordinary.get("error"),
                     phase_seconds=ordinary["science"]["body_ns"]/1e9 if verified else None,
-                    closure={h:r["terminal"]["capture_lifecycle_complete"] for h,r in row.get("health",{}).items()},
+                    closure={h:selected_closure(r,expected_sources(mode)) for h,r in row.get("health",{}).items()},
+                    native_capture_lifecycle={h:r["terminal"]["capture_lifecycle_complete"] for h,r in row.get("health",{}).items()},
                     ranks=row.get("ranks"),collector_cpu_seconds={},steal={},diagnostics=row["diagnostics"])
         for host in d3.HOSTS:
             before,after=(row[k].get(host,{}) for k in ("before","after"))
@@ -191,4 +233,4 @@ def publish():
 
 if __name__=="__main__":
     import sys
-    {"run":run,"publish":publish}[sys.argv[1]]()
+    {"run":run,"resume":lambda:run(resume=True),"publish":publish}[sys.argv[1]]()
