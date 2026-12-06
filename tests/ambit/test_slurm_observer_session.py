@@ -422,3 +422,15 @@ def test_retained_continuous_diagnostic_uses_storage_metadata_not_removed_raw_fi
     namespace['report']['capture_terminal']['storage']['streams'].clear()
     with pytest.raises(KeyError):
         namespace['last_record']()
+
+
+def test_poll100_changes_capture_owner_only(monkeypatch):
+    checked = []
+    monkeypatch.setattr(driver, "safe_read", lambda path: checked.append(path.name))
+    baseline = driver.session_plan("obs-live-e2-baseline", release())
+    tuned = driver.session_plan("obs-live-e2-p100-check", release())
+    assert checked == ["isc_poll100.py", "poll100.so"]
+    assert tuned["storage_prefix"] == baseline["commands"]["capture"][:6]
+    assert tuned["commands"]["capture"][4].endswith("isc_poll100.py")
+    assert tuned["commands"]["capture"][5] == baseline["commands"]["capture"][5]
+    assert tuned["commands"]["capture"][6] == "--profile"

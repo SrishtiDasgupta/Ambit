@@ -91,6 +91,8 @@ def session_plan(session_id: str, release: dict) -> dict:
     result = dict(session_id=session_id, release_id=release_id, root=str(root), commands=commands,
         units=units, unit_names={role: 'ambit-' + session_id + '-' + role + '.service' for role in units},
         candidate=release['plugstack'], stop_timeout_seconds=stop_grace, scientific_measurement=False)
+    if session_id.startswith('obs-live-e2-p100-'):
+        result['storage_prefix'] = prefix
     if release['capture_profile']['schema_version'] == 'ambit.slurm-observer-capture-profile/v0.4':
         result['setup_timeout_seconds'] = 12 * release['capture_profile']['readiness_timeout_seconds'] + 30
     return result
@@ -282,10 +284,11 @@ def verify_storage_ready(plan: dict, release: dict, binding: dict, checkpoint: d
     actors += [(actor, 'src.ambit.observer_delivery_worker', root / 'storage-delivery-configuration.json')
         for actor in checkpoint['delivery_workers']]
     seen = set(binding['collector_pids'].values()) | {owner}
+    storage_prefix = plan.get('storage_prefix', plan['commands']['capture'][:6])
     for actor, module, configuration in actors:
         pid, argv = actor['pid'], actor['command']
         if (type(pid) is not int or pid <= 1 or pid in seen or not isinstance(argv, list)
-                or argv[:6] != plan['commands']['capture'][:6] or argv[6:7] != [module]):
+                or argv[:6] != storage_prefix or argv[6:7] != [module]):
             raise ValueError('invalid storage actor identity or command')
         seen.add(pid)
         tail = argv[7:]

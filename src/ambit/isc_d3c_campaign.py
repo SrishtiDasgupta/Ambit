@@ -14,7 +14,7 @@ from .isc_perf_p3b import steal
 DEST=d3.DEST/"poll100"
 WORK=Path("temp/isc-d3c")
 NODE="white-lion-node2"
-SEED="obs-live-e2-p100-d3c-anchor"
+SEED="obs-live-e2-p100-d3c-r2"
 MODES=("off","default","default","off")
 
 
@@ -38,18 +38,18 @@ def run():
     if any(WORK.glob("*.intent.json")):
         raise ValueError("D3c slots already used")
     d3.e2.specs()
-    d3.e2.play("capture",dict(action="stage",session=SEED,mode="default",label="d3c-stage"),"d3c-stage",d3.HOSTS)
+    d3.e2.play("capture",dict(action="stage",session=SEED,mode="default",label="d3c-r2-stage"),"d3c-r2-stage",d3.HOSTS)
     d3.reservation("reserve",WORK)
     selected=False
     def measure(case, qualification=False):
         return d3.measure(*case,frozen["manifest_sha256"],qualification=qualification,poll100=True,work=WORK)
     try:
-        states,_=d3.observe("anchor-state",SEED,"default","d3c-anchor-before")
+        states,_=d3.observe("anchor-state",SEED,"default","d3c-r2-anchor-before")
         if {s["state"] for s in states.values()}!={"original"}:
             raise ValueError("unexpected pre-D3c stack")
         selected=True
-        d3.observe("start",SEED,"default","d3c-anchor-start")
-        d3.observe("stop",SEED,"default","d3c-anchor-idle")
+        d3.observe("start",SEED,"default","d3c-r2-anchor-start")
+        d3.observe("stop",SEED,"default","d3c-r2-anchor-idle")
         for i,mode in enumerate(("off","default")):
             row=measure((NODE,0,i,mode),qualification=True)
             d3.verify_control(row)
@@ -60,8 +60,8 @@ def run():
     finally:
         try:
             if selected:
-                d3.observe("rollback",SEED,"default","d3c-anchor-restore")
-                d3.observe("baseline",SEED,"default","d3c-anchor-verified")
+                d3.observe("rollback",SEED,"default","d3c-r2-anchor-restore")
+                d3.observe("baseline",SEED,"default","d3c-r2-anchor-verified")
         finally:
             d3.reservation("release",WORK)
 
