@@ -63,9 +63,9 @@ def observe(action, session, mode, label, strict=True):
     return e2.observe(action,session,mode,label,strict=strict,hosts=HOSTS)
 
 
-def reservation(action, work=WORK):
+def reservation(action, work=WORK, minutes=420):
     with (work/f"reservation-{action}.log").open("xb") as log:
-        proc=e2.subprocess.run([e2.WRAPPER,"deploy/ansible/isc_d3_reservation.yml","-e",f"d3_action={action}"],
+        proc=e2.subprocess.run([e2.WRAPPER,"deploy/ansible/isc_d3_reservation.yml","-e",f"d3_action={action}", "-e", f"d3_minutes={minutes}"],
                               env=dict(e2.os.environ,AMBIT_ANSIBLE_LIMIT=HOSTS[0]),
                               stdout=log,stderr=e2.subprocess.STDOUT)
     if proc.returncode:

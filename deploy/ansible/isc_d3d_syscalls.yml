@@ -1,0 +1,24 @@
+---
+- name: Count only the two D3d rank processes on node2
+  hosts: compute
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node2']
+          - d3d_action in ['check','measure']
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, -c,
+               '{{ lookup("file", playbook_dir + "/../../src/ambit/isc_d3d_syscalls.py", rstrip=false) }}',
+               '{{ d3d_action }}']
+        expand_argument_vars: false
+      register: result
+      async: 1100
+      poll: 4
+    - ansible.builtin.copy:
+        content: '{{ result.stdout | from_json | to_nice_json }}'
+        dest: '{{ playbook_dir }}/../../temp/isc-d3d/syscalls-{{ d3d_action }}.json'
+        mode: '0600'
+      become: false
+      delegate_to: localhost

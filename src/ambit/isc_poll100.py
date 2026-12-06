@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -11,6 +12,29 @@ TOOLS = Path(__file__).resolve().parent
 ADAPTER = TOOLS / "poll100.so"
 ROLES = ("process_collector", "successful_exec_collector", "filesystem_collector",
          "network_dns_collector", "network_connect_shutdown_collector", "network_lifecycle_transfer_collector")
+
+
+SINGLE_CHANNELS = {
+    "proc": "process", "exec": "success", "fs": "filesystem",
+    "conn": "network-connect", "dns": "network-dns",
+}
+
+
+def source_override(session):
+    match = re.fullmatch(r"obs-live-e2-p100-d3d-(proc|exec|fs|conn|dns)-(?:q[0-9]+|m[0-9]+)", session)
+    return SINGLE_CHANNELS[match[1]] if match else None
+
+
+def select_capture(capture, session):
+    channel = source_override(session)
+    if channel is None:
+        return
+    selection = f"d3d-only-{channel}-v1"
+    capture._SELECTED_CHANNELS[selection] = (channel,)
+    original = capture.run_passive_node_capture
+    def run(profile, *args, **kwargs):
+        return original(dict(profile, source_selection=selection), *args, **kwargs)
+    capture.run_passive_node_capture = run
 
 
 def collector_launch(command, role, env, adapter):
@@ -64,6 +88,7 @@ if __name__ == "__main__":
     from src.ambit import slurm_observer_capture as capture
     profile_path = Path(sys.argv[sys.argv.index("--profile")+1])
     profile = json.loads(profile_path.read_bytes())
+    select_capture(capture, sys.argv[sys.argv.index("--session-id")+1])
     original = wrap(capture, profile)
     try:
         raise SystemExit(capture.main(sys.argv[1:]))

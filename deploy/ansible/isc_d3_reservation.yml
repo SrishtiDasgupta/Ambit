@@ -8,6 +8,7 @@
         that:
           - ansible_play_hosts_all == ['white-lion-login']
           - d3_action in ['reserve','verify','release']
+          - d3_minutes | default(420) | int > 0
     - name: Require an idle Slurm queue before acquisition or release
       ansible.builtin.command:
         argv: [/usr/bin/squeue, --noheader]
@@ -19,7 +20,8 @@
       when: d3_action != 'verify'
     - ansible.builtin.command:
         argv: [/usr/bin/scontrol, create, reservation, ReservationName=ambit-e2-d3-20261206,
-               'Nodes=white-lion-node[1-3]', Users=user_srishti, StartTime=now, Duration=420]
+               'Nodes=white-lion-node[1-3]', Users=user_srishti, StartTime=now,
+               'Duration={{ d3_minutes | default(420) | int }}']
       when: d3_action == 'reserve'
     - ansible.builtin.command:
         argv: [/usr/bin/scontrol, delete, ReservationName=ambit-e2-d3-20261206]

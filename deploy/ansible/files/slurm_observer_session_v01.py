@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import pwd
 import re
+import runpy
 import stat
 import subprocess
 import sys
@@ -93,6 +94,9 @@ def session_plan(session_id: str, release: dict) -> dict:
         candidate=release['plugstack'], stop_timeout_seconds=stop_grace, scientific_measurement=False)
     if session_id.startswith('obs-live-e2-p100-'):
         result['storage_prefix'] = prefix
+        channel = runpy.run_path(str(adapter_root/'isc_poll100.py'))['source_override'](session_id)
+        if channel is not None:
+            result['only_source'] = channel
     if release['capture_profile']['schema_version'] == 'ambit.slurm-observer-capture-profile/v0.4':
         result['setup_timeout_seconds'] = 12 * release['capture_profile']['readiness_timeout_seconds'] + 30
     return result
@@ -212,6 +216,10 @@ def check_ready(plan: dict, release: dict) -> dict:
     if 'source_selection' in release['capture_profile']:
         from src.ambit.slurm_observer_capture import capture_channels
         channels = capture_channels(release['capture_profile'])
+    if (channel := plan.get('only_source')) is not None:
+        if channel not in channels:
+            raise ValueError('single source is outside the pinned release')
+        channels = (channel,)
     roles = {channel: all_roles[channel] for channel in channels}
     if (binding['session_id'] != plan['session_id'] or binding['source_host'] != os.uname().nodename
             or binding['boot_id'] != Path('/proc/sys/kernel/random/boot_id').read_text().strip()
@@ -269,6 +277,8 @@ def check_ready(plan: dict, release: dict) -> dict:
 def verify_storage_ready(plan: dict, release: dict, binding: dict, checkpoint: dict, owner: int) -> None:
     """Recheck only owned observer actors, never a Slurm job or workflow."""
     profile = release['capture_profile']
+    if (channel := plan.get('only_source')) is not None:
+        profile = dict(profile, source_selection=f'd3d-only-{channel}-v1')
     if (checkpoint.get('schema_version') != 'ambit.slurm-observer-capture-ready/v0.1'
             or binding.get('schema_version') != 'ambit.slurm-observer-capture-session/v0.4'
             or checkpoint.get('capture_owner_pid') != owner
