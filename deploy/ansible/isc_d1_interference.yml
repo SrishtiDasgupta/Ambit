@@ -1,0 +1,85 @@
+---
+- name: Reserve the two D1 guests and run the fixed diagnosis
+  hosts: login:compute
+  become: true
+  gather_facts: false
+  vars:
+    reservation_name: ambit-d1-20261206
+    attempt: '{{ d1_attempt }}'
+    work: '/var/tmp/ambit-isc-d1-{{ attempt }}'
+    local: '{{ playbook_dir }}/../../temp/isc-d1'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2']
+          - attempt is match('^[a-z0-9]{1,12}$')
+          - d1_action in ['reserve','qualify','measure','release']
+    - name: Acquire the named two-node reservation
+      when: d1_action == 'reserve' and inventory_hostname == 'white-lion-login'
+      ansible.builtin.command:
+        argv: [/usr/bin/scontrol, create, reservation, 'ReservationName={{ reservation_name }}',
+               'Users=user_srishti', 'Nodes=white-lion-node[1-2]', StartTime=now, Duration=720]
+    - name: Read back the live reservation
+      when: d1_action != 'release' and inventory_hostname == 'white-lion-login'
+      ansible.builtin.command:
+        argv: [/usr/bin/scontrol, show, reservation, '{{ reservation_name }}', --oneliner]
+      register: reservation
+      changed_when: false
+    - ansible.builtin.debug:
+        var: reservation.stdout
+      when: reservation.stdout is defined
+    - name: Set up and execute the isolated diagnostic
+      when: d1_action in ['qualify','measure'] and inventory_hostname != 'white-lion-login'
+      block:
+        - ansible.builtin.command:
+            argv: [/usr/bin/mkdir, -m, '0755', '{{ work }}']
+        - ansible.builtin.copy:
+            src: '../../src/ambit/{{ item }}'
+            dest: '{{ work }}/{{ item }}'
+            mode: '0444'
+          loop:
+            - isc_d1_site.py
+            - isc_d1_loop.c
+            - isc_d1_collector.c
+            - isc_perf_bpf.c
+            - isc_perf_probe.py
+        - ansible.builtin.copy:
+            src: '{{ local }}/../isc-e2/host-spec/{{ inventory_hostname }}.json'
+            dest: '{{ work }}/site.json'
+            mode: '0400'
+        - name: Build and freeze the CPU loop and diagnostic adapter
+          ansible.builtin.shell: |
+            set -eu
+            cc -std=gnu11 -O2 -Wall -Wextra -Werror -pthread isc_d1_loop.c -o loop
+            cc -std=gnu11 -O2 -Wall -Wextra -Werror -shared -fPIC isc_d1_collector.c -o collector.so -ldl -lbpf
+            cc -std=gnu11 -O2 -Wall -Wextra -Werror isc_perf_bpf.c -o inventory -lbpf
+            objdump -d loop > loop.asm
+            sha256sum loop collector.so inventory > binaries.sha256
+          args:
+            chdir: '{{ work }}'
+        - name: Run D1 and retain all assigned outcomes
+          throttle: 1
+          ansible.builtin.shell: |
+            exec /usr/bin/python3.10 -I -S -B isc_d1_site.py {{ 'qualify' if d1_action == 'qualify' else '' }} > run.log 2>&1
+          args:
+            chdir: '{{ work }}'
+          async: 21600
+          poll: 15
+          register: run
+          failed_when: false
+        - name: Package diagnostic records and binaries manifest
+          ansible.builtin.shell: |
+            set -eu
+            tar -czf export.tar.gz run.log binaries.sha256 loop.asm $(find results -name arm.json -o -name design.json)
+          args:
+            chdir: '{{ work }}'
+        - ansible.builtin.fetch:
+            src: '{{ work }}/export.tar.gz'
+            dest: '{{ local }}/{{ attempt }}/{{ inventory_hostname }}.tar.gz'
+            flat: true
+        - ansible.builtin.assert:
+            that: run.rc | default(1) == 0
+    - name: Release only the named D1 reservation
+      when: d1_action == 'release' and inventory_hostname == 'white-lion-login'
+      ansible.builtin.command:
+        argv: [/usr/bin/scontrol, delete, 'ReservationName={{ reservation_name }}']
