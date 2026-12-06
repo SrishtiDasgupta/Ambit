@@ -1,0 +1,25 @@
+{
+  "arms": 12,
+  "files": {
+    "design.md": "907b3de17c6c4b650b633bc00df38b90f8885ae256d1207c79a2b42ecde4e151",
+    "reservation_release.txt": "290e35f6740619e9fd4b40dcd0efadd848d86e1e217c52c5765cf59092a1561f",
+    "reservation_reserve.txt": "ffdedf51745333566d0b11e1988ba82330ab098bbbe36de61113f7003c1cd608",
+    "results.json": "155e9dcec747c085cf4d509794fb6f1c0fe1111e263d1dd692a872f49a01d16b",
+    "runs/arm-d3c-2-0-0.json.gz": "fb12ae2ed32a330d18e9b7ad1f9d31c1d9eba1cd0eff4d37c66e3f402a5a1413",
+    "runs/arm-d3c-2-0-1.json.gz": "e9efe9d3b606ff16fa51971fce852c26c365f74a6da5be8f8e13cb546937b179",
+    "runs/arm-d3c-2-0-2.json.gz": "96084b6db0abf463302a20bebc983935b4f89b93a70dfa82b1acdfcd925a71cf",
+    "runs/arm-d3c-2-0-3.json.gz": "c4a21f25b8811101c89bee15530a6ee6796af57099275893f52ddf1345575072",
+    "runs/arm-d3c-2-1-0.json.gz": "e1aaa00cdfcde7c3a82a1e63bb671910eadfb6568021cf04f1df2f0a032cab9d",
+    "runs/arm-d3c-2-1-1.json.gz": "d8f95872339426c1a17ac7f627851e299d171141adcc6696342896a07ba7aa17",
+    "runs/arm-d3c-2-1-2.json.gz": "e5c5b0868dd1409b9c240e34dc35cdbca03d00efb153a268b6bce03dcbf90bf5",
+    "runs/arm-d3c-2-1-3.json.gz": "9ec8be174fe4e93a70341379c9da7f409d79fb6b46c96079c91d4f702d7579cd",
+    "runs/arm-d3c-2-2-0.json.gz": "8fc00d314d995d0464bc94b87a213e5260abecad5e8795baa8a412067ea4a1dc",
+    "runs/arm-d3c-2-2-1.json.gz": "b8d6f9e131525c05821e742ad093416810d482ffdd1f003220306ae1d99d092c",
+    "runs/arm-d3c-2-2-2.json.gz": "7ce2c0be1fc41b3420c837c7aaf5ed1c1bc5720ce9ce6b8a9596a5a75f317ce3",
+    "runs/arm-d3c-2-2-3.json.gz": "5fc484192abc9e6c6fa66f07c3e0748a671908374244d26b18f6186ab8a6deeb",
+    "runs/pilot-d3c-2-0-0.json.gz": "be9120e5c52ff2a16cd9e556ca0b9752991ddcccc2195f2da935a90eea721283",
+    "runs/pilot-d3c-2-0-1.json.gz": "4dd2fb6bde97395cfc2b6f372ca5d414e1ab13f7dfda9248f4e9e2e35a55a49f",
+    "summary.md": "631996bc23bd02b5183e8b7a3ac06f0e38645524d3c2a35be9f32ec354cb519a"
+  },
+  "pairs": 6
+}

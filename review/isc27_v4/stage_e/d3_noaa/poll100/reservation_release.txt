@@ -1,0 +1,63 @@
+
+PLAY [Hold only the three D3 compute nodes] ************************************
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  19:58:46 +0100 (0:00:00.006)       0:00:00.006 *******
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Require an idle Slurm queue before acquisition or release] ***************
+Sunday 06 December 2026  19:58:46 +0100 (0:00:00.009)       0:00:00.016 *******
+ok: [white-lion-login]
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  19:58:47 +0100 (0:00:00.609)       0:00:00.625 *******
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  19:58:47 +0100 (0:00:00.023)       0:00:00.649 *******
+skipping: [white-lion-login]
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  19:58:47 +0100 (0:00:00.007)       0:00:00.656 *******
+changed: [white-lion-login]
+
+TASK [ansible.builtin.command] *************************************************
+Sunday 06 December 2026  19:58:47 +0100 (0:00:00.485)       0:00:01.142 *******
+ok: [white-lion-login]
+
+TASK [ansible.builtin.assert] **************************************************
+Sunday 06 December 2026  19:58:48 +0100 (0:00:00.516)       0:00:01.659 *******
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.debug] ***************************************************
+Sunday 06 December 2026  19:58:48 +0100 (0:00:00.034)       0:00:01.693 *******
+ok: [white-lion-login] => {
+    "state.stdout_lines": [
+        "No reservations in the system"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=7    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+
+TASKS RECAP ********************************************************************
+Sunday 06 December 2026  19:58:48 +0100 (0:00:00.011)       0:00:01.704 *******
+===============================================================================
+Require an idle Slurm queue before acquisition or release --------------- 0.61s
+ansible.builtin.command ------------------------------------------------- 0.52s
+ansible.builtin.command ------------------------------------------------- 0.49s
+ansible.builtin.assert -------------------------------------------------- 0.03s
+ansible.builtin.assert -------------------------------------------------- 0.02s
+ansible.builtin.debug --------------------------------------------------- 0.01s
+ansible.builtin.assert -------------------------------------------------- 0.01s
+ansible.builtin.command ------------------------------------------------- 0.01s
