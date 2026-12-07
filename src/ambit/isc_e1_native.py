@@ -34,42 +34,70 @@ def bindings(streams: Iterable[bytes], scheduler_rows: list[dict]) -> list[dict]
         hosts.add(context.source_host)
         if context.schema_version != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1 or terminal.status.value != "stopped":
             incomplete.append(context.source_host)
-        executions = {(event.tgid, event.boot_ns): event
-                      for event in records if isinstance(event, TrustedSuccessfulExecObservation)}
-        for output in records:
-            if isinstance(output, TrustedSbatchStdout):
-                job = parse_job_id(output.prefix, output.bytes_written)
-                if job:
-                    by_job.setdefault(job, []).append((context, executions[output.tgid, output.exec_boot_ns], output))
-    out = []
-    for scheduler in scheduler_rows:
-        job = scheduler["job"]
-        candidates = by_job.get(job, [])
-        row = dict(job=job, candidates=[dict(host=ctx.source_host, sequence=event.sequence)
-                                      for ctx, event, _ in candidates], disagreements=[],
-                   incomplete_hosts=sorted(incomplete))
-        if len(candidates) != 1:
-            row.update(verdict="ambiguous" if candidates else "unresolved",
-                       reason="multiple native prints of the job ID" if candidates else "no native print of the job ID")
-        else:
-            context, event, output = candidates[0]
-            args = argv_fields(tuple(item.decode("utf-8", "surrogateescape") for item in event.observed_argv)
-                               if event.observed_argv is not None else None)
-            expected = dict(host=context.source_host, alloc_sid=event.session_id, uid=event.uid)
-            if args is not None:
-                expected.update(args)
+        for job, witness in submission_witnesses(records):
+            by_job.setdefault(job, []).append(witness)
+    return [binding_for(scheduler, by_job.get(scheduler["job"], []), incomplete)
+            for scheduler in scheduler_rows]
+
+
+def submission_witnesses(records: Iterable):
+    """Match bounded stdout to its exact qualified sbatch exec."""
+    context = None
+    executions = {}
+    outputs = []
+    for record in records:
+        if isinstance(record, TrustedSuccessfulExecContext):
+            if context is not None or record.schema_version != TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1:
+                return
+            context = record
+        elif isinstance(record, (TrustedSuccessfulExecObservation, TrustedSbatchStdout)):
+            if (context is None or record.producer_instance_id != context.producer_instance_id
+                    or record.schema_version != context.schema_version):
+                raise ValueError("submission record disagrees with its native stream context")
+            if isinstance(record, TrustedSuccessfulExecObservation):
+                if record.filename == b"/usr/bin/sbatch" and not record.filename_truncated:
+                    key = record.tgid, record.boot_ns
+                    if key in executions:
+                        raise ValueError("duplicate site sbatch exec identity")
+                    executions[key] = record
             else:
-                row["disagreements"].append("exec arguments unavailable")
-            row["disagreements"].extend(key for key, value in expected.items() if scheduler.get(key) != value)
-            when = scheduler.get("submit_ns")
-            if (event.realtime_min_ns is None or when is None or event.realtime_min_ns >= when + NANOSECOND
-                    or event.realtime_max_ns + SUBMIT_DELAY_LIMIT_NS < when):
-                row["disagreements"].append("submit_ns")
-            verdict = "disagreement" if row["disagreements"] else "unresolved" if incomplete else "unique"
-            row.update(verdict=verdict, native_host=context.source_host, native_session_id=event.session_id,
-                       native_session_pid_namespace_inode=event.session_pid_namespace_inode,
-                       exec_boot_ns=event.boot_ns,
-                       native_exec_sequence=event.sequence, native_pid=event.tgid, native_boot_id=context.boot_id,
-                       write_boot_ns=output.boot_ns)
-        out.append(row)
-    return out
+                outputs.append(record)
+    for output in outputs:
+        job = parse_job_id(output.prefix, output.bytes_written)
+        event = executions.get((output.tgid, output.exec_boot_ns))
+        if job and event is not None:
+            yield job, (context, event, output)
+
+
+def binding_for(scheduler: dict, candidates: list, incomplete: Iterable[str] = (), *, allow_wait: bool = False) -> dict:
+    job = scheduler["job"]
+    row = dict(job=job, candidates=[dict(host=ctx.source_host, sequence=event.sequence)
+                                  for ctx, event, _ in candidates], disagreements=[],
+               incomplete_hosts=sorted(incomplete))
+    if len(candidates) != 1:
+        row.update(verdict="ambiguous" if candidates else "unresolved",
+                   reason="multiple native prints of the job ID" if candidates else "no native print of the job ID")
+    else:
+        context, event, output = candidates[0]
+        argv = event.observed_argv
+        if allow_wait and argv is not None and argv.count(b"--wait") == 1 and b"--wait" in argv[1:-1]:
+            argv = tuple(argument for argument in argv if argument != b"--wait")
+        args = argv_fields(tuple(item.decode("utf-8", "surrogateescape") for item in argv)
+                           if argv is not None else None)
+        expected = dict(host=context.source_host, alloc_sid=event.session_id, uid=event.uid)
+        if args is not None:
+            expected.update(args)
+        else:
+            row["disagreements"].append("exec arguments unavailable")
+        row["disagreements"].extend(key for key, value in expected.items() if scheduler.get(key) != value)
+        when = scheduler.get("submit_ns")
+        if (event.realtime_min_ns is None or when is None or event.realtime_min_ns >= when + NANOSECOND
+                or event.realtime_max_ns + SUBMIT_DELAY_LIMIT_NS < when):
+            row["disagreements"].append("submit_ns")
+        verdict = "disagreement" if row["disagreements"] else "unresolved" if incomplete else "unique"
+        row.update(verdict=verdict, native_host=context.source_host, native_session_id=event.session_id,
+                   native_session_pid_namespace_inode=event.session_pid_namespace_inode,
+                   exec_boot_ns=event.boot_ns,
+                   native_exec_sequence=event.sequence, native_pid=event.tgid, native_boot_id=context.boot_id,
+                   write_boot_ns=output.boot_ns)
+    return row

@@ -1,0 +1,80 @@
+---
+- name: Stage and run the fixed scoped E1 controls
+  hosts: white-lion-login:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    run: ambit-worker-profiles-isc-e1-scoped-01
+    work: '/var/tmp/{{ run }}'
+    home_run: '/nfshome/user_srishti/{{ run }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/contain'
+    smoke: '{{ playbook_dir }}/../../temp/isc-scope/smoke'
+    sources: '{{ playbook_dir }}/../../src/ambit'
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all | sort == ['white-lion-login', 'white-lion-node4']
+    - ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0755', '{{ work }}']
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ work }}/{{ item.name }}'
+        mode: '0400'
+      loop:
+        - {src: '{{ sources }}/isc_scope_e1_live.py', name: live.py}
+        - {src: '{{ sources }}/isc_poll100.py', name: isc_poll100.py}
+        - {src: '{{ sources }}/isc_poll100.c', name: isc_poll100.c}
+        - {src: '{{ smoke }}/runtime-contain.pyz', name: runtime.pyz}
+        - {src: '{{ smoke }}/cadence.json', name: cadence.json}
+        - {src: '{{ local }}/observer.so', name: observer.so}
+        - {src: '{{ local }}/e1-input-pins.json', name: pins.json}
+        - {src: 'files/slurm_observer_session_v01.py', name: session.py}
+        - {src: '../../review/isc27_v4/stage_e/writer/evidence/staged/{{ inventory_hostname }}.json', name: staged.json}
+    - ansible.builtin.copy:
+        src: '{{ local }}/e1-control.py'
+        dest: '{{ work }}/control.py'
+        mode: '0444'
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.command:
+        argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror, -shared, -fPIC,
+               isc_poll100.c, -o, poll100.so, -ldl, -lbpf]
+        chdir: '{{ work }}'
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ work }}/live.py']
+      register: diagnostic
+      async: 460
+      poll: 0
+    - ansible.builtin.async_status:
+        jid: '{{ diagnostic.ansible_job_id }}'
+      register: result
+      until: result.finished
+      retries: 106
+      delay: 4
+      failed_when: false
+    - ansible.builtin.copy:
+        content: '{{ result | to_nice_json }}'
+        dest: '{{ local }}/e1-result-{{ inventory_hostname }}.json'
+        mode: '0600'
+      become: false
+      delegate_to: localhost
+    - ansible.builtin.fetch:
+        src: '{{ work }}/{{ item }}'
+        dest: '{{ local }}/e1-{{ inventory_hostname }}-{{ item | replace("/", "-") }}'
+        flat: true
+        fail_on_missing: false
+      loop: >-
+        {{ ['controller.log','success.jsonl'] if inventory_hostname == 'white-lion-login'
+           else ['notices.log','notices/notices.jsonl','process.jsonl','success.jsonl'] }}
+    - ansible.builtin.fetch:
+        src: '{{ home_run }}/{{ item }}.json'
+        dest: '{{ local }}/e1-ordinary-{{ item }}.json'
+        flat: true
+        fail_on_missing: false
+      loop: [controller-result, injob-context, login-submit, login-scheduler, parent-submit, parent-scheduler,
+             injob-submit, injob-scheduler, collision-a-submit, collision-a-scheduler, collision-b-submit, collision-b-scheduler]
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.assert:
+        that:
+          - result.rc == 0
+          - (result.stdout | from_json).terminal.capture_lifecycle_complete
+          - (result.stdout | from_json).terminal.storage.archive_terminal_receipts | length == 5

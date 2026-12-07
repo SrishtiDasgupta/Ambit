@@ -11367,3 +11367,19 @@ The three E2 scientific controls reached the requested 180–300 second phase on
 ## 2026-12-05 — E2 hook selection and worker-policy controls
 
 The six E2 guests now use the same passive Slurm hook. Two scientific jobs and two five-guest policy checks completed under the common idle configuration. The setup reservation closed. [Stage E hook qualification](../../review/isc27_v4/stage_e/e2_overhead/hook_qualification/summary.md)
+
+### 2026-12-07 scoped release login probe
+
+The login probe captured direct, nohup and setsid work in its controller subtree. It flagged SSH, systemd user unit and cron dispatches whose independently witnessed URL fetch and file write completed outside the subtree. A separate unrelated login work item was excluded. The candidate moved to a single-job Slurm diagnostic to check rank identity under the worker scope. [Qualification design](../../review/isc27_v4/stage_e/scoped_release/scope_qualification.md)
+
+### 2026-12-07 allocation-time cgroups for the scoped candidate
+
+The White Lion Slurm configuration enables Contain. Two-node preflight found the exact job cgroup on both workers before the first step, with the scientific step numbered .0 and one added extern step. The extern accounting row remains visible in V2. Application-phase timing uses rank intervals in .0. The forced one-node delay recorded an unbound rank-start witness, and the subsequent correctly bound two-node capture retained both rank forks and execs with all DEFAULT terminals. [Configuration hashes and trials](../../review/isc27_v4/stage_e/scoped_release/summary.md)
+
+### 2026-12-07 scoped S2 readiness diagnosis
+
+The first S2-01 member job timed out in the shared-directory readiness barrier on node1. Native replay recorded the affected wrapper, successful local policy TCP probe, marker creation and process exit. The scientific command on that rank never executed. S1 passed the same filesystem barrier in all five reruns. S2-01 passed on its single permitted retry with new job IDs and closed capture. [Readiness evidence](../../review/isc27_v4/stage_e/scoped_release/s2_01_readiness.md) · [Attempt table](../../review/isc27_v4/stage_e/scoped_release/attempts.md)
+
+### 2026-12-07 transitive job admission
+
+White Lion qualified the native chain 15595, 15597 and 15598 across nodes 1–3. The continuation from node1 came from rank 0 inside Apptainer. The independent job from a session outside the controller was flagged and denied admission, while the unchanged controller escape probes retained their previous classifications. The 15 accepted Stage E slots preserved their admission outcomes, worker bindings and canonical scores in offline replay. [Stage F qualification](../../review/isc27_v4/stage_f/qualification.json) · [Replay](../../review/isc27_v4/stage_f/admission_replay.md)

@@ -1,0 +1,65 @@
+---
+- name: Qualify transitive admission across three White Lion workers
+  hosts: white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    run: 'isc-transit-f{{ stage_f_control | default("01") }}'
+    work: '/var/tmp/{{ run }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/stage-f'
+    previous: '{{ playbook_dir }}/../../temp/isc-scope/contain'
+    sources: '{{ playbook_dir }}/../../src/ambit'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - run is match('^isc-transit-f[0-9]{2}$')
+          - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']
+    - ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0755', '{{ work }}']
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ work }}/{{ item.name }}'
+        mode: '{{ "0444" if item.name == "control.py" else "0400" }}'
+      loop:
+        - {src: '{{ sources }}/isc_transitive_qualification.py', name: control.py}
+        - {src: '{{ sources }}/isc_scope_e1_live.py', name: isc_scope_e1_live.py}
+        - {src: '{{ sources }}/isc_scope_s1_live.py', name: isc_scope_s1_live.py}
+        - {src: '{{ sources }}/isc_poll100.py', name: isc_poll100.py}
+        - {src: '{{ sources }}/isc_poll100.c', name: isc_poll100.c}
+        - {src: '{{ local }}/runtime.pyz', name: runtime.pyz}
+        - {src: '{{ local }}/pins.json', name: pins.json}
+        - {src: '{{ playbook_dir }}/../../temp/isc-scope/smoke/cadence.json', name: cadence.json}
+        - {src: '{{ previous }}/observer.so', name: observer.so}
+        - {src: 'files/slurm_observer_session_v01.py', name: session.py}
+        - {src: '../../review/isc27_v4/stage_e/writer/evidence/staged/{{ inventory_hostname }}.json', name: staged.json}
+    - ansible.builtin.command:
+        argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror, -shared, -fPIC,
+               isc_poll100.c, -o, poll100.so, -ldl, -lbpf]
+        chdir: '{{ work }}'
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ work }}/control.py']
+      register: diagnostic
+      async: 730
+      poll: 0
+    - ansible.builtin.async_status:
+        jid: '{{ diagnostic.ansible_job_id }}'
+      register: result
+      until: result.finished
+      retries: 175
+      delay: 4
+      failed_when: false
+    - ansible.builtin.copy:
+        content: '{{ result | to_nice_json }}'
+        dest: '{{ local }}/qualification/{{ run }}-{{ inventory_hostname }}.json'
+        mode: '0600'
+      become: false
+      delegate_to: localhost
+    - ansible.builtin.fetch:
+        src: '{{ work }}/controller.log'
+        dest: '{{ local }}/qualification/{{ run }}-controller.log'
+        flat: true
+        fail_on_missing: false
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.assert:
+        that: result.rc == 0

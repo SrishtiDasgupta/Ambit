@@ -1,3 +1,5 @@
+import json
+
 from src.ambit.isc_view_first_test import (
     call_jobs,
     declared_value,
@@ -93,3 +95,12 @@ def test_two_fresh_outputs_are_byte_identical(tmp_path):
     write_products(left, products)
     write_products(right, products)
     assert {p.name: p.read_bytes() for p in left.iterdir()} == {p.name: p.read_bytes() for p in right.iterdir()}
+def test_scoped_default_emulates_only_selected_socket_channels(tmp_path):
+    from src.ambit.isc_view_first_test import recorded_socket_channels
+    from tests.ambit.test_slurm_observer_continuous_capture import continuous_profile
+
+    profile = continuous_profile(tmp_path)
+    profile["source_selection"] = "benchmark-minus-transfer-v1"
+    encoded = (json.dumps(profile, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    assert recorded_socket_channels({"capture-profile.json": encoded}) == ("network-connect",)
+    assert recorded_socket_channels({}) == ("network-connect", "network-transfer")

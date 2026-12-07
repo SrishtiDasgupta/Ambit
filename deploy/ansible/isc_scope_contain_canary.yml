@@ -1,0 +1,237 @@
+---
+- name: Stage the deliberately delayed binding canary
+  hosts: white-lion-node4:white-lion-node5
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    shared: '{{ playbook_dir }}/../../temp/isc-scope/smoke'
+    slot: '{{ "02" if delayed | default(false) | bool else "03" }}'
+    scratch: '/var/tmp/ambit-isc-scope-contain-{{ slot }}'
+  tasks:
+    - name: Prepare the native observer only for the delayed qualification
+      when: (delayed | default(false) | bool) or (observed | default(false) | bool)
+      block:
+        - ansible.builtin.command:
+            argv: [/usr/bin/mkdir, -m, '0755', '{{ scratch }}']
+        - ansible.builtin.copy:
+            src: '{{ item.src }}'
+            dest: '{{ scratch }}/{{ item.name }}'
+            mode: '0400'
+          loop:
+            - {src: '../../src/ambit/isc_scope_worker_probe.py', name: probe.py}
+            - {src: '../../src/ambit/isc_poll100.py', name: isc_poll100.py}
+            - {src: '../../src/ambit/isc_scope_admission.py', name: isc_scope_admission.py}
+            - {src: '../../src/ambit/isc_poll100.c', name: isc_poll100.c}
+            - {src: '{{ shared }}/runtime-contain.pyz', name: runtime.pyz}
+            - {src: '{{ shared }}/cadence.json', name: cadence.json}
+            - {src: '../../review/isc27_v4/stage_e/writer/evidence/staged/{{ inventory_hostname }}.json', name: staged.json}
+        - ansible.builtin.command:
+            argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror, -shared, -fPIC,
+                   isc_poll100.c, -o, poll100.so, -ldl, -lbpf]
+            chdir: '{{ scratch }}'
+- name: Submit the two-node Contain canary
+  hosts: login
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    title: 'ambit-isc-scope-contain-{{ "02" if delayed | default(false) | bool else ("03" if observed | default(false) | bool else "01") }}'
+    work: '/nfshome/user_srishti/{{ title }}'
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_limit.split(':') | sort == ['white-lion-login', 'white-lion-node4', 'white-lion-node5']
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/mkdir, -m, '0700', '{{ work }}']
+    - ansible.builtin.copy:
+        dest: '{{ work }}/canary.sbatch'
+        owner: user_srishti
+        mode: '0500'
+        content: |
+          #!/bin/bash
+          set -euo pipefail
+          printf '%s\n' "$(hostname)" > batch-host
+          for ((i=0;i<240;i++)); do
+            if [[ -f release ]]; then
+              exec /usr/bin/srun --nodes=2 --ntasks=2 --ntasks-per-node=1 --kill-on-bad-exit=1 \
+                /usr/bin/python3.10 -I -S -B -c '
+          import json, os, time
+          from pathlib import Path
+          host = os.uname().nodename
+          clock = lambda: time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+          result = dict(host=host, job=os.environ["SLURM_JOB_ID"], step=os.environ["SLURM_STEP_ID"],
+                        rank=os.environ["SLURM_PROCID"], pid=os.getpid(), cgroup=Path("/proc/self/cgroup").read_text().strip(),
+                        boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(), boot_ns=clock())
+          if {{ "True" if (delayed | default(false) | bool) or (observed | default(false) | bool) else "False" }}:
+              destination = Path("rank-start-" + host + ".json")
+              temporary = destination.with_suffix(".tmp")
+              temporary.write_text(json.dumps(result))
+              temporary.rename(destination)
+              gate = Path("/var/tmp/{{ title }}/go")
+              deadline = time.monotonic() + 40
+              while not gate.is_file():
+                  if time.monotonic() > deadline:
+                      raise TimeoutError("binding did not finish")
+                  time.sleep(.025)
+          result["scientific_begin_boottime_ns"] = clock()
+          sum(i * i for i in range(100000))
+          result["scientific_end_boottime_ns"] = clock()
+          with Path("rank-" + host + ".json").open("x") as out:
+              json.dump(result, out)
+          '
+            fi
+            sleep .5
+          done
+          exit 70
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/sbatch, --parsable, --export=NIL,
+               --nodes=2, --ntasks=2, --ntasks-per-node=1, --cpus-per-task=1, --mem=256M, --time=00:04:00,
+               '--nodelist=white-lion-node4,white-lion-node5', '--job-name={{ title }}',
+               '--chdir={{ work }}', '--output={{ work }}/slurm.stdout', '--error={{ work }}/slurm.stderr',
+               '{{ work }}/canary.sbatch']
+      register: submit
+    - ansible.builtin.assert:
+        that: submit.stdout is match('^[1-9][0-9]*(;[^ ;]+)?$')
+    - ansible.builtin.set_fact:
+        contain_job: '{{ submit.stdout.split(";")[0] }}'
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, --jobs, '{{ contain_job }}', --format=%T]
+      register: state
+      changed_when: false
+      until: state.stdout | trim == 'RUNNING'
+      retries: 22
+      delay: 2
+
+- name: Establish cgroup and extern presence before releasing the first srun
+  hosts: white-lion-node4:white-lion-node5
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    job: '{{ hostvars["white-lion-login"].contain_job }}'
+    title: 'ambit-isc-scope-contain-{{ "02" if delayed | default(false) | bool else ("03" if observed | default(false) | bool else "01") }}'
+    scratch: '/var/tmp/{{ title }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/contain'
+  tasks:
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -c
+          - |
+            import json, os, sys, time
+            from pathlib import Path
+            job = sys.argv[1]
+            root = Path("/sys/fs/cgroup/system.slice/slurmstepd.scope") / ("job_" + job)
+            path = Path(sys.argv[2])
+            subdirs = sorted(child.name for child in root.iterdir() if child.is_dir()) if root.is_dir() else []
+            print(json.dumps(dict(job=job, host=os.uname().nodename, exists=root.is_dir(), path=str(root),
+                                  steps_before_srun=subdirs, payload_released=(path/"release").exists(),
+                                  boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+                                  first_seen_boottime_ns=time.clock_gettime_ns(time.CLOCK_BOOTTIME))))
+          - '{{ job }}'
+          - '/nfshome/user_srishti/{{ title }}'
+      register: scope
+      changed_when: false
+    - ansible.builtin.copy:
+        dest: '{{ local }}/{{ "delay" if delayed | default(false) | bool else ("observed" if observed | default(false) | bool else "canary") }}-before-srun-{{ inventory_hostname }}.json'
+        content: '{{ scope.stdout | from_json | to_nice_json }}'
+        mode: '0600'
+      become: false
+      delegate_to: localhost
+    - ansible.builtin.assert:
+        that:
+          - (scope.stdout | from_json).exists
+          - not (scope.stdout | from_json).payload_released
+          - '"step_extern" in (scope.stdout | from_json).steps_before_srun'
+          - (scope.stdout | from_json).steps_before_srun | difference(['step_extern','step_batch']) | length == 0
+
+    - name: Arm one host and withhold the other host's binding until its first event
+      when: (delayed | default(false) | bool) or (observed | default(false) | bool)
+      block:
+        - ansible.builtin.command:
+            argv: [/usr/bin/python3.10, -I, -S, -B, '{{ scratch }}/probe.py', '{{ job }}',
+                   '/nfshome/user_srishti/{{ title }}', '{{ "--delay" if delayed | default(false) | bool else "--observe" }}']
+          register: delayed_observer
+          async: 240
+          poll: 0
+        - ansible.builtin.wait_for:
+            path: '{{ scratch }}/arm.json'
+            timeout: 45
+
+- name: Release and record the ordinary scientific step
+  hosts: login
+  become: true
+  gather_facts: false
+  vars:
+    title: 'ambit-isc-scope-contain-{{ "02" if delayed | default(false) | bool else ("03" if observed | default(false) | bool else "01") }}'
+    work: '/nfshome/user_srishti/{{ title }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/contain'
+  tasks:
+    - ansible.builtin.copy:
+        dest: '{{ work }}/release'
+        content: '{{ contain_job }}'
+        mode: '0444'
+    - ansible.builtin.command:
+        argv: [/usr/bin/sacct, --noheader, --parsable2, --jobs, '{{ contain_job }}',
+               '--format=JobIDRaw,State,ExitCode,NodeList,Start,End,ElapsedRaw']
+      register: accounting
+      changed_when: false
+      until: accounting.stdout_lines | select('match', '^' ~ contain_job ~ '[|]COMPLETED[|]') | list | length == 1
+      retries: 38
+      delay: 3
+    - ansible.builtin.copy:
+        dest: '{{ local }}/{{ "delay" if delayed | default(false) | bool else ("observed" if observed | default(false) | bool else "canary") }}-accounting.json'
+        content: '{{ {"fields": ["JobIDRaw","State","ExitCode","NodeList","Start","End","ElapsedRaw"],
+                      "job":contain_job,"raw":accounting.stdout_lines} | to_nice_json }}'
+        mode: '0600'
+      become: false
+      delegate_to: localhost
+    - ansible.builtin.fetch:
+        src: '{{ work }}/rank-{{ item }}.json'
+        dest: '{{ local }}/{{ "delay" if delayed | default(false) | bool else ("observed" if observed | default(false) | bool else "canary") }}-rank-{{ item }}.json'
+        flat: true
+      loop: [white-lion-node4, white-lion-node5]
+
+
+- name: Retain the delayed capture and check the first unbound witness
+  hosts: white-lion-node4:white-lion-node5
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    local: '{{ playbook_dir }}/../../temp/isc-scope/contain'
+  tasks:
+    - name: Collect and audit the negative control on both hosts
+      when: (delayed | default(false) | bool) or (observed | default(false) | bool)
+      block:
+        - ansible.builtin.async_status:
+            jid: '{{ delayed_observer.ansible_job_id }}'
+          register: capture
+          until: capture.finished
+          retries: 22
+          delay: 3
+          failed_when: false
+        - ansible.builtin.copy:
+            dest: '{{ local }}/{{ "delay" if delayed | default(false) | bool else "observed" }}-capture-{{ inventory_hostname }}.json'
+            content: '{{ capture | to_nice_json }}'
+            mode: '0600'
+          become: false
+          delegate_to: localhost
+        - ansible.builtin.assert:
+            that:
+              - capture.rc == 0
+              - (capture.stdout | from_json).terminal.storage.archive_terminal_receipts | length == 5
+              - (capture.stdout | from_json).binding_coverage.first_unbound_event_boottime_ns is none
+              - (capture.stdout | from_json).rank_exec_count == 1
+              - not (observed | default(false) | bool) or (capture.stdout | from_json).terminal.capture_lifecycle_complete
+          when: inventory_hostname == 'white-lion-node4' or observed | default(false) | bool
+        - ansible.builtin.assert:
+            that:
+              - capture.rc == 0
+              - (capture.stdout | from_json).terminal.storage.archive_terminal_receipts | length == 5
+              - (capture.stdout | from_json).binding_coverage.first_unbound_event_boottime_ns == (capture.stdout | from_json).rank.boot_ns
+              - (capture.stdout | from_json).binding_coverage.unbound_event_status == 'witnessed'
+              - (capture.stdout | from_json).rank_exec_count == 0
+          when: inventory_hostname == 'white-lion-node5' and delayed | default(false) | bool

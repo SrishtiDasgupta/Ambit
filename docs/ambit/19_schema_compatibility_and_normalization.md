@@ -6160,3 +6160,11 @@ For a continuous profile selecting a 64 MiB or 128 MiB filesystem ring, the P3b 
 ## 2026-12-05 — Stage E filesystem writer
 
 Stage E admits the same filesystem event and terminal schemas. Writer pressure waits are an additive stderr diagnostic and carry no loss semantics. The P3b and candidate native writers reproduced the same ten sealed filesystem streams. [Writer qualification](../../review/isc27_v4/stage_e/writer/summary.md)
+
+## Exact observed cgroup capture profile extension
+
+A continuous observer candidate can include an `observed_cgroup` binding. The release identity covers the cgroup kind, subject, host, boot UUID and kernel cgroup ID. The profile supplies the same canonical subtree to every enabled collector. At startup the observer verifies the live cgroup identity before starting the capture. A separate filesystem cgroup is invalid for this profile. The scoped Slurm plugin and receiver admit notices only for the selected job and disable notices for a controller scope. Native channel record representations are unchanged. Existing profiles remain replayable and readers that reject unknown profile keys reject the extended profile.
+
+## Stage F transitive scope
+
+Stage F keeps the existing exact-cgroup profile and native successful-exec schema. The admission decision moves from a login-host assumption to the native job-ID edge from an admitted source. Live Slurm identity checks use the trusted pending dependency snapshot together with the running snapshot when a satisfied dependency has cleared. This changes neither the sealed event format nor the frozen question scores. Historical accepted captures remain replayable with their original bindings and source digests. [Offline replay](../../review/isc27_v4/stage_f/admission_replay.md)

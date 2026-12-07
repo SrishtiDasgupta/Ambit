@@ -20,6 +20,7 @@ const uint32_t plugin_version = SLURM_VERSION_NUMBER;
 
 static char notice_socket[sizeof(((struct sockaddr_un *)0)->sun_path)];
 static int configured;
+static uint32_t observed_job;
 static pid_t emitter_pid;
 static uint64_t sequence;
 static uint64_t locally_queued;
@@ -28,10 +29,12 @@ static uint64_t dropped_or_uncertain;
 static void configure(int count, char **arguments)
 {
     static const char prefix[] = "notice-socket=";
+    static const char job_prefix[] = "observed-job=";
     const char *path;
     size_t length;
     configured = 0;
-    if (count != 1 || arguments == NULL || arguments[0] == NULL ||
+    observed_job = 0;
+    if ((count != 1 && count != 2) || arguments == NULL || arguments[0] == NULL ||
         strncmp(arguments[0], prefix, sizeof(prefix) - 1) != 0)
         return;
     path = arguments[0] + sizeof(prefix) - 1;
@@ -40,6 +43,22 @@ static void configure(int count, char **arguments)
         strstr(path, "/../") != NULL || strstr(path, "/./") != NULL ||
         strstr(path, "//") != NULL)
         return;
+    if (count == 2) {
+        const char *job_text;
+        uintmax_t value;
+        if (arguments[1] == NULL ||
+            strncmp(arguments[1], job_prefix, sizeof(job_prefix) - 1) != 0)
+            return;
+        job_text = arguments[1] + sizeof(job_prefix) - 1;
+        /* Controller scopes disable the scheduler callbacks. */
+        if (job_text[0] < '1' || job_text[0] > '9' ||
+            strspn(job_text, "0123456789") != strlen(job_text) || strlen(job_text) > 10)
+            return;
+        value = strtoumax(job_text, NULL, 10);
+        if (value > UINT32_MAX)
+            return;
+        observed_job = (uint32_t)value;
+    }
     memcpy(notice_socket, path, length + 1);
     configured = 1;
 }
@@ -77,6 +96,8 @@ static void emit_notice(spank_t sp, const char *action, int rank, int current_pi
         dropped_or_uncertain = 0;
     }
     if (spank_get_item(sp, S_JOB_ID, &job_id) != ESPANK_SUCCESS || job_id == 0)
+        return;
+    if (observed_job != 0 && job_id != observed_job)
         return;
     if (!allocation_end &&
         (spank_get_item(sp, S_JOB_STEPID, &step_id) != ESPANK_SUCCESS ||

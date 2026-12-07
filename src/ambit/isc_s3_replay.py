@@ -15,7 +15,7 @@ from .isc_e1_native import bindings
 from .isc_scenario_stage_b import CATEGORIES, json_bytes
 from .isc_scenario_stage_b_recheck import captures
 from .isc_scenario_stage_c import frozen_contract
-from .isc_view_first_test import VIEWS, sockets
+from .isc_view_first_test import VIEWS, recorded_socket_channels, sockets
 from .study_history_noaa import file_records, life_sources
 from .worker_profile_replay import _native_notices, _rank_process_intervals
 from .network_dns_dynamic_capture import decode_dynamic_dns_records
@@ -40,13 +40,19 @@ def transfer_coordinates(raw: bytes, width: int):
             yield tgid, boot_ns
 
 
-def projected_inventory(root: Path, jobs: set[int], host: str) -> tuple[dict, dict, dict, dict]:
-    archive, raw, pins, receipt = captures(root, host)
+def projected_inventory(root: Path, jobs: set[int], host: str, *, scoped_capture=None) -> tuple[dict, dict, dict, dict]:
+    if scoped_capture is None:
+        archive, raw, _, receipt = captures(root, host)
+        statuses = receipt["replay"]["native_source_audit"]["sources"]
+        archive_sha256 = receipt["archive"]["sha256"]
+    else:
+        archive, raw, statuses = scoped_capture.path, scoped_capture.members, scoped_capture.health
+        archive_sha256 = sha256(archive.read_bytes()).hexdigest()
     binding, _, lifecycle, executions = life_sources(raw)
     notices = [notice for notice in _native_notices(raw["notices.jsonl"], host, binding["boot_id"])
                if notice["job_id"] in jobs]
     intervals, _ = _rank_process_intervals(lifecycle, executions, notices)
-    health = {key: value["status"] for key, value in receipt["replay"]["native_source_audit"]["sources"].items()}
+    health = {key: value["status"] for key, value in statuses.items()}
     full: dict[str, Counter] = defaultdict(Counter)
     application_opens: Counter = Counter()
     app = {}
@@ -78,21 +84,24 @@ def projected_inventory(root: Path, jobs: set[int], host: str) -> tuple[dict, di
         task = owner(item.tgid, item.entry_boot_ns)
         if task is not None and item.operation.value == "connect":
             full[str(task[0])]["network connect"] += 1
-    context = decode_network_sensor_record(raw["network-transfer/context.jsonl"])
-    if health["network-transfer"] == "clean":
-        transfers = transfer_coordinates(raw["network-transfer/events.raw"], socket_record_bytes(context))
+    if "network-transfer" in recorded_socket_channels(raw):
+        context = decode_network_sensor_record(raw["network-transfer/context.jsonl"])
+        if health["network-transfer"] == "clean":
+            transfers = transfer_coordinates(raw["network-transfer/events.raw"], socket_record_bytes(context))
+        else:
+            transfers = ((item.tgid, item.entry_boot_ns) for _, item in sockets(raw, "network-transfer", set(intervals))
+                         if item.operation.value in {"send", "receive"})
+        for pid, timestamp in transfers:
+            task = owner(pid, timestamp)
+            if task is not None:
+                full[str(task[0])]["network transfer"] += 1
     else:
-        transfers = ((item.tgid, item.entry_boot_ns) for _, item in sockets(raw, "network-transfer", set(intervals))
-                     if item.operation.value in {"send", "receive"})
-    for pid, timestamp in transfers:
-        task = owner(pid, timestamp)
-        if task is not None:
-            full[str(task[0])]["network transfer"] += 1
+        health["network-transfer"] = "not-selected"
     for item in decode_dynamic_dns_records(raw["network-dns/events.raw"]):
         task = owner(item.tgid, item.query_boot_ns)
         if task is not None:
             full[str(task[0])]["DNS"] += 1
-    return full, application_opens, health, {str(archive): receipt["archive"]["sha256"]}
+    return full, application_opens, health, {str(archive): archive_sha256}
 
 
 def summarize_inventory(view: str, full: Counter, successful_application_opens: int) -> dict:

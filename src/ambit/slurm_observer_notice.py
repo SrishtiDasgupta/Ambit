@@ -119,6 +119,7 @@ def receive_slurm_observer_notice(
     retain_record: Callable[[dict[str, object]], None],
     *,
     trusted_peer_uid: int = 0,
+    observed_job_id: int | None = None,
 ) -> SlurmObserverNoticeReceipt:
     """Receive at most one notice; authenticate from kernel credentials only.
 
@@ -130,6 +131,7 @@ def receive_slurm_observer_notice(
             or receiver.family != socket.AF_UNIX
             or receiver.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) != socket.SOCK_DGRAM
             or receiver.getsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED) != 1
+            or (observed_job_id is not None and not _integer(observed_job_id, 0, (1 << 32) - 1))
             or not _integer(trusted_peer_uid, 0, (1 << 32) - 1) or not callable(retain_record)):
         raise SlurmObserverNoticeError('receiver lacks authenticated local datagram setup')
     try:
@@ -154,6 +156,8 @@ def receive_slurm_observer_notice(
         return SlurmObserverNoticeReceipt('rejected', 'invalid-notice')
     if notice['emitter_pid'] != pid:
         return SlurmObserverNoticeReceipt('rejected', 'emitter-peer-disagreement')
+    if observed_job_id is not None and notice['job_id'] != observed_job_id:
+        return SlurmObserverNoticeReceipt('out-of-scope', 'job-outside-observed-scope')
     try:
         record = dict(schema_version='ambit.slurm-observer-receipt/v0.1',
             source_host=os.uname().nodename,

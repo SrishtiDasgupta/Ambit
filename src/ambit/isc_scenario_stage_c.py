@@ -44,8 +44,17 @@ def ref(root: Path, pins: dict, member: str, sequence: int) -> dict:
                 source_sha256=pins[member])
 
 
-def extract_login(root: Path, cases: list[dict], inputs: dict) -> tuple[dict, dict, list[dict]]:
-    data, pins, login = capture(root, HOSTS[0], inputs)
+def extract_login(root: Path, cases: list[dict], inputs: dict, *, scoped_captures=None,
+                  ordinary_root: Path | None = None) -> tuple[dict, dict, list[dict]]:
+    source = None if scoped_captures is None else scoped_captures[HOSTS[0]]
+    if source is None:
+        data, pins, login = capture(root, HOSTS[0], inputs)
+    else:
+        data, pins = source.members, source.pins
+
+    def evidence(member, ordinal):
+        return (ref(root, pins, member, ordinal) if source is None
+                else source.evidence(member, record=ordinal))
     boot, _, lifecycle, _ = life_sources(data)
     births, deaths = defaultdict(list), defaultdict(list)
     for record in lifecycle:
@@ -55,23 +64,25 @@ def extract_login(root: Path, cases: list[dict], inputs: dict) -> tuple[dict, di
             deaths[record.event.pid].append(record.common.boot_ns)
     files = file_records(data)
     health, releases = {}, {}
-    plan = read(root / "plan.json", inputs)
-    for host in HOSTS:
-        receipt = login if host == HOSTS[0] else read(root / "sealed-inputs" / f"{host}.json", inputs)
-        if host != HOSTS[0]:
-            archive = root / "sealed-inputs" / f"{host}.tar.gz"
-            archive_sha256 = digest(archive.read_bytes())
-            if archive_sha256 != receipt["archive"]["sha256"]:
-                raise ValueError(f"{host} sealed export differs from its receipt")
-            inputs[str(archive)] = archive_sha256
-        restoration = read(root / f"observer-restored-{host}.json", inputs)
-        if restoration["final"]["release"] != plan["observer_release"]["hosts"][host]["previous_release"]:
-            raise ValueError(f"{host} observer predecessor differs")
-        health[host] = {
-            channel: row["status"]
-            for channel, row in receipt["replay"]["native_source_audit"]["sources"].items()
-        }
-        releases[host] = receipt["audit"]["release_id"]
+    if scoped_captures is None:
+        plan = read(root / "plan.json", inputs)
+        for host in HOSTS:
+            receipt = login if host == HOSTS[0] else read(root / "sealed-inputs" / f"{host}.json", inputs)
+            if host != HOSTS[0]:
+                archive = root / "sealed-inputs" / f"{host}.tar.gz"
+                archive_sha256 = digest(archive.read_bytes())
+                if archive_sha256 != receipt["archive"]["sha256"]:
+                    raise ValueError(f"{host} sealed export differs from its receipt")
+                inputs[str(archive)] = archive_sha256
+            restoration = read(root / f"observer-restored-{host}.json", inputs)
+            if restoration["final"]["release"] != plan["observer_release"]["hosts"][host]["previous_release"]:
+                raise ValueError(f"{host} observer predecessor differs")
+            health[host] = {channel: row["status"]
+                            for channel, row in receipt["replay"]["native_source_audit"]["sources"].items()}
+            releases[host] = receipt["audit"]["release_id"]
+    else:
+        health = {host: {channel: row["status"] for channel, row in capture.health.items()}
+                  for host, capture in scoped_captures.items()}
     native = []
     for case in cases:
         trial = case.get("download")
@@ -79,7 +90,7 @@ def extract_login(root: Path, cases: list[dict], inputs: dict) -> tuple[dict, di
             continue
         lo, hi = trial["begin"]["boot_ns"], trial["end"]["boot_ns"]
         pid = trial["begin"]["pid"]
-        directory = root / "ordinary" / case["case"]
+        directory = (root / "ordinary" if ordinary_root is None else ordinary_root) / case["case"]
         origin = read(directory / "download-process.json", inputs)
         if (boot["boot_id"] != trial["begin"]["boot_id"] or origin["boot_id"] != boot["boot_id"]
                 or origin["pid"] != pid or trial["end"]["pid"] != pid):
@@ -90,7 +101,7 @@ def extract_login(root: Path, cases: list[dict], inputs: dict) -> tuple[dict, di
             for record in births[child]:
                 if record.common.boot_ns == born:
                     chain.append({
-                        "ref": ref(root, pins, "process/events.jsonl", record.common.sequence),
+                        "ref": evidence("process/events.jsonl", record.common.sequence),
                         "decoded": {"boot_ns": born, "child_pid": child, "parent_pid": record.event.parent_pid},
                     })
         paths = {row["path"].encode() for row in trial["files"]}
@@ -107,7 +118,7 @@ def extract_login(root: Path, cases: list[dict], inputs: dict) -> tuple[dict, di
                     "entry_ns": opened.entry_boot_ns, "exit_ns": opened.exit_boot_ns,
                     "flags": opened.flags, "result": opened.result,
                     "ancestors": [fork["decoded"]["parent_pid"] for fork in chain],
-                    "evidence": ref(root, pins, "filesystem/filesystem.raw", number), "chain": chain,
+                    "evidence": evidence("filesystem/filesystem.raw", number), "chain": chain,
                 })
     return health, releases, native
 

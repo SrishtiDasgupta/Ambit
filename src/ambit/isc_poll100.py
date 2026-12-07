@@ -62,7 +62,7 @@ def wrap(capture, profile, adapter=ADAPTER):
     return original
 
 
-def witness(collectors):
+def witness(collectors, *, adapter=ADAPTER):
     settings = {}
     arguments = {"process": ("--drain-interval-us", "100000"), "success": ("--poll-ms", "100")}
     for role, record in collectors.items():
@@ -74,12 +74,12 @@ def witness(collectors):
                 raise ValueError(f"{role}: wrong timeout")
         elif role == "filesystem" and argv[6] != "100000":
             raise ValueError("filesystem: wrong timeout")
-        elif role == "network-dns" and not any(line.endswith(" "+str(ADAPTER))
+        elif role == "network-dns" and not any(line.endswith(" "+str(adapter))
                                                for line in (proc/"maps").read_text().splitlines()):
             raise ValueError("DNS poll adapter is absent")
         settings[role] = 100
     return dict(nominal_milliseconds=settings, launcher_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                dns_adapter_sha256=hashlib.sha256(ADAPTER.read_bytes()).hexdigest())
+                dns_adapter_sha256=hashlib.sha256(adapter.read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":

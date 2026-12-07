@@ -77,9 +77,10 @@ int spank_get_item(spank_t sp, spank_item_t item, ...)
 int main(int argc, char **argv)
 {
     char configuration[512];
-    char *options[1];
+    char *options[2];
+    int number_of_options = argc - 2;
     FILE *work;
-    if (argc != 3)
+    if (argc != 3 && argc != 4)
         return 20;
     if (strcmp(task_arguments[0], "/bin/sh") != 0 ||
         strcmp(task_arguments[2], "printf native-shell-choice") != 0)
@@ -87,20 +88,21 @@ int main(int argc, char **argv)
     if (snprintf(configuration, sizeof(configuration), "notice-socket=%s", argv[1]) < 0)
         return 21;
     options[0] = configuration;
-    if (slurm_spank_init(NULL, 1, options) != 0 ||
-        slurm_spank_init_post_opt(NULL, 1, options) != 0 ||
-        slurm_spank_task_post_fork(NULL, 1, options) != 0 ||
-        slurm_spank_task_init_privileged(NULL, 1, options) != 0 ||
-        slurm_spank_exit(NULL, 1, options) != 0 ||
-        slurm_spank_job_epilog(NULL, 1, options) != 0)
+    options[1] = argc == 4 ? argv[3] : NULL;
+    if (slurm_spank_init(NULL, number_of_options, options) != 0 ||
+        slurm_spank_init_post_opt(NULL, number_of_options, options) != 0 ||
+        slurm_spank_task_post_fork(NULL, number_of_options, options) != 0 ||
+        slurm_spank_task_init_privileged(NULL, number_of_options, options) != 0 ||
+        slurm_spank_exit(NULL, number_of_options, options) != 0 ||
+        slurm_spank_job_epilog(NULL, number_of_options, options) != 0)
         return 22;
     context = S_CTX_LOCAL;
-    if (slurm_spank_init_post_opt(NULL, 1, options) != 0 ||
-        slurm_spank_job_epilog(NULL, 1, options) != 0)
+    if (slurm_spank_init_post_opt(NULL, number_of_options, options) != 0 ||
+        slurm_spank_job_epilog(NULL, number_of_options, options) != 0)
         return 22;
     context = S_CTX_JOB_SCRIPT;
-    if (slurm_spank_init_post_opt(NULL, 1, options) != 0 ||
-        slurm_spank_job_epilog(NULL, 1, options) != 0)
+    if (slurm_spank_init_post_opt(NULL, number_of_options, options) != 0 ||
+        slurm_spank_job_epilog(NULL, number_of_options, options) != 0)
         return 22;
     if (strcmp(task_arguments[0], "/bin/sh") != 0 ||
         strcmp(task_arguments[2], "printf native-shell-choice") != 0)
@@ -148,8 +150,8 @@ def recording_hook_caller(tmp_path_factory):
     return build_hook_caller(tmp_path_factory, record=True)
 
 
-def call_hooks(hook_caller, path, work):
-    result = subprocess.run([str(hook_caller), path, str(work)], capture_output=True, timeout=3)
+def call_hooks(hook_caller, path, work, *options):
+    result = subprocess.run([str(hook_caller), path, str(work), *options], capture_output=True, timeout=3)
     assert result.returncode == 0, result.stderr
     assert work.read_bytes() == b'actual-work-result\n'
     return result.stdout
@@ -157,6 +159,18 @@ def call_hooks(hook_caller, path, work):
 
 def test_real_callbacks_do_not_require_an_observer(hook_caller, endpoint, tmp_path):
     call_hooks(hook_caller, endpoint, tmp_path / 'work')
+
+
+@pytest.mark.parametrize(("option", "expected"), [
+    ("observed-job=42", [42, 42, 42, 42]),
+    ("observed-job=43", [43]),
+    ("observed-job=none", []),
+    ("observed-job=+42", []),
+    ("observed-job=4294967296", []),
+])
+def test_observed_job_filters_c_callbacks(recording_hook_caller, tmp_path, option, expected):
+    lines = call_hooks(recording_hook_caller, '/unused/socket', tmp_path / 'work', option).splitlines()
+    assert [json.loads(line)['job_id'] for line in lines] == expected
 
 
 def test_invalid_observer_configuration_does_not_deny_native_work(hook_caller, tmp_path):

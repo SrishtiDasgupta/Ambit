@@ -44,6 +44,8 @@ from .storage.jsonl_network_sensor_records import encode_network_sensor_record
 from .network_channel_dynamic_capture import DynamicNetworkComponent, build_dynamic_network_capture
 from .network_dynamic_runtime import _context_matches as network_context_matches
 
+from .observed_cgroup_scope import decode_scope, scope_path, verify_scope
+from .isc_scope_admission import assess_binding
 
 PROFILE = 'ambit.slurm-observer-capture-profile/v0.3'
 SCHEMA = 'ambit.slurm-observer-capture-session/v0.3'
@@ -84,6 +86,11 @@ def decode_capture_profile(payload: bytes) -> dict[str, object]:
             *(role + '_sha256' for role in _ROLES)}
     if continuous:
         keys.add('storage')
+        if 'observed_cgroup' in value:
+            keys.add('observed_cgroup')
+            value['observed_cgroup'] = decode_scope(value['observed_cgroup'])
+            if value.get('capture_cgroup') != scope_path(value['observed_cgroup']) or 'filesystem_capture_cgroup' in value:
+                raise ValueError('observed cgroup must be the exact scope for every source')
         if 'recording_policy' in value:
             keys.add('recording_policy')
         # Absent means the historical 256KiB setting. Never rewrite old profiles.
@@ -382,7 +389,12 @@ def run_passive_node_capture(
     if sys.platform == 'linux' and str(uuid.UUID(boot)) != boot:
         raise ValueError('native observer boot identity is invalid')
     target = Path(profile['capture_cgroup'])
-    cgroup_fd = _directory(target, trusted_uid)
+    scoped_job = profile.get('observed_cgroup', {}).get('kind') == 'slurm-job'
+    boot_now = (lambda: time.clock_gettime_ns(time.CLOCK_BOOTTIME)) if sys.platform == 'linux' else time.monotonic_ns
+    scope_started = boot_now() if scoped_job else None
+    cgroup_initially_absent = scoped_job and not target.is_dir()
+    scope_seen = None if cgroup_initially_absent else scope_started
+    cgroup_fd = -1 if scoped_job else _directory(target, trusted_uid)
     parent = -1
     try:
         if not destination.is_absolute() or '..' in destination.parts:
@@ -390,7 +402,8 @@ def run_passive_node_capture(
         parent = _directory(destination.parent, trusted_uid)
         os.mkdir(destination.name, 0o700, dir_fd=parent)
     except BaseException:
-        os.close(cgroup_fd)
+        if cgroup_fd >= 0:
+            os.close(cgroup_fd)
         raise
     finally:
         if parent >= 0:
@@ -413,6 +426,7 @@ def run_passive_node_capture(
         binding['observer_cpu_affinity_source'] = ('live-linux' if observer_cpus is not None
             else 'test-only-platform-fixture')
     ready = False
+    cgroup_retired = False
     reason = 'setup-failed'
     errors = []
     started = time.monotonic()
@@ -434,7 +448,17 @@ def run_passive_node_capture(
         if not continuous and sum(path.lstat().st_size for path in _members(destination, trusted_uid)) > profile['maximum_output_bytes']:
             raise ValueError('passive capture output allowance exhausted before readiness')
     try:
+        if scoped_job:
+            deadline = time.monotonic() + profile['readiness_timeout_seconds']
+            while not target.is_dir() and time.monotonic() < deadline and not stop_requested():
+                time.sleep(.025)
+            cgroup_fd = _directory(target, trusted_uid)
+            if scope_seen is None:
+                scope_seen = boot_now()
         binding['target_cgroup_id'] = probe_cgroup(target)
+        if 'observed_cgroup' in profile:
+            verify_scope(profile['observed_cgroup'],path=str(target),host=host,boot_id=boot,
+                         cgroup_id=binding['target_cgroup_id'])
         filesystem_target = filesystem_capture_target(profile)
         if filesystem_target != target:
             filesystem_fd = _directory(filesystem_target, trusted_uid)
@@ -620,16 +644,25 @@ def run_passive_node_capture(
                 storage_result = storage.finish()
             except Exception as error:
                 errors.append({'error_type': type(error).__name__, 'detail': str(error)[:512]})
-        try:
-            _check_artifacts(profile, trusted_uid)
-            before = os.fstat(cgroup_fd)
-            after = target.lstat()
-            if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino) or not stat.S_ISDIR(after.st_mode):
-                raise ValueError('passive capture cgroup directory identity changed')
-        except Exception as error:
-            errors.append({'error_type': type(error).__name__, 'detail': str(error)[:512]})
-        finally:
-            os.close(cgroup_fd)
+        if cgroup_fd >= 0:
+            try:
+                _check_artifacts(profile, trusted_uid)
+                before = os.fstat(cgroup_fd)
+                try:
+                    after = target.lstat()
+                except FileNotFoundError:
+                    # The verified directory can retire before archive delivery.
+                    # Run admission must independently verify the Slurm terminal.
+                    if not (scoped_job and ready):
+                        raise
+                    cgroup_retired = True
+                else:
+                    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino) or not stat.S_ISDIR(after.st_mode):
+                        raise ValueError('passive capture cgroup directory identity changed')
+            except Exception as error:
+                errors.append({'error_type': type(error).__name__, 'detail': str(error)[:512]})
+            finally:
+                os.close(cgroup_fd)
     if continuous and (any(handle.poll() is None for handle in handles.values())
             or (storage is not None and not storage.all_stopped())):
         raise ValueError('owned observer process remains unreaped; capture metadata stays unpublished')
@@ -698,6 +731,13 @@ def run_passive_node_capture(
     if continuous:
         terminal['storage'] = storage_result
         terminal['observed_output_bytes_basis'] = 'capture-metadata-only; native-segment-counters-in-storage-report'
+    if scoped_job:
+        terminal['cgroup_retired_before_close'] = cgroup_retired
+        terminal['binding_coverage'] = assess_binding(
+            capture_started_ns=scope_started, cgroup_first_seen_ns=scope_seen,
+            cgroup_absent_at_start=cgroup_initially_absent,
+            binding_ready_ns=binding['collectors_ready_boottime_ns'] if ready else None,
+            event_times_ns=())
     if recording_policy is not None:
         terminal['filesystem_output_health'] = filesystem_output_health
     terminal['capture_stopped_boottime_ns'] = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)

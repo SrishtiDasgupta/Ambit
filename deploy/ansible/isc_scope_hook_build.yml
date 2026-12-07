@@ -1,0 +1,41 @@
+---
+- name: Build the Slurm job-filtered passive notice plugin against site headers
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    local: '{{ playbook_dir }}/../../temp/isc-scope/contain'
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all == ['white-lion-login']
+    - ansible.builtin.tempfile:
+        state: directory
+        prefix: ambit-scoped-notice-build.
+      register: stage
+    - ansible.builtin.copy:
+        src: '../../src/ambit/slurm_spank/{{ item }}'
+        dest: '{{ stage.path }}/{{ item }}'
+        mode: '0400'
+      loop: [observer_v01.c, observer_notice_v01.c, observer_notice_v01.h]
+    - ansible.builtin.command:
+        argv: [/usr/bin/cc, -std=c11, -O2, -Wall, -Wextra, -Werror, -pedantic, -fPIC, -shared,
+               '-Wl,--build-id=none', observer_v01.c, observer_notice_v01.c, -o, observer.so]
+        chdir: '{{ stage.path }}'
+      register: build
+    - ansible.builtin.command:
+        argv: [/usr/bin/sha256sum, observer_v01.c, observer_notice_v01.c, observer_notice_v01.h,
+               observer.so, /usr/include/slurm/spank.h, /usr/include/slurm/slurm.h]
+        chdir: '{{ stage.path }}'
+      register: pins
+      changed_when: false
+    - ansible.builtin.copy:
+        dest: '{{ local }}/scoped-hook-build.json'
+        content: '{{ {"host":inventory_hostname,"source_and_binary_sha256":pins.stdout_lines,
+                       "argv":build.cmd,"source":stage.path} | to_nice_json }}'
+        mode: '0600'
+      become: false
+      delegate_to: localhost
+    - ansible.builtin.fetch:
+        src: '{{ stage.path }}/observer.so'
+        dest: '{{ local }}/observer.so'
+        flat: true

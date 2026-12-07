@@ -1,0 +1,131 @@
+---
+- name: Create the operator-owned admission directory
+  hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.file:
+        path: /nfshome/ambit-isc-admission
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+- name: Run one scoped S2, S2b or S3 fixed slot
+  hosts: login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    slot: '{{ isc_slot }}'
+    family: '{{ slot.split("-")[0] }}'
+    title: 'ambit-worker-profiles-isc-{{ family }}-scoped-{{ slot }}'
+    work: '/var/tmp/scope-{{ title }}'
+    roles: '{{ ["parent","child"] if family == "s3" else ["cache","members"] }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/contain'
+    smoke: '{{ playbook_dir }}/../../temp/isc-scope/smoke'
+    sources: '{{ playbook_dir }}/../../src/ambit'
+    candidate: '{{ playbook_dir }}/../../temp/isc-scope/stage-f'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - slot is match('^(s2b?|s3)-0[1-5](-f1)?(-r2)?$')
+          - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']
+    - ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0755', '{{ work }}']
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ work }}/{{ item.name }}'
+        mode: '{{ "0444" if item.name == "runtime.pyz" else "0400" }}'
+      loop:
+        - {src: '{{ sources }}/isc_scope_s2_live.py', name: live.py}
+        - {src: '{{ sources }}/isc_scope_s1_live.py', name: isc_scope_s1_live.py}
+        - {src: '{{ sources }}/isc_scope_e1_live.py', name: isc_scope_e1_live.py}
+        - {src: '{{ sources }}/isc_poll100.py', name: isc_poll100.py}
+        - {src: '{{ sources }}/isc_poll100.c', name: isc_poll100.c}
+        - {src: '{{ candidate }}/runtime.pyz', name: runtime.pyz}
+        - {src: '{{ smoke }}/cadence.json', name: cadence.json}
+        - {src: '{{ local }}/observer.so', name: observer.so}
+        - {src: '{{ candidate }}/pins.json', name: pins.json}
+        - {src: 'files/slurm_observer_session_v01.py', name: session.py}
+        - {src: '../../review/isc27_v4/stage_e/writer/evidence/staged/{{ inventory_hostname }}.json', name: staged.json}
+    - ansible.builtin.copy:
+        src: '{{ local }}/s2-inputs/{{ slot }}/{{ item.src }}'
+        dest: '{{ work }}/{{ item.name }}'
+        mode: '{{ item.mode }}'
+      loop:
+        - {src: 's2-control.py', name: control.py, mode: '0444'}
+        - {src: 's2-control-input.json', name: control-input.json, mode: '0400'}
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.command:
+        argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror, -shared, -fPIC,
+               isc_poll100.c, -o, poll100.so, -ldl, -lbpf]
+        chdir: '{{ work }}'
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ work }}/live.py']
+      register: diagnostic
+      async: 790
+      poll: 0
+    - ansible.builtin.async_status:
+        jid: '{{ diagnostic.ansible_job_id }}'
+      register: result
+      until: result.finished
+      retries: 192
+      delay: 4
+      failed_when: false
+    - ansible.builtin.copy:
+        content: '{{ result | to_nice_json }}'
+        dest: '{{ local }}/s2-{{ slot }}-result-{{ inventory_hostname }}.json'
+        mode: '0600'
+      become: false
+      delegate_to: localhost
+    - ansible.builtin.command:
+        argv: [/usr/bin/tar, -czf, '{{ work }}/replay.tar.gz', -C, '{{ work }}', replay]
+      when: result.rc == 0 and inventory_hostname == 'white-lion-login'
+    - ansible.builtin.set_fact:
+        closed_scopes: '{{ (result.stdout | from_json).scopes.values() | map(attribute="replay_location") | list }}'
+      when: result.rc == 0 and inventory_hostname != 'white-lion-login'
+    - ansible.builtin.command:
+        argv: '{{ ["/usr/bin/tar", "-czf", work + "/replay.tar.gz", "-C", work]
+                    + (closed_scopes | map("regex_replace", "$", "/replay") | list)
+                    + (closed_scopes | map("regex_replace", "$", "/notices") | list) }}'
+      when: closed_scopes | default([]) | length > 0
+    - ansible.builtin.fetch:
+        src: '{{ work }}/replay.tar.gz'
+        dest: '{{ local }}/s2-{{ slot }}-replay-{{ inventory_hostname }}.tar.gz'
+        flat: true
+      when: result.rc == 0 and (inventory_hostname == 'white-lion-login' or closed_scopes | default([]) | length > 0)
+    - ansible.builtin.fetch:
+        src: '{{ work }}/controller.log'
+        dest: '{{ local }}/s2-{{ slot }}-controller.log'
+        flat: true
+        fail_on_missing: false
+      when: inventory_hostname == 'white-lion-login'
+    - name: Inventory the independent ordinary evidence
+      ansible.builtin.find:
+        paths: '/nfshome/user_srishti/{{ title }}'
+        patterns: ['accounting-*.json','*-scheduler.json','*-submit.json','returned-tool-result.json','injob-context.json','*.rc','*.lammps','*.log','*.restart','final.data','*.out','*.err','result.json','controller-result.json','fixed-plan.json','*-launch.json','*-submission.json','staged-*.json','member-*.json','*.stdout','*.stderr','*.sbatch']
+        recurse: true
+      register: ordinary
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.fetch:
+        src: '{{ item.path }}'
+        dest: '{{ local }}/s2-ordinary/{{ slot }}/{{ item.path | regex_replace("^/nfshome/user_srishti/" + title + "/", "") }}'
+        flat: true
+      loop: '{{ ordinary.files | default([]) }}'
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.assert:
+        that:
+          - result.rc == 0
+    - ansible.builtin.assert:
+        that:
+          - (result.stdout | from_json).terminal.capture_lifecycle_complete
+          - (result.stdout | from_json).terminal.storage.archive_terminal_receipts | length == 5
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.assert:
+        that:
+          - item in (result.stdout | from_json).scopes
+          - (result.stdout | from_json).scopes[item].terminal.capture_lifecycle_complete
+          - (result.stdout | from_json).scopes[item].terminal.storage.archive_terminal_receipts | length == 5
+      loop: "{{ roles }}"
+      when: inventory_hostname != 'white-lion-login'

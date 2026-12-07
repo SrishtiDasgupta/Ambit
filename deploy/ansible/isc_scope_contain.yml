@@ -1,0 +1,114 @@
+---
+- name: Set the White Lion Slurm containment flag
+  hosts: head:login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    local: '{{ playbook_dir }}/../../temp/isc-scope/contain'
+    action: inspect
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - action in ['inspect', 'enable', 'verify']
+          - ansible_play_hosts_all | sort == (groups['head'] + groups['login'] + groups['compute']) | unique | sort
+          - groups['head'] == ['white-lion-mgmt']
+    - name: Hash the configuration and check the existing cgroup plugins
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -c
+          - |
+            import hashlib, json, os, re
+            from pathlib import Path
+            path = Path('/etc/slurm/slurm.conf')
+            raw = path.read_bytes()
+            settings = {}
+            for name in (b'TaskPlugin', b'ProctrackType', b'PrologFlags'):
+                rows = re.findall(rb'(?im)^[ \t]*' + name + rb'[ \t]*=[ \t]*([^#\r\n]*)', raw)
+                if len(rows) > 1:
+                    raise ValueError(f'duplicate {name.decode()}')
+                settings[name.decode()] = rows[0].strip().decode() if rows else None
+            flags = [part.strip() for part in settings['PrologFlags'].split(',')] if settings['PrologFlags'] else []
+            if ('task/cgroup' not in (settings['TaskPlugin'] or '').replace(' ', '').split(',')
+                    or settings['ProctrackType'] != 'proctrack/cgroup'
+                    or any(not re.fullmatch(r'[A-Za-z0-9_]+', flag) for flag in flags)
+                    or 'nohold' in [flag.lower() for flag in flags]):
+                raise ValueError('cgroup configuration or existing prolog flags are incompatible')
+            if 'contain' not in [flag.lower() for flag in flags]:
+                flags.append('Contain')
+            print(json.dumps(dict(host=os.uname().nodename, config=str(path.resolve()),
+                sha256=hashlib.sha256(raw).hexdigest(), settings=settings, next_flags=','.join(flags))))
+      register: preflight
+      changed_when: false
+    - ansible.builtin.copy:
+        dest: '{{ local }}/{{ action }}-before-{{ inventory_hostname }}.json'
+        content: '{{ preflight.stdout | from_json | to_nice_json }}'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+    - name: Record the current allocation states
+      ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, '--format=%i|%T|%N']
+      register: initial_queue
+      changed_when: false
+      when: inventory_hostname == 'white-lion-mgmt'
+    - ansible.builtin.copy:
+        dest: '{{ local }}/{{ action }}-scheduler-jobs.json'
+        content: '{{ initial_queue.stdout_lines | to_nice_json }}'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      when: inventory_hostname == 'white-lion-mgmt'
+    - name: Apply Contain on all hosts and reconfigure once
+      when: action == 'enable'
+      block:
+        - ansible.builtin.lineinfile:
+            path: '{{ (preflight.stdout | from_json).config }}'
+            regexp: '(?i)^[ \t]*PrologFlags[ \t]*='
+            line: 'PrologFlags={{ (preflight.stdout | from_json).next_flags }}'
+            insertafter: EOF
+            backup: true
+          register: edit
+        - ansible.builtin.stat:
+            path: '{{ (preflight.stdout | from_json).config }}'
+            checksum_algorithm: sha256
+          register: written
+        - ansible.builtin.copy:
+            dest: '{{ local }}/after-{{ inventory_hostname }}.json'
+            content: '{{ {"host": inventory_hostname, "before_sha256": (preflight.stdout | from_json).sha256,
+                         "after_sha256": written.stat.checksum, "flags": (preflight.stdout | from_json).next_flags,
+                         "backup": edit.backup | default(none)} | to_nice_json }}'
+            mode: '0600'
+          delegate_to: localhost
+          become: false
+        - ansible.builtin.command:
+            argv: [/usr/bin/scontrol, reconfigure]
+          when: inventory_hostname == 'white-lion-mgmt'
+    - name: Verify the controller's effective flags from every host
+      when: action in ['enable', 'verify']
+      block:
+        - ansible.builtin.command:
+            argv:
+              - /usr/bin/python3
+              - -I
+              - -c
+              - |
+                import json, os, re, subprocess
+                data = subprocess.check_output(['/usr/bin/scontrol','show','config'], text=True, timeout=10)
+                flags = re.findall(r'(?m)^PrologFlags\s*=\s*([^\n]+)', data)
+                if len(flags) != 1 or 'contain' not in flags[0].lower().split(','):
+                    raise ValueError(f'PrologFlags does not include Contain: {flags}')
+                print(json.dumps(dict(host=os.uname().nodename, flags=flags[0].split(','))))
+          register: effective
+          until: effective.rc == 0
+          retries: 5
+          delay: 2
+          changed_when: false
+        - ansible.builtin.copy:
+            dest: '{{ local }}/effective-{{ inventory_hostname }}.json'
+            content: '{{ effective.stdout | from_json | to_nice_json }}'
+            mode: '0600'
+          delegate_to: localhost
+          become: false

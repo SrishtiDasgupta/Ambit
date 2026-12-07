@@ -40,6 +40,7 @@ VIEW_FIELDS = {
     },
     "V2": {
         "job": "job batch launch binds stdout stderr",
+        "slurm_extern_step": "job step state exit_code nodes start end elapsed_seconds included_in_workload_timing",
         "rank": "job step rank host pid",
         "worker_exec": "job step rank host pid argv",
         "worker_open": "job step rank host pid path",
@@ -213,6 +214,15 @@ def sockets(data: dict[str, bytes], channel: str, pids: set[int]):
     return _socket_records_for_pids(data[f"{channel}/events.raw"], socket_record_bytes(context), pids)
 
 
+def recorded_socket_channels(data: dict[str, bytes]) -> tuple[str, ...]:
+    channels = ("network-connect", "network-transfer")
+    if "capture-profile.json" not in data:
+        return channels
+    from .slurm_observer_capture import capture_channels, decode_capture_profile
+    selected = capture_channels(decode_capture_profile(data["capture-profile.json"]))
+    return tuple(channel for channel in channels if channel in selected)
+
+
 def login_events(root: Path, run: str, data: dict[str, bytes], calls: list[Record]) -> list[Record]:
     host = "white-lion-login"
     binding, _, lives, execs = life_sources(data)
@@ -249,7 +259,7 @@ def login_events(root: Path, run: str, data: dict[str, bytes], calls: list[Recor
                                 outcome=event.result, device=[event.device_major,event.device_minor],
                                 inode=event.inode,mount_id=event.mount_id,
                                 mount_namespace_inode=event.mount_namespace_inode))
-    for channel in ("network-connect", "network-transfer"):
+    for channel in recorded_socket_channels(data):
         for number, event in sockets(data, channel, set(births) | roots):
             rows.append(observation(event.tgid,event.entry_boot_ns,event.operation.value,
                                     f"{channel}/events.raw",number,endpoint=endpoint(event),
@@ -259,7 +269,10 @@ def login_events(root: Path, run: str, data: dict[str, bytes], calls: list[Recor
 
 
 def worker_records(root: Path, run: str, host: str, data: dict[str, bytes], jobs: dict[str, Record],
-                   images: dict[tuple[str,int], Record]) -> list[Record]:
+                   images: dict[tuple[str,int], Record], *, evidence=None) -> list[Record]:
+    if evidence is None:
+        def evidence(member, **locator):
+            return capture_refs(root, run, host, member, **locator)
     binding, _, life, execs = life_sources(data)
     notices = _native_notices(data["notices.jsonl"],host,binding["boot_id"])
     valid = [n for n in notices if str(n["job_id"]) in jobs and n["step_id"] == 0]
@@ -268,8 +281,8 @@ def worker_records(root: Path, run: str, host: str, data: dict[str, bytes], jobs
     for notice in valid:
         job, rank = str(notice["job_id"]), notice["global_task_id"]
         rows.append(dict(kind="rank",job=job,step="0",rank=rank,host=host,pid=notice["task_pid"],
-                         evidence=capture_refs(root,run,host,"notices.jsonl",job=job,step=0,rank=rank,
-                                               callback_ns=notice["callback_ns"])))
+                         evidence=evidence("notices.jsonl", job=job, step=0, rank=rank,
+                                           callback_ns=notice["callback_ns"])))
     if not valid:
         return rows
     # Application images were selected with the qualified process evidence. Their path-only
@@ -277,8 +290,7 @@ def worker_records(root: Path, run: str, host: str, data: dict[str, bytes], jobs
     candidates = {(job, rank): im for (job,rank),im in images.items() if im["host"] == host}
     for (job,rank), image in sorted(candidates.items()):
         rows.append(dict(kind="worker_exec",job=job,step="0",rank=rank,host=host,pid=image["pid"],
-                         argv=image["argv"],evidence=capture_refs(root,run,host,"success/events.jsonl",
-                                                                record=image["exec_record"])))
+                         argv=image["argv"], evidence=evidence("success/events.jsonl", record=image["exec_record"])))
     def owner(pid: int, when: int) -> tuple[str, int] | None:
         found = [(str(task[0]), task[2]) for lo, hi, task in intervals.get(pid, []) if lo <= when < hi]
         return found[0] if len(set(found)) == 1 else None
@@ -299,8 +311,8 @@ def worker_records(root: Path, run: str, host: str, data: dict[str, bytes], jobs
                          outcome="success" if event.result >= 0 else "failed",errno=event.result_errno,
                          device=[event.device_major,event.device_minor],inode=event.inode,mount_id=event.mount_id,
                          mount_namespace_inode=event.mount_namespace_inode,
-                         evidence=capture_refs(root,run,host,"filesystem/filesystem.raw",record=number)))
-    for channel in ("network-connect", "network-transfer"):
+                         evidence=evidence("filesystem/filesystem.raw", record=number)))
+    for channel in recorded_socket_channels(data):
         for number, event in sockets(data, channel, set(intervals)):
             owner_id = owner(event.tgid,event.entry_boot_ns)
             if owner_id is None:
@@ -313,7 +325,7 @@ def worker_records(root: Path, run: str, host: str, data: dict[str, bytes], jobs
                              image_role="application" if app else "other",channel=channel,
                              operation=event.operation.value,endpoint=endpoint(event),
                              outcome=event.result_errno,cookie=event.socket_cookie,
-                             evidence=capture_refs(root,run,host,f"{channel}/events.raw",record=number)))
+                             evidence=evidence(f"{channel}/events.raw", record=number)))
     return rows
 
 

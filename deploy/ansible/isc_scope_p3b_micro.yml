@@ -1,0 +1,97 @@
+---
+- name: Reserve the two fixed P3b timing hosts
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    local: '{{ playbook_dir }}/../../temp/isc-scope/{{ "stage-f" if (scope_stage_f | default(false) | bool) else "contain" }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_limit.split(':') | sort == ['white-lion-login','white-lion-node1','white-lion-node2']
+          - scope_p3b_reservation in ['reserve','release']
+      tags: [reservation]
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, create, reservation, ReservationName=ambit-scope-p3b-micro,
+               'Nodes=white-lion-node1,white-lion-node2', Users=user_srishti, StartTime=now, Duration=120]
+      when: scope_p3b_reservation == 'reserve'
+      tags: [reservation]
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, show, reservation, --oneliner, ambit-scope-p3b-micro]
+      register: active
+      changed_when: false
+      tags: [reservation]
+    - ansible.builtin.copy:
+        content: '{{ {"state":active.stdout,"action":scope_p3b_reservation} | to_nice_json }}'
+        dest: '{{ local }}/p3b-reservation-{{ scope_p3b_reservation }}.json'
+        mode: '0600'
+      become: false
+      delegate_to: localhost
+      tags: [reservation]
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, delete, ReservationName=ambit-scope-p3b-micro]
+      when: scope_p3b_reservation == 'release'
+      tags: [reservation]
+
+- name: Run the P3b ABBA micro-benchmarks with all sources in the workload subtree
+  hosts: white-lion-node1:white-lion-node2
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    work: '{{ "/tmp/ambit-transitive-f1-p3b" if (scope_stage_f | default(false) | bool) else "/tmp/ambit-scope-p3b-micro-01" }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/{{ "stage-f" if (scope_stage_f | default(false) | bool) else "contain" }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-node1','white-lion-node2']
+          - scope_p3b_end | int > scope_p3b_start | int
+      tags: [micro]
+    - ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0755', '{{ work }}']
+      tags: [micro]
+    - ansible.builtin.unarchive:
+        src: '{{ local }}/p3b-tools.tar.gz'
+        dest: '{{ work }}'
+        owner: root
+        group: root
+      tags: [micro]
+    - ansible.builtin.copy:
+        src: '{{ local }}/p3b-stage-{{ inventory_hostname }}.json'
+        dest: '{{ work }}/staged.json'
+        mode: '0444'
+      tags: [micro]
+    - ansible.builtin.copy:
+        content: '{{ {"start_epoch":scope_p3b_start | int,"end_epoch":scope_p3b_end | int} | to_json }}'
+        dest: '{{ work }}/window.json'
+        mode: '0444'
+      tags: [micro]
+    - ansible.builtin.shell: |
+        set -eu
+        /usr/bin/cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic isc_perf_workload.c -o bench
+        /usr/bin/cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic isc_perf_open_rate.c -o opens
+        /usr/bin/cc -std=gnu11 -O2 -Wall -Wextra -Werror isc_perf_bpf.c -o inventory -lbpf
+        /usr/bin/cc -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared isc_poll100.c -o poll100.so -ldl -lbpf
+        touch p3b-present
+        /usr/bin/python3.10 -I -S -B isc_perf_p3b_live.py '{{ work }}' micro shared poll100 scoped
+      args:
+        chdir: '{{ work }}'
+      register: run
+      failed_when: false
+      async: 6900
+      poll: 6
+      tags: [micro]
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -c,
+               '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/isc_perf_p3b_export.py", rstrip=false) }}',
+               '{{ work }}']
+      expand_argument_vars: false
+      tags: [micro]
+    - ansible.builtin.fetch:
+        src: '{{ work }}/export.tar.gz'
+        dest: '{{ local }}/micro-shared-scope01/{{ inventory_hostname }}.tar.gz'
+        flat: true
+      tags: [micro]
+    - ansible.builtin.assert:
+        that: run.rc | default(1) == 0
+      tags: [micro]

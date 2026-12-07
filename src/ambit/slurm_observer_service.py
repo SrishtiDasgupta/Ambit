@@ -195,6 +195,7 @@ class ObserverNoticeJournal:
 def run_slurm_observer_service(
     endpoint: Path, destination: Path, *, maximum_bytes: int = 67108864,
     trusted_uid: int = 0, maximum_seconds: float | None = None,
+    observed_job_id: int | None = None,
     stop_requested: Callable[[], bool] = lambda: False,
     on_ready: Callable[[], None] = lambda: None,
 ) -> dict[str, object]:
@@ -202,6 +203,8 @@ def run_slurm_observer_service(
     if (not hasattr(socket, 'SO_PASSCRED') or not hasattr(socket, 'SCM_CREDENTIALS')
             or trusted_uid != os.geteuid() or not endpoint.is_absolute()
             or '..' in endpoint.parts or len(os.fsencode(endpoint)) >= 108
+            or (observed_job_id is not None and
+                (type(observed_job_id) is not int or not 0 <= observed_job_id < 2**32))
             or (maximum_seconds is not None and
                 (isinstance(maximum_seconds, bool) or not isinstance(maximum_seconds, (int, float))
                  or not 0 < maximum_seconds <= 86400))):
@@ -247,7 +250,8 @@ def run_slurm_observer_service(
                 continue
             for _ in range(64):
                 receipt = receive_slurm_observer_notice(receiver, journal.retain,
-                                                        trusted_peer_uid=trusted_uid)
+                                                        trusted_peer_uid=trusted_uid,
+                                                        observed_job_id=observed_job_id)
                 if receipt.disposition == 'no-data':
                     break
                 counts[receipt.disposition] = counts.get(receipt.disposition, 0) + 1
@@ -288,6 +292,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--maximum-bytes', type=int, default=67108864)
     parser.add_argument('--maximum-seconds', type=float)
+    parser.add_argument('--observed-job-id', type=int)
     arguments = parser.parse_args(argv)
     stopped = False
 
@@ -303,6 +308,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         terminal = run_slurm_observer_service(arguments.socket, arguments.output,
             maximum_bytes=arguments.maximum_bytes, maximum_seconds=arguments.maximum_seconds,
+            observed_job_id=arguments.observed_job_id,
             stop_requested=lambda: stopped,
             on_ready=lambda: print(json.dumps({'status': 'receiver-ready', 'scope': 'notices-only'}), flush=True))
     except (OSError, ValueError, ObserverNoticeStorageError) as error:

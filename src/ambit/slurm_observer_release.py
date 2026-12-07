@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 import stat
 
+from .observed_cgroup_scope import decode_scope, notice_job_filter, scope_path
 from .slurm_observer_capture import (PROFILE, CONTINUOUS_PROFILE, _ROLES, _file, capture_channels,
                                      decode_capture_profile, filesystem_ring_capacity)
 from .slurm_observer_deployment import optional_stack
@@ -36,7 +37,7 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
                   filesystem_ring_capacity_bytes: int | None = None,
                   recording_policy: dict | None = None, maximum_seconds: int = 7200,
                   unix_socket_path_context: bool = False, filesystem_capture_cgroup: str | None = None,
-                  source_selection: str | None = None) -> dict:
+                  source_selection: str | None = None, observed_cgroup: dict | None = None) -> dict:
     """Produce the closed installation recipe; it contains no workflow selectors."""
     if (not isinstance(pins, dict) or set(pins) != set(ARTIFACTS)
             or any(not isinstance(pin, str) or re.fullmatch('[0-9a-f]{64}', pin) is None
@@ -83,6 +84,11 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
             raise ValueError('observer source selection requires continuous storage')
         capture_channels(dict(schema_version=CONTINUOUS_PROFILE, source_selection=source_selection))
         recipe['source_selection'] = source_selection
+    if observed_cgroup is not None:
+        if storage_policy is None or filesystem_capture_cgroup is not None:
+            raise ValueError('observed cgroup applies to every continuous source')
+        observed_cgroup = decode_scope(observed_cgroup)
+        recipe.update(observed_cgroup=observed_cgroup, capture_cgroup=scope_path(observed_cgroup))
     release_id = hashlib.sha256(_canonical(recipe)).hexdigest()
     root = _BASE / release_id
     profile = dict(schema_version=CONTINUOUS_PROFILE if storage_policy is not None else PROFILE,
@@ -100,12 +106,15 @@ def build_release(pins: dict[str, str], *, storage_policy: dict | None = None,
         profile['filesystem_capture_cgroup'] = filesystem_capture_cgroup
     if source_selection is not None:
         profile['source_selection'] = source_selection
+    if observed_cgroup is not None:
+        profile.update(observed_cgroup=observed_cgroup,capture_cgroup=recipe['capture_cgroup'])
     for role in _ROLES:
         profile[role] = str(root / role)
         profile[role + '_sha256'] = pins[role]
     decode_capture_profile(_canonical(profile))
     return dict(schema_version=schema, release_id=release_id, artifacts=dict(pins),
-                capture_profile=profile, plugstack=optional_stack(root / 'observer.so').decode(),
+                capture_profile=profile, plugstack=optional_stack(
+                    root / 'observer.so', observed_job_id=notice_job_filter(observed_cgroup)).decode(),
                 activation='disabled', scientific_measurement=False)
 
 
@@ -120,7 +129,7 @@ def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
                   filesystem_ring_capacity_bytes: int | None = None,
                   recording_policy: dict | None = None, maximum_seconds: int = 7200,
                   unix_socket_path_context: bool = False, filesystem_capture_cgroup: str | None = None,
-                  source_selection: str | None = None) -> dict:
+                  source_selection: str | None = None, observed_cgroup: dict | None = None) -> dict:
     """Copy protected verified incoming files to a fresh directory, manifest last.
 
     No service, Slurm, workload or live configuration handle is accepted. Errors
@@ -129,7 +138,8 @@ def stage_release(incoming: Path, parent: Path, pins: dict[str, str], *,
     release = build_release(pins, storage_policy=storage_policy,
         filesystem_ring_capacity_bytes=filesystem_ring_capacity_bytes, recording_policy=recording_policy,
         maximum_seconds=maximum_seconds, unix_socket_path_context=unix_socket_path_context,
-        filesystem_capture_cgroup=filesystem_capture_cgroup, source_selection=source_selection)
+        filesystem_capture_cgroup=filesystem_capture_cgroup, source_selection=source_selection,
+        observed_cgroup=observed_cgroup)
     payloads = {}
     for role in ARTIFACTS:
         payload = _file(incoming / role, trusted_uid, read=True)
@@ -176,7 +186,8 @@ def verify_release(root: Path, *, trusted_uid: int = 0) -> dict:
         unix_socket_path_context=value.get('capture_profile', {}).get('unix_socket_path_context', False),
         filesystem_capture_cgroup=value.get('capture_profile', {}).get('filesystem_capture_cgroup'),
         source_selection=value.get('capture_profile', {}).get('source_selection'),
-        maximum_seconds=value.get('capture_profile', {}).get('maximum_seconds', 7200))
+        maximum_seconds=value.get('capture_profile', {}).get('maximum_seconds', 7200),
+        observed_cgroup=value.get('capture_profile', {}).get('observed_cgroup'))
     if manifest != _canonical(release) or root.name != release['release_id']:
         raise ValueError('observer release identity disagrees')
     files = _files(release)
@@ -211,6 +222,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--unix-socket-path-context', action='store_true')
     parser.add_argument('--filesystem-capture-cgroup')
     parser.add_argument('--source-selection')
+    parser.add_argument('--observed-cgroup', type=Path)
+    parser.add_argument('--observed-cgroup-sha256')
     args = parser.parse_args(argv)
     if os.geteuid() != 0:
         parser.error('root administrator required')
@@ -237,10 +250,19 @@ def main(argv: list[str] | None = None) -> int:
         if hashlib.sha256(raw).hexdigest() != args.recording_policy_sha256:
             raise ValueError('recording policy pin disagrees')
         recording_policy = json.loads(raw)
+    if bool(args.observed_cgroup)!=bool(args.observed_cgroup_sha256):
+        parser.error('observed cgroup requires its exact byte pin')
+    observed_cgroup = None
+    if args.observed_cgroup is not None:
+        raw = _file(args.observed_cgroup, 0, maximum=65536, read=True)
+        if hashlib.sha256(raw).hexdigest()!=args.observed_cgroup_sha256:
+            raise ValueError('observed cgroup binding pin differs')
+        observed_cgroup = decode_scope(json.loads(raw))
     result = stage_release(args.incoming, _BASE, pins, storage_policy=storage_policy,
         filesystem_ring_capacity_bytes=args.filesystem_ring_capacity_bytes, recording_policy=recording_policy,
         maximum_seconds=args.maximum_seconds, unix_socket_path_context=args.unix_socket_path_context,
-        filesystem_capture_cgroup=args.filesystem_capture_cgroup, source_selection=args.source_selection)
+        filesystem_capture_cgroup=args.filesystem_capture_cgroup, source_selection=args.source_selection,
+        observed_cgroup=observed_cgroup)
     print(json.dumps(result, sort_keys=True))
     return 0
 

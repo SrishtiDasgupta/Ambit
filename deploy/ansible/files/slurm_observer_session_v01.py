@@ -61,6 +61,10 @@ def session_plan(session_id: str, release: dict) -> dict:
         'notices': prefix + ['src.ambit.slurm_observer_service', '--socket', str(SOCKET_PARENT / 's'),
             '--output', str(root / 'notices'), '--maximum-bytes', '67108864', '--maximum-seconds', str(notice_seconds)],
     }
+    if 'observed_cgroup' in release['capture_profile']:
+        from src.ambit.observed_cgroup_scope import notice_job_filter
+        job = notice_job_filter(release['capture_profile']['observed_cgroup'])
+        commands['notices'].extend(('--observed-job-id', str(job)))
     if session_id.startswith('obs-live-e2-p100-'):
         adapter_root = Path(__file__).resolve().parent
         for name in ('isc_poll100.py', 'poll100.so'):
@@ -223,11 +227,15 @@ def check_ready(plan: dict, release: dict) -> dict:
     roles = {channel: all_roles[channel] for channel in channels}
     if (binding['session_id'] != plan['session_id'] or binding['source_host'] != os.uname().nodename
             or binding['boot_id'] != Path('/proc/sys/kernel/random/boot_id').read_text().strip()
-            or binding['capture_cgroup'] != '/sys/fs/cgroup'
+            or binding['capture_cgroup'] != release['capture_profile']['capture_cgroup']
             or set(binding['collector_pids']) != set(roles)
             or len(set(binding['collector_pids'].values())) != len(roles)
             or (root / 'capture/terminal.json').exists()):
         raise ValueError('observer live binding disagrees')
+    if 'observed_cgroup' in release['capture_profile']:
+        from src.ambit.observed_cgroup_scope import verify_scope
+        verify_scope(release['capture_profile']['observed_cgroup'],path=binding['capture_cgroup'],
+                     host=binding['source_host'],boot_id=binding['boot_id'],cgroup_id=binding['target_cgroup_id'])
     children = {}
     for channel, role in roles.items():
         pid = binding['collector_pids'][channel]
@@ -345,13 +353,15 @@ def verify_storage_ready(plan: dict, release: dict, binding: dict, checkpoint: d
 def require_reviewed_stack(original: bytes, plan: dict, *, previous_release: dict | None = None) -> None:
     """Previous manifests must first be root-verified by the operator entry point."""
     from src.ambit.slurm_observer_deployment import optional_stack
+    from src.ambit.observed_cgroup_scope import notice_job_filter
     if previous_release is not None:
         previous_id=previous_release.get('release_id')
         if (not isinstance(previous_id,str) or re.fullmatch('[0-9a-f]{64}',previous_id) is None
                 or previous_release.get('schema_version') not in
                     ('ambit.slurm-observer-release/v0.1', 'ambit.slurm-observer-release/v0.2')):
             raise ValueError('invalid reviewed previous release')
-        expected=optional_stack(Path('/opt/ambit/slurm-observer')/previous_id/'observer.so')
+        job = notice_job_filter(previous_release.get('capture_profile', {}).get('observed_cgroup'))
+        expected=optional_stack(Path('/opt/ambit/slurm-observer')/previous_id/'observer.so', observed_job_id=job)
         if previous_release.get('plugstack')!=expected.decode() or original!=expected:
             raise ValueError('installed configuration disagrees with reviewed previous release')
     elif hashlib.sha256(original).hexdigest()!=LEGACY and original!=plan['candidate'].encode():

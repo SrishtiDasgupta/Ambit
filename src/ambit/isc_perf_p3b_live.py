@@ -69,10 +69,14 @@ def open_witness(capture, workload, group_id, archive_elapsed_ns=None):
     return witness
 
 
-def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_archive=False, poll100=False):
+def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_archive=False, poll100=False,
+            scoped=False):
     base = Path('/opt/ambit/slurm-observer')
     release = config['releases'][f"{ring}-{placement}-{'full' if mode=='off' else mode}"]
-    sys.path.insert(0,str(base/release/'runtime.pyz'))
+    runtime = work/'runtime.pyz' if scoped else base/release/'runtime.pyz'
+    if scoped and design.digest(runtime) != config['scoped_runtime_sha256']:
+        raise ValueError('scoped benchmark runtime differs from its pin')
+    sys.path.insert(0,str(runtime))
     from src.ambit.slurm_observer_release import verify_release
     from src.ambit.slurm_observer_capture import capture_channels, run_passive_node_capture
     manifest = verify_release(base/release)
@@ -86,12 +90,13 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
         raise TimeoutError('outside measurement window')
     host = platform['host']
     timing = kind in ('micro', 'followup')
-    if kind != 'qual' and host not in ('white-lion-node1','white-lion-login'):
+    measure_hosts = ('white-lion-node1','white-lion-node2') if scoped else ('white-lion-node1','white-lion-login')
+    if kind != 'qual' and host not in measure_hosts:
         raise ValueError('not a measurement host')
     result = work/'results'/slug
     result.mkdir(mode=0o700)
     session = f'{work.name}-{slug}'
-    group = Path(profile['filesystem_capture_cgroup'])/session
+    group = Path('/sys/fs/cgroup/ambit-observed', session) if scoped else Path(profile['filesystem_capture_cgroup'])/session
     owner = Path('/run/ambit-slurm-observer')
     expected_cpus = profile['recording_policy']['cpu_affinity']
     affinity = sorted(os.sched_getaffinity(0))
@@ -168,8 +173,18 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
                 raise ValueError('live scheduler placement or availability differs')
         if subprocess.check_output(['squeue','-h']).strip():
             raise ValueError('cluster has active jobs')
+        if scoped:
+            group.parent.mkdir(mode=0o755, exist_ok=True)
         group.mkdir()
         owns_group = True
+        if scoped:
+            from src.ambit.observed_cgroup_scope import scope_path
+            probe = subprocess.check_output([profile['cgroup_probe'], '--cgroup', str(group)], text=True, timeout=5)
+            scope = dict(kind='controller', subject=session, host=host, boot_id=report['boot_id'],
+                         cgroup_id=int(probe.split()[1]))
+            profile = dict(profile, capture_cgroup=scope_path(scope), observed_cgroup=scope)
+            profile.pop('filesystem_capture_cgroup', None)
+            report.update(observed_cgroup=scope, scoped_runtime_sha256=config['scoped_runtime_sha256'])
         p0.save(result/'off-programs.json',json.loads(subprocess.check_output([program,'programs'])))
         if mode=='off':
             ready({'collector_pids':{}})
@@ -214,7 +229,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
     return report
 
 
-def run(work, phase, placement, *, poll100=False):
+def run(work, phase, placement, *, poll100=False, scoped=False):
     config = json.loads((work/'staged.json').read_bytes())
     (work/'results').mkdir()
     if phase=='qual':
@@ -235,7 +250,8 @@ def run(work, phase, placement, *, poll100=False):
         if time.time() >= p0.STOP-180:
             break
         slug = f'{index:02d}-{mode}'
-        arm = run_arm(work,config,slug,mode,ring,placement,phase,rate,measure_archive=writer_grid,poll100=poll100)
+        arm = run_arm(work,config,slug,mode,ring,placement,phase,rate,measure_archive=writer_grid,poll100=poll100,
+                      scoped=scoped)
         print(slug,arm.get('error','finished'),flush=True)
 
 
@@ -244,7 +260,10 @@ if __name__ == '__main__':
     work = Path(sys.argv[2] if is_block else sys.argv[1])
     window_file = work/'window.json'
     if window_file.exists():
-        p0.STOP = float(json.loads(window_file.read_bytes())['end_epoch'])
+        window = json.loads(window_file.read_bytes())
+        p0.STOP = float(window['end_epoch'])
+        if 'start_epoch' in window:
+            p0.START = float(window['start_epoch'])
     p0.block_deadlines(p0.STOP-180)
     if is_block:
         group,arm,cpus,program = sys.argv[3:7]
@@ -254,4 +273,7 @@ if __name__ == '__main__':
         p0.block(work,Path(group),Path(arm),json.loads(cpus),program,work_deadline=p0.STOP-180,
                  families=design.FOLLOWUP_FAMILIES if kind=='followup' else None)
     else:
-        run(work,sys.argv[2],sys.argv[3],poll100=sys.argv[4:]==["poll100"])
+        flags = set(sys.argv[4:])
+        if not flags <= {"poll100", "scoped"} or ("scoped" in flags and "poll100" not in flags):
+            raise ValueError("invalid observer benchmark options")
+        run(work,sys.argv[2],sys.argv[3],poll100="poll100" in flags,scoped="scoped" in flags)

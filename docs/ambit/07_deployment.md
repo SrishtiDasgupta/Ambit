@@ -6500,3 +6500,9 @@ report is fetched to `temp/executable-mount-coverage-<id>.json`. No Slurm job,
 Apptainer workload, service restart or production sensor configuration change is
 performed. See [scope and interpretation](33_controller_capture.md#finite-executable-mount-coverage-diagnostic-implemented-execution-pending--2026-11-13).
 
+
+## Scoped fixed scenario campaign
+
+Stage F uses the [transitive admission design](../../review/isc27_v4/stage_f/admission_design.md). The qualification playbook consumes the pinned Stage F runtime bundle and checks the outside-session control and the three-job chain. The unchanged login escape probe is collected against the same runtime. The Stage F runner checks both qualification records and their candidate digest before launching any remaining slot. Each cluster action uses the White Lion wrapper with the explicit host limits.
+
+The preparation script at [prepare_isc_transitive_scope.py](../../scripts/prepare_isc_transitive_scope.py) repacks the pinned scoped runtime and exports the candidate receipt. Its scenario preparation entry point checks the original fixed inputs and records the relocated copy's digests. The runner [isc_scope_stage_f.py](../../src/ambit/isc_scope_stage_f.py) records each attempt in separate custody. An existing attempt log prevents submission of that attempt again. Replay and check a previously launched attempt before resuming the campaign.

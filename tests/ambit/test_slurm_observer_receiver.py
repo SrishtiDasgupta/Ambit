@@ -94,6 +94,17 @@ def test_claimed_emitter_cannot_override_actual_peer(credential_socket):
     assert receipt.disposition == 'rejected' and records == []
 
 
+def test_scoped_receiver_discards_unrelated_authenticated_records(credential_socket):
+    receiver, endpoint = credential_socket
+    records = []
+    for job_id in (51, 52):
+        deliver(endpoint, payload(job_id=job_id))
+        receipt = receive_slurm_observer_notice(receiver, records.append, trusted_peer_uid=os.getuid(),
+                                                observed_job_id=52)
+        assert receipt.disposition == ('retained' if job_id == 52 else 'out-of-scope')
+    assert [row['notice']['job_id'] for row in records] == [52]
+
+
 def test_untrusted_sender_is_not_accepted_as_root(credential_socket):
     if os.getuid() == 0:
         pytest.skip('this cell requires an actual nonroot sender')

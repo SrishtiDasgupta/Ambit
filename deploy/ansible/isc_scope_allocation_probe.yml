@@ -1,0 +1,87 @@
+---
+- name: Start a two-node Slurm diagnostic with a waiting batch shell
+  hosts: login
+  become: true
+  gather_facts: false
+  vars:
+    work: /nfshome/user_srishti/ambit-isc-scope-allocation-01
+    local: '{{ playbook_dir }}/../../temp/isc-scope/smoke'
+  tasks:
+    - ansible.builtin.assert:
+        that: groups['all'] | intersect(ansible_limit.split(':')) | sort == ['white-lion-login', 'white-lion-node4', 'white-lion-node5']
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/mkdir, -m, '0700', '{{ work }}']
+    - ansible.builtin.copy:
+        dest: '{{ work }}/allocation.sbatch'
+        owner: user_srishti
+        mode: '0500'
+        content: |
+          #!/bin/bash
+          set -euo pipefail
+          printf '%s\n' "$(hostname)" > batch-host
+          exec /usr/bin/sleep 70
+    - ansible.builtin.command:
+        argv: [/usr/sbin/runuser, -u, user_srishti, --, /usr/bin/sbatch, --parsable, --export=NIL,
+               --nodes=2, --ntasks=2, --ntasks-per-node=1, --cpus-per-task=1, --mem=256M, --time=00:02:00,
+               '--nodelist=white-lion-node4,white-lion-node5', --job-name=ambit-isc-scope-allocation-01,
+               '--chdir={{ work }}', '--output={{ work }}/slurm.stdout', '--error={{ work }}/slurm.stderr',
+               '{{ work }}/allocation.sbatch']
+      register: allocation_submit
+    - ansible.builtin.assert:
+        that: allocation_submit.stdout is match('^[1-9][0-9]*(;[^ ;]+)?$')
+    - ansible.builtin.set_fact:
+        allocation_job: '{{ allocation_submit.stdout.split(";")[0] }}'
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, --jobs, '{{ allocation_job }}', --format=%T]
+      register: state
+      changed_when: false
+      until: state.stdout | trim == 'RUNNING'
+      retries: 22
+      delay: 2
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, --oneliner, show, job, '{{ allocation_job }}']
+      register: allocation_control
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ {"job": allocation_job, "snapshot": allocation_control.stdout} | to_nice_json }}'
+        dest: '{{ local }}/allocation-login.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+- name: Inspect exact job cgroups before the allocation launches any srun step
+  hosts: white-lion-node4:white-lion-node5
+  become: true
+  gather_facts: false
+  vars:
+    local: '{{ playbook_dir }}/../../temp/isc-scope/smoke'
+    job: '{{ hostvars["white-lion-login"].allocation_job }}'
+  tasks:
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import json, os, re, subprocess, sys
+            from pathlib import Path
+            job = sys.argv[1]
+            assert re.fullmatch(r"[1-9][0-9]{0,9}", job)
+            status = subprocess.check_output(["/usr/bin/squeue", "--noheader", "--jobs", job, "--format=%T"], text=True)
+            root = Path("/sys/fs/cgroup/system.slice/slurmstepd.scope") / ("job_" + job)
+            allocation = Path("/nfshome/user_srishti/ambit-isc-scope-allocation-01/batch-host")
+            snapshot = {"job": job, "host": os.uname().nodename, "state": status.strip(), "path": str(root),
+                        "directory_exists": root.is_dir(), "batch_host": allocation.read_text().strip()}
+            if snapshot["directory_exists"]:
+                snapshot["populated"] = (root / "cgroup.events").read_text().splitlines()
+            print(json.dumps(snapshot, sort_keys=True))
+          - '{{ job }}'
+      register: scope_layout
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ scope_layout.stdout | from_json | to_nice_json }}'
+        dest: '{{ local }}/allocation-{{ inventory_hostname }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false

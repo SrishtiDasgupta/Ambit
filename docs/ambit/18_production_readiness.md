@@ -8318,3 +8318,11 @@ NOAA, LAMMPS and GR4J passed independent checks with OFF application phases of 2
 ## 2026-12-05 — Uniform passive hook on the E2 pool
 
 The operator verified the approved common passive hook on login and nodes 1–5. NOAA and LAMMPS passed with idle collectors. Each compute guest also returned the expected permitted and denied responses for the named archive. Original per-host configurations are available for E2 restoration. [Qualification jobs and receipt](../../review/isc27_v4/stage_e/e2_overhead/hook_qualification/summary.md)
+
+## Scoped release candidate
+
+White Lion uses Slurm Contain to establish job cgroups on all allocated workers before the first application step. The two-node canary and scoped E1 controls passed. All five S1 slots reproduced the frozen outcomes. The first S2-01 attempt is retained as a pre-body infrastructure failure. The one authorized retry used new job IDs, passed the checker and reproduced all five question-view outcomes with closed delivery. The subsequent qualification requires all 25 fixed slots and the P3b micro-benchmarks. [Scoped qualification](../../review/isc27_v4/stage_e/scoped_release/summary.md) · [Attempt table](../../review/isc27_v4/stage_e/scoped_release/attempts.md)
+
+## Stage F transitive candidate
+
+The transitive candidate passed the three-level White Lion control, including a container rank submission, the outside-session rejection and the unchanged controller escape checks. Its offline replay retained all 15 accepted Stage E slots. A fresh scoped release still requires closed capture for the outstanding fixed slots and the P3b comparison. [Stage F qualification](../../review/isc27_v4/stage_f/qualification.json) · [Admitted replay population](../../review/isc27_v4/stage_f/admission_replay.md)

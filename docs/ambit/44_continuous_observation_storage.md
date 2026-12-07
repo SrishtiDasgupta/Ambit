@@ -2231,3 +2231,11 @@ The continuous observer admits two additional filesystem ring capacities, 64 MiB
 ## 2026-12-05 — Stage E filesystem writer
 
 With the Stage E writer and 128 MiB ring, the filesystem collector waits for space in the 64 MiB output queue. The producing callback keeps its current record while the kernel ring buffers new arrivals. Write failure and shutdown expiry still propagate incomplete closure. A stderr diagnostic counts waits independently of lost records. [Writer qualification](../../review/isc27_v4/stage_e/writer/summary.md)
+
+## Observed cgroup delivery boundary
+
+The scoped candidate uses the exact admitted controller or Slurm job cgroup as the subtree for every enabled source. The controller root exists before the workload starts. The trusted worker admission mechanism must retain the scheduler and rank identity needed to join events and verify that the collectors are ready before the measured work begins. Each independently declared scope and host has its own delivery receipts. Check the expected terminal for every enabled stream before accepting a run. [Qualification design](../../review/isc27_v4/stage_e/scoped_release/scope_qualification.md)
+
+## Stage F live submission admission
+
+A worker may use a committed success-stream prefix while a submitting scope remains active. The live reader checks archive publication metadata under the publisher's lock, validates the exact native scope, and consumes complete segments in order. A uniquely recorded site sbatch job ID establishes a candidate edge to an already-admitted work scope only when the independent scheduler checks also pass. The storage and record formats are unchanged. Final archive terminals and independent replay still gate cohort acceptance. [Stage F admission design](../../review/isc27_v4/stage_f/admission_design.md)

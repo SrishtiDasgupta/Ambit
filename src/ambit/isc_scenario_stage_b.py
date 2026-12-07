@@ -105,12 +105,13 @@ def source_path(day: str) -> str:
     return "/job-inputs/oisst-avhrr-v02r01."+date.fromisoformat(day).strftime("%Y%m%d")+".nc"
 
 
-def native_rows(root: Path, cases: list[Record], scenario: str, inputs: dict[str,str]
+def native_rows(root: Path, cases: list[Record], scenario: str, inputs: dict[str,str], *,
+                scoped_captures=None, ordinary_root: Path | None = None
                 ) -> tuple[list[Record],dict,dict]:
     jobs={}
     observed=defaultdict(list)
     for case in cases:
-        folder=root/"ordinary"/case["case"]
+        folder=(root/"ordinary" if ordinary_root is None else ordinary_root)/case["case"]
         current_job=job_id(case,scenario)
         if current_job is None:
             continue
@@ -122,17 +123,28 @@ def native_rows(root: Path, cases: list[Record], scenario: str, inputs: dict[str
         if scenario=="s2":
             jobs[case["staging"]["job_id"]]=read(folder/"cache-launch.json",inputs)
     records, health, raw_files = [], {}, {}
-    for host in HOSTS:
-        cap=root/"sealed-inputs"/f"{host}.json"
-        receipt=read(cap,inputs)
-        archive=cap.with_suffix(".tar.gz")
-        data,pins=_verified_members(archive,receipt,root.name.removeprefix("ambit-"))
-        inputs[str(archive)]=receipt["archive"]["sha256"]
-        restored=read(root/f"observer-restored-{host}.json",inputs)
-        plan=read(root/"plan.json",inputs)
-        previous=plan["observer_release"]["hosts"][host]
-        assert restored["final"]["release"]==previous["previous_release"]
-        health[host]={name:row["status"] for name,row in receipt["replay"]["native_source_audit"]["sources"].items()}
+    if scoped_captures is None:
+        def sources():
+            for host in HOSTS:
+                cap=root/"sealed-inputs"/f"{host}.json"
+                receipt=read(cap,inputs)
+                archive=cap.with_suffix(".tar.gz")
+                data,pins=_verified_members(archive,receipt,root.name.removeprefix("ambit-"))
+                inputs[str(archive)]=receipt["archive"]["sha256"]
+                restored=read(root/f"observer-restored-{host}.json",inputs)
+                plan=read(root/"plan.json",inputs)
+                previous=plan["observer_release"]["hosts"][host]
+                assert restored["final"]["release"]==previous["previous_release"]
+                yield host, None, data, pins, receipt["replay"]["native_source_audit"]["sources"], None
+        captured = sources()
+    else:
+        captured = ((scope.host, scope.job, scope.members, scope.pins, scope.health, scope.evidence)
+                    for scope in scoped_captures)
+    for host, scope_job, data, pins, source_health, evidence in captured:
+        host_health = health.setdefault(host, {})
+        for name, row in source_health.items():
+            if host_health.get(name, "clean") == "clean":
+                host_health[name] = row["status"]
         binding,_,life,execs=life_sources(data)
         boot=binding["boot_id"]
         raw_files[host]=(dict(file_records(data)),pins["filesystem/filesystem.raw"],boot)
@@ -142,6 +154,8 @@ def native_rows(root: Path, cases: list[Record], scenario: str, inputs: dict[str
         intervals,_=_rank_process_intervals(life,execs,notices)
         images={}
         for job,launch,path,row in observed[host]:
+            if scope_job is not None and job != scope_job:
+                continue
             marker=row["process_begin"] if scenario=="s1" else row["before"]
             moment=marker.get("observed_boottime_ns",marker.get("time_ns"))
             assert marker["boot_id"]==boot and row["job_id"]==job and row["step_id"]=="0"
@@ -157,11 +171,12 @@ def native_rows(root: Path, cases: list[Record], scenario: str, inputs: dict[str
                 exe=images_seen[0]
                 images[job,row["rank"]]=dict(host=host,pid=pid,cgroup=exe.cgroup_id,begin=exe.boot_ns,end=hi,
                                            exec_record=exe.sequence,argv=[a.decode() for a in args])
-        host_rows=worker_records(root.parent,root.name,host,data,jobs,images)
+        host_rows=worker_records(root.parent,root.name,host,data,jobs,images,evidence=evidence)
         for row in host_rows:
             ref=row["evidence"]
-            name=ref["member"].split("/",1)[1]
-            ref["source_sha256"]=pins[name.removeprefix("notices/")]
+            if evidence is None:
+                name=ref["member"].split("/",1)[1]
+                ref["source_sha256"]=pins[name.removeprefix("notices/")]
             if row["kind"]=="worker_open":
                 raw=raw_files[host][0][ref["record"]]
                 row.update(flags=raw.flags,entry_ns=raw.entry_boot_ns,exit_ns=raw.exit_boot_ns,
@@ -171,7 +186,8 @@ def native_rows(root: Path, cases: list[Record], scenario: str, inputs: dict[str
             owners={task for lo,hi,task in intervals.get(entry.tgid,[]) if lo<=entry.query_boot_ns<hi}
             if len(owners)==1:
                 job,step,rank=owners.pop()
-                ref=capture_refs(root.parent,root.name,host,"network-dns/events.raw",record=ordinal)
+                ref = (capture_refs(root.parent, root.name, host, "network-dns/events.raw", record=ordinal)
+                       if evidence is None else evidence("network-dns/events.raw", record=ordinal))
                 ref["source_sha256"]=pins["network-dns/events.raw"]
                 records.append(dict(kind="worker_dns",job=str(job),step=str(step),rank=rank,host=host,
                                     operation={1:"response",2:"failed send",3:"wire query"}[entry.record_type],
@@ -181,7 +197,8 @@ def native_rows(root: Path, cases: list[Record], scenario: str, inputs: dict[str
 
 
 def s1_units(view: str, trial: Record, folder: Path, full: list[Record], projected: list[Record],
-             raw_files: dict, health: dict, inputs: dict[str,str]) -> tuple[list[Record],list[Record],list[Record]]:
+             raw_files: dict, health: dict, inputs: dict[str,str], *, login_evidence=None
+             ) -> tuple[list[Record],list[Record],list[Record]]:
     truth={day["date"]:day for day in trial["scientific_verdict"]["days"]}
     prep={v["date"]:v for v in trial["preparation"]["inputs"]}
     proof=locator(folder/"result.json","/preparation/inputs")
@@ -228,7 +245,9 @@ def s1_units(view: str, trial: Record, folder: Path, full: list[Record], project
                 if (event.result>=0 and event.flags & 64 and begin<=event.entry_boot_ns<=event.exit_boot_ns<=end
                         and any(r["inode"]==event.inode for r in success)
                         and isinstance(path,str) and path.encode() in (event.input_path,event.resolved_path)):
-                    ref=capture_refs(folder.parents[2],folder.parents[1].name,"white-lion-login","filesystem/filesystem.raw",record=number)
+                    ref = (capture_refs(folder.parents[2], folder.parents[1].name, "white-lion-login",
+                                        "filesystem/filesystem.raw", record=number) if login_evidence is None
+                           else login_evidence("filesystem/filesystem.raw", record=number))
                     opened.append(dict(ref,source_sha256=pin))
             if opened:
                 refs+=opened

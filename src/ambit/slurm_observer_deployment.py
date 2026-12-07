@@ -15,11 +15,16 @@ import stat
 NOTICE_SOCKET = Path('/run/ambit-slurm-observer/s')
 
 
-def optional_stack(plugin: Path) -> bytes:
+def optional_stack(plugin: Path, *, observed_job_id: int | None = None) -> bytes:
     if (not isinstance(plugin,Path) or re.fullmatch(
             r'/opt/ambit/slurm-observer/[0-9a-f]{64}/observer[.]so',str(plugin)) is None):
         raise ValueError('observer plugin must name an immutable release artifact')
-    return f'optional {plugin} notice-socket={NOTICE_SOCKET}\n'.encode('ascii')
+    suffix = ''
+    if observed_job_id is not None:
+        if type(observed_job_id) is not int or not 0 <= observed_job_id < 2**32:
+            raise ValueError('invalid observer job filter')
+        suffix = ' observed-job=' + (str(observed_job_id) if observed_job_id else 'none')
+    return f'optional {plugin} notice-socket={NOTICE_SOCKET}{suffix}\n'.encode('ascii')
 
 
 def require_optional_stack(payload: bytes,plugin: Path) -> str:

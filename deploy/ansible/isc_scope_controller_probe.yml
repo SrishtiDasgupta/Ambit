@@ -1,0 +1,41 @@
+---
+- name: Check controller scope and delegated operations using only a private loopback endpoint
+  hosts: login
+  gather_facts: false
+  become: true
+  vars:
+    work: '/var/tmp/ambit-isc-scope-probe-{{ scope_probe_slot | default("01") }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/smoke'
+    runtime: '{{ local + "/runtime.pyz" if not (stage_f_escape | default(false) | bool)
+                 else playbook_dir + "/../../temp/isc-scope/stage-f/runtime.pyz" }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - (scope_probe_slot | default('01') | string) is match('^[0-9]{2}$')
+    - ansible.builtin.command:
+        argv: [/usr/bin/mkdir, -m, '0700', '{{ work }}']
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ work }}/{{ item.name }}'
+        mode: '0400'
+      loop:
+        - {src: '../../src/ambit/isc_scope_site_probe.py', name: probe.py}
+        - {src: '../../src/ambit/isc_poll100.py', name: isc_poll100.py}
+        - {src: '{{ runtime }}', name: runtime.pyz}
+        - {src: '{{ local }}/cadence.json', name: cadence.json}
+        - {src: '../../review/isc27_v4/stage_e/writer/evidence/staged/white-lion-login.json', name: staged.json}
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -B, '{{ work }}/probe.py']
+      register: result
+      async: 900
+      poll: 5
+      failed_when: false
+    - ansible.builtin.copy:
+        content: '{{ result | to_nice_json }}'
+        dest: '{{ local }}/controller-{{ scope_probe_slot | default("01") }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+    - ansible.builtin.assert:
+        that: result.rc == 0
