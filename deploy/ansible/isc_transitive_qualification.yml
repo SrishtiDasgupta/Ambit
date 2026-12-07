@@ -7,7 +7,7 @@
   vars:
     run: 'isc-transit-f{{ stage_f_control | default("01") }}'
     work: '/var/tmp/{{ run }}'
-    local: '{{ playbook_dir }}/../../temp/isc-scope/stage-f'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/stage-f{{ "2" if scope_stage_f2 | default(false) | bool else "" }}'
     previous: '{{ playbook_dir }}/../../temp/isc-scope/contain'
     sources: '{{ playbook_dir }}/../../src/ambit'
   tasks:

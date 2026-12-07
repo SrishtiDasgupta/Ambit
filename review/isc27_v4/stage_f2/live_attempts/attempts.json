@@ -1,0 +1,2129 @@
+{
+  "rows": [
+    {
+      "action": "accept",
+      "answers": 15,
+      "archives_sha256": {
+        "temp/isc-scope/contain/s2-s3-01-f2-replay-white-lion-login.tar.gz": "3f364cdcf6457c5d0f509a4cdc80ea6f26d0434ddb359c0eda452c744641766a",
+        "temp/isc-scope/contain/s2-s3-01-f2-replay-white-lion-node1.tar.gz": "f5ab2bd14a0ac20e0f2b1dfcfac22922b343af3a7743b51911f44e65eaf2cc77",
+        "temp/isc-scope/contain/s2-s3-01-f2-replay-white-lion-node2.tar.gz": "e7c90064b512e41444e23601c2b9adf47c00100b13e02c99ef0d177bf9dbb182",
+        "temp/isc-scope/contain/s2-s3-01-f2-replay-white-lion-node3.tar.gz": "9baa20e2fca22f9e0350683def21dc606576753265d08939c6ec0d9ee5e9df55",
+        "temp/isc-scope/contain/s2-s3-01-f2-replay-white-lion-node4.tar.gz": "6e66fbaa13448546e7d5cafb36253e8ca92ddf031fee74f8fd6767c9900672ed"
+      },
+      "attempt": 1,
+      "attempt_review_sha256": "d403f3247ce4741cd624c9cafd74d35e87d54e8fe83be0a40473b0138da8349c",
+      "delivery": [
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-login",
+          "job": null,
+          "role": "controller",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "38636f049b99b383101986ff5fd603aca8cba2ec1cefa61fed2801895230f9a8",
+              "terminal_sha256": "dde0a9b8ece4c090e671f9b3507bd036bb417499ee7f5b731df96d0d34e6856e"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "b524043e45cd277665a8f3b178aaab35b04e0db7e75ed0d6174d7ce080566e23",
+              "terminal_sha256": "357986a8da8d984cb53059e22fa2271d55b2a3f233af8e2889d149ad58134d51"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "6608381484fec79629901899782fb87183d2b1a4f6366bcde6088db658431187",
+              "terminal_sha256": "2acde8392b6710a57577111b98f40f2446d68f19b80aea70677bec96c2131f6c"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "1b7634aaaccad4784f12cd914b2327b89155a8d36883dd01716a94d056ff440d",
+              "terminal_sha256": "1a378bc5a52b5dfa72192fbd771be1d8b18404fecaf0f5560fca8a438ab2b60d"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "6998ec2d60c0518b709ddbdc04b53b4f77f2e805c92895e87cd2bfc6c058fcd3",
+              "terminal_sha256": "fa3922d01cc1a436650321a2baf10fa03a0e6a7542c36b4ee83e23584aaa1794"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node1",
+          "job": "15619",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "06da66e3d170d3bfc0fab3eb150b1f1e4dfc08cd9dc404042fa0fe1a1efc58f6",
+              "terminal_sha256": "c079aa61686432e5962e0b9dcda55f2dd2b400c68e624b545100e7b6d1fc44f1"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "e67fd40796901a5263c8e73d76fe93c3144d38d984445539c88c34a5bb05bd68",
+              "terminal_sha256": "ba5e06a398bda0603dcc0e6c76a99e8d0fa9fb23b20f292fd1b60c47099367f7"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "39f9453fa5f1c2fa9add2dbeb3f5573bf0eeba86c57780a0611e9aaf7bbe26d9",
+              "terminal_sha256": "885245aa0a6418c78bd994e39a7914284911477455e8d5a6aeebb6c6ab2f607f"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "79379806a363293d0f01262c77cefe57d110828de8c3c93fec4035bb208397ab",
+              "terminal_sha256": "d656a4e6fcadd68731fb5d3d478171886e58172cfcedf9f4d2c359bce2d53fd1"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a2902840c69effa5123fefd564f0e6e8f7bee0a9168f5fcf3d4dfdc82081c13a",
+              "terminal_sha256": "73256af5fd491d294a23fcdc933cef914ffdea24a4f8d85f6eed697db6537680"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node1",
+          "job": "15618",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "4984c42918ae9835d2da668963dee207ac24ebea952a4954f22026942505408a",
+              "terminal_sha256": "2a418146f6dfe58442d3c70147a20e2a79c677fb2a8ef56f1ef33cba17ba47b3"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "fd84b34cdce266478089ac60780cd58a537e6d4785f4819eec75603da4942aba",
+              "terminal_sha256": "732f5387e4c144810e33153e649a30bdfb8d44df4d122bdf0b537569fe7d1f53"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "89c4d9129987d5ffd8d59f450fa1390b930c394daf643ad338d1d30b80ceb2b1",
+              "terminal_sha256": "8092f024ea704eb252e6c5d574d191a6ce7468b7634a44a67bba8c861d825c46"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "0cacd1d898a10c0734fb0c0d4d55a1c97d52004cbadfcfd4aa26722b93eff2bc",
+              "terminal_sha256": "ae058db87e5661474d4c328923b7b3386d5cc3aca514ffaabdd7fbbccc6f71a8"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "525254ae667f66d6b907d9ed1d7d83e8bcdf59ad7fb9cfe5b8ed5d217eb6ae9c",
+              "terminal_sha256": "12e44ca1d632412171f06b6598fc42d2a4c0819511e39e50343a5316972f0a4c"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node2",
+          "job": "15619",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7fd63bfc5b97cd87e990d3bd197a00e4ae7ff1b40cc1e72b6ac6020fbf4759da",
+              "terminal_sha256": "4e4aebeadc9f15ca6608bf719b3a58923ba775f0f2aa66f7a8d12069d16e347d"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7bd051a0ad49f298ed4924cc250a3524ba9c041cd6df77d9d6ee656cf32b1269",
+              "terminal_sha256": "f099fbfc3df2440483c3dc1708768606bad6fda7b37a00e2388785d7504ba4c4"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "2e9e7f8e1ce1d912ecf8cbfefe44492709e152e77702e8ef5656958607ce177b",
+              "terminal_sha256": "075e2ddc4ae095d7289f18998c610fc185191a76a0e128e6923f519a90bf6eb1"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "aa7cfbb1ede7b83a5732a84bfb32604d1065165fef212d90eeaa39f47d1f4f74",
+              "terminal_sha256": "09cb8bb50caa987a8d9c4d9d650789f7fa940f11b56dcfb481ca08585b2b4a67"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7b62e162f0d7ed88400f7ed422c6ebd56642b060ac017ed1cdf4f77e6427f66a",
+              "terminal_sha256": "bad0e24ac6fe896d9c7cbf2e5c6ff951d82dd112436cce1b571b0af77c3a3c48"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node2",
+          "job": "15618",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "8226b4472e44c1ffc19942783bf2f347a1a37fd9eee5e8b05e8af98d87a9158d",
+              "terminal_sha256": "791c2d9a13a359f92c987b6a38fcf186d3802d131ec921b3ba69dbeecb98e5b0"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "510c420c3051e1f6e6fd50a636287e36f78ff1eef080e0293b737fec912151ed",
+              "terminal_sha256": "06e0613b15e6e2dc4d881e2aa7c642fe3c8420d8409d266e19619175ee90a50f"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7b9230a2751239eeaf0294626fc1b0b632629373d782b7f389544de44508fcf6",
+              "terminal_sha256": "8bead3e1391c95df23931ec71738e82e5b1c156131811bbf4377f162aaa7673c"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a10e5f65b52dae9ae47d3668d5c2fdb3b536141aa0656cabd2d13c49960e01da",
+              "terminal_sha256": "0d20f7cfa204327a652ffae5110be02a794f1fbc13dcd55aabdf7ce506a2d240"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "6f0ca86521a0ac0b6effd48638f03ee2ffcc3e3669cbe9b6206dea5dd745469c",
+              "terminal_sha256": "2780ee7edf756cae109ccd05feccb150b97f4abcf5581499f68c16a9196d7459"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node3",
+          "job": "15619",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "71fdf20dce623315abd43f05247cd05adc6e12e91dd9c15b20b0aefaa849b958",
+              "terminal_sha256": "783301a0caf0b4c58d74214493df864ea848e2adfcec0af5f8975350495d3e54"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "414a1d275b55d41b03fdfbf223360a9f1ce7d6c96ef4cfd053eb635c2ef06558",
+              "terminal_sha256": "f511830fa12db7e87ecc20e0adcc712d2bcbda54754c6b385e20fc2aae31a1c0"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "5ca432588d3e1e3b1daf67315ef880b17520a356b733af459307e7cb68145c95",
+              "terminal_sha256": "3256357769d4d9374f96781e68ec1b793d17046a24c5e51919ba86169f1c0b4a"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "dd4ab67eff10d505ba15a03cb7c28df041c46e9fb5560a4ef205fd3b473e855a",
+              "terminal_sha256": "76901b6d75cf2570dc90a2198e08496bbfd19978f5a36c7a831b7c69c6a576a5"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "afadffc8115627225dd1a4a409012885890e31741d7e44fd0e9cf6598cc7ed42",
+              "terminal_sha256": "5e8c393b5a68356d7551e668159c97cbb17e63b3c506645883db8b0d6ad0afac"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node3",
+          "job": "15618",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "63dac772348ce94f8719d8b0661b315d88433581d4a40ecbcc3f9f8b6b378754",
+              "terminal_sha256": "dfa82f0a48e305d615d5274878b29d9ba5bcbc8077799b1dace0bb214f7e3a8f"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "36129c5dae01dd4594809d20a71fe502aa5a1adfa677ca9903d9d9f3b11faa9f",
+              "terminal_sha256": "6867f70c1ebb1784290423450cdd12650ce3885822528eb75274d0f8b32c0cc8"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "0587dbbfc878a0abcfffff7b157a1604ae0cbc12e6927e7f07797d5ac7a0a195",
+              "terminal_sha256": "791238a4a4244cc89d4aa095f67749b79a9c33cac5cc89f2c5d9109f3b0edf5a"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ac03706c391e5c677a46b3fdb9230e5007cf816d4d4975666905d9b7630a6907",
+              "terminal_sha256": "43f9d495cc8c4748277a691836c62902f7504d075113bb5964429f183ae616cc"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "cc48d94fdf7d98dd5ec362187bec415a98124997e79eddf176011eddd28a3353",
+              "terminal_sha256": "6ddcdbf831006c76092bdbdf80c71788ba09852e288f3a9470c8ab983baaff4e"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node4",
+          "job": "15619",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "61a0e52a156ee0e2f383698ddc42af15021a05f81e9755529142310072dbf08f",
+              "terminal_sha256": "78e8411ed733aadeb69e0722202a91f0712f6126433879e1a4d33215f0ba2efd"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ede1aa49934c55f9dfb661cfa612f557e5cbd8747ddb687e82d4d867248234cf",
+              "terminal_sha256": "b1a6c277bbf9c356711c5a1b3e9dd52fb50fb29027aeb381d6ad197d4f2cf9ea"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "36db6f72f0274e0138015077a9ef2a36d7463ba87fa7438c6dbc773ef7c65212",
+              "terminal_sha256": "16a684c14a5d504c4c6ad58114ac5be204e7147a9423973ea57f6a5eabd607d5"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c530fe109485b54c34d914bc6e9f69828b4245c673c7c55250bf6e76f327bc83",
+              "terminal_sha256": "62732481167ded34624745a673a70be2d98f59b931c9c2e119f3bed4508aca22"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "63fc70a341096e7e4aaad04853187a2bd852d28f0069dc9d2fb0322469a89d89",
+              "terminal_sha256": "6d1329b476063bead76e327f9ca90f244bd09e1585d913cd3ab336bacabb6875"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node4",
+          "job": "15618",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "89f6bd9b2ce4f9416c3f4f164b39948e78814b746e8d0bf47a8d978b060d0a26",
+              "terminal_sha256": "cbcc13d8921e9fb2937071457453b488a5d8bd5b85a717872fe7be838efd1c7a"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "daede484540e7398489b84db916bf9d6b37e0aa58d59949c87691effc01baa29",
+              "terminal_sha256": "4d2aa6f4e8300ae4a32de0e2fc34ab356a72880aa2864387708a550753026b32"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "06e7125972d3692208b4d8a950091b54d8764c100ba9a9baf13220af2bddbf1f",
+              "terminal_sha256": "c37291471b7299a9f55433282455974c5fce8fd166b3aad24e3df003e5cc8cf1"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "4fe0f3e8f9ed9cbc3a1b9b4d0fbfd74b18c7a22f326f797e5b56d8cd1d78477f",
+              "terminal_sha256": "4b13c94aec40e64811362ffb7f9f1d7526a2c74a53d4d4e64450bca46f1f38b5"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "4aa678e899ae909d962cf8af589747a58b9439cc1ce374c6f159f5d5386f2774",
+              "terminal_sha256": "c496affa13f5889862c37436f647e69819376e6bdc9540961a9b5fd95125f263"
+            }
+          }
+        }
+      ],
+      "failure_point": null,
+      "failures": [],
+      "jobs": {
+        "child": "15619",
+        "parent": "15618"
+      },
+      "nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "play_rc": 0,
+      "slot": "s3-01"
+    },
+    {
+      "action": "accept",
+      "answers": 15,
+      "archives_sha256": {
+        "temp/isc-scope/contain/s2-s3-02-f2-replay-white-lion-login.tar.gz": "84efd9b2c8ccdefcafb42debd4fd841f2cb254f1bef3c535152bd39acf02fd55",
+        "temp/isc-scope/contain/s2-s3-02-f2-replay-white-lion-node1.tar.gz": "5aed8c1199e4da09f7e3f43264ac498faa209609dd3821cd58dd3c8ece6324c8",
+        "temp/isc-scope/contain/s2-s3-02-f2-replay-white-lion-node2.tar.gz": "7650477da5b4b92f35c017650d51f7a30c8e32bd792c57a085203793a487fc36",
+        "temp/isc-scope/contain/s2-s3-02-f2-replay-white-lion-node3.tar.gz": "a4fd73513eaa03cc6e53036e7548a620b09bc43fd4e70e99c52c3c01954c47fc",
+        "temp/isc-scope/contain/s2-s3-02-f2-replay-white-lion-node4.tar.gz": "44c8672ab1d81706fe5e99a6b4b7ef081719b90f199b364a63677ba4aa2c3b8d"
+      },
+      "attempt": 1,
+      "attempt_review_sha256": "889d223f077239d79a4a9fe6a1e5868914a87047b77f7229b8f3c405267c5a0a",
+      "delivery": [
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-login",
+          "job": null,
+          "role": "controller",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ffee59ca18bc29cd532ad8993f106db87ca6d8397194b4e0010cf11c4e6e3190",
+              "terminal_sha256": "4b2be1cb51f87086eeca304f5a467962fb5d1fa24e62e4c81c9d20a2fa15a97e"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "87618c3834753f734ff665d6c6f8fb715582454dde6c73ce2a05942de47a419b",
+              "terminal_sha256": "17ceda69184c456b17f1dc349ce24fd6304c78c3f70b34cd19d17858b20356fd"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "d90791345eadf80e8786d9a7a41e3a062c571f6cc3acd354cce8a1c51639bcc3",
+              "terminal_sha256": "f699897023b2399d4f77abd0366d210c64ca5f04e5424f922842fed7fa7e4b52"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "772ea1187f0b6e5554543b6ae92b4fc484ae867a5d9c3328c0e44f3ce8037104",
+              "terminal_sha256": "285504898d95b5cb4507edb02bf784d8a37b522e5658b8741663207f234e3889"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "63fb62900fa41aff95a56a7920ce3f9e2fe5700b489af3ba5d8beb59112dbeca",
+              "terminal_sha256": "40ccec50ce8b7e67d2acf35a86e6690e247f8794f009fc30772a48959b6a7b88"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node1",
+          "job": "15621",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "b67eb4930763bc9959f147c3ee78b99acc9111dd9ab4a7fa17c21d20812be299",
+              "terminal_sha256": "c1bea4c0c8d3a39135bed0c2a0606a72e339b24b4249e97505e7dc965487938f"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "bcd2c2a64e9cf322d4bc335df65c782706b85ab62aeb06b9d76ae5a515ec443b",
+              "terminal_sha256": "4aedfc80e9c6b520ec30b08a00306a2d14b5dbf78ba66f79a1c0397c6efe8664"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ac8307e85ef2aa4af1f3d7bfcd582db9d11453d6b7db8a5d3540949d8c376b4a",
+              "terminal_sha256": "9465cc6e124fc45bc07a02638b50f2cec35199a85f8e6fb38fcea56a9d289d54"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "66e5a8b7b20200528c8a8e968ae2b0f717aaff474077a87b51643932c8048953",
+              "terminal_sha256": "74a8c3d0544d110f76a87178bee1a6d383d8613bcd318277c3471e0e97f885e9"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "537a85571b672e674fb128ebe854480c3bba6fd1b9e9ce7074b80ad633929b70",
+              "terminal_sha256": "5253b41c5b273d4defe18064cf4ccdd038835af345e4fd96df38710678e9a4b1"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node1",
+          "job": "15620",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "f4764f8776ad3bd1165f3b562f4f5e06d06742cf90072260dad5c219a3fa961e",
+              "terminal_sha256": "214f17c418ff264eab0f5ee508babc4bad29d74f89960535d4e2803ec1cdf98c"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "badf06323057be30e5c18ce0d2b904fe7598d5582db26648792b9b2735d3cf49",
+              "terminal_sha256": "21d00345a22e9eed0fa570aebafce89d926c429180b191f58f6c0c04a51b6313"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "b4e495f38f2bc5a14145bb8333a3fe3dbdbfbd444a4defbd9158a43336c7dbd1",
+              "terminal_sha256": "d735bba7945a48ed649a9d054e0376367b31589d1ce15690f6150cce8665af6b"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "4865960ebb87f89824f39cd2865e554955a87538a876c0bb5bee9a412d970884",
+              "terminal_sha256": "8cf06a4c1b7ead2f93929674d54717289beb50f3fbfe7ac6d72ef01ff1430f8f"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "95e26bda9d2d6f6a05e066e151c7daa5cedce93f4272c6aa6980c1c35f96aeb4",
+              "terminal_sha256": "3f702bcde65b1cde36bd4a9bcb99a7ca6046a5c331c4fd5adf931acbd764b24e"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node2",
+          "job": "15621",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "2984948e6268da864fffb5f75782b2d52b4a3208449fb37352b4ca21d27ae5c4",
+              "terminal_sha256": "c5ffa1c3208b259f66133589687df69a9761b6b50ed963bfeaaef1471f6526a8"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "2fccfd09987bdf1f360223a404c9aac5a49d10c43f6d156c390505ac97b90bdd",
+              "terminal_sha256": "2f19decc2a11d190a8195afd8a433decc80295fbb47eab3f95188d3b0713e109"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "02323173053a294aafa76bc031f34a680d9eb13b287533a7638046085c33b4d0",
+              "terminal_sha256": "a44b87c61b7d12926e02d2c70267108669415d2d51e00f6d28e9602d774891f9"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "76516f304ef2ae88f3befe878df4be81417a4b773dbd6755744501d7946ac971",
+              "terminal_sha256": "0a1e5792f5920d284c87e16ca93c6855728676ecba4bc20b521ad73871a60abc"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "d5932ff80d10b2a96b7b32ce4282873aec243c9e2dc9a5f24cc375ba77618a9b",
+              "terminal_sha256": "ea16f4184a22c26d307b145c5bbed37e56b4663c058e7a577596aa0364bbc84c"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node2",
+          "job": "15620",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7febaefea8c8a4a2050e19a14e6598f8bcd1c69cf5c93f4f2a106106f3ad175f",
+              "terminal_sha256": "67615e0a8825a6cca5b34df64cd5765ced38358faf8176cf34bb32c8f39752c4"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "cba621721736d03bc31dcadebfa94d60f0e66311958ae03242f811784edbc6e9",
+              "terminal_sha256": "01359919a08e453d425ed09ba6eee0ea5d195c42787192dc3510750efe386e52"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "61fa14643db6906de971504b48b7bee92ddcd7b0a1f50dd2be8bbf97f866f7b7",
+              "terminal_sha256": "71368e2007c35f8706a011e7d1bb15f4cccef26a0dd7d09a209d96ed689cedfb"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "eb9e185f2313a6f1ec8c76e542b289f352353ca4673468da22fab4aa09b0bd2e",
+              "terminal_sha256": "d882259d58a735fb613c8db2137be65a1aa477bf875b6fceeef4f95d9a236521"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "29d862e487c9035bcd758636f68560ec11a61fd5823a5405fbea0191105e4652",
+              "terminal_sha256": "5c29764e896b4143e1ca92bb80b161509448c20369f05bf08549e7bb729bce1f"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node3",
+          "job": "15621",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "2838bf949acc721d3e5aa2860f687f9c18da4f49ae3b57114c9cb3ca6902d345",
+              "terminal_sha256": "009ab2ae752f2c1a6b11351de36b7f2250642fa882805b6ff12b6a105a31e2af"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "e0d8ca7a130209fd4f80f4eb6bfb79a112449f8f662ff244092f20070971a24f",
+              "terminal_sha256": "0c5a640c76c436eb7f8c7f62803d97305964c4ba4e3ffd63520a18fda6c22230"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "3745da32fd5dbad9242fe109917e29079bca25a74cfe07e51c5fe9aae6953162",
+              "terminal_sha256": "aa9ce68f04b3bb1454cde1e444755dace0b2a9f8ffc22728eb106dc1b1de5ee5"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "42e4751d8a0c46731a8aeb9c5c7e98ae7f7ab0273de50307825ea57eb3cf0443",
+              "terminal_sha256": "0b6f9f2f725d494a9f6e6688997f5bf7754bd4f6a906737a6130d31dc5be7315"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "8bdc2afe8f1c824498a4ff3e9b65c94d4000616bc5f7be0baa88b8ae857cd9df",
+              "terminal_sha256": "93734f10036bb69922d1f8b5a4a77dcb70cccb1293ec11ca25565562847e8ce4"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node3",
+          "job": "15620",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "1314de4981a32860c3f892583832045d222a50d6fbea00f361a7a9a9551ce5da",
+              "terminal_sha256": "95e5f2d7218973d4b86e2034147149336368892b752b96a2519db5dda9853f5e"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a1ddfd0a9f10fe90348f9c0ecc03698bd14855f2ae2d63e3075b2b5291f0bd9f",
+              "terminal_sha256": "968861f78d2f50afbe6481fe4cb7b0d7c4210ea73b866d0fd67a0171d6ff1c33"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "5e6fe7316adb8b0eb65af23f63f8556b5e150673f19cf8bbab79cb754d102edc",
+              "terminal_sha256": "97fc3154927a5014ed55b983451b8ce4e2a6e42cf52dbb04c4b8343353c47644"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "80b3da9554c93fd1bc221b176d1f4ef48f2ad20ca213f47fa8ce91e47876cab5",
+              "terminal_sha256": "4392e0259ca7cb3b6857ade277b0e4123e4e1fa31097f7a9ff4d130cd684964f"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "659bdcdc6ef019f375b3b4049e8131942c529eee2b1381e5629427940b09307f",
+              "terminal_sha256": "163fef6c1c59594097944112bb0efb7f0e364bf3f69805728b0e9ea82829f302"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node4",
+          "job": "15621",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "bea96d80ad3c00085323c9668af319afa6cacb091c72ab7d7ae8ef92e877af6b",
+              "terminal_sha256": "11e7e5770547d4572e54313498bfe051346dccb9acdb92507c530e23662404ba"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7badbbcc210e644bceffdf1ae4a108c20e1c907a5a0b0503ed8b2857f26a09d1",
+              "terminal_sha256": "9376d7409b60e772318dffd4f0b7a507fc4fb818a8aee9d46e6d404fef72b09c"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "f68eeb826b492de5cc3bb4a1467850f7816e48abc6b620e6f9de85691a2197ed",
+              "terminal_sha256": "604169021e43242bd7b2dc4434f3842fe084106d88548621c5736904b69a5d5b"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "5291a40424d61ed99630626d07fd34cadad3cae3348e49beaaa93c4b4321ed8f",
+              "terminal_sha256": "34c36b62ed4f45a5968f7703431e9fe4efe000c11d342b91ab3837d2c6232652"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "52962a66766ea4c22e8e6e26db8575dfb2ae0a51d1b239b039b128f3d95d32b1",
+              "terminal_sha256": "44a380e744258e07975d90f00d7fd729f736a55c477761d562ee1aec467d410a"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node4",
+          "job": "15620",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "cc33c5178cc3283fa53870690ec9e7d8cb724b6af1d31bfdec0ff66492339bc3",
+              "terminal_sha256": "4ab869fdce2b6075383a09ad7c475c33e2cf91e82b947df67eb0031921132035"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "6a3bff04c8b91b1bb6e01aba85042cdf3e6155dca22ce694015522ff75961cf6",
+              "terminal_sha256": "bd681fc07d66963c600858c13058cfce82ad66547ace363b35ca65e81a6a154a"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "756beed99ea1f322e0b06dfd8ef13c5408e67e6133844e3774874db23d82048b",
+              "terminal_sha256": "b2fe6cf69434708b93ee823e16fa7bc2e37814e2cb3d7fe7e68d25aba2f5af8d"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "66059fa3075081be54aab52dbd649591479d1ff08430d92a11aa28b784def279",
+              "terminal_sha256": "442f08e3b9fb9c79af91ee825359c922804779450158a75539d268650aa5880c"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ed5ad651b726ab765126ca26fbd8721396f4af8e8a20c1318bb67bcae3a3383c",
+              "terminal_sha256": "8e97e2ce153a2a103acf6a59d58de7f1f5c951256c7f3273dfc307c9f27ca447"
+            }
+          }
+        }
+      ],
+      "failure_point": null,
+      "failures": [],
+      "jobs": {
+        "child": "15621",
+        "parent": "15620"
+      },
+      "nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "play_rc": 0,
+      "slot": "s3-02"
+    },
+    {
+      "action": "accept",
+      "answers": 15,
+      "archives_sha256": {
+        "temp/isc-scope/contain/s2-s3-03-f2-replay-white-lion-login.tar.gz": "7c561e96e510fb9f8b22ba78fc52c936d3c06bd98f37a9ae2c7e75b9ae517936",
+        "temp/isc-scope/contain/s2-s3-03-f2-replay-white-lion-node1.tar.gz": "cffaa9440e9178fae673ee1ceabb5538dcc76f4514c04c93b02e3195743fb0bb",
+        "temp/isc-scope/contain/s2-s3-03-f2-replay-white-lion-node2.tar.gz": "d02f6878f87234c1eea79750099e93a3ad3e99a3197c7c058e60ff817eaeb2b4",
+        "temp/isc-scope/contain/s2-s3-03-f2-replay-white-lion-node3.tar.gz": "452a9d5685529a4d24b4edbf7830bf357cdb5f80891be30de284cf6292e19f96",
+        "temp/isc-scope/contain/s2-s3-03-f2-replay-white-lion-node4.tar.gz": "b01aac39755a0512c835fefdd82a13fdbe94311cb422bbd8f2d0ba19bea0dda4"
+      },
+      "attempt": 1,
+      "attempt_review_sha256": "e390de23d8d12623747f2075c936ad45cb7b3e41cc3be1c154e775b405d78a74",
+      "delivery": [
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-login",
+          "job": null,
+          "role": "controller",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "6404b75f2aa7b85f5614ba63359d1753306a5a68edfbbd88af1f71b9d0e69f7a",
+              "terminal_sha256": "a9f43a7c66178082de99c59d0496952829e2d55d83b306641d261d2176f7ffde"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "28ca6befb6fe344d6027dd4c61e9b35d41bf479e0fb2f69ebef6d318b8074cec",
+              "terminal_sha256": "74ef0993c59ee1662bd1c9fb40d53de6be57c6a91d0218d4d2f81a08c3e0d0f7"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a87ae67479eff137649e8f1377b3a580f0806322f6a71cf5764ece1c14bb6b56",
+              "terminal_sha256": "16fe5eb44b8ea75d14f083726d5d5faf85e6e3697bffbb14883300cee52cfd11"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a7dac8078b26b22ab6698414ab373c8be7a4db9f27f0a56550b03ccda1f4cb7f",
+              "terminal_sha256": "61f4cc60fa4a999db0d211ce63b52675658c88a108e2b2f8ab09388076e0814b"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c3806fc3396740ad137935aa7f84fef33f4b7d66f2bb1f3c3c664ff6a58bddbe",
+              "terminal_sha256": "b813d8eaee2f68332a3bebaeea62609b487761fbbb8842fbc0a1e51e78ef74ee"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node1",
+          "job": "15623",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "12c40a87c4ec8252c0eeb7ad8d51bab31059dfb96b33c7676b7cf10868db21ad",
+              "terminal_sha256": "65c42371d39a0e248ab57d423aec13a3dba03db0586b892c2dcb0843200fd52b"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "464d9c303e7f77425e3ad1b39de48437d85f9006ee0321f09a6e4f6815252e35",
+              "terminal_sha256": "4d37c1b49304625e763c2b378ef93dec7afe46181d0631c7b709c842a6e15790"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "9db7e7f435e513f40c1ee1f67a389eb55890a325087c310fa3f7d85e20ff4212",
+              "terminal_sha256": "39fb04d68f1e0d6976d70b2a8a4f4eb8e587701d4c02015c677c75b442d68b10"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c536554599c8249b71199f480ad245bcfaf5ecaf7ff3b64ea246145b459dce9b",
+              "terminal_sha256": "43266186f72e0c0dd91adf85698aef1c1405495cc8a38e8f67a667b58bdaf229"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c667d298a7b3cf28dad603895b6b20666fac7f1bed39cf5c03524a1f652add2f",
+              "terminal_sha256": "66a23eebeebf324b5c09f4724155e8374521657a6746dafe72626b7573475432"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node1",
+          "job": "15622",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c1e935ea98e873f194978687d68caf8da84d093058cd11005cdd0820e7521bb9",
+              "terminal_sha256": "e49c790b8857280a247de9964619ae4de614a7ffd6d564b63f1a9f509e490c90"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "6f16102ff432352d896f7efe80bbabb43ab8694b783590c8dd1085d0a2dfd755",
+              "terminal_sha256": "aa990ba0b5d9451f007a2d45db58aba5efdbe7c609ac079ad79d3bae6eb0b3ca"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "069e4db639b3d6d4c3624586dba63f982224b7b98b27aa4887edd99a4b8ddad9",
+              "terminal_sha256": "9ea051fd00d23f4bbe7786362e46592e564a27f0c616014f7ffba661bb17a335"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "aa432dc94b77a33b1f9c0f79b44faabf024dcdcf0a85a58b5e3df927d3b5fdcc",
+              "terminal_sha256": "3e0aa88bd00045ef2ffdfc2d6a0a073d9b2ef39350a64148ddc115d201fe7260"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "38af67b567a20acba9ec6b444c3fae0882796890fdf8b86bb7357e824a2c4f0a",
+              "terminal_sha256": "b49be876d9860d94de3ec5261ffd12df323225085380406b05284b1c75e3dd18"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node2",
+          "job": "15623",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "2db0612d69821e0440b5dd852b6eedd75f80defe599d40d255f4aa3ea483de88",
+              "terminal_sha256": "b5e08351ed0b5e869621fb9f55b67e42a40eb69c1d8bf1a80a3d50fd2aa113f8"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "e8bfebc7059057b69c4d1674bbfeb18d6c22f54d30f0b139daaed532c8c20b00",
+              "terminal_sha256": "5d6227273197844d19180fd39b8f00d5352121ae91d8f20e399f67429ae2b92b"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "fa417bd177c31c736c9febfafdd722d6407ca0eb99bef4380bbc5f9f762d4e25",
+              "terminal_sha256": "7a107eed10b2776113fb321173637a12581ecc44d03b9665b1ced60baea3beb2"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "357a2ed4d52849fe0ffe738eb7eb2842b340fd578e8bdb9d933156fb0eacf5ec",
+              "terminal_sha256": "4cf8bdf2e78b23b69848a6fceb41708bfa402815de40e8c0810c149c10285d44"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "1a8bfa40a4cdfe4db8bc334470b2671a34c88239e31020fffafcd308e28daf33",
+              "terminal_sha256": "d6c5ef7d1d560f3b91d5593341dcaf794ce728416bcab2c948213fd86672401c"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node2",
+          "job": "15622",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "61aaac2958a8347472c3ad915e2bae65980d54fb58e7dd386b8d68108da279bf",
+              "terminal_sha256": "89e3aceb375fee205326b6a5232e5bede1faa72acacf78f9c8059976444884bb"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "9436ce59c140f961910e2d4b08da86aff5b41018bb8c27ddef25a678154a9296",
+              "terminal_sha256": "0f9aec6b68a778ae45c9e07c2665c7d3f1dfc845bcdbbb208de4b9cd83174aa9"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7c98854352a8f4e60f8cdec7aa15cda81e7d65dc5e20d2212850ed163733996e",
+              "terminal_sha256": "b49f34df3057ae09c61dc91effe0af5c1c1b48198041039642246a6f7c20e522"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "cdbbf7a0c9d6398b838f409cd2ddf289e7ee690576684def3c64c9ab6de7e76a",
+              "terminal_sha256": "93c7bdb7ff1ef3a8a2fbc3dc15b01ecf1cf5907b6092133fd0583c8391219fb1"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "96a25d729a55b6509e6d48958ca1e085a586d42d1ff12cf5b47bf437c8b4618c",
+              "terminal_sha256": "6ee467184cb854cc172b865268ef6c821b1fbb9d9cf3b88cc1a8c1cbd12d0759"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node3",
+          "job": "15623",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "125b4e53c65b09f06ccd1f6df7242cbbb6a818ea479a1b3042c61850550b2e44",
+              "terminal_sha256": "cddab44eb3d432d8b03378c61e677292717f75074a6e7c0adc08d843e7d6c844"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "038c125689e43fd67e48645c2d032d3a3d02b9cb5f967642c2af35860c256504",
+              "terminal_sha256": "029cbd8621983286f353695b59fa2e42b1fdcd093e37095a9f6194304888010d"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "09b9bc0697777b32ff70c58effa3963ddb18f92b3eee8b5b4248caf8dfae9c05",
+              "terminal_sha256": "2b554793c2ed4543ba952b191eb7121f766f173aa40cd29150ba7696b5330615"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "e5c6b5122d9bf9f936e8d3a0259e690c0a821e7c0aed7ea628ae9c956ae57c50",
+              "terminal_sha256": "0cc284d7f7791aeb6ae4db0cf8d25a17dfbd10f04ef9cfda32b8c8b10db0385c"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "5bc2e5746c101424024450e2f9b85dc83e4e1dfb5af3721253ac875f1daba960",
+              "terminal_sha256": "75eb2d68bf06ae103f0edc60321812b4c90027f842ac375544953fd48faa3d6f"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node3",
+          "job": "15622",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "f35ccbb3790195dd6652fe043fd7905f8f97b4f5e08eb1f0f92b4ec0b203fdeb",
+              "terminal_sha256": "3c4b813b26c22cb1d62679665e3d93581b5a92b5a43b1b6f4778e3536bba4f84"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "de966423bd31ad147ce9ce593b4e4fd399c2aabc66e1d9a4a4480cdb20a07399",
+              "terminal_sha256": "a33bcdf03ded68c8be6c54ac523e7364e536cca8faf949d56922de5685b02f54"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "424fbe32187406c1ffae901f182ff6c4684f93d06ccc5497d7b53c7b4d0ea008",
+              "terminal_sha256": "b99f09d4a3ceb56367674bb1ef8b0b54cba8ebfae5d246ceae578b68b55892a2"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ff231085beb8cab2d339bc3a0e7a2ac360de82a8c88cb2cff7302147680b16e3",
+              "terminal_sha256": "18593fa1cb4af65eb139e9b18c9e4d8c7e891656bff6d65c11dd64e404396fdd"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "00b6abb3e0399754d6f8c0269c81471c2a3960e07e740d72ddfbf2f95749100c",
+              "terminal_sha256": "74d9bbef3cb6c398fe591ed15e9ec1acebaf670ef88f942cf125815f34f41b46"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node4",
+          "job": "15623",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c372ed919c7342bd82ba35314869fa4687e13884f747d18e8c5fe880753e5577",
+              "terminal_sha256": "d1e58ba737a686343de804ef468f7eba78e88afa74ac2730afbf8b2d1a98a0ed"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "4070203dcc7c52c34bf934538b01335b19356aaed3526e73c182bae1b7179d91",
+              "terminal_sha256": "52e5eacff3473cb86755aaafbbb644f76a2f1ed2206157ca8860b6f07eaa8b5e"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "8ec7b8f769d0994fec0fbb047cd51ae4469826e735fe8dc94ac5f19a0885b7dc",
+              "terminal_sha256": "df4b10ac876cdd6c2b008be48c2a270839ee25e86c425a74b5e3f9715dba9a29"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "8e1fb0e560e3d626edfef1b6d31d62f2627c46c1fd9a6c450093c27d824d3ef1",
+              "terminal_sha256": "0b62915125875abc8dfbc088b33e8d1e047a16704775f013ca207dcdf1674f81"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "391e789881223518e7d0e5581a5d035d7c2d971ae0ed6d57b4bf381e068d1be4",
+              "terminal_sha256": "91a1e1614178a8c84c016238dd5a298a0d68292fd6272c320a2e0bea0816b2c7"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node4",
+          "job": "15622",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "8f525052fc12724ee6593965807a7a32fd8d5cfeb6602c6a710023ada1867a74",
+              "terminal_sha256": "c2b433c31f2584c5a54db64269fae3d6cfd82ad806ec1f3ba6b82ceb4fde13b8"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "4da1ddc064f3ec096b735ab4a5eece56c0d75167f70eaae2e732cd83f2bde4cc",
+              "terminal_sha256": "4f42760a6a92173fe4a02bb224465f00383bda5b28569dff0971f51de4a547df"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "1e717ba49292a31e97bcf4f071bd49a0a42846a99f273ca7075178f45ea3e3ea",
+              "terminal_sha256": "1f32e20eb7f80d822d1488368b42d3d895d864175c38d30a96563ac20fd80843"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "3447f5e96f0933fcd604f34d515be5deda682163fc03bfc25e949e8f4413bad5",
+              "terminal_sha256": "5f5dfd78dfee8e3cfcc85d4f77a6e63be7eca629196617b5f5634b417ff1432a"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "4fe138473db1c68d907a1c976fe326135cccfc07153f982087672d00dab619a7",
+              "terminal_sha256": "63017ad0e98a0cb802f7a56608b5dc5db0105ea07fe775963eadfd5ca355fdfb"
+            }
+          }
+        }
+      ],
+      "failure_point": null,
+      "failures": [],
+      "jobs": {
+        "child": "15623",
+        "parent": "15622"
+      },
+      "nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "play_rc": 0,
+      "slot": "s3-03"
+    },
+    {
+      "action": "accept",
+      "answers": 15,
+      "archives_sha256": {
+        "temp/isc-scope/contain/s2-s3-04-f2-replay-white-lion-login.tar.gz": "ceea3fb8819602cf99105d7d6ab2f728388f073706980be0a4727347668044d5",
+        "temp/isc-scope/contain/s2-s3-04-f2-replay-white-lion-node1.tar.gz": "b9cc79ed2206fedb857d041b6d400ae562f736d0f5a39897ef80b38315efd1e8",
+        "temp/isc-scope/contain/s2-s3-04-f2-replay-white-lion-node2.tar.gz": "3bb22755897f094a8fa473f2d5aa4f556543429d0f8db66fdba7bd6b41566d21",
+        "temp/isc-scope/contain/s2-s3-04-f2-replay-white-lion-node3.tar.gz": "31bf0225a4d81bf0e476a8805d3a6e85dfe1a7caf8807f93524226551e1f0db4",
+        "temp/isc-scope/contain/s2-s3-04-f2-replay-white-lion-node4.tar.gz": "b26b95c7e7cdbc3fd0a6dfe394a8bb2ca26279758742c6244fb932618fcd668b"
+      },
+      "attempt": 1,
+      "attempt_review_sha256": "f567823a4b62a798ff9f376b5dcae00b696828a42f0dd8cf7e917444b4b72f1a",
+      "delivery": [
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-login",
+          "job": null,
+          "role": "controller",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "f20220ac5a160c85b49ee2270c6e3087435a55f928505929f529547e6c63e1c2",
+              "terminal_sha256": "08580e1b62ab602ea38a260d638fc73501558010ab47865e80d6cc0466818629"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "2c9b3e0a4f3e482a26f914ca642d13cf23c1d53106cd352cd1b79881835c7339",
+              "terminal_sha256": "b92106b1feec901c2547516996d12e5fa2e61b046eb6b0afa3b40d7c53157cc1"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "8269463a751a5260cd2862ce9169259a72e89ed8f840100b32bade4e37996455",
+              "terminal_sha256": "1841bccf3adb5cecfd8b54286ee06c6d4d62d4b432b941ee6b80ad4442f87b76"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "008d3cb0034d07a90a581bdfcff4a9a06838d301b24d6e0ea37e74270f51c2ba",
+              "terminal_sha256": "78f38fb8e813c006e2ca4fe16228d311f31dad6b431f25694f120a161ab9ff97"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c8c640508371e81f64a72c549be7faebc7ee580e5bd7c4d56563ce324f44cd90",
+              "terminal_sha256": "058b376a7e2550cd966e9d7ebe3b6e95a0f25936d67da67a9883a93da307c1f3"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node1",
+          "job": "15625",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "80bcc07ca15196c48c4d08230225ae3f4ea235e9056e5d98623e431a00c7c23e",
+              "terminal_sha256": "ffeaa64273972db148f66da790635454a2655cd40bd700eb1770cd10063c2447"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "e50b48e53fffa692c1d471cb24c9155224721d1f60a5230bff33b54baa446735",
+              "terminal_sha256": "e6364b5dfcbb79e6599163afe6b93ffa6857d96c2c802276e56337d3fdf8347c"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7bc109ea0b1ffb9cbb24d7c7d3d0bbf03d02f355873c0678039e27c59e5c2d69",
+              "terminal_sha256": "23aa561ca7bbf07cea98200ac91e7bc6e126337cf76454764b90c847f9d69fb5"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "16b43d3351ec4f580cf6f81835ea7ab156be21553b8b9ff8996ea43435af7454",
+              "terminal_sha256": "5a83b50d99bdfb0e0ec55552296fbb186e848705cb56fbe9205b2464e91fa2a9"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "84f46ef6e3c96c3ad6f6037a3bdb9583035a475b51a4fc1bbacd37f5fa66eccc",
+              "terminal_sha256": "0fbf7cb18ced681bbf4de9fb9710b9503e5b91129c752865541c87732282004b"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node1",
+          "job": "15624",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a29dbaa2265b93728c8c0b59382fcc14127bf9a2e607b85265ca75ae7f29f609",
+              "terminal_sha256": "e81d549db03f1ccd19b9d47ea63f8aadb1ac113f6f8fcf803d136a41642268e2"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "54608e5437afcc45d7e4f6ab35be24d07cf6f42d30a4648b383e403bd81ff48e",
+              "terminal_sha256": "79a56dbeaf00aa14a96faeecbbfe5a4a9ff1f1032bde1f2f869c2baaff037120"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "b0feb1538348752978035b7f458ac91d3f8dfaa5a1b34e82d033314f7b3c4daf",
+              "terminal_sha256": "a2d4e2acece0aa18167f9e583d33a86dd05c4e8fadaa67501b3b367cadedfa98"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7439d853b2e014d40f7b8ce1b5b3850bc1cea4c58aadcb2db7a7a1424b2f8734",
+              "terminal_sha256": "d055089a499c117f9357bd40d39798a78babecefdd64b5df924e9db9c118b993"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "aed3594f621832811b959860c18f7eb910461e737a3610b8a178619979d3d68d",
+              "terminal_sha256": "2cae9b5c355a380bbe5ad203d4326adfc0adef2929951b67948e2587fe2a3005"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node2",
+          "job": "15625",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ceebc8c0113ffc92c3f880215be7ce16e98da3c6ed9661d4719d1e6aa48331a9",
+              "terminal_sha256": "6bcf2f98f1411bfe55d098fe83d822284fd5cd602dece4c730143a0c6c3705c9"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "4731294c8bae9d968f7f03779fbfa31e92cf73c1db00a8c67aefdc30583784bb",
+              "terminal_sha256": "cf96ca244741bff68b5234750543efdbe506d3b4ee11c77342c0e6d1263abe4b"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "f8ad9997343571e75d1aeaad5e3fafc4c8bf02fa7df341a1a67c52abfdee515f",
+              "terminal_sha256": "1dccb40443a4c2a7f121e1ebe89cb96ad07fa463e23caaeb64b052c83a99c307"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "1f1cc6701133d1d8dad3365a4899b5b3588d89b8269eec916ab2541c3f97e8c0",
+              "terminal_sha256": "814b8665837c433e0e15fff4765d444004592fbe30d86c4fd138ea262d2af251"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "1176d96d54791e41d70da206151024326562c1ed711592287460f91707d595df",
+              "terminal_sha256": "2b1f25821bc5e1b6c20f7098667dc47896662d37a913714bdd5126b143f2ddce"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node2",
+          "job": "15624",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "951c96a63eb406fbd981cd3a595fbe5da009e8b0f6f06a943b1dc8966e7f90ad",
+              "terminal_sha256": "57ae812ab9666ef136abc604c33c6e98779b4279c5433dccf2e95885f9e34817"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "08edda91a65bd3a8e1da02a228e021550a48c1350a236fa59887a5f662ac9c72",
+              "terminal_sha256": "5f1e32c9f0d52b367bd63e8eda38306ef964a9ca0e8b4f7a047a01b3200641e2"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "d807d496ce91d5aefa2b12a1c8cb8e1ea0595b7ed86aebf5f68aa7bb84e0f7e6",
+              "terminal_sha256": "4aaafe26779ffdee961e6e099079ed90638a76fe3f558e8196d5b953bc7f3dcc"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "2c5eafe91e3bf8cbd3a839e55ca7d55984cd842e8f4888b85e5c1310d5cf8add",
+              "terminal_sha256": "8d0827312cbbe4775710eb4e0d4519fed748d2ecc0cb227bbadd57bbee13249a"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "1cb761af9973bfb5a1c727ac5f3817bdc0bf683727865107ec698ab7e44e4ff7",
+              "terminal_sha256": "14bc06e1c54024c4ffacceec0d95b11cb58b34bf346c152a126dbe69c9790070"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node3",
+          "job": "15625",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "9c7b26853ebe957f6cd37f69f132fde14734c3676047e390b224ea58faee1a45",
+              "terminal_sha256": "c57bc01e2cfc655ab561b02fb55a49102af3e70eb37e2adfb72d8338f3ca859a"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "9a379e4d60128ae07bfaa85481d6a5c33168d8022e877ba1995d73d183c82c10",
+              "terminal_sha256": "dae19d284ef5783dd08819d342f3d4fd7f2ad32104fb56774c7ef7157b4f5a08"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "b14dad112597c3b2c04a0d63667035381ac26b4b033023bc969e7626c8b77b33",
+              "terminal_sha256": "1b3b5cefe85db027063892b76f14e69132f5651ccb2bdfb82845605478a0dab9"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a6392065ac72e45c94ff136726a8a633572315a0eb4ff7326e9d6b3ff571e1f2",
+              "terminal_sha256": "5ab62bf6101f9bb1ae6becddd136da06478a36254ded20249332d9783d98aa36"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "12eb54ad500e48da2f8f20d34791e8292848146998f1c6b1608db61e4d4037a3",
+              "terminal_sha256": "4d78efb9bafde26fea1897f752bfe3e7da3bc0ce55914dca336a257d665f8c14"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node3",
+          "job": "15624",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "23b1da0b8d1fcfa3b4bd0249c44d710c13a307d5ab77d7fb8ef2a6abbb19acd7",
+              "terminal_sha256": "4096c9ecb76dc3352cce49768bbd813264bbce8e53cf7ca88606ea412e6fcd07"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "8befa9ec617ea2fe1c5263ccd2793412a16e80a082988c20f02288832ffddd79",
+              "terminal_sha256": "d349e69e6fab1bb23eeaced459874d9aeaa855d2140530c798c0f63962d8e818"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "89ef5104bf40c7421777b3e45fdb22b5f3f5f2c9b572290f3172b8cf39115589",
+              "terminal_sha256": "2bf59bc280af2b9e95d053be3f6e8c39ccc8c151390471ff5cfef998562b5f95"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "f0e6121f5e4eadbc2e0d1748cd9a2da8f7da3a04e0c466c5b6be1300b704988e",
+              "terminal_sha256": "b549afe1677f9b16ae83e492c3c0ce300523eb3a611bc0b1f4d0d2f0da6942b7"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "f5f2a8b39ba9415b9351564abedef4d3c2a220ea36830c9853c21347540f53b0",
+              "terminal_sha256": "6a3b084548241034520fdb7cd506d5d5877883a526c8a31ffc9bc0e799ffbc98"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node4",
+          "job": "15625",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "54f144c79d2abdc815a5bcabb03bb34e09d4a13969e32ac6ba9a95293970dd94",
+              "terminal_sha256": "53658ca173eef935b97d1ec9c1cdbb229a8eded26de9c49658d390bce8e7db65"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "7c4b2daa60f48261b5c980bff688ff00a7409dc3cf1ab1c9fa474362c11e4112",
+              "terminal_sha256": "ffad6ba600c3ea105696d7186471765a7491ee9f0b97052d22b61ec8e37987af"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "f46f6677caa90f5ddcc365398d0422b0e3be40aa68b4ccaa906be95f83aa02a0",
+              "terminal_sha256": "ed94ab202c7286246428c2ed11bf4e6a4ce488910f596b687dac64bf1effbd9a"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ba0bb63bdc1895e75698251a2b2bf93f2d86d3cad729a3538183a5bd64c0bef3",
+              "terminal_sha256": "8f26e456226d6f0494c8e1d841a1cd769466b214d50d2e344104eb7512085b9b"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ac7c68ac76cca018d3dab59f8f8b21ceecd62dd0408ab4788f31b7498f78925f",
+              "terminal_sha256": "53bf6a410a10f44d1502d6f5e7504322b11e34f3622d5c1851424dcf8e7af42f"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node4",
+          "job": "15624",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "6b8dde93f20a5e50f34ad1a9b60f053110fe480f53c20b59e64d9a4103056767",
+              "terminal_sha256": "aaa1ee4e0bd2c07e8114d0f4da90ea50f98e0da85b8b9e979523fadab38afbe8"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "50f96b73e171fdc9d7ccfedd542e99c626021ca371ec4aec8f02d10bb623bbb3",
+              "terminal_sha256": "d805836742e6220096c95983c215f4e194852d0b93e1afddd921911d70f7ffbe"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "1b82ddd57de1826958bdfa4748f32fd15e59b1f781f307d611ab3e152d521993",
+              "terminal_sha256": "59f69ea21bf23bf1adf3ee6dea6eb8ceb73178fba079b45373c9e48eceb4fbee"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c53125d5bc8f20917f8dc999473134cd36a1f091ed4b57e80c258c2a79a3944c",
+              "terminal_sha256": "8abcdefa2c6eb8ce869dbfdde9915ea55a4502bb80634c4f0e899812fea516e8"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "971964bdcc032de6c6fa5a94531e2b56e27fa6167313da36b84b8db5661eb2b3",
+              "terminal_sha256": "7832af0d5e8990e18dbec58c9e070777701521d5779d2283b8a0423290cfbb04"
+            }
+          }
+        }
+      ],
+      "failure_point": null,
+      "failures": [],
+      "jobs": {
+        "child": "15625",
+        "parent": "15624"
+      },
+      "nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "play_rc": 0,
+      "slot": "s3-04"
+    },
+    {
+      "action": "accept",
+      "answers": 15,
+      "archives_sha256": {
+        "temp/isc-scope/contain/s2-s3-05-f2-replay-white-lion-login.tar.gz": "08fbbbb952c4056edd93df433149a18c8f5a897a74b3e3adfbf31aa952c0126d",
+        "temp/isc-scope/contain/s2-s3-05-f2-replay-white-lion-node1.tar.gz": "0d059e972940affff6e0487527443790fc24ce89e6df1f6061b177f1d2f5f6b9",
+        "temp/isc-scope/contain/s2-s3-05-f2-replay-white-lion-node2.tar.gz": "0e5b8130803e8ac9bc33abdabdd4d0c9e70a50e8941ea1422fca9d053e5be387",
+        "temp/isc-scope/contain/s2-s3-05-f2-replay-white-lion-node3.tar.gz": "9a96dbacc462181a74d7bb0609aacc5deeb9b2ba0665905e55f5fcf6b2d10acf",
+        "temp/isc-scope/contain/s2-s3-05-f2-replay-white-lion-node4.tar.gz": "b5f6999cd8c00f86bd76707686e7e8f0a3b26b63d78d0f676b8c84dcdc33153a"
+      },
+      "attempt": 1,
+      "attempt_review_sha256": "e38be32c6b82a5e9061b4344745100d37cc6f403159e8addc5dfb282d0e7a897",
+      "delivery": [
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-login",
+          "job": null,
+          "role": "controller",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "84ffd380a7456872940cc288fe466006d8c41e9e9e7d4e9d185026bb5d406005",
+              "terminal_sha256": "0c5bedb137402594509b7f4ace21ae4574d108af02f1b918a2fa543fde8e73c7"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "0d1489604f299aa27bf3d299dd2acbef15473464872fdde49172d3d14b2b6b5e",
+              "terminal_sha256": "702a035d4a61103378ff9bae538b04277e5373f9fb6e0cf6d494a1a9703b7274"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "e0343f07215563850f4d082c56421285a877e782ac4a6da8181070707740ac63",
+              "terminal_sha256": "0c6c6521b2513de3cb17979f218450c85ae441828ada4292b575385819dcbe86"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "2e040e38195d806420cb0516532782e6aefdb6e1369ef329e575fbf6bdfd6a1f",
+              "terminal_sha256": "d75ba09b3a68bc05051ee17a86694f913159a03bdd8ad3e1637a23dd98a9070d"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-login",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "8f660b479f36c4a37d33f7af56735240ed8d5528811feaf0a306feb04fae0204",
+              "terminal_sha256": "a007c3bb870d42d4434c40d5d676590091aad054f0d7a43244fafebdbcaa5f89"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node1",
+          "job": "15627",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "0be2b29cb3c8542c47005af8fe6fb9b72a145073f3f2092b988eefde7cbbcfdd",
+              "terminal_sha256": "a77692ca2f2d0564a628e109622f6751aee6eaf1c9676e0a6bb39b1647f8d163"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "11c41e4c237a35c86446087fe9d55987205caee77e71ade052541eca37c47c99",
+              "terminal_sha256": "8b4c72b0ec0b36633d87ee9840a6471e2e7c5fb9d3295a7eb856ec053252e81f"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "67f3dd40a1d3e62a4de5a6de87f229ed5228f73d4b4b6226dd994f6205542cbf",
+              "terminal_sha256": "27ce1120eed73711a9987cf9e3f5e0c2cff0051b153df6b59e2b031c5170ecda"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "2b755675570c0e9578723c3e3cee3e891134f5890a76043b2d5331605a27fec2",
+              "terminal_sha256": "a7f807c7dfd206275b1a7c2c1faa296fb0f4df66f04bd9ff701a5ca230995b87"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "402f149c7e8a18fa983877273eae869aa4cd6d62099fe5d2eb799265fb41c836",
+              "terminal_sha256": "827213c066237333e73b8e6d1e44fef763f9cd4b8aded5ec3a3b4cafac893da5"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node1",
+          "job": "15626",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "97f68fc57a6bf57292a7b41696d4b44e16d3043e2ba0d7d728c5063edc966395",
+              "terminal_sha256": "d6e121d43847fbe9c71c5b4e6f1d7dafba6701d48b085674dc73854e3981e3f4"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a0024c51c82b4eec8635f3c0bea509e2c3d0b33709d2e751b594b6ee64996912",
+              "terminal_sha256": "7c8238e9a7a0cc59a89bb398f99e1e1a213953a22d4e030376b64595bf82db82"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "281a40d569c0dd25f2393e1b6420933704659ad477d0eef6130b6e38a8d18381",
+              "terminal_sha256": "197d17f2cf4cb4eeb55f8824ab7ab869bb22e78dbe57b45a67ff2744257ea1aa"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a1d9b5b03c176bf6c5f6b81acdc5fea65e86059cb9d01ca8542a33cd6ac417f0",
+              "terminal_sha256": "db7201bf6e0641acf193aa8d8e7a26614cc2479d41c2562b6b60cb4aa5c25d11"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ff67b2acba2d4c6be8f068d26384ae8a192a5c13e4dd3a07ffe8f02e1d6ddb26",
+              "terminal_sha256": "8cc80c73b04b2a68b27adeeb83bcce61a19edd3cfdd4501ce7776b468363b79c"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node2",
+          "job": "15627",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "01b4f5d687bc613b88fe5031c690b15265233a3d3f07cc5e7604d4524855c564",
+              "terminal_sha256": "d29e367ea40d7d93ee46cf46dabff3675e1a7e55ba8fad6cf1502c76bca21c41"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "950a680b376e55297939f49a80bec5ad57a7dcf3b4e5253ca670ca7b280147b7",
+              "terminal_sha256": "a6430c36eeb0ba692fcf86629ec5dc655c28768a57ee1c32dd281016bdd143ec"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "812648eb80eaad2d988330e91357941a6b524ad53b4b52544fd5781dc1135bbd",
+              "terminal_sha256": "87826336024bff78fc3ec1f869925b8336aa352dda5bcaab9d3b4c9a8b3ddc39"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a6e53c6f3c820c4db5cf4edcd0f64d545a7a2dafefdf3d66dd830dc8c1039b38",
+              "terminal_sha256": "a0cbb6f89254b3af4fe74633a9d3ce3921b7c0398fb93b6440fffa5ecfb8af0b"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c2435d5405156fad41fbbfcc671a11c46d6f76311756522072ee2276fc39908b",
+              "terminal_sha256": "4564bb726cc20293d626ecdbed3f577fed1fe8439c6f51be6e8e47cb9fb9e5ab"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node2",
+          "job": "15626",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "176dd58951402651184d744d7448aff712b3fafefb794265fdacac12b0c5d24c",
+              "terminal_sha256": "f7c02e004d728f29467552fada9c19fe04e0e84e176d83196e76de5aab55bd88"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "53a23872c5c75d83ec607845321055ef770c152ccbcba883db804143e706d463",
+              "terminal_sha256": "4da8700b593197de0eb5d2194ed60db5cbca11d167ea1a11ba0d1af653c11444"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "e9c4211f9978e8b7e10f1a14c11a7885748554ee776f821970aa2ad12352cdeb",
+              "terminal_sha256": "4b60e14863bb484a4868e4f59c12d8a700a9d7c4d1703e0b794376fe2cba33d4"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "8cb1ec33c490b5c519b17c5b9ba79a14ae6446788e053254343a66eefc167fac",
+              "terminal_sha256": "dc5bf0b8459821c735a6b8ca2d230d46e77f564e2ece3c1fb4626d4c73de753f"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "3f49bf50f46b184a163f001d7a25dc06891d9ad32ce76518e527818e247d03d3",
+              "terminal_sha256": "77afcd4335b9ef0c70d41aedbda10cab19fde02c9e89ff2cc82516a02d77e9b9"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node3",
+          "job": "15627",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "d0d1376f3da0dc8a0312ebba40a2401a73aa85aa36345987e1b2d5e598b46eac",
+              "terminal_sha256": "8bf1b74d6023a24a90401d48940aecc8a9bcb760e673a94c2518bcd750e356d0"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "3537f51e515b043881e9886e89b7f5f3e1eaa597fb4e37f4895dbea88a732fe9",
+              "terminal_sha256": "16ee9725e7f4f394a232a655d71651113ab3d88b33e3a900c75b03d3da47f586"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "cb66c7286d617f3154f2433531d66355da18a309934b2a190a5858600dfa615b",
+              "terminal_sha256": "1df8ad0f178a67c7dcbca473b5b6d8aec8746dc314478f9e4b72233d1e02d129"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "ea57a4321838b1a603b802809c1b45f6549f9cf2e3ab6480d59c84cb2fd301cf",
+              "terminal_sha256": "69830f7874edcd2d48279ceabab33cac8b2e99b3117376e8c8f4a6906b1b01fe"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "530548998ea0d04c75fc3e6776848618fa47ea0afce41484875ebda0b74136ff",
+              "terminal_sha256": "df6167a736d78812b807e0416738b207d61d3d2a3b99a3b3b51005541df573f0"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node3",
+          "job": "15626",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "975ca2792339eb357ccb95ab1311c9266fffb88532ff64e7054a4d0d50d5f834",
+              "terminal_sha256": "0379836a5b935b95a42566a1cf0bb8a8e8b1554c14dee20709961884f2fe7bfc"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "bcc3942178b3cb8df26b97ca637c618e5070db80d391ed19a0ba989111f1ad3f",
+              "terminal_sha256": "c10bd3854b425a2d9132ea9ca1e9bf1cb2a84e0906bc4e4e89ac81fae641b5be"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "a8d8fa8610832791abb877787a9b6fb04f9c9e3bba6ddb053442c17b5dbfc24b",
+              "terminal_sha256": "693881df2a43dec4b8ca33645591b34c6837a310b391cef62b74e61fa65d44de"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "bfc614e85ef95f69c7843a115824be53d9898bb87aa04a2b93b3d9b0371436a8",
+              "terminal_sha256": "c7d3e4002e16530a2d6c55dbc0c944e9f7baa2d7db31de0ab0693d3f3d8bf9d6"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "5a3e2bb85667b32b9f41c89ba5b079e0b236123e81110364bc7e4307135ab6d9",
+              "terminal_sha256": "fff55705f683c47f60613ecd43e883d0a519b1853764e20e65509a168370bf47"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node4",
+          "job": "15627",
+          "role": "child",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "dc7fa24510119f0f702c6df8ed36d615689f357bf5a84ec1eecb0d4f1027a95f",
+              "terminal_sha256": "75a2a4b9f2268e72d7c2b42cba739be8b72fee5d686f833321ff6e6a13b660d4"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "d743708fc0dad7ac5e7205a736ee0d6e044cb97e8837988c40394bc22f91c616",
+              "terminal_sha256": "9e8173b82f1e988362c5d10d030dd28d9540d0b9b6ec053d4f29ea9bb3555271"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "51249f163a86aebec025de642c97961135c884247f05192c90baf8ea21cd8976",
+              "terminal_sha256": "76b13d82f686b999c96371b9c44ad8ac8f7db967dddf93c6566d11224fbb9412"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "0749ea69a7f200fc9602ad31e2a1fd7a7af2577a254878189918364db48acbc5",
+              "terminal_sha256": "223bd3df9660a8be1615dde6c3f75aeba5bfdb4b5944a2a657e08bd24984dc78"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "24221bb85768b01cf85182240713f8a8373a2ae59b50a7ac498a38902be786ce",
+              "terminal_sha256": "77f9c9fbfada6d80baa4c53f7570047b7d5906b801821e521ddd32ff2cee9c04"
+            }
+          }
+        },
+        {
+          "closed": true,
+          "errors": [],
+          "host": "white-lion-node4",
+          "job": "15626",
+          "role": "parent",
+          "terminals": {
+            "filesystem": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c5dd71f33b592faddd1cf7059de463b18e559e8c68c4ed4db093c0a181f351e0",
+              "terminal_sha256": "18fdbbce6c854dd079ca5dc11f4b472c97261a4a036a93046af39cfa0169105f"
+            },
+            "network-connect": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "0b3c6177d936fb224bcbe6f9dcbae4e04d1821aafed033028e4543f682e016e8",
+              "terminal_sha256": "57560f5908b505cd81fc0d1e3ca4ef32d914ab0d57004a42098bd7e7e8866f05"
+            },
+            "network-dns": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "eb5ee6a30e6b536fde0881670a750f54057b561339dfce95d7eccf3857bab8d0",
+              "terminal_sha256": "b33451d1aec04672bfe531ba214345b1438089d10d058a6e65e6fdbe4363f044"
+            },
+            "process": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "1ead7f64956bc4156c94992ff6516c2fcdfb44b5ce1fe6e7ba200e0bc53aa0bc",
+              "terminal_sha256": "06b251764d5456c089c1739df1d0eefc8200c638935f7f934c090f56bd63b066"
+            },
+            "success": {
+              "archive_root": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+              "measurement_complete": false,
+              "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+              "stream_id": "c53e7e35a7f12ac4990cf54a29de0d31130bc15a3cc1dd5e9f655689e4dfe4ab",
+              "terminal_sha256": "ce8122a4fb5c4600784d76373459a2961e5daa6c7ddee0c7e7cfeba00e4e0181"
+            }
+          }
+        }
+      ],
+      "failure_point": null,
+      "failures": [],
+      "jobs": {
+        "child": "15627",
+        "parent": "15626"
+      },
+      "nodes": [
+        "white-lion-node1",
+        "white-lion-node2",
+        "white-lion-node3",
+        "white-lion-node4"
+      ],
+      "play_rc": 0,
+      "slot": "s3-05"
+    }
+  ]
+}

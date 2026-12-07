@@ -1,5 +1,9 @@
 # AMBIT Schema Compatibility and Normalization
 
+## Stage F2 scheduler dependency evidence
+
+Continuation admission adds `dependency_status` and `submission_evidence` to derived E1 binding rows. The live scheduler snapshot retains its original dependency value. A cleared dependency can be corroborated by the E1-bound argument, the submitted script digest, and the completed parent accounting record. Producer and archive layouts retain their existing versions. The 20 accepted slots without S3 continuations replay with identical admission decisions, worker bindings and canonical scores. [Offline replay](../../review/isc27_v4/stage_f2/admission_replay.md)
+
 ## P3 delivery compatibility, 5 December 2026
 
 The delivery build buffers serialized records for six existing collectors. It uses the qualified E1 and transfer v0.3 kernel objects. Producer record layouts, per-source sequence ordering and archive receipt checks retain their existing versions. DEFAULT omits the combined transfer/lifecycle source. FULL includes it. A disabled source has no measured loss count. [Byte comparisons on the fixed controls](../../review/isc27_v4/stage_p/p3_delivery/equivalence.json)

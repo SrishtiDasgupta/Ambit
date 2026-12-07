@@ -60,19 +60,3 @@ def test_live_reader_does_not_consume_metadata_during_archive_publication(tmp_pa
         with pytest.raises(BlockingIOError):
             read_published(path, os.geteuid())
     assert read_published(path, os.geteuid()) == b"complete\n"
-
-
-def test_satisfied_dependency_uses_independent_pending_snapshot_and_keeps_disagreements():
-    import pytest
-    from src.ambit.isc_transitive_scope import scheduler_with_dependency
-
-    pending = dict(job="102", host="node1", alloc_sid=19, uid=1000, name="child", command="/root/child",
-                   workdir="/root", submit_ns=120, dependency="afterok:101", state="PENDING")
-    live = dict(pending, dependency=None, state="RUNNING")
-    result = scheduler_with_dependency(live, pending)
-    assert result["dependency"] == "afterok:101"
-    assert result["live_dependency"] is None
-    with pytest.raises(ValueError):
-        scheduler_with_dependency(dict(live, dependency="afterok:91"), pending)
-    with pytest.raises(ValueError):
-        scheduler_with_dependency(dict(live, alloc_sid=22), pending)

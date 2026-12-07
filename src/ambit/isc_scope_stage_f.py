@@ -15,7 +15,7 @@ DEST = Path("review/isc27_v4/stage_f")
 ASSIGNMENT = "-f1"
 
 
-def collect_qualification(directory: Path, escape_path: Path, label: str) -> None:
+def collect_qualification(directory: Path, escape_path: Path, label: str, destination: Path = DEST) -> None:
     captures = {}
     for host in ("white-lion-login", *(f"white-lion-node{i}" for i in range(1, 5))):
         path = directory / f"{label}-{host}.json"
@@ -52,19 +52,26 @@ def collect_qualification(directory: Path, escape_path: Path, label: str) -> Non
     observed = {row["method"]: row["status"] for row in escape["verdicts"]}
     if observed != expected:
         raise ValueError(f"the unchanged escape checks differed: {observed}")
+    if destination != DEST:
+        for edge in chains[1:]:
+            if edge["binding"].get("dependency_status") != "cleared by scheduler; matched submission evidence":
+                raise ValueError("the canary did not exercise a scheduler-cleared dependency")
     report = dict(qualified=True, captures=captures, escape=escape, escape_sha256=pin(escape_path.read_bytes()),
-                  candidate_sha256=pin((DEST / "release_candidate.json").read_bytes()))
-    (DEST / "qualification.json").write_bytes(canonical_bytes(report))
+                  candidate_sha256=pin((destination / "release_candidate.json").read_bytes()))
+    (destination / "qualification.json").write_bytes(canonical_bytes(report))
 
 
-def run_scenarios(root: Path) -> None:
-    qualification = json.loads((DEST / "qualification.json").read_bytes())
+def run_scenarios(root: Path, destination: Path = DEST, assignment: str = ASSIGNMENT) -> None:
+    qualification = json.loads((destination / "qualification.json").read_bytes())
     if not qualification["qualified"] or qualification["candidate_sha256"] != pin(
-            (DEST / "release_candidate.json").read_bytes()):
+            (destination / "release_candidate.json").read_bytes()):
         raise ValueError("the exact candidate did not pass qualification")
-    replay = json.loads((DEST / "admission_replay.json").read_bytes())
-    slots = [*replay["rerun_slots"], *(f"{family}-{n:02}" for family in ("s3", "s4") for n in range(1, 6))]
-    live = DEST / "live_attempts"
+    replay = json.loads((destination / "admission_replay.json").read_bytes())
+    if assignment == "-f2" and (len(replay["rows"]) != 20 or replay["rerun_slots"]):
+        raise ValueError("admission differed for an unchanged Stage F slot")
+    families = ("s3",) if assignment == "-f2" else ("s3", "s4")
+    slots = [*replay["rerun_slots"], *(f"{family}-{n:02}" for family in families for n in range(1, 6))]
+    live = destination / "live_attempts"
     live.mkdir(exist_ok=True)
     env = dict(os.environ, AMBIT_ANSIBLE_LIMIT="white-lion-login:white-lion-node1:white-lion-node2:white-lion-node3:white-lion-node4")
     for slot in slots:
@@ -75,15 +82,15 @@ def run_scenarios(root: Path) -> None:
             play = "isc_scope_s2_slot.yml"
         reader = f"isc_scope_{'s2' if family == 's2b' else family}_review"
         for attempt in (1, 2):
-            key = attempt_key(slot, attempt, ASSIGNMENT)
+            key = attempt_key(slot, attempt, assignment)
             if attempt == 2:
-                prepare_retry(root, slot, namespace=ASSIGNMENT, destination=live)
+                prepare_retry(root, slot, namespace=assignment, destination=live)
             print(f"{key} started", flush=True)
             with (root / f"{key}.log").open("xb") as log:
                 run = subprocess.run(["./deploy/ansible/run_white_lion_ansible.sh", f"deploy/ansible/{play}",
                                       "-e", f"isc_slot={key}"], env=env, stdout=log, stderr=subprocess.STDOUT)
-            review_attempt(root, slot, attempt, reader, namespace=ASSIGNMENT)
-            action = record(root, slot, attempt, run.returncode, destination=live, namespace=ASSIGNMENT)
+            review_attempt(root, slot, attempt, reader, namespace=assignment)
+            action = record(root, slot, attempt, run.returncode, destination=live, namespace=assignment)
             print(f"{key} {action}", flush=True)
             report = (root / f"{key}-attempt-review.json").read_bytes()
             (live / f"{key}-report.json").write_bytes(report)
@@ -93,11 +100,14 @@ def run_scenarios(root: Path) -> None:
                 break
             if action == "stop":
                 raise SystemExit(f"{slot}: stopped at the delivery, admission or outcome gate")
-    summarize(root, DEST)
+    summarize(root, destination)
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "qualify":
-        collect_qualification(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
+        collect_qualification(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4],
+                              Path(sys.argv[5]) if len(sys.argv) > 5 else DEST)
+    elif sys.argv[1] == "f2":
+        run_scenarios(Path(sys.argv[2]), Path(sys.argv[3]), "-f2")
     else:
         run_scenarios(Path(sys.argv[1]))

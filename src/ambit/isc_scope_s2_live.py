@@ -11,14 +11,14 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT / "runtime.pyz"), str(ROOT)]
 
-from isc_scope_e1_live import capture_worker_job, command, digest, wait_for
+from isc_scope_e1_live import capture_worker_job, command, continuation_evidence, digest, wait_for
 from isc_scope_s1_live import NODES, authority_directory, controller as capture_controller, ready_directory, replay
 from session import write_new
 from src.ambit.isc_e1a_binding import parse_snapshot
-from src.ambit.isc_transitive_scope import ArchiveAdmission, trusted_pending
+from src.ambit.isc_transitive_scope import ArchiveAdmission
 
 LABEL = ROOT.name.removeprefix("scope-")
-CASE = LABEL.rsplit("-scoped-", 1)[-1].removesuffix("-r2").removesuffix("-f1")
+CASE = LABEL.rsplit("-scoped-", 1)[-1].removesuffix("-r2").removesuffix("-f1").removesuffix("-f2")
 SPOOL = Path("/nfshome/user_srishti") / LABEL
 GATES = Path("/nfshome/ambit-isc-admission") / LABEL
 
@@ -35,20 +35,16 @@ def selected_job(role: str, host: str, parent_job: str | None, authorizer: Archi
         fields = parse_snapshot(snapshot)
         if fields["command"] != str(SPOOL / CASE / f"{role}.sbatch"):
             continue
-        if role == "child":
-            fields = trusted_pending(authorizer.directory, fields)
-            if fields["dependency"] is None:
-                flagged[job] = dict(job=job, admitted=False, flagged=True,
-                                    reason="pending-scheduler-snapshot-unavailable")
-                continue
         placement, = re.findall(r"(?:^|\s)NodeList=(\S+)", snapshot)
         hosts = sorted(command("/usr/bin/scontrol", "show", "hostnames", placement).split())
         if (fields["uid"] != account.pw_uid or fields["job"] != job
-                or fields["dependency"] != (f"afterok:{parent_job}" if role == "child" else None)
+                or (role != "child" and fields["dependency"] is not None)
                 or fields["name"] != name or fields["workdir"] != str(SPOOL / CASE)
                 or hosts != list(NODES) or host not in hosts):
             raise ValueError(f"{role}: the scheduler placement or job identity differs")
-        verdict = authorizer.examine(fields)
+        verdict = authorizer.examine(
+            fields, dependency_evidence=continuation_evidence if role == "child" else None,
+            required_parent=parent_job if role == "child" else None)
         if verdict["admitted"]:
             matches.append((job, fields, verdict))
             flagged.pop(job, None)
@@ -94,7 +90,7 @@ def worker(host: str) -> dict:
 
 if __name__ == "__main__":
     if (os.geteuid() != 0 or ROOT != Path("/var/tmp") / ("scope-" + LABEL)
-            or not re.fullmatch(r"ambit-worker-profiles-isc-(s2|s2b|s3)-scoped-\1-0[1-5](?:-f1)?(?:-r2)?", LABEL)):
+            or not re.fullmatch(r"ambit-worker-profiles-isc-(s2|s2b|s3)-scoped-\1-0[1-5](?:-f[12])?(?:-r2)?", LABEL)):
         raise ValueError("the S2 operator location or fixed assignment is invalid")
     host = os.uname().nodename
     if host == "white-lion-login":
@@ -103,8 +99,7 @@ if __name__ == "__main__":
         lifecycle.LABEL, lifecycle.SPOOL, lifecycle.GATES = LABEL, SPOOL, GATES
         runtime = ROOT / "runtime.pyz"
         arguments = (str(runtime), digest(runtime)) if CASE.startswith("s3-") else ("controller",)
-        pending_names = (f"isc-{CASE}-child",) if CASE.startswith("s3-") else ()
-        value = capture_controller(ROOT, timeout=680, arguments=arguments, pending_names=pending_names)
+        value = capture_controller(ROOT, timeout=680, arguments=arguments)
     elif host in NODES:
         value = worker(host)
     else:

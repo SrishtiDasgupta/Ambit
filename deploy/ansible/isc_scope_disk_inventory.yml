@@ -1,0 +1,47 @@
+---
+- name: Inventory the observer spool and archive filesystems
+  hosts: head:login:compute
+  gather_facts: false
+  become: true
+  vars:
+    destination: '{{ playbook_dir }}/../../temp/isc-scope/stage-f2/{{ scope_disk_directory | default("disk") }}'
+  tasks:
+    - ansible.builtin.assert:
+        that: ansible_play_hosts_all | sort == (groups['head'] + groups['login'] + groups['compute']) | unique | sort
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -I
+          - -c
+          - |
+            import datetime, hashlib, json, os, re, subprocess
+            from pathlib import Path
+            host = os.uname().nodename
+            leaf = 'obs-fast-20261119-001-' + host
+            spool = Path('/var/lib/ambit/storage-qualification') / leaf
+            archive = Path('/nfshome') / leaf
+            def measured(path):
+                probe = path
+                while not probe.is_dir():
+                    probe = probe.parent
+                stat = os.statvfs(probe)
+                source, fstype = subprocess.check_output(
+                    ["/usr/bin/findmnt", "--noheadings", "--output", "SOURCE,FSTYPE", "--target", str(probe)],
+                    text=True).split()
+                return dict(source=source, fstype=fstype, path=str(path), exists=path.is_dir(), measured_at=str(probe),
+                            available_bytes=stat.f_bavail * stat.f_frsize, device=probe.stat().st_dev)
+            config = Path('/etc/slurm/slurm.conf')
+            raw = config.read_bytes()
+            flags, = re.findall(rb'(?m)^PrologFlags\s*=\s*([^\n]+)', raw)
+            slurm = dict(current_config=str(config), sha256=hashlib.sha256(raw).hexdigest(),
+                         effective_flags=[part.strip().decode() for part in flags.split(b',')])
+            print(json.dumps(dict(host=host, measured_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                                  spool=measured(spool), archive=measured(archive), slurm=slurm)))
+      register: inventory
+      changed_when: false
+    - ansible.builtin.copy:
+        dest: '{{ destination }}/{{ inventory_hostname }}.json'
+        content: '{{ inventory.stdout | from_json | to_nice_json }}'
+        mode: '0600'
+      become: false
+      delegate_to: localhost

@@ -28,6 +28,8 @@ def decide(job: str, observations: list[tuple[dict, dict]], admitted: dict[str, 
         return dict(result, reason="ambiguous-native-print")
     scope, row = candidates[0]
     result.update(source=scope, binding=row)
+    if row["verdict"] == "unresolved":
+        return dict(result, reason="submission-evidence-unavailable")
     if row["verdict"] != "unique" or row["job"] != job or row["native_host"] != scope["host"]:
         return dict(result, reason="scheduler-cross-check-disagreement")
     chain = []
@@ -75,27 +77,6 @@ def read_published(path: Path, uid: int) -> bytes:
         os.close(lock)
 
 
-def scheduler_with_dependency(live: dict, pending: dict | None) -> dict:
-    """Use a separate pending snapshot when Slurm has cleared a satisfied dependency."""
-    if pending is None:
-        return live
-    stable = ("job", "host", "alloc_sid", "uid", "name", "command", "workdir", "submit_ns")
-    if (pending["state"] != "PENDING" or not pending["dependency"]
-            or any(live[field] != pending[field] for field in stable)
-            or live["dependency"] not in (None, pending["dependency"])):
-        raise ValueError("the live scheduler identity or dependency disagrees with its pending snapshot")
-    return dict(live, dependency=pending["dependency"], live_dependency=live["dependency"],
-                dependency_source="independent-pending-scheduler-snapshot")
-
-
-def trusted_pending(directory: Path, live: dict) -> dict:
-    try:
-        prior = _json(read_published(directory / "pending" / f"{live['job']}.json", 0))
-    except (FileNotFoundError, BlockingIOError):
-        return live
-    return scheduler_with_dependency(live, prior)
-
-
 class ArchiveAdmission:
     """Evaluate scheduler candidates against committed native success segments."""
 
@@ -132,7 +113,7 @@ class ArchiveAdmission:
                 raise ValueError("native execution context disagrees with admission source registration")
         return records
 
-    def examine(self, scheduler: dict) -> dict:
+    def examine(self, scheduler: dict, *, dependency_evidence=None, required_parent: str | None = None) -> dict:
         if scheduler["job"] in self.admitted:
             return self.admitted[scheduler["job"]]
         observations = []
@@ -149,7 +130,16 @@ class ArchiveAdmission:
                     raise ValueError("admitted job has conflicting scope registrations")
             witnesses = [proof for job, proof in submission_witnesses(self._records(path.stem, entry))
                          if job == scheduler["job"]]
-            observations.append((scope, binding_for(scheduler, witnesses, allow_wait=True)))
+            evidence = None
+            if dependency_evidence is not None and len(witnesses) == 1:
+                if scope["kind"] != "slurm-job" or (required_parent and scope["subject"] != required_parent):
+                    verdict = binding_for(scheduler, witnesses, allow_wait=True)
+                    verdict["verdict"] = "disagreement"
+                    verdict["disagreements"].append("continuation issuer")
+                    observations.append((scope, verdict))
+                    continue
+                evidence = dependency_evidence(scope["subject"], scheduler)
+            observations.append((scope, binding_for(scheduler, witnesses, allow_wait=True, dependency_evidence=evidence)))
         return decide(scheduler["job"], observations, admitted)
 
     def remember(self, verdict: dict) -> None:

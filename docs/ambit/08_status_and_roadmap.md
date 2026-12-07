@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## Stage F2 removes the S3 dependency pause
+
+The three-job canary exercised both scheduler-cleared continuation edges. Its first continuation came from rank 0 inside Apptainer. Stage F2 retains the fixed outcome table and checks out-of-scope DEFAULT cost on node1 and node2 before freezing the prepared E2b and Hermes designs. [Stage F2 evidence and decisions](../../review/isc27_v4/stage_f2/summary.md)
+
 ## 2026-12-05 — Stage E filesystem writer
 
 Shared placement and a 128 MiB filesystem ring passed the node1 twelve-arm open grid with the backpressure writer. Every archived workload count matched. The unpaced FULL arm exercised 2,544 waits for queue space. [Writer qualification](../../review/isc27_v4/stage_e/writer/summary.md)

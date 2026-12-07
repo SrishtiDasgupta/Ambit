@@ -1,5 +1,9 @@
 # AMBIT Production Readiness and Release Gates
 
+## Stage F2 continuation admission
+
+On a live continuation, the admission check resolves the E1-bound `sbatch` invocation, validates Slurm's copy of the submitted script against the approved script path, and corroborates a cleared `afterok` dependency with exact parent accounting. A missing witness leaves the continuation unresolved. A contradictory witness rejects it. The release evidence uses the three-job canary, five S3 reruns, and offline replay of the other 20 accepted slots. [Stage F2 qualification](../../review/isc27_v4/stage_f2/qualification.json) · [Fixed outcomes](../../review/isc27_v4/stage_f2/outcome_comparison.json)
+
 ## P3b delivery on the eight-vCPU compute pool, 5 December 2026
 
 The batched E1 release with a 64 MiB asynchronous filesystem writer passed the witnessed successful-open and ENOENT controls at both 64 and 128 MiB filesystem ring sizes on login and nodes 1–5. All 96 rate arms returned filesystem ring counters with zero failed reservations. The writer overflowed in 22 arms, and two additional arms lacked an enabled source's archive terminal. Both outcomes exclude those arms from the lossless bounds. On node1 with DEFAULT and the 128 MiB ring, the highest verified rate across three consecutive two-second intervals was 192,888 opens/s with shared CPUs and elevated collector priority, and 63,986 opens/s with ordinary-priority collectors pinned to one reserved vCPU. Qualification is specific to the tested placement, workload and duration. [Measured bounds and delivery failures](../../review/isc27_v4/stage_p/p3b/summary.md)

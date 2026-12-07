@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sys
 
-from .isc_e1_native import bindings
+from .isc_e1_native import binding_for, bindings, submission_witnesses
 from .isc_e1a_binding import parse_snapshot
 from .isc_s3_replay import projected_inventory, summarize_inventory
 from .isc_scenario_stage_b import locator, read
@@ -16,6 +16,7 @@ from .isc_scope_replay_source import read_transport
 from .isc_scope_s1_review import CHANNELS, LOGIN, NODES
 from .isc_view_first_test import VIEWS, mask
 from .schemas.trusted_successful_exec import TrustedSuccessfulExecObservation
+from .storage.json_trusted_successful_exec import decode_successful_exec_with_stdout
 from .study_history_noaa import life_sources
 from .worker_profile_replay import _native_notices, _rank_process_intervals
 
@@ -36,7 +37,7 @@ def review(root: Path, slot: str, *, recovered_parent: bool = False) -> dict:
     ordinary = root / "s2-ordinary" / slot
     inputs = {}
     trial, = read(ordinary / "controller-result.json", inputs)["cases"]
-    case = ordinary / slot.removesuffix("-r2").removesuffix("-f1")
+    case = ordinary / slot.removesuffix("-r2").removesuffix("-f1").removesuffix("-f2")
     if not all(trial.get(role) for role in ("parent", "child")):
         return dict(qualified=False, scientific_failure=trial)
     jobs = {role: trial[role] for role in ("parent", "child")}
@@ -58,6 +59,7 @@ def review(root: Path, slot: str, *, recovered_parent: bool = False) -> dict:
     health = {LOGIN: login.health}
     extern_inputs = []
     scheduler = {}
+    continuations = []
     for role, job in jobs.items():
         by_host = {host: captures[host]["scopes"][role] for host in NODES if role in captures[host]["scopes"]}
         closure.extend(dict(job=job, **row) for row in archive_closure({host: CHANNELS for host in NODES}, by_host))
@@ -68,6 +70,8 @@ def review(root: Path, slot: str, *, recovered_parent: bool = False) -> dict:
             raise ValueError(f"{role}: live scheduler snapshot failed")
         scheduler[role] = parse_snapshot(snapshot["stdout"])
         for host, item in by_host.items():
+            if role == "child" and "-f2" in slot:
+                continuations.append(item["submission_admission"]["binding"])
             source = opened(host, job, item["replay_location"])
             terminal = item["terminal"]
             notices = _native_notices(source.members["notices.jsonl"], host, terminal["boot_id"])
@@ -96,6 +100,21 @@ def review(root: Path, slot: str, *, recovered_parent: bool = False) -> dict:
         return dict(qualified=False, delivery_failures=closure, worker_admission=admission)
     roles = tuple(jobs)
     observed = bindings(streams, [scheduler[role] for role in roles])
+    if continuations:
+        proof = continuations[0]["submission_evidence"]
+        if any(row["submission_evidence"].get("submitted_script_sha256") != proof["submitted_script_sha256"]
+               or row["native_exec_sequence"] != continuations[0]["native_exec_sequence"]
+               or row["native_host"] != continuations[0]["native_host"]
+               or row["verdict"] != "unique" for row in continuations):
+            raise ValueError("worker continuation proofs differ")
+        script_path = case / "child.sbatch"
+        script_digest = inputs.setdefault(str(script_path), pin(script_path.read_bytes()))
+        if script_digest != proof["submitted_script_sha256"]:
+            raise ValueError("recovered independent batch script differs from Slurm's stored copy")
+        witnesses = [proof for stream in streams
+                     for job, proof in submission_witnesses(decode_successful_exec_with_stdout(stream))
+                     if job == jobs["child"]]
+        observed[1] = binding_for(scheduler["child"], witnesses, dependency_evidence=proof)
     unexpected = bindings(child_streams, [scheduler[role] for role in roles]) if child_streams else []
     results = {role: dict(observation, scheduler=scheduler[role]) for role, observation in zip(roles, observed, strict=True)}
     nested = read(case / "injob-context.json", inputs)
@@ -107,7 +126,9 @@ def review(root: Path, slot: str, *, recovered_parent: bool = False) -> dict:
                             second.get("native_pid"), ()))
     matched = (not any(row["candidates"] for row in unexpected) and first["verdict"] == second["verdict"] == "unique"
                and first["native_host"] == LOGIN and rank_confirmed and returned == jobs["parent"]
-               and nested["child"] == jobs["child"] and second["scheduler"]["dependency"] == f"afterok:{jobs['parent']}")
+               and nested["child"] == jobs["child"]
+               and (second.get("submission_evidence", {}).get("parent") == jobs["parent"] if continuations
+                    else second["scheduler"]["dependency"] == f"afterok:{jobs['parent']}"))
     answers = []
     for view in VIEWS:
         value = list(jobs.values()) if view == "AMBIT" and matched else None

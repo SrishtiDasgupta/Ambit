@@ -1,0 +1,3650 @@
+{
+  "inputs_sha256": {
+    "p3b/raw/p3b-stage-white-lion-node1.json": "1e647f2654bb98d90e745e53f9da8721e91526b5fa72181d1b4353c877c525c8",
+    "p3b/raw/p3b-stage-white-lion-node2.json": "35ce95f8e3c93fec7f49156bf64b722163423f563d573591cf042fc4dc40ae50",
+    "p3b/raw/white-lion-node1.tar.gz": "1e6487edfc7618c9c7b520e67a63645bd0b4dab0a93e2e9d06cd865ce6fde96b",
+    "p3b/raw/white-lion-node2.tar.gz": "4f6206efa84ad1e9647e6a0619a49d02fdaa9b72ced0963f52a184f132432669"
+  },
+  "rows": [
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 361.75,
+        "median": 1482.5,
+        "n": 18,
+        "q25": 1126.25,
+        "q75": 1488.0
+      },
+      "host": "white-lion-node1",
+      "operation": "existing_open_close",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 361.75,
+        "median": 1482.5,
+        "n": 18,
+        "q25": 1126.25,
+        "q75": 1488.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 361.75,
+        "median": 1482.5,
+        "n": 18,
+        "q25": 1126.25,
+        "q75": 1488.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 144.75,
+        "median": 455.5,
+        "n": 18,
+        "q25": 320.75,
+        "q75": 465.5
+      },
+      "host": "white-lion-node1",
+      "operation": "file_read",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 144.75,
+        "median": 455.5,
+        "n": 18,
+        "q25": 320.75,
+        "q75": 465.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 144.75,
+        "median": 455.5,
+        "n": 18,
+        "q25": 320.75,
+        "q75": 465.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 197.25,
+        "median": 616.0,
+        "n": 18,
+        "q25": 424.0,
+        "q75": 621.25
+      },
+      "host": "white-lion-node1",
+      "operation": "file_write",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 197.25,
+        "median": 616.0,
+        "n": 18,
+        "q25": 424.0,
+        "q75": 621.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 197.25,
+        "median": 616.0,
+        "n": 18,
+        "q25": 424.0,
+        "q75": 621.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 5339.25,
+        "median": 312995.5,
+        "n": 18,
+        "q25": 310327.5,
+        "q75": 315666.75
+      },
+      "host": "white-lion-node1",
+      "operation": "fork_exec_wait",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 5339.25,
+        "median": 312995.5,
+        "n": 18,
+        "q25": 310327.5,
+        "q75": 315666.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 5339.25,
+        "median": 312995.5,
+        "n": 18,
+        "q25": 310327.5,
+        "q75": 315666.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 234.5,
+        "median": 960.0,
+        "n": 18,
+        "q25": 729.5,
+        "q75": 964.0
+      },
+      "host": "white-lion-node1",
+      "operation": "missing_open",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 234.5,
+        "median": 960.0,
+        "n": 18,
+        "q25": 729.5,
+        "q75": 964.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 234.5,
+        "median": 960.0,
+        "n": 18,
+        "q25": 729.5,
+        "q75": 964.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 93.5,
+        "median": 391.5,
+        "n": 18,
+        "q25": 304.5,
+        "q75": 398.0
+      },
+      "host": "white-lion-node1",
+      "operation": "pipe_read",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 93.5,
+        "median": 391.5,
+        "n": 18,
+        "q25": 304.5,
+        "q75": 398.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 93.5,
+        "median": 391.5,
+        "n": 18,
+        "q25": 304.5,
+        "q75": 398.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 141.25,
+        "median": 427.0,
+        "n": 18,
+        "q25": 290.25,
+        "q75": 431.5
+      },
+      "host": "white-lion-node1",
+      "operation": "pipe_write",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 141.25,
+        "median": 427.0,
+        "n": 18,
+        "q25": 290.25,
+        "q75": 431.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 141.25,
+        "median": 427.0,
+        "n": 18,
+        "q25": 290.25,
+        "q75": 431.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 4216.75,
+        "median": 13179.0,
+        "n": 18,
+        "q25": 9115.25,
+        "q75": 13332.0
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_connect",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 4216.75,
+        "median": 13179.0,
+        "n": 18,
+        "q25": 9115.25,
+        "q75": 13332.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 4216.75,
+        "median": 13179.0,
+        "n": 18,
+        "q25": 9115.25,
+        "q75": 13332.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 1091.75,
+        "median": 3358.0,
+        "n": 18,
+        "q25": 2276.5,
+        "q75": 3368.25
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_recv",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 1091.75,
+        "median": 3358.0,
+        "n": 18,
+        "q25": 2276.5,
+        "q75": 3368.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 1091.75,
+        "median": 3358.0,
+        "n": 18,
+        "q25": 2276.5,
+        "q75": 3368.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 1022.0,
+        "median": 3153.5,
+        "n": 18,
+        "q25": 2142.75,
+        "q75": 3164.75
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_send",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 1022.0,
+        "median": 3153.5,
+        "n": 18,
+        "q25": 2142.75,
+        "q75": 3164.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 1022.0,
+        "median": 3153.5,
+        "n": 18,
+        "q25": 2142.75,
+        "q75": 3164.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 225.25,
+        "median": 734.5,
+        "n": 18,
+        "q25": 519.75,
+        "q75": 745.0
+      },
+      "host": "white-lion-node1",
+      "operation": "udp_recvfrom",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 225.25,
+        "median": 734.5,
+        "n": 18,
+        "q25": 519.75,
+        "q75": 745.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 225.25,
+        "median": 734.5,
+        "n": 18,
+        "q25": 519.75,
+        "q75": 745.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 941.5,
+        "median": 2902.5,
+        "n": 18,
+        "q25": 1969.0,
+        "q75": 2910.5
+      },
+      "host": "white-lion-node1",
+      "operation": "udp_sendto",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 941.5,
+        "median": 2902.5,
+        "n": 18,
+        "q25": 1969.0,
+        "q75": 2910.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 941.5,
+        "median": 2902.5,
+        "n": 18,
+        "q25": 1969.0,
+        "q75": 2910.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 216.75,
+        "median": 907.0,
+        "n": 18,
+        "q25": 714.5,
+        "q75": 931.25
+      },
+      "host": "white-lion-node1",
+      "operation": "unix_read",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 216.75,
+        "median": 907.0,
+        "n": 18,
+        "q25": 714.5,
+        "q75": 931.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 216.75,
+        "median": 907.0,
+        "n": 18,
+        "q25": 714.5,
+        "q75": 931.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 230.5,
+        "median": 954.5,
+        "n": 18,
+        "q25": 741.75,
+        "q75": 972.25
+      },
+      "host": "white-lion-node1",
+      "operation": "unix_write",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 230.5,
+        "median": 954.5,
+        "n": 18,
+        "q25": 741.75,
+        "q75": 972.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 230.5,
+        "median": 954.5,
+        "n": 18,
+        "q25": 741.75,
+        "q75": 972.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 346.75,
+        "median": 3788.0,
+        "n": 6,
+        "q25": 3762.0,
+        "q75": 4108.75
+      },
+      "host": "white-lion-node1",
+      "operation": "existing_open_close",
+      "paired_delta_ns": {
+        "iqr": 343.25,
+        "median": 2303.0,
+        "n": 6,
+        "q25": 2276.5,
+        "q75": 2619.75
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 346.75,
+        "median": 3788.0,
+        "n": 6,
+        "q25": 3762.0,
+        "q75": 4108.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 346.75,
+        "median": 3788.0,
+        "n": 6,
+        "q25": 3762.0,
+        "q75": 4108.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 6.5,
+        "median": 552.5,
+        "n": 6,
+        "q25": 549.25,
+        "q75": 555.75
+      },
+      "host": "white-lion-node1",
+      "operation": "file_read",
+      "paired_delta_ns": {
+        "iqr": 5.75,
+        "median": 92.0,
+        "n": 6,
+        "q25": 91.0,
+        "q75": 96.75
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 6.5,
+        "median": 552.5,
+        "n": 6,
+        "q25": 549.25,
+        "q75": 555.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 6.5,
+        "median": 552.5,
+        "n": 6,
+        "q25": 549.25,
+        "q75": 555.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 3.25,
+        "median": 726.5,
+        "n": 6,
+        "q25": 726.0,
+        "q75": 729.25
+      },
+      "host": "white-lion-node1",
+      "operation": "file_write",
+      "paired_delta_ns": {
+        "iqr": 7.0,
+        "median": 109.0,
+        "n": 6,
+        "q25": 106.25,
+        "q75": 113.25
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 3.25,
+        "median": 726.5,
+        "n": 6,
+        "q25": 726.0,
+        "q75": 729.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 3.25,
+        "median": 726.5,
+        "n": 6,
+        "q25": 726.0,
+        "q75": 729.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 4107.5,
+        "median": 355867.0,
+        "n": 6,
+        "q25": 353164.5,
+        "q75": 357272.0
+      },
+      "host": "white-lion-node1",
+      "operation": "fork_exec_wait",
+      "paired_delta_ns": {
+        "iqr": 3194.0,
+        "median": 45104.0,
+        "n": 6,
+        "q25": 43755.25,
+        "q75": 46949.25
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 4107.5,
+        "median": 355867.0,
+        "n": 6,
+        "q25": 353164.5,
+        "q75": 357272.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 4107.5,
+        "median": 355867.0,
+        "n": 6,
+        "q25": 353164.5,
+        "q75": 357272.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 139.25,
+        "median": 2220.0,
+        "n": 6,
+        "q25": 2175.5,
+        "q75": 2314.75
+      },
+      "host": "white-lion-node1",
+      "operation": "missing_open",
+      "paired_delta_ns": {
+        "iqr": 139.75,
+        "median": 1262.5,
+        "n": 6,
+        "q25": 1212.5,
+        "q75": 1352.25
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 139.25,
+        "median": 2220.0,
+        "n": 6,
+        "q25": 2175.5,
+        "q75": 2314.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 139.25,
+        "median": 2220.0,
+        "n": 6,
+        "q25": 2175.5,
+        "q75": 2314.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 9.0,
+        "median": 479.0,
+        "n": 6,
+        "q25": 474.5,
+        "q75": 483.5
+      },
+      "host": "white-lion-node1",
+      "operation": "pipe_read",
+      "paired_delta_ns": {
+        "iqr": 10.0,
+        "median": 82.5,
+        "n": 6,
+        "q25": 76.75,
+        "q75": 86.75
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 9.0,
+        "median": 479.0,
+        "n": 6,
+        "q25": 474.5,
+        "q75": 483.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 9.0,
+        "median": 479.0,
+        "n": 6,
+        "q25": 474.5,
+        "q75": 483.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 2.5,
+        "median": 526.5,
+        "n": 6,
+        "q25": 526.0,
+        "q75": 528.5
+      },
+      "host": "white-lion-node1",
+      "operation": "pipe_write",
+      "paired_delta_ns": {
+        "iqr": 6.25,
+        "median": 99.5,
+        "n": 6,
+        "q25": 94.5,
+        "q75": 100.75
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 2.5,
+        "median": 526.5,
+        "n": 6,
+        "q25": 526.0,
+        "q75": 528.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 2.5,
+        "median": 526.5,
+        "n": 6,
+        "q25": 526.0,
+        "q75": 528.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 1878.0,
+        "median": 24499.5,
+        "n": 6,
+        "q25": 23556.75,
+        "q75": 25434.75
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_connect",
+      "paired_delta_ns": {
+        "iqr": 1915.25,
+        "median": 11162.0,
+        "n": 6,
+        "q25": 10243.75,
+        "q75": 12159.0
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 1878.0,
+        "median": 24499.5,
+        "n": 6,
+        "q25": 23556.75,
+        "q75": 25434.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 1878.0,
+        "median": 24499.5,
+        "n": 6,
+        "q25": 23556.75,
+        "q75": 25434.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 22.0,
+        "median": 3673.5,
+        "n": 6,
+        "q25": 3655.75,
+        "q75": 3677.75
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_recv",
+      "paired_delta_ns": {
+        "iqr": 33.75,
+        "median": 300.5,
+        "n": 6,
+        "q25": 284.75,
+        "q75": 318.5
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 22.0,
+        "median": 3673.5,
+        "n": 6,
+        "q25": 3655.75,
+        "q75": 3677.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 22.0,
+        "median": 3673.5,
+        "n": 6,
+        "q25": 3655.75,
+        "q75": 3677.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 34.0,
+        "median": 3739.5,
+        "n": 6,
+        "q25": 3711.25,
+        "q75": 3745.25
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_send",
+      "paired_delta_ns": {
+        "iqr": 33.75,
+        "median": 565.5,
+        "n": 6,
+        "q25": 549.0,
+        "q75": 582.75
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 34.0,
+        "median": 3739.5,
+        "n": 6,
+        "q25": 3711.25,
+        "q75": 3745.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 34.0,
+        "median": 3739.5,
+        "n": 6,
+        "q25": 3711.25,
+        "q75": 3745.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 16.5,
+        "median": 836.0,
+        "n": 6,
+        "q25": 832.25,
+        "q75": 848.75
+      },
+      "host": "white-lion-node1",
+      "operation": "udp_recvfrom",
+      "paired_delta_ns": {
+        "iqr": 3.25,
+        "median": 102.5,
+        "n": 6,
+        "q25": 100.5,
+        "q75": 103.75
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 16.5,
+        "median": 836.0,
+        "n": 6,
+        "q25": 832.25,
+        "q75": 848.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 16.5,
+        "median": 836.0,
+        "n": 6,
+        "q25": 832.25,
+        "q75": 848.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 22.75,
+        "median": 3481.0,
+        "n": 6,
+        "q25": 3468.5,
+        "q75": 3491.25
+      },
+      "host": "white-lion-node1",
+      "operation": "udp_sendto",
+      "paired_delta_ns": {
+        "iqr": 30.0,
+        "median": 558.5,
+        "n": 6,
+        "q25": 533.0,
+        "q75": 563.0
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 22.75,
+        "median": 3481.0,
+        "n": 6,
+        "q25": 3468.5,
+        "q75": 3491.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 22.75,
+        "median": 3481.0,
+        "n": 6,
+        "q25": 3468.5,
+        "q75": 3491.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 11.5,
+        "median": 994.5,
+        "n": 6,
+        "q25": 985.0,
+        "q75": 996.5
+      },
+      "host": "white-lion-node1",
+      "operation": "unix_read",
+      "paired_delta_ns": {
+        "iqr": 16.0,
+        "median": 79.5,
+        "n": 6,
+        "q25": 72.25,
+        "q75": 88.25
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 11.5,
+        "median": 994.5,
+        "n": 6,
+        "q25": 985.0,
+        "q75": 996.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 11.5,
+        "median": 994.5,
+        "n": 6,
+        "q25": 985.0,
+        "q75": 996.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 19.25,
+        "median": 1068.0,
+        "n": 6,
+        "q25": 1060.25,
+        "q75": 1079.5
+      },
+      "host": "white-lion-node1",
+      "operation": "unix_write",
+      "paired_delta_ns": {
+        "iqr": 26.25,
+        "median": 108.5,
+        "n": 6,
+        "q25": 101.75,
+        "q75": 128.0
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 19.25,
+        "median": 1068.0,
+        "n": 6,
+        "q25": 1060.25,
+        "q75": 1079.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 19.25,
+        "median": 1068.0,
+        "n": 6,
+        "q25": 1060.25,
+        "q75": 1079.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 80.25,
+        "median": 3735.5,
+        "n": 6,
+        "q25": 3706.25,
+        "q75": 3786.5
+      },
+      "host": "white-lion-node1",
+      "operation": "existing_open_close",
+      "paired_delta_ns": {
+        "iqr": 271.75,
+        "median": 2297.5,
+        "n": 6,
+        "q25": 2236.25,
+        "q75": 2508.0
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 80.25,
+        "median": 3735.5,
+        "n": 6,
+        "q25": 3706.25,
+        "q75": 3786.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 80.25,
+        "median": 3735.5,
+        "n": 6,
+        "q25": 3706.25,
+        "q75": 3786.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 5.75,
+        "median": 1172.0,
+        "n": 6,
+        "q25": 1169.5,
+        "q75": 1175.25
+      },
+      "host": "white-lion-node1",
+      "operation": "file_read",
+      "paired_delta_ns": {
+        "iqr": 153.0,
+        "median": 781.0,
+        "n": 6,
+        "q25": 703.75,
+        "q75": 856.75
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 5.75,
+        "median": 1172.0,
+        "n": 6,
+        "q25": 1169.5,
+        "q75": 1175.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 5.75,
+        "median": 1172.0,
+        "n": 6,
+        "q25": 1169.5,
+        "q75": 1175.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 5.25,
+        "median": 1347.5,
+        "n": 6,
+        "q25": 1346.0,
+        "q75": 1351.25
+      },
+      "host": "white-lion-node1",
+      "operation": "file_write",
+      "paired_delta_ns": {
+        "iqr": 193.0,
+        "median": 830.0,
+        "n": 6,
+        "q25": 729.0,
+        "q75": 922.0
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 5.25,
+        "median": 1347.5,
+        "n": 6,
+        "q25": 1346.0,
+        "q75": 1351.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 5.25,
+        "median": 1347.5,
+        "n": 6,
+        "q25": 1346.0,
+        "q75": 1351.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 4429.25,
+        "median": 355731.5,
+        "n": 6,
+        "q25": 353227.75,
+        "q75": 357657.0
+      },
+      "host": "white-lion-node1",
+      "operation": "fork_exec_wait",
+      "paired_delta_ns": {
+        "iqr": 6133.0,
+        "median": 44342.0,
+        "n": 6,
+        "q25": 40283.25,
+        "q75": 46416.25
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 4429.25,
+        "median": 355731.5,
+        "n": 6,
+        "q25": 353227.75,
+        "q75": 357657.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 4429.25,
+        "median": 355731.5,
+        "n": 6,
+        "q25": 353227.75,
+        "q75": 357657.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 145.75,
+        "median": 2216.0,
+        "n": 6,
+        "q25": 2136.0,
+        "q75": 2281.75
+      },
+      "host": "white-lion-node1",
+      "operation": "missing_open",
+      "paired_delta_ns": {
+        "iqr": 189.5,
+        "median": 1317.0,
+        "n": 6,
+        "q25": 1250.0,
+        "q75": 1439.5
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 145.75,
+        "median": 2216.0,
+        "n": 6,
+        "q25": 2136.0,
+        "q75": 2281.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 145.75,
+        "median": 2216.0,
+        "n": 6,
+        "q25": 2136.0,
+        "q75": 2281.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 12.75,
+        "median": 1096.0,
+        "n": 6,
+        "q25": 1087.0,
+        "q75": 1099.75
+      },
+      "host": "white-lion-node1",
+      "operation": "pipe_read",
+      "paired_delta_ns": {
+        "iqr": 104.5,
+        "median": 740.5,
+        "n": 6,
+        "q25": 688.25,
+        "q75": 792.75
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 12.75,
+        "median": 1096.0,
+        "n": 6,
+        "q25": 1087.0,
+        "q75": 1099.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 12.75,
+        "median": 1096.0,
+        "n": 6,
+        "q25": 1087.0,
+        "q75": 1099.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 19.0,
+        "median": 1146.0,
+        "n": 6,
+        "q25": 1140.25,
+        "q75": 1159.25
+      },
+      "host": "white-lion-node1",
+      "operation": "pipe_write",
+      "paired_delta_ns": {
+        "iqr": 158.25,
+        "median": 784.5,
+        "n": 6,
+        "q25": 710.25,
+        "q75": 868.5
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 19.0,
+        "median": 1146.0,
+        "n": 6,
+        "q25": 1140.25,
+        "q75": 1159.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 19.0,
+        "median": 1146.0,
+        "n": 6,
+        "q25": 1140.25,
+        "q75": 1159.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 2062.25,
+        "median": 26126.0,
+        "n": 6,
+        "q25": 25190.5,
+        "q75": 27252.75
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_connect",
+      "paired_delta_ns": {
+        "iqr": 3938.75,
+        "median": 15278.5,
+        "n": 6,
+        "q25": 12972.75,
+        "q75": 16911.5
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 2062.25,
+        "median": 26126.0,
+        "n": 6,
+        "q25": 25190.5,
+        "q75": 27252.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 2062.25,
+        "median": 26126.0,
+        "n": 6,
+        "q25": 25190.5,
+        "q75": 27252.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 4465.0,
+        "median": 11471.5,
+        "n": 6,
+        "q25": 7095.5,
+        "q75": 11560.5
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_recv",
+      "paired_delta_ns": {
+        "iqr": 4643.25,
+        "median": 8092.5,
+        "n": 6,
+        "q25": 4389.0,
+        "q75": 9032.25
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 4465.0,
+        "median": 11471.5,
+        "n": 6,
+        "q25": 7095.5,
+        "q75": 11560.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 4465.0,
+        "median": 11471.5,
+        "n": 6,
+        "q25": 7095.5,
+        "q75": 11560.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 1945.25,
+        "median": 11550.5,
+        "n": 6,
+        "q25": 9776.5,
+        "q75": 11721.75
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_send",
+      "paired_delta_ns": {
+        "iqr": 1839.0,
+        "median": 8487.5,
+        "n": 6,
+        "q25": 7379.75,
+        "q75": 9218.75
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 1945.25,
+        "median": 11550.5,
+        "n": 6,
+        "q25": 9776.5,
+        "q75": 11721.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 1945.25,
+        "median": 11550.5,
+        "n": 6,
+        "q25": 9776.5,
+        "q75": 11721.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 911.5,
+        "median": 2340.0,
+        "n": 6,
+        "q25": 2296.0,
+        "q75": 3207.5
+      },
+      "host": "white-lion-node1",
+      "operation": "udp_recvfrom",
+      "paired_delta_ns": {
+        "iqr": 1073.0,
+        "median": 1810.0,
+        "n": 6,
+        "q25": 1625.25,
+        "q75": 2698.25
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 911.5,
+        "median": 2340.0,
+        "n": 6,
+        "q25": 2296.0,
+        "q75": 3207.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 911.5,
+        "median": 2340.0,
+        "n": 6,
+        "q25": 2296.0,
+        "q75": 3207.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 2746.25,
+        "median": 11467.5,
+        "n": 6,
+        "q25": 8788.25,
+        "q75": 11534.5
+      },
+      "host": "white-lion-node1",
+      "operation": "udp_sendto",
+      "paired_delta_ns": {
+        "iqr": 2884.25,
+        "median": 8630.0,
+        "n": 6,
+        "q25": 6457.75,
+        "q75": 9342.0
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 2746.25,
+        "median": 11467.5,
+        "n": 6,
+        "q25": 8788.25,
+        "q75": 11534.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 2746.25,
+        "median": 11467.5,
+        "n": 6,
+        "q25": 8788.25,
+        "q75": 11534.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 248.75,
+        "median": 3047.0,
+        "n": 6,
+        "q25": 2884.75,
+        "q75": 3133.5
+      },
+      "host": "white-lion-node1",
+      "operation": "unix_read",
+      "paired_delta_ns": {
+        "iqr": 181.0,
+        "median": 2197.5,
+        "n": 6,
+        "q25": 2050.0,
+        "q75": 2231.0
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 248.75,
+        "median": 3047.0,
+        "n": 6,
+        "q25": 2884.75,
+        "q75": 3133.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 248.75,
+        "median": 3047.0,
+        "n": 6,
+        "q25": 2884.75,
+        "q75": 3133.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 168.25,
+        "median": 3026.5,
+        "n": 6,
+        "q25": 2915.0,
+        "q75": 3083.25
+      },
+      "host": "white-lion-node1",
+      "operation": "unix_write",
+      "paired_delta_ns": {
+        "iqr": 246.0,
+        "median": 2117.0,
+        "n": 6,
+        "q25": 2051.75,
+        "q75": 2297.75
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 168.25,
+        "median": 3026.5,
+        "n": 6,
+        "q25": 2915.0,
+        "q75": 3083.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 168.25,
+        "median": 3026.5,
+        "n": 6,
+        "q25": 2915.0,
+        "q75": 3083.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 14.5,
+        "median": 1939.0,
+        "n": 6,
+        "q25": 1937.0,
+        "q75": 1951.5
+      },
+      "host": "white-lion-node1",
+      "operation": "existing_open_close",
+      "paired_delta_ns": {
+        "iqr": 485.75,
+        "median": 687.0,
+        "n": 6,
+        "q25": 452.75,
+        "q75": 938.5
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 14.5,
+        "median": 1939.0,
+        "n": 6,
+        "q25": 1937.0,
+        "q75": 1951.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 14.5,
+        "median": 1939.0,
+        "n": 6,
+        "q25": 1937.0,
+        "q75": 1951.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 12.75,
+        "median": 548.5,
+        "n": 6,
+        "q25": 542.5,
+        "q75": 555.25
+      },
+      "host": "white-lion-node1",
+      "operation": "file_read",
+      "paired_delta_ns": {
+        "iqr": 126.0,
+        "median": 211.5,
+        "n": 6,
+        "q25": 96.75,
+        "q75": 222.75
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 12.75,
+        "median": 548.5,
+        "n": 6,
+        "q25": 542.5,
+        "q75": 555.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 12.75,
+        "median": 548.5,
+        "n": 6,
+        "q25": 542.5,
+        "q75": 555.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 5.5,
+        "median": 726.5,
+        "n": 6,
+        "q25": 724.5,
+        "q75": 730.0
+      },
+      "host": "white-lion-node1",
+      "operation": "file_write",
+      "paired_delta_ns": {
+        "iqr": 153.75,
+        "median": 307.0,
+        "n": 6,
+        "q25": 155.5,
+        "q75": 309.25
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 5.5,
+        "median": 726.5,
+        "n": 6,
+        "q25": 724.5,
+        "q75": 730.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 5.5,
+        "median": 726.5,
+        "n": 6,
+        "q25": 724.5,
+        "q75": 730.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 3180.0,
+        "median": 330009.0,
+        "n": 6,
+        "q25": 329180.25,
+        "q75": 332360.25
+      },
+      "host": "white-lion-node1",
+      "operation": "fork_exec_wait",
+      "paired_delta_ns": {
+        "iqr": 4986.0,
+        "median": 15475.0,
+        "n": 6,
+        "q25": 13484.5,
+        "q75": 18470.5
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 3180.0,
+        "median": 330009.0,
+        "n": 6,
+        "q25": 329180.25,
+        "q75": 332360.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 3180.0,
+        "median": 330009.0,
+        "n": 6,
+        "q25": 329180.25,
+        "q75": 332360.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 8.5,
+        "median": 1264.5,
+        "n": 6,
+        "q25": 1258.75,
+        "q75": 1267.25
+      },
+      "host": "white-lion-node1",
+      "operation": "missing_open",
+      "paired_delta_ns": {
+        "iqr": 308.25,
+        "median": 456.5,
+        "n": 6,
+        "q25": 304.25,
+        "q75": 612.5
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 8.5,
+        "median": 1264.5,
+        "n": 6,
+        "q25": 1258.75,
+        "q75": 1267.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 8.5,
+        "median": 1264.5,
+        "n": 6,
+        "q25": 1258.75,
+        "q75": 1267.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 3.25,
+        "median": 481.5,
+        "n": 6,
+        "q25": 481.0,
+        "q75": 484.25
+      },
+      "host": "white-lion-node1",
+      "operation": "pipe_read",
+      "paired_delta_ns": {
+        "iqr": 100.75,
+        "median": 212.5,
+        "n": 6,
+        "q25": 115.25,
+        "q75": 216.0
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 3.25,
+        "median": 481.5,
+        "n": 6,
+        "q25": 481.0,
+        "q75": 484.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 3.25,
+        "median": 481.5,
+        "n": 6,
+        "q25": 481.0,
+        "q75": 484.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 2.75,
+        "median": 534.0,
+        "n": 6,
+        "q25": 533.0,
+        "q75": 535.75
+      },
+      "host": "white-lion-node1",
+      "operation": "pipe_write",
+      "paired_delta_ns": {
+        "iqr": 104.0,
+        "median": 238.0,
+        "n": 6,
+        "q25": 140.25,
+        "q75": 244.25
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 2.75,
+        "median": 534.0,
+        "n": 6,
+        "q25": 533.0,
+        "q75": 535.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 2.75,
+        "median": 534.0,
+        "n": 6,
+        "q25": 533.0,
+        "q75": 535.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 50.5,
+        "median": 13886.5,
+        "n": 6,
+        "q25": 13865.75,
+        "q75": 13916.25
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_connect",
+      "paired_delta_ns": {
+        "iqr": 3428.0,
+        "median": 4919.5,
+        "n": 6,
+        "q25": 1638.0,
+        "q75": 5066.0
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 50.5,
+        "median": 13886.5,
+        "n": 6,
+        "q25": 13865.75,
+        "q75": 13916.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 50.5,
+        "median": 13886.5,
+        "n": 6,
+        "q25": 13865.75,
+        "q75": 13916.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 10.75,
+        "median": 3466.5,
+        "n": 6,
+        "q25": 3463.75,
+        "q75": 3474.5
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_recv",
+      "paired_delta_ns": {
+        "iqr": 903.75,
+        "median": 999.5,
+        "n": 6,
+        "q25": 293.75,
+        "q75": 1197.5
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 10.75,
+        "median": 3466.5,
+        "n": 6,
+        "q25": 3463.75,
+        "q75": 3474.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 10.75,
+        "median": 3466.5,
+        "n": 6,
+        "q25": 3463.75,
+        "q75": 3474.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 14.75,
+        "median": 3391.0,
+        "n": 6,
+        "q25": 3381.0,
+        "q75": 3395.75
+      },
+      "host": "white-lion-node1",
+      "operation": "tcp_send",
+      "paired_delta_ns": {
+        "iqr": 797.25,
+        "median": 1081.0,
+        "n": 6,
+        "q25": 439.0,
+        "q75": 1236.25
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 14.75,
+        "median": 3391.0,
+        "n": 6,
+        "q25": 3381.0,
+        "q75": 3395.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 14.75,
+        "median": 3391.0,
+        "n": 6,
+        "q25": 3381.0,
+        "q75": 3395.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 50.0,
+        "median": 870.5,
+        "n": 6,
+        "q25": 838.75,
+        "q75": 888.75
+      },
+      "host": "white-lion-node1",
+      "operation": "udp_recvfrom",
+      "paired_delta_ns": {
+        "iqr": 242.25,
+        "median": 247.5,
+        "n": 6,
+        "q25": 124.5,
+        "q75": 366.75
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 50.0,
+        "median": 870.5,
+        "n": 6,
+        "q25": 838.75,
+        "q75": 888.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 50.0,
+        "median": 870.5,
+        "n": 6,
+        "q25": 838.75,
+        "q75": 888.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 36.25,
+        "median": 3154.0,
+        "n": 6,
+        "q25": 3146.75,
+        "q75": 3183.0
+      },
+      "host": "white-lion-node1",
+      "operation": "udp_sendto",
+      "paired_delta_ns": {
+        "iqr": 901.25,
+        "median": 751.5,
+        "n": 6,
+        "q25": 281.0,
+        "q75": 1182.25
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 36.25,
+        "median": 3154.0,
+        "n": 6,
+        "q25": 3146.75,
+        "q75": 3183.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 36.25,
+        "median": 3154.0,
+        "n": 6,
+        "q25": 3146.75,
+        "q75": 3183.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 7.25,
+        "median": 1025.5,
+        "n": 6,
+        "q25": 1021.5,
+        "q75": 1028.75
+      },
+      "host": "white-lion-node1",
+      "operation": "unix_read",
+      "paired_delta_ns": {
+        "iqr": 357.5,
+        "median": 223.0,
+        "n": 6,
+        "q25": 49.5,
+        "q75": 407.0
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 7.25,
+        "median": 1025.5,
+        "n": 6,
+        "q25": 1021.5,
+        "q75": 1028.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 7.25,
+        "median": 1025.5,
+        "n": 6,
+        "q25": 1021.5,
+        "q75": 1028.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 49.25,
+        "median": 1105.5,
+        "n": 6,
+        "q25": 1087.25,
+        "q75": 1136.5
+      },
+      "host": "white-lion-node1",
+      "operation": "unix_write",
+      "paired_delta_ns": {
+        "iqr": 342.75,
+        "median": 295.5,
+        "n": 6,
+        "q25": 118.5,
+        "q75": 461.25
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 49.25,
+        "median": 1105.5,
+        "n": 6,
+        "q25": 1087.25,
+        "q75": 1136.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 49.25,
+        "median": 1105.5,
+        "n": 6,
+        "q25": 1087.25,
+        "q75": 1136.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 484.0,
+        "median": 1026.5,
+        "n": 18,
+        "q25": 1004.25,
+        "q75": 1488.25
+      },
+      "host": "white-lion-node2",
+      "operation": "existing_open_close",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 484.0,
+        "median": 1026.5,
+        "n": 18,
+        "q25": 1004.25,
+        "q75": 1488.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 484.0,
+        "median": 1026.5,
+        "n": 18,
+        "q25": 1004.25,
+        "q75": 1488.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 148.75,
+        "median": 351.0,
+        "n": 18,
+        "q25": 314.25,
+        "q75": 463.0
+      },
+      "host": "white-lion-node2",
+      "operation": "file_read",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 148.75,
+        "median": 351.0,
+        "n": 18,
+        "q25": 314.25,
+        "q75": 463.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 148.75,
+        "median": 351.0,
+        "n": 18,
+        "q25": 314.25,
+        "q75": 463.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 200.75,
+        "median": 437.5,
+        "n": 18,
+        "q25": 419.25,
+        "q75": 620.0
+      },
+      "host": "white-lion-node2",
+      "operation": "file_write",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 200.75,
+        "median": 437.5,
+        "n": 18,
+        "q25": 419.25,
+        "q75": 620.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 200.75,
+        "median": 437.5,
+        "n": 18,
+        "q25": 419.25,
+        "q75": 620.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 5692.0,
+        "median": 305725.0,
+        "n": 18,
+        "q25": 302640.0,
+        "q75": 308332.0
+      },
+      "host": "white-lion-node2",
+      "operation": "fork_exec_wait",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 5692.0,
+        "median": 305725.0,
+        "n": 18,
+        "q25": 302640.0,
+        "q75": 308332.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 5692.0,
+        "median": 305725.0,
+        "n": 18,
+        "q25": 302640.0,
+        "q75": 308332.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 310.0,
+        "median": 667.0,
+        "n": 18,
+        "q25": 648.0,
+        "q75": 958.0
+      },
+      "host": "white-lion-node2",
+      "operation": "missing_open",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 310.0,
+        "median": 667.0,
+        "n": 18,
+        "q25": 648.0,
+        "q75": 958.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 310.0,
+        "median": 667.0,
+        "n": 18,
+        "q25": 648.0,
+        "q75": 958.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 126.75,
+        "median": 282.5,
+        "n": 18,
+        "q25": 269.0,
+        "q75": 395.75
+      },
+      "host": "white-lion-node2",
+      "operation": "pipe_read",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 126.75,
+        "median": 282.5,
+        "n": 18,
+        "q25": 269.0,
+        "q75": 395.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 126.75,
+        "median": 282.5,
+        "n": 18,
+        "q25": 269.0,
+        "q75": 395.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 137.25,
+        "median": 296.5,
+        "n": 18,
+        "q25": 289.0,
+        "q75": 426.25
+      },
+      "host": "white-lion-node2",
+      "operation": "pipe_write",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 137.25,
+        "median": 296.5,
+        "n": 18,
+        "q25": 289.0,
+        "q75": 426.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 137.25,
+        "median": 296.5,
+        "n": 18,
+        "q25": 289.0,
+        "q75": 426.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 135.75,
+        "median": 8558.0,
+        "n": 18,
+        "q25": 8489.25,
+        "q75": 8625.0
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_connect",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 135.75,
+        "median": 8558.0,
+        "n": 18,
+        "q25": 8489.25,
+        "q75": 8625.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 135.75,
+        "median": 8558.0,
+        "n": 18,
+        "q25": 8489.25,
+        "q75": 8625.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 1084.75,
+        "median": 2289.5,
+        "n": 18,
+        "q25": 2270.25,
+        "q75": 3355.0
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_recv",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 1084.75,
+        "median": 2289.5,
+        "n": 18,
+        "q25": 2270.25,
+        "q75": 3355.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 1084.75,
+        "median": 2289.5,
+        "n": 18,
+        "q25": 2270.25,
+        "q75": 3355.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 1006.5,
+        "median": 2144.0,
+        "n": 18,
+        "q25": 2125.25,
+        "q75": 3131.75
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_send",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 1006.5,
+        "median": 2144.0,
+        "n": 18,
+        "q25": 2125.25,
+        "q75": 3131.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 1006.5,
+        "median": 2144.0,
+        "n": 18,
+        "q25": 2125.25,
+        "q75": 3131.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 238.25,
+        "median": 512.5,
+        "n": 18,
+        "q25": 497.5,
+        "q75": 735.75
+      },
+      "host": "white-lion-node2",
+      "operation": "udp_recvfrom",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 238.25,
+        "median": 512.5,
+        "n": 18,
+        "q25": 497.5,
+        "q75": 735.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 238.25,
+        "median": 512.5,
+        "n": 18,
+        "q25": 497.5,
+        "q75": 735.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 929.0,
+        "median": 1987.0,
+        "n": 18,
+        "q25": 1956.75,
+        "q75": 2885.75
+      },
+      "host": "white-lion-node2",
+      "operation": "udp_sendto",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 929.0,
+        "median": 1987.0,
+        "n": 18,
+        "q25": 1956.75,
+        "q75": 2885.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 929.0,
+        "median": 1987.0,
+        "n": 18,
+        "q25": 1956.75,
+        "q75": 2885.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 292.5,
+        "median": 643.5,
+        "n": 18,
+        "q25": 619.0,
+        "q75": 911.5
+      },
+      "host": "white-lion-node2",
+      "operation": "unix_read",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 292.5,
+        "median": 643.5,
+        "n": 18,
+        "q25": 619.0,
+        "q75": 911.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 292.5,
+        "median": 643.5,
+        "n": 18,
+        "q25": 619.0,
+        "q75": 911.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 310.5,
+        "median": 679.0,
+        "n": 18,
+        "q25": 646.5,
+        "q75": 957.0
+      },
+      "host": "white-lion-node2",
+      "operation": "unix_write",
+      "paired_delta_ns": null,
+      "placement": "shared",
+      "profile": "off",
+      "run_median_ns": {
+        "iqr": 310.5,
+        "median": 679.0,
+        "n": 18,
+        "q25": 646.5,
+        "q75": 957.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 310.5,
+        "median": 679.0,
+        "n": 18,
+        "q25": 646.5,
+        "q75": 957.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 112.0,
+        "median": 3910.5,
+        "n": 6,
+        "q25": 3886.0,
+        "q75": 3998.0
+      },
+      "host": "white-lion-node2",
+      "operation": "existing_open_close",
+      "paired_delta_ns": {
+        "iqr": 426.75,
+        "median": 2589.0,
+        "n": 6,
+        "q25": 2413.5,
+        "q75": 2840.25
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 112.0,
+        "median": 3910.5,
+        "n": 6,
+        "q25": 3886.0,
+        "q75": 3998.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 112.0,
+        "median": 3910.5,
+        "n": 6,
+        "q25": 3886.0,
+        "q75": 3998.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 0.0,
+        "median": 553.0,
+        "n": 6,
+        "q25": 553.0,
+        "q75": 553.0
+      },
+      "host": "white-lion-node2",
+      "operation": "file_read",
+      "paired_delta_ns": {
+        "iqr": 95.75,
+        "median": 122.0,
+        "n": 6,
+        "q25": 91.75,
+        "q75": 187.5
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 0.0,
+        "median": 553.0,
+        "n": 6,
+        "q25": 553.0,
+        "q75": 553.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 0.0,
+        "median": 553.0,
+        "n": 6,
+        "q25": 553.0,
+        "q75": 553.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 8.5,
+        "median": 730.0,
+        "n": 6,
+        "q25": 727.25,
+        "q75": 735.75
+      },
+      "host": "white-lion-node2",
+      "operation": "file_write",
+      "paired_delta_ns": {
+        "iqr": 151.0,
+        "median": 110.5,
+        "n": 6,
+        "q25": 110.0,
+        "q75": 261.0
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 8.5,
+        "median": 730.0,
+        "n": 6,
+        "q25": 727.25,
+        "q75": 735.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 8.5,
+        "median": 730.0,
+        "n": 6,
+        "q25": 727.25,
+        "q75": 735.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 5015.0,
+        "median": 343354.5,
+        "n": 6,
+        "q25": 340994.0,
+        "q75": 346009.0
+      },
+      "host": "white-lion-node2",
+      "operation": "fork_exec_wait",
+      "paired_delta_ns": {
+        "iqr": 4449.5,
+        "median": 39501.5,
+        "n": 6,
+        "q25": 37169.5,
+        "q75": 41619.0
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 5015.0,
+        "median": 343354.5,
+        "n": 6,
+        "q25": 340994.0,
+        "q75": 346009.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 5015.0,
+        "median": 343354.5,
+        "n": 6,
+        "q25": 340994.0,
+        "q75": 346009.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 83.5,
+        "median": 2299.5,
+        "n": 6,
+        "q25": 2268.25,
+        "q75": 2351.75
+      },
+      "host": "white-lion-node2",
+      "operation": "missing_open",
+      "paired_delta_ns": {
+        "iqr": 229.75,
+        "median": 1380.0,
+        "n": 6,
+        "q25": 1331.5,
+        "q75": 1561.25
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 83.5,
+        "median": 2299.5,
+        "n": 6,
+        "q25": 2268.25,
+        "q75": 2351.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 83.5,
+        "median": 2299.5,
+        "n": 6,
+        "q25": 2268.25,
+        "q75": 2351.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 12.0,
+        "median": 487.5,
+        "n": 6,
+        "q25": 480.75,
+        "q75": 492.75
+      },
+      "host": "white-lion-node2",
+      "operation": "pipe_read",
+      "paired_delta_ns": {
+        "iqr": 85.0,
+        "median": 106.0,
+        "n": 6,
+        "q25": 94.25,
+        "q75": 179.25
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 12.0,
+        "median": 487.5,
+        "n": 6,
+        "q25": 480.75,
+        "q75": 492.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 12.0,
+        "median": 487.5,
+        "n": 6,
+        "q25": 480.75,
+        "q75": 492.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 21.75,
+        "median": 539.5,
+        "n": 6,
+        "q25": 532.0,
+        "q75": 553.75
+      },
+      "host": "white-lion-node2",
+      "operation": "pipe_write",
+      "paired_delta_ns": {
+        "iqr": 97.5,
+        "median": 150.5,
+        "n": 6,
+        "q25": 120.5,
+        "q75": 218.0
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 21.75,
+        "median": 539.5,
+        "n": 6,
+        "q25": 532.0,
+        "q75": 553.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 21.75,
+        "median": 539.5,
+        "n": 6,
+        "q25": 532.0,
+        "q75": 553.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 822.0,
+        "median": 23556.5,
+        "n": 6,
+        "q25": 23064.5,
+        "q75": 23886.5
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_connect",
+      "paired_delta_ns": {
+        "iqr": 859.5,
+        "median": 15096.5,
+        "n": 6,
+        "q25": 14464.25,
+        "q75": 15323.75
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 822.0,
+        "median": 23556.5,
+        "n": 6,
+        "q25": 23064.5,
+        "q75": 23886.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 822.0,
+        "median": 23556.5,
+        "n": 6,
+        "q25": 23064.5,
+        "q75": 23886.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 12.75,
+        "median": 3618.0,
+        "n": 6,
+        "q25": 3612.75,
+        "q75": 3625.5
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_recv",
+      "paired_delta_ns": {
+        "iqr": 797.0,
+        "median": 282.5,
+        "n": 6,
+        "q25": 271.75,
+        "q75": 1068.75
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 12.75,
+        "median": 3618.0,
+        "n": 6,
+        "q25": 3612.75,
+        "q75": 3625.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 12.75,
+        "median": 3618.0,
+        "n": 6,
+        "q25": 3612.75,
+        "q75": 3625.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 39.25,
+        "median": 3681.5,
+        "n": 6,
+        "q25": 3677.25,
+        "q75": 3716.5
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_send",
+      "paired_delta_ns": {
+        "iqr": 746.25,
+        "median": 598.0,
+        "n": 6,
+        "q25": 550.75,
+        "q75": 1297.0
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 39.25,
+        "median": 3681.5,
+        "n": 6,
+        "q25": 3677.25,
+        "q75": 3716.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 39.25,
+        "median": 3681.5,
+        "n": 6,
+        "q25": 3677.25,
+        "q75": 3716.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 11.0,
+        "median": 842.0,
+        "n": 6,
+        "q25": 832.0,
+        "q75": 843.0
+      },
+      "host": "white-lion-node2",
+      "operation": "udp_recvfrom",
+      "paired_delta_ns": {
+        "iqr": 171.5,
+        "median": 122.5,
+        "n": 6,
+        "q25": 104.25,
+        "q75": 275.75
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 11.0,
+        "median": 842.0,
+        "n": 6,
+        "q25": 832.0,
+        "q75": 843.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 11.0,
+        "median": 842.0,
+        "n": 6,
+        "q25": 832.0,
+        "q75": 843.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 4.75,
+        "median": 3443.0,
+        "n": 6,
+        "q25": 3441.0,
+        "q75": 3445.75
+      },
+      "host": "white-lion-node2",
+      "operation": "udp_sendto",
+      "paired_delta_ns": {
+        "iqr": 693.0,
+        "median": 577.0,
+        "n": 6,
+        "q25": 547.75,
+        "q75": 1240.75
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 4.75,
+        "median": 3443.0,
+        "n": 6,
+        "q25": 3441.0,
+        "q75": 3445.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 4.75,
+        "median": 3443.0,
+        "n": 6,
+        "q25": 3441.0,
+        "q75": 3445.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 17.75,
+        "median": 984.5,
+        "n": 6,
+        "q25": 980.5,
+        "q75": 998.25
+      },
+      "host": "white-lion-node2",
+      "operation": "unix_read",
+      "paired_delta_ns": {
+        "iqr": 207.5,
+        "median": 79.0,
+        "n": 6,
+        "q25": 61.5,
+        "q75": 269.0
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 17.75,
+        "median": 984.5,
+        "n": 6,
+        "q25": 980.5,
+        "q75": 998.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 17.75,
+        "median": 984.5,
+        "n": 6,
+        "q25": 980.5,
+        "q75": 998.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 28.0,
+        "median": 1069.0,
+        "n": 6,
+        "q25": 1059.5,
+        "q75": 1087.5
+      },
+      "host": "white-lion-node2",
+      "operation": "unix_write",
+      "paired_delta_ns": {
+        "iqr": 231.25,
+        "median": 137.0,
+        "n": 6,
+        "q25": 87.75,
+        "q75": 319.0
+      },
+      "placement": "shared",
+      "profile": "default",
+      "run_median_ns": {
+        "iqr": 28.0,
+        "median": 1069.0,
+        "n": 6,
+        "q25": 1059.5,
+        "q75": 1087.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 28.0,
+        "median": 1069.0,
+        "n": 6,
+        "q25": 1059.5,
+        "q75": 1087.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 218.25,
+        "median": 3748.5,
+        "n": 6,
+        "q25": 3736.5,
+        "q75": 3954.75
+      },
+      "host": "white-lion-node2",
+      "operation": "existing_open_close",
+      "paired_delta_ns": {
+        "iqr": 430.25,
+        "median": 2635.5,
+        "n": 6,
+        "q25": 2319.5,
+        "q75": 2749.75
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 218.25,
+        "median": 3748.5,
+        "n": 6,
+        "q25": 3736.5,
+        "q75": 3954.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 218.25,
+        "median": 3748.5,
+        "n": 6,
+        "q25": 3736.5,
+        "q75": 3954.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 20.0,
+        "median": 1170.0,
+        "n": 6,
+        "q25": 1160.75,
+        "q75": 1180.75
+      },
+      "host": "white-lion-node2",
+      "operation": "file_read",
+      "paired_delta_ns": {
+        "iqr": 134.0,
+        "median": 777.5,
+        "n": 6,
+        "q25": 703.0,
+        "q75": 837.0
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 20.0,
+        "median": 1170.0,
+        "n": 6,
+        "q25": 1160.75,
+        "q75": 1180.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 20.0,
+        "median": 1170.0,
+        "n": 6,
+        "q25": 1160.75,
+        "q75": 1180.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 35.0,
+        "median": 1359.5,
+        "n": 6,
+        "q25": 1347.25,
+        "q75": 1382.25
+      },
+      "host": "white-lion-node2",
+      "operation": "file_write",
+      "paired_delta_ns": {
+        "iqr": 246.0,
+        "median": 839.5,
+        "n": 6,
+        "q25": 716.5,
+        "q75": 962.5
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 35.0,
+        "median": 1359.5,
+        "n": 6,
+        "q25": 1347.25,
+        "q75": 1382.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 35.0,
+        "median": 1359.5,
+        "n": 6,
+        "q25": 1347.25,
+        "q75": 1382.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 3485.75,
+        "median": 343280.5,
+        "n": 6,
+        "q25": 341394.75,
+        "q75": 344880.5
+      },
+      "host": "white-lion-node2",
+      "operation": "fork_exec_wait",
+      "paired_delta_ns": {
+        "iqr": 4087.25,
+        "median": 36709.0,
+        "n": 6,
+        "q25": 34530.75,
+        "q75": 38618.0
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 3485.75,
+        "median": 343280.5,
+        "n": 6,
+        "q25": 341394.75,
+        "q75": 344880.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 3485.75,
+        "median": 343280.5,
+        "n": 6,
+        "q25": 341394.75,
+        "q75": 344880.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 101.0,
+        "median": 2095.0,
+        "n": 6,
+        "q25": 2035.5,
+        "q75": 2136.5
+      },
+      "host": "white-lion-node2",
+      "operation": "missing_open",
+      "paired_delta_ns": {
+        "iqr": 297.25,
+        "median": 1277.5,
+        "n": 6,
+        "q25": 1137.5,
+        "q75": 1434.75
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 101.0,
+        "median": 2095.0,
+        "n": 6,
+        "q25": 2035.5,
+        "q75": 2136.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 101.0,
+        "median": 2095.0,
+        "n": 6,
+        "q25": 2035.5,
+        "q75": 2136.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 7.5,
+        "median": 1086.0,
+        "n": 6,
+        "q25": 1083.75,
+        "q75": 1091.25
+      },
+      "host": "white-lion-node2",
+      "operation": "pipe_read",
+      "paired_delta_ns": {
+        "iqr": 121.75,
+        "median": 752.0,
+        "n": 6,
+        "q25": 692.25,
+        "q75": 814.0
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 7.5,
+        "median": 1086.0,
+        "n": 6,
+        "q25": 1083.75,
+        "q75": 1091.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 7.5,
+        "median": 1086.0,
+        "n": 6,
+        "q25": 1083.75,
+        "q75": 1091.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 22.0,
+        "median": 1147.5,
+        "n": 6,
+        "q25": 1138.0,
+        "q75": 1160.0
+      },
+      "host": "white-lion-node2",
+      "operation": "pipe_write",
+      "paired_delta_ns": {
+        "iqr": 127.5,
+        "median": 784.0,
+        "n": 6,
+        "q25": 719.5,
+        "q75": 847.0
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 22.0,
+        "median": 1147.5,
+        "n": 6,
+        "q25": 1138.0,
+        "q75": 1160.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 22.0,
+        "median": 1147.5,
+        "n": 6,
+        "q25": 1138.0,
+        "q75": 1160.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 1507.0,
+        "median": 25567.0,
+        "n": 6,
+        "q25": 25055.75,
+        "q75": 26562.75
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_connect",
+      "paired_delta_ns": {
+        "iqr": 2504.75,
+        "median": 16339.5,
+        "n": 6,
+        "q25": 14576.75,
+        "q75": 17081.5
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 1507.0,
+        "median": 25567.0,
+        "n": 6,
+        "q25": 25055.75,
+        "q75": 26562.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 1507.0,
+        "median": 25567.0,
+        "n": 6,
+        "q25": 25055.75,
+        "q75": 26562.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 95.75,
+        "median": 11518.5,
+        "n": 6,
+        "q25": 11466.5,
+        "q75": 11562.25
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_recv",
+      "paired_delta_ns": {
+        "iqr": 1166.75,
+        "median": 8705.5,
+        "n": 6,
+        "q25": 8117.25,
+        "q75": 9284.0
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 95.75,
+        "median": 11518.5,
+        "n": 6,
+        "q25": 11466.5,
+        "q75": 11562.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 95.75,
+        "median": 11518.5,
+        "n": 6,
+        "q25": 11466.5,
+        "q75": 11562.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 113.0,
+        "median": 11714.0,
+        "n": 6,
+        "q25": 11646.25,
+        "q75": 11759.25
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_send",
+      "paired_delta_ns": {
+        "iqr": 1089.0,
+        "median": 9093.5,
+        "n": 6,
+        "q25": 8534.75,
+        "q75": 9623.75
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 113.0,
+        "median": 11714.0,
+        "n": 6,
+        "q25": 11646.25,
+        "q75": 11759.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 113.0,
+        "median": 11714.0,
+        "n": 6,
+        "q25": 11646.25,
+        "q75": 11759.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 37.5,
+        "median": 2310.0,
+        "n": 6,
+        "q25": 2289.75,
+        "q75": 2327.25
+      },
+      "host": "white-lion-node2",
+      "operation": "udp_recvfrom",
+      "paired_delta_ns": {
+        "iqr": 181.0,
+        "median": 1790.0,
+        "n": 6,
+        "q25": 1638.75,
+        "q75": 1819.75
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 37.5,
+        "median": 2310.0,
+        "n": 6,
+        "q25": 2289.75,
+        "q75": 2327.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 37.5,
+        "median": 2310.0,
+        "n": 6,
+        "q25": 2289.75,
+        "q75": 2327.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 125.75,
+        "median": 11394.5,
+        "n": 6,
+        "q25": 11326.75,
+        "q75": 11452.5
+      },
+      "host": "white-lion-node2",
+      "operation": "udp_sendto",
+      "paired_delta_ns": {
+        "iqr": 1085.75,
+        "median": 8959.0,
+        "n": 6,
+        "q25": 8404.5,
+        "q75": 9490.25
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 125.75,
+        "median": 11394.5,
+        "n": 6,
+        "q25": 11326.75,
+        "q75": 11452.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 125.75,
+        "median": 11394.5,
+        "n": 6,
+        "q25": 11326.75,
+        "q75": 11452.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 695.5,
+        "median": 2784.5,
+        "n": 6,
+        "q25": 2675.25,
+        "q75": 3370.75
+      },
+      "host": "white-lion-node2",
+      "operation": "unix_read",
+      "paired_delta_ns": {
+        "iqr": 537.25,
+        "median": 2045.0,
+        "n": 6,
+        "q25": 1962.75,
+        "q75": 2500.0
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 695.5,
+        "median": 2784.5,
+        "n": 6,
+        "q25": 2675.25,
+        "q75": 3370.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 695.5,
+        "median": 2784.5,
+        "n": 6,
+        "q25": 2675.25,
+        "q75": 3370.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 76.75,
+        "median": 2926.0,
+        "n": 6,
+        "q25": 2884.25,
+        "q75": 2961.0
+      },
+      "host": "white-lion-node2",
+      "operation": "unix_write",
+      "paired_delta_ns": {
+        "iqr": 210.75,
+        "median": 2169.0,
+        "n": 6,
+        "q25": 2037.75,
+        "q75": 2248.5
+      },
+      "placement": "shared",
+      "profile": "full",
+      "run_median_ns": {
+        "iqr": 76.75,
+        "median": 2926.0,
+        "n": 6,
+        "q25": 2884.25,
+        "q75": 2961.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 76.75,
+        "median": 2926.0,
+        "n": 6,
+        "q25": 2884.25,
+        "q75": 2961.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 7.5,
+        "median": 1941.5,
+        "n": 6,
+        "q25": 1938.5,
+        "q75": 1946.0
+      },
+      "host": "white-lion-node2",
+      "operation": "existing_open_close",
+      "paired_delta_ns": {
+        "iqr": 35.25,
+        "median": 933.5,
+        "n": 6,
+        "q25": 903.5,
+        "q75": 938.75
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 7.5,
+        "median": 1941.5,
+        "n": 6,
+        "q25": 1938.5,
+        "q75": 1946.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 7.5,
+        "median": 1941.5,
+        "n": 6,
+        "q25": 1938.5,
+        "q75": 1946.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 1.5,
+        "median": 553.0,
+        "n": 6,
+        "q25": 552.25,
+        "q75": 553.75
+      },
+      "host": "white-lion-node2",
+      "operation": "file_read",
+      "paired_delta_ns": {
+        "iqr": 11.5,
+        "median": 238.5,
+        "n": 6,
+        "q25": 227.5,
+        "q75": 239.0
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 1.5,
+        "median": 553.0,
+        "n": 6,
+        "q25": 552.25,
+        "q75": 553.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 1.5,
+        "median": 553.0,
+        "n": 6,
+        "q25": 552.25,
+        "q75": 553.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 18.75,
+        "median": 727.5,
+        "n": 6,
+        "q25": 724.5,
+        "q75": 743.25
+      },
+      "host": "white-lion-node2",
+      "operation": "file_write",
+      "paired_delta_ns": {
+        "iqr": 31.25,
+        "median": 297.5,
+        "n": 6,
+        "q25": 287.5,
+        "q75": 318.75
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 18.75,
+        "median": 727.5,
+        "n": 6,
+        "q25": 724.5,
+        "q75": 743.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 18.75,
+        "median": 727.5,
+        "n": 6,
+        "q25": 724.5,
+        "q75": 743.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 2234.75,
+        "median": 316677.0,
+        "n": 6,
+        "q25": 316474.25,
+        "q75": 318709.0
+      },
+      "host": "white-lion-node2",
+      "operation": "fork_exec_wait",
+      "paired_delta_ns": {
+        "iqr": 2892.75,
+        "median": 13685.0,
+        "n": 6,
+        "q25": 10973.75,
+        "q75": 13866.5
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 2234.75,
+        "median": 316677.0,
+        "n": 6,
+        "q25": 316474.25,
+        "q75": 318709.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 2234.75,
+        "median": 316677.0,
+        "n": 6,
+        "q25": 316474.25,
+        "q75": 318709.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 8.25,
+        "median": 1260.5,
+        "n": 6,
+        "q25": 1256.0,
+        "q75": 1264.25
+      },
+      "host": "white-lion-node2",
+      "operation": "missing_open",
+      "paired_delta_ns": {
+        "iqr": 21.0,
+        "median": 605.0,
+        "n": 6,
+        "q25": 587.0,
+        "q75": 608.0
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 8.25,
+        "median": 1260.5,
+        "n": 6,
+        "q25": 1256.0,
+        "q75": 1264.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 8.25,
+        "median": 1260.5,
+        "n": 6,
+        "q25": 1256.0,
+        "q75": 1264.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 10.75,
+        "median": 486.0,
+        "n": 6,
+        "q25": 481.75,
+        "q75": 492.5
+      },
+      "host": "white-lion-node2",
+      "operation": "pipe_read",
+      "paired_delta_ns": {
+        "iqr": 18.0,
+        "median": 214.5,
+        "n": 6,
+        "q25": 205.5,
+        "q75": 223.5
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 10.75,
+        "median": 486.0,
+        "n": 6,
+        "q25": 481.75,
+        "q75": 492.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 10.75,
+        "median": 486.0,
+        "n": 6,
+        "q25": 481.75,
+        "q75": 492.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 5.75,
+        "median": 533.0,
+        "n": 6,
+        "q25": 529.0,
+        "q75": 534.75
+      },
+      "host": "white-lion-node2",
+      "operation": "pipe_write",
+      "paired_delta_ns": {
+        "iqr": 9.5,
+        "median": 245.0,
+        "n": 6,
+        "q25": 238.0,
+        "q75": 247.5
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 5.75,
+        "median": 533.0,
+        "n": 6,
+        "q25": 529.0,
+        "q75": 534.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 5.75,
+        "median": 533.0,
+        "n": 6,
+        "q25": 529.0,
+        "q75": 534.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 306.75,
+        "median": 13446.0,
+        "n": 6,
+        "q25": 13422.0,
+        "q75": 13728.75
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_connect",
+      "paired_delta_ns": {
+        "iqr": 277.25,
+        "median": 4923.0,
+        "n": 6,
+        "q25": 4875.5,
+        "q75": 5152.75
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 306.75,
+        "median": 13446.0,
+        "n": 6,
+        "q25": 13422.0,
+        "q75": 13728.75
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 306.75,
+        "median": 13446.0,
+        "n": 6,
+        "q25": 13422.0,
+        "q75": 13728.75
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 23.0,
+        "median": 3454.0,
+        "n": 6,
+        "q25": 3444.0,
+        "q75": 3467.0
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_recv",
+      "paired_delta_ns": {
+        "iqr": 26.25,
+        "median": 1166.0,
+        "n": 6,
+        "q25": 1152.5,
+        "q75": 1178.75
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 23.0,
+        "median": 3454.0,
+        "n": 6,
+        "q25": 3444.0,
+        "q75": 3467.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 23.0,
+        "median": 3454.0,
+        "n": 6,
+        "q25": 3444.0,
+        "q75": 3467.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 31.0,
+        "median": 3385.0,
+        "n": 6,
+        "q25": 3369.5,
+        "q75": 3400.5
+      },
+      "host": "white-lion-node2",
+      "operation": "tcp_send",
+      "paired_delta_ns": {
+        "iqr": 27.25,
+        "median": 1256.5,
+        "n": 6,
+        "q25": 1241.75,
+        "q75": 1269.0
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 31.0,
+        "median": 3385.0,
+        "n": 6,
+        "q25": 3369.5,
+        "q75": 3400.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 31.0,
+        "median": 3385.0,
+        "n": 6,
+        "q25": 3369.5,
+        "q75": 3400.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 15.0,
+        "median": 834.5,
+        "n": 6,
+        "q25": 828.5,
+        "q75": 843.5
+      },
+      "host": "white-lion-node2",
+      "operation": "udp_recvfrom",
+      "paired_delta_ns": {
+        "iqr": 10.5,
+        "median": 330.5,
+        "n": 6,
+        "q25": 323.75,
+        "q75": 334.25
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 15.0,
+        "median": 834.5,
+        "n": 6,
+        "q25": 828.5,
+        "q75": 843.5
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 15.0,
+        "median": 834.5,
+        "n": 6,
+        "q25": 828.5,
+        "q75": 843.5
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 33.75,
+        "median": 3135.5,
+        "n": 6,
+        "q25": 3124.25,
+        "q75": 3158.0
+      },
+      "host": "white-lion-node2",
+      "operation": "udp_sendto",
+      "paired_delta_ns": {
+        "iqr": 34.75,
+        "median": 1168.5,
+        "n": 6,
+        "q25": 1142.5,
+        "q75": 1177.25
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 33.75,
+        "median": 3135.5,
+        "n": 6,
+        "q25": 3124.25,
+        "q75": 3158.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 33.75,
+        "median": 3135.5,
+        "n": 6,
+        "q25": 3124.25,
+        "q75": 3158.0
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 31.75,
+        "median": 998.5,
+        "n": 6,
+        "q25": 984.5,
+        "q75": 1016.25
+      },
+      "host": "white-lion-node2",
+      "operation": "unix_read",
+      "paired_delta_ns": {
+        "iqr": 35.5,
+        "median": 368.0,
+        "n": 6,
+        "q25": 358.5,
+        "q75": 394.0
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 31.75,
+        "median": 998.5,
+        "n": 6,
+        "q25": 984.5,
+        "q75": 1016.25
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 31.75,
+        "median": 998.5,
+        "n": 6,
+        "q25": 984.5,
+        "q75": 1016.25
+      }
+    },
+    {
+      "fully_clean_arms_ns": {
+        "iqr": 38.25,
+        "median": 1063.5,
+        "n": 6,
+        "q25": 1059.75,
+        "q75": 1098.0
+      },
+      "host": "white-lion-node2",
+      "operation": "unix_write",
+      "paired_delta_ns": {
+        "iqr": 19.0,
+        "median": 416.0,
+        "n": 6,
+        "q25": 408.0,
+        "q75": 427.0
+      },
+      "placement": "shared",
+      "profile": "default-outside",
+      "run_median_ns": {
+        "iqr": 38.25,
+        "median": 1063.5,
+        "n": 6,
+        "q25": 1059.75,
+        "q75": 1098.0
+      },
+      "steal_at_most_five_percent_ns": {
+        "iqr": 38.25,
+        "median": 1063.5,
+        "n": 6,
+        "q25": 1059.75,
+        "q75": 1098.0
+      }
+    }
+  ]
+}

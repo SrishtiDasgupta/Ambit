@@ -1,0 +1,31 @@
+{
+  "e2b": {
+    "profiles": {
+      "DEFAULT": {
+        "observer": "transitive",
+        "sources": "default"
+      },
+      "FULL": {
+        "observer": "transitive",
+        "sources": "full"
+      },
+      "OFF": {
+        "observer": "off"
+      }
+    },
+    "run": false
+  },
+  "hermes_replay": {
+    "profiles": {
+      "DEFAULT": {
+        "observer": "transitive",
+        "sources": "default"
+      },
+      "OFF": {
+        "observer": "off"
+      }
+    },
+    "run": false
+  },
+  "release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab"
+}

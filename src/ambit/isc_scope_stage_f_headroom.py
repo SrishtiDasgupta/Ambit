@@ -48,11 +48,14 @@ def host_peaks(source, *, job: str, role: str) -> dict:
                 archive=str(source.path), input_pins=source.pins)
 
 
-def publish(root: Path, destination: Path) -> None:
+def publish(root: Path, destination: Path, *, stage_f2: bool = False) -> None:
     base = json.loads((destination / "attempts.json").read_bytes())["rows"]
     live = json.loads((destination / "live_attempts/attempts.json").read_bytes())["rows"]
-    accepted = {row["slot"]: (row, "") for row in base if row["action"] == "accept"}
-    accepted.update({row["slot"]: (row, "-f1") for row in live if row["action"] == "accept"})
+    accepted = {row["slot"]: (row, "-f1" if stage_f2 and row.get("release_stage") == "F" else "")
+                for row in base if row["action"] == "accept"}
+    accepted.update({row["slot"]: (row, "-f2" if stage_f2 else "-f1")
+                     for row in live if row["action"] == "accept"})
+    releases = {"": "Stage E replay-equivalent", "-f1": "Stage F", "-f2": "Stage F2"}
     if len(accepted) != 25:
         raise ValueError("the headroom population does not cover the accepted fixed cohort")
     rows = []
@@ -67,11 +70,11 @@ def publish(root: Path, destination: Path) -> None:
                 location = wrapper["scopes"][role]["replay_location"] if "scopes" in wrapper else ""
                 source = read_transport(archive, expected_host=host, expected_job=job,
                     expected_transport_sha256=receipt["archives_sha256"][str(archive)], directory=location)
-                rows.append(dict(slot=slot, release="Stage F" if release else "Stage E replay-equivalent",
+                rows.append(dict(slot=slot, release=releases[release],
                                  **host_peaks(source, job=job, role=role)))
     peaks_by_host = {}
     for host in NODES:
-        current = [row for row in rows if row["release"] == "Stage F" and row["host"] == host]
+        current = [row for row in rows if row["release"] == ("Stage F2" if stage_f2 else "Stage F") and row["host"] == host]
         peaks_by_host[host] = {}
         for operation in ("opens", "execs", "connects"):
             peak = max(current, key=lambda row: row["job_cgroup_peaks"][operation]["peak_events_per_second"])
@@ -80,7 +83,7 @@ def publish(root: Path, destination: Path) -> None:
                 job=peak["job"], slot=peak["slot"])
     out = destination / "headroom"
     out.mkdir(exist_ok=True)
-    (out / "results.json").write_bytes(canonical_bytes(dict(rows=rows, stage_f_peaks_by_host=peaks_by_host,
+    (out / "results.json").write_bytes(canonical_bytes(dict(rows=rows, **{("stage_f2_peaks_by_host" if stage_f2 else "stage_f_peaks_by_host"): peaks_by_host},
         preferred_scope="job cgroup",
         bins="100 ms, host boot clock, operations counted at native completion timestamps",
         limits="Job-cgroup peaks include Slurm infrastructure. Rank peaks require native rank lineage.",
@@ -88,4 +91,4 @@ def publish(root: Path, destination: Path) -> None:
 
 
 if __name__ == "__main__":
-    publish(Path(sys.argv[1]), Path(sys.argv[2]))
+    publish(Path(sys.argv[1]), Path(sys.argv[2]), stage_f2="--stage-f2" in sys.argv[3:])

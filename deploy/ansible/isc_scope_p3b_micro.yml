@@ -4,7 +4,7 @@
   gather_facts: false
   become: true
   vars:
-    local: '{{ playbook_dir }}/../../temp/isc-scope/{{ "stage-f" if (scope_stage_f | default(false) | bool) else "contain" }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/{{ "stage-f2" if (scope_stage_f2 | default(false) | bool) else ("stage-f" if (scope_stage_f | default(false) | bool) else "contain") }}'
   tasks:
     - ansible.builtin.assert:
         that:
@@ -33,14 +33,14 @@
       when: scope_p3b_reservation == 'release'
       tags: [reservation]
 
-- name: Run the P3b ABBA micro-benchmarks with all sources in the workload subtree
+- name: Run the P3b ABBA micro-benchmarks on the fixed worker pair
   hosts: white-lion-node1:white-lion-node2
   become: true
   gather_facts: false
   any_errors_fatal: true
   vars:
-    work: '{{ "/tmp/ambit-transitive-f1-p3b" if (scope_stage_f | default(false) | bool) else "/tmp/ambit-scope-p3b-micro-01" }}'
-    local: '{{ playbook_dir }}/../../temp/isc-scope/{{ "stage-f" if (scope_stage_f | default(false) | bool) else "contain" }}'
+    work: '{{ "/tmp/ambit-transitive-f2-p3b" if (scope_stage_f2 | default(false) | bool) else ("/tmp/ambit-transitive-f1-p3b" if (scope_stage_f | default(false) | bool) else "/tmp/ambit-scope-p3b-micro-01") }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/{{ "stage-f2" if (scope_stage_f2 | default(false) | bool) else ("stage-f" if (scope_stage_f | default(false) | bool) else "contain") }}'
   tasks:
     - ansible.builtin.assert:
         that:
@@ -73,7 +73,7 @@
         /usr/bin/cc -std=gnu11 -O2 -Wall -Wextra -Werror isc_perf_bpf.c -o inventory -lbpf
         /usr/bin/cc -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared isc_poll100.c -o poll100.so -ldl -lbpf
         touch p3b-present
-        /usr/bin/python3.10 -I -S -B isc_perf_p3b_live.py '{{ work }}' micro shared poll100 scoped
+        /usr/bin/python3.10 -I -S -B isc_perf_p3b_live.py '{{ work }}' micro shared poll100 scoped {{ "include-outside" if scope_stage_f2 | default(false) | bool else "" }}
       args:
         chdir: '{{ work }}'
       register: run

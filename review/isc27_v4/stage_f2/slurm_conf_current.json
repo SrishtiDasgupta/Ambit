@@ -1,0 +1,214 @@
+{
+  "original_change_sha256": "7e989ad806aab7d8f6b9eb02d789007829fc3a1467c7d2ef83f8f3f4d7571848",
+  "rows": [
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-mgmt",
+      "inventory_sha256": "bb8f7edcce0ececd2e8d997ed5a019398c19b3133f25893fc1170ec945219601",
+      "measured_utc": "2026-12-07T15:24:48.008850+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-login",
+      "inventory_sha256": "c3e540e3bd43d02ab2f19fd13fb1866d1601679585ea9792f6147a7ad52d15ea",
+      "measured_utc": "2026-12-07T15:24:44.421003+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node-small",
+      "inventory_sha256": "d0fe29922d19102eaca4be932332efe1b83b59218939f1d2380edc4cf891554f",
+      "measured_utc": "2026-12-07T15:24:46.287231+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node1",
+      "inventory_sha256": "5dd7cf64deb1a0bffc24179d3b79f4790a898cc6641336b66394a48676303835",
+      "measured_utc": "2026-12-07T15:24:44.522429+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node2",
+      "inventory_sha256": "bc4876ac56f59f49a7b6cb28375110759846cefce16f72a240e43fc97b219fc6",
+      "measured_utc": "2026-12-07T15:24:44.522091+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node3",
+      "inventory_sha256": "4e21578e00f9bc7548a2b5fe277bd100a3d22cf0e9bc63758d35b197bb246e99",
+      "measured_utc": "2026-12-07T15:24:46.398145+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node4",
+      "inventory_sha256": "7df9af2ab1736a32d7b1d8efe3c8dbd4e60b7a6579f17d063e554487178fef23",
+      "measured_utc": "2026-12-07T15:24:46.575168+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node5",
+      "inventory_sha256": "da9df4890d3854a0a215375fb10ffb547a4eb7b0ecc670232c342ba025cc269f",
+      "measured_utc": "2026-12-07T15:24:46.378343+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node6",
+      "inventory_sha256": "36b17c475fee1564686d16503e14b4fc6776d6a48c107c130487807e46aced68",
+      "measured_utc": "2026-12-07T15:24:46.831629+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node7",
+      "inventory_sha256": "98d2d9de22891f7c410905f10acfc50bebba279c332594e8e70a7398a8de8af9",
+      "measured_utc": "2026-12-07T15:24:46.927207+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node8",
+      "inventory_sha256": "614c0d76af8ceba26a21077cb218c07624644cc41b56698ef9ded3bc7067bce5",
+      "measured_utc": "2026-12-07T15:24:46.944916+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node9",
+      "inventory_sha256": "999bc9bc62ab3b87fdd20bb8e05bfa8b06a5f35a32190287d968aab9db226ec1",
+      "measured_utc": "2026-12-07T15:24:49.288281+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node10",
+      "inventory_sha256": "c67e91580f55af88f3d3a7c518d3c203c871496c06f02339db399407c7b54a77",
+      "measured_utc": "2026-12-07T15:24:48.811340+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node11",
+      "inventory_sha256": "45cd869b762efaac273c04cbe1aec13129aa3abf2a599509577a70836e7f9525",
+      "measured_utc": "2026-12-07T15:24:48.860234+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node12",
+      "inventory_sha256": "3dfc493db7f364b05394d877371e375d9f5ef7b3e41816ab7e97ebfce2b8841c",
+      "measured_utc": "2026-12-07T15:24:49.271900+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node13",
+      "inventory_sha256": "f33f28cd42fedb1ad9e589d8845e758d35ae81eee0247f236f30e33302e74cc1",
+      "measured_utc": "2026-12-07T15:24:49.467843+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node14",
+      "inventory_sha256": "f8594ab9e68191629114137d7adba0eea26e8e52fed89c5f1825727fa4e43c09",
+      "measured_utc": "2026-12-07T15:24:49.491910+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node15",
+      "inventory_sha256": "9a1ec17765ece7e3ce961cb7c91ca4ffd72b858f1d7e2095f9ec77331b45477b",
+      "measured_utc": "2026-12-07T15:24:49.306099+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Contain"
+      ],
+      "host": "white-lion-node16",
+      "inventory_sha256": "1d78d1032c5b20b9de0a7f6afaa9431a58bb8162150c701cb7aab389d5893fa8",
+      "measured_utc": "2026-12-07T15:24:51.322699+00:00",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    }
+  ]
+}

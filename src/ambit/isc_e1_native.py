@@ -69,7 +69,25 @@ def submission_witnesses(records: Iterable):
             yield job, (context, event, output)
 
 
-def binding_for(scheduler: dict, candidates: list, incomplete: Iterable[str] = (), *, allow_wait: bool = False) -> dict:
+def dependency_check(scheduler: dict, native: str | None, evidence: dict) -> tuple[list[str], str]:
+    """Cross-check a continuation with the controller's original script copy."""
+    digest = evidence.get("submitted_script_sha256")
+    expected = evidence.get("expected_script_sha256")
+    if not digest or not expected:
+        return [], "submission script evidence unavailable"
+    if re.fullmatch(r"[a-f0-9]{64}", digest) is None or digest != expected:
+        return ["script digest"], "submission script digest disagrees"
+    if native != f"afterok:{evidence['parent']}" or scheduler["dependency"] not in (None, native):
+        return ["dependency"], "dependency disagrees with submission evidence"
+    if scheduler["dependency"] is not None:
+        return [], "matched submission evidence"
+    if not evidence["parent_completed"]:
+        return [], "parent completion evidence unavailable"
+    return [], "cleared by scheduler; matched submission evidence"
+
+
+def binding_for(scheduler: dict, candidates: list, incomplete: Iterable[str] = (), *, allow_wait: bool = False,
+                dependency_evidence: dict | None = None) -> dict:
     job = scheduler["job"]
     row = dict(job=job, candidates=[dict(host=ctx.source_host, sequence=event.sequence)
                                   for ctx, event, _ in candidates], disagreements=[],
@@ -85,7 +103,13 @@ def binding_for(scheduler: dict, candidates: list, incomplete: Iterable[str] = (
         args = argv_fields(tuple(item.decode("utf-8", "surrogateescape") for item in argv)
                            if argv is not None else None)
         expected = dict(host=context.source_host, alloc_sid=event.session_id, uid=event.uid)
+        unresolved = False
         if args is not None:
+            if dependency_evidence is not None:
+                disagreements, status = dependency_check(scheduler, args.pop("dependency"), dependency_evidence)
+                row.update(dependency_status=status, submission_evidence=dependency_evidence)
+                row["disagreements"].extend(disagreements)
+                unresolved = status.endswith("unavailable")
             expected.update(args)
         else:
             row["disagreements"].append("exec arguments unavailable")
@@ -94,7 +118,7 @@ def binding_for(scheduler: dict, candidates: list, incomplete: Iterable[str] = (
         if (event.realtime_min_ns is None or when is None or event.realtime_min_ns >= when + NANOSECOND
                 or event.realtime_max_ns + SUBMIT_DELAY_LIMIT_NS < when):
             row["disagreements"].append("submit_ns")
-        verdict = "disagreement" if row["disagreements"] else "unresolved" if incomplete else "unique"
+        verdict = "disagreement" if row["disagreements"] else "unresolved" if incomplete or unresolved else "unique"
         row.update(verdict=verdict, native_host=context.source_host, native_session_id=event.session_id,
                    native_session_pid_namespace_inode=event.session_pid_namespace_inode,
                    exec_boot_ns=event.boot_ns,

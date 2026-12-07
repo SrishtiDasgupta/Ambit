@@ -96,7 +96,7 @@ def prepare() -> None:
                         + shlex.quote('export APPTAINERENV_SLURM_JOB_ID="$SLURM_JOB_ID" '
                                       'APPTAINERENV_SLURM_PROCID="$SLURM_PROCID"; exec "$@"')
                         + " isc-rank " + shlex.join(command[3:]))
-            body += text + '\n/usr/bin/sleep 10\n'
+            body += "exec " + text + "\n"
         script = SPOOL / f"{role}.sbatch"
         with script.open("x") as stream:
             stream.write("#!/bin/bash\nset -euo pipefail\n" + body)
@@ -131,10 +131,10 @@ def continuation(role: str) -> None:
 def operator() -> dict:
     sys.path[:0] = [str(ROOT / "runtime.pyz"), str(ROOT)]
     import isc_scope_s1_live as supervisor
-    from isc_scope_e1_live import capture_worker_job, command, wait_for
+    from isc_scope_e1_live import capture_worker_job, command, continuation_evidence, wait_for
     from session import write_new
     from src.ambit.isc_e1a_binding import parse_snapshot
-    from src.ambit.isc_transitive_scope import ArchiveAdmission, trusted_pending
+    from src.ambit.isc_transitive_scope import ArchiveAdmission
 
     host = os.uname().nodename
     authority = supervisor.authority_directory(GATES)
@@ -150,8 +150,7 @@ def operator() -> dict:
             outside_run = subprocess.Popen(
                 ["/usr/sbin/runuser", "-u", actor.pw_name, "--", "/usr/bin/python3.10",
                  "-I", "-S", str(helper), "outside"], stdout=result)
-            report = supervisor.controller(ROOT, timeout=590,
-                                           pending_names=(f"{LABEL}-second", f"{LABEL}-third"))
+            report = supervisor.controller(ROOT, timeout=590)
             if report["controller_rc"] != 0 or outside_run.wait(timeout=15) != 0:
                 write_new(GATES / "qualification-failed", b"controller failed\n")
                 if outside_run.poll() is None:
@@ -177,14 +176,13 @@ def operator() -> dict:
         for job in ids:
             raw = command("/usr/bin/scontrol", "--oneliner", "show", "job", job)
             row = parse_snapshot(raw)
-            if role in {"second", "third"}:
-                row = trusted_pending(authority, row)
             if (row["job"], row["uid"], row["name"], row["command"], row["workdir"]) != (
                     job, account().pw_uid, f"{LABEL}-{role}", str(SPOOL / f"{role}.sbatch"), str(SPOOL)):
                 raise ValueError("qualification scheduler identity differs")
             if f"NodeList={host}" not in raw.split():
                 raise ValueError("qualification allocation differs")
-            verdict = authorizer.examine(row)
+            verdict = authorizer.examine(
+                row, dependency_evidence=continuation_evidence if role in {"second", "third"} else None)
             if verdict["admitted"]:
                 return job, verdict
             flagged[job] = verdict

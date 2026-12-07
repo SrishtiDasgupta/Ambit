@@ -72,7 +72,11 @@ def open_witness(capture, workload, group_id, archive_elapsed_ns=None):
 def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_archive=False, poll100=False,
             scoped=False):
     base = Path('/opt/ambit/slurm-observer')
-    release = config['releases'][f"{ring}-{placement}-{'full' if mode=='off' else mode}"]
+    outside = mode == "default-outside"
+    if outside and (not scoped or kind != "micro"):
+        raise ValueError("outside-scope arms require scoped timing")
+    profile_mode = "default" if outside else mode
+    release = config['releases'][f"{ring}-{placement}-{'full' if mode=='off' else profile_mode}"]
     runtime = work/'runtime.pyz' if scoped else base/release/'runtime.pyz'
     if scoped and design.digest(runtime) != config['scoped_runtime_sha256']:
         raise ValueError('scoped benchmark runtime differs from its pin')
@@ -97,6 +101,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
     result.mkdir(mode=0o700)
     session = f'{work.name}-{slug}'
     group = Path('/sys/fs/cgroup/ambit-observed', session) if scoped else Path(profile['filesystem_capture_cgroup'])/session
+    workload_group = group.with_name(session + "-workload") if outside else group
     owner = Path('/run/ambit-slurm-observer')
     expected_cpus = profile['recording_policy']['cpu_affinity']
     affinity = sorted(os.sched_getaffinity(0))
@@ -109,6 +114,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
     program = str(work/'inventory')
     child = None
     owns_group = False
+    owns_workload_group = False
     start_ticks = None
     end_ticks = None
     archive_start_ns = None
@@ -149,7 +155,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
             archive_start_ns = time.monotonic_ns()
         if timing:
             child = subprocess.Popen([sys.executable,'-I','-S','-B',str(work/'isc_perf_p3b_live.py'),'block',
-                str(work),str(group),str(result),'[0]',program,kind],start_new_session=True)
+                str(work),str(workload_group),str(result),'[0]',program,kind],start_new_session=True)
         else:
             with (result/'bins.jsonl').open('xb') as out:
                 child = subprocess.Popen([work/'opens',str(rate),'60' if kind=='qual' else '2000'],
@@ -177,6 +183,11 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
             group.parent.mkdir(mode=0o755, exist_ok=True)
         group.mkdir()
         owns_group = True
+        if outside:
+            workload_group.mkdir()
+            owns_workload_group = True
+            if (group / "cgroup.procs").read_text().strip() or any(p.is_dir() for p in group.iterdir()):
+                raise ValueError("the observed subtree must be empty")
         if scoped:
             from src.ambit.observed_cgroup_scope import scope_path
             probe = subprocess.check_output([profile['cgroup_probe'], '--cgroup', str(group)], text=True, timeout=5)
@@ -208,6 +219,10 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
             report['tails'] = native_tails({'terminal':capture})
         if child is None or child.poll()!=0 or end_ticks is None:
             raise ValueError('workload incomplete')
+        if outside:
+            report["outside_scope"] = dict(observed_cgroup=str(group), workload_cgroup=str(workload_group),
+                observed_empty=not (group / "cgroup.procs").read_text().strip()
+                and not any(p.is_dir() for p in group.iterdir()))
         if not timing:
             bins = [json.loads(row) for row in (result/'bins.jsonl').read_text().splitlines()]
             if len(bins)!=3 or len({b['pid'] for b in bins})!=1 or any(b['elapsed_ns']<(60000000 if kind=='qual' else 2000000000) for b in bins):
@@ -221,6 +236,8 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
             os.killpg(child.pid,signal.SIGTERM)
             child.wait(timeout=10)
         os.sched_setaffinity(0,affinity)
+        if owns_workload_group:
+            workload_group.rmdir()
         if owns_group:
             group.rmdir()
         report['hook_after'] = design.digest(hook)
@@ -229,7 +246,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
     return report
 
 
-def run(work, phase, placement, *, poll100=False, scoped=False):
+def run(work, phase, placement, *, poll100=False, scoped=False, include_outside=False):
     config = json.loads((work/'staged.json').read_bytes())
     (work/'results').mkdir()
     if phase=='qual':
@@ -238,7 +255,7 @@ def run(work, phase, placement, *, poll100=False, scoped=False):
         cells = [(mode,ring,rate) for ring in (64,128) for mode in ('default','full')
                  for rate in (1000,4000,16000,64000,256000,0)]
     elif phase=='micro' or (phase=='followup' and placement=='reserved'):
-        cells = [(mode,128,None) for mode in design.abba()]
+        cells = [(mode,128,None) for mode in design.abba(include_outside=include_outside)]
     else:
         raise ValueError('unknown phase')
     for index,(mode,ring,rate) in enumerate(cells):
@@ -274,6 +291,9 @@ if __name__ == '__main__':
                  families=design.FOLLOWUP_FAMILIES if kind=='followup' else None)
     else:
         flags = set(sys.argv[4:])
-        if not flags <= {"poll100", "scoped"} or ("scoped" in flags and "poll100" not in flags):
+        if not flags <= {"poll100", "scoped", "include-outside"} or ("scoped" in flags and "poll100" not in flags):
             raise ValueError("invalid observer benchmark options")
-        run(work,sys.argv[2],sys.argv[3],poll100="poll100" in flags,scoped="scoped" in flags)
+        if "include-outside" in flags and "scoped" not in flags:
+            raise ValueError("outside-scope arms require scoped measurement")
+        run(work,sys.argv[2],sys.argv[3],poll100="poll100" in flags,scoped="scoped" in flags,
+            include_outside="include-outside" in flags)

@@ -159,3 +159,31 @@ def test_p3b_detached_program_during_a_timed_operation_is_ineligible():
     assert snapshot_issue(before, [], {'filesystem':['fs']}) is None
     assert 'filesystem' in snapshot_issue(after, [], {'filesystem':['fs']})
     assert snapshot_issue({}, [], {'filesystem':['fs']})
+
+
+def test_outside_scope_is_its_own_balanced_arm():
+    from src.ambit.isc_perf_p3b import abba
+
+    arms = abba(include_outside=True)
+    blocks = [arms[index:index + 4] for index in range(0, len(arms), 4)]
+    for mode in ("default", "full", "default-outside"):
+        assert blocks.count(["off", mode, mode, "off"]) == 3
+    assert len(abba()) == 24
+
+
+def test_outside_scope_counts_native_events_separately_from_archive_metadata():
+    from src.ambit.isc_perf_p3b_report import outside_scope_event_counts
+
+    channels = {
+        "process": {"records_archived": 3, "native_terminal": {"events_written": 0}},
+        "success": {"records_archived": 2, "native_terminal": {"observations_written": 0, "stdout_captured": 0}},
+        "filesystem": {"records_archived": 0, "native_terminal": {"events_written": 0}},
+        "network-connect": {"records_archived": 0, "native_terminal": {"events_written": 0}},
+        "network-dns": {"records_archived": 0, "native_terminal": {"events_written": 0}},
+        "network-transfer": {"status": "disabled"},
+    }
+    assert set(outside_scope_event_counts(channels).values()) == {0}
+    channels["success"]["native_terminal"]["stdout_captured"] = 1
+    assert outside_scope_event_counts(channels)["success"] == 1
+    del channels["success"]["native_terminal"]["stdout_captured"]
+    assert outside_scope_event_counts(channels)["success"] is None

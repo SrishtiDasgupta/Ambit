@@ -1,0 +1,70 @@
+{
+  "dependency_snapshot_wait_seconds": 0,
+  "rows": [
+    {
+      "inputs_sha256": {
+        "s2-control-input.json": {
+          "before": "5750e03fc128c53a6625f7fe69c99f925e01a879dc23eddf0f3424a4e05aca45",
+          "prepared": "26c279d21bf41aa61358c55ef9c3ac1be34d23eaf9a527c6d86c576b3f6918b7"
+        },
+        "s2-control.py": {
+          "before": "fc9b4c975f43a50e350c45662209ecb24bab5dcc57994f37f3993f112e920100",
+          "prepared": "7c7ea6594ca75f3e3ed37cb1faefd2b265d0561edef443624fa6ffe5d0f460cd"
+        }
+      },
+      "slot": "s3-01"
+    },
+    {
+      "inputs_sha256": {
+        "s2-control-input.json": {
+          "before": "5f82c2331e0d6c61389ed8514d800a46cf2ce9cf2ccbb8d5beb0708d94890b99",
+          "prepared": "ccd10061cada6612b0fe0e16bfecacb86b515282211f780e69d344f915a5ee0f"
+        },
+        "s2-control.py": {
+          "before": "c673559ef5b7a3aed98103b409ba63d7708156ab5f535c22cb0fa72a7ef3db20",
+          "prepared": "d4f17e4e09404c001ba0b023475c31ae6831ad5021ae7d3488df886331f75c0b"
+        }
+      },
+      "slot": "s3-02"
+    },
+    {
+      "inputs_sha256": {
+        "s2-control-input.json": {
+          "before": "3e5731efe90b98ee5a839fd7825d4ba2a77f4a3efe84beee3874a355e803bcff",
+          "prepared": "05429d1b8d5b527246f61ca46748dac128318a913ea1ec92968e7adef68bf85a"
+        },
+        "s2-control.py": {
+          "before": "6dbfbad1af7f281cbee79f0c9962671a5b6de61911047ede63815eaa7fc07f7e",
+          "prepared": "c2fdf64c0fccc255187f85e89059172313ce4daa2123af27513f0e40d304465d"
+        }
+      },
+      "slot": "s3-03"
+    },
+    {
+      "inputs_sha256": {
+        "s2-control-input.json": {
+          "before": "ade9fab5a3cf635fde91b1d94b05a85e515a0181f01c90451805d7d192868599",
+          "prepared": "db627a3df3995d1aeefc4de7742a7426b2a9cf671dcb8e3315bc71d3e81e0a61"
+        },
+        "s2-control.py": {
+          "before": "335b905019dd5176ea9f408ebae22d5d88dbca87159b332668deab433bbc21f7",
+          "prepared": "0325df49004009952e4cd077b7d6c993f0a982fe0fdace9c0bce82edabd66054"
+        }
+      },
+      "slot": "s3-04"
+    },
+    {
+      "inputs_sha256": {
+        "s2-control-input.json": {
+          "before": "56eb390dd86ce51a31716b72e9b02f37923471d1a73d70f734249ad7106e098f",
+          "prepared": "3415e029294813936ca91fd2e8ad4a8a630c4d8857d7293d4051cdbd2efae263"
+        },
+        "s2-control.py": {
+          "before": "16afc89e37c998f4543d837a9c93634184794900963635fd8a0a1489415296e5",
+          "prepared": "4748f5e83394f3aa8c6b1d1c0207f6d6e1086dcc34fb6934395e85aea0efed74"
+        }
+      },
+      "slot": "s3-05"
+    }
+  ]
+}

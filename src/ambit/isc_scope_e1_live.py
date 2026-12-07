@@ -62,6 +62,46 @@ def command(*args: str) -> str:
     return subprocess.check_output(args, timeout=12, text=True, env=ENV)
 
 
+def continuation_evidence(parent: str, scheduler: dict) -> dict:
+    """Get Slurm's stored submission script and independently verify parent termination."""
+    from tempfile import TemporaryDirectory
+
+    evidence = dict(parent=parent, parent_completed=False)
+    if not parent.isascii() or not parent.isdecimal() or not scheduler["job"].isascii() or not scheduler["job"].isdecimal():
+        raise ValueError("invalid scheduler job identity")
+    script = Path(scheduler["command"])
+    with TemporaryDirectory(prefix="ambit-submission-script-") as directory:
+        submitted = Path(directory) / "batch"
+        try:
+            subprocess.run(["/usr/bin/scontrol", "write", "batch_script", scheduler["job"], str(submitted)],
+                           check=True, capture_output=True, timeout=12, env=ENV)
+            evidence["submitted_script_sha256"] = digest(submitted)
+        except (OSError, subprocess.SubprocessError) as error:
+            evidence["script_read_error"] = str(error)
+    try:
+        fd = os.open(script, os.O_RDONLY | os.O_NOFOLLOW)
+        with os.fdopen(fd, "rb") as source:
+            before = os.fstat(source.fileno())
+            raw = source.read(1024 * 1024 + 1)
+            after = os.fstat(source.fileno())
+        if ((before.st_dev, before.st_ino, before.st_size, before.st_ctime_ns) ==
+                (after.st_dev, after.st_ino, after.st_size, after.st_ctime_ns)
+                and before.st_uid == scheduler["uid"] and len(raw) == before.st_size <= 1024 * 1024):
+            evidence["expected_script_sha256"] = hashlib.sha256(raw).hexdigest()
+    except OSError as error:
+        evidence["script_read_error"] = str(error)
+    if scheduler["dependency"] is None:
+        try:
+            lines = command("/usr/bin/sacct", "--noheader", "--parsable2", "-j", parent,
+                            "-o", "JobIDRaw,State,ExitCode").splitlines()
+            terminal = [line for line in lines if line.split("|", 1)[0] == parent]
+            evidence["parent_completed"] = terminal == [f"{parent}|COMPLETED|0:0"]
+            evidence["parent_accounting"] = terminal
+        except subprocess.SubprocessError as error:
+            evidence["parent_read_error"] = str(error)
+    return evidence
+
+
 def scoped_release(root: Path, scope: dict) -> dict:
     from src.ambit.slurm_observer_release import ARTIFACTS, stage_release, verify_release
 

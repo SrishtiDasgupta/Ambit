@@ -1,0 +1,1145 @@
+{
+  "additional_full_budget_bytes": 149487389550,
+  "all_hosts_above_spool_reserve": true,
+  "archive_export": "10.0.1.155:/mnt/nfs_storage/nfshome",
+  "default_budget_bytes": 2922511675,
+  "default_fits_shared_archive": true,
+  "default_plus_full_fits_shared_archive": true,
+  "e2_results_sha256": "685d7e2960c3d42433601a06f4f86c9ff2cdcd668901295e0bedaad91f5de602",
+  "minimum_spool_free_bytes": 1073741824,
+  "qualification_sha256": "22acde33a06ad1c5c6dda8283b69eccb167e8a40db9303bb1fc8c8669602a7bf",
+  "route_estimates": [
+    {
+      "budget_bytes": 836848950,
+      "max_e2_arm_bytes": 33473958,
+      "mode": "default",
+      "nominal_bytes": 669479160,
+      "planned_on_arms": 20,
+      "route": "gr4j",
+      "samples": [
+        {
+          "hosts": {
+            "white-lion-login": 25700446,
+            "white-lion-node1": 2725379,
+            "white-lion-node2": 1251191,
+            "white-lion-node3": 1251988,
+            "white-lion-node4": 1217251,
+            "white-lion-node5": 1251900
+          },
+          "slot": "arm-gr4j-02",
+          "total_bytes": 33398155
+        },
+        {
+          "hosts": {
+            "white-lion-login": 25735543,
+            "white-lion-node1": 2720943,
+            "white-lion-node2": 1258254,
+            "white-lion-node3": 1252060,
+            "white-lion-node4": 1252090,
+            "white-lion-node5": 1255068
+          },
+          "slot": "arm-gr4j-03",
+          "total_bytes": 33473958
+        },
+        {
+          "hosts": {
+            "white-lion-login": 23782870,
+            "white-lion-node1": 2646513,
+            "white-lion-node2": 1224126,
+            "white-lion-node3": 1214931,
+            "white-lion-node4": 1238374,
+            "white-lion-node5": 1238498
+          },
+          "slot": "arm-gr4j-14",
+          "total_bytes": 31345312
+        },
+        {
+          "hosts": {
+            "white-lion-login": 23572163,
+            "white-lion-node1": 2731734,
+            "white-lion-node2": 1270906,
+            "white-lion-node3": 1289181,
+            "white-lion-node4": 1267705,
+            "white-lion-node5": 1270397
+          },
+          "slot": "arm-gr4j-15",
+          "total_bytes": 31402086
+        },
+        {
+          "hosts": {
+            "white-lion-login": 24423722,
+            "white-lion-node1": 2721939,
+            "white-lion-node2": 1248987,
+            "white-lion-node3": 1245272,
+            "white-lion-node4": 1230462,
+            "white-lion-node5": 1236577
+          },
+          "slot": "arm-gr4j-18",
+          "total_bytes": 32106959
+        },
+        {
+          "hosts": {
+            "white-lion-login": 25061354,
+            "white-lion-node1": 2715906,
+            "white-lion-node2": 1245997,
+            "white-lion-node3": 1235390,
+            "white-lion-node4": 1252836,
+            "white-lion-node5": 1251423
+          },
+          "slot": "arm-gr4j-19",
+          "total_bytes": 32762906
+        }
+      ]
+    },
+    {
+      "budget_bytes": 1470826450,
+      "max_e2_arm_bytes": 58833058,
+      "mode": "full",
+      "nominal_bytes": 1176661160,
+      "planned_on_arms": 20,
+      "route": "gr4j",
+      "samples": [
+        {
+          "hosts": {
+            "white-lion-login": 38363979,
+            "white-lion-node1": 5211960,
+            "white-lion-node2": 3432436,
+            "white-lion-node3": 3492081,
+            "white-lion-node4": 3451152,
+            "white-lion-node5": 3500005
+          },
+          "slot": "arm-gr4j-06",
+          "total_bytes": 57451613
+        },
+        {
+          "hosts": {
+            "white-lion-login": 39347966,
+            "white-lion-node1": 5250412,
+            "white-lion-node2": 3539165,
+            "white-lion-node3": 3537843,
+            "white-lion-node4": 3581322,
+            "white-lion-node5": 3576350
+          },
+          "slot": "arm-gr4j-07",
+          "total_bytes": 58833058
+        },
+        {
+          "hosts": {
+            "white-lion-login": 38265218,
+            "white-lion-node1": 5280691,
+            "white-lion-node2": 3568717,
+            "white-lion-node3": 3507563,
+            "white-lion-node4": 3550840,
+            "white-lion-node5": 3548840
+          },
+          "slot": "arm-gr4j-10",
+          "total_bytes": 57721869
+        },
+        {
+          "hosts": {
+            "white-lion-login": 36949953,
+            "white-lion-node1": 5174012,
+            "white-lion-node2": 3445430,
+            "white-lion-node3": 3528034,
+            "white-lion-node4": 3519573,
+            "white-lion-node5": 3463125
+          },
+          "slot": "arm-gr4j-11",
+          "total_bytes": 56080127
+        },
+        {
+          "hosts": {
+            "white-lion-login": 37170398,
+            "white-lion-node1": 5241828,
+            "white-lion-node2": 3482954,
+            "white-lion-node3": 3501530,
+            "white-lion-node4": 3455134,
+            "white-lion-node5": 3486751
+          },
+          "slot": "arm-gr4j-22",
+          "total_bytes": 56338595
+        },
+        {
+          "hosts": {
+            "white-lion-login": 36567417,
+            "white-lion-node1": 5225731,
+            "white-lion-node2": 3538320,
+            "white-lion-node3": 3529337,
+            "white-lion-node4": 3509888,
+            "white-lion-node5": 3571530
+          },
+          "slot": "arm-gr4j-23",
+          "total_bytes": 55942223
+        }
+      ]
+    },
+    {
+      "budget_bytes": 1052711250,
+      "max_e2_arm_bytes": 42108450,
+      "mode": "default",
+      "nominal_bytes": 842169000,
+      "planned_on_arms": 20,
+      "route": "lammps",
+      "samples": [
+        {
+          "hosts": {
+            "white-lion-login": 22325711,
+            "white-lion-node1": 4933325,
+            "white-lion-node2": 4366192,
+            "white-lion-node3": 1231537,
+            "white-lion-node4": 4329859,
+            "white-lion-node5": 4364193
+          },
+          "slot": "arm-lammps-02",
+          "total_bytes": 41550817
+        },
+        {
+          "hosts": {
+            "white-lion-login": 22866808,
+            "white-lion-node1": 4937568,
+            "white-lion-node2": 4355748,
+            "white-lion-node3": 1232860,
+            "white-lion-node4": 4348095,
+            "white-lion-node5": 4367371
+          },
+          "slot": "arm-lammps-03",
+          "total_bytes": 42108450
+        },
+        {
+          "hosts": {
+            "white-lion-login": 21647663,
+            "white-lion-node1": 4939042,
+            "white-lion-node2": 4360635,
+            "white-lion-node3": 1225260,
+            "white-lion-node4": 4357631,
+            "white-lion-node5": 4362764
+          },
+          "slot": "arm-lammps-14",
+          "total_bytes": 40892995
+        },
+        {
+          "hosts": {
+            "white-lion-login": 21553767,
+            "white-lion-node1": 4906361,
+            "white-lion-node2": 4387335,
+            "white-lion-node3": 1222928,
+            "white-lion-node4": 4365628,
+            "white-lion-node5": 4351927
+          },
+          "slot": "arm-lammps-15",
+          "total_bytes": 40787946
+        },
+        {
+          "hosts": {
+            "white-lion-login": 21693023,
+            "white-lion-node1": 4897552,
+            "white-lion-node2": 4367865,
+            "white-lion-node3": 1236825,
+            "white-lion-node4": 4355538,
+            "white-lion-node5": 4358573
+          },
+          "slot": "arm-lammps-18",
+          "total_bytes": 40909376
+        },
+        {
+          "hosts": {
+            "white-lion-login": 21974907,
+            "white-lion-node1": 4960315,
+            "white-lion-node2": 4407372,
+            "white-lion-node3": 1279675,
+            "white-lion-node4": 4364032,
+            "white-lion-node5": 4410448
+          },
+          "slot": "arm-lammps-19",
+          "total_bytes": 41396749
+        }
+      ]
+    },
+    {
+      "budget_bytes": 146336968225,
+      "max_e2_arm_bytes": 5853478729,
+      "mode": "full",
+      "nominal_bytes": 117069574580,
+      "planned_on_arms": 20,
+      "route": "lammps",
+      "samples": [
+        {
+          "hosts": {
+            "white-lion-login": 34825669,
+            "white-lion-node1": 1478250678,
+            "white-lion-node2": 1172409137,
+            "white-lion-node3": 3485408,
+            "white-lion-node4": 970372571,
+            "white-lion-node5": 1560637682
+          },
+          "slot": "arm-lammps-06",
+          "total_bytes": 5219981145
+        },
+        {
+          "hosts": {
+            "white-lion-login": 35422481,
+            "white-lion-node1": 1585461989,
+            "white-lion-node2": 1285812186,
+            "white-lion-node3": 3520800,
+            "white-lion-node4": 981910600,
+            "white-lion-node5": 1505403737
+          },
+          "slot": "arm-lammps-07",
+          "total_bytes": 5397531793
+        },
+        {
+          "hosts": {
+            "white-lion-login": 34558163,
+            "white-lion-node1": 1764455050,
+            "white-lion-node2": 1358884101,
+            "white-lion-node3": 3490029,
+            "white-lion-node4": 891108102,
+            "white-lion-node5": 1473040881
+          },
+          "slot": "arm-lammps-10",
+          "total_bytes": 5525536326
+        },
+        {
+          "hosts": {
+            "white-lion-login": 35180943,
+            "white-lion-node1": 1450900787,
+            "white-lion-node2": 1264148166,
+            "white-lion-node3": 3498944,
+            "white-lion-node4": 1036626986,
+            "white-lion-node5": 1491174294
+          },
+          "slot": "arm-lammps-11",
+          "total_bytes": 5281530120
+        },
+        {
+          "hosts": {
+            "white-lion-login": 34620243,
+            "white-lion-node1": 2090185341,
+            "white-lion-node2": 1407581299,
+            "white-lion-node3": 3473781,
+            "white-lion-node4": 950917033,
+            "white-lion-node5": 1366701032
+          },
+          "slot": "arm-lammps-22",
+          "total_bytes": 5853478729
+        },
+        {
+          "hosts": {
+            "white-lion-login": 35065240,
+            "white-lion-node1": 1504933118,
+            "white-lion-node2": 1623575246,
+            "white-lion-node3": 3539613,
+            "white-lion-node4": 1074600058,
+            "white-lion-node5": 1338365140
+          },
+          "slot": "arm-lammps-23",
+          "total_bytes": 5580078415
+        }
+      ]
+    },
+    {
+      "budget_bytes": 1032951475,
+      "max_e2_arm_bytes": 41318059,
+      "mode": "default",
+      "nominal_bytes": 826361180,
+      "planned_on_arms": 20,
+      "route": "noaa",
+      "samples": [
+        {
+          "hosts": {
+            "white-lion-login": 26155728,
+            "white-lion-node1": 3795415,
+            "white-lion-node2": 3223651,
+            "white-lion-node3": 3202254,
+            "white-lion-node4": 3172617,
+            "white-lion-node5": 1261387
+          },
+          "slot": "arm-noaa-02",
+          "total_bytes": 40811052
+        },
+        {
+          "hosts": {
+            "white-lion-login": 24906866,
+            "white-lion-node1": 3775950,
+            "white-lion-node2": 3212163,
+            "white-lion-node3": 3186140,
+            "white-lion-node4": 3178500,
+            "white-lion-node5": 1205546
+          },
+          "slot": "arm-noaa-03",
+          "total_bytes": 39465165
+        },
+        {
+          "hosts": {
+            "white-lion-login": 25107189,
+            "white-lion-node1": 3761330,
+            "white-lion-node2": 3187169,
+            "white-lion-node3": 3189163,
+            "white-lion-node4": 3184327,
+            "white-lion-node5": 1239062
+          },
+          "slot": "arm-noaa-14",
+          "total_bytes": 39668240
+        },
+        {
+          "hosts": {
+            "white-lion-login": 24771912,
+            "white-lion-node1": 3756881,
+            "white-lion-node2": 3211661,
+            "white-lion-node3": 3194563,
+            "white-lion-node4": 3214508,
+            "white-lion-node5": 1242826
+          },
+          "slot": "arm-noaa-15",
+          "total_bytes": 39392351
+        },
+        {
+          "hosts": {
+            "white-lion-login": 24877465,
+            "white-lion-node1": 3748806,
+            "white-lion-node2": 3211346,
+            "white-lion-node3": 3168087,
+            "white-lion-node4": 3176849,
+            "white-lion-node5": 1238549
+          },
+          "slot": "arm-noaa-18",
+          "total_bytes": 39421102
+        },
+        {
+          "hosts": {
+            "white-lion-login": 26679369,
+            "white-lion-node1": 3804764,
+            "white-lion-node2": 3200106,
+            "white-lion-node3": 3213187,
+            "white-lion-node4": 3181635,
+            "white-lion-node5": 1238998
+          },
+          "slot": "arm-noaa-19",
+          "total_bytes": 41318059
+        }
+      ]
+    },
+    {
+      "budget_bytes": 1679594875,
+      "max_e2_arm_bytes": 67183795,
+      "mode": "full",
+      "nominal_bytes": 1343675900,
+      "planned_on_arms": 20,
+      "route": "noaa",
+      "samples": [
+        {
+          "hosts": {
+            "white-lion-login": 39302338,
+            "white-lion-node1": 6487309,
+            "white-lion-node2": 5745691,
+            "white-lion-node3": 5781572,
+            "white-lion-node4": 5796851,
+            "white-lion-node5": 3497372
+          },
+          "slot": "arm-noaa-06",
+          "total_bytes": 66611133
+        },
+        {
+          "hosts": {
+            "white-lion-login": 38668902,
+            "white-lion-node1": 6558770,
+            "white-lion-node2": 5882050,
+            "white-lion-node3": 5737091,
+            "white-lion-node4": 5809023,
+            "white-lion-node5": 3552344
+          },
+          "slot": "arm-noaa-07",
+          "total_bytes": 66208180
+        },
+        {
+          "hosts": {
+            "white-lion-login": 38737488,
+            "white-lion-node1": 6553162,
+            "white-lion-node2": 5760305,
+            "white-lion-node3": 5740512,
+            "white-lion-node4": 5734030,
+            "white-lion-node5": 3510492
+          },
+          "slot": "arm-noaa-10",
+          "total_bytes": 66035989
+        },
+        {
+          "hosts": {
+            "white-lion-login": 38569180,
+            "white-lion-node1": 6558942,
+            "white-lion-node2": 5795384,
+            "white-lion-node3": 5752225,
+            "white-lion-node4": 5809718,
+            "white-lion-node5": 3502106
+          },
+          "slot": "arm-noaa-11",
+          "total_bytes": 65987555
+        },
+        {
+          "hosts": {
+            "white-lion-login": 39314631,
+            "white-lion-node1": 6517487,
+            "white-lion-node2": 5837045,
+            "white-lion-node3": 5815563,
+            "white-lion-node4": 5797047,
+            "white-lion-node5": 3523457
+          },
+          "slot": "arm-noaa-22",
+          "total_bytes": 66805230
+        },
+        {
+          "hosts": {
+            "white-lion-login": 39629278,
+            "white-lion-node1": 6506521,
+            "white-lion-node2": 5854321,
+            "white-lion-node3": 5767492,
+            "white-lion-node4": 5852556,
+            "white-lion-node5": 3573627
+          },
+          "slot": "arm-noaa-23",
+          "total_bytes": 67183795
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 50,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-login",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-login",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "full_arm_peak_by_profile": {
+        "default": 26679369,
+        "full": 39629278
+      },
+      "host": "white-lion-login",
+      "measured_utc": "2026-12-07T15:24:44.421003+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": true,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 1359220736,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-login",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-login",
+        "source": "/dev/vda1"
+      },
+      "whole_arm_spool_headroom_by_profile": {
+        "default": 252129700,
+        "full": 235942314
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 10978381824,
+        "device": 64513,
+        "exists": false,
+        "fstype": "ext4",
+        "measured_at": "/nfshome",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-mgmt",
+        "source": "/dev/vda1"
+      },
+      "host": "white-lion-mgmt",
+      "measured_utc": "2026-12-07T15:24:48.008850+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 10978381824,
+        "device": 64513,
+        "exists": false,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-mgmt",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": false,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node-small",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node-small",
+      "measured_utc": "2026-12-07T15:24:46.287231+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 7372083200,
+        "device": 64513,
+        "exists": false,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node-small",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node1",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "full_arm_peak_by_profile": {
+        "default": 4960315,
+        "full": 2090185341
+      },
+      "host": "white-lion-node1",
+      "measured_utc": "2026-12-07T15:24:44.522429+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": true,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 7076175872,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node1",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node1",
+        "source": "/dev/vda1"
+      },
+      "whole_arm_spool_headroom_by_profile": {
+        "default": 5996233654,
+        "full": 3389702371
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node10",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node10",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node10",
+      "measured_utc": "2026-12-07T15:24:48.811340+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 3524620288,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node10",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node10",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node11",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node11",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node11",
+      "measured_utc": "2026-12-07T15:24:48.860234+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 6484336640,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node11",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node11",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node12",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node12",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node12",
+      "measured_utc": "2026-12-07T15:24:49.271900+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 6308044800,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node12",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node12",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node13",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node13",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node13",
+      "measured_utc": "2026-12-07T15:24:49.467843+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 5097652224,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node13",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node13",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node14",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node14",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node14",
+      "measured_utc": "2026-12-07T15:24:49.491910+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 8183881728,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node14",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node14",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node15",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node15",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node15",
+      "measured_utc": "2026-12-07T15:24:49.306099+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 8390860800,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node15",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node15",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node16",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node16",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node16",
+      "measured_utc": "2026-12-07T15:24:51.322699+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 3261456384,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node16",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node16",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node2",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "full_arm_peak_by_profile": {
+        "default": 4407372,
+        "full": 1623575246
+      },
+      "host": "white-lion-node2",
+      "measured_utc": "2026-12-07T15:24:44.522091+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": true,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 7536136192,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node2",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node2",
+        "source": "/dev/vda1"
+      },
+      "whole_arm_spool_headroom_by_profile": {
+        "default": 6456885153,
+        "full": 4432925310
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node3",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "full_arm_peak_by_profile": {
+        "default": 3213187,
+        "full": 5815563
+      },
+      "host": "white-lion-node3",
+      "measured_utc": "2026-12-07T15:24:46.398145+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": true,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 3833401344,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node3",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node3",
+        "source": "/dev/vda1"
+      },
+      "whole_arm_spool_headroom_by_profile": {
+        "default": 2755643036,
+        "full": 2752390066
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node4",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "full_arm_peak_by_profile": {
+        "default": 4365628,
+        "full": 1074600058
+      },
+      "host": "white-lion-node4",
+      "measured_utc": "2026-12-07T15:24:46.575168+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": true,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 1898168320,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node4",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node4",
+        "source": "/dev/vda1"
+      },
+      "whole_arm_spool_headroom_by_profile": {
+        "default": 818969461,
+        "full": -518823577
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node5",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node5",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "full_arm_peak_by_profile": {
+        "default": 4410448,
+        "full": 1560637682
+      },
+      "host": "white-lion-node5",
+      "measured_utc": "2026-12-07T15:24:46.378343+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": true,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 4576436224,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node5",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node5",
+        "source": "/dev/vda1"
+      },
+      "whole_arm_spool_headroom_by_profile": {
+        "default": 3497181340,
+        "full": 1551897297
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node6",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node6",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node6",
+      "measured_utc": "2026-12-07T15:24:46.831629+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 3246903296,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node6",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node6",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node7",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node7",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node7",
+      "measured_utc": "2026-12-07T15:24:46.927207+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 2423156736,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node7",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node7",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 50,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node8",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node8",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node8",
+      "measured_utc": "2026-12-07T15:24:46.944916+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 3392143360,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node8",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node8",
+        "source": "/dev/vda1"
+      }
+    },
+    {
+      "archive": {
+        "available_bytes": 202185375744,
+        "device": 49,
+        "exists": true,
+        "fstype": "nfs4",
+        "measured_at": "/nfshome/obs-fast-20261119-001-white-lion-node9",
+        "path": "/nfshome/obs-fast-20261119-001-white-lion-node9",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome"
+      },
+      "host": "white-lion-node9",
+      "measured_utc": "2026-12-07T15:24:49.288281+00:00",
+      "meets_spool_reserve": true,
+      "planned_e2b_host": false,
+      "slurm": {
+        "current_config": "/etc/slurm/slurm.conf",
+        "effective_flags": [
+          "Contain"
+        ],
+        "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+      },
+      "spool": {
+        "available_bytes": 3548348416,
+        "device": 64513,
+        "exists": true,
+        "fstype": "ext4",
+        "measured_at": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node9",
+        "path": "/var/lib/ambit/storage-qualification/obs-fast-20261119-001-white-lion-node9",
+        "source": "/dev/vda1"
+      }
+    }
+  ],
+  "shared_archive_available_bytes": 202185375744
+}

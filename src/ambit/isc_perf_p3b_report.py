@@ -49,8 +49,20 @@ def snapshot_issue(inventory: dict, baseline: list[dict], attached: dict) -> str
     return None
 
 
+def outside_scope_event_counts(channels: dict) -> dict[str, int | None]:
+    counts = {}
+    for role in sorted(enabled("default")):
+        terminal = channels[role].get("native_terminal") or {}
+        if role == "success":
+            counters = (terminal.get("observations_written"), terminal.get("stdout_captured"))
+            counts[role] = sum(counters) if all(type(value) is int for value in counters) else None
+        else:
+            counts[role] = terminal.get("events_written")
+    return counts
+
+
 def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
-               qualification_stdout: dict | None = None) -> list[dict]:
+               qualification_stdout: dict | None = None, *, include_outside: bool = False) -> list[dict]:
     phase,placement,attempt = path.parent.name.split('-')
     rows = []
     with tarfile.open(path,'r:gz') as archive:
@@ -69,16 +81,18 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
         arm = json.loads(files[name])
         host = path.name.removesuffix('.tar.gz')
         mode,ring = arm['mode'],arm['ring_mib']
+        outside = mode == "default-outside"
+        profile_mode = "default" if outside else mode
         i = int(arm['arm'].split('-')[0])
         if phase=='qual':
             expected = ('full',(64,128)[i],1000)
         elif phase=='rate':
             expected = (('default','full')[i//6 % 2],(64,128)[i//12],(1000,4000,16000,64000,256000,0)[i%6])
         else:
-            expected = (abba()[i],128,None)
+            expected = (abba(include_outside=include_outside)[i],128,None)
         if ((mode,ring,arm['offered']) != expected or arm['placement']!=placement or phase!=arm['workload']
                 or arm['platform']!=staged['platform'] or host!=arm['platform']['host'] or
-                arm['release']!=staged['releases'][f"{ring}-{placement}-{'full' if mode=='off' else mode}"]):
+                arm['release']!=staged['releases'][f"{ring}-{placement}-{'full' if mode=='off' else profile_mode}"]):
             raise ValueError('record differs from scheduled arm')
         observed = arm.get('steal')
         if observed and observed!=steal(observed['before'],observed['after']):
@@ -86,24 +100,36 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
         capture = arm.get('terminal',{})
         terminal = tails(arm.get('tails',{}))
         diagnostics = {}
-        for role in enabled(mode):
+        for role in enabled(profile_mode):
             native = item(f'capture/{role}/collector-terminal.json') or item(f'capture/{role}/terminal.json')
             if native:
                 terminal[role] = native
             diagnostics[role] = diagnostic(files.get(root+f'capture/{role}/collector.stderr',b'').decode(errors='replace'))
-        health = closure(mode,capture,terminal,diagnostics)
+        health = closure(profile_mode,capture,terminal,diagnostics)
         inventory = item('programs.json',{})
         attached = check_programs(inventory,item('off-programs.json',[]))
-        channels_match = set(attached)==enabled(mode)
+        channels_match = set(attached)==enabled(profile_mode)
         clean = (not arm.get('error') and arm['hook_before']==arm['hook_after']
                  and channels_match and bool(observed))
         if mode!='off':
             clean = bool(clean and health['zero_loss'] and (capture.get('filesystem_output_health') or {}).get('clean')
                          and all(d and d['storage_errno']==0 for d in diagnostics.values()))
+        outside_scope = arm.get("outside_scope")
+        if outside:
+            outside_events = outside_scope_event_counts(health["channels"])
+            observed_path = (outside_scope or {}).get("observed_cgroup")
+            workload = (outside_scope or {}).get("workload_cgroup")
+            scope = arm.get("observed_cgroup") or {}
+            clean = bool(clean and outside_scope and outside_scope.get("observed_empty")
+                         and observed_path == f"/sys/fs/cgroup/ambit-observed/{scope.get('subject')}"
+                         and workload == observed_path + "-workload"
+                         and all(value == 0 for value in outside_events.values()))
+            if outside_scope:
+                outside_scope = dict(outside_scope, operational_records=outside_events)
         threads = arm.get('collector_threads', {})
         if channels_match and inventory:
             expected = list(range(arm['platform']['vcpus'])) if placement=='shared' else [arm['platform']['vcpus']-1]
-            if (set(threads)!=enabled(mode) or any(not tasks or any(
+            if (set(threads)!=enabled(profile_mode) or any(not tasks or any(
                     thread['cpus']!=expected or thread['nice']!=(-5 if placement=='shared' else 0)
                     for thread in tasks.values()) for tasks in threads.values())):
                 raise ValueError('effective collector placement differs')
@@ -127,7 +153,7 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
                     raise ValueError('filesystem queue diagnostic differs from closure')
         row = dict(host=host,platform=arm['platform'],phase=phase,placement=placement,attempt=attempt,index=i,
                    mode=mode,ring_mib=ring,release=arm['release'],boot_id=arm['boot_id'],steal=observed,
-                   window_end_epoch=arm.get('window_end_epoch'),
+                   outside_scope=outside_scope, window_end_epoch=arm.get('window_end_epoch'),
                    workload_sha256=arm['workload_sha256'],error=arm.get('error'),capture_errors=capture.get('errors'),
                    queue=health['filesystem_queue_health'],missing_terminals=health['missing_delivery_terminals'],
                    channels={r:{k:c.get(k) for k in ('status','ring_reservation_failures','native_terminal','delivery_diagnostic',
@@ -157,7 +183,7 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
                 off_programs = item('off-programs.json', [])
                 attachment_issues = {side:reason for side in ('before','after') if
                                      (reason := snapshot_issue(data['bpf_'+side], off_programs, attached))}
-                live = (set(data['collector_before']) == set(data['collector_after']) == enabled(mode)
+                live = (set(data['collector_before']) == set(data['collector_after']) == enabled(profile_mode)
                         and not attachment_issues)
                 before,after = data['collector_before'],data['collector_after']
                 elapsed = data['end_ns'] - data['start_ns']
@@ -248,7 +274,9 @@ def micro_summary(rows: list[dict], *, phase: str = 'micro') -> list[dict]:
     for host,placement in hosts:
         cells = {r['index']:r for r in rows if (r['phase'],r['host'],r['placement'])==(phase,host,placement)}
         operations = sorted({op for r in cells.values() for op in r['operations']})
-        for mode in ('off','default','full'):
+        for mode in ('off','default','full','default-outside'):
+            if not any(row['mode'] == mode for row in cells.values()):
+                continue
             for op in operations:
                 values, clean, quiet, differences = [], [], [], []
                 for i,r in cells.items():

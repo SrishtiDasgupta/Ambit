@@ -1,0 +1,214 @@
+{
+  "hosts": [
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.3400989.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-mgmt",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.651122.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-login",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.574088.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node-small",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.2564522.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node1",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.152664.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node2",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.108092.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node3",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.82069.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node4",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.77786.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node5",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.891285.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node6",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.905470.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node7",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.628593.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node8",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.643736.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node9",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.643793.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node10",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.623658.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node11",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.637918.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node12",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.641949.2026-12-07@08:56:37~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node13",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.624669.2026-12-07@08:56:38~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node14",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.626625.2026-12-07@08:56:38~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node15",
+      "path": "/etc/slurm/slurm.conf"
+    },
+    {
+      "after_sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a",
+      "backup_path": "/etc/slurm/slurm.conf.626453.2026-12-07@08:56:38~",
+      "before_sha256": "1f9e9fa7f104ad11f009410e35918d60b70e066c989db5459d69ada137c7999b",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node16",
+      "path": "/etc/slurm/slurm.conf"
+    }
+  ],
+  "queue_before": []
+}

@@ -66,3 +66,30 @@ def test_native_job_id_resolves_contention_and_cross_checks_do_not_pick_a_candid
     ambiguous, = bindings((stream, duplicate), [dict(scheduler, job="1")])
     assert ambiguous["verdict"] == "ambiguous"
     assert len(ambiguous["candidates"]) == 3
+
+
+def test_cleared_dependency_uses_native_arguments_and_submitted_script():
+    from src.ambit.isc_e1_native import binding_for
+
+    _, (context, original, _) = _sources()
+    schema = TRUSTED_SUCCESSFUL_EXEC_SCHEMA_E1
+    ctx = replace(context, schema_version=schema)
+    argv = b"/usr/bin/sbatch\0--parsable\0--job-name=trial\0--chdir=/work\0--dependency=afterok:9\0/work/job.sh\0"
+    event = replace(original, schema_version=schema, filename=b"/usr/bin/sbatch", filename_truncated=False,
+                    argv=argv, argv_bytes_total=len(argv), argv_status="complete", uid=40, gid=41,
+                    session_id=42, session_pid_namespace_inode=43, realtime_min_ns=100, realtime_max_ns=120)
+    output = TrustedSbatchStdout(ctx.producer_instance_id, event.tgid, event.boot_ns, event.boot_ns + 2, 2, b"1\n")
+    scheduler = dict(job="1", host=ctx.source_host, alloc_sid=42, uid=40, name="trial", workdir="/work",
+                     command="/work/job.sh", dependency=None, submit_ns=0)
+    proof = dict(parent="9", parent_completed=True, submitted_script_sha256="a" * 64, expected_script_sha256="a" * 64)
+    def bind(live=scheduler, evidence=proof):
+        return binding_for(live, [(ctx, event, output)], dependency_evidence=evidence)
+
+    good = bind()
+    assert good["verdict"] == "unique"
+    assert good["dependency_status"] == "cleared by scheduler; matched submission evidence"
+    assert bind(dict(scheduler, dependency="afterok:8"))["disagreements"] == ["dependency"]
+    assert bind(dict(scheduler, uid=43))["disagreements"] == ["uid"]
+    assert bind(evidence=dict(proof, parent="8"))["disagreements"] == ["dependency"]
+    assert bind(evidence=dict(proof, submitted_script_sha256="b" * 64))["disagreements"] == ["script digest"]
+    assert bind(evidence=dict(proof, parent_completed=False))["verdict"] == "unresolved"

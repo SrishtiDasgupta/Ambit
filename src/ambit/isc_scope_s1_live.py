@@ -21,7 +21,6 @@ from src.ambit.isc_e1a_binding import parse_snapshot
 from src.ambit.observer_capture_replay import materialize_capture
 from src.ambit.observer_segment_storage import FilesystemArchive
 from src.ambit.isc_transitive_scope import ArchiveAdmission
-from src.ambit.observer_archive_publication import publish_archive_metadata
 
 LABEL = Path(__file__).resolve().parent.name
 CASE = LABEL.rsplit("-scoped-", 1)[-1].removesuffix("-r2").removesuffix("-f1")
@@ -57,37 +56,7 @@ def authority_directory(gates: Path) -> Path:
     return directory
 
 
-def watch_dependencies(gates: Path, pending_names: tuple[str, ...]):
-    pending = authority_directory(gates) / "pending"
-    pending.mkdir(mode=0o700, exist_ok=True)
-    acct = pwd.getpwnam("user_srishti")
-    last = 0.0
-    recorded = set()
-
-    def poll() -> None:
-        nonlocal last
-        if not pending_names or time.monotonic() - last < .2:
-            return
-        last = time.monotonic()
-        jobs = command("/usr/bin/squeue", "--noheader", "--user", acct.pw_name, "--states", "PENDING",
-                       "--name", ",".join(pending_names), "--format=%i").split()
-        for job in jobs:
-            if job in recorded:
-                continue
-            raw = command("/usr/bin/scontrol", "--oneliner", "show", "job", job)
-            row = parse_snapshot(raw)
-            if (row["state"] != "PENDING" or row["name"] not in pending_names or row["uid"] != acct.pw_uid
-                    or row["job"] != job or not row["dependency"]):
-                continue
-            publish_archive_metadata(pending / f"{job}.json", (json.dumps(row, sort_keys=True) + "\n").encode())
-            ready_directory(gates / job)
-            write_new(gates / job / "dependency-seen", (job + "\n").encode(), 0o444)
-            recorded.add(job)
-    return poll
-
-
-def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] = ("controller",),
-               pending_names: tuple[str, ...] = ()) -> dict:
+def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] = ("controller",)) -> dict:
     acct = pwd.getpwnam("user_srishti")
     parent = Path("/sys/fs/cgroup/ambit-observed")
     parent.mkdir(mode=0o755, exist_ok=True)
@@ -109,13 +78,8 @@ def controller(root: Path, *, timeout: float = 430, arguments: tuple[str, ...] =
                 env=dict(ENV, HOME=acct.pw_dir))
 
     start = time.monotonic()
-    watch = watch_dependencies(GATES, pending_names)
-
     def done() -> bool:
-        if (process is not None and process.poll() is not None) or time.monotonic() - start > timeout:
-            return True
-        watch()
-        return False
+        return (process is not None and process.poll() is not None) or time.monotonic() - start > timeout
 
     try:
         release = scoped_release(root, cgroup_scope(root, "controller", LABEL))

@@ -1,4 +1,4 @@
-"""Repack the pinned scoped capture runtime with Stage F admission and E1 replay."""
+"""Repack the pinned scoped capture runtime with transitive admission and E1 replay."""
 from __future__ import annotations
 
 import hashlib
@@ -35,38 +35,33 @@ def prepare(predecessor: Path, destination: Path, receipt: Path) -> None:
 
 
 def prepare_scenarios(root: Path, receipt: Path) -> None:
-    """Relocate the fixed inputs and preserve the child dependency before the parent exits."""
+    """Relocate the original no-pause S3 operands into the Stage F2 namespace."""
     rows = []
-    for family, prefix in (("s3", "s2"), ("s4", "s1")):
-        inputs = root / f"{prefix}-inputs"
-        for index in range(1, 6):
-            slot = f"{family}-{index:02}"
-            label = f"ambit-worker-profiles-isc-{family}-scoped-{slot}".encode()
-            target = inputs / f"{slot}-f1"
-            target.mkdir(exist_ok=True)
-            pins = {}
-            for source in sorted((inputs / slot).iterdir()):
-                original = source.read_bytes()
-                raw = original.replace(label, label + b"-f1")
-                if family == "s3" and source.name == "s2-control.py":
-                    before = b' + "\\nexec " + shlex.join(nested) + "\\n")'
-                    after = b' + "\\n" + shlex.join(nested) + "\\n/usr/bin/sleep 10\\n")'
-                    if raw.count(before) != 1:
-                        raise ValueError(f"{slot}: the pinned parent batch body changed")
-                    raw = raw.replace(before, after)
-                output = target / source.name
-                if output.is_file() and output.read_bytes() != raw:
-                    raise ValueError(f"{output}: existing prepared input differs")
-                if not output.is_file():
-                    output.write_bytes(raw)
-                pins[source.name] = {"before": digest(source), "stage_f": digest(output)}
-            rows.append({"slot": slot, "inputs_sha256": pins})
-    receipt.write_text(json.dumps({"rows": rows, "dependency_snapshot_wait_seconds": 10},
+    inputs = root / "s2-inputs"
+    for index in range(1, 6):
+        slot = f"s3-{index:02}"
+        label = f"ambit-worker-profiles-isc-s3-scoped-{slot}".encode()
+        target = inputs / f"{slot}-f2"
+        target.mkdir(exist_ok=True)
+        pins = {}
+        for source in sorted((inputs / slot).iterdir()):
+            original = source.read_bytes()
+            if source.name == "s2-control.py" and b'"\\nexec " + shlex.join(nested)' not in original:
+                raise ValueError(f"{slot}: the pinned no-pause parent batch body changed")
+            raw = original.replace(label, label + b"-f2")
+            output = target / source.name
+            if output.is_file() and output.read_bytes() != raw:
+                raise ValueError(f"{output}: existing prepared input differs")
+            if not output.is_file():
+                output.write_bytes(raw)
+            pins[source.name] = {"before": digest(source), "prepared": digest(output)}
+        rows.append({"slot": slot, "inputs_sha256": pins})
+    receipt.write_text(json.dumps({"rows": rows, "dependency_snapshot_wait_seconds": 0},
                                   indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "scenarios":
+    if sys.argv[1] in {"scenarios", "scenarios-f2"}:
         prepare_scenarios(Path(sys.argv[2]), Path(sys.argv[3]))
     else:
         prepare(*(Path(value) for value in sys.argv[1:]))

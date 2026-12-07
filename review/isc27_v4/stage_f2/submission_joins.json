@@ -1,0 +1,399 @@
+{
+  "rows": [
+    {
+      "roles": {
+        "child": {
+          "candidates": [
+            {
+              "host": "white-lion-node1",
+              "sequence": 57
+            }
+          ],
+          "dependency_status": "matched submission evidence",
+          "disagreements": [],
+          "exec_boot_ns": 180931143619250,
+          "incomplete_hosts": [],
+          "job": "15619",
+          "native_boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "native_exec_sequence": 57,
+          "native_host": "white-lion-node1",
+          "native_pid": 874557,
+          "native_session_id": 874529,
+          "native_session_pid_namespace_inode": 4026531836,
+          "scheduler": {
+            "alloc_sid": 874529,
+            "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01/child.sbatch",
+            "dependency": "afterok:15618",
+            "host": "white-lion-node1",
+            "job": "15619",
+            "name": "isc-s3-01-child",
+            "state": "PENDING",
+            "submit_ns": 1796653670000000000,
+            "uid": 39200065,
+            "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01"
+          },
+          "submission_evidence": {
+            "expected_script_sha256": "641b8abf4a800603483fb633ed06839a00447bf1970ba6e97c51e77d28496225",
+            "parent": "15618",
+            "parent_accounting": [
+              "15618|COMPLETED|0:0"
+            ],
+            "parent_completed": true,
+            "submitted_script_sha256": "641b8abf4a800603483fb633ed06839a00447bf1970ba6e97c51e77d28496225"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 180931159703654
+        },
+        "parent": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 2
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1631344578356595,
+          "incomplete_hosts": [],
+          "job": "15618",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 2,
+          "native_host": "white-lion-login",
+          "native_pid": 702883,
+          "native_session_id": 702777,
+          "native_session_pid_namespace_inode": 4026531836,
+          "scheduler": {
+            "alloc_sid": 702777,
+            "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01/parent.sbatch",
+            "dependency": null,
+            "host": "white-lion-login",
+            "job": "15618",
+            "name": "isc-s3-01-parent",
+            "state": "RUNNING",
+            "submit_ns": 1796653602000000000,
+            "uid": 39200065,
+            "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 1631344603501239
+        }
+      },
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01"
+    },
+    {
+      "roles": {
+        "child": {
+          "candidates": [
+            {
+              "host": "white-lion-node1",
+              "sequence": 115
+            }
+          ],
+          "dependency_status": "matched submission evidence",
+          "disagreements": [],
+          "exec_boot_ns": 181208613051659,
+          "incomplete_hosts": [],
+          "job": "15621",
+          "native_boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "native_exec_sequence": 115,
+          "native_host": "white-lion-node1",
+          "native_pid": 877106,
+          "native_session_id": 877078,
+          "native_session_pid_namespace_inode": 4026531836,
+          "scheduler": {
+            "alloc_sid": 877078,
+            "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-02-f2/s3-02/child.sbatch",
+            "dependency": "afterok:15620",
+            "host": "white-lion-node1",
+            "job": "15621",
+            "name": "isc-s3-02-child",
+            "state": "PENDING",
+            "submit_ns": 1796653948000000000,
+            "uid": 39200065,
+            "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-02-f2/s3-02"
+          },
+          "submission_evidence": {
+            "expected_script_sha256": "01978c694f2d2da0475b8b51a0d415bb17da6b5dc5f4a6f7475873dfd6d102cf",
+            "parent": "15620",
+            "parent_accounting": [
+              "15620|COMPLETED|0:0"
+            ],
+            "parent_completed": true,
+            "submitted_script_sha256": "01978c694f2d2da0475b8b51a0d415bb17da6b5dc5f4a6f7475873dfd6d102cf"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 181208629114636
+        },
+        "parent": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 2
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1631594604513047,
+          "incomplete_hosts": [],
+          "job": "15620",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 2,
+          "native_host": "white-lion-login",
+          "native_pid": 703896,
+          "native_session_id": 703798,
+          "native_session_pid_namespace_inode": 4026531836,
+          "scheduler": {
+            "alloc_sid": 703798,
+            "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-02-f2/s3-02/parent.sbatch",
+            "dependency": null,
+            "host": "white-lion-login",
+            "job": "15620",
+            "name": "isc-s3-02-parent",
+            "state": "RUNNING",
+            "submit_ns": 1796653852000000000,
+            "uid": 39200065,
+            "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-02-f2/s3-02"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 1631594631464991
+        }
+      },
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f2/s3-02"
+    },
+    {
+      "roles": {
+        "child": {
+          "candidates": [
+            {
+              "host": "white-lion-node1",
+              "sequence": 58
+            }
+          ],
+          "dependency_status": "matched submission evidence",
+          "disagreements": [],
+          "exec_boot_ns": 181459827319893,
+          "incomplete_hosts": [],
+          "job": "15623",
+          "native_boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "native_exec_sequence": 58,
+          "native_host": "white-lion-node1",
+          "native_pid": 879370,
+          "native_session_id": 879339,
+          "native_session_pid_namespace_inode": 4026531836,
+          "scheduler": {
+            "alloc_sid": 879339,
+            "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-03-f2/s3-03/child.sbatch",
+            "dependency": "afterok:15622",
+            "host": "white-lion-node1",
+            "job": "15623",
+            "name": "isc-s3-03-child",
+            "state": "PENDING",
+            "submit_ns": 1796654199000000000,
+            "uid": 39200065,
+            "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-03-f2/s3-03"
+          },
+          "submission_evidence": {
+            "expected_script_sha256": "6295350275811dc134c3ccae7e32a3181dbd6688d8bc0ac0fa48ccd4e4f2cc7d",
+            "parent": "15622",
+            "parent_accounting": [
+              "15622|COMPLETED|0:0"
+            ],
+            "parent_completed": true,
+            "submitted_script_sha256": "6295350275811dc134c3ccae7e32a3181dbd6688d8bc0ac0fa48ccd4e4f2cc7d"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 181459841362749
+        },
+        "parent": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 2
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1631872118084358,
+          "incomplete_hosts": [],
+          "job": "15622",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 2,
+          "native_host": "white-lion-login",
+          "native_pid": 704971,
+          "native_session_id": 704875,
+          "native_session_pid_namespace_inode": 4026531836,
+          "scheduler": {
+            "alloc_sid": 704875,
+            "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-03-f2/s3-03/parent.sbatch",
+            "dependency": null,
+            "host": "white-lion-login",
+            "job": "15622",
+            "name": "isc-s3-03-parent",
+            "state": "PENDING",
+            "submit_ns": 1796654130000000000,
+            "uid": 39200065,
+            "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-03-f2/s3-03"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 1631872145224068
+        }
+      },
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-03-f2/s3-03"
+    },
+    {
+      "roles": {
+        "child": {
+          "candidates": [
+            {
+              "host": "white-lion-node1",
+              "sequence": 114
+            }
+          ],
+          "dependency_status": "matched submission evidence",
+          "disagreements": [],
+          "exec_boot_ns": 181741480100697,
+          "incomplete_hosts": [],
+          "job": "15625",
+          "native_boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "native_exec_sequence": 114,
+          "native_host": "white-lion-node1",
+          "native_pid": 881936,
+          "native_session_id": 881908,
+          "native_session_pid_namespace_inode": 4026531836,
+          "scheduler": {
+            "alloc_sid": 881908,
+            "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-04-f2/s3-04/child.sbatch",
+            "dependency": "afterok:15624",
+            "host": "white-lion-node1",
+            "job": "15625",
+            "name": "isc-s3-04-child",
+            "state": "PENDING",
+            "submit_ns": 1796654481000000000,
+            "uid": 39200065,
+            "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-04-f2/s3-04"
+          },
+          "submission_evidence": {
+            "expected_script_sha256": "57dd3b1624935eb00f7901800bd9b323d0aca45951261e3281cee84d1c709f60",
+            "parent": "15624",
+            "parent_accounting": [
+              "15624|COMPLETED|0:0"
+            ],
+            "parent_completed": true,
+            "submitted_script_sha256": "57dd3b1624935eb00f7901800bd9b323d0aca45951261e3281cee84d1c709f60"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 181741497813009
+        },
+        "parent": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 2
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1632124527528462,
+          "incomplete_hosts": [],
+          "job": "15624",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 2,
+          "native_host": "white-lion-login",
+          "native_pid": 705988,
+          "native_session_id": 705889,
+          "native_session_pid_namespace_inode": 4026531836,
+          "scheduler": {
+            "alloc_sid": 705889,
+            "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-04-f2/s3-04/parent.sbatch",
+            "dependency": null,
+            "host": "white-lion-login",
+            "job": "15624",
+            "name": "isc-s3-04-parent",
+            "state": "PENDING",
+            "submit_ns": 1796654382000000000,
+            "uid": 39200065,
+            "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-04-f2/s3-04"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 1632124555133466
+        }
+      },
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-04-f2/s3-04"
+    },
+    {
+      "roles": {
+        "child": {
+          "candidates": [
+            {
+              "host": "white-lion-node1",
+              "sequence": 62
+            }
+          ],
+          "dependency_status": "matched submission evidence",
+          "disagreements": [],
+          "exec_boot_ns": 181975527282356,
+          "incomplete_hosts": [],
+          "job": "15627",
+          "native_boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "native_exec_sequence": 62,
+          "native_host": "white-lion-node1",
+          "native_pid": 883972,
+          "native_session_id": 883944,
+          "native_session_pid_namespace_inode": 4026531836,
+          "scheduler": {
+            "alloc_sid": 883944,
+            "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-05-f2/s3-05/child.sbatch",
+            "dependency": "afterok:15626",
+            "host": "white-lion-node1",
+            "job": "15627",
+            "name": "isc-s3-05-child",
+            "state": "PENDING",
+            "submit_ns": 1796654715000000000,
+            "uid": 39200065,
+            "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-05-f2/s3-05"
+          },
+          "submission_evidence": {
+            "expected_script_sha256": "805345e2c137b39a7c62aecb2489f06ac18be30d3d08ff20cfd3fe6bcf0efd6e",
+            "parent": "15626",
+            "parent_accounting": [
+              "15626|COMPLETED|0:0"
+            ],
+            "parent_completed": true,
+            "submitted_script_sha256": "805345e2c137b39a7c62aecb2489f06ac18be30d3d08ff20cfd3fe6bcf0efd6e"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 181975545264200
+        },
+        "parent": {
+          "candidates": [
+            {
+              "host": "white-lion-login",
+              "sequence": 2
+            }
+          ],
+          "disagreements": [],
+          "exec_boot_ns": 1632384532155206,
+          "incomplete_hosts": [],
+          "job": "15626",
+          "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+          "native_exec_sequence": 2,
+          "native_host": "white-lion-login",
+          "native_pid": 707001,
+          "native_session_id": 706898,
+          "native_session_pid_namespace_inode": 4026531836,
+          "scheduler": {
+            "alloc_sid": 706898,
+            "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-05-f2/s3-05/parent.sbatch",
+            "dependency": null,
+            "host": "white-lion-login",
+            "job": "15626",
+            "name": "isc-s3-05-parent",
+            "state": "PENDING",
+            "submit_ns": 1796654642000000000,
+            "uid": 39200065,
+            "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-05-f2/s3-05"
+          },
+          "verdict": "unique",
+          "write_boot_ns": 1632384553575063
+        }
+      },
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-05-f2/s3-05"
+    }
+  ]
+}

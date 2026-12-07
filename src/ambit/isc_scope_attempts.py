@@ -130,7 +130,7 @@ def delivery_receipts(root: Path, key: str) -> list[dict]:
 def attempt_key(slot: str, attempt: int, namespace: str = "") -> str:
     if re.fullmatch(r"s(?:1|2b?|3|4)-0[1-5]", slot) is None or attempt not in (1, 2):
         raise ValueError("unrecognized fixed slot or attempt")
-    if namespace not in ("", "-f1"):
+    if namespace not in ("", "-f1", "-f2"):
         raise ValueError("unrecognized scenario release namespace")
     return slot + namespace + ("-r2" if attempt == 2 else "")
 

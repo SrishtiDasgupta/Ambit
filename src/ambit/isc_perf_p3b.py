@@ -28,9 +28,13 @@ def archive_bandwidth(segments: list[dict], elapsed_ns: int) -> dict:
                 end_to_end_bytes_per_second=total*1e9/elapsed_ns)
 
 
-def abba() -> list[str]:
+def abba(*, include_outside: bool = False) -> list[str]:
     arms = []
-    for order in (('default','full'), ('full','default'), ('default','full')):
+    orders = (('default','full'), ('full','default'), ('default','full'))
+    if include_outside:
+        orders = (('default', 'full', 'default-outside'), ('full', 'default-outside', 'default'),
+                  ('default-outside', 'default', 'full'))
+    for order in orders:
         for mode in order:
             arms.extend(('off', mode, mode, 'off'))
     return arms

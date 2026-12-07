@@ -25,11 +25,11 @@
     local: '{{ playbook_dir }}/../../temp/isc-scope/contain'
     smoke: '{{ playbook_dir }}/../../temp/isc-scope/smoke'
     sources: '{{ playbook_dir }}/../../src/ambit'
-    candidate: '{{ playbook_dir }}/../../temp/isc-scope/stage-f'
+    candidate: '{{ playbook_dir }}/../../temp/isc-scope/stage-f{{ "2" if "-f2" in slot else "" }}'
   tasks:
     - ansible.builtin.assert:
         that:
-          - slot is match('^(s2b?|s3)-0[1-5](-f1)?(-r2)?$')
+          - slot is match('^(s2b?|s3)-0[1-5](-f[12])?(-r2)?$')
           - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']
     - ansible.builtin.command:
         argv: [/usr/bin/mkdir, -m, '0755', '{{ work }}']
