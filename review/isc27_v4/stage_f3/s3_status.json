@@ -1,0 +1,258 @@
+{
+  "inputs_sha256": {
+    "review/isc27_v4/stage_f2/live_attempts/attempts.json": "f0d0290b9d97969e93e373acff5ffc077234933df364f562ff34a2661c693233",
+    "review/isc27_v4/stage_f2/runs.json": "41ad5337bcf73fc33f0ae10e8e5c4e1869c96fd9008d5e9a7c0a31e71edf1b26"
+  },
+  "rows": [
+    {
+      "archive_terminal_sha256": "dde0a9b8ece4c090e671f9b3507bd036bb417499ee7f5b731df96d0d34e6856e",
+      "channel": "filesystem",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_reservation_failures": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 5646,
+      "replay_status": "clean",
+      "slot": "s3-01",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "1a378bc5a52b5dfa72192fbd771be1d8b18404fecaf0f5560fca8a438ab2b60d",
+      "channel": "process",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "ring_reservation_failures": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 227,
+      "replay_status": "clean",
+      "slot": "s3-01",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "fa3922d01cc1a436650321a2baf10fa03a0e6a7542c36b4ee83e23584aaa1794",
+      "channel": "success",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "identity_read_failures": 0,
+        "ring_reservation_failures": 0,
+        "runtime_failures": 0,
+        "stdout_dropped": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 76,
+      "replay_status": "clean",
+      "slot": "s3-01",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "4b2be1cb51f87086eeca304f5a467962fb5d1fa24e62e4c81c9d20a2fa15a97e",
+      "channel": "filesystem",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_reservation_failures": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 6546,
+      "replay_status": "clean",
+      "slot": "s3-02",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "285504898d95b5cb4507edb02bf784d8a37b522e5658b8741663207f234e3889",
+      "channel": "process",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "ring_reservation_failures": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 272,
+      "replay_status": "clean",
+      "slot": "s3-02",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "40ccec50ce8b7e67d2acf35a86e6690e247f8794f009fc30772a48959b6a7b88",
+      "channel": "success",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "identity_read_failures": 0,
+        "ring_reservation_failures": 0,
+        "runtime_failures": 0,
+        "stdout_dropped": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 91,
+      "replay_status": "clean",
+      "slot": "s3-02",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "a9f43a7c66178082de99c59d0496952829e2d55d83b306641d261d2176f7ffde",
+      "channel": "filesystem",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_reservation_failures": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 5706,
+      "replay_status": "clean",
+      "slot": "s3-03",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "61f4cc60fa4a999db0d211ce63b52675658c88a108e2b2f8ab09388076e0814b",
+      "channel": "process",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "ring_reservation_failures": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 230,
+      "replay_status": "clean",
+      "slot": "s3-03",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "b813d8eaee2f68332a3bebaeea62609b487761fbbb8842fbc0a1e51e78ef74ee",
+      "channel": "success",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "identity_read_failures": 0,
+        "ring_reservation_failures": 0,
+        "runtime_failures": 0,
+        "stdout_dropped": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 77,
+      "replay_status": "clean",
+      "slot": "s3-03",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "08580e1b62ab602ea38a260d638fc73501558010ab47865e80d6cc0466818629",
+      "channel": "filesystem",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_reservation_failures": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 5766,
+      "replay_status": "clean",
+      "slot": "s3-04",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "78f38fb8e813c006e2ca4fe16228d311f31dad6b431f25694f120a161ab9ff97",
+      "channel": "process",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "ring_reservation_failures": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 233,
+      "replay_status": "clean",
+      "slot": "s3-04",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "058b376a7e2550cd966e9d7ebe3b6e95a0f25936d67da67a9883a93da307c1f3",
+      "channel": "success",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "identity_read_failures": 0,
+        "ring_reservation_failures": 0,
+        "runtime_failures": 0,
+        "stdout_dropped": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 78,
+      "replay_status": "clean",
+      "slot": "s3-04",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "0c5bedb137402594509b7f4ace21ae4574d108af02f1b918a2fa543fde8e73c7",
+      "channel": "filesystem",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "pending_misses": 0,
+        "pending_update_failures": 0,
+        "ring_reservation_failures": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 5826,
+      "replay_status": "clean",
+      "slot": "s3-05",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "d75ba09b3a68bc05051ee17a86694f913159a03bdd8ad3e1637a23dd98a9070d",
+      "channel": "process",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "ring_reservation_failures": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 236,
+      "replay_status": "clean",
+      "slot": "s3-05",
+      "terminal_status": "stopped"
+    },
+    {
+      "archive_terminal_sha256": "a007c3bb870d42d4434c40d5d676590091aad054f0d7a43244fafebdbcaa5f89",
+      "channel": "success",
+      "collector_exit": 0,
+      "host": "white-lion-login",
+      "loss_counters": {
+        "abi_records_rejected": 0,
+        "identity_read_failures": 0,
+        "ring_reservation_failures": 0,
+        "runtime_failures": 0,
+        "stdout_dropped": 0,
+        "userspace_write_failures": 0
+      },
+      "records": 79,
+      "replay_status": "clean",
+      "slot": "s3-05",
+      "terminal_status": "stopped"
+    }
+  ]
+}

@@ -187,3 +187,41 @@ def test_outside_scope_counts_native_events_separately_from_archive_metadata():
     assert outside_scope_event_counts(channels)["success"] == 1
     del channels["success"]["native_terminal"]["stdout_captured"]
     assert outside_scope_event_counts(channels)["success"] is None
+
+
+def test_isolated_default_channels_have_four_complete_abba_blocks():
+    from collections import Counter
+    from src.ambit.isc_perf_p3b import ISOLATED_CHANNELS, isolation_blocks
+
+    blocks = isolation_blocks()
+    assert Counter(channel for channel, _ in blocks) == dict.fromkeys(ISOLATED_CHANNELS, 4)
+    assert all(arms == ("off", channel, channel, "off") for channel, arms in blocks)
+
+
+def test_paired_block_keeps_the_two_different_off_baselines():
+    from src.ambit.isc_scope_f3_timing import paired_blocks
+
+    rows = [dict(host="node1", index=i, mode=mode, qualified=True, steal=None,
+                 operations={"pipe_read": {"median_ns": value}})
+            for i, (mode, value) in enumerate(zip(("off", "success", "success", "off"), (100, 220, 210, 180)))]
+    block, = paired_blocks(rows, ("pipe_read",))
+    assert block["pairs_ns"] == [120, 30]
+    assert block["delta_ns"] == 75
+    rows[3]["qualified"] = False
+    block, = paired_blocks(rows, ("pipe_read",))
+    assert block["delta_ns"] is None
+
+
+def test_isolated_closure_requires_clean_reader_for_the_selected_source():
+    from src.ambit.isc_perf_p3b_report import isolation_finalization
+
+    capture = dict(setup_ready=True, collector_failures=[], errors=[], budget_exceeded=False,
+                   collector_exit_codes={"success": 0}, stop_reason="requested",
+                   storage=dict(streams={"success": {}},
+                                recording_readers={"success": {"returncode": 0, "forced": False}}))
+    assert isolation_finalization(capture, {"success"}, native_sidecars_present=True) == {
+        "raw_sources_finalized": True, "capture_lifecycle_complete": True,
+    }
+    assert not isolation_finalization(capture, {"success"}, native_sidecars_present=False)["capture_lifecycle_complete"]
+    capture["storage"]["recording_readers"]["success"]["forced"] = True
+    assert not isolation_finalization(capture, {"success"}, native_sidecars_present=True)["capture_lifecycle_complete"]

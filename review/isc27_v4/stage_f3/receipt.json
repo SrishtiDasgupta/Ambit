@@ -1,0 +1,34 @@
+{
+  "baseline_release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
+  "complete_channel_blocks": 20,
+  "e1_dominance_gate": false,
+  "e2b_run": false,
+  "originally_incomplete_aggregate_flags": {
+    "network-connect": 8,
+    "network-dns": 8,
+    "process": 8,
+    "success": 8
+  },
+  "outputs_sha256": {
+    "baseline/p3b-reservation-release.json": "6f2301c6aefa2ad92e26514baebdeaf1a556b5665b2a3b79248dcc424d5e9a00",
+    "baseline/p3b-reservation-reserve.json": "1f777f4789310521585d094ad47dbb12a81cbe69937ff737655e00443457fd7b",
+    "baseline/p3b-stage-white-lion-node1.json": "1e647f2654bb98d90e745e53f9da8721e91526b5fa72181d1b4353c877c525c8",
+    "baseline/reservation-release.log.gz": "744ea53aa0683da45985b161a681ef672abb4f21fd0a8c4edf5b174a99b1290e",
+    "baseline/timings.json": "9f5fed06929d612c2fa6317eb811e30a945001644a2cd7dc98fd20d35e509afb",
+    "baseline/timings.md": "044d19c935f45cb026c716d3f1bf18d60eda0fb720a0f857f30d8707498045d6",
+    "baseline/white-lion-node1.tar.gz": "de23d8dcebe1833470df3ee8ce1c03a85c8b3cc4d9b2a2f2a2fc7ad4575958f6",
+    "design.md": "2193eabd2813e689db4af5ea9a32bb8080fd372871d94a0007674853dd599b92",
+    "p3b_paired.json": "f40b1d771c5074b4a756d61e2c05a192b0dc13413da76d9e7e61efe01459945c",
+    "p3b_paired.md": "c68afe90af9eaf22e391132abd347130831bf9cffbb3d4c510d546f0f3be03ac",
+    "s3_status.json": "5df59d9396b16cc054d4c1066d7df29b1d9ecf261549a1d3c3807c8137a8088e",
+    "s3_status.md": "c6e09e0796ed0542823030ac3433511c3773302a0c6de19b4968fa4ee54b80c4",
+    "summary.md": "a1d4709dbc1b550bdb4399fb5dad694f9598c8e8b9375059013e0ddb8d0c2bfa",
+    "test_triage.json": "df7d7750fac92bc5a144cf0f075306ed9df2052238654300a46056a6aed448c6",
+    "test_triage.md": "14df1cac8349ed00ea14a9df9a8cb0bb0c74586a3a3e4204c557fd3129eeb2d6",
+    "verification/focused-tests.log": "3e4a95ea0e146fe113a703cfed304855831540167fced3c5845bc835d394c569",
+    "verification/selector-clock-controls.log": "ca12bf5ea55b044bc10bb2aa85a86e00af21c4d9016b261b92fd477b542d30a9",
+    "verification/triage-tests.log.gz": "3b434daf17d219f6d9c6f33e8691c3a257f9d1d4419fc9a0922ac213360d60c2"
+  },
+  "prototype_built": false,
+  "qualified_arms": 80
+}

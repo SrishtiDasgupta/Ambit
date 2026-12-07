@@ -152,3 +152,14 @@ if __name__ == '__main__':
     else:
         print(json.dumps(install(Path(sys.argv[2]),json.loads(Path(sys.argv[3]).read_bytes()),
                                  accepted_shared=sys.argv[1]=='install-e')))
+
+
+ISOLATED_CHANNELS = ("process", "success", "filesystem", "network-connect", "network-dns")
+ISOLATION_FAMILIES = ("pipe", "local", "tcp", "open", "exec")
+
+
+def isolation_blocks() -> list[tuple[str, tuple[str, ...]]]:
+    """Rotate the five one-channel comparisons through four complete rounds."""
+    return [(channel, ("off", channel, channel, "off"))
+            for offset in range(4)
+            for channel in ISOLATED_CHANNELS[offset:] + ISOLATED_CHANNELS[:offset]]

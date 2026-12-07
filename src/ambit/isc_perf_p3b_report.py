@@ -7,7 +7,7 @@ import statistics
 import tarfile
 
 from .isc_perf_delivery_report import closure, diagnostic, enabled, pin, tails
-from .isc_perf_p3b import FOLLOWUP_FAMILIES, abba, steal
+from .isc_perf_p3b import FOLLOWUP_FAMILIES, ISOLATION_FAMILIES, abba, isolation_blocks, steal
 from .isc_perf_probe import MODES
 from .isc_perf_report import check_programs, collector_delta
 
@@ -49,9 +49,9 @@ def snapshot_issue(inventory: dict, baseline: list[dict], attached: dict) -> str
     return None
 
 
-def outside_scope_event_counts(channels: dict) -> dict[str, int | None]:
+def outside_scope_event_counts(channels: dict, selected: set[str] | None = None) -> dict[str, int | None]:
     counts = {}
-    for role in sorted(enabled("default")):
+    for role in sorted(enabled("default") if selected is None else selected):
         terminal = channels[role].get("native_terminal") or {}
         if role == "success":
             counters = (terminal.get("observations_written"), terminal.get("stdout_captured"))
@@ -61,9 +61,26 @@ def outside_scope_event_counts(channels: dict) -> dict[str, int | None]:
     return counts
 
 
+def isolation_finalization(capture: dict, selected: set[str], *, native_sidecars_present: bool) -> dict:
+    """Recheck the selected source without rewriting the capture's terminal."""
+    if len(selected) != 1:
+        raise ValueError("isolation finalization requires one enabled source")
+    storage = capture.get("storage") or {}
+    readers = storage.get("recording_readers") or {}
+    finalized = bool(native_sidecars_present and not storage.get("errors")
+                     and set(storage.get("streams", {})) == set(readers) == selected
+                     and all(row["returncode"] == 0 and not row["forced"] for row in readers.values()))
+    closed = bool(capture["setup_ready"] and finalized and not capture["collector_failures"]
+                  and not capture["errors"] and not capture["budget_exceeded"]
+                  and capture["collector_exit_codes"] == dict.fromkeys(selected, 0)
+                  and capture["stop_reason"] == "requested")
+    return dict(raw_sources_finalized=finalized, capture_lifecycle_complete=closed)
+
+
 def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
-               qualification_stdout: dict | None = None, *, include_outside: bool = False) -> list[dict]:
-    phase,placement,attempt = path.parent.name.split('-')
+               qualification_stdout: dict | None = None, *, include_outside: bool = False,
+               isolation: bool = False) -> list[dict]:
+    phase, placement, attempt = ("isolation", "shared", path.parent.name) if isolation else path.parent.name.split("-")
     rows = []
     with tarfile.open(path,'r:gz') as archive:
         files = {}
@@ -81,10 +98,15 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
         arm = json.loads(files[name])
         host = path.name.removesuffix('.tar.gz')
         mode,ring = arm['mode'],arm['ring_mib']
-        outside = mode == "default-outside"
-        profile_mode = "default" if outside else mode
+        outside = mode == "default-outside" or isolation
+        profile_mode = "default" if outside and mode != "off" else mode
         i = int(arm['arm'].split('-')[0])
-        if phase=='qual':
+        if isolation:
+            channel, block = isolation_blocks()[i // 4]
+            if arm["comparison_channel"] != channel or arm.get("scoped_runtime_sha256") != staged["scoped_runtime_sha256"]:
+                raise ValueError("the isolation assignment or scoped runtime differs")
+            expected = (block[i % 4], 128, None)
+        elif phase=='qual':
             expected = ('full',(64,128)[i],1000)
         elif phase=='rate':
             expected = (('default','full')[i//6 % 2],(64,128)[i//12],(1000,4000,16000,64000,256000,0)[i%6])
@@ -100,23 +122,31 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
         capture = arm.get('terminal',{})
         terminal = tails(arm.get('tails',{}))
         diagnostics = {}
-        for role in enabled(profile_mode):
+        selected = {mode} if isolation and mode != "off" else enabled(profile_mode)
+        for role in selected:
             native = item(f'capture/{role}/collector-terminal.json') or item(f'capture/{role}/terminal.json')
             if native:
                 terminal[role] = native
             diagnostics[role] = diagnostic(files.get(root+f'capture/{role}/collector.stderr',b'').decode(errors='replace'))
-        health = closure(profile_mode,capture,terminal,diagnostics)
+        closure_capture = capture
+        if isolation and selected and "filesystem" not in selected and capture:
+            role, = selected
+            native_sidecars = (bool(terminal.get(role)) if role in {"process", "success"} else
+                               bool(item(f"capture/{role}/terminal.json") and item(f"capture/{role}/context.jsonl")))
+            recomputed = isolation_finalization(capture, selected, native_sidecars_present=native_sidecars)
+            closure_capture = dict(capture, **recomputed)
+        health = closure(profile_mode,closure_capture,terminal,diagnostics,channels_expected=selected)
         inventory = item('programs.json',{})
         attached = check_programs(inventory,item('off-programs.json',[]))
-        channels_match = set(attached)==enabled(profile_mode)
+        channels_match = set(attached)==selected
         clean = (not arm.get('error') and arm['hook_before']==arm['hook_after']
                  and channels_match and bool(observed))
         if mode!='off':
-            clean = bool(clean and health['zero_loss'] and (capture.get('filesystem_output_health') or {}).get('clean')
+            clean = bool(clean and health['zero_loss'] and ("filesystem" not in selected or (capture.get('filesystem_output_health') or {}).get('clean'))
                          and all(d and d['storage_errno']==0 for d in diagnostics.values()))
         outside_scope = arm.get("outside_scope")
         if outside:
-            outside_events = outside_scope_event_counts(health["channels"])
+            outside_events = outside_scope_event_counts(health["channels"], selected)
             observed_path = (outside_scope or {}).get("observed_cgroup")
             workload = (outside_scope or {}).get("workload_cgroup")
             scope = arm.get("observed_cgroup") or {}
@@ -129,10 +159,11 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
         threads = arm.get('collector_threads', {})
         if channels_match and inventory:
             expected = list(range(arm['platform']['vcpus'])) if placement=='shared' else [arm['platform']['vcpus']-1]
-            if (set(threads)!=enabled(profile_mode) or any(not tasks or any(
+            if (set(threads)!=selected or any(not tasks or any(
                     thread['cpus']!=expected or thread['nice']!=(-5 if placement=='shared' else 0)
                     for thread in tasks.values()) for tasks in threads.values())):
                 raise ValueError('effective collector placement differs')
+        if "filesystem" in selected and channels_match and inventory:
             context = item('capture/filesystem/context.jsonl')['payload']
             provenance = item('capture/filesystem/runtime-provenance.json')['configuration']
             if (context['ring_buffer_capacity_bytes']!=ring<<20 or provenance['ring_capacity_bytes']!=ring<<20
@@ -161,6 +192,10 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
                    collectors=arm.get('collector_threads',{}),slurm=arm.get('slurm'),program_tags=attached,
                    preexisting_program_tags=sorted({p['tag'] for p in item('off-programs.json',[])}),
                    qualified=False, work_completed=not arm.get('error'), capture_clean=clean if mode!='off' else None)
+        if isolation:
+            row["comparison_channel"] = arm["comparison_channel"]
+            row["closure_flags"] = {name: dict(original=capture.get(name), audited=closure_capture.get(name))
+                                    for name in ("raw_sources_finalized", "capture_lifecycle_complete")}
         if phase in ('qual','rate'):
             bins = arm.get('bins',[])
             if arm.get('witness'):
@@ -172,7 +207,7 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
             ops = {}
             resources = {}
             hz = (ticks_by_boot or {}).get(arm['boot_id'])
-            families = FOLLOWUP_FAMILIES if phase=='followup' else MODES
+            families = {'followup': FOLLOWUP_FAMILIES, 'isolation': ISOLATION_FAMILIES}.get(phase, MODES)
             for family in families:
                 data = item(family+'.json',{})
                 if not data or data['rc']!=0:
@@ -183,7 +218,7 @@ def read_block(path: Path, staged: dict, ticks_by_boot: dict | None = None,
                 off_programs = item('off-programs.json', [])
                 attachment_issues = {side:reason for side in ('before','after') if
                                      (reason := snapshot_issue(data['bpf_'+side], off_programs, attached))}
-                live = (set(data['collector_before']) == set(data['collector_after']) == enabled(profile_mode)
+                live = (set(data['collector_before']) == set(data['collector_after']) == selected
                         and not attachment_issues)
                 before,after = data['collector_before'],data['collector_after']
                 elapsed = data['end_ns'] - data['start_ns']

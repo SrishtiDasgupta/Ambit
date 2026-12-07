@@ -1,0 +1,4 @@
+{
+    "action": "release",
+    "state": "ReservationName=ambit-scope-p3b-micro StartTime=2026-12-07T16:01:02 EndTime=2026-12-07T19:01:02 Duration=03:00:00 Nodes=white-lion-node1 NodeCnt=1 CoreCnt=8 Features=(null) PartitionName=(null) Flags=SPEC_NODES TRES=cpu=8 Users=user_srishti Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null) MaxStartDelay=(null)"
+}

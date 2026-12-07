@@ -44,8 +44,9 @@ def enabled(mode: str) -> set[str]:
     raise ValueError(f"unknown profile {mode}")
 
 
-def closure(mode: str, capture: dict, terminals: dict, diagnostics: dict) -> dict:
-    expected = enabled(mode)
+def closure(mode: str, capture: dict, terminals: dict, diagnostics: dict, *,
+            channels_expected: set[str] | None = None) -> dict:
+    expected = enabled(mode) if channels_expected is None else channels_expected
     storage = capture.get("storage") or {}
     streams = storage.get("streams", {})
     receipts = storage.get("archive_terminal_receipts", {})

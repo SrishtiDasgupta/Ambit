@@ -70,10 +70,11 @@ def open_witness(capture, workload, group_id, archive_elapsed_ns=None):
 
 
 def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_archive=False, poll100=False,
-            scoped=False):
+            scoped=False, isolated_channel=None):
     base = Path('/opt/ambit/slurm-observer')
-    outside = mode == "default-outside"
-    if outside and (not scoped or kind != "micro"):
+    isolation = kind == "isolation"
+    outside = mode == "default-outside" or isolation
+    if outside and (not scoped or kind not in ("micro", "isolation")):
         raise ValueError("outside-scope arms require scoped timing")
     profile_mode = "default" if outside else mode
     release = config['releases'][f"{ring}-{placement}-{'full' if mode=='off' else profile_mode}"]
@@ -85,6 +86,13 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
     from src.ambit.slurm_observer_capture import capture_channels, run_passive_node_capture
     manifest = verify_release(base/release)
     profile = manifest['capture_profile']
+    if isolation and mode != "off":
+        if isolated_channel not in design.ISOLATED_CHANNELS or mode != isolated_channel:
+            raise ValueError("invalid single-channel measurement")
+        from src.ambit import slurm_observer_capture
+        selection = f"f3-only-{isolated_channel}"
+        slurm_observer_capture._SELECTED_CHANNELS[selection] = (isolated_channel,)
+        profile = dict(profile, source_selection=selection)
     platform = config['platform']
     actual_cpu = next(s.split(':',1)[1].strip() for s in Path('/proc/cpuinfo').read_text().splitlines() if s.startswith('model name'))
     if (manifest['artifacts'] != config['artifacts'] or os.cpu_count()!=platform['vcpus'] or
@@ -93,7 +101,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
     if not p0.START <= time.time() < p0.STOP-180:
         raise TimeoutError('outside measurement window')
     host = platform['host']
-    timing = kind in ('micro', 'followup')
+    timing = kind in ('micro', 'followup', 'isolation')
     measure_hosts = ('white-lion-node1','white-lion-node2') if scoped else ('white-lion-node1','white-lion-login')
     if kind != 'qual' and host not in measure_hosts:
         raise ValueError('not a measurement host')
@@ -111,6 +119,8 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
                   boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
                   workload_sha256=design.digest(work/('bench' if timing else 'opens')),
                   inventory_sha256=design.digest(work/'inventory'))
+    if isolation:
+        report['comparison_channel'] = isolated_channel
     program = str(work/'inventory')
     child = None
     owns_group = False
@@ -251,6 +261,8 @@ def run(work, phase, placement, *, poll100=False, scoped=False, include_outside=
     (work/'results').mkdir()
     if phase=='qual':
         cells = [('full',ring,1000) for ring in (64,128)]
+    elif phase == 'isolation':
+        cells = [(mode, 128, None) for _, orders in design.isolation_blocks() for mode in orders]
     elif phase=='rate':
         cells = [(mode,ring,rate) for ring in (64,128) for mode in ('default','full')
                  for rate in (1000,4000,16000,64000,256000,0)]
@@ -267,8 +279,9 @@ def run(work, phase, placement, *, poll100=False, scoped=False, include_outside=
         if time.time() >= p0.STOP-180:
             break
         slug = f'{index:02d}-{mode}'
+        isolated_channel = design.isolation_blocks()[index // 4][0] if phase == "isolation" else None
         arm = run_arm(work,config,slug,mode,ring,placement,phase,rate,measure_archive=writer_grid,poll100=poll100,
-                      scoped=scoped)
+                      scoped=scoped, isolated_channel=isolated_channel)
         print(slug,arm.get('error','finished'),flush=True)
 
 
@@ -285,10 +298,11 @@ if __name__ == '__main__':
     if is_block:
         group,arm,cpus,program = sys.argv[3:7]
         kind = sys.argv[7] if len(sys.argv)>7 else 'micro'
-        if kind not in ('micro','followup'):
+        if kind not in ('micro','followup','isolation'):
             raise ValueError('unknown timing block')
         p0.block(work,Path(group),Path(arm),json.loads(cpus),program,work_deadline=p0.STOP-180,
-                 families=design.FOLLOWUP_FAMILIES if kind=='followup' else None)
+                 families={"followup": design.FOLLOWUP_FAMILIES,
+                           "isolation": design.ISOLATION_FAMILIES}.get(kind))
     else:
         flags = set(sys.argv[4:])
         if not flags <= {"poll100", "scoped", "include-outside"} or ("scoped" in flags and "poll100" not in flags):

@@ -4,16 +4,18 @@
   gather_facts: false
   become: true
   vars:
-    local: '{{ playbook_dir }}/../../temp/isc-scope/{{ "stage-f2" if (scope_stage_f2 | default(false) | bool) else ("stage-f" if (scope_stage_f | default(false) | bool) else "contain") }}'
+    isolation: '{{ scope_p3b_isolation | default(false) | bool }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/{{ "stage-f3" if isolation else ("stage-f2" if (scope_stage_f2 | default(false) | bool) else ("stage-f" if (scope_stage_f | default(false) | bool) else "contain")) }}'
   tasks:
     - ansible.builtin.assert:
         that:
-          - ansible_limit.split(':') | sort == ['white-lion-login','white-lion-node1','white-lion-node2']
+          - ansible_limit.split(':') | sort == (['white-lion-login','white-lion-node1'] if isolation else ['white-lion-login','white-lion-node1','white-lion-node2'])
           - scope_p3b_reservation in ['reserve','release']
       tags: [reservation]
     - ansible.builtin.command:
         argv: [/usr/bin/scontrol, create, reservation, ReservationName=ambit-scope-p3b-micro,
-               'Nodes=white-lion-node1,white-lion-node2', Users=user_srishti, StartTime=now, Duration=120]
+               '{{ "Nodes=white-lion-node1" if isolation else "Nodes=white-lion-node1,white-lion-node2" }}',
+               Users=user_srishti, StartTime=now, '{{ "Duration=180" if isolation else "Duration=120" }}']
       when: scope_p3b_reservation == 'reserve'
       tags: [reservation]
     - ansible.builtin.command:
@@ -39,12 +41,14 @@
   gather_facts: false
   any_errors_fatal: true
   vars:
-    work: '{{ "/tmp/ambit-transitive-f2-p3b" if (scope_stage_f2 | default(false) | bool) else ("/tmp/ambit-transitive-f1-p3b" if (scope_stage_f | default(false) | bool) else "/tmp/ambit-scope-p3b-micro-01") }}'
-    local: '{{ playbook_dir }}/../../temp/isc-scope/{{ "stage-f2" if (scope_stage_f2 | default(false) | bool) else ("stage-f" if (scope_stage_f | default(false) | bool) else "contain") }}'
+    work: '{{ "/tmp/ambit-f3-isolation-" + (scope_p3b_variant | default("baseline")) if isolation else ("/tmp/ambit-transitive-f2-p3b" if (scope_stage_f2 | default(false) | bool) else ("/tmp/ambit-transitive-f1-p3b" if (scope_stage_f | default(false) | bool) else "/tmp/ambit-scope-p3b-micro-01")) }}'
+    isolation: '{{ scope_p3b_isolation | default(false) | bool }}'
+    local: '{{ playbook_dir }}/../../temp/isc-scope/{{ "stage-f3" if isolation else ("stage-f2" if (scope_stage_f2 | default(false) | bool) else ("stage-f" if (scope_stage_f | default(false) | bool) else "contain")) }}'
   tasks:
     - ansible.builtin.assert:
         that:
-          - ansible_play_hosts_all | sort == ['white-lion-node1','white-lion-node2']
+          - ansible_play_hosts_all | sort == (['white-lion-node1'] if isolation else ['white-lion-node1','white-lion-node2'])
+          - (scope_p3b_variant | default('baseline')) in ['baseline','prototype']
           - scope_p3b_end | int > scope_p3b_start | int
       tags: [micro]
     - ansible.builtin.command:
@@ -73,12 +77,12 @@
         /usr/bin/cc -std=gnu11 -O2 -Wall -Wextra -Werror isc_perf_bpf.c -o inventory -lbpf
         /usr/bin/cc -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared isc_poll100.c -o poll100.so -ldl -lbpf
         touch p3b-present
-        /usr/bin/python3.10 -I -S -B isc_perf_p3b_live.py '{{ work }}' micro shared poll100 scoped {{ "include-outside" if scope_stage_f2 | default(false) | bool else "" }}
+        /usr/bin/python3.10 -I -S -B isc_perf_p3b_live.py '{{ work }}' {{ "isolation" if isolation else "micro" }} shared poll100 scoped {{ "include-outside" if scope_stage_f2 | default(false) | bool else "" }}
       args:
         chdir: '{{ work }}'
       register: run
       failed_when: false
-      async: 6900
+      async: '{{ 10650 if isolation else 6900 }}'
       poll: 6
       tags: [micro]
     - ansible.builtin.command:
@@ -89,7 +93,7 @@
       tags: [micro]
     - ansible.builtin.fetch:
         src: '{{ work }}/export.tar.gz'
-        dest: '{{ local }}/micro-shared-scope01/{{ inventory_hostname }}.tar.gz'
+        dest: '{{ local }}/{{ scope_p3b_variant | default("baseline") if isolation else "micro-shared-scope01" }}/{{ inventory_hostname }}.tar.gz'
         flat: true
       tags: [micro]
     - ansible.builtin.assert:

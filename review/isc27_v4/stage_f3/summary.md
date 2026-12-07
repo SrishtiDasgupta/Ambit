@@ -1,0 +1,11 @@
+# Stage F3 outside-scope cost
+
+Node1 completed 80 arms, with four complete OFF/ON/ON/OFF blocks for each DEFAULT channel in isolation. Every ON arm attached exactly its frozen Stage F2 channel programs. The workload ran outside the admitted cgroup. The selected sources recorded zero operational events and all selected streams closed. [Paired block results and ranges](baseline/timings.md) · [Arm and source evidence](baseline/timings.json)
+
+E1 did not meet the dominance criterion. The median paired block deltas for E1 were **+119.25 ns for pipe reads** and **+137.75 ns for file reads**. Network-connect measured **+120.75 ns** and **+155.25 ns**, respectively. Every isolated channel had positive median deltas on both reads, even process lifecycle, which has no syscall-entry attachment. E1's four block estimates ranged from −15 to +190 ns for pipe reads and −14 to +208.5 ns for file reads. The slow and fast timing bands seen in OFF remain visible in the paired data. The experiment establishes residual outside-scope timing differences across channels. It does not isolate E1's raw syscall hook as the dominant cause. The prototype gate stayed closed, and E2b remains on hold.
+
+The frozen collector's aggregate finalization flags were false on 32 arms that deliberately omitted filesystem. The continuous-session check unconditionally expected filesystem sidecars. Independent replay checked the selected readers, collector exits, native terminals, archive receipts and zero loss counters. The report retains the original flags beside the audited closure. The laboratory release and its records retain their original bytes.
+
+The earlier Stage F and F2 P3b results are available as paired block deltas on both nodes. Node2's lower pooled OFF medians reflect the larger share of fast OFF arms after adding DEFAULT-outside blocks. The physical cause of the two timing bands remains unresolved. [P3b reanalysis](p3b_paired.md)
+
+All 15 S3 `stopped` statuses were clean shutdowns with zero reported loss and retained archive terminals. The 35 suite failures triaged as 28 environment-dependent cases and seven obsolete selector-clock fixtures. All seven passed with the existing observation-time argument set inside the original validity window. [S3 status audit](s3_status.md) · [One-line test triage](test_triage.md)

@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## Stage F3 outside-scope channel costs
+
+The 80 node1 arms isolated the five DEFAULT channels on the frozen Stage F2 release. E1 did not meet the paired-block dominance criterion for the read overhead. The selected-source archive audit verified closure even where the aggregate capture flag expected a disabled filesystem source. E2b remains on hold. [Stage F3 results](../../review/isc27_v4/stage_f3/summary.md)
+
 ## Stage F2 removes the S3 dependency pause
 
 The three-job canary exercised both scheduler-cleared continuation edges. Its first continuation came from rank 0 inside Apptainer. Stage F2 retains the fixed outcome table and checks out-of-scope DEFAULT cost on node1 and node2 before freezing the prepared E2b and Hermes designs. [Stage F2 evidence and decisions](../../review/isc27_v4/stage_f2/summary.md)
