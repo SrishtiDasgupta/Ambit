@@ -12,6 +12,7 @@ import pytest
 from tests.ambit.test_network_socket_endpoint_replacement import SENSOR, function
 
 
+@pytest.mark.environment_dependent
 def test_accept_without_address_is_retained_and_requires_actual_accepted_socket(tmp_path):
     compiler = shutil.which("cc")
     if compiler is None:

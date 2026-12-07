@@ -21,6 +21,7 @@ spec.loader.exec_module(diagnostic)
 
 @pytest.mark.skipif(not hasattr(os, 'fork'), reason='POSIX fork fixture')
 @pytest.mark.parametrize('case', diagnostic.CASES)
+@pytest.mark.environment_dependent
 def test_actual_fixture_preserves_failed_send_and_blocked_read_continuation(case):
     pipe_read, pipe_write = os.pipe()
     witness_read, witness_write = os.pipe()

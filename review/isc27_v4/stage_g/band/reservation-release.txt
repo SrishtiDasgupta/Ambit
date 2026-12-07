@@ -1,0 +1,1 @@
+ReservationName=ambit-stage-g-band StartTime=2026-12-07T18:54:14 EndTime=2026-12-07T21:24:14 Duration=02:30:00 Nodes=white-lion-node1 NodeCnt=1 CoreCnt=8 Features=(null) PartitionName=(null) Flags=SPEC_NODES TRES=cpu=8 Users=user_srishti Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null) MaxStartDelay=(null)

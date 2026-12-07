@@ -47,6 +47,7 @@ def diagnostic(tmp_path):
     return compile_header(tmp_path, header)
 
 
+@pytest.mark.environment_dependent
 def test_deployment_ansible_environment_renders_a_compilable_header(tmp_path):
     # Plain Jinja does not reproduce Ansible's default escape_backslashes=True.
     # Exercise the actual wrapper environment when installed, without inventory,

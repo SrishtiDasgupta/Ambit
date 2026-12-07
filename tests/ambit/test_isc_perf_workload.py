@@ -6,6 +6,7 @@ import subprocess
 import pytest
 
 
+@pytest.mark.environment_dependent
 def test_native_benchmark_executes_and_counts_each_operation(tmp_path):
     compiler = shutil.which("cc")
     if not compiler:

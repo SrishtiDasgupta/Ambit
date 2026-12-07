@@ -137,6 +137,7 @@ def test_qualification_imports_from_complete_archive(tmp_path):
     assert '--manifest-sha256' in result.stdout
 
 
+@pytest.mark.environment_dependent
 def test_actual_ansible_configuration_render_is_canonical_not_literal_backslash_n():
     import yaml
     play = yaml.safe_load((Path(__file__).resolve().parents[2]/'deploy/ansible/network_disconnect_qualification_v01.yml').read_text())[0]

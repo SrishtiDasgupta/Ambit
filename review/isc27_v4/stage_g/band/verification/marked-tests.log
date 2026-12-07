@@ -1,0 +1,41 @@
+tests/ambit/test_delivery_batch_c.py::test_rate_driver_counts_completed_pairs_in_each_interval
+tests/ambit/test_isc_perf_workload.py::test_native_benchmark_executes_and_counts_each_operation
+tests/ambit/test_network_disconnect_diagnostic.py::test_deployment_ansible_environment_renders_a_compilable_header
+tests/ambit/test_network_disconnect_qualification.py::test_actual_ansible_configuration_render_is_canonical_not_literal_backslash_n
+tests/ambit/test_network_remaining_diagnostic.py::test_actual_fixture_preserves_failed_send_and_blocked_read_continuation[blocked-pipe-read]
+tests/ambit/test_network_remaining_diagnostic.py::test_actual_fixture_preserves_failed_send_and_blocked_read_continuation[blocked-socket-read]
+tests/ambit/test_network_remaining_diagnostic.py::test_actual_fixture_preserves_failed_send_and_blocked_read_continuation[unconnected-send]
+tests/ambit/test_network_socket_accept_optional_address.py::test_accept_without_address_is_retained_and_requires_actual_accepted_socket
+tests/ambit/test_network_socket_relative_path.py::test_real_relative_unix_connection_is_accepted_by_native_validator[transfer]
+tests/ambit/test_network_socket_relative_path.py::test_real_relative_unix_connection_is_accepted_by_native_validator[shutdown]
+tests/ambit/test_network_socket_subtree_qualification.py::test_descriptor_workload_performs_real_io_without_native_capture_claim
+tests/ambit/test_observation_first_capture.py::test_live_transport_does_not_wait_for_receiver_acknowledgement
+tests/ambit/test_phase0_repository_coherence.py::test_active_ambit_markdown_links_resolve
+tests/ambit/test_production_network_qualification_service.py::test_service_owns_one_exact_dns_exchange_and_tcp_accept
+tests/ambit/test_production_network_qualification_service.py::test_service_rejects_an_unexpected_dns_query
+tests/ambit/test_production_network_qualification_service.py::test_service_rejects_tcp_payload_bytes
+tests/ambit/test_production_network_qualification_service.py::test_service_timeout_fails_closed_and_abort_is_idempotent
+tests/ambit/test_slurm_observer_dns_controls.py::test_real_dns_control_exchanges_packets_without_any_observer
+tests/ambit/test_slurm_observer_hook.py::test_saturated_observer_does_not_deny_any_callback
+tests/ambit/test_slurm_observer_network_controls.py::test_staged_worker_is_readable_under_the_actual_private_driver_umask
+tests/ambit/test_slurm_observer_network_controls.py::test_real_independent_background_traffic_keeps_its_first_resource_ports_reserved
+tests/ambit/test_slurm_observer_network_controls.py::test_complete_real_worker_output_reaches_rank_validation
+tests/ambit/test_slurm_observer_network_controls.py::test_real_worker_exercises_tcp_udp_and_finishes_without_observer
+tests/ambit/test_slurm_observer_network_controls.py::test_calibration_connect_is_blocking_at_the_actual_socket_call
+tests/ambit/test_slurm_observer_network_failure.py::test_real_fault_work_generates_activity_and_child_execs_without_any_observer
+tests/ambit/test_slurm_observer_notice.py::test_one_exact_notice_is_queued_without_waiting_for_reader
+tests/ambit/test_slurm_observer_notice.py::test_full_receiver_queue_does_not_hold_or_fail_work
+tests/ambit/test_slurm_observer_notice.py::test_oversized_notice_is_not_truncated_or_sent
+
+=============================== warnings summary ===============================
+tests/ambit/test_noaa_oisst_workflow.py:14
+  /Users/di54nuv/CodeBase/Container_Vulner/tests/ambit/test_noaa_oisst_workflow.py:14: PytestDeprecationWarning: 
+  Module 'numpy' was found, but when imported by pytest it raised:
+      ImportError('Error importing numpy: you should not try to import numpy from\n        its source directory; please exit the numpy source tree, and relaunch\n        your python interpreter from there.')
+  In pytest 9.1 this warning will become an error by default.
+  You can fix the underlying problem, or alternatively overwrite this behavior and silence this warning by passing exc_type=ImportError explicitly.
+  See https://docs.pytest.org/en/stable/deprecations.html#pytest-importorskip-default-behavior-regarding-importerror
+    np = pytest.importorskip("numpy")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+28/7507 tests collected (7479 deselected) in 1.63s

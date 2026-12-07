@@ -1,0 +1,13 @@
+............................                                             [100%]
+=============================== warnings summary ===============================
+tests/ambit/test_noaa_oisst_workflow.py:14
+  /Users/di54nuv/CodeBase/Container_Vulner/tests/ambit/test_noaa_oisst_workflow.py:14: PytestDeprecationWarning: 
+  Module 'numpy' was found, but when imported by pytest it raised:
+      ImportError('Error importing numpy: you should not try to import numpy from\n        its source directory; please exit the numpy source tree, and relaunch\n        your python interpreter from there.')
+  In pytest 9.1 this warning will become an error by default.
+  You can fix the underlying problem, or alternatively overwrite this behavior and silence this warning by passing exc_type=ImportError explicitly.
+  See https://docs.pytest.org/en/stable/deprecations.html#pytest-importorskip-default-behavior-regarding-importerror
+    np = pytest.importorskip("numpy")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+28 passed, 1 skipped, 7479 deselected, 1 warning in 17.21s

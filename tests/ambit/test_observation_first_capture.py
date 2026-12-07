@@ -122,6 +122,7 @@ def test_broken_diagnostic_output_does_not_hide_action_result(monkeypatch):
     assert controller.observation_delivery['failures'] == 2
 
 
+@pytest.mark.environment_dependent
 def test_live_transport_does_not_wait_for_receiver_acknowledgement(monkeypatch):
     import src.ambit.controller_capture_transport as module
     # Short socket path works on both macOS and Linux. This receiver deliberately

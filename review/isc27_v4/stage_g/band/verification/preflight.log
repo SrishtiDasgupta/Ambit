@@ -1,0 +1,43 @@
+
+PLAY [white-lion-node1] ********************************************************
+
+TASK [ansible.builtin.shell] ***************************************************
+Monday 07 December 2026  19:49:49 +0100 (0:00:00.006)       0:00:00.006 ******* 
+ok: [white-lion-node1]
+
+TASK [ansible.builtin.debug] ***************************************************
+Monday 07 December 2026  19:49:53 +0100 (0:00:03.856)       0:00:03.863 ******* 
+ok: [white-lion-node1] => {
+    "check.stdout_lines": [
+        "5.15.0-204-generic",
+        "NodeName=white-lion-node1 Arch=x86_64 CoresPerSocket=1  CPUAlloc=0 CPUEfctv=8 CPUTot=8 CPULoad=0.00 AvailableFeatures=(null) ActiveFeatures=(null) Gres=(null) NodeAddr=white-lion-node1 NodeHostName=white-lion-node1 Version=25.05.3 OS=Linux 5.15.0-204-generic #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026  RealMemory=99500 AllocMem=0 FreeMem=34103 Sockets=8 Boards=1 MemSpecLimit=2048 State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A Partitions=batch  BootTime=2026-12-05T12:12:19 SlurmdStartTime=2026-12-07T17:53:31 LastBusyTime=2026-12-07T17:53:31 ResumeAfterTime=None CfgTRES=cpu=8,mem=99500M,billing=8 AllocTRES= CurrentWatts=0 AveWatts=0",
+        "-rwxr-xr-x 1 root root 22048 Dec  7 16:01 /tmp/ambit-f3-isolation-baseline/bench",
+        "-rwxr-xr-x 1 root root 16944 Dec  7 16:01 /tmp/ambit-f3-isolation-baseline/inventory",
+        "perf version 5.15.224",
+        "{\"operation\":\"pipe_write\",\"iterations\":100000,\"warmup\":1000,\"q25_ns\":429,\"median_ns\":434,\"q75_ns\":440,\"maximum_ns\":50813}",
+        "{\"operation\":\"pipe_read\",\"iterations\":100000,\"warmup\":1000,\"q25_ns\":450,\"median_ns\":454,\"q75_ns\":458,\"maximum_ns\":294058}",
+        "294854863;;cycles;180587351;100.00;1.973;GHz",
+        "444612505;;instructions;180587351;100.00;1.51;insn per cycle",
+        "149.44;msec;task-clock;149442241;100.00;0.817;CPUs utilized",
+        "2;;context-switches;149442241;100.00;13.383;/sec",
+        "50455;;cache-misses;180587351;100.00;;",
+        "132784734;;dTLB-loads;180587351;100.00;888.535;M/sec",
+        "5540;;dTLB-load-misses;180587351;100.00;0.00;of all dTLB cache accesses",
+        "<not supported>;;iTLB-loads;0;100.00;;",
+        "201160;;iTLB-load-misses;180587351;100.00;;",
+        "333691636;;ref-cycles;180587351;100.00;2.233;G/sec",
+        "/sys/bus/event_source/devices/cpu",
+        "/sys/devices/cpu",
+        "0.5.0"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+white-lion-node1           : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 07 December 2026  19:49:53 +0100 (0:00:00.021)       0:00:03.885 ******* 
+=============================================================================== 
+ansible.builtin.shell --------------------------------------------------- 3.86s
+ansible.builtin.debug --------------------------------------------------- 0.02s

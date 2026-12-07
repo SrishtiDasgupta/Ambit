@@ -84,6 +84,7 @@ def test_delivery_schedule_uses_identical_profile_population_in_inverse_order():
         ("white-lion-node4", "default"), ("white-lion-node4", "full"), ("white-lion-node4", "off")]
 
 
+@pytest.mark.environment_dependent
 def test_rate_driver_counts_completed_pairs_in_each_interval(tmp_path):
     import json
     cc = shutil.which("cc")

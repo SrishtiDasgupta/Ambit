@@ -1,0 +1,35 @@
+{
+  "band_counts": {
+    "fast": 0,
+    "intermediate": 0,
+    "slow": 5078,
+    "unavailable": 0
+  },
+  "baseline_release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
+  "diagnosis": "inconclusive",
+  "e2b_run": false,
+  "elapsed_seconds": 7200.002758394985,
+  "outputs_sha256": {
+    "design.md": "808ca7374da00de4828aeb5d77ec80d70efa0aa56abbc5f62d56c4421dd33479",
+    "diagnostic-inputs.tar.gz": "08c9910920c393097de5ca7ab68090b9c9e17dbc7b32a760e9200088420498be",
+    "e2b-review-addendum.md": "9de994694a73a6bcb15c8e7bccf84378e894cd1b53ef0f7311d44616dd6c1437",
+    "evidence.tar.gz": "4fe78c6da45e5057755b2ff8b800b43529cc8682806225936ebbe77328ee3071",
+    "measurements.json": "cee5730be9b69ca46e451b131a9254f1e5a4d62e63fdeaf8e2696b16583a216c",
+    "measurements.md": "128a4d27dbe7b73f7e5a576543210a2539b823ba577a3248031393ca4f155fd7",
+    "reservation-release.txt": "7a69ea6ac49cfaaf009e55f8bedac818f5422f30fb7e6248ad2b704954f53ffa",
+    "reservation-reserve.txt": "7a69ea6ac49cfaaf009e55f8bedac818f5422f30fb7e6248ad2b704954f53ffa",
+    "summary.md": "65f61c9b385544435c40470049fda162b2f6d5db8e2d2bf1b1e56b120a218b2a",
+    "test-verification.json": "bd4d1f97ce7eb9914b0663b45aa339c59b5bf0bdab6669dc5b4cbafe512427da",
+    "test-verification.md": "92758eb84daf0f938d6e26e0fe7c5a2e22fc2c7e1daab4d2f1f8f9afd5bb26d5",
+    "verification/build-attempt-01.json": "1f699b0e405d842f410ff74c0c524d8c5621170c81ded61d95d221b3dc431673",
+    "verification/clock-tests.log": "c94889ed3247c770ecfdebc6d5df27266486056a5d1d18c2a77f5fbe9959271a",
+    "verification/environment-tests.log": "acfd79ed3c6122b7fecfb11391e38a10e93c1e47f542b0ff422833c19c67b1ae",
+    "verification/execution.json": "7e7c7f56a16d9ba2e15807f1a1fb567ae7087c24a7caf4e336d0de5e5f2c6b4a",
+    "verification/marked-tests.log": "ce186bba484b6f1a417fe548d33da03162de5524effa75e85a0e84facd5fc4c7",
+    "verification/measurement-ansible.log.gz": "dda0f79047ed590402cd132d127cc553c961d8e71787eea522d5a7f4b7b4965c",
+    "verification/portable-suite.log": "9bf75a212f3c914a3b6a9a5bc308f7a08b9a50838acb50de52a338e1c13c4636",
+    "verification/preflight.log": "8513b23d3b985dac768345d97f4f299c34c033ccffc17be59be70d3ce3012d04",
+    "verification/reservation-release.log.gz": "b613fb891f5f279e7fe5c040ef02e744e72e9592a3e349829029df6bb5183e0e"
+  },
+  "runtime_changed": false
+}

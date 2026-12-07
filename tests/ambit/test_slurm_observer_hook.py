@@ -195,6 +195,7 @@ def test_hook_emits_only_notices_for_the_slurm_context(recording_hook_caller, tm
     assert [item['notice_sequence'] for item in notices] == [1, 2, 3, 4, 5]
 
 
+@pytest.mark.environment_dependent
 def test_saturated_observer_does_not_deny_any_callback(hook_caller, endpoint, tmp_path):
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as receiver:
         receiver.bind(endpoint)

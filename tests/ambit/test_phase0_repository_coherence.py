@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs" / "ambit"
@@ -58,6 +60,7 @@ def test_phase_zero_decisions_are_explicit() -> None:
     assert "Recovery is observation before mutation" in foundation
 
 
+@pytest.mark.environment_dependent
 def test_active_ambit_markdown_links_resolve() -> None:
     link_pattern = re.compile(r"\[[^]]*\]\(([^)]+)\)")
     missing: list[str] = []

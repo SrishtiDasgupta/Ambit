@@ -1,0 +1,19 @@
+{
+    "ansible_job_id": "j524004321754.48798",
+    "changed": true,
+    "cmd": "set -eu\ncc -std=gnu11 -O2 -Wall -Wextra -Werror noop.c -o noop -lbpf\ncc -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared collector.c -o collector.so -ldl -lbpf\n/usr/bin/python3.10 -I -S -B diagnose.py\n",
+    "delta": "2:00:03.125288",
+    "end": "2026-12-07 20:54:35.293656",
+    "failed": false,
+    "failed_when_result": false,
+    "finished": true,
+    "msg": "",
+    "rc": 0,
+    "results_file": "/root/.ansible_async/j524004321754.48798",
+    "start": "2026-12-07 18:54:32.168368",
+    "started": true,
+    "stderr": "",
+    "stderr_lines": [],
+    "stdout": "",
+    "stdout_lines": []
+}

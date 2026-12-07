@@ -47,6 +47,7 @@ def test_pathname_endpoint_cannot_hide_embedded_nul(path):
 
 
 @pytest.mark.parametrize('mode', ['transfer','shutdown'])
+@pytest.mark.environment_dependent
 def test_real_relative_unix_connection_is_accepted_by_native_validator(tmp_path, mode):
     compiler = shutil.which('cc')
     if compiler is None:

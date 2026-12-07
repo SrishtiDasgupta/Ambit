@@ -32,6 +32,9 @@ from src.ambit.schemas.network_sensor_records import (
 )
 
 
+PLAN_OBSERVATION_TIME = datetime(2026, 10, 4, tzinfo=timezone.utc)
+
+
 def plan(*, run_id: str = "lammps-run-001") -> ProductionNativeRunPlan:
     created = datetime(2026, 10, 1, 12, 0, tzinfo=timezone.utc)
     return ProductionNativeRunPlan(
@@ -110,6 +113,7 @@ def test_refuses_changed_plan_or_unknown_attempt(tmp_path: Path) -> None:
         store.register(replace(plan(), task_contract_sha256="b" * 64))
     with pytest.raises(ProductionNativeRunRegistryError, match="attempt"):
         store.bind(
+            observed_at_utc=PLAN_OBSERVATION_TIME,
             run_id="lammps-run-001",
             attempt_ordinal=3,
             cluster_name="white-lion",
@@ -140,6 +144,7 @@ def test_binds_selector_once_to_scheduler_identity_and_exact_shape(tmp_path: Pat
         expected_task_count=4,
     )
     binding_arguments = {
+        "observed_at_utc": PLAN_OBSERVATION_TIME,
         "run_id": expected.run_id,
         "attempt_ordinal": expected.attempt_ordinal,
         "cluster_name": expected.cluster_name,
@@ -178,6 +183,7 @@ def test_v02_binding_preserves_exact_scheduler_node_address_map(
     )
 
     value = store.bind(
+        observed_at_utc=PLAN_OBSERVATION_TIME,
         run_id="lammps-run-001",
         attempt_ordinal=1,
         cluster_name="white-lion",
@@ -194,6 +200,7 @@ def test_v02_binding_preserves_exact_scheduler_node_address_map(
     assert value.allocated_node_addresses == addresses
     assert decode_production_native_run_binding(payload) == value
     assert store.bind(
+        observed_at_utc=PLAN_OBSERVATION_TIME,
         run_id="lammps-run-001",
         attempt_ordinal=1,
         cluster_name="white-lion",
@@ -261,6 +268,7 @@ def test_v03_binding_preserves_scheduler_selectors_and_resolver_identity(
     )
 
     value = store.bind(
+        observed_at_utc=PLAN_OBSERVATION_TIME,
         run_id="lammps-run-001",
         attempt_ordinal=1,
         cluster_name="white-lion",
@@ -326,6 +334,7 @@ def test_binds_only_consecutive_preregistered_steps_in_one_job(tmp_path: Path) -
     store = registry(tmp_path)
     store.register(plan())
     common = {
+        "observed_at_utc": PLAN_OBSERVATION_TIME,
         "run_id": "lammps-run-001",
         "attempt_ordinal": 1,
         "cluster_name": "white-lion",
@@ -357,6 +366,7 @@ def test_refuses_a_nonconsecutive_first_workload_step(tmp_path: Path) -> None:
 
     with pytest.raises(ProductionNativeRunRegistryError, match="step sequence"):
         store.bind(
+            observed_at_utc=PLAN_OBSERVATION_TIME,
             run_id="lammps-run-001",
             attempt_ordinal=1,
             cluster_name="white-lion",
@@ -499,6 +509,7 @@ def test_refuses_shape_uid_and_job_identity_reuse(tmp_path: Path) -> None:
     store = registry(tmp_path)
     store.register(plan())
     common = {
+        "observed_at_utc": PLAN_OBSERVATION_TIME,
         "cluster_name": "white-lion",
         "job_id": 14381,
         "step_number": 0,

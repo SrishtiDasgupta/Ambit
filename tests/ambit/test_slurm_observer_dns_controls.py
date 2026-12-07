@@ -73,6 +73,7 @@ def test_empty_or_failed_dns_source_cannot_establish_active_coverage():
                 unrelated_subject=subject(2002),unrelated_witnesses=[witness(2002)])
 
 
+@pytest.mark.environment_dependent
 def test_real_dns_control_exchanges_packets_without_any_observer(tmp_path):
     worker=tmp_path/'dns-worker.py'
     controls.stage_dns_worker(worker)

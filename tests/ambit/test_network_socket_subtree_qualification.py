@@ -80,6 +80,7 @@ def test_descriptor_io_cannot_pass_with_missing_duplicate_or_non_socket_records(
         assess_descriptor_io(tuple(events), probes)
 
 
+@pytest.mark.environment_dependent
 def test_descriptor_workload_performs_real_io_without_native_capture_claim():
     from src.ambit.network_socket_subtree_qualification import _workload
     _workload()

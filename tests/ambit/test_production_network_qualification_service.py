@@ -11,6 +11,7 @@ from src.ambit.production_network_qualification_service import (
 )
 
 
+@pytest.mark.environment_dependent
 def test_service_owns_one_exact_dns_exchange_and_tcp_accept() -> None:
     service = start_production_network_qualification_service(timeout_seconds=2)
 
@@ -44,6 +45,7 @@ def test_service_owns_one_exact_dns_exchange_and_tcp_accept() -> None:
     )
 
 
+@pytest.mark.environment_dependent
 def test_service_rejects_an_unexpected_dns_query() -> None:
     service = start_production_network_qualification_service(timeout_seconds=2)
 
@@ -63,6 +65,7 @@ def test_service_rejects_an_unexpected_dns_query() -> None:
     service.abort()
 
 
+@pytest.mark.environment_dependent
 def test_service_rejects_tcp_payload_bytes() -> None:
     service = start_production_network_qualification_service(timeout_seconds=2)
 
@@ -80,6 +83,7 @@ def test_service_rejects_tcp_payload_bytes() -> None:
     service.abort()
 
 
+@pytest.mark.environment_dependent
 def test_service_timeout_fails_closed_and_abort_is_idempotent() -> None:
     service = start_production_network_qualification_service(timeout_seconds=0.05)
 

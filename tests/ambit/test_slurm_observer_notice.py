@@ -78,6 +78,7 @@ def test_actual_work_finishes_without_receiver_or_acknowledgement(notice_caller,
     assert status == 1 and diagnostic_errno == errno.ENOENT
 
 
+@pytest.mark.environment_dependent
 def test_one_exact_notice_is_queued_without_waiting_for_reader(notice_caller, endpoint, tmp_path):
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as receiver:
         receiver.bind(endpoint)
@@ -90,6 +91,7 @@ def test_one_exact_notice_is_queued_without_waiting_for_reader(notice_caller, en
             receiver.recv(65536)  # No hidden retry/duplicate.
 
 
+@pytest.mark.environment_dependent
 def test_full_receiver_queue_does_not_hold_or_fail_work(notice_caller, endpoint, tmp_path):
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as receiver:
         receiver.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
@@ -132,6 +134,7 @@ def test_full_receiver_queue_does_not_hold_or_fail_work(notice_caller, endpoint,
         assert receiver.recv(65536) == payload
 
 
+@pytest.mark.environment_dependent
 def test_oversized_notice_is_not_truncated_or_sent(notice_caller, endpoint, tmp_path):
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as receiver:
         receiver.bind(endpoint)

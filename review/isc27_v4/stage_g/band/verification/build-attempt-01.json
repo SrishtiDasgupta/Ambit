@@ -1,0 +1,26 @@
+{
+    "ansible_job_id": "j661053781320.48547",
+    "changed": true,
+    "cmd": "set -eu\ncc -std=gnu11 -O2 -Wall -Wextra -Werror noop.c -o noop -lbpf\ncc -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared collector.c -o collector.so -ldl -lbpf\n/usr/bin/python3.10 -I -S -B diagnose.py\n",
+    "delta": "0:00:00.062839",
+    "end": "2026-12-07 18:52:47.342589",
+    "failed": false,
+    "failed_when_result": false,
+    "failed_when_suppressed_exception": "(traceback unavailable)",
+    "finished": true,
+    "msg": "non-zero return code",
+    "rc": 1,
+    "results_file": "/root/.ansible_async/j661053781320.48547",
+    "start": "2026-12-07 18:52:47.279750",
+    "started": true,
+    "stderr": "noop.c: In function \u2018main\u2019:\nnoop.c:10:16: error: implicit declaration of function \u2018bpf_prog_load\u2019 [-Werror=implicit-function-declaration]\n   10 |     int prog = bpf_prog_load(BPF_PROG_TYPE_RAW_TRACEPOINT, \"ambit_band\", \"GPL\", insns, 2, NULL);\n      |                ^~~~~~~~~~~~~\ncc1: all warnings being treated as errors",
+    "stderr_lines": [
+        "noop.c: In function \u2018main\u2019:",
+        "noop.c:10:16: error: implicit declaration of function \u2018bpf_prog_load\u2019 [-Werror=implicit-function-declaration]",
+        "   10 |     int prog = bpf_prog_load(BPF_PROG_TYPE_RAW_TRACEPOINT, \"ambit_band\", \"GPL\", insns, 2, NULL);",
+        "      |                ^~~~~~~~~~~~~",
+        "cc1: all warnings being treated as errors"
+    ],
+    "stdout": "",
+    "stdout_lines": []
+}

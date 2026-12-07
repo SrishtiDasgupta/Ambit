@@ -15,6 +15,7 @@ from src.ambit.network_socket_operation_v03 import encode_network_socket_operati
 from src.ambit.schemas.network_sensor_records import NetworkOperation as Op, NetworkTransport as Transport
 
 
+@pytest.mark.environment_dependent
 def test_staged_worker_is_readable_under_the_actual_private_driver_umask(tmp_path):
     path=tmp_path/'network-worker.py'
     original=os.umask(0o077)
@@ -145,6 +146,7 @@ def test_overlapping_process_lifetimes_without_overlapping_network_activity_fail
         audit(rows,subjects=[dict(subject(100),exec_boot_ns=30)])
 
 
+@pytest.mark.environment_dependent
 def test_real_independent_background_traffic_keeps_its_first_resource_ports_reserved():
     result=subprocess.run([sys.executable,'-I','-S','-c',controls.NETWORK_WORKER,'unrelated','traffic-only'],
                           capture_output=True,text=True,timeout=15)
@@ -235,6 +237,7 @@ def run_real_worker(*arguments):
     return result.stdout
 
 
+@pytest.mark.environment_dependent
 def test_complete_real_worker_output_reaches_rank_validation(tmp_path):
     worker=tmp_path/'network-worker.py'
     controls.stage_network_worker(worker)
@@ -253,6 +256,7 @@ def test_complete_real_worker_output_reaches_rank_validation(tmp_path):
     assert controls.check_work(output,812,'node4',network_actors=True)=={(3,0),(3,1)}
 
 
+@pytest.mark.environment_dependent
 def test_real_worker_exercises_tcp_udp_and_finishes_without_observer():
     run_real_worker('traffic-only')
 
@@ -281,6 +285,7 @@ def test_pending_connect_is_not_relabelled_as_success_or_refusal():
             audit(rows)
 
 
+@pytest.mark.environment_dependent
 def test_calibration_connect_is_blocking_at_the_actual_socket_call():
     import ast
     import socket

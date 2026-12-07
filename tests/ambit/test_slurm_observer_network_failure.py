@@ -84,6 +84,7 @@ def test_survivor_replay_keeps_source_identity_health_and_interval_checks(tmp_pa
             failed_channel='network-dns',killed_context=killed_context,signal_boot_ns=when)
 
 
+@pytest.mark.environment_dependent
 def test_real_fault_work_generates_activity_and_child_execs_without_any_observer(tmp_path):
     worker=tmp_path/'worker.py'
     controls.stage_network_worker(worker)
