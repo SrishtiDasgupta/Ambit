@@ -1,0 +1,7910 @@
+{
+  "pairs": [
+    {
+      "comparison": "proc",
+      "off": "arm-d3d-proc-00",
+      "on": "arm-d3d-proc-01",
+      "slowdown_percent": -1.2708050376465496
+    },
+    {
+      "comparison": "proc",
+      "off": "arm-d3d-proc-03",
+      "on": "arm-d3d-proc-02",
+      "slowdown_percent": -0.3238898490264486
+    },
+    {
+      "comparison": "exec",
+      "off": "arm-d3d-exec-00",
+      "on": "arm-d3d-exec-01",
+      "slowdown_percent": 3.491281710639438
+    },
+    {
+      "comparison": "exec",
+      "off": "arm-d3d-exec-03",
+      "on": "arm-d3d-exec-02",
+      "slowdown_percent": 4.653315359914245
+    },
+    {
+      "comparison": "fs",
+      "off": "arm-d3d-fs-00",
+      "on": "arm-d3d-fs-01",
+      "slowdown_percent": 1.6819131498112538
+    },
+    {
+      "comparison": "fs",
+      "off": "arm-d3d-fs-03",
+      "on": "arm-d3d-fs-02",
+      "slowdown_percent": 5.249614469783359
+    },
+    {
+      "comparison": "conn",
+      "off": "arm-d3d-conn-00",
+      "on": "arm-d3d-conn-01",
+      "slowdown_percent": -0.14555033310854615
+    },
+    {
+      "comparison": "conn",
+      "off": "arm-d3d-conn-03",
+      "on": "arm-d3d-conn-02",
+      "slowdown_percent": 1.984817147813156
+    },
+    {
+      "comparison": "dns",
+      "off": "arm-d3d-dns-00",
+      "on": "arm-d3d-dns-01",
+      "slowdown_percent": 6.570098162433591
+    },
+    {
+      "comparison": "dns",
+      "off": "arm-d3d-dns-03",
+      "on": "arm-d3d-dns-02",
+      "slowdown_percent": -4.690660728636409
+    },
+    {
+      "comparison": "default",
+      "off": "arm-d3d-default-00",
+      "on": "arm-d3d-default-01",
+      "slowdown_percent": 5.119357167365779
+    },
+    {
+      "comparison": "default",
+      "off": "arm-d3d-default-03",
+      "on": "arm-d3d-default-02",
+      "slowdown_percent": -3.0247776353358846
+    },
+    {
+      "comparison": "conn",
+      "off": "arm-d3d-conn-10",
+      "on": "arm-d3d-conn-11",
+      "slowdown_percent": -0.46444551907955933
+    },
+    {
+      "comparison": "conn",
+      "off": "arm-d3d-conn-13",
+      "on": "arm-d3d-conn-12",
+      "slowdown_percent": -0.2672600148524773
+    },
+    {
+      "comparison": "dns",
+      "off": "arm-d3d-dns-10",
+      "on": "arm-d3d-dns-11",
+      "slowdown_percent": -0.282905244255105
+    },
+    {
+      "comparison": "dns",
+      "off": "arm-d3d-dns-13",
+      "on": "arm-d3d-dns-12",
+      "slowdown_percent": 1.789075088754366
+    },
+    {
+      "comparison": "default",
+      "off": "arm-d3d-default-10",
+      "on": "arm-d3d-default-11",
+      "slowdown_percent": 3.9416698701851827
+    },
+    {
+      "comparison": "default",
+      "off": "arm-d3d-default-13",
+      "on": "arm-d3d-default-12",
+      "slowdown_percent": -1.4616254471738088
+    },
+    {
+      "comparison": "proc",
+      "off": "arm-d3d-proc-10",
+      "on": "arm-d3d-proc-11",
+      "slowdown_percent": -5.159692507613178
+    },
+    {
+      "comparison": "proc",
+      "off": "arm-d3d-proc-13",
+      "on": "arm-d3d-proc-12",
+      "slowdown_percent": -1.1302896536626639
+    },
+    {
+      "comparison": "exec",
+      "off": "arm-d3d-exec-10",
+      "on": "arm-d3d-exec-11",
+      "slowdown_percent": -0.7241772698324489
+    },
+    {
+      "comparison": "exec",
+      "off": "arm-d3d-exec-13",
+      "on": "arm-d3d-exec-12",
+      "slowdown_percent": 1.2769273366364464
+    },
+    {
+      "comparison": "fs",
+      "off": "arm-d3d-fs-10",
+      "on": "arm-d3d-fs-11",
+      "slowdown_percent": -2.0455407121867553
+    },
+    {
+      "comparison": "fs",
+      "off": "arm-d3d-fs-13",
+      "on": "arm-d3d-fs-12",
+      "slowdown_percent": -0.9367945190407401
+    }
+  ],
+  "runs": [
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "proc",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15486",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 234.986972473,
+      "ranks": [
+        {
+          "body_ns": 227767537115,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 234986972473,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-proc-00",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9375849,
+            32597,
+            2913459,
+            2490263165,
+            631390,
+            0,
+            164428,
+            8631,
+            0,
+            0
+          ],
+          "before": [
+            9373819,
+            32597,
+            2912782,
+            2489851942,
+            631297,
+            0,
+            164390,
+            8629,
+            0,
+            0
+          ],
+          "percent": 0.0004830182846571657
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9173977,
+            1078,
+            994613,
+            81671360,
+            124754,
+            0,
+            73073,
+            3798,
+            0,
+            0
+          ],
+          "before": [
+            9173483,
+            1078,
+            994517,
+            81462784,
+            124740,
+            0,
+            73069,
+            3797,
+            0,
+            0
+          ],
+          "percent": 0.0004780457489781772
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            8655680,
+            1038,
+            616677,
+            82349845,
+            63865,
+            0,
+            57069,
+            2721,
+            0,
+            0
+          ],
+          "before": [
+            8608948,
+            1038,
+            616505,
+            82187724,
+            63831,
+            0,
+            57031,
+            2718,
+            0,
+            0
+          ],
+          "percent": 0.0014347202295552368
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3007296,
+            1059,
+            264263,
+            88267239,
+            31074,
+            0,
+            35469,
+            2324,
+            0,
+            0
+          ],
+          "before": [
+            3006839,
+            1059,
+            264165,
+            88058676,
+            31064,
+            0,
+            35461,
+            2324,
+            0,
+            0
+          ],
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "process": 0.21
+        },
+        "white-lion-node1": {
+          "process": 0.15
+        },
+        "white-lion-node2": {
+          "process": 0.12
+        },
+        "white-lion-node3": {
+          "process": 0.12
+        }
+      },
+      "comparison": "proc",
+      "diagnostics": [],
+      "enabled_sources": [
+        "process"
+      ],
+      "error": null,
+      "job": "15487",
+      "member": 1,
+      "mode": "proc",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 232.000746189,
+      "ranks": [
+        {
+          "body_ns": 229818389211,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 232000746189,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-proc-01",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9388018,
+            32597,
+            2916002,
+            2490771332,
+            631630,
+            0,
+            164511,
+            8640,
+            0,
+            0
+          ],
+          "before": [
+            9382139,
+            32597,
+            2914531,
+            2490361170,
+            631423,
+            0,
+            164447,
+            8634,
+            0,
+            0
+          ],
+          "percent": 0.0014361316358257397
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9183828,
+            1078,
+            996234,
+            81920768,
+            124873,
+            0,
+            73100,
+            3808,
+            0,
+            0
+          ],
+          "before": [
+            9179143,
+            1078,
+            995292,
+            81715926,
+            124780,
+            0,
+            73085,
+            3800,
+            0,
+            0
+          ],
+          "percent": 0.003798941045183655
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            8711008,
+            1038,
+            618123,
+            82554385,
+            63960,
+            0,
+            57121,
+            2730,
+            0,
+            0
+          ],
+          "before": [
+            8660420,
+            1038,
+            617234,
+            82395081,
+            63902,
+            0,
+            57084,
+            2722,
+            0,
+            0
+          ],
+          "percent": 0.003793554750478936
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3015692,
+            1059,
+            265557,
+            88518690,
+            31200,
+            0,
+            35496,
+            2328,
+            0,
+            0
+          ],
+          "before": [
+            3011537,
+            1059,
+            264705,
+            88313044,
+            31107,
+            0,
+            35484,
+            2325,
+            0,
+            0
+          ],
+          "percent": 0.001423413250079474
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "process": 0.22
+        },
+        "white-lion-node1": {
+          "process": 0.16
+        },
+        "white-lion-node2": {
+          "process": 0.12
+        },
+        "white-lion-node3": {
+          "process": 0.12
+        }
+      },
+      "comparison": "proc",
+      "diagnostics": [],
+      "enabled_sources": [
+        "process"
+      ],
+      "error": null,
+      "job": "15488",
+      "member": 2,
+      "mode": "proc",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 236.12975201,
+      "ranks": [
+        {
+          "body_ns": 236129752010,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 234356387353,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-proc-02",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9401525,
+            32597,
+            2918747,
+            2491314145,
+            631890,
+            0,
+            164589,
+            8648,
+            0,
+            0
+          ],
+          "before": [
+            9395765,
+            32597,
+            2917267,
+            2490903407,
+            631700,
+            0,
+            164535,
+            8643,
+            0,
+            0
+          ],
+          "percent": 0.0011955230054491938
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9195394,
+            1078,
+            998083,
+            82186712,
+            125055,
+            0,
+            73137,
+            3817,
+            0,
+            0
+          ],
+          "before": [
+            9190637,
+            1078,
+            997168,
+            81981447,
+            124939,
+            0,
+            73122,
+            3811,
+            0,
+            0
+          ],
+          "percent": 0.0028426049631882656
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            8767955,
+            1038,
+            619753,
+            82775512,
+            64072,
+            0,
+            57187,
+            2742,
+            0,
+            0
+          ],
+          "before": [
+            8717259,
+            1038,
+            618854,
+            82615936,
+            64015,
+            0,
+            57136,
+            2732,
+            0,
+            0
+          ],
+          "percent": 0.0047328540529795685
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3025729,
+            1059,
+            266965,
+            88786111,
+            31364,
+            0,
+            35537,
+            2332,
+            0,
+            0
+          ],
+          "before": [
+            3021615,
+            1059,
+            266161,
+            88580322,
+            31267,
+            0,
+            35514,
+            2329,
+            0,
+            0
+          ],
+          "percent": 0.00142294739837784
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "proc",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15489",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 236.897037467,
+      "ranks": [
+        {
+          "body_ns": 236897037467,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 230278983576,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-proc-03",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9405725,
+            32597,
+            2919706,
+            2491790707,
+            631999,
+            0,
+            164651,
+            8652,
+            0,
+            0
+          ],
+          "before": [
+            9403679,
+            32597,
+            2919050,
+            2491369087,
+            631920,
+            0,
+            164608,
+            8650,
+            0,
+            0
+          ],
+          "percent": 0.0004712024615616592
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9197992,
+            1078,
+            998437,
+            82424609,
+            125110,
+            0,
+            73146,
+            3818,
+            0,
+            0
+          ],
+          "before": [
+            9197490,
+            1078,
+            998336,
+            82210936,
+            125100,
+            0,
+            73145,
+            3818,
+            0,
+            0
+          ],
+          "percent": 0.0
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            8817243,
+            1038,
+            620162,
+            82966679,
+            64145,
+            0,
+            57247,
+            2749,
+            0,
+            0
+          ],
+          "before": [
+            8770067,
+            1038,
+            619996,
+            82799992,
+            64115,
+            0,
+            57196,
+            2743,
+            0,
+            0
+          ],
+          "percent": 0.002802219357731323
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3028275,
+            1059,
+            267298,
+            89024139,
+            31406,
+            0,
+            35556,
+            2333,
+            0,
+            0
+          ],
+          "before": [
+            3027798,
+            1059,
+            267208,
+            88810510,
+            31395,
+            0,
+            35550,
+            2333,
+            0,
+            0
+          ],
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "exec",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15490",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 229.02896915,
+      "ranks": [
+        {
+          "body_ns": 229028969150,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 227249893421,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-exec-00",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9408164,
+            32597,
+            2920428,
+            2492218992,
+            632089,
+            0,
+            164677,
+            8654,
+            0,
+            0
+          ],
+          "before": [
+            9406132,
+            32597,
+            2919763,
+            2491808902,
+            632001,
+            0,
+            164653,
+            8652,
+            0,
+            0
+          ],
+          "percent": 0.0004843776110980598
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9198867,
+            1078,
+            998583,
+            82639030,
+            125129,
+            0,
+            73152,
+            3819,
+            0,
+            0
+          ],
+          "before": [
+            9198384,
+            1078,
+            998487,
+            82431499,
+            125118,
+            0,
+            73150,
+            3819,
+            0,
+            0
+          ],
+          "percent": 0.0
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            8863752,
+            1038,
+            620382,
+            83135433,
+            64182,
+            0,
+            57306,
+            2753,
+            0,
+            0
+          ],
+          "before": [
+            8817650,
+            1038,
+            620216,
+            82973645,
+            64151,
+            0,
+            57248,
+            2749,
+            0,
+            0
+          ],
+          "percent": 0.0019217003204435284
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3029141,
+            1059,
+            267440,
+            89238653,
+            31424,
+            0,
+            35561,
+            2334,
+            0,
+            0
+          ],
+          "before": [
+            3028668,
+            1059,
+            267347,
+            89031104,
+            31409,
+            0,
+            35557,
+            2334,
+            0,
+            0
+          ],
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "success": 0.2
+        },
+        "white-lion-node1": {
+          "success": 0.15
+        },
+        "white-lion-node2": {
+          "success": 0.11
+        },
+        "white-lion-node3": {
+          "success": 0.13
+        }
+      },
+      "comparison": "exec",
+      "diagnostics": [],
+      "enabled_sources": [
+        "success"
+      ],
+      "error": null,
+      "job": "15491",
+      "member": 1,
+      "mode": "exec",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 237.025015662,
+      "ranks": [
+        {
+          "body_ns": 227300023921,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 237025015662,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-exec-01",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9420324,
+            32597,
+            2923104,
+            2492729809,
+            632302,
+            0,
+            164748,
+            8661,
+            0,
+            0
+          ],
+          "before": [
+            9414323,
+            32597,
+            2921552,
+            2492312776,
+            632118,
+            0,
+            164701,
+            8656,
+            0,
+            0
+          ],
+          "percent": 0.0011769635282541865
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9208708,
+            1078,
+            1000336,
+            82889863,
+            125201,
+            0,
+            73180,
+            3828,
+            0,
+            0
+          ],
+          "before": [
+            9203968,
+            1078,
+            999308,
+            82681886,
+            125153,
+            0,
+            73163,
+            3821,
+            0,
+            0
+          ],
+          "percent": 0.003273827618945173
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            8919250,
+            1038,
+            621949,
+            83340834,
+            64271,
+            0,
+            57371,
+            2768,
+            0,
+            0
+          ],
+          "before": [
+            8868511,
+            1038,
+            620973,
+            83178828,
+            64215,
+            0,
+            57314,
+            2755,
+            0,
+            0
+          ],
+          "percent": 0.0060791126366046755
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3037403,
+            1059,
+            268739,
+            89491272,
+            31500,
+            0,
+            35593,
+            2338,
+            0,
+            0
+          ],
+          "before": [
+            3033302,
+            1059,
+            267878,
+            89282630,
+            31461,
+            0,
+            35577,
+            2335,
+            0,
+            0
+          ],
+          "percent": 0.0014040868287294886
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "success": 0.2
+        },
+        "white-lion-node1": {
+          "success": 0.15
+        },
+        "white-lion-node2": {
+          "success": 0.13
+        },
+        "white-lion-node3": {
+          "success": 0.14
+        }
+      },
+      "comparison": "exec",
+      "diagnostics": [],
+      "enabled_sources": [
+        "success"
+      ],
+      "error": null,
+      "job": "15492",
+      "member": 2,
+      "mode": "exec",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 239.127906856,
+      "ranks": [
+        {
+          "body_ns": 239127906856,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 232131691884,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-exec-02",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9433577,
+            32597,
+            2925882,
+            2493272119,
+            632566,
+            0,
+            164835,
+            8670,
+            0,
+            0
+          ],
+          "before": [
+            9427706,
+            32597,
+            2924289,
+            2492854593,
+            632366,
+            0,
+            164782,
+            8664,
+            0,
+            0
+          ],
+          "percent": 0.0014109380621706341
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9220116,
+            1078,
+            1002142,
+            83155734,
+            125287,
+            0,
+            73213,
+            3836,
+            0,
+            0
+          ],
+          "before": [
+            9215309,
+            1078,
+            1001192,
+            82947318,
+            125249,
+            0,
+            73200,
+            3831,
+            0,
+            0
+          ],
+          "percent": 0.0023339510523785294
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            8976564,
+            1038,
+            623621,
+            83561370,
+            64386,
+            0,
+            57435,
+            2775,
+            0,
+            0
+          ],
+          "before": [
+            8925256,
+            1038,
+            622659,
+            83399010,
+            64326,
+            0,
+            57389,
+            2769,
+            0,
+            0
+          ],
+          "percent": 0.0027940505350606774
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3047103,
+            1059,
+            270155,
+            89758945,
+            31607,
+            0,
+            35623,
+            2342,
+            0,
+            0
+          ],
+          "before": [
+            3042882,
+            1059,
+            269307,
+            89550042,
+            31562,
+            0,
+            35607,
+            2339,
+            0,
+            0
+          ],
+          "percent": 0.001401633370087275
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "exec",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15493",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 228.495299966,
+      "ranks": [
+        {
+          "body_ns": 228276601009,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 228495299966,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-exec-03",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9437699,
+            32597,
+            2926822,
+            2493723943,
+            632681,
+            0,
+            164883,
+            8673,
+            0,
+            0
+          ],
+          "before": [
+            9435717,
+            32597,
+            2926179,
+            2493325827,
+            632597,
+            0,
+            164848,
+            8672,
+            0,
+            0
+          ],
+          "percent": 0.0002494630308261467
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9222662,
+            1078,
+            1002496,
+            83381479,
+            125328,
+            0,
+            73225,
+            3838,
+            0,
+            0
+          ],
+          "before": [
+            9222176,
+            1078,
+            1002393,
+            83179845,
+            125315,
+            0,
+            73222,
+            3837,
+            0,
+            0
+          ],
+          "percent": 0.0004944620253164557
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9024765,
+            1038,
+            624022,
+            83740850,
+            64444,
+            0,
+            57456,
+            2783,
+            0,
+            0
+          ],
+          "before": [
+            8978633,
+            1038,
+            623861,
+            83584906,
+            64424,
+            0,
+            57443,
+            2776,
+            0,
+            0
+          ],
+          "percent": 0.003460601056966437
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3049596,
+            1059,
+            270457,
+            89984670,
+            31646,
+            0,
+            35641,
+            2343,
+            0,
+            0
+          ],
+          "before": [
+            3049130,
+            1059,
+            270380,
+            89783035,
+            31635,
+            0,
+            35635,
+            2342,
+            0,
+            0
+          ],
+          "percent": 0.0004945696255118795
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "fs",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15494",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 237.926445218,
+      "ranks": [
+        {
+          "body_ns": 237926445218,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 224923216754,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-fs-00",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9440216,
+            32597,
+            2927636,
+            2494160904,
+            632782,
+            0,
+            164916,
+            8675,
+            0,
+            0
+          ],
+          "before": [
+            9438111,
+            32597,
+            2926891,
+            2493741395,
+            632691,
+            0,
+            164886,
+            8674,
+            0,
+            0
+          ],
+          "percent": 0.00023669703489624387
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9223550,
+            1078,
+            1002643,
+            83600675,
+            125348,
+            0,
+            73228,
+            3839,
+            0,
+            0
+          ],
+          "before": [
+            9223069,
+            1078,
+            1002544,
+            83388078,
+            125329,
+            0,
+            73225,
+            3838,
+            0,
+            0
+          ],
+          "percent": 0.00046904315196998124
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9071901,
+            1038,
+            624238,
+            83913792,
+            64472,
+            0,
+            57521,
+            2792,
+            0,
+            0
+          ],
+          "before": [
+            9025169,
+            1038,
+            624070,
+            83747473,
+            64452,
+            0,
+            57459,
+            2783,
+            0,
+            0
+          ],
+          "percent": 0.0042192114762552154
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3050471,
+            1059,
+            270591,
+            90204096,
+            31661,
+            0,
+            35649,
+            2343,
+            0,
+            0
+          ],
+          "before": [
+            3049996,
+            1059,
+            270505,
+            89991345,
+            31652,
+            0,
+            35642,
+            2343,
+            0,
+            0
+          ],
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "filesystem": 0.5
+        },
+        "white-lion-node1": {
+          "filesystem": 0.16
+        },
+        "white-lion-node2": {
+          "filesystem": 0.13
+        },
+        "white-lion-node3": {
+          "filesystem": 0.12
+        }
+      },
+      "comparison": "fs",
+      "diagnostics": [],
+      "enabled_sources": [
+        "filesystem"
+      ],
+      "error": null,
+      "job": "15495",
+      "member": 1,
+      "mode": "fs",
+      "native_capture_lifecycle": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "phase_seconds": 241.928161387,
+      "ranks": [
+        {
+          "body_ns": 241928161387,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 228705524893,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-fs-01",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9451923,
+            32597,
+            2930303,
+            2494674875,
+            633007,
+            0,
+            164995,
+            8684,
+            0,
+            0
+          ],
+          "before": [
+            9446217,
+            32597,
+            2928700,
+            2494254331,
+            632816,
+            0,
+            164936,
+            8678,
+            0,
+            0
+          ],
+          "percent": 0.001401512231698002
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9232719,
+            1078,
+            1004348,
+            83853973,
+            125392,
+            0,
+            73252,
+            3846,
+            0,
+            0
+          ],
+          "before": [
+            9228204,
+            1078,
+            1003323,
+            83643558,
+            125378,
+            0,
+            73240,
+            3841,
+            0,
+            0
+          ],
+          "percent": 0.002314964858833443
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9127401,
+            1038,
+            625756,
+            84120732,
+            64605,
+            0,
+            57575,
+            2798,
+            0,
+            0
+          ],
+          "before": [
+            9076266,
+            1038,
+            624785,
+            83957117,
+            64499,
+            0,
+            57529,
+            2792,
+            0,
+            0
+          ],
+          "percent": 0.0027793347199125437
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3058637,
+            1059,
+            271986,
+            90458467,
+            31698,
+            0,
+            35669,
+            2348,
+            0,
+            0
+          ],
+          "before": [
+            3054638,
+            1059,
+            271068,
+            90247609,
+            31685,
+            0,
+            35657,
+            2344,
+            0,
+            0
+          ],
+          "percent": 0.001853533762117477
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "filesystem": 0.5
+        },
+        "white-lion-node1": {
+          "filesystem": 0.17
+        },
+        "white-lion-node2": {
+          "filesystem": 0.15
+        },
+        "white-lion-node3": {
+          "filesystem": 0.12
+        }
+      },
+      "comparison": "fs",
+      "diagnostics": [],
+      "enabled_sources": [
+        "filesystem"
+      ],
+      "error": null,
+      "job": "15496",
+      "member": 2,
+      "mode": "fs",
+      "native_capture_lifecycle": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "phase_seconds": 242.249120867,
+      "ranks": [
+        {
+          "body_ns": 242249120867,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 236485837156,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-fs-02",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9465661,
+            32597,
+            2933382,
+            2495230276,
+            633282,
+            0,
+            165089,
+            8692,
+            0,
+            0
+          ],
+          "before": [
+            9459876,
+            32597,
+            2931669,
+            2494809168,
+            633074,
+            0,
+            165029,
+            8687,
+            0,
+            0
+          ],
+          "percent": 0.001165829989344314
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9243981,
+            1078,
+            1006339,
+            84126269,
+            125445,
+            0,
+            73278,
+            3854,
+            0,
+            0
+          ],
+          "before": [
+            9239436,
+            1078,
+            1005315,
+            83915978,
+            125432,
+            0,
+            73271,
+            3848,
+            0,
+            0
+          ],
+          "percent": 0.002779244601317362
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9185052,
+            1038,
+            627517,
+            84346859,
+            64756,
+            0,
+            57660,
+            2808,
+            0,
+            0
+          ],
+          "before": [
+            9133564,
+            1038,
+            626579,
+            84183343,
+            64656,
+            0,
+            57589,
+            2800,
+            0,
+            0
+          ],
+          "percent": 0.0037016301053576467
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3068364,
+            1059,
+            273568,
+            90732821,
+            31757,
+            0,
+            35705,
+            2351,
+            0,
+            0
+          ],
+          "before": [
+            3064303,
+            1059,
+            272671,
+            90521762,
+            31741,
+            0,
+            35687,
+            2349,
+            0,
+            0
+          ],
+          "percent": 0.0009256987868717398
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "fs",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15497",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 230.166278601,
+      "ranks": [
+        {
+          "body_ns": 230166278601,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 227168039207,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-fs-03",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9469818,
+            32597,
+            2934343,
+            2495686939,
+            633408,
+            0,
+            165141,
+            8696,
+            0,
+            0
+          ],
+          "before": [
+            9467827,
+            32597,
+            2933699,
+            2495285851,
+            633313,
+            0,
+            165105,
+            8694,
+            0,
+            0
+          ],
+          "percent": 0.0004952260211560556
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9246506,
+            1078,
+            1006664,
+            84354275,
+            125474,
+            0,
+            73286,
+            3855,
+            0,
+            0
+          ],
+          "before": [
+            9246018,
+            1078,
+            1006579,
+            84151063,
+            125465,
+            0,
+            73282,
+            3855,
+            0,
+            0
+          ],
+          "percent": 0.0
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9233280,
+            1038,
+            627924,
+            84529182,
+            64812,
+            0,
+            57701,
+            2811,
+            0,
+            0
+          ],
+          "before": [
+            9187091,
+            1038,
+            627763,
+            84371590,
+            64789,
+            0,
+            57670,
+            2808,
+            0,
+            0
+          ],
+          "percent": 0.0014705954440953142
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3070833,
+            1059,
+            273902,
+            90960967,
+            31786,
+            0,
+            35721,
+            2353,
+            0,
+            0
+          ],
+          "before": [
+            3070353,
+            1059,
+            273810,
+            90757616,
+            31777,
+            0,
+            35715,
+            2352,
+            0,
+            0
+          ],
+          "percent": 0.0004903427005133888
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "conn",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15498",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 233.131280948,
+      "ranks": [
+        {
+          "body_ns": 233131280948,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 232964661845,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-conn-00",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9472230,
+            32597,
+            2935084,
+            2496115262,
+            633514,
+            0,
+            165182,
+            8698,
+            0,
+            0
+          ],
+          "before": [
+            9470223,
+            32597,
+            2934405,
+            2495705055,
+            633411,
+            0,
+            165144,
+            8696,
+            0,
+            0
+          ],
+          "percent": 0.0004842192932335196
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9247413,
+            1078,
+            1006808,
+            84569053,
+            125495,
+            0,
+            73291,
+            3857,
+            0,
+            0
+          ],
+          "before": [
+            9246919,
+            1078,
+            1006714,
+            84361322,
+            125481,
+            0,
+            73288,
+            3856,
+            0,
+            0
+          ],
+          "percent": 0.00047999155214868217
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9280775,
+            1038,
+            628131,
+            84697152,
+            64847,
+            0,
+            57728,
+            2816,
+            0,
+            0
+          ],
+          "before": [
+            9233679,
+            1038,
+            627976,
+            84536020,
+            64817,
+            0,
+            57702,
+            2811,
+            0,
+            0
+          ],
+          "percent": 0.0023987257968567095
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3071708,
+            1059,
+            274044,
+            91175669,
+            31803,
+            0,
+            35728,
+            2354,
+            0,
+            0
+          ],
+          "before": [
+            3071232,
+            1059,
+            273954,
+            90967863,
+            31790,
+            0,
+            35722,
+            2353,
+            0,
+            0
+          ],
+          "percent": 0.0004798648700525932
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "network-connect": 0.2
+        },
+        "white-lion-node1": {
+          "network-connect": 0.14
+        },
+        "white-lion-node2": {
+          "network-connect": 0.13
+        },
+        "white-lion-node3": {
+          "network-connect": 0.1
+        }
+      },
+      "comparison": "conn",
+      "diagnostics": [],
+      "enabled_sources": [
+        "network-connect"
+      ],
+      "error": null,
+      "job": "15499",
+      "member": 1,
+      "mode": "conn",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 232.791957592,
+      "ranks": [
+        {
+          "body_ns": 232791957592,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 228175035206,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-conn-01",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9484440,
+            32597,
+            2937709,
+            2496622849,
+            633773,
+            0,
+            165261,
+            8706,
+            0,
+            0
+          ],
+          "before": [
+            9478406,
+            32597,
+            2936244,
+            2496212768,
+            633567,
+            0,
+            165208,
+            8701,
+            0,
+            0
+          ],
+          "percent": 0.0011966188338231494
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9257129,
+            1078,
+            1008405,
+            84818642,
+            125636,
+            0,
+            73313,
+            3864,
+            0,
+            0
+          ],
+          "before": [
+            9252329,
+            1078,
+            1007485,
+            84613904,
+            125518,
+            0,
+            73301,
+            3858,
+            0,
+            0
+          ],
+          "percent": 0.0028490840194877348
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9335668,
+            1038,
+            629582,
+            84901700,
+            64983,
+            0,
+            57800,
+            2824,
+            0,
+            0
+          ],
+          "before": [
+            9285447,
+            1038,
+            628668,
+            84742337,
+            64886,
+            0,
+            57739,
+            2817,
+            0,
+            0
+          ],
+          "percent": 0.0033228426444131148
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3080090,
+            1059,
+            275336,
+            91426755,
+            31935,
+            0,
+            35771,
+            2357,
+            0,
+            0
+          ],
+          "before": [
+            3075949,
+            1059,
+            274514,
+            91221340,
+            31847,
+            0,
+            35743,
+            2355,
+            0,
+            0
+          ],
+          "percent": 0.0009501368197020371
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "network-connect": 0.19
+        },
+        "white-lion-node1": {
+          "network-connect": 0.14
+        },
+        "white-lion-node2": {
+          "network-connect": 0.1
+        },
+        "white-lion-node3": {
+          "network-connect": 0.11
+        }
+      },
+      "comparison": "conn",
+      "diagnostics": [],
+      "enabled_sources": [
+        "network-connect"
+      ],
+      "error": null,
+      "job": "15500",
+      "member": 2,
+      "mode": "conn",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 235.401956137,
+      "ranks": [
+        {
+          "body_ns": 233580172198,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 235401956137,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-conn-02",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9497918,
+            32597,
+            2940400,
+            2497162745,
+            634029,
+            0,
+            165341,
+            8713,
+            0,
+            0
+          ],
+          "before": [
+            9492142,
+            32597,
+            2938936,
+            2496753460,
+            633838,
+            0,
+            165288,
+            8709,
+            0,
+            0
+          ],
+          "percent": 0.0009597550705060069
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9268493,
+            1078,
+            1010305,
+            85082691,
+            125791,
+            0,
+            73349,
+            3873,
+            0,
+            0
+          ],
+          "before": [
+            9263784,
+            1078,
+            1009322,
+            84878816,
+            125696,
+            0,
+            73334,
+            3867,
+            0,
+            0
+          ],
+          "percent": 0.0028614623026187148
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9392535,
+            1038,
+            631156,
+            85120350,
+            65167,
+            0,
+            57972,
+            2834,
+            0,
+            0
+          ],
+          "before": [
+            9341568,
+            1038,
+            630269,
+            84962753,
+            65073,
+            0,
+            57822,
+            2825,
+            0,
+            0
+          ],
+          "percent": 0.004291763628733835
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3089791,
+            1059,
+            276834,
+            91692598,
+            32088,
+            0,
+            35813,
+            2361,
+            0,
+            0
+          ],
+          "before": [
+            3085758,
+            1059,
+            275956,
+            91488092,
+            32001,
+            0,
+            35791,
+            2359,
+            0,
+            0
+          ],
+          "percent": 0.0009545263640181741
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "conn",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15501",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 230.820589496,
+      "ranks": [
+        {
+          "body_ns": 230820589496,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 229117519042,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-conn-03",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9502118,
+            32597,
+            2941349,
+            2497628008,
+            634148,
+            0,
+            165392,
+            8716,
+            0,
+            0
+          ],
+          "before": [
+            9500102,
+            32597,
+            2940689,
+            2497217961,
+            634062,
+            0,
+            165359,
+            8714,
+            0,
+            0
+          ],
+          "percent": 0.00048444448750617665
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9271083,
+            1078,
+            1010642,
+            85315141,
+            125847,
+            0,
+            73360,
+            3874,
+            0,
+            0
+          ],
+          "before": [
+            9270589,
+            1078,
+            1010547,
+            85107373,
+            125833,
+            0,
+            73356,
+            3874,
+            0,
+            0
+          ],
+          "percent": 0.0
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9441041,
+            1038,
+            631569,
+            85306825,
+            65224,
+            0,
+            58045,
+            2839,
+            0,
+            0
+          ],
+          "before": [
+            9394584,
+            1038,
+            631395,
+            85145162,
+            65198,
+            0,
+            57985,
+            2835,
+            0,
+            0
+          ],
+          "percent": 0.0019195331695331696
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3092339,
+            1059,
+            277157,
+            91925198,
+            32129,
+            0,
+            35829,
+            2363,
+            0,
+            0
+          ],
+          "before": [
+            3091859,
+            1059,
+            277059,
+            91717408,
+            32115,
+            0,
+            35822,
+            2362,
+            0,
+            0
+          ],
+          "percent": 0.0004798694755026633
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "dns",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15502",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 230.439056399,
+      "ranks": [
+        {
+          "body_ns": 230439056399,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 227283998301,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-dns-00",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9504568,
+            32597,
+            2942026,
+            2498056706,
+            634237,
+            0,
+            165439,
+            8718,
+            0,
+            0
+          ],
+          "before": [
+            9502532,
+            32597,
+            2941404,
+            2497645896,
+            634157,
+            0,
+            165398,
+            8716,
+            0,
+            0
+          ],
+          "percent": 0.00048356951674480346
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9271975,
+            1078,
+            1010793,
+            85530171,
+            125859,
+            0,
+            73365,
+            3875,
+            0,
+            0
+          ],
+          "before": [
+            9271498,
+            1078,
+            1010693,
+            85322109,
+            125849,
+            0,
+            73363,
+            3875,
+            0,
+            0
+          ],
+          "percent": 0.0
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9487655,
+            1038,
+            631799,
+            85475898,
+            65253,
+            0,
+            58064,
+            2843,
+            0,
+            0
+          ],
+          "before": [
+            9441431,
+            1038,
+            631625,
+            85313767,
+            65227,
+            0,
+            58045,
+            2839,
+            0,
+            0
+          ],
+          "percent": 0.0019177477969872182
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3093213,
+            1059,
+            277298,
+            92140171,
+            32145,
+            0,
+            35834,
+            2363,
+            0,
+            0
+          ],
+          "before": [
+            3092731,
+            1059,
+            277206,
+            91932080,
+            32133,
+            0,
+            35831,
+            2363,
+            0,
+            0
+          ],
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "network-dns": 0.14
+        },
+        "white-lion-node1": {
+          "network-dns": 0.15
+        },
+        "white-lion-node2": {
+          "network-dns": 0.13
+        },
+        "white-lion-node3": {
+          "network-dns": 0.12
+        }
+      },
+      "comparison": "dns",
+      "diagnostics": [],
+      "enabled_sources": [
+        "network-dns"
+      ],
+      "error": null,
+      "job": "15503",
+      "member": 1,
+      "mode": "dns",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 245.579128609,
+      "ranks": [
+        {
+          "body_ns": 245579128609,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 229953360191,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-dns-01",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9516755,
+            32597,
+            2944533,
+            2498579997,
+            634408,
+            0,
+            165516,
+            8725,
+            0,
+            0
+          ],
+          "before": [
+            9510651,
+            32597,
+            2943054,
+            2498150011,
+            634278,
+            0,
+            165462,
+            8721,
+            0,
+            0
+          ],
+          "percent": 0.0009137489520441706
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9281965,
+            1078,
+            1012426,
+            85787294,
+            125904,
+            0,
+            73389,
+            3885,
+            0,
+            0
+          ],
+          "before": [
+            9277081,
+            1078,
+            1011486,
+            85572543,
+            125885,
+            0,
+            73378,
+            3878,
+            0,
+            0
+          ],
+          "percent": 0.0031729914963827895
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9543926,
+            1038,
+            633220,
+            85687029,
+            65309,
+            0,
+            58099,
+            2860,
+            0,
+            0
+          ],
+          "before": [
+            9492026,
+            1038,
+            632302,
+            85519304,
+            65277,
+            0,
+            58072,
+            2844,
+            0,
+            0
+          ],
+          "percent": 0.007252354748932544
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3101773,
+            1059,
+            278551,
+            92399078,
+            32181,
+            0,
+            35859,
+            2368,
+            0,
+            0
+          ],
+          "before": [
+            3097419,
+            1059,
+            277716,
+            92183793,
+            32168,
+            0,
+            35846,
+            2365,
+            0,
+            0
+          ],
+          "percent": 0.0013605257071332363
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "network-dns": 0.13
+        },
+        "white-lion-node1": {
+          "network-dns": 0.15
+        },
+        "white-lion-node2": {
+          "network-dns": 0.1
+        },
+        "white-lion-node3": {
+          "network-dns": 0.13
+        }
+      },
+      "comparison": "dns",
+      "diagnostics": [],
+      "enabled_sources": [
+        "network-dns"
+      ],
+      "error": null,
+      "job": "15504",
+      "member": 2,
+      "mode": "dns",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 232.071157851,
+      "ranks": [
+        {
+          "body_ns": 227949784485,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 232071157851,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-dns-02",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9529981,
+            32597,
+            2947143,
+            2499117610,
+            634631,
+            0,
+            165584,
+            8733,
+            0,
+            0
+          ],
+          "before": [
+            9524252,
+            32597,
+            2945725,
+            2498706527,
+            634462,
+            0,
+            165544,
+            8728,
+            0,
+            0
+          ],
+          "percent": 0.0011949030216707613
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9293421,
+            1078,
+            1014175,
+            86050679,
+            125953,
+            0,
+            73411,
+            3894,
+            0,
+            0
+          ],
+          "before": [
+            9288743,
+            1078,
+            1013269,
+            85845143,
+            125941,
+            0,
+            73402,
+            3888,
+            0,
+            0
+          ],
+          "percent": 0.0028416221873860392
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9600192,
+            1038,
+            634764,
+            85905565,
+            65380,
+            0,
+            58149,
+            2874,
+            0,
+            0
+          ],
+          "before": [
+            9550038,
+            1038,
+            633929,
+            85745682,
+            65352,
+            0,
+            58113,
+            2862,
+            0,
+            0
+          ],
+          "percent": 0.005688605722737357
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3111475,
+            1059,
+            279994,
+            92664269,
+            32224,
+            0,
+            35893,
+            2375,
+            0,
+            0
+          ],
+          "before": [
+            3107356,
+            1059,
+            279171,
+            92458301,
+            32214,
+            0,
+            35879,
+            2370,
+            0,
+            0
+          ],
+          "percent": 0.002370353514523156
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "dns",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15505",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 243.492568121,
+      "ranks": [
+        {
+          "body_ns": 227033997613,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 243492568121,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-dns-03",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9534201,
+            32597,
+            2948153,
+            2499593704,
+            634769,
+            0,
+            165630,
+            8735,
+            0,
+            0
+          ],
+          "before": [
+            9532104,
+            32597,
+            2947423,
+            2499172465,
+            634669,
+            0,
+            165602,
+            8733,
+            0,
+            0
+          ],
+          "percent": 0.00047148016482946565
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9295960,
+            1078,
+            1014502,
+            86288303,
+            125988,
+            0,
+            73423,
+            3896,
+            0,
+            0
+          ],
+          "before": [
+            9295483,
+            1078,
+            1014411,
+            86075025,
+            125977,
+            0,
+            73419,
+            3895,
+            0,
+            0
+          ],
+          "percent": 0.0004675912504325219
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9649708,
+            1038,
+            635144,
+            86096249,
+            65420,
+            0,
+            58175,
+            2879,
+            0,
+            0
+          ],
+          "before": [
+            9602189,
+            1038,
+            634982,
+            85929994,
+            65398,
+            0,
+            58155,
+            2875,
+            0,
+            0
+          ],
+          "percent": 0.0018693161107009
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3113942,
+            1059,
+            280291,
+            92902139,
+            32255,
+            0,
+            35905,
+            2376,
+            0,
+            0
+          ],
+          "before": [
+            3113469,
+            1059,
+            280206,
+            92688833,
+            32240,
+            0,
+            35899,
+            2376,
+            0,
+            0
+          ],
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "default",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15506",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 227.423473756,
+      "ranks": [
+        {
+          "body_ns": 226390195136,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 227423473756,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-default-00",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9536578,
+            32597,
+            2948837,
+            2500012177,
+            634859,
+            0,
+            165668,
+            8737,
+            0,
+            0
+          ],
+          "before": [
+            9534596,
+            32597,
+            2948216,
+            2499611895,
+            634776,
+            0,
+            165633,
+            8735,
+            0,
+            0
+          ],
+          "percent": 0.000496271758414908
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9296834,
+            1078,
+            1014639,
+            86498145,
+            126009,
+            0,
+            73427,
+            3897,
+            0,
+            0
+          ],
+          "before": [
+            9296365,
+            1078,
+            1014550,
+            86295361,
+            125990,
+            0,
+            73424,
+            3896,
+            0,
+            0
+          ],
+          "percent": 0.0004917266983010842
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9695953,
+            1038,
+            635334,
+            86260623,
+            65448,
+            0,
+            58209,
+            2883,
+            0,
+            0
+          ],
+          "before": [
+            9650109,
+            1038,
+            635192,
+            86103235,
+            65421,
+            0,
+            58176,
+            2879,
+            0,
+            0
+          ],
+          "percent": 0.0019662010047287134
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3114784,
+            1059,
+            280427,
+            93112133,
+            32268,
+            0,
+            35911,
+            2378,
+            0,
+            0
+          ],
+          "before": [
+            3114319,
+            1059,
+            280339,
+            92909121,
+            32257,
+            0,
+            35906,
+            2376,
+            0,
+            0
+          ],
+          "percent": 0.0009824002986496907
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "filesystem": 0.49,
+          "network-connect": 0.22,
+          "network-dns": 0.14,
+          "process": 0.22,
+          "success": 0.19
+        },
+        "white-lion-node1": {
+          "filesystem": 0.14,
+          "network-connect": 0.14,
+          "network-dns": 0.14,
+          "process": 0.17,
+          "success": 0.15
+        },
+        "white-lion-node2": {
+          "filesystem": 0.17,
+          "network-connect": 0.11,
+          "network-dns": 0.1,
+          "process": 0.14,
+          "success": 0.11
+        },
+        "white-lion-node3": {
+          "filesystem": 0.13,
+          "network-connect": 0.13,
+          "network-dns": 0.11,
+          "process": 0.14,
+          "success": 0.11
+        }
+      },
+      "comparison": "default",
+      "diagnostics": [],
+      "enabled_sources": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "error": null,
+      "job": "15507",
+      "member": 1,
+      "mode": "default",
+      "native_capture_lifecycle": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "phase_seconds": 239.06609366,
+      "ranks": [
+        {
+          "body_ns": 230249453145,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 239066093660,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-default-01",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9553845,
+            32597,
+            2952462,
+            2500536666,
+            635449,
+            0,
+            165833,
+            8752,
+            0,
+            0
+          ],
+          "before": [
+            9544440,
+            32597,
+            2950123,
+            2500121466,
+            634910,
+            0,
+            165699,
+            8741,
+            0,
+            0
+          ],
+          "percent": 0.002572329220724555
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9312745,
+            1078,
+            1017368,
+            86752258,
+            126297,
+            0,
+            73543,
+            3913,
+            0,
+            0
+          ],
+          "before": [
+            9303578,
+            1078,
+            1015593,
+            86547618,
+            126099,
+            0,
+            73463,
+            3900,
+            0,
+            0
+          ],
+          "percent": 0.0060220592663278874
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9756341,
+            1038,
+            637770,
+            86469987,
+            65805,
+            0,
+            58394,
+            2896,
+            0,
+            0
+          ],
+          "before": [
+            9702099,
+            1038,
+            636136,
+            86310660,
+            65534,
+            0,
+            58260,
+            2884,
+            0,
+            0
+          ],
+          "percent": 0.005565346442816066
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3129331,
+            1059,
+            282824,
+            93367596,
+            32540,
+            0,
+            36081,
+            2396,
+            0,
+            0
+          ],
+          "before": [
+            3121041,
+            1059,
+            281216,
+            93162077,
+            32361,
+            0,
+            35952,
+            2381,
+            0,
+            0
+          ],
+          "percent": 0.006952813571892092
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "filesystem": 0.46,
+          "network-connect": 0.22,
+          "network-dns": 0.13,
+          "process": 0.22,
+          "success": 0.18
+        },
+        "white-lion-node1": {
+          "filesystem": 0.14,
+          "network-connect": 0.13,
+          "network-dns": 0.14,
+          "process": 0.14,
+          "success": 0.13
+        },
+        "white-lion-node2": {
+          "filesystem": 0.15,
+          "network-connect": 0.13,
+          "network-dns": 0.11,
+          "process": 0.12,
+          "success": 0.12
+        },
+        "white-lion-node3": {
+          "filesystem": 0.1,
+          "network-connect": 0.11,
+          "network-dns": 0.1,
+          "process": 0.14,
+          "success": 0.13
+        }
+      },
+      "comparison": "default",
+      "diagnostics": [],
+      "enabled_sources": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "error": null,
+      "job": "15508",
+      "member": 2,
+      "mode": "default",
+      "native_capture_lifecycle": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "phase_seconds": 231.797401762,
+      "ranks": [
+        {
+          "body_ns": 231797401762,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 231574051078,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-default-02",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9573138,
+            32597,
+            2956536,
+            2501083174,
+            636153,
+            0,
+            166004,
+            8768,
+            0,
+            0
+          ],
+          "before": [
+            9564089,
+            32597,
+            2954188,
+            2500686775,
+            635631,
+            0,
+            165891,
+            8757,
+            0,
+            0
+          ],
+          "percent": 0.0026931608404620485
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9330440,
+            1078,
+            1020296,
+            87016222,
+            126647,
+            0,
+            73720,
+            3932,
+            0,
+            0
+          ],
+          "before": [
+            9321629,
+            1078,
+            1018596,
+            86820840,
+            126451,
+            0,
+            73625,
+            3918,
+            0,
+            0
+          ],
+          "percent": 0.0067895905876875625
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9818174,
+            1038,
+            640474,
+            86689240,
+            66161,
+            0,
+            58971,
+            2906,
+            0,
+            0
+          ],
+          "before": [
+            9764702,
+            1038,
+            638892,
+            86538968,
+            65973,
+            0,
+            58470,
+            2898,
+            0,
+            0
+          ],
+          "percent": 0.0038830615999184558
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3145324,
+            1059,
+            285426,
+            93633273,
+            32881,
+            0,
+            36265,
+            2417,
+            0,
+            0
+          ],
+          "before": [
+            3137396,
+            1059,
+            283890,
+            93437330,
+            32694,
+            0,
+            36161,
+            2402,
+            0,
+            0
+          ],
+          "percent": 0.007291712239868166
+        }
+      }
+    },
+    {
+      "block": 0,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "default",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15509",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 239.027450631,
+      "ranks": [
+        {
+          "body_ns": 226221140179,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 239027450631,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-default-03",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9577912,
+            32597,
+            2957624,
+            2501563384,
+            636339,
+            0,
+            166071,
+            8771,
+            0,
+            0
+          ],
+          "before": [
+            9575860,
+            32597,
+            2956979,
+            2501141871,
+            636246,
+            0,
+            166027,
+            8770,
+            0,
+            0
+          ],
+          "percent": 0.00023565564112473724
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9333297,
+            1078,
+            1020719,
+            87256000,
+            126741,
+            0,
+            73751,
+            3934,
+            0,
+            0
+          ],
+          "before": [
+            9332842,
+            1078,
+            1020626,
+            87042394,
+            126721,
+            0,
+            73747,
+            3933,
+            0,
+            0
+          ],
+          "percent": 0.00046689918245953154
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9867517,
+            1038,
+            640991,
+            86882417,
+            66255,
+            0,
+            59039,
+            2913,
+            0,
+            0
+          ],
+          "before": [
+            9820542,
+            1038,
+            640829,
+            86715399,
+            66231,
+            0,
+            59003,
+            2908,
+            0,
+            0
+          ],
+          "percent": 0.0023340491083932405
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3148185,
+            1059,
+            285861,
+            93872996,
+            32960,
+            0,
+            36299,
+            2420,
+            0,
+            0
+          ],
+          "before": [
+            3147745,
+            1059,
+            285776,
+            93659449,
+            32949,
+            0,
+            36293,
+            2419,
+            0,
+            0
+          ],
+          "percent": 0.000467093278527722
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "conn",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15510",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 240.484047992,
+      "ranks": [
+        {
+          "body_ns": 225913342263,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 240484047992,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-conn-10",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9580288,
+            32597,
+            2958330,
+            2502004104,
+            636435,
+            0,
+            166105,
+            8773,
+            0,
+            0
+          ],
+          "before": [
+            9578260,
+            32597,
+            2957676,
+            2501581486,
+            636342,
+            0,
+            166072,
+            8772,
+            0,
+            0
+          ],
+          "percent": 0.0002350579535384449
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9334159,
+            1078,
+            1020845,
+            87476954,
+            126755,
+            0,
+            73756,
+            3935,
+            0,
+            0
+          ],
+          "before": [
+            9333675,
+            1078,
+            1020763,
+            87263113,
+            126744,
+            0,
+            73752,
+            3934,
+            0,
+            0
+          ],
+          "percent": 0.0004663678803113472
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9915013,
+            1038,
+            641200,
+            87056537,
+            66281,
+            0,
+            59098,
+            2918,
+            0,
+            0
+          ],
+          "before": [
+            9867911,
+            1038,
+            641037,
+            86889427,
+            66256,
+            0,
+            59040,
+            2913,
+            0,
+            0
+          ],
+          "percent": 0.002331404484689667
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3149021,
+            1059,
+            285997,
+            94094064,
+            32970,
+            0,
+            36303,
+            2421,
+            0,
+            0
+          ],
+          "before": [
+            3148555,
+            1059,
+            285901,
+            93880193,
+            32962,
+            0,
+            36300,
+            2420,
+            0,
+            0
+          ],
+          "percent": 0.0004663200354403227
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "network-connect": 0.22
+        },
+        "white-lion-node1": {
+          "network-connect": 0.15
+        },
+        "white-lion-node2": {
+          "network-connect": 0.13
+        },
+        "white-lion-node3": {
+          "network-connect": 0.1
+        }
+      },
+      "comparison": "conn",
+      "diagnostics": [],
+      "enabled_sources": [
+        "network-connect"
+      ],
+      "error": null,
+      "job": "15511",
+      "member": 1,
+      "mode": "conn",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 239.367130607,
+      "ranks": [
+        {
+          "body_ns": 229045727325,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 239367130607,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-conn-11",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9592103,
+            32597,
+            2960845,
+            2502519649,
+            636684,
+            0,
+            166167,
+            8779,
+            0,
+            0
+          ],
+          "before": [
+            9586105,
+            32597,
+            2959341,
+            2502098176,
+            636467,
+            0,
+            166121,
+            8775,
+            0,
+            0
+          ],
+          "percent": 0.0009318752591778065
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9343894,
+            1078,
+            1022450,
+            87730262,
+            126895,
+            0,
+            73780,
+            3943,
+            0,
+            0
+          ],
+          "before": [
+            9339044,
+            1078,
+            1021519,
+            87519982,
+            126799,
+            0,
+            73765,
+            3937,
+            0,
+            0
+          ],
+          "percent": 0.0027754905679578867
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            9970712,
+            1038,
+            642737,
+            87263715,
+            66425,
+            0,
+            59250,
+            2935,
+            0,
+            0
+          ],
+          "before": [
+            9919568,
+            1038,
+            641753,
+            87100030,
+            66307,
+            0,
+            59109,
+            2919,
+            0,
+            0
+          ],
+          "percent": 0.007404390803746622
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3157453,
+            1059,
+            287344,
+            94348911,
+            33095,
+            0,
+            36335,
+            2425,
+            0,
+            0
+          ],
+          "before": [
+            3153240,
+            1059,
+            286434,
+            94138047,
+            33008,
+            0,
+            36315,
+            2422,
+            0,
+            0
+          ],
+          "percent": 0.0013882654548651762
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "network-connect": 0.2
+        },
+        "white-lion-node1": {
+          "network-connect": 0.15
+        },
+        "white-lion-node2": {
+          "network-connect": 0.12
+        },
+        "white-lion-node3": {
+          "network-connect": 0.11
+        }
+      },
+      "comparison": "conn",
+      "diagnostics": [],
+      "enabled_sources": [
+        "network-connect"
+      ],
+      "error": null,
+      "job": "15512",
+      "member": 2,
+      "mode": "conn",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 230.822077591,
+      "ranks": [
+        {
+          "body_ns": 227537053033,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 230822077591,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-conn-12",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9605320,
+            32597,
+            2963485,
+            2503045480,
+            636929,
+            0,
+            166251,
+            8787,
+            0,
+            0
+          ],
+          "before": [
+            9599583,
+            32597,
+            2962048,
+            2502645428,
+            636741,
+            0,
+            166205,
+            8782,
+            0,
+            0
+          ],
+          "percent": 0.0012270992600591463
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9355072,
+            1078,
+            1024276,
+            87987540,
+            127054,
+            0,
+            73814,
+            3952,
+            0,
+            0
+          ],
+          "before": [
+            9350464,
+            1078,
+            1023330,
+            87787902,
+            126955,
+            0,
+            73803,
+            3946,
+            0,
+            0
+          ],
+          "percent": 0.00292243848266994
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10026814,
+            1038,
+            644387,
+            87476176,
+            66581,
+            0,
+            59324,
+            2943,
+            0,
+            0
+          ],
+          "before": [
+            9976922,
+            1038,
+            643447,
+            87321898,
+            66482,
+            0,
+            59269,
+            2937,
+            0,
+            0
+          ],
+          "percent": 0.0029229794904272422
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3167139,
+            1059,
+            288784,
+            94607870,
+            33230,
+            0,
+            36373,
+            2430,
+            0,
+            0
+          ],
+          "before": [
+            3163136,
+            1059,
+            287955,
+            94407703,
+            33150,
+            0,
+            36357,
+            2427,
+            0,
+            0
+          ],
+          "percent": 0.0014627153848404178
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "conn",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15513",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 231.440625842,
+      "ranks": [
+        {
+          "body_ns": 228792366555,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 231440625842,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-conn-13",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9609472,
+            32597,
+            2964390,
+            2503501940,
+            637057,
+            0,
+            166298,
+            8790,
+            0,
+            0
+          ],
+          "before": [
+            9607490,
+            32597,
+            2963778,
+            2503100488,
+            636967,
+            0,
+            166265,
+            8788,
+            0,
+            0
+          ],
+          "percent": 0.0004948400553231182
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9357542,
+            1078,
+            1024626,
+            88215654,
+            127100,
+            0,
+            73826,
+            3954,
+            0,
+            0
+          ],
+          "before": [
+            9357056,
+            1078,
+            1024526,
+            88012121,
+            127080,
+            0,
+            73825,
+            3953,
+            0,
+            0
+          ],
+          "percent": 0.0004898575004531182
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10075342,
+            1038,
+            644803,
+            87658018,
+            66646,
+            0,
+            59358,
+            2955,
+            0,
+            0
+          ],
+          "before": [
+            10028865,
+            1038,
+            644650,
+            87500717,
+            66623,
+            0,
+            59331,
+            2944,
+            0,
+            0
+          ],
+          "percent": 0.0053923683281697325
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3169655,
+            1059,
+            289104,
+            94836011,
+            33272,
+            0,
+            36390,
+            2433,
+            0,
+            0
+          ],
+          "before": [
+            3169178,
+            1059,
+            289011,
+            94632413,
+            33260,
+            0,
+            36382,
+            2431,
+            0,
+            0
+          ],
+          "percent": 0.000979479896175131
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "dns",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15514",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 235.938587055,
+      "ranks": [
+        {
+          "body_ns": 226227666761,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 235938587055,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-dns-10",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9611914,
+            32597,
+            2965089,
+            2503931621,
+            637151,
+            0,
+            166339,
+            8791,
+            0,
+            0
+          ],
+          "before": [
+            9609880,
+            32597,
+            2964455,
+            2503520819,
+            637061,
+            0,
+            166302,
+            8790,
+            0,
+            0
+          ],
+          "percent": 0.0002417806662508039
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9358430,
+            1078,
+            1024768,
+            88430908,
+            127117,
+            0,
+            73832,
+            3955,
+            0,
+            0
+          ],
+          "before": [
+            9357944,
+            1078,
+            1024679,
+            88222796,
+            127106,
+            0,
+            73828,
+            3954,
+            0,
+            0
+          ],
+          "percent": 0.0004791497966009113
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10122353,
+            1038,
+            644998,
+            87827019,
+            66678,
+            0,
+            59393,
+            2961,
+            0,
+            0
+          ],
+          "before": [
+            10075714,
+            1038,
+            644844,
+            87665173,
+            66650,
+            0,
+            59360,
+            2955,
+            0,
+            0
+          ],
+          "percent": 0.0028748574549845238
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3170530,
+            1059,
+            289237,
+            95051289,
+            33291,
+            0,
+            36398,
+            2434,
+            0,
+            0
+          ],
+          "before": [
+            3170044,
+            1059,
+            289142,
+            94843157,
+            33276,
+            0,
+            36392,
+            2433,
+            0,
+            0
+          ],
+          "percent": 0.00047907634081490884
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "network-dns": 0.13
+        },
+        "white-lion-node1": {
+          "network-dns": 0.15
+        },
+        "white-lion-node2": {
+          "network-dns": 0.11
+        },
+        "white-lion-node3": {
+          "network-dns": 0.12
+        }
+      },
+      "comparison": "dns",
+      "diagnostics": [],
+      "enabled_sources": [
+        "network-dns"
+      ],
+      "error": null,
+      "job": "15515",
+      "member": 1,
+      "mode": "dns",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 235.271104419,
+      "ranks": [
+        {
+          "body_ns": 235271104419,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 227890819914,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-dns-11",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9623648,
+            32597,
+            2967544,
+            2504436174,
+            637343,
+            0,
+            166415,
+            8799,
+            0,
+            0
+          ],
+          "before": [
+            9617791,
+            32597,
+            2966118,
+            2504025677,
+            637186,
+            0,
+            166354,
+            8793,
+            0,
+            0
+          ],
+          "percent": 0.001435392962746768
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9368147,
+            1078,
+            1026314,
+            88678641,
+            127159,
+            0,
+            73852,
+            3962,
+            0,
+            0
+          ],
+          "before": [
+            9363546,
+            1078,
+            1025435,
+            88473628,
+            127142,
+            0,
+            73844,
+            3956,
+            0,
+            0
+          ],
+          "percent": 0.0028500313503448537
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10177012,
+            1038,
+            646391,
+            88030103,
+            66723,
+            0,
+            59459,
+            2968,
+            0,
+            0
+          ],
+          "before": [
+            10126644,
+            1038,
+            645521,
+            87870987,
+            66701,
+            0,
+            59404,
+            2962,
+            0,
+            0
+          ],
+          "percent": 0.002851209625683696
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3178926,
+            1059,
+            290491,
+            95300641,
+            33323,
+            0,
+            36426,
+            2441,
+            0,
+            0
+          ],
+          "before": [
+            3174749,
+            1059,
+            289674,
+            95095186,
+            33313,
+            0,
+            36414,
+            2436,
+            0,
+            0
+          ],
+          "percent": 0.002375567760694806
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": false,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "network-dns": 0.13
+        },
+        "white-lion-node1": {
+          "network-dns": 0.15
+        },
+        "white-lion-node2": {
+          "network-dns": 0.14
+        },
+        "white-lion-node3": {
+          "network-dns": 0.14
+        }
+      },
+      "comparison": "dns",
+      "diagnostics": [],
+      "enabled_sources": [
+        "network-dns"
+      ],
+      "error": null,
+      "job": "15516",
+      "member": 2,
+      "mode": "dns",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 234.962777883,
+      "ranks": [
+        {
+          "body_ns": 231600821220,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 234962777883,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-dns-12",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9637306,
+            32597,
+            2970198,
+            2504976100,
+            637544,
+            0,
+            166495,
+            8808,
+            0,
+            0
+          ],
+          "before": [
+            9631413,
+            32597,
+            2968791,
+            2504565502,
+            637411,
+            0,
+            166442,
+            8803,
+            0,
+            0
+          ],
+          "percent": 0.0011959176156272947
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9379474,
+            1078,
+            1028035,
+            88943363,
+            127224,
+            0,
+            73874,
+            3971,
+            0,
+            0
+          ],
+          "before": [
+            9374928,
+            1078,
+            1027150,
+            88738292,
+            127211,
+            0,
+            73868,
+            3965,
+            0,
+            0
+          ],
+          "percent": 0.002849990737530103
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10233941,
+            1038,
+            648028,
+            88249318,
+            66794,
+            0,
+            59570,
+            2977,
+            0,
+            0
+          ],
+          "before": [
+            10183195,
+            1038,
+            647115,
+            88090534,
+            66768,
+            0,
+            59477,
+            2970,
+            0,
+            0
+          ],
+          "percent": 0.0033243259929049383
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3188767,
+            1059,
+            291903,
+            95567410,
+            33377,
+            0,
+            36455,
+            2450,
+            0,
+            0
+          ],
+          "before": [
+            3184522,
+            1059,
+            291089,
+            95361759,
+            33363,
+            0,
+            36440,
+            2443,
+            0,
+            0
+          ],
+          "percent": 0.003321533979292608
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "dns",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15517",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 230.833002145,
+      "ranks": [
+        {
+          "body_ns": 226969375432,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 230833002145,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-dns-13",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9641579,
+            32597,
+            2971179,
+            2505442673,
+            637675,
+            0,
+            166545,
+            8811,
+            0,
+            0
+          ],
+          "before": [
+            9639573,
+            32597,
+            2970529,
+            2505031753,
+            637586,
+            0,
+            166512,
+            8809,
+            0,
+            0
+          ],
+          "percent": 0.00048344210780759005
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9382022,
+            1078,
+            1028377,
+            89176257,
+            127261,
+            0,
+            73889,
+            3973,
+            0,
+            0
+          ],
+          "before": [
+            9381539,
+            1078,
+            1028281,
+            88967999,
+            127244,
+            0,
+            73886,
+            3972,
+            0,
+            0
+          ],
+          "percent": 0.00047879420467494664
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10282260,
+            1038,
+            648450,
+            88436466,
+            66853,
+            0,
+            59596,
+            2982,
+            0,
+            0
+          ],
+          "before": [
+            10235992,
+            1038,
+            648290,
+            88274101,
+            66821,
+            0,
+            59575,
+            2978,
+            0,
+            0
+          ],
+          "percent": 0.0019152501795547043
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3191272,
+            1059,
+            292221,
+            95800133,
+            33407,
+            0,
+            36472,
+            2452,
+            0,
+            0
+          ],
+          "before": [
+            3190816,
+            1059,
+            292139,
+            95592090,
+            33393,
+            0,
+            36465,
+            2451,
+            0,
+            0
+          ],
+          "percent": 0.00047937949118660804
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "default",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15518",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 233.279124377,
+      "ranks": [
+        {
+          "body_ns": 226626119154,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 233279124377,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-default-10",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9644026,
+            32597,
+            2971918,
+            2505872731,
+            637770,
+            0,
+            166581,
+            8813,
+            0,
+            0
+          ],
+          "before": [
+            9642000,
+            32597,
+            2971247,
+            2505460744,
+            637679,
+            0,
+            166547,
+            8811,
+            0,
+            0
+          ],
+          "percent": 0.0004821472911759814
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9382916,
+            1078,
+            1028520,
+            89391796,
+            127276,
+            0,
+            73892,
+            3975,
+            0,
+            0
+          ],
+          "before": [
+            9382423,
+            1078,
+            1028433,
+            89183152,
+            127264,
+            0,
+            73890,
+            3973,
+            0,
+            0
+          ],
+          "percent": 0.0009558401835213152
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10329080,
+            1038,
+            648634,
+            88605998,
+            66878,
+            0,
+            59614,
+            2992,
+            0,
+            0
+          ],
+          "before": [
+            10282643,
+            1038,
+            648492,
+            88443374,
+            66853,
+            0,
+            59596,
+            2982,
+            0,
+            0
+          ],
+          "percent": 0.004778835493366976
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3192110,
+            1059,
+            292365,
+            96016139,
+            33419,
+            0,
+            36479,
+            2454,
+            0,
+            0
+          ],
+          "before": [
+            3191647,
+            1059,
+            292268,
+            95807171,
+            33408,
+            0,
+            36473,
+            2452,
+            0,
+            0
+          ],
+          "percent": 0.0009544398154113396
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "filesystem": 0.5,
+          "network-connect": 0.21,
+          "network-dns": 0.15,
+          "process": 0.24,
+          "success": 0.19
+        },
+        "white-lion-node1": {
+          "filesystem": 0.15,
+          "network-connect": 0.14,
+          "network-dns": 0.14,
+          "process": 0.16,
+          "success": 0.15
+        },
+        "white-lion-node2": {
+          "filesystem": 0.13,
+          "network-connect": 0.11,
+          "network-dns": 0.12,
+          "process": 0.12,
+          "success": 0.07
+        },
+        "white-lion-node3": {
+          "filesystem": 0.11,
+          "network-connect": 0.12,
+          "network-dns": 0.12,
+          "process": 0.13,
+          "success": 0.13
+        }
+      },
+      "comparison": "default",
+      "diagnostics": [],
+      "enabled_sources": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "error": null,
+      "job": "15519",
+      "member": 1,
+      "mode": "default",
+      "native_capture_lifecycle": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "phase_seconds": 242.474217336,
+      "ranks": [
+        {
+          "body_ns": 230360678951,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 242474217336,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-default-11",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9662010,
+            32597,
+            2975781,
+            2506396669,
+            638389,
+            0,
+            166738,
+            8830,
+            0,
+            0
+          ],
+          "before": [
+            9651777,
+            32597,
+            2973192,
+            2505981394,
+            637830,
+            0,
+            166605,
+            8817,
+            0,
+            0
+          ],
+          "percent": 0.003031702277508034
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9398744,
+            1078,
+            1031418,
+            89645540,
+            127575,
+            0,
+            74028,
+            3995,
+            0,
+            0
+          ],
+          "before": [
+            9389701,
+            1078,
+            1029483,
+            89440769,
+            127391,
+            0,
+            73922,
+            3979,
+            0,
+            0
+          ],
+          "percent": 0.00740552174214899
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10389982,
+            1038,
+            651031,
+            88814402,
+            67136,
+            0,
+            60080,
+            3003,
+            0,
+            0
+          ],
+          "before": [
+            10335303,
+            1038,
+            649425,
+            88655668,
+            66969,
+            0,
+            59650,
+            2993,
+            0,
+            0
+          ],
+          "percent": 0.004637659651433501
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3205928,
+            1059,
+            294692,
+            96272105,
+            33681,
+            0,
+            36627,
+            2464,
+            0,
+            0
+          ],
+          "before": [
+            3197959,
+            1059,
+            293082,
+            96066243,
+            33504,
+            0,
+            36510,
+            2456,
+            0,
+            0
+          ],
+          "percent": 0.0037081156746684714
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "filesystem": 0.47,
+          "network-connect": 0.21,
+          "network-dns": 0.13,
+          "process": 0.22,
+          "success": 0.2
+        },
+        "white-lion-node1": {
+          "filesystem": 0.14,
+          "network-connect": 0.14,
+          "network-dns": 0.15,
+          "process": 0.16,
+          "success": 0.13
+        },
+        "white-lion-node2": {
+          "filesystem": 0.15,
+          "network-connect": 0.13,
+          "network-dns": 0.06,
+          "process": 0.13,
+          "success": 0.09
+        },
+        "white-lion-node3": {
+          "filesystem": 0.12,
+          "network-connect": 0.11,
+          "network-dns": 0.12,
+          "process": 0.13,
+          "success": 0.13
+        }
+      },
+      "comparison": "default",
+      "diagnostics": [],
+      "enabled_sources": [
+        "filesystem",
+        "network-connect",
+        "network-dns",
+        "process",
+        "success"
+      ],
+      "error": null,
+      "job": "15520",
+      "member": 2,
+      "mode": "default",
+      "native_capture_lifecycle": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "phase_seconds": 231.940053004,
+      "ranks": [
+        {
+          "body_ns": 226844126623,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 231940053004,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-default-12",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9681546,
+            32597,
+            2979848,
+            2506950403,
+            639094,
+            0,
+            166934,
+            8848,
+            0,
+            0
+          ],
+          "before": [
+            9671881,
+            32597,
+            2977459,
+            2506545939,
+            638557,
+            0,
+            166793,
+            8836,
+            0,
+            0
+          ],
+          "percent": 0.002876263158903952
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9416319,
+            1078,
+            1034581,
+            89913248,
+            127920,
+            0,
+            74194,
+            4013,
+            0,
+            0
+          ],
+          "before": [
+            9407449,
+            1078,
+            1032685,
+            89713836,
+            127729,
+            0,
+            74092,
+            4000,
+            0,
+            0
+          ],
+          "percent": 0.00617624142452633
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10451175,
+            1038,
+            653780,
+            89038250,
+            67493,
+            0,
+            60630,
+            3015,
+            0,
+            0
+          ],
+          "before": [
+            10398066,
+            1038,
+            652130,
+            88883480,
+            67312,
+            0,
+            60143,
+            3007,
+            0,
+            0
+          ],
+          "percent": 0.003805808615399253
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3221978,
+            1059,
+            297272,
+            96542053,
+            34001,
+            0,
+            36815,
+            2476,
+            0,
+            0
+          ],
+          "before": [
+            3213963,
+            1059,
+            295694,
+            96341585,
+            33830,
+            0,
+            36698,
+            2467,
+            0,
+            0
+          ],
+          "percent": 0.004278420597267516
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "default",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15521",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 235.380433315,
+      "ranks": [
+        {
+          "body_ns": 228474714005,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 235380433315,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-default-13",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9686208,
+            32597,
+            2980939,
+            2507421604,
+            639265,
+            0,
+            167005,
+            8852,
+            0,
+            0
+          ],
+          "before": [
+            9684181,
+            32597,
+            2980277,
+            2507009885,
+            639173,
+            0,
+            166957,
+            8850,
+            0,
+            0
+          ],
+          "percent": 0.0004824508503196237
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9419161,
+            1078,
+            1035008,
+            90148280,
+            128007,
+            0,
+            74230,
+            4015,
+            0,
+            0
+          ],
+          "before": [
+            9418670,
+            1078,
+            1034913,
+            89939780,
+            127994,
+            0,
+            74227,
+            4014,
+            0,
+            0
+          ],
+          "percent": 0.00047823321520972916
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10499821,
+            1038,
+            654269,
+            89227266,
+            67612,
+            0,
+            60718,
+            3019,
+            0,
+            0
+          ],
+          "before": [
+            10453462,
+            1038,
+            654120,
+            89064592,
+            67580,
+            0,
+            60661,
+            3016,
+            0,
+            0
+          ],
+          "percent": 0.0014335273373663237
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3224874,
+            1059,
+            297704,
+            96777227,
+            34077,
+            0,
+            36843,
+            2479,
+            0,
+            0
+          ],
+          "before": [
+            3224390,
+            1059,
+            297610,
+            96568524,
+            34063,
+            0,
+            36842,
+            2477,
+            0,
+            0
+          ],
+          "percent": 0.0009555753041118405
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "proc",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15522",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 246.746270717,
+      "ranks": [
+        {
+          "body_ns": 226546444671,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 246746270717,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-proc-10",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9688672,
+            32597,
+            2981679,
+            2507871877,
+            639366,
+            0,
+            167050,
+            8854,
+            0,
+            0
+          ],
+          "before": [
+            9686616,
+            32597,
+            2981000,
+            2507439717,
+            639270,
+            0,
+            167007,
+            8852,
+            0,
+            0
+          ],
+          "percent": 0.0004597320681506818
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9420035,
+            1078,
+            1035156,
+            90373988,
+            128033,
+            0,
+            74237,
+            4017,
+            0,
+            0
+          ],
+          "before": [
+            9419565,
+            1078,
+            1035061,
+            90155247,
+            128013,
+            0,
+            74232,
+            4016,
+            0,
+            0
+          ],
+          "percent": 0.0004559298232816005
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10547996,
+            1038,
+            654472,
+            89405584,
+            67643,
+            0,
+            60741,
+            3023,
+            0,
+            0
+          ],
+          "before": [
+            10500217,
+            1038,
+            654316,
+            89234213,
+            67615,
+            0,
+            60719,
+            3019,
+            0,
+            0
+          ],
+          "percent": 0.0018234865061998542
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3225756,
+            1059,
+            297843,
+            97002984,
+            34094,
+            0,
+            36852,
+            2480,
+            0,
+            0
+          ],
+          "before": [
+            3225270,
+            1059,
+            297753,
+            96784092,
+            34082,
+            0,
+            36844,
+            2479,
+            0,
+            0
+          ],
+          "percent": 0.0004556036976796104
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "process": 0.22
+        },
+        "white-lion-node1": {
+          "process": 0.16
+        },
+        "white-lion-node2": {
+          "process": 0.11
+        },
+        "white-lion-node3": {
+          "process": 0.13
+        }
+      },
+      "comparison": "proc",
+      "diagnostics": [],
+      "enabled_sources": [
+        "process"
+      ],
+      "error": null,
+      "job": "15523",
+      "member": 1,
+      "mode": "proc",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 234.014921874,
+      "ranks": [
+        {
+          "body_ns": 228082341468,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 234014921874,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-proc-11",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9700401,
+            32597,
+            2984147,
+            2508376658,
+            639589,
+            0,
+            167105,
+            8861,
+            0,
+            0
+          ],
+          "before": [
+            9694604,
+            32597,
+            2982662,
+            2507966531,
+            639398,
+            0,
+            167059,
+            8856,
+            0,
+            0
+          ],
+          "percent": 0.0011971718013365227
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9429847,
+            1078,
+            1036827,
+            90621813,
+            128158,
+            0,
+            74258,
+            4029,
+            0,
+            0
+          ],
+          "before": [
+            9425112,
+            1078,
+            1035853,
+            90417044,
+            128064,
+            0,
+            74247,
+            4019,
+            0,
+            0
+          ],
+          "percent": 0.004748495913919266
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10602237,
+            1038,
+            655853,
+            89609144,
+            67788,
+            0,
+            60798,
+            3028,
+            0,
+            0
+          ],
+          "before": [
+            10551937,
+            1038,
+            654930,
+            89450072,
+            67684,
+            0,
+            60751,
+            3024,
+            0,
+            0
+          ],
+          "percent": 0.001900688999762414
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3234298,
+            1059,
+            299073,
+            97252131,
+            34220,
+            0,
+            36896,
+            2499,
+            0,
+            0
+          ],
+          "before": [
+            3229876,
+            1059,
+            298247,
+            97047160,
+            34132,
+            0,
+            36866,
+            2483,
+            0,
+            0
+          ],
+          "percent": 0.007606261855072188
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "process": 0.21
+        },
+        "white-lion-node1": {
+          "process": 0.15
+        },
+        "white-lion-node2": {
+          "process": 0.11
+        },
+        "white-lion-node3": {
+          "process": 0.14
+        }
+      },
+      "comparison": "proc",
+      "diagnostics": [],
+      "enabled_sources": [
+        "process"
+      ],
+      "error": null,
+      "job": "15524",
+      "member": 2,
+      "mode": "proc",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 228.9084943,
+      "ranks": [
+        {
+          "body_ns": 225988027708,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 228908494300,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-proc-12",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9713783,
+            32597,
+            2986774,
+            2508906460,
+            639848,
+            0,
+            167192,
+            8868,
+            0,
+            0
+          ],
+          "before": [
+            9708028,
+            32597,
+            2985363,
+            2508506757,
+            639654,
+            0,
+            167136,
+            8863,
+            0,
+            0
+          ],
+          "percent": 0.0012281270571128206
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9441127,
+            1078,
+            1038601,
+            90881502,
+            128326,
+            0,
+            74288,
+            4039,
+            0,
+            0
+          ],
+          "before": [
+            9436447,
+            1078,
+            1037668,
+            90681890,
+            128224,
+            0,
+            74274,
+            4032,
+            0,
+            0
+          ],
+          "percent": 0.003408847419989481
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10657989,
+            1038,
+            657472,
+            89824452,
+            67957,
+            0,
+            60891,
+            3034,
+            0,
+            0
+          ],
+          "before": [
+            10608377,
+            1038,
+            656577,
+            89669943,
+            67839,
+            0,
+            60815,
+            3030,
+            0,
+            0
+          ],
+          "percent": 0.0019491847534768582
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3244553,
+            1059,
+            300514,
+            97513285,
+            34367,
+            0,
+            36936,
+            2517,
+            0,
+            0
+          ],
+          "before": [
+            3240266,
+            1059,
+            299701,
+            97313403,
+            34280,
+            0,
+            36911,
+            2503,
+            0,
+            0
+          ],
+          "percent": 0.006825672328724379
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "proc",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15525",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 231.525401964,
+      "ranks": [
+        {
+          "body_ns": 225859424089,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 231525401964,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-proc-13",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9717959,
+            32597,
+            2987687,
+            2509373212,
+            639982,
+            0,
+            167236,
+            8870,
+            0,
+            0
+          ],
+          "before": [
+            9715930,
+            32597,
+            2987052,
+            2508962164,
+            639893,
+            0,
+            167208,
+            8869,
+            0,
+            0
+          ],
+          "percent": 0.00024164511997680206
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9443695,
+            1078,
+            1038982,
+            91114390,
+            128384,
+            0,
+            74298,
+            4043,
+            0,
+            0
+          ],
+          "before": [
+            9443209,
+            1078,
+            1038867,
+            90906216,
+            128370,
+            0,
+            74295,
+            4041,
+            0,
+            0
+          ],
+          "percent": 0.0009578819314731267
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10706210,
+            1038,
+            657893,
+            90011560,
+            68030,
+            0,
+            60928,
+            3045,
+            0,
+            0
+          ],
+          "before": [
+            10660000,
+            1038,
+            657741,
+            89849102,
+            68003,
+            0,
+            60901,
+            3035,
+            0,
+            0
+          ],
+          "percent": 0.004787346086823309
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3247067,
+            1059,
+            300836,
+            97746310,
+            34413,
+            0,
+            36954,
+            2522,
+            0,
+            0
+          ],
+          "before": [
+            3246598,
+            1059,
+            300749,
+            97538085,
+            34396,
+            0,
+            36948,
+            2519,
+            0,
+            0
+          ],
+          "percent": 0.001436733442844349
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "exec",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15526",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 230.260988775,
+      "ranks": [
+        {
+          "body_ns": 229438772198,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 230260988775,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-exec-10",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9720348,
+            32597,
+            2988394,
+            2509791907,
+            640071,
+            0,
+            167282,
+            8872,
+            0,
+            0
+          ],
+          "before": [
+            9718365,
+            32597,
+            2987751,
+            2509391577,
+            639985,
+            0,
+            167241,
+            8870,
+            0,
+            0
+          ],
+          "percent": 0.0004961732637036853
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9444611,
+            1078,
+            1039157,
+            91324225,
+            128400,
+            0,
+            74306,
+            4045,
+            0,
+            0
+          ],
+          "before": [
+            9444111,
+            1078,
+            1039035,
+            91121523,
+            128386,
+            0,
+            74301,
+            4043,
+            0,
+            0
+          ],
+          "percent": 0.000983550124173203
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10753026,
+            1038,
+            658082,
+            90175339,
+            68060,
+            0,
+            60954,
+            3049,
+            0,
+            0
+          ],
+          "before": [
+            10706607,
+            1038,
+            657939,
+            90018659,
+            68032,
+            0,
+            60929,
+            3045,
+            0,
+            0
+          ],
+          "percent": 0.00196754533962292
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3247930,
+            1059,
+            300975,
+            97956122,
+            34424,
+            0,
+            36961,
+            2524,
+            0,
+            0
+          ],
+          "before": [
+            3247471,
+            1059,
+            300882,
+            97753412,
+            34414,
+            0,
+            36956,
+            2522,
+            0,
+            0
+          ],
+          "percent": 0.0009838694602000207
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "success": 0.18
+        },
+        "white-lion-node1": {
+          "success": 0.14
+        },
+        "white-lion-node2": {
+          "success": 0.11
+        },
+        "white-lion-node3": {
+          "success": 0.13
+        }
+      },
+      "comparison": "exec",
+      "diagnostics": [],
+      "enabled_sources": [
+        "success"
+      ],
+      "error": null,
+      "job": "15527",
+      "member": 1,
+      "mode": "exec",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 228.593491033,
+      "ranks": [
+        {
+          "body_ns": 227479996047,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 228593491033,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-exec-11",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9732185,
+            32597,
+            2990919,
+            2510289394,
+            640272,
+            0,
+            167364,
+            8880,
+            0,
+            0
+          ],
+          "before": [
+            9726433,
+            32597,
+            2989449,
+            2509889648,
+            640101,
+            0,
+            167302,
+            8874,
+            0,
+            0
+          ],
+          "percent": 0.0014734520771990658
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9454617,
+            1078,
+            1040957,
+            91568342,
+            128468,
+            0,
+            74329,
+            4056,
+            0,
+            0
+          ],
+          "before": [
+            9449734,
+            1078,
+            1039931,
+            91368746,
+            128428,
+            0,
+            74316,
+            4046,
+            0,
+            0
+          ],
+          "percent": 0.004864570361145704
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10806930,
+            1038,
+            659516,
+            90375645,
+            68150,
+            0,
+            60995,
+            3054,
+            0,
+            0
+          ],
+          "before": [
+            10757238,
+            1038,
+            658594,
+            90221133,
+            68095,
+            0,
+            60970,
+            3050,
+            0,
+            0
+          ],
+          "percent": 0.0019492227474294625
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3256446,
+            1059,
+            302272,
+            98201880,
+            34490,
+            0,
+            36993,
+            2541,
+            0,
+            0
+          ],
+          "before": [
+            3252231,
+            1059,
+            301420,
+            98001956,
+            34459,
+            0,
+            36974,
+            2526,
+            0,
+            0
+          ],
+          "percent": 0.007315074906367041
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "success": 0.19
+        },
+        "white-lion-node1": {
+          "success": 0.15
+        },
+        "white-lion-node2": {
+          "success": 0.1
+        },
+        "white-lion-node3": {
+          "success": 0.11
+        }
+      },
+      "comparison": "exec",
+      "diagnostics": [],
+      "enabled_sources": [
+        "success"
+      ],
+      "error": null,
+      "job": "15528",
+      "member": 2,
+      "mode": "exec",
+      "native_capture_lifecycle": {
+        "white-lion-login": false,
+        "white-lion-node1": false,
+        "white-lion-node2": false,
+        "white-lion-node3": false
+      },
+      "phase_seconds": 230.38266644,
+      "ranks": [
+        {
+          "body_ns": 227536287899,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 230382666440,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-exec-12",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9745419,
+            32597,
+            2993696,
+            2510818955,
+            640528,
+            0,
+            167443,
+            8887,
+            0,
+            0
+          ],
+          "before": [
+            9739825,
+            32597,
+            2992185,
+            2510419192,
+            640350,
+            0,
+            167392,
+            8883,
+            0,
+            0
+          ],
+          "percent": 0.0009825571541214589
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9466174,
+            1078,
+            1042832,
+            91827513,
+            128560,
+            0,
+            74364,
+            4069,
+            0,
+            0
+          ],
+          "before": [
+            9461390,
+            1078,
+            1041841,
+            91628114,
+            128527,
+            0,
+            74352,
+            4061,
+            0,
+            0
+          ],
+          "percent": 0.0038981225667188042
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10862802,
+            1038,
+            661173,
+            90590574,
+            68261,
+            0,
+            61062,
+            3062,
+            0,
+            0
+          ],
+          "before": [
+            10812978,
+            1038,
+            660237,
+            90436405,
+            68215,
+            0,
+            61015,
+            3056,
+            0,
+            0
+          ],
+          "percent": 0.0029264295608404708
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3266430,
+            1059,
+            303795,
+            98462633,
+            34595,
+            0,
+            37032,
+            2557,
+            0,
+            0
+          ],
+          "before": [
+            3262261,
+            1059,
+            302913,
+            98262814,
+            34556,
+            0,
+            37015,
+            2545,
+            0,
+            0
+          ],
+          "percent": 0.005855429446954689
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "exec",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15529",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 227.477938459,
+      "ranks": [
+        {
+          "body_ns": 226558369554,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 227477938459,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-exec-13",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9749570,
+            32601,
+            2994646,
+            2511274968,
+            640657,
+            0,
+            167494,
+            8890,
+            0,
+            0
+          ],
+          "before": [
+            9747572,
+            32597,
+            2993988,
+            2510873710,
+            640570,
+            0,
+            167456,
+            8888,
+            0,
+            0
+          ],
+          "percent": 0.0004949943694390476
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9468735,
+            1083,
+            1043183,
+            92055518,
+            128608,
+            0,
+            74380,
+            4071,
+            0,
+            0
+          ],
+          "before": [
+            9468251,
+            1078,
+            1043082,
+            91852208,
+            128585,
+            0,
+            74375,
+            4070,
+            0,
+            0
+          ],
+          "percent": 0.0004903667452888015
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10910631,
+            1043,
+            661568,
+            90773208,
+            68309,
+            0,
+            61113,
+            3066,
+            0,
+            0
+          ],
+          "before": [
+            10864773,
+            1038,
+            661406,
+            90614912,
+            68282,
+            0,
+            61075,
+            3063,
+            0,
+            0
+          ],
+          "percent": 0.0014677893624412274
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3268970,
+            1064,
+            304130,
+            98690554,
+            34641,
+            0,
+            37044,
+            2561,
+            0,
+            0
+          ],
+          "before": [
+            3268492,
+            1059,
+            304032,
+            98486897,
+            34624,
+            0,
+            37039,
+            2559,
+            0,
+            0
+          ],
+          "percent": 0.000979134640804457
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "fs",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15530",
+      "member": 0,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 234.131630403,
+      "ranks": [
+        {
+          "body_ns": 234131630403,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 228940173950,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-fs-10",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9752020,
+            32601,
+            2995365,
+            2511704861,
+            640751,
+            0,
+            167530,
+            8892,
+            0,
+            0
+          ],
+          "before": [
+            9749997,
+            32601,
+            2994715,
+            2511293913,
+            640661,
+            0,
+            167498,
+            8890,
+            0,
+            0
+          ],
+          "percent": 0.0004833895273658896
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9469628,
+            1083,
+            1043332,
+            92270881,
+            128624,
+            0,
+            74386,
+            4073,
+            0,
+            0
+          ],
+          "before": [
+            9469138,
+            1083,
+            1043230,
+            92062587,
+            128614,
+            0,
+            74381,
+            4072,
+            0,
+            0
+          ],
+          "percent": 0.00047869335860834265
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            10957806,
+            1043,
+            661771,
+            90942189,
+            68345,
+            0,
+            61145,
+            3070,
+            0,
+            0
+          ],
+          "before": [
+            10911037,
+            1043,
+            661611,
+            90780287,
+            68315,
+            0,
+            61116,
+            3066,
+            0,
+            0
+          ],
+          "percent": 0.0019148467643876799
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3269857,
+            1064,
+            304274,
+            98905916,
+            34651,
+            0,
+            37051,
+            2562,
+            0,
+            0
+          ],
+          "before": [
+            3269367,
+            1064,
+            304184,
+            98697566,
+            34645,
+            0,
+            37045,
+            2561,
+            0,
+            0
+          ],
+          "percent": 0.0004785994266378869
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "filesystem": 0.48
+        },
+        "white-lion-node1": {
+          "filesystem": 0.15
+        },
+        "white-lion-node2": {
+          "filesystem": 0.19
+        },
+        "white-lion-node3": {
+          "filesystem": 0.11
+        }
+      },
+      "comparison": "fs",
+      "diagnostics": [],
+      "enabled_sources": [
+        "filesystem"
+      ],
+      "error": null,
+      "job": "15531",
+      "member": 1,
+      "mode": "fs",
+      "native_capture_lifecycle": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "phase_seconds": 229.342372583,
+      "ranks": [
+        {
+          "body_ns": 227737617548,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 229342372583,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-fs-11",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9763438,
+            32601,
+            2997988,
+            2512198704,
+            640978,
+            0,
+            167599,
+            8899,
+            0,
+            0
+          ],
+          "before": [
+            9757914,
+            32601,
+            2996461,
+            2511798349,
+            640787,
+            0,
+            167546,
+            8894,
+            0,
+            0
+          ],
+          "percent": 0.0012265273331616194
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9479159,
+            1083,
+            1045112,
+            92513551,
+            128670,
+            0,
+            74406,
+            4084,
+            0,
+            0
+          ],
+          "before": [
+            9474691,
+            1083,
+            1044113,
+            92313231,
+            128657,
+            0,
+            74397,
+            4076,
+            0,
+            0
+          ],
+          "percent": 0.003886948114101362
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            11011630,
+            1043,
+            663287,
+            91140801,
+            68464,
+            0,
+            61277,
+            3075,
+            0,
+            0
+          ],
+          "before": [
+            10962270,
+            1043,
+            662340,
+            90985518,
+            68374,
+            0,
+            61159,
+            3071,
+            0,
+            0
+          ],
+          "percent": 0.0019436157083021544
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3277816,
+            1064,
+            305685,
+            99150144,
+            34693,
+            0,
+            37074,
+            2574,
+            0,
+            0
+          ],
+          "before": [
+            3273894,
+            1064,
+            304779,
+            98949512,
+            34681,
+            0,
+            37061,
+            2565,
+            0,
+            0
+          ],
+          "percent": 0.004379689917953809
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "collector_cpu_seconds": {
+        "white-lion-login": {
+          "filesystem": 0.47
+        },
+        "white-lion-node1": {
+          "filesystem": 0.16
+        },
+        "white-lion-node2": {
+          "filesystem": 0.19
+        },
+        "white-lion-node3": {
+          "filesystem": 0.12
+        }
+      },
+      "comparison": "fs",
+      "diagnostics": [],
+      "enabled_sources": [
+        "filesystem"
+      ],
+      "error": null,
+      "job": "15532",
+      "member": 2,
+      "mode": "fs",
+      "native_capture_lifecycle": {
+        "white-lion-login": true,
+        "white-lion-node1": true,
+        "white-lion-node2": true,
+        "white-lion-node3": true
+      },
+      "phase_seconds": 228.719349019,
+      "ranks": [
+        {
+          "body_ns": 228719349019,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 228273115341,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-fs-12",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9776599,
+            32601,
+            3000839,
+            2512727773,
+            641448,
+            0,
+            167676,
+            8907,
+            0,
+            0
+          ],
+          "before": [
+            9771034,
+            32601,
+            2999294,
+            2512328130,
+            641255,
+            0,
+            167629,
+            8902,
+            0,
+            0
+          ],
+          "percent": 0.0012285072653919675
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9490388,
+            1083,
+            1047072,
+            92772786,
+            128744,
+            0,
+            74436,
+            4095,
+            0,
+            0
+          ],
+          "before": [
+            9485864,
+            1083,
+            1046084,
+            92572972,
+            128727,
+            0,
+            74426,
+            4087,
+            0,
+            0
+          ],
+          "percent": 0.0038955790047769537
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            11067071,
+            1043,
+            664961,
+            91355907,
+            68614,
+            0,
+            61331,
+            3081,
+            0,
+            0
+          ],
+          "before": [
+            11017506,
+            1043,
+            664004,
+            91201353,
+            68506,
+            0,
+            61293,
+            3076,
+            0,
+            0
+          ],
+          "percent": 0.0024363266041992526
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3287446,
+            1064,
+            307284,
+            99411036,
+            34756,
+            0,
+            37115,
+            2587,
+            0,
+            0
+          ],
+          "before": [
+            3283526,
+            1064,
+            306400,
+            99210804,
+            34745,
+            0,
+            37097,
+            2577,
+            0,
+            0
+          ],
+          "percent": 0.004876264781177618
+        }
+      }
+    },
+    {
+      "block": 1,
+      "closure": {},
+      "collector_cpu_seconds": {
+        "white-lion-login": {},
+        "white-lion-node1": {},
+        "white-lion-node2": {},
+        "white-lion-node3": {}
+      },
+      "comparison": "fs",
+      "diagnostics": [],
+      "enabled_sources": [],
+      "error": null,
+      "job": "15533",
+      "member": 3,
+      "mode": "off",
+      "native_capture_lifecycle": {},
+      "phase_seconds": 230.8822412,
+      "ranks": [
+        {
+          "body_ns": 230882241200,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/job-inputs/oisst-avhrr-v02r01.20230503.nc",
+          "rank": 0
+        },
+        {
+          "body_ns": 224112083214,
+          "host": "white-lion-node2",
+          "matched_export": true,
+          "operand": "/shared-project/oisst-avhrr-v02r01.20230504.nc",
+          "rank": 1
+        }
+      ],
+      "slot": "arm-d3d-fs-13",
+      "steal": {
+        "white-lion-login": {
+          "above_five_percent": false,
+          "after": [
+            9780753,
+            32601,
+            3001768,
+            2513193984,
+            641577,
+            0,
+            167723,
+            8910,
+            0,
+            0
+          ],
+          "before": [
+            9778731,
+            32601,
+            3001127,
+            2512782128,
+            641470,
+            0,
+            167693,
+            8909,
+            0,
+            0
+          ],
+          "percent": 0.0002411631782412934
+        },
+        "white-lion-node1": {
+          "above_five_percent": false,
+          "after": [
+            9492899,
+            1083,
+            1047408,
+            93005717,
+            128779,
+            0,
+            74448,
+            4097,
+            0,
+            0
+          ],
+          "before": [
+            9492420,
+            1083,
+            1047309,
+            92797152,
+            128766,
+            0,
+            74446,
+            4096,
+            0,
+            0
+          ],
+          "percent": 0.0004781051735760833
+        },
+        "white-lion-node2": {
+          "above_five_percent": false,
+          "after": [
+            11115088,
+            1043,
+            665359,
+            91543177,
+            68665,
+            0,
+            61371,
+            3085,
+            0,
+            0
+          ],
+          "before": [
+            11069106,
+            1043,
+            665202,
+            91380374,
+            68630,
+            0,
+            61341,
+            3082,
+            0,
+            0
+          ],
+          "percent": 0.0014353380221042056
+        },
+        "white-lion-node3": {
+          "above_five_percent": false,
+          "after": [
+            3289942,
+            1064,
+            307624,
+            99644000,
+            34794,
+            0,
+            37125,
+            2591,
+            0,
+            0
+          ],
+          "before": [
+            3289461,
+            1064,
+            307521,
+            99435410,
+            34776,
+            0,
+            37122,
+            2589,
+            0,
+            0
+          ],
+          "percent": 0.0009560366544453314
+        }
+      }
+    }
+  ]
+}
