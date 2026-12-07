@@ -1,0 +1,8 @@
+{
+  "current_btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+  "current_kernel": "5.15.0-208-generic",
+  "f2_accepted_s1_context_sha256": "635cd4902d71bed5d47446c82ba95a5eae7d2312e741b9f26256e161bb5acdf5",
+  "f2_btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+  "f2_kernel": "5.15.0-204-generic",
+  "host": "white-lion-node4"
+}
