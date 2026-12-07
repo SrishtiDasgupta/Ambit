@@ -1,0 +1,135 @@
+{
+  "dependency_snapshot_wait_seconds": 10,
+  "rows": [
+    {
+      "inputs_sha256": {
+        "s2-control-input.json": {
+          "before": "5750e03fc128c53a6625f7fe69c99f925e01a879dc23eddf0f3424a4e05aca45",
+          "stage_f": "d56a09a84f6e7f3e5dd795f246362bc9140c72f24a74402fe3da60a6aa002775"
+        },
+        "s2-control.py": {
+          "before": "fc9b4c975f43a50e350c45662209ecb24bab5dcc57994f37f3993f112e920100",
+          "stage_f": "d91ee42dda46ba54936f697cd1bc4cfc433157cea35e49b10387bf08ff939bb7"
+        }
+      },
+      "slot": "s3-01"
+    },
+    {
+      "inputs_sha256": {
+        "s2-control-input.json": {
+          "before": "5f82c2331e0d6c61389ed8514d800a46cf2ce9cf2ccbb8d5beb0708d94890b99",
+          "stage_f": "8e62af21fb3b9fe655217edcb95d7ac8365556f8e5176678b8f1e441cfd62484"
+        },
+        "s2-control.py": {
+          "before": "c673559ef5b7a3aed98103b409ba63d7708156ab5f535c22cb0fa72a7ef3db20",
+          "stage_f": "3c00e4d4f867e7c0aa5579273f52e8aadd20fb1b4fd53098df925333308383e8"
+        }
+      },
+      "slot": "s3-02"
+    },
+    {
+      "inputs_sha256": {
+        "s2-control-input.json": {
+          "before": "3e5731efe90b98ee5a839fd7825d4ba2a77f4a3efe84beee3874a355e803bcff",
+          "stage_f": "d643dad46b953b59926963d4ce062c65bb88a10608418a752ef670410c6b5356"
+        },
+        "s2-control.py": {
+          "before": "6dbfbad1af7f281cbee79f0c9962671a5b6de61911047ede63815eaa7fc07f7e",
+          "stage_f": "a8992a0c600741da07f53354f9e7af1b1359ee7673833004eda5f76a7c787729"
+        }
+      },
+      "slot": "s3-03"
+    },
+    {
+      "inputs_sha256": {
+        "s2-control-input.json": {
+          "before": "ade9fab5a3cf635fde91b1d94b05a85e515a0181f01c90451805d7d192868599",
+          "stage_f": "c7e13af97111de82ffa550d0947641da2810df597b6abe8d7cc4473cad361f54"
+        },
+        "s2-control.py": {
+          "before": "335b905019dd5176ea9f408ebae22d5d88dbca87159b332668deab433bbc21f7",
+          "stage_f": "8db408e03a03be724d20a674d6ef96aaf188db90491f91509dcab5278befe260"
+        }
+      },
+      "slot": "s3-04"
+    },
+    {
+      "inputs_sha256": {
+        "s2-control-input.json": {
+          "before": "56eb390dd86ce51a31716b72e9b02f37923471d1a73d70f734249ad7106e098f",
+          "stage_f": "189cd9e660cdf0a7b03f1951a32ac5f77058b1f692370de37469f154345a87e5"
+        },
+        "s2-control.py": {
+          "before": "16afc89e37c998f4543d837a9c93634184794900963635fd8a0a1489415296e5",
+          "stage_f": "3ec8e2980ca010367aa22b03408d013da278534b82a5a3ba43f8d8abdd30506e"
+        }
+      },
+      "slot": "s3-05"
+    },
+    {
+      "inputs_sha256": {
+        "s1-control-input.json": {
+          "before": "c8edc4e750f9484dc3e89a331d507befde09e11985e7e9d3abcd9909a865279e",
+          "stage_f": "9b04612f5fc725aeb4ca2fd347779ff29201ae31c34138ffc1d37dbe1abf0049"
+        },
+        "s1-control.py": {
+          "before": "a59e54528edeecfd2c1e4f6147a54bbf396cc3254c06ee0d84fa97551e1453f4",
+          "stage_f": "f6b72756f52eb6ad0b758014719ef88044ccaa102402be49c5f1c2a85dc391e8"
+        }
+      },
+      "slot": "s4-01"
+    },
+    {
+      "inputs_sha256": {
+        "s1-control-input.json": {
+          "before": "5b3378d481af3803e76cedfb037bc750e432c39f9e66a2ae08edc31c366e4df7",
+          "stage_f": "a6550eae6ac586d88552c56752971fec4105f028ca7c6286d17ecbd0e3bacb23"
+        },
+        "s1-control.py": {
+          "before": "e645d7c5a4072419b058a6ad56d530bada6442c2ea41372d6c042b7479700c9d",
+          "stage_f": "74f12a11c0a5fd88f597ec63073e2d3fde38afcabf85214613410a212cbf8da3"
+        }
+      },
+      "slot": "s4-02"
+    },
+    {
+      "inputs_sha256": {
+        "s1-control-input.json": {
+          "before": "2a378f237e5998517189e2ef5a542db60ba7496777dbc2c95ffbd59f24a7589b",
+          "stage_f": "55e14ff2ca2969c21a1859a37ec848fb68ac067c4be81a4d915707a91ff83ebb"
+        },
+        "s1-control.py": {
+          "before": "fc59f7c98c98219cea9ee56bd9ecfeb02f1530aa0736806bdca974027ef9c3e6",
+          "stage_f": "2fa6029964dbcea35975e99e6f88753cf7cfa12a2633dc64ac8349ae25e9cd58"
+        }
+      },
+      "slot": "s4-03"
+    },
+    {
+      "inputs_sha256": {
+        "s1-control-input.json": {
+          "before": "c0cd76578fe7655ac93245e0c5f159915b501357cf225c77d48e3367db4749b0",
+          "stage_f": "5de52081874a993cbff890025dd26b6f1f19cf7cf1ba652c9117f7dd876305b7"
+        },
+        "s1-control.py": {
+          "before": "bd1725d77e5c48ecb583024960f4ef121c105686b0f367758646c725507c4655",
+          "stage_f": "aa6406325d8366b0f52b1a2e87252adacb72963bb70114b6dae5cbc0ef77b79e"
+        }
+      },
+      "slot": "s4-04"
+    },
+    {
+      "inputs_sha256": {
+        "s1-control-input.json": {
+          "before": "60ca2eb1bdece963bf4d68b21a1aef92745ba739c7c9cd3a0d35280347ae4359",
+          "stage_f": "007ab71dc051830cefc0862d250e79efab2806d11aa9596e4a97f19301a0e331"
+        },
+        "s1-control.py": {
+          "before": "c0a2ad59f0c93c854a0a058c6c0e2a21f13c25c5fd06585d8fbcb6929480a9fa",
+          "stage_f": "4cfcc341a3fec0b83b1c26d631be730ea8c831558d9de281c6a68e1274c0772c"
+        }
+      },
+      "slot": "s4-05"
+    }
+  ]
+}

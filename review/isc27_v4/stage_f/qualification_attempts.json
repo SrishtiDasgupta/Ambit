@@ -1,0 +1,737 @@
+{
+  "rows": [
+    {
+      "label": "isc-transit-f01",
+      "outputs": [
+        {
+          "decision": null,
+          "error": "Traceback (most recent call last):\n  File \"/var/tmp/isc-transit-f01/control.py\", line 203, in <module>\n    print(json.dumps(operator(), sort_keys=True))\n  File \"/var/tmp/isc-transit-f01/control.py\", line 143, in operator\n    if outside_run.wait(timeout=15) != 0:\n  File \"/usr/lib/python3.10/subprocess.py\", line 1209, in wait\n    return self._wait(timeout=timeout)\n  File \"/usr/lib/python3.10/subprocess.py\", line 1951, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/usr/sbin/runuser', '-u', 'user_srishti', '--', '/usr/bin/python3.10', '-I', '-S', '/nfshome/user_srishti/isc-transit-f01/control.py', 'outside']' timed out after 15 seconds",
+          "file": "isc-transit-f01-white-lion-login.json",
+          "rc": 1,
+          "sha256": "28cd7ba92d31ac4a93369cc72abdb13fba0a8f4a946abec446a1bc0e05af5f67"
+        },
+        {
+          "decision": null,
+          "error": "Traceback (most recent call last):\n  File \"/var/tmp/isc-transit-f01/control.py\", line 203, in <module>\n    print(json.dumps(operator(), sort_keys=True))\n  File \"/var/tmp/isc-transit-f01/control.py\", line 173, in operator\n    job, verdict = wait_for(discover, seconds=430)\n  File \"/var/tmp/isc-transit-f01/isc_scope_e1_live.py\", line 58, in wait_for\n    raise TimeoutError(\"E1 admission did not finish in its diagnostic window\")\nTimeoutError: E1 admission did not finish in its diagnostic window",
+          "file": "isc-transit-f01-white-lion-node1.json",
+          "rc": 1,
+          "sha256": "ebbd5c6d575d8bf0cf5efe07fd5738a83de56adacc1fac08a349edb4ade25433"
+        },
+        {
+          "decision": null,
+          "error": "Traceback (most recent call last):\n  File \"/var/tmp/isc-transit-f01/control.py\", line 203, in <module>\n    print(json.dumps(operator(), sort_keys=True))\n  File \"/var/tmp/isc-transit-f01/control.py\", line 173, in operator\n    job, verdict = wait_for(discover, seconds=430)\n  File \"/var/tmp/isc-transit-f01/isc_scope_e1_live.py\", line 58, in wait_for\n    raise TimeoutError(\"E1 admission did not finish in its diagnostic window\")\nTimeoutError: E1 admission did not finish in its diagnostic window",
+          "file": "isc-transit-f01-white-lion-node2.json",
+          "rc": 1,
+          "sha256": "2a862d6174003d19a57c0681a6233017be811b457a74990518b3cbe36c6d711f"
+        },
+        {
+          "decision": null,
+          "error": "Traceback (most recent call last):\n  File \"/var/tmp/isc-transit-f01/control.py\", line 203, in <module>\n    print(json.dumps(operator(), sort_keys=True))\n  File \"/var/tmp/isc-transit-f01/control.py\", line 173, in operator\n    job, verdict = wait_for(discover, seconds=430)\n  File \"/var/tmp/isc-transit-f01/isc_scope_e1_live.py\", line 58, in wait_for\n    raise TimeoutError(\"E1 admission did not finish in its diagnostic window\")\nTimeoutError: E1 admission did not finish in its diagnostic window",
+          "file": "isc-transit-f01-white-lion-node3.json",
+          "rc": 1,
+          "sha256": "6ddb927d58822826d38f740ba6730693f793a80dafedfcebccecb7a11b5cf07e"
+        },
+        {
+          "decision": null,
+          "error": "Traceback (most recent call last):\n  File \"/var/tmp/isc-transit-f01/control.py\", line 203, in <module>\n    print(json.dumps(operator(), sort_keys=True))\n  File \"/var/tmp/isc-transit-f01/control.py\", line 173, in operator\n    job, verdict = wait_for(discover, seconds=430)\n  File \"/var/tmp/isc-transit-f01/isc_scope_e1_live.py\", line 58, in wait_for\n    raise TimeoutError(\"E1 admission did not finish in its diagnostic window\")\nTimeoutError: E1 admission did not finish in its diagnostic window",
+          "file": "isc-transit-f01-white-lion-node4.json",
+          "rc": 1,
+          "sha256": "b9bf88e5a418d8896158c9426e9e9de947b750229486996a2dfb52c84f1b8289"
+        }
+      ],
+      "qualified": false,
+      "reason": "staged controller script unreadable by the service account",
+      "retained_errors": {}
+    },
+    {
+      "label": "isc-transit-f02",
+      "outputs": [
+        {
+          "decision": null,
+          "error": "qualification controller failed",
+          "file": "isc-transit-f02-white-lion-login.json",
+          "rc": 0,
+          "sha256": "bb11f4adebc18b34e27a40792fa046e8b6cc43042f2b6251850248c858ce7268"
+        },
+        {
+          "decision": {
+            "admitted": true,
+            "binding": {
+              "candidates": [
+                {
+                  "host": "white-lion-login",
+                  "sequence": 2
+                }
+              ],
+              "disagreements": [],
+              "exec_boot_ns": 1622030465751138,
+              "incomplete_hosts": [],
+              "job": "15576",
+              "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "native_exec_sequence": 2,
+              "native_host": "white-lion-login",
+              "native_pid": 672845,
+              "native_session_id": 672752,
+              "native_session_pid_namespace_inode": 4026531836,
+              "verdict": "unique",
+              "write_boot_ns": 1622030488175745
+            },
+            "chain": [
+              "15576"
+            ],
+            "flagged": false,
+            "job": "15576",
+            "reason": "native-submitter-in-admitted-scope",
+            "source": {
+              "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "cgroup_id": 244216,
+              "host": "white-lion-login",
+              "kind": "controller",
+              "subject": "isc-transit-f02"
+            }
+          },
+          "error": null,
+          "file": "isc-transit-f02-white-lion-node1.json",
+          "rc": 0,
+          "sha256": "8ee89b356117ab9b828abf6b46e2310007ddbe873d501f9ea4e40c8d7917a6da"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f02-white-lion-node2.json",
+          "rc": 0,
+          "sha256": "1ec74b2f8da802e3b8e66b519b417ec313ec6b483ab4fa0f3009dd9d5c431cb3"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f02-white-lion-node3.json",
+          "rc": 0,
+          "sha256": "aa14fe839c90d9cf047d1622dbf82fdbe2f0b94cfaa0191f19244fc720b59313"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "chain": [],
+            "flagged": true,
+            "job": "15577",
+            "reason": "submitter-scope-unproven"
+          },
+          "error": null,
+          "file": "isc-transit-f02-white-lion-node4.json",
+          "rc": 0,
+          "sha256": "32dc6d77e79ba159dfcf06e08b5ae89c84bb7eee94cdab92fc5a9439a00441c9"
+        }
+      ],
+      "qualified": false,
+      "reason": "the canary image lacked the Slurm service account",
+      "retained_errors": {
+        "first-15576.err": "sbatch: error: Invalid user for SlurmUser slurm, ignored\nsbatch: fatal: Unable to process configuration file\nTraceback (most recent call last):\n  File \"/nfshome/user_srishti/isc-transit-f02/control.py\", line 207, in <module>\n    continuation(sys.argv[1])\n  File \"/nfshome/user_srishti/isc-transit-f02/control.py\", line 114, in continuation\n    job = submit(role, parent)\n  File \"/nfshome/user_srishti/isc-transit-f02/control.py\", line 40, in submit\n    reply = subprocess.check_output([*options, str(SPOOL / f\"{role}.sbatch\")], text=True, timeout=20)\n  File \"/usr/lib/python3.10/subprocess.py\", line 421, in check_output\n    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,\n  File \"/usr/lib/python3.10/subprocess.py\", line 526, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/bin/sbatch', '--parsable', '--export=NIL', '--nodes=1', '--ntasks=1', '--cpus-per-task=1', '--mem=1024M', '--time=00:04:00', '--nodelist=white-lion-node2', '--job-name=isc-transit-f02-second', '--chdir=/nfshome/user_srishti/isc-transit-f02', '--output=/nfshome/user_srishti/isc-transit-f02/second-%j.out', '--error=/nfshome/user_srishti/isc-transit-f02/second-%j.err', '--dependency=afterok:15576', '/nfshome/user_srishti/isc-transit-f02/second.sbatch']' returned non-zero exit status 1.\nsrun: error: white-lion-node1: task 0: Exited with exit code 1\n"
+      }
+    },
+    {
+      "label": "isc-transit-f03",
+      "outputs": [
+        {
+          "decision": null,
+          "error": "qualification controller failed",
+          "file": "isc-transit-f03-white-lion-login.json",
+          "rc": 0,
+          "sha256": "2d397b040676dda70d07cd0289daf5ac0c618b3dfb6252f9598b68aeaf245c6f"
+        },
+        {
+          "decision": null,
+          "error": "Traceback (most recent call last):\n  File \"/var/tmp/isc-transit-f03/control.py\", line 219, in <module>\n    print(json.dumps(operator(), sort_keys=True))\n  File \"/var/tmp/isc-transit-f03/control.py\", line 187, in operator\n    job, verdict = wait_for(discover, seconds=430)\n  File \"/var/tmp/isc-transit-f03/isc_scope_e1_live.py\", line 54, in wait_for\n    value = get()\n  File \"/var/tmp/isc-transit-f03/control.py\", line 179, in discover\n    verdict = authorizer.examine(row)\n  File \"/var/tmp/isc-transit-f03/runtime.pyz/src/ambit/isc_transitive_scope.py\", line 111, in examine\n  File \"/var/tmp/isc-transit-f03/runtime.pyz/src/ambit/isc_transitive_scope.py\", line 80, in _records\n  File \"/var/tmp/isc-transit-f03/runtime.pyz/src/ambit/observer_storage_io.py\", line 32, in read_bytes\n  File \"/var/tmp/isc-transit-f03/runtime.pyz/src/ambit/observer_storage_io.py\", line 27, in open_regular\nValueError: unsafe storage file",
+          "file": "isc-transit-f03-white-lion-node1.json",
+          "rc": 1,
+          "sha256": "241868f79a444d5ff1209b18b7235ef93d55c5fbb0474c58dda43ec246ead39d"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f03-white-lion-node2.json",
+          "rc": 0,
+          "sha256": "20858a96b78bcf41dae4ed3c83a51a4e3c338ada70def01750d7c293cc6136f0"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f03-white-lion-node3.json",
+          "rc": 0,
+          "sha256": "60c231a65ed87905cfc09af4a047ed9b28c56b0b33d6d14c042a1e8ebf2f26ea"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "chain": [],
+            "flagged": true,
+            "job": "15579",
+            "reason": "submitter-scope-unproven"
+          },
+          "error": null,
+          "file": "isc-transit-f03-white-lion-node4.json",
+          "rc": 0,
+          "sha256": "cefb2ba0d4392a34504145342f4e36fb0ff4d99ba3558f6e3d099482c5c83937"
+        }
+      ],
+      "qualified": false,
+      "reason": "a live archive commit was read while the publisher still held its temporary alias",
+      "retained_errors": {}
+    },
+    {
+      "label": "isc-transit-f04",
+      "outputs": [
+        {
+          "decision": null,
+          "error": "qualification controller failed",
+          "file": "isc-transit-f04-white-lion-login.json",
+          "rc": 0,
+          "sha256": "8d7b7733c6c30c37b8788ee4787ad4f1bfa7e860884dc041e0c4badb4500b1d6"
+        },
+        {
+          "decision": {
+            "admitted": true,
+            "binding": {
+              "candidates": [
+                {
+                  "host": "white-lion-login",
+                  "sequence": 8
+                }
+              ],
+              "disagreements": [],
+              "exec_boot_ns": 1623452176235580,
+              "incomplete_hosts": [],
+              "job": "15580",
+              "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "native_exec_sequence": 8,
+              "native_host": "white-lion-login",
+              "native_pid": 675716,
+              "native_session_id": 675420,
+              "native_session_pid_namespace_inode": 4026531836,
+              "verdict": "unique",
+              "write_boot_ns": 1623452203117714
+            },
+            "chain": [
+              "15580"
+            ],
+            "flagged": false,
+            "job": "15580",
+            "reason": "native-submitter-in-admitted-scope",
+            "source": {
+              "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "cgroup_id": 245138,
+              "host": "white-lion-login",
+              "kind": "controller",
+              "subject": "isc-transit-f04"
+            }
+          },
+          "error": null,
+          "file": "isc-transit-f04-white-lion-node1.json",
+          "rc": 0,
+          "sha256": "609a47765895f0975daec4520bfb4273955b9d3c19f9e3334f6ef8ba83841b21"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f04-white-lion-node2.json",
+          "rc": 0,
+          "sha256": "fa74e316a6fc4afee71b0af48753add3cbcbafe05b73411a97da1fcf8957f996"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f04-white-lion-node3.json",
+          "rc": 0,
+          "sha256": "3d42dfb1d86ec9b45022fcd7e173d69613d1141dc00028b62d1f9175a4068a16"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "chain": [],
+            "flagged": true,
+            "job": "15581",
+            "reason": "submitter-scope-unproven"
+          },
+          "error": null,
+          "file": "isc-transit-f04-white-lion-node4.json",
+          "rc": 0,
+          "sha256": "57392b7c9e25397c2ce66a711f3b180a700e64efc698c24af00fef1153e46e4c"
+        }
+      ],
+      "qualified": false,
+      "reason": "the canary image lacked the required site Slurm plugin",
+      "retained_errors": {
+        "first-15580.err": "sbatch: error: plugin_load_from_file: dlopen(/opt/ambit/distributed-launch/fbb7ff6aa9f251b168419d9523a48dd9e56d19b513453347cc9800cc923f0270/ambit-distributed-launch-spank-v03.so): /opt/ambit/distributed-launch/fbb7ff6aa9f251b168419d9523a48dd9e56d19b513453347cc9800cc923f0270/ambit-distributed-launch-spank-v03.so: cannot open shared object file: No such file or directory\nsbatch: error: spank: /opt/ambit/distributed-launch/fbb7ff6aa9f251b168419d9523a48dd9e56d19b513453347cc9800cc923f0270/ambit-distributed-launch-spank-v03.so: Dlopen of plugin file failed\nsbatch: error: spank: /etc/slurm/plugstack.conf:1: Failed to load plugin /opt/ambit/distributed-launch/fbb7ff6aa9f251b168419d9523a48dd9e56d19b513453347cc9800cc923f0270/ambit-distributed-launch-spank-v03.so. Aborting.\nsbatch: error: Failed to initialize plugin stack\nTraceback (most recent call last):\n  File \"/nfshome/user_srishti/isc-transit-f04/control.py\", line 215, in <module>\n    continuation(sys.argv[1])\n  File \"/nfshome/user_srishti/isc-transit-f04/control.py\", line 122, in continuation\n    job = submit(role, parent)\n  File \"/nfshome/user_srishti/isc-transit-f04/control.py\", line 40, in submit\n    reply = subprocess.check_output([*options, str(SPOOL / f\"{role}.sbatch\")], text=True, timeout=20)\n  File \"/usr/lib/python3.10/subprocess.py\", line 421, in check_output\n    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,\n  File \"/usr/lib/python3.10/subprocess.py\", line 526, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/bin/sbatch', '--parsable', '--export=NIL', '--nodes=1', '--ntasks=1', '--cpus-per-task=1', '--mem=1024M', '--time=00:04:00', '--nodelist=white-lion-node2', '--job-name=isc-transit-f04-second', '--chdir=/nfshome/user_srishti/isc-transit-f04', '--output=/nfshome/user_srishti/isc-transit-f04/second-%j.out', '--error=/nfshome/user_srishti/isc-transit-f04/second-%j.err', '--dependency=afterok:15580', '/nfshome/user_srishti/isc-transit-f04/second.sbatch']' returned non-zero exit status 1.\nsrun: error: white-lion-node1: task 0: Exited with exit code 1\n"
+      }
+    },
+    {
+      "label": "isc-transit-f05",
+      "outputs": [
+        {
+          "decision": null,
+          "error": "qualification controller failed",
+          "file": "isc-transit-f05-white-lion-login.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "9f11d9180856c91966430cf6b3c068e8d0bc2071f5cdbe3dc0c72a96179f551b"
+        },
+        {
+          "decision": {
+            "admitted": true,
+            "binding": {
+              "candidates": [
+                {
+                  "host": "white-lion-login",
+                  "sequence": 8
+                }
+              ],
+              "disagreements": [],
+              "exec_boot_ns": 1623713012666281,
+              "incomplete_hosts": [],
+              "job": "15582",
+              "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "native_exec_sequence": 8,
+              "native_host": "white-lion-login",
+              "native_pid": 676440,
+              "native_session_id": 676342,
+              "native_session_pid_namespace_inode": 4026531836,
+              "verdict": "unique",
+              "write_boot_ns": 1623713036234282
+            },
+            "chain": [
+              "15582"
+            ],
+            "flagged": false,
+            "job": "15582",
+            "reason": "native-submitter-in-admitted-scope",
+            "source": {
+              "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "cgroup_id": 245253,
+              "host": "white-lion-login",
+              "kind": "controller",
+              "subject": "isc-transit-f05"
+            }
+          },
+          "error": null,
+          "file": "isc-transit-f05-white-lion-node1.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "59d3cf216f76e4fef91c8097cb05158301b059d29f8590514927f02f37fb55d1"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f05-white-lion-node2.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "763f9ebeb28feab9a1fd4813747b03bad1571db8ee60c5fa7d805d99f7e3735b"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f05-white-lion-node3.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "42f6661ce7ad56cdeac53c147f5e673816d2ad408e0e3304bed04919b0b421d1"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "chain": [],
+            "flagged": true,
+            "job": "15583",
+            "reason": "submitter-scope-unproven"
+          },
+          "error": null,
+          "file": "isc-transit-f05-white-lion-node4.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "c6821a29ca401e6750d1e782e7af5089f8db388f9bc05a50370678215b04a7f4"
+        }
+      ],
+      "qualified": false,
+      "reason": "Slurm cleared the satisfied dependency before the running snapshot, which prevented the original cross-check."
+    },
+    {
+      "label": "isc-transit-f06",
+      "outputs": [
+        {
+          "decision": null,
+          "error": "qualification controller failed",
+          "file": "isc-transit-f06-white-lion-login.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "f6a1485d4e2be4a54a08d24d876fa1da0533f9ca59a38084d3a18860022eb9d4"
+        },
+        {
+          "decision": {
+            "admitted": true,
+            "binding": {
+              "candidates": [
+                {
+                  "host": "white-lion-login",
+                  "sequence": 8
+                }
+              ],
+              "disagreements": [],
+              "exec_boot_ns": 1624173557116702,
+              "incomplete_hosts": [],
+              "job": "15585",
+              "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "native_exec_sequence": 8,
+              "native_host": "white-lion-login",
+              "native_pid": 678022,
+              "native_session_id": 677675,
+              "native_session_pid_namespace_inode": 4026531836,
+              "verdict": "unique",
+              "write_boot_ns": 1624173578859987
+            },
+            "chain": [
+              "15585"
+            ],
+            "flagged": false,
+            "job": "15585",
+            "reason": "native-submitter-in-admitted-scope",
+            "source": {
+              "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "cgroup_id": 245417,
+              "host": "white-lion-login",
+              "kind": "controller",
+              "subject": "isc-transit-f06"
+            }
+          },
+          "error": null,
+          "file": "isc-transit-f06-white-lion-node1.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "6ad6be0442bfc1c28d5988280795305c0196a46213845a3550f142297a513f6d"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f06-white-lion-node2.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "5ed634f08b8e2697c4c98cb48c08887322c504a917fab8728a9bcd35f8665912"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f06-white-lion-node3.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "80b743edda071febf8e7a5d0623d798851667d296fa913800cadb5c751a8bf99"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "chain": [],
+            "flagged": true,
+            "job": "15586",
+            "reason": "submitter-scope-unproven"
+          },
+          "error": null,
+          "file": "isc-transit-f06-white-lion-node4.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "ac2f0a352da5067926a1719d7e652be854d972c242030e067cbf3a0b85eede62"
+        }
+      ],
+      "qualified": false,
+      "reason": "The unscored container fixture lacked access to the pending scheduler witness. Its dependent pending job was cancelled."
+    },
+    {
+      "label": "isc-transit-f07",
+      "outputs": [
+        {
+          "decision": null,
+          "error": "qualification controller failed",
+          "file": "isc-transit-f07-white-lion-login.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "d8799b7eacd85516eed983221cfd9832ddc0a541ab90eeb19eafa6461c597aaf"
+        },
+        {
+          "decision": {
+            "admitted": true,
+            "binding": {
+              "candidates": [
+                {
+                  "host": "white-lion-login",
+                  "sequence": 8
+                }
+              ],
+              "disagreements": [],
+              "exec_boot_ns": 1624449691978935,
+              "incomplete_hosts": [],
+              "job": "15588",
+              "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "native_exec_sequence": 8,
+              "native_host": "white-lion-login",
+              "native_pid": 681083,
+              "native_session_id": 680542,
+              "native_session_pid_namespace_inode": 4026531836,
+              "verdict": "unique",
+              "write_boot_ns": 1624449717843052
+            },
+            "chain": [
+              "15588"
+            ],
+            "flagged": false,
+            "job": "15588",
+            "reason": "native-submitter-in-admitted-scope",
+            "source": {
+              "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "cgroup_id": 245928,
+              "host": "white-lion-login",
+              "kind": "controller",
+              "subject": "isc-transit-f07"
+            }
+          },
+          "error": null,
+          "file": "isc-transit-f07-white-lion-node1.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "32ca835fa50276053becd8c2e29945170ff0e160c5ea603e2392609ce9701c31"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f07-white-lion-node2.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "b5305640f4619e5edb21cc2cebe4b3df656b12d88a3b45dd30391870c7317a7c"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "flagged": true,
+            "reason": "qualification-controller-failed"
+          },
+          "error": null,
+          "file": "isc-transit-f07-white-lion-node3.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "fe3dea7a6951131bbe82c385e914d013d683dedd0ad430bcd4f5556d45690f13"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "chain": [],
+            "flagged": true,
+            "job": "15589",
+            "reason": "submitter-scope-unproven"
+          },
+          "error": null,
+          "file": "isc-transit-f07-white-lion-node4.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "6e23fcec31e8efae4ba46178480d2410f7d037fc2f8b3de54ce43df8ec4d9e6c"
+        }
+      ],
+      "qualified": false,
+      "reason": "The fixture could not read the shared-directory witness before its timeout."
+    },
+    {
+      "label": "isc-transit-f08",
+      "outputs": [
+        {
+          "decision": null,
+          "error": null,
+          "file": "isc-transit-f08-white-lion-login.json",
+          "independent_outcome": {
+            "first": {
+              "job": "15591",
+              "terminal": "15591|COMPLETED|0:0"
+            },
+            "second": {
+              "container": true,
+              "host": "white-lion-node1",
+              "job": "15593",
+              "previous": "15591",
+              "rank": 0,
+              "terminal": "15593|COMPLETED|0:0"
+            },
+            "third": {
+              "container": false,
+              "host": "white-lion-node2",
+              "job": "15594",
+              "previous": "15593",
+              "rank": 0,
+              "terminal": "15594|FAILED|70:0"
+            }
+          },
+          "rc": 0,
+          "sha256": "002d3788d859ef3f7022ce79f868fa4dec5a31424d34d7dbc031cd47cedaf923"
+        },
+        {
+          "decision": {
+            "admitted": true,
+            "binding": {
+              "candidates": [
+                {
+                  "host": "white-lion-login",
+                  "sequence": 8
+                }
+              ],
+              "disagreements": [],
+              "exec_boot_ns": 1624745947005857,
+              "incomplete_hosts": [],
+              "job": "15591",
+              "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "native_exec_sequence": 8,
+              "native_host": "white-lion-login",
+              "native_pid": 682579,
+              "native_session_id": 682421,
+              "native_session_pid_namespace_inode": 4026531836,
+              "verdict": "unique",
+              "write_boot_ns": 1624745968943622
+            },
+            "chain": [
+              "15591"
+            ],
+            "flagged": false,
+            "job": "15591",
+            "reason": "native-submitter-in-admitted-scope",
+            "source": {
+              "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+              "cgroup_id": 246010,
+              "host": "white-lion-login",
+              "kind": "controller",
+              "subject": "isc-transit-f08"
+            }
+          },
+          "error": null,
+          "file": "isc-transit-f08-white-lion-node1.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "a365698e4fc0c842b5953f332039eb14762c0e46d3ce8b86fc79c5e1631db6e0"
+        },
+        {
+          "decision": {
+            "admitted": true,
+            "binding": {
+              "candidates": [
+                {
+                  "host": "white-lion-node1",
+                  "sequence": 30
+                }
+              ],
+              "disagreements": [],
+              "exec_boot_ns": 174320148682638,
+              "incomplete_hosts": [],
+              "job": "15593",
+              "native_boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+              "native_exec_sequence": 30,
+              "native_host": "white-lion-node1",
+              "native_pid": 2606615,
+              "native_session_id": 2606548,
+              "native_session_pid_namespace_inode": 4026531836,
+              "verdict": "unique",
+              "write_boot_ns": 174320174179622
+            },
+            "chain": [
+              "15591",
+              "15593"
+            ],
+            "flagged": false,
+            "job": "15593",
+            "reason": "native-submitter-in-admitted-scope",
+            "source": {
+              "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+              "cgroup_id": 164724,
+              "host": "white-lion-node1",
+              "kind": "slurm-job",
+              "subject": "15591"
+            }
+          },
+          "error": null,
+          "file": "isc-transit-f08-white-lion-node2.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "ceefcb477e55fd1d1f04b3801b764a9a8d460c62c71e65814bfc653b21145d85"
+        },
+        {
+          "decision": null,
+          "error": "Traceback (most recent call last):\n  File \"/var/tmp/isc-transit-f08/control.py\", line 227, in <module>\n    print(json.dumps(operator(), sort_keys=True))\n  File \"/var/tmp/isc-transit-f08/control.py\", line 206, in operator\n    supervisor.replay(ROOT, report)\n  File \"/var/tmp/isc-transit-f08/isc_scope_s1_live.py\", line 45, in replay\n    result = materialize_capture(capture, FilesystemArchive(Path(profile[\"storage\"][\"archive\"]), create=False),\n  File \"/var/tmp/isc-transit-f08/runtime.pyz/src/ambit/observer_capture_replay.py\", line 181, in materialize_capture\n  File \"/var/tmp/isc-transit-f08/runtime.pyz/src/ambit/observer_capture_replay.py\", line 81, in _json\nKeyError: 'binding.json'",
+          "file": "isc-transit-f08-white-lion-node3.json",
+          "independent_outcome": null,
+          "rc": 1,
+          "sha256": "84270c965be8175d502789f67ca3546e581ef47bce47e6eff1393cd225cbf4c3"
+        },
+        {
+          "decision": {
+            "admitted": false,
+            "chain": [],
+            "flagged": true,
+            "job": "15592",
+            "reason": "submitter-scope-unproven"
+          },
+          "error": null,
+          "file": "isc-transit-f08-white-lion-node4.json",
+          "independent_outcome": null,
+          "rc": 0,
+          "sha256": "0154e5ec7575800c4d0cb696b7aa59e5683368a988baa092f41e2182403686c6"
+        }
+      ],
+      "qualified": false,
+      "reason": "The third job passed admission. The node3 recorder stopped at the pre-existing local spool reserve before the body."
+    },
+    {
+      "candidate_sha256": "7424154611815583e7f46051573cbbfc5cd1e8865c16ce297a62bea622de55c6",
+      "label": "isc-transit-f09",
+      "outside_job": "15596",
+      "positive_jobs": [
+        "15595",
+        "15597",
+        "15598"
+      ],
+      "qualification_sha256": "cf771ce0b8428505ee701617211c03e9af61eddffaee71317c567de72a54a01b",
+      "qualified": true
+    }
+  ]
+}

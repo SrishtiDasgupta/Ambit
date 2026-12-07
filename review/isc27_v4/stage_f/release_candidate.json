@@ -1,0 +1,19 @@
+{
+  "configuration": {
+    "admission": "transitive-native-sbatch",
+    "collector_nice": -5,
+    "filesystem_ring_bytes": 134217728,
+    "placement": "shared",
+    "poll_ms": 100,
+    "profile": "DEFAULT",
+    "slurm_prolog_flags": "Contain"
+  },
+  "launchers_sha256": {
+    "isc_scope_e1_live.py": "a835a8c49af45cf18922e210ac47661b14ef98c13020b8aba9de15adcb14302a",
+    "isc_scope_s1_live.py": "3ab0685d361588d402f0f23de796da354a1b953d2a2086609abb480da810b250",
+    "isc_scope_s2_live.py": "61d33a2a9edfbf01116b25c272d8d1d94431e9f3f56d36e8e1ef754621f5d39b",
+    "isc_transitive_qualification.py": "af3706b55c26d5bc28ea1aed42f016fc397b6ea131cf3be06669eb3d140d889d"
+  },
+  "predecessor_runtime_sha256": "dff7babe6751418a7bfd36fcc0c6cc926c9ed15869d9ae6f21569b4b577e6543",
+  "runtime_sha256": "d88e246d67ac13302ddfb7c9369f490a6d7590434f29d267a6f9cc197577de44"
+}

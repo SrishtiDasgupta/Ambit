@@ -1,0 +1,647 @@
+{
+  "expected_outcomes": [
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q1",
+      "scenario": "S1",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S1",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S1",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S1",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S1",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q5",
+      "scenario": "S1",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q5",
+      "scenario": "S1",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q5",
+      "scenario": "S1",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q5",
+      "scenario": "S1",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q5",
+      "scenario": "S1",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q1",
+      "scenario": "S2",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S2",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S2",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S2",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S2",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q1",
+      "scenario": "S2b",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S2b",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S2b",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S2b",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S2b",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q3",
+      "scenario": "S3",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S3",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S3",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S3",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S3",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "unknown": 10
+      },
+      "question": "Q5",
+      "scenario": "S3",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "unknown": 10
+      },
+      "question": "Q5",
+      "scenario": "S3",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 10
+      },
+      "question": "Q5",
+      "scenario": "S3",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 10
+      },
+      "question": "Q5",
+      "scenario": "S3",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "unknown": 10
+      },
+      "question": "Q5",
+      "scenario": "S3",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q3",
+      "scenario": "S4",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S4",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S4",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S4",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q3",
+      "scenario": "S4",
+      "view": "V4"
+    }
+  ],
+  "observed_outcomes": [
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q1",
+      "scenario": "S1",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S1",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S1",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S1",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S1",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q2",
+      "scenario": "S1",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q5",
+      "scenario": "S1",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q5",
+      "scenario": "S1",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q5",
+      "scenario": "S1",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q5",
+      "scenario": "S1",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q5",
+      "scenario": "S1",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q1",
+      "scenario": "S2",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S2",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S2",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S2",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S2",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q1",
+      "scenario": "S2b",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S2b",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S2b",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q1",
+      "scenario": "S2b",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q1",
+      "scenario": "S2b",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q3",
+      "scenario": "S3",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S3",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S3",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S3",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S3",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "unknown": 10
+      },
+      "question": "Q5",
+      "scenario": "S3",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "unknown": 10
+      },
+      "question": "Q5",
+      "scenario": "S3",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 10
+      },
+      "question": "Q5",
+      "scenario": "S3",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 10
+      },
+      "question": "Q5",
+      "scenario": "S3",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "unknown": 10
+      },
+      "question": "Q5",
+      "scenario": "S3",
+      "view": "V4"
+    },
+    {
+      "counts": {
+        "correct": 5
+      },
+      "question": "Q3",
+      "scenario": "S4",
+      "view": "AMBIT"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S4",
+      "view": "V1"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S4",
+      "view": "V2"
+    },
+    {
+      "counts": {
+        "unknown": 5
+      },
+      "question": "Q3",
+      "scenario": "S4",
+      "view": "V3"
+    },
+    {
+      "counts": {
+        "wrong": 5
+      },
+      "question": "Q3",
+      "scenario": "S4",
+      "view": "V4"
+    }
+  ],
+  "primary_pass": true
+}

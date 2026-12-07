@@ -1,0 +1,8 @@
+{
+  "admission_and_scope_tests": 42,
+  "analysis_log_sha256": "5f27e7c533fc3846f42f75fdf0c10e0c32284ecd956516e8fcce1e17be849143",
+  "failed": 0,
+  "log_sha256": "682f2ec906f9fc614890069ec3b417f8a70e08eccc8db8f37741bc6948bcaad1",
+  "passed": 71,
+  "performance_and_analysis_tests": 29
+}

@@ -61,6 +61,15 @@ def freeze(work: Path, destination: Path, prior: Path) -> None:
         inputs[str(path)] = pin(payload)
     overhead = destination / "p3b"
     overhead.mkdir(exist_ok=True)
+    reserve = work / "p3b-reservation-reserve.json"
+    release_reservation = work / "p3b-reservation-release.json"
+    release_log = work / "p3b-release.log"
+    if (read(reserve)["action"] != "reserve" or read(release_reservation)["action"] != "release"
+            or "failed=0" not in release_log.read_text() or "unreachable=0" not in release_log.read_text()):
+        raise ValueError("the P3b reservation closure did not verify")
+    (overhead / "reservation_open.json").write_bytes(reserve.read_bytes())
+    (overhead / "reservation_close.json").write_bytes(release_reservation.read_bytes())
+    (overhead / "reservation_close.log").write_bytes(release_log.read_bytes())
     write(overhead / "arms.json", {"rows": rows})
     timings = micro_summary(rows)
     write(overhead / "summary.json", {"rows": timings, "cloud": cloud, "inputs_sha256": inputs})
@@ -91,8 +100,9 @@ def freeze(work: Path, destination: Path, prior: Path) -> None:
     write(manifest, frozen)
     release = pin(manifest.read_bytes())
     for name in ("e2b_design.md", "hermes_overhead_design.md"):
-        binding = ("The experiment is prepared and unstarted. DEFAULT uses the frozen transitive scope. "
-                   "E2b FULL also uses the frozen transitive scope and enables the network transfer channel.")
+        binding = "The experiment is prepared and unstarted. DEFAULT uses the frozen transitive scope."
+        if name == "e2b_design.md":
+            binding += " FULL uses the same transitive scope and enables the network transfer channel."
         (destination / name).write_text(
             (prior / name).read_text().rstrip() + f"\n\n## Stage F release binding\n\n"
             f"Release SHA-256 `{release}`. {binding} [Frozen release](release.json)\n"
@@ -127,7 +137,7 @@ def freeze(work: Path, destination: Path, prior: Path) -> None:
         f"{'matched every row' if recheck['secondary_pass'] else 'found differences retained in the comparison'}. "
         "[Offline replay](admission_replay.md) · [Outcomes](outcome_comparison.json) · [Raw diffs](diff.json)\n\n"
         f"P3b recorded {len(rows)} arms across node1 and node2 at 100 ms. "
-        f"{sum(not row['qualified'] for row in rows)} arms did not qualify. "
+        f"{sum(row['qualified'] for row in rows)} arms met all qualification checks. "
         "The summary gives medians and interquartile ranges for OFF, DEFAULT and FULL. "
         "[P3b](p3b/summary.json) · [Operation-rate peaks](headroom/results.json)\n"
     )

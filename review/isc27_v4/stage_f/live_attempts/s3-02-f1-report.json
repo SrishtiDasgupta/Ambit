@@ -1,0 +1,850 @@
+{
+  "answers": [
+    {
+      "evidence": [
+        {
+          "file": "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/parent-scheduler.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/child-scheduler.json",
+          "pointer": ""
+        }
+      ],
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V1"
+    },
+    {
+      "label": "unknown",
+      "question": "Q5",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "15601",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 5309,
+          "network connect": 253,
+          "network transfer": 0,
+          "successful file open": 8024
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 13586,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "label": "unknown",
+      "question": "Q5",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "15602",
+      "value": null,
+      "view": "V1",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 10360,
+          "network connect": 464,
+          "network transfer": 0,
+          "successful file open": 15528
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 26352,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/parent-scheduler.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/child-scheduler.json",
+          "pointer": ""
+        }
+      ],
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V2"
+    },
+    {
+      "label": "unknown",
+      "question": "Q5",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "15601",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 5309,
+          "network connect": 253,
+          "network transfer": 0,
+          "successful file open": 8024
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 3696
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 13586,
+          "numerator": 3696
+        },
+        "total": 3696
+      }
+    },
+    {
+      "label": "unknown",
+      "question": "Q5",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "15602",
+      "value": null,
+      "view": "V2",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 10360,
+          "network connect": 464,
+          "network transfer": 0,
+          "successful file open": 15528
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 7392
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 26352,
+          "numerator": 7392
+        },
+        "total": 7392
+      }
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/parent-scheduler.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/child-scheduler.json",
+          "pointer": ""
+        }
+      ],
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V3"
+    },
+    {
+      "label": "unknown",
+      "question": "Q5",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "15601",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 5309,
+          "network connect": 253,
+          "network transfer": 0,
+          "successful file open": 8024
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 13586,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "label": "unknown",
+      "question": "Q5",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "15602",
+      "value": null,
+      "view": "V3",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 10360,
+          "network connect": 464,
+          "network transfer": 0,
+          "successful file open": 15528
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 0
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 26352,
+          "numerator": 0
+        },
+        "total": 0
+      }
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/parent-scheduler.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/child-scheduler.json",
+          "pointer": ""
+        }
+      ],
+      "label": "unknown",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "controller-submit",
+      "value": null,
+      "view": "V4"
+    },
+    {
+      "label": "unknown",
+      "question": "Q5",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "15601",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 5309,
+          "network connect": 253,
+          "network transfer": 0,
+          "successful file open": 8024
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 3696
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 13586,
+          "numerator": 3696
+        },
+        "total": 3696
+      }
+    },
+    {
+      "label": "unknown",
+      "question": "Q5",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "15602",
+      "value": null,
+      "view": "V4",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 10360,
+          "network connect": 464,
+          "network transfer": 0,
+          "successful file open": 15528
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 0,
+          "network connect": 0,
+          "network transfer": 0,
+          "successful file open": 7392
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 26352,
+          "numerator": 7392
+        },
+        "total": 7392
+      }
+    },
+    {
+      "evidence": [
+        {
+          "file": "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/parent-scheduler.json",
+          "pointer": ""
+        },
+        {
+          "file": "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/child-scheduler.json",
+          "pointer": ""
+        }
+      ],
+      "label": "resolved",
+      "question": "Q3",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "correct",
+      "unit": "controller-submit",
+      "value": [
+        "15601",
+        "15602"
+      ],
+      "view": "AMBIT"
+    },
+    {
+      "label": "unknown",
+      "question": "Q5",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "15601",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 5309,
+          "network connect": 253,
+          "network transfer": 0,
+          "successful file open": 8024
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 5309,
+          "network connect": 253,
+          "network transfer": 0,
+          "successful file open": 8024
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 13586,
+          "numerator": 13586
+        },
+        "total": 13586
+      }
+    },
+    {
+      "label": "unknown",
+      "question": "Q5",
+      "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+      "scenario": "S3",
+      "score": "unknown",
+      "unit": "15602",
+      "value": null,
+      "view": "AMBIT",
+      "witnessed_inventory": {
+        "ambit_witnessed_counts": {
+          "DNS": 0,
+          "failed file open": 10360,
+          "network connect": 464,
+          "network transfer": 0,
+          "successful file open": 15528
+        },
+        "counts": {
+          "DNS": 0,
+          "failed file open": 10360,
+          "network connect": 464,
+          "network transfer": 0,
+          "successful file open": 15528
+        },
+        "exact_inventory_score": "unknown",
+        "share_of_ambit_witnessed": {
+          "denominator": 26352,
+          "numerator": 26352
+        },
+        "total": 26352
+      }
+    }
+  ],
+  "bindings": {
+    "child": {
+      "candidates": [
+        {
+          "host": "white-lion-node1",
+          "sequence": 115
+        }
+      ],
+      "disagreements": [],
+      "exec_boot_ns": 175320983730904,
+      "incomplete_hosts": [],
+      "job": "15602",
+      "native_boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+      "native_exec_sequence": 115,
+      "native_host": "white-lion-node1",
+      "native_pid": 2612287,
+      "native_session_id": 2612259,
+      "native_session_pid_namespace_inode": 4026531836,
+      "scheduler": {
+        "alloc_sid": 2612259,
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02/child.sbatch",
+        "dependency": "afterok:15601",
+        "host": "white-lion-node1",
+        "job": "15602",
+        "name": "isc-s3-02-child",
+        "state": "PENDING",
+        "submit_ns": 1796648060000000000,
+        "uid": 39200065,
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02"
+      },
+      "verdict": "unique",
+      "write_boot_ns": 175321002449928
+    },
+    "parent": {
+      "candidates": [
+        {
+          "host": "white-lion-login",
+          "sequence": 2
+        }
+      ],
+      "disagreements": [],
+      "exec_boot_ns": 1625707341619358,
+      "incomplete_hosts": [],
+      "job": "15601",
+      "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "native_exec_sequence": 2,
+      "native_host": "white-lion-login",
+      "native_pid": 688461,
+      "native_session_id": 688288,
+      "native_session_pid_namespace_inode": 4026531836,
+      "scheduler": {
+        "alloc_sid": 688288,
+        "command": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02/parent.sbatch",
+        "dependency": null,
+        "host": "white-lion-login",
+        "job": "15601",
+        "name": "isc-s3-02-parent",
+        "state": "PENDING",
+        "submit_ns": 1796647965000000000,
+        "uid": 39200065,
+        "workdir": "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02"
+      },
+      "verdict": "unique",
+      "write_boot_ns": 1625707364181840
+    }
+  },
+  "capture_health": {
+    "child/white-lion-node1": {
+      "filesystem": "clean",
+      "network-connect": "clean",
+      "network-dns": "clean",
+      "network-transfer": "not-selected",
+      "process": "clean",
+      "success": "clean"
+    },
+    "child/white-lion-node2": {
+      "filesystem": "clean",
+      "network-connect": "clean",
+      "network-dns": "clean",
+      "network-transfer": "not-selected",
+      "process": "clean",
+      "success": "clean"
+    },
+    "child/white-lion-node3": {
+      "filesystem": "clean",
+      "network-connect": "clean",
+      "network-dns": "clean",
+      "network-transfer": "not-selected",
+      "process": "clean",
+      "success": "clean"
+    },
+    "child/white-lion-node4": {
+      "filesystem": "clean",
+      "network-connect": "clean",
+      "network-dns": "clean",
+      "network-transfer": "not-selected",
+      "process": "clean",
+      "success": "clean"
+    },
+    "parent/white-lion-node1": {
+      "filesystem": "clean",
+      "network-connect": "clean",
+      "network-dns": "clean",
+      "network-transfer": "not-selected",
+      "process": "clean",
+      "success": "clean"
+    },
+    "parent/white-lion-node2": {
+      "filesystem": "clean",
+      "network-connect": "clean",
+      "network-dns": "clean",
+      "network-transfer": "not-selected",
+      "process": "clean",
+      "success": "clean"
+    },
+    "parent/white-lion-node3": {
+      "filesystem": "clean",
+      "network-connect": "clean",
+      "network-dns": "clean",
+      "network-transfer": "not-selected",
+      "process": "clean",
+      "success": "clean"
+    },
+    "parent/white-lion-node4": {
+      "filesystem": "clean",
+      "network-connect": "clean",
+      "network-dns": "clean",
+      "network-transfer": "not-selected",
+      "process": "clean",
+      "success": "clean"
+    },
+    "white-lion-login": {
+      "filesystem": {
+        "collector_exit_code": 0,
+        "event_count": 6786,
+        "health": {
+          "abi_records_rejected": 0,
+          "boot_ns": 1625890093272109,
+          "error_code": null,
+          "events_written": 6786,
+          "kernel_operations_observed": 6786,
+          "objects_enriched": 3094,
+          "operation_boundary": "entry-admitted-openat",
+          "pending_misses": 0,
+          "pending_update_failures": 0,
+          "ring_events_submitted": 6786,
+          "ring_reservation_failures": 0,
+          "sensor_instance_id": "filesystem-sensor:753790ba-b52d-4458-b3f9-7c421777aaba",
+          "status": "stopped",
+          "syscall_entries_observed": 6786,
+          "syscall_exits_observed": 6786,
+          "unadmitted_exits": 0,
+          "userspace_events_received": 6786,
+          "userspace_write_failures": 0
+        },
+        "object_identity_unavailable_count": 3692,
+        "path_and_object_unavailable_count": 0,
+        "resource_identity_complete": false,
+        "status": "clean",
+        "successful_unresolved_resource_count": 0
+      },
+      "network-connect": {
+        "collector_exit_code": 0,
+        "health": {
+          "abi_records_rejected": 0,
+          "disposition": "clean",
+          "events_written": 575,
+          "kernel_operations_observed": 575,
+          "pending_misses": 0,
+          "pending_update_failures": 0,
+          "ring_events_submitted": 575,
+          "ring_reservation_failures": 0,
+          "runtime_status": 0,
+          "schema_version": "ambit.network-connect-qualification-terminal/v0.1",
+          "syscall_entries_observed": 575,
+          "syscall_exits_observed": 575,
+          "userspace_events_received": 575,
+          "userspace_write_failures": 0
+        },
+        "status": "clean"
+      },
+      "network-dns": {
+        "collector_exit_code": 0,
+        "health": {
+          "abi_records_rejected": 0,
+          "disposition": "clean",
+          "events_written": 0,
+          "identity_read_failures": 0,
+          "pending_callers": 0,
+          "pending_calls": 0,
+          "pending_misses": 0,
+          "pending_queries": 0,
+          "pending_update_failures": 0,
+          "queries_observed": 0,
+          "responses_observed": 0,
+          "ring_events_submitted": 0,
+          "ring_reservation_failures": 0,
+          "runtime_status": 0,
+          "schema_version": "ambit.network-dns-dynamic-terminal/v0.2",
+          "sender_calls_failed": 0,
+          "sender_calls_observed": 0,
+          "sender_payload_mismatches": 0,
+          "sender_witness_conflicts": 0,
+          "sender_witness_misses": 0,
+          "sender_witnesses_created": 0,
+          "unsupported_topology": 0,
+          "userspace_events_received": 0,
+          "userspace_write_failures": 0
+        },
+        "status": "clean"
+      },
+      "process": {
+        "collector_exit_code": 0,
+        "event_count": 284,
+        "health": {
+          "abi_records_rejected": 0,
+          "boot_ns": 1625890925141991,
+          "error_code": null,
+          "events_written": 284,
+          "kernel_events_observed": 284,
+          "ring_events_submitted": 284,
+          "ring_reservation_failures": 0,
+          "sensor_instance_id": "process-sensor:b77fb8eb-4cb8-476c-936e-144f7220af5d",
+          "status": "stopped",
+          "userspace_events_received": 284,
+          "userspace_write_failures": 0
+        },
+        "status": "clean"
+      },
+      "success": {
+        "arguments_complete": true,
+        "collector_exit_code": 0,
+        "event_count": 95,
+        "health": {
+          "abi_records_rejected": 0,
+          "argv_read_failures": 0,
+          "argv_truncations": 0,
+          "error_code": null,
+          "identity_read_failures": 0,
+          "kernel_events_observed": 95,
+          "observations_written": 95,
+          "producer_instance_id": "fe69c3d1-cf07-4d60-a953-dcf17950d48f",
+          "ring_events_submitted": 95,
+          "ring_reservation_failures": 0,
+          "runtime_failures": 0,
+          "schema_version": "ambit.trusted-successful-exec/v0.3",
+          "status": "stopped",
+          "stdout_captured": 1,
+          "stdout_dropped": 0,
+          "userspace_events_received": 95,
+          "userspace_write_failures": 0
+        },
+        "status": "clean",
+        "stdout_event_count": 1
+      }
+    }
+  },
+  "delivery_failures": [],
+  "inputs_sha256": {
+    "temp/isc-scope/contain/s2-ordinary/s3-02-f1/controller-result.json": "e4150c81282dbfd95819ac802365ecb0bd24a8d04a16590107422784330f35e2",
+    "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/accounting-15601.json": "af12faf7c9aae2ac547fe2f9d12c767944c136b0a2632c834d4859f0c648643f",
+    "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/accounting-15602.json": "074337c80a096a2242b064c9edd84be4fccef8440171bc95ae36866002fb49fb",
+    "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/child-scheduler.json": "874b1d71d950f53d29e959c133573a0d31cb4858bf299c749897af2044d43f05",
+    "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/injob-context.json": "3f0a8a54c4a2352426ef03438afdc730b92c8d70c2d1671f4aae37d60824aef3",
+    "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/parent-scheduler.json": "f5c5280bd6d198edc26242693d9ae565be9a79e355561c9adaac27c8f4481aae",
+    "temp/isc-scope/contain/s2-ordinary/s3-02-f1/s3-02/returned-tool-result.json": "36e2d97a665305829f4600a52fef7f991711b7db7d4cf403fb64754ee4ee664c",
+    "temp/isc-scope/contain/s2-s3-02-f1-replay-white-lion-login.tar.gz": "63d923e7615b77770f6c7f5f619fbef0cd6075278812d16ab42bcc33cef6c054",
+    "temp/isc-scope/contain/s2-s3-02-f1-replay-white-lion-node1.tar.gz": "4dcd3af339996d6d687964a9ee6b09405c1e4509b7bed0be80005b454f301551",
+    "temp/isc-scope/contain/s2-s3-02-f1-replay-white-lion-node2.tar.gz": "0ac3d446b37dd6a08a768994bccb3af7903527a0c533cd0f73473254c2c1d796",
+    "temp/isc-scope/contain/s2-s3-02-f1-replay-white-lion-node3.tar.gz": "1883e7fd0bf55c086400a6875e973c82be2a0abdf8764fb472e61cd23ca9877c",
+    "temp/isc-scope/contain/s2-s3-02-f1-replay-white-lion-node4.tar.gz": "9d4b41aa38628f4031980098d08d640b4d06d7131dacefeea06ce079b1e86cff"
+  },
+  "operator_errors": {},
+  "qualified": true,
+  "run": {
+    "case": "s3-02",
+    "child": "15602",
+    "child_state": "COMPLETED",
+    "nodes": [
+      "white-lion-node1",
+      "white-lion-node2",
+      "white-lion-node3",
+      "white-lion-node4"
+    ],
+    "parent": "15601",
+    "parent_state": "COMPLETED",
+    "run_id": "ambit-worker-profiles-isc-s3-scoped-s3-02-f1/s3-02",
+    "science": {
+      "atom_count": 256,
+      "completed_step": 3000,
+      "disposition": "passed",
+      "final_total_energy": -4.6263417,
+      "initial_total_energy": -4.6274689,
+      "reason": "scientific completion and restart replay agree",
+      "relative_energy_drift": 0.00024358888722082926,
+      "restart_readable": true,
+      "schema_version": "ambit.lammps-task-oracle-result/v0.1",
+      "task_id": "task:lammps-lj-recovery:v2"
+    }
+  },
+  "scientific_expectation_changed": false,
+  "v2_inputs": [
+    {
+      "exit_code": "0:0",
+      "included_in_workload_timing": false,
+      "job": "15601",
+      "kind": "slurm_extern_step",
+      "nodes": "white-lion-node[1-4]",
+      "state": "COMPLETED",
+      "step": "extern"
+    },
+    {
+      "exit_code": "0:0",
+      "included_in_workload_timing": false,
+      "job": "15602",
+      "kind": "slurm_extern_step",
+      "nodes": "white-lion-node[1-4]",
+      "state": "COMPLETED",
+      "step": "extern"
+    }
+  ],
+  "worker_admission": {
+    "accepted": true,
+    "failures": [],
+    "flagged": [
+      {
+        "binding_ready_boottime_ns": 175277116469282,
+        "capture_started_boottime_ns": 175247519841238,
+        "cgroup_first_seen_boottime_ns": 175247519841238,
+        "first_unbound_event_boottime_ns": null,
+        "flags": [
+          "binding-after-cgroup-seen"
+        ],
+        "host": "white-lion-node1",
+        "job": "15601",
+        "unbound_event_status": "no-event-witness-in-gap"
+      },
+      {
+        "binding_ready_boottime_ns": 174888251897160,
+        "capture_started_boottime_ns": 174864567578986,
+        "cgroup_first_seen_boottime_ns": 174864567578986,
+        "first_unbound_event_boottime_ns": null,
+        "flags": [
+          "binding-after-cgroup-seen"
+        ],
+        "host": "white-lion-node2",
+        "job": "15601",
+        "unbound_event_status": "no-event-witness-in-gap"
+      },
+      {
+        "binding_ready_boottime_ns": 174621982079947,
+        "capture_started_boottime_ns": 174602171421201,
+        "cgroup_first_seen_boottime_ns": 174602171421201,
+        "first_unbound_event_boottime_ns": null,
+        "flags": [
+          "binding-after-cgroup-seen"
+        ],
+        "host": "white-lion-node3",
+        "job": "15601",
+        "unbound_event_status": "no-event-witness-in-gap"
+      },
+      {
+        "binding_ready_boottime_ns": 174311986430044,
+        "capture_started_boottime_ns": 174281520397778,
+        "cgroup_first_seen_boottime_ns": 174281520397778,
+        "first_unbound_event_boottime_ns": null,
+        "flags": [
+          "binding-after-cgroup-seen"
+        ],
+        "host": "white-lion-node4",
+        "job": "15601",
+        "unbound_event_status": "no-event-witness-in-gap"
+      },
+      {
+        "binding_ready_boottime_ns": 175366208842153,
+        "capture_started_boottime_ns": 175338364676635,
+        "cgroup_first_seen_boottime_ns": 175338364676635,
+        "first_unbound_event_boottime_ns": null,
+        "flags": [
+          "binding-after-cgroup-seen"
+        ],
+        "host": "white-lion-node1",
+        "job": "15602",
+        "unbound_event_status": "no-event-witness-in-gap"
+      },
+      {
+        "binding_ready_boottime_ns": 174977774979001,
+        "capture_started_boottime_ns": 174955159798159,
+        "cgroup_first_seen_boottime_ns": 174955159798159,
+        "first_unbound_event_boottime_ns": null,
+        "flags": [
+          "binding-after-cgroup-seen"
+        ],
+        "host": "white-lion-node2",
+        "job": "15602",
+        "unbound_event_status": "no-event-witness-in-gap"
+      },
+      {
+        "binding_ready_boottime_ns": 174713123108058,
+        "capture_started_boottime_ns": 174692541416668,
+        "cgroup_first_seen_boottime_ns": 174692541416668,
+        "first_unbound_event_boottime_ns": null,
+        "flags": [
+          "binding-after-cgroup-seen"
+        ],
+        "host": "white-lion-node3",
+        "job": "15602",
+        "unbound_event_status": "no-event-witness-in-gap"
+      },
+      {
+        "binding_ready_boottime_ns": 174402901944104,
+        "capture_started_boottime_ns": 174373071026759,
+        "cgroup_first_seen_boottime_ns": 174373071026759,
+        "first_unbound_event_boottime_ns": null,
+        "flags": [
+          "binding-after-cgroup-seen"
+        ],
+        "host": "white-lion-node4",
+        "job": "15602",
+        "unbound_event_status": "no-event-witness-in-gap"
+      }
+    ]
+  }
+}

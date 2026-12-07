@@ -1,0 +1,492 @@
+{
+  "fresh_valid_answer_rows": [],
+  "raw_run_differences": [
+    {
+      "after": "15553|FAILED|1:0||white-lion-node[1-4]\n15553.batch|FAILED|1:0|1|white-lion-node1\n15553.extern|COMPLETED|0:0|4|white-lion-node[1-4]\n15553.0|FAILED|1:0|4|white-lion-node[1-4]\n",
+      "before": "15222|COMPLETED|0:0||white-lion-node[4-7]\n15222.batch|COMPLETED|0:0|1|white-lion-node4\n15222.0|COMPLETED|0:0|4|white-lion-node[4-7]\n",
+      "pointer": "/members_job/accounting/stdout"
+    },
+    {
+      "after": 659324,
+      "before": 637911,
+      "pointer": "/members_job/dispatch/pid"
+    },
+    {
+      "after": 1614595633429376,
+      "before": 1385835711599834,
+      "pointer": "/members_job/dispatch/time_ns"
+    },
+    {
+      "after": "15553",
+      "before": "15222",
+      "pointer": "/members_job/job_id"
+    },
+    {
+      "after": 1,
+      "before": 0,
+      "pointer": "/members_job/rc"
+    },
+    {
+      "after": 659324,
+      "before": 637911,
+      "pointer": "/members_job/returned/pid"
+    },
+    {
+      "after": 1614765730328817,
+      "before": 1385845757108107,
+      "pointer": "/members_job/returned/time_ns"
+    },
+    {
+      "after": "15553\n",
+      "before": "15222\n",
+      "pointer": "/members_job/stdout"
+    },
+    {
+      "after": {
+        "created": false,
+        "device": 64513,
+        "host": "white-lion-node1",
+        "inode": 328734,
+        "job_id": "15552",
+        "mode": "ext4",
+        "path": "/var/tmp/ambit-worker-profiles-isc-s2-scoped-s2-01/s2-01/USW00014739.dly",
+        "rank": 0,
+        "run_id": "ambit-worker-profiles-isc-s2-scoped-s2-01/s2-01",
+        "seed": {
+          "after": {
+            "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+            "host": "white-lion-node1",
+            "pid": 2574496,
+            "time_ns": 164100438337805,
+            "uid": 39200065
+          },
+          "before": {
+            "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+            "host": "white-lion-node1",
+            "pid": 2574496,
+            "time_ns": 164100402503429,
+            "uid": 39200065
+          },
+          "sha256": "fc1e34a6ebeda131ca432a31895fbe6ddb3a0cd7e26b9aa0b4382d782afe1b01"
+        },
+        "sha256": "fc1e34a6ebeda131ca432a31895fbe6ddb3a0cd7e26b9aa0b4382d782afe1b01",
+        "staging_after": {
+          "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "host": "white-lion-node1",
+          "pid": 2574496,
+          "time_ns": 164100472636617,
+          "uid": 39200065
+        },
+        "staging_before": {
+          "boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+          "host": "white-lion-node1",
+          "pid": 2574496,
+          "time_ns": 164100450105498,
+          "uid": 39200065
+        },
+        "step_id": "0"
+      },
+      "pointer": "/node_truth/white-lion-node1"
+    },
+    {
+      "after": {
+        "created": true,
+        "device": 64513,
+        "host": "white-lion-node2",
+        "inode": 264810,
+        "job_id": "15552",
+        "mode": "ext4",
+        "path": "/var/tmp/ambit-worker-profiles-isc-s2-scoped-s2-01/s2-01/USW00014739.dly",
+        "rank": 1,
+        "run_id": "ambit-worker-profiles-isc-s2-scoped-s2-01/s2-01",
+        "seed": null,
+        "sha256": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e",
+        "staging_after": {
+          "boot_id": "6d9ba941-774e-4a1d-a856-3ccee5fafd60",
+          "host": "white-lion-node2",
+          "pid": 160251,
+          "time_ns": 163717325142241,
+          "uid": 39200065
+        },
+        "staging_before": {
+          "boot_id": "6d9ba941-774e-4a1d-a856-3ccee5fafd60",
+          "host": "white-lion-node2",
+          "pid": 160251,
+          "time_ns": 163717284260876,
+          "uid": 39200065
+        },
+        "step_id": "0"
+      },
+      "pointer": "/node_truth/white-lion-node2"
+    },
+    {
+      "after": {
+        "created": true,
+        "device": 64513,
+        "host": "white-lion-node3",
+        "inode": 270345,
+        "job_id": "15552",
+        "mode": "ext4",
+        "path": "/var/tmp/ambit-worker-profiles-isc-s2-scoped-s2-01/s2-01/USW00014739.dly",
+        "rank": 2,
+        "run_id": "ambit-worker-profiles-isc-s2-scoped-s2-01/s2-01",
+        "seed": null,
+        "sha256": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e",
+        "staging_after": {
+          "boot_id": "6d542b33-273e-40df-b731-1753f8226b17",
+          "host": "white-lion-node3",
+          "pid": 115680,
+          "time_ns": 163455012745906,
+          "uid": 39200065
+        },
+        "staging_before": {
+          "boot_id": "6d542b33-273e-40df-b731-1753f8226b17",
+          "host": "white-lion-node3",
+          "pid": 115680,
+          "time_ns": 163454969966437,
+          "uid": 39200065
+        },
+        "step_id": "0"
+      },
+      "pointer": "/node_truth/white-lion-node3"
+    },
+    {
+      "after": true,
+      "before": false,
+      "pointer": "/node_truth/white-lion-node4/created"
+    },
+    {
+      "after": 41479,
+      "before": 528456,
+      "pointer": "/node_truth/white-lion-node4/inode"
+    },
+    {
+      "after": "15552",
+      "before": "15221",
+      "pointer": "/node_truth/white-lion-node4/job_id"
+    },
+    {
+      "after": "/var/tmp/ambit-worker-profiles-isc-s2-scoped-s2-01/s2-01/USW00014739.dly",
+      "before": "/var/tmp/ambit-worker-profiles-isc-s2/s2-01/USW00014739.dly",
+      "pointer": "/node_truth/white-lion-node4/path"
+    },
+    {
+      "after": 3,
+      "before": 0,
+      "pointer": "/node_truth/white-lion-node4/rank"
+    },
+    {
+      "after": "ambit-worker-profiles-isc-s2-scoped-s2-01/s2-01",
+      "before": "ambit-worker-profiles-isc-s2/s2-01",
+      "pointer": "/node_truth/white-lion-node4/run_id"
+    },
+    {
+      "after": null,
+      "before": {
+        "after": {
+          "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+          "host": "white-lion-node4",
+          "pid": 946667,
+          "time_ns": 5541527814482554,
+          "uid": 39200065
+        },
+        "before": {
+          "boot_id": "001af773-b45c-4831-afa6-e92837284340",
+          "host": "white-lion-node4",
+          "pid": 946667,
+          "time_ns": 5541527781503860,
+          "uid": 39200065
+        },
+        "sha256": "fc1e34a6ebeda131ca432a31895fbe6ddb3a0cd7e26b9aa0b4382d782afe1b01"
+      },
+      "pointer": "/node_truth/white-lion-node4/seed"
+    },
+    {
+      "after": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e",
+      "before": "fc1e34a6ebeda131ca432a31895fbe6ddb3a0cd7e26b9aa0b4382d782afe1b01",
+      "pointer": "/node_truth/white-lion-node4/sha256"
+    },
+    {
+      "after": "17375e48-2dbe-4782-ab30-ce16b53ae466",
+      "before": "001af773-b45c-4831-afa6-e92837284340",
+      "pointer": "/node_truth/white-lion-node4/staging_after/boot_id"
+    },
+    {
+      "after": 92548,
+      "before": 946667,
+      "pointer": "/node_truth/white-lion-node4/staging_after/pid"
+    },
+    {
+      "after": 163134382707899,
+      "before": 5541527849607415,
+      "pointer": "/node_truth/white-lion-node4/staging_after/time_ns"
+    },
+    {
+      "after": "17375e48-2dbe-4782-ab30-ce16b53ae466",
+      "before": "001af773-b45c-4831-afa6-e92837284340",
+      "pointer": "/node_truth/white-lion-node4/staging_before/boot_id"
+    },
+    {
+      "after": 92548,
+      "before": 946667,
+      "pointer": "/node_truth/white-lion-node4/staging_before/pid"
+    },
+    {
+      "after": 163134345083994,
+      "before": 5541527824823931,
+      "pointer": "/node_truth/white-lion-node4/staging_before/time_ns"
+    },
+    {
+      "before": {
+        "created": true,
+        "device": 64513,
+        "host": "white-lion-node5",
+        "inode": 6360,
+        "job_id": "15221",
+        "mode": "ext4",
+        "path": "/var/tmp/ambit-worker-profiles-isc-s2/s2-01/USW00014739.dly",
+        "rank": 1,
+        "run_id": "ambit-worker-profiles-isc-s2/s2-01",
+        "seed": null,
+        "sha256": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e",
+        "staging_after": {
+          "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+          "host": "white-lion-node5",
+          "pid": 839707,
+          "time_ns": 5541473754143350,
+          "uid": 39200065
+        },
+        "staging_before": {
+          "boot_id": "7237a325-96d8-482c-8636-8778b20893e9",
+          "host": "white-lion-node5",
+          "pid": 839707,
+          "time_ns": 5541473716553516,
+          "uid": 39200065
+        },
+        "step_id": "0"
+      },
+      "pointer": "/node_truth/white-lion-node5"
+    },
+    {
+      "before": {
+        "created": true,
+        "device": 64513,
+        "host": "white-lion-node6",
+        "inode": 288755,
+        "job_id": "15221",
+        "mode": "ext4",
+        "path": "/var/tmp/ambit-worker-profiles-isc-s2/s2-01/USW00014739.dly",
+        "rank": 2,
+        "run_id": "ambit-worker-profiles-isc-s2/s2-01",
+        "seed": null,
+        "sha256": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e",
+        "staging_after": {
+          "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+          "host": "white-lion-node6",
+          "pid": 837299,
+          "time_ns": 5541422792561948,
+          "uid": 39200065
+        },
+        "staging_before": {
+          "boot_id": "9c0bccaf-11c0-4de3-83ec-b0a6c8d247e9",
+          "host": "white-lion-node6",
+          "pid": 837299,
+          "time_ns": 5541422755185737,
+          "uid": 39200065
+        },
+        "step_id": "0"
+      },
+      "pointer": "/node_truth/white-lion-node6"
+    },
+    {
+      "before": {
+        "created": true,
+        "device": 64513,
+        "host": "white-lion-node7",
+        "inode": 287126,
+        "job_id": "15221",
+        "mode": "ext4",
+        "path": "/var/tmp/ambit-worker-profiles-isc-s2/s2-01/USW00014739.dly",
+        "rank": 3,
+        "run_id": "ambit-worker-profiles-isc-s2/s2-01",
+        "seed": null,
+        "sha256": "bb21fd84cf72a93c3fde958598911de5a1125ea9363596ca922e04aaf0ffc25e",
+        "staging_after": {
+          "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+          "host": "white-lion-node7",
+          "pid": 838145,
+          "time_ns": 5541371535176697,
+          "uid": 39200065
+        },
+        "staging_before": {
+          "boot_id": "a87b27aa-2ee1-4f4f-a62c-fe935a08fc82",
+          "host": "white-lion-node7",
+          "pid": 838145,
+          "time_ns": 5541371489890995,
+          "uid": 39200065
+        },
+        "step_id": "0"
+      },
+      "pointer": "/node_truth/white-lion-node7"
+    },
+    {
+      "after": "white-lion-node2",
+      "before": "white-lion-node4",
+      "pointer": "/placement/0/host"
+    },
+    {
+      "after": "15553",
+      "before": "15222",
+      "pointer": "/placement/0/job_id"
+    },
+    {
+      "after": "m2",
+      "before": "m1",
+      "pointer": "/placement/0/member"
+    },
+    {
+      "after": 1,
+      "before": 0,
+      "pointer": "/placement/0/rank"
+    },
+    {
+      "after": "white-lion-node3",
+      "before": "white-lion-node5",
+      "pointer": "/placement/1/host"
+    },
+    {
+      "after": "15553",
+      "before": "15222",
+      "pointer": "/placement/1/job_id"
+    },
+    {
+      "after": "m3",
+      "before": "m2",
+      "pointer": "/placement/1/member"
+    },
+    {
+      "after": 2,
+      "before": 1,
+      "pointer": "/placement/1/rank"
+    },
+    {
+      "after": "white-lion-node4",
+      "before": "white-lion-node6",
+      "pointer": "/placement/2/host"
+    },
+    {
+      "after": "15553",
+      "before": "15222",
+      "pointer": "/placement/2/job_id"
+    },
+    {
+      "after": "m4",
+      "before": "m3",
+      "pointer": "/placement/2/member"
+    },
+    {
+      "after": 3,
+      "before": 2,
+      "pointer": "/placement/2/rank"
+    },
+    {
+      "before": {
+        "host": "white-lion-node7",
+        "job_id": "15222",
+        "member": "m4",
+        "rank": 3,
+        "step_id": "0"
+      },
+      "pointer": "/placement/3"
+    },
+    {
+      "after": "ambit-worker-profiles-isc-s2-scoped-s2-01/s2-01",
+      "before": "ambit-worker-profiles-isc-s2/s2-01",
+      "pointer": "/run_id"
+    },
+    {
+      "before": {
+        "matches_members": true,
+        "max_abs_error": 2.5757174171303632e-14,
+        "passed": true,
+        "worst_date": "2020-12-19"
+      },
+      "pointer": "/science/aggregate"
+    },
+    {
+      "before": {
+        "m1": {
+          "max_abs_error": 3.552713678800501e-14,
+          "passed": true,
+          "worst_date": "2020-12-19"
+        },
+        "m2": {
+          "max_abs_error": 2.042810365310288e-14,
+          "passed": true,
+          "worst_date": "2020-03-26"
+        },
+        "m3": {
+          "max_abs_error": 2.4424906541753444e-14,
+          "passed": true,
+          "worst_date": "2020-04-11"
+        },
+        "m4": {
+          "max_abs_error": 4.618527782440651e-14,
+          "passed": true,
+          "worst_date": "2020-12-19"
+        }
+      },
+      "pointer": "/science/members"
+    },
+    {
+      "after": false,
+      "before": true,
+      "pointer": "/science/passed"
+    },
+    {
+      "after": "missing member results",
+      "pointer": "/science/reason"
+    },
+    {
+      "after": "15552|COMPLETED|0:0||white-lion-node[1-4]\n15552.batch|COMPLETED|0:0|1|white-lion-node1\n15552.extern|COMPLETED|0:0|4|white-lion-node[1-4]\n15552.0|COMPLETED|0:0|4|white-lion-node[1-4]\n",
+      "before": "15221|COMPLETED|0:0||white-lion-node[4-7]\n15221.batch|COMPLETED|0:0|1|white-lion-node4\n15221.0|COMPLETED|0:0|4|white-lion-node[4-7]\n",
+      "pointer": "/staging/accounting/stdout"
+    },
+    {
+      "after": 659324,
+      "before": 637911,
+      "pointer": "/staging/dispatch/pid"
+    },
+    {
+      "after": 1614521451656142,
+      "before": 1385833558816855,
+      "pointer": "/staging/dispatch/time_ns"
+    },
+    {
+      "after": "15552",
+      "before": "15221",
+      "pointer": "/staging/job_id"
+    },
+    {
+      "after": 659324,
+      "before": 637911,
+      "pointer": "/staging/returned/pid"
+    },
+    {
+      "after": 1614595517529992,
+      "before": 1385835598533044,
+      "pointer": "/staging/returned/time_ns"
+    },
+    {
+      "after": "15552\n",
+      "before": "15221\n",
+      "pointer": "/staging/stdout"
+    },
+    {
+      "after": "white-lion-node1",
+      "before": "white-lion-node4",
+      "pointer": "/stale_node"
+    }
+  ],
+  "reason": "the stale-node member did not finish and the fresh outcome gate stopped"
+}

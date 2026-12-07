@@ -1,0 +1,41 @@
+{
+  "historical_inputs_sha256": {
+    "review/isc27_v4/stage_b/runs.json": "b145ea27d24fd7993460b548893250e271f12b216a41c78c48d194241ff245e5",
+    "review/isc27_v4/stage_c/runs.json": "612b64f22d26e1e65f8115341ab467807f04791474a3ea3108d74e2bc9417979",
+    "review/isc27_v4/stage_d/runs.json": "1d36dfea9ece1ea8001205fcaf6bab834d1603133b995f246bf48d88c2821f16",
+    "stage_b/answers.json": "93d5bb1e1d4685c8fe6567c40926f15db88b02ba65a888d0cacb78f8b820ed07",
+    "stage_c/answers.json": "969d6e9bb71d9264f576511aad2dfb2e9d4a607c94b5a8fb81a6377b776e25d5",
+    "stage_d/answers.json": "649f6bf5e22eac4520b6c4d652cdf13d0c2a2cd05c3eabf844bb5dedd3ba31bf",
+    "stage_d/submission_joins.json": "b1692198b83822cf2dc4a82444503ddf686b2e06f5d6b6d03bd238bbb29c275a"
+  },
+  "primary_pass": true,
+  "review_inputs_sha256": {
+    "temp/isc-scope/contain/s1-01-review.json": "48777cb0e9cf792db607fc194ff704e4e91ad3bf49195d6628e271ef2dfb2ada",
+    "temp/isc-scope/contain/s1-02-review.json": "43bc83f1bc88b2a2f3a689a5b7e3f6aecb5653d2f93bb50f30fcdfd5b20b8084",
+    "temp/isc-scope/contain/s1-03-review.json": "39e5e760297ec4880f6972f70cc3dfd04459d1d1e9da9435527eec4ffcae4f2f",
+    "temp/isc-scope/contain/s1-04-review.json": "9d9096eb5d882a71ab41f229665b1cb45cc91dfe10bfc9dc1e10e3f2afb7db08",
+    "temp/isc-scope/contain/s1-05-review.json": "d6d86d3b7a7a5893db7ea56df5f20b23259d0b771b95267a417ae6c2b93d7042",
+    "temp/isc-scope/contain/s2-01-review.json": "bee43175fd949316f2c0e559ddd56c5fd75a6dd11a6a992363f2aece7f659862",
+    "temp/isc-scope/contain/s2-02-review.json": "734ea01c7d9186aacfd2cd7564d39ef6cf3d2c9d6b1ec457f58e99b086d5b9f8",
+    "temp/isc-scope/contain/s2-03-review.json": "ef9d32223c434e7d53e92a72d20f89f7481457a77b683fe2d7c8518fbaefd47d",
+    "temp/isc-scope/contain/s2-04-review.json": "f3355f0cb473cfcd36a5c5d77d01517403fc172f0c65df198fea75957eb95f08",
+    "temp/isc-scope/contain/s2-05-review.json": "1680c93052fc87ae41179abd2f35fd3a1b4c594c5c0d4a0807604851bd9c946a",
+    "temp/isc-scope/contain/s2b-01-review.json": "ae5861f24a9a915fa40c5bbebc75155610a5dc267d70a5795f3814d2c5a1e61f",
+    "temp/isc-scope/contain/s2b-02-review.json": "bd4525a4796465276f88c9778939f94f2e6b14d6f7c2e62e18a62591de47fcac",
+    "temp/isc-scope/contain/s2b-03-review.json": "4ad9310ab3498346440378f35819ec515e73bd3609247403aa20127f5e17d5a5",
+    "temp/isc-scope/contain/s2b-04-review.json": "e35043663c5093987ba116404f6e52f08446e064fe0c91dce8b89f010e132f8c",
+    "temp/isc-scope/contain/s2b-05-review.json": "e82d195a7d2967fb4c1f48aa24f290104ab1b0172daf84285d846fd78578fe64",
+    "temp/isc-scope/contain/s3-01-review.json": "a322837cbc973e4b178059cb83477771f04e93ab0789a6b86f1a17cdf80b643a",
+    "temp/isc-scope/contain/s3-02-review.json": "f854a4640abb92a6cff55af230ef6eaaf00a50789097f96f2ca0c23c60bb9805",
+    "temp/isc-scope/contain/s3-03-review.json": "fbfec595d6906a311ecf6261b376be7d6adb2474a4401717a08c7f1c0e895dca",
+    "temp/isc-scope/contain/s3-04-review.json": "c29dac604645e5f976e3bd8f637f41925c8cfecd1c774a3f130a1b88cc7da663",
+    "temp/isc-scope/contain/s3-05-review.json": "0ac24fb6d18093755cd0508bbe99971079c654ee36130ade6eabe87635f65c22",
+    "temp/isc-scope/contain/s4-01-review.json": "71b7594d801a1b388d0647b6ae63c4db0e7ba8e56d6bde0dfce0a4e151b2f317",
+    "temp/isc-scope/contain/s4-02-review.json": "869a92f474f4adb433a5b9b42717fa196e92f674ce8df847d1933683ada3c54b",
+    "temp/isc-scope/contain/s4-03-review.json": "7375a08459a8200bf9663315b8a54436951af66b5421bc141d6f4fa4b1a950dc",
+    "temp/isc-scope/contain/s4-04-review.json": "8adf083481be442b3c7fb0255494d53297d858e28a59c338eb63fefcf7470674",
+    "temp/isc-scope/contain/s4-05-review.json": "db8c76b605324bc0f002c7719e2b8e1c8eeb8cf450a7a69f4139724f846011a8"
+  },
+  "secondary_pass": false,
+  "slots": 25
+}

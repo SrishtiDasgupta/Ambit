@@ -1,0 +1,195 @@
+{
+  "original_change_sha256": "7e989ad806aab7d8f6b9eb02d789007829fc3a1467c7d2ef83f8f3f4d7571848",
+  "rows": [
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-mgmt",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-login",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node-small",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node1",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node2",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node3",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node4",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node5",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node6",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node7",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node8",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node9",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node10",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node11",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node12",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node13",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node14",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node15",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    },
+    {
+      "current_config": "/etc/slurm/slurm.conf",
+      "effective_flags": [
+        "Alloc",
+        "Contain"
+      ],
+      "host": "white-lion-node16",
+      "same_after_contain": true,
+      "sha256": "f6316c9133de12e3d78aca9245df66e5a85f839ff76f10f862038754d1f7a90a"
+    }
+  ]
+}

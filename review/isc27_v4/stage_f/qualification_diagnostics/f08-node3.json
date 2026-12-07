@@ -1,0 +1,26 @@
+{
+    "files": [
+        "SHA256SUMS",
+        "delivery-0-report.json",
+        "delivery-0.stderr",
+        "delivery-0.stdout",
+        "delivery-1-report.json",
+        "delivery-1.stderr",
+        "delivery-1.stdout",
+        "process/collector.stderr",
+        "process/recording-bootstrap-tail.bin",
+        "process/recording-configuration.json",
+        "process/recording-failure.json",
+        "process/recording-owner.stderr",
+        "process/recording-owner.stdout",
+        "profile.json",
+        "storage-delivery-configuration.json",
+        "storage-report.json",
+        "terminal.json"
+    ],
+    "records": {
+        "process/collector.stderr": "libbpf: Error in bpf_create_map_xattr(ambit_scope):ERROR: strerror_r(-524)=22(-524). Retrying without BTF.\nambit-delivery written=5975 short_writes=0 storage_errno=0\nambit-process-collector: shutdown failed status=5\n",
+        "process/recording-failure.json": "{\"capture_session_id\":\"isc-transit-f08\",\"channel\":\"process\",\"configuration_sha256\":\"da90c65b963540e62356f12596e41b0535394f4a88b1429b85fab39db04cb84d\",\"detail\":\"physical local storage reserve reached before recording\",\"error_type\":\"ValueError\",\"measurement_complete\":false,\"native_channel_clean\":null,\"schema_version\":\"ambit.observer-recording-failure/v0.1\",\"stream_id\":null}\n",
+        "terminal.json": "{\"binding_coverage\":{\"binding_ready_boottime_ns\":null,\"capture_started_boottime_ns\":173728680933661,\"cgroup_first_seen_boottime_ns\":173728680933661,\"first_unbound_event_boottime_ns\":null,\"flags\":[\"binding-missing\"],\"unbound_event_status\":\"no-event-witness-in-gap\"},\"boot_id\":\"6d542b33-273e-40df-b731-1753f8226b17\",\"budget_enforcement\":\"segment-rollover-no-cumulative-cutoff\",\"budget_exceeded\":false,\"capture_cgroup\":\"/sys/fs/cgroup/system.slice/slurmstepd.scope/job_15594\",\"capture_lifecycle_complete\":false,\"capture_scope\":\"target_and_descendants\",\"capture_stopped_boottime_ns\":173739468776243,\"cgroup_retired_before_close\":false,\"collector_exit_codes\":{\"process\":5},\"collector_failures\":{},\"errors\":[{\"detail\":\"process segmented recording readiness failed\",\"error_type\":\"ValueError\"}],\"filesystem_output_health\":null,\"maximum_output_bytes\":null,\"measurement_complete\":false,\"observed_output_bytes\":15062,\"observed_output_bytes_basis\":\"capture-metadata-only; native-segment-counters-in-storage-report\",\"permission_stream_required\":false,\"raw_sources_finalized\":false,\"schema_version\":\"ambit.slurm-observer-capture-session/v0.4\",\"session_id\":\"isc-transit-f08\",\"setup_ready\":false,\"source_host\":\"white-lion-node3\",\"source_semantic_verification\":\"pending-independent-replay\",\"stop_reason\":\"setup-failed\",\"storage\":{\"archive_publication_complete_for_closed_streams\":false,\"archive_terminal_receipts\":{},\"backlog\":{\"available_bytes\":1026240512,\"bytes_by_state\":{\"reclaimed\":219521966},\"measurement_complete\":false,\"states\":{\"reclaimed\":2274},\"unacknowledged_bytes\":0},\"backlog_scope\":\"entire-local-ledger\",\"delivery_workers\":[{\"forced\":false,\"returncode\":0,\"shutdown_acknowledged\":true},{\"forced\":false,\"returncode\":0,\"shutdown_acknowledged\":true}],\"errors\":[{\"channel\":\"process\",\"detail\":\"[Errno 2] No such file or directory: 'recording-source.json'\",\"error_type\":\"FileNotFoundError\"}],\"measurement_complete\":false,\"recording_readers\":{\"process\":{\"forced\":false,\"returncode\":65}},\"schema_version\":\"ambit.observer-capture-storage/v0.1\",\"streams\":{}},\"workflow_attribution\":\"not-established\"}\n"
+    }
+}

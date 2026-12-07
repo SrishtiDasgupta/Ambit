@@ -1,0 +1,26 @@
+{
+  "archived_parent_sha256": "5e17306cf72b86120a52ecca165976d85d96ee045cf7268f04bd8eeda6df5c8c",
+  "candidates": [
+    {
+      "host": "white-lion-node1",
+      "sequence": 30
+    }
+  ],
+  "disagreements": [
+    "dependency"
+  ],
+  "exec_boot_ns": 173286058114821,
+  "incomplete_hosts": [],
+  "job": "15584",
+  "native_boot_id": "18b582a8-3102-4c81-91ee-76d11a6442b0",
+  "native_exec_sequence": 30,
+  "native_host": "white-lion-node1",
+  "native_pid": 2602582,
+  "native_session_id": 2602516,
+  "native_session_pid_namespace_inode": 4026531836,
+  "purpose": "diagnostic cross-check against terminal metadata; does not establish live admission",
+  "recorded_state": "FAILED",
+  "scheduler_snapshot_sha256": "42986296860d67366c107168fdbadbd1eef8abc771036df48414d73785e58650",
+  "verdict": "disagreement",
+  "write_boot_ns": 173286078707579
+}

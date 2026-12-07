@@ -1,0 +1,81 @@
+{
+  "measurement_scope": "node1 versus node2, which shares its OpenStack hostId with node3",
+  "qualification": "The guest UUID was cross-checked against Nova at platform export. Each arm checks hostname, vCPU count, CPU model and kernel against the staged inventory.",
+  "rows": [
+    {
+      "flavor": {
+        "description": null,
+        "disk": 0,
+        "ephemeral": 0,
+        "extra_specs": {
+          "aggregate_instance_extra_specs:compute-inhpc": "true"
+        },
+        "id": "compute-inhpc.xlarge",
+        "is_disabled": null,
+        "is_public": true,
+        "location": null,
+        "name": "compute-inhpc.xlarge",
+        "original_name": "compute-inhpc.xlarge",
+        "ram": 101376,
+        "rxtx_factor": null,
+        "swap": 0,
+        "vcpus": 8
+      },
+      "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+      "id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+      "local_export_mtime_utc": "2026-12-07T09:46:14.837864+00:00",
+      "name": "white-lion-node1",
+      "source_sha256": "70cc5c587727f58275f471b90d401e12fa577f8deacc01b821d49fd3b8087cd4"
+    },
+    {
+      "flavor": {
+        "description": null,
+        "disk": 0,
+        "ephemeral": 0,
+        "extra_specs": {
+          "aggregate_instance_extra_specs:compute-inhpc": "true"
+        },
+        "id": "compute-inhpc.xlarge",
+        "is_disabled": null,
+        "is_public": true,
+        "location": null,
+        "name": "compute-inhpc.xlarge",
+        "original_name": "compute-inhpc.xlarge",
+        "ram": 101376,
+        "rxtx_factor": null,
+        "swap": 0,
+        "vcpus": 8
+      },
+      "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+      "id": "8bab7641-35db-457b-bb4f-102f406a761a",
+      "local_export_mtime_utc": "2026-12-07T09:46:14.906848+00:00",
+      "name": "white-lion-node2",
+      "source_sha256": "e8462041735871018fc9bba067cf5d44719b86791d87ade4d8fb6757bf80a946"
+    },
+    {
+      "flavor": {
+        "description": null,
+        "disk": 0,
+        "ephemeral": 0,
+        "extra_specs": {
+          "aggregate_instance_extra_specs:compute-inhpc": "true"
+        },
+        "id": "compute-inhpc.xlarge",
+        "is_disabled": null,
+        "is_public": true,
+        "location": null,
+        "name": "compute-inhpc.xlarge",
+        "original_name": "compute-inhpc.xlarge",
+        "ram": 101376,
+        "rxtx_factor": null,
+        "swap": 0,
+        "vcpus": 8
+      },
+      "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+      "id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+      "local_export_mtime_utc": "2026-12-07T09:46:14.857976+00:00",
+      "name": "white-lion-node3",
+      "source_sha256": "407a621cad7dd1216f917bf0e342620bb2dcc466f12bc4200ab19ac3aef90d9e"
+    }
+  ]
+}

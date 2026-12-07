@@ -1,0 +1,33 @@
+Filesystem        1-blocks        Used  Available Capacity Mounted on
+/dev/vda1      20617822208 19316547584 1284497408      94% /
+58306560	/var/cache/apt/archives
+Filesystem        1-blocks        Used  Available Capacity Mounted on
+/dev/vda1      20617822208 19111780352 1489264640      93% /
+10769719296	/var/lib
+5288689664	/var/lib/cvmfs
+4137070592	/var/lib/ambit
+812003328	/var/lib/snapd
+557965312	/var/tmp
+437440512	/var/lib/apt
+45805568	/var/lib/dpkg
+33460224	/var/lib/sss
+26091520	/var/tmp/ambit-worker-profiles-isc-s2
+25415680	/var/tmp/ambit-worker-profiles-isc-s2b
+24858624	/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-05
+24858624	/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-04
+24858624	/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-03
+24858624	/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01
+24850432	/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-03
+24846336	/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-04
+24846336	/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-01
+24842240	/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-02
+24838144	/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-05
+24838144	/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-02
+24829952	/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2
+20713472	/tmp
+15601664	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01
+15589376	/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01
+15585280	/var/tmp/ambit-worker-profiles-isc-s1-scoped-qual-02
+15581184	/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-04
+15577088	/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-05
+15572992	/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-03

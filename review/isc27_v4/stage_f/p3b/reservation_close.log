@@ -1,0 +1,40 @@
+
+PLAY [Reserve the two fixed P3b timing hosts] **********************************
+
+TASK [ansible.builtin.assert] **************************************************
+Monday 07 December 2026  14:53:52 +0100 (0:00:00.007)       0:00:00.007 ******* 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.command] *************************************************
+Monday 07 December 2026  14:53:52 +0100 (0:00:00.016)       0:00:00.023 ******* 
+skipping: [white-lion-login]
+
+TASK [ansible.builtin.command] *************************************************
+Monday 07 December 2026  14:53:52 +0100 (0:00:00.008)       0:00:00.032 ******* 
+ok: [white-lion-login]
+
+TASK [ansible.builtin.copy] ****************************************************
+Monday 07 December 2026  14:53:54 +0100 (0:00:01.808)       0:00:01.841 ******* 
+changed: [white-lion-login -> localhost]
+
+TASK [ansible.builtin.command] *************************************************
+Monday 07 December 2026  14:53:54 +0100 (0:00:00.632)       0:00:02.473 ******* 
+changed: [white-lion-login]
+
+PLAY [Run the P3b ABBA micro-benchmarks with all sources in the workload subtree] ***
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=4    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Monday 07 December 2026  14:53:55 +0100 (0:00:00.540)       0:00:03.014 ******* 
+=============================================================================== 
+ansible.builtin.command ------------------------------------------------- 1.81s
+ansible.builtin.copy ---------------------------------------------------- 0.63s
+ansible.builtin.command ------------------------------------------------- 0.54s
+ansible.builtin.assert -------------------------------------------------- 0.02s
+ansible.builtin.command ------------------------------------------------- 0.01s

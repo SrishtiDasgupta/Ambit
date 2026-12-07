@@ -8326,3 +8326,5 @@ White Lion uses Slurm Contain to establish job cgroups on all allocated workers 
 ## Stage F transitive candidate
 
 The transitive candidate passed the three-level White Lion control, including a container rank submission, the outside-session rejection and the unchanged controller escape checks. Its offline replay retained all 15 accepted Stage E slots. A fresh scoped release still requires closed capture for the outstanding fixed slots and the P3b comparison. [Stage F qualification](../../review/isc27_v4/stage_f/qualification.json) · [Admitted replay population](../../review/isc27_v4/stage_f/admission_replay.md)
+
+Stage F is frozen after all 25 primary scenario slots and the 48-arm P3b comparison passed. The release uses a 100 ms cadence, a 128 MiB filesystem ring and shared CPU placement at nice −5. The fixed slot artifacts document the secondary canonical differences and retain the original failed attempts. E2b and the Hermes replay are bound to the frozen release for review. [Stage F receipt](../../review/isc27_v4/stage_f/receipt.json) · [Comparison](../../review/isc27_v4/stage_f/comparison_notes.md)

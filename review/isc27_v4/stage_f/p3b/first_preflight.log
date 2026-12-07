@@ -1,0 +1,8 @@
+[ERROR]: conflicting action statements: ansible.builtin.command, expand_argument_vars
+Origin: /Users/di54nuv/CodeBase/Container_Vulner/deploy/ansible/isc_scope_p3b_micro.yml:84:7
+
+82       poll: 6
+83       tags: [micro]
+84     - ansible.builtin.command:
+         ^ column 7
+

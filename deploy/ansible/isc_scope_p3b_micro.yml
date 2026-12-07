@@ -85,7 +85,7 @@
         argv: [/usr/bin/python3.10, -I, -S, -c,
                '{{ lookup("ansible.builtin.file", playbook_dir + "/../../src/ambit/isc_perf_p3b_export.py", rstrip=false) }}',
                '{{ work }}']
-      expand_argument_vars: false
+        expand_argument_vars: false
       tags: [micro]
     - ansible.builtin.fetch:
         src: '{{ work }}/export.tar.gz'
