@@ -1,0 +1,3 @@
+[16749] STRUCT 'nfs_fh' size=130 vlen=2
+	'size' type_id=15 bits_offset=0
+	'data' type_id=156 bits_offset=16

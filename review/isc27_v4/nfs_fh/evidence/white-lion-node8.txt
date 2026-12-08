@@ -1,0 +1,33 @@
+2026-12-08T14:30:21Z
+5.15.0-208-generic
+10.0.1.155:/mnt/nfs_storage/nfshome nfs4   rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.0.1.187,local_lock=none,addr=10.0.1.155
+-r--r--r-- 1 root root   73825 Dec  8 14:30 /sys/kernel/btf/nfs
+-r--r--r-- 1 root root 5291296 Dec  7 22:24 /sys/kernel/btf/vmlinux
+Filesystem                           Size  Used Avail Use% Mounted on
+/dev/vda1                             20G   16G  3.2G  84% /
+10.0.1.155:/mnt/nfs_storage/nfshome  590G  379G  186G  68% /nfshome
+[123077] STRUCT 'nfs_inode' size=1080 vlen=24
+	'fileid' type_id=21 bits_offset=0
+	'fh' type_id=16749 bits_offset=64
+	'flags' type_id=1 bits_offset=1152
+	'cache_validity' type_id=1 bits_offset=1216
+	'read_cache_jiffies' type_id=1 bits_offset=1280
+	'attrtimeo' type_id=1 bits_offset=1344
+	'attrtimeo_timestamp' type_id=1 bits_offset=1408
+	'attr_gencount' type_id=1 bits_offset=1472
+	'access_cache' type_id=358 bits_offset=1536
+	'access_cache_entry_lru' type_id=72 bits_offset=1600
+	'access_cache_inode_lru' type_id=72 bits_offset=1728
+	'(anon)' type_id=123073 bits_offset=1856
+	'open_files' type_id=72 bits_offset=2496
+	'ooo' type_id=123078 bits_offset=2624
+	'nfs4_acl' type_id=123080 bits_offset=2688
+	'open_states' type_id=72 bits_offset=2752
+	'delegation' type_id=123082 bits_offset=2880
+	'rwsem' type_id=388 bits_offset=2944
+	'layout' type_id=122843 bits_offset=3264
+	'write_io' type_id=21 bits_offset=3328
+	'read_io' type_id=21 bits_offset=3392
+	'fscache' type_id=122886 bits_offset=3456
+	'vfs_inode' type_id=699 bits_offset=3520
+	'xattr_cache' type_id=123084 bits_offset=8576
