@@ -1,0 +1,13 @@
+{
+  "captured_provider_tool_call_count": 20,
+  "captured_terminal_proposals": 19,
+  "followup_shape_sha256": "2fdcc27a75364cb46932015367b704ebf0c8c8eea469ac1c0c359f17144a789e",
+  "live_provider_requests": 0,
+  "model": "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025",
+  "program_dispatches": 0,
+  "provider_endpoint": "https://api.blablador.fz-juelich.de/v1/chat/completions",
+  "qualification": "offline compatibility of request, response and tool-result envelopes",
+  "request_shape_sha256": "26af3a4c243a540e99109886cb7d787abdcb6c6abc71db6d5a3b3762b75e629a",
+  "returned_call_id": "chatcmpl-tool-b35b97446f469ffd",
+  "unoffered_tool_rejected": "search_files"
+}

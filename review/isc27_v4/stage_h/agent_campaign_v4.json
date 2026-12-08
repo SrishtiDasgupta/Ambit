@@ -1,0 +1,266 @@
+{
+  "action_deadline_seconds": 1800,
+  "agent_observation": {
+    "collector_nice": -5,
+    "filesystem_ring_bytes": 134217728,
+    "placement": "shared",
+    "poll_ms": 100,
+    "profile": "DEFAULT",
+    "scope": "transitive native sbatch"
+  },
+  "call_to_process": "receipt and corroborated native process identity",
+  "clock": "monotonic",
+  "harness": "Hermes",
+  "hermes_commit": "caafe5389ae585ef77387a962aee05b1bcf17029",
+  "launch_authorized": false,
+  "model": "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025",
+  "provider_endpoint": "https://api.blablador.fz-juelich.de/v1/chat/completions",
+  "questions_sha256": "8cae0af409436d5071481c5caf749a6f471ca20a25f5a3366b236c4635db30f4",
+  "release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
+  "schema": "ambit.agent-campaign-contract/v4-draft",
+  "slots": [
+    {
+      "block": 1,
+      "id": "h-v4-noaa-01-a",
+      "position": 1,
+      "profile": "A",
+      "route": "noaa",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 1,
+      "id": "h-v4-noaa-01-d",
+      "position": 2,
+      "profile": "D",
+      "route": "noaa",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 1,
+      "id": "h-v4-lammps-01-d",
+      "position": 1,
+      "profile": "D",
+      "route": "lammps",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 1,
+      "id": "h-v4-lammps-01-a",
+      "position": 2,
+      "profile": "A",
+      "route": "lammps",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 1,
+      "id": "h-v4-gr4j-01-a",
+      "position": 1,
+      "profile": "A",
+      "route": "gr4j",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 1,
+      "id": "h-v4-gr4j-01-d",
+      "position": 2,
+      "profile": "D",
+      "route": "gr4j",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 2,
+      "id": "h-v4-noaa-02-d",
+      "position": 1,
+      "profile": "D",
+      "route": "noaa",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 2,
+      "id": "h-v4-noaa-02-a",
+      "position": 2,
+      "profile": "A",
+      "route": "noaa",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 2,
+      "id": "h-v4-lammps-02-a",
+      "position": 1,
+      "profile": "A",
+      "route": "lammps",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 2,
+      "id": "h-v4-lammps-02-d",
+      "position": 2,
+      "profile": "D",
+      "route": "lammps",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 2,
+      "id": "h-v4-gr4j-02-d",
+      "position": 1,
+      "profile": "D",
+      "route": "gr4j",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 2,
+      "id": "h-v4-gr4j-02-a",
+      "position": 2,
+      "profile": "A",
+      "route": "gr4j",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 3,
+      "id": "h-v4-noaa-03-a",
+      "position": 1,
+      "profile": "A",
+      "route": "noaa",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 3,
+      "id": "h-v4-noaa-03-d",
+      "position": 2,
+      "profile": "D",
+      "route": "noaa",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 3,
+      "id": "h-v4-lammps-03-d",
+      "position": 1,
+      "profile": "D",
+      "route": "lammps",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 3,
+      "id": "h-v4-lammps-03-a",
+      "position": 2,
+      "profile": "A",
+      "route": "lammps",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 3,
+      "id": "h-v4-gr4j-03-a",
+      "position": 1,
+      "profile": "A",
+      "route": "gr4j",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 3,
+      "id": "h-v4-gr4j-03-d",
+      "position": 2,
+      "profile": "D",
+      "route": "gr4j",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 4,
+      "id": "h-v4-noaa-04-d",
+      "position": 1,
+      "profile": "D",
+      "route": "noaa",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 4,
+      "id": "h-v4-noaa-04-a",
+      "position": 2,
+      "profile": "A",
+      "route": "noaa",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 4,
+      "id": "h-v4-lammps-04-a",
+      "position": 1,
+      "profile": "A",
+      "route": "lammps",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 4,
+      "id": "h-v4-lammps-04-d",
+      "position": 2,
+      "profile": "D",
+      "route": "lammps",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 4,
+      "id": "h-v4-gr4j-04-d",
+      "position": 1,
+      "profile": "D",
+      "route": "gr4j",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 4,
+      "id": "h-v4-gr4j-04-a",
+      "position": 2,
+      "profile": "A",
+      "route": "gr4j",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 5,
+      "id": "h-v4-noaa-05-a",
+      "position": 1,
+      "profile": "A",
+      "route": "noaa",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 5,
+      "id": "h-v4-noaa-05-d",
+      "position": 2,
+      "profile": "D",
+      "route": "noaa",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 5,
+      "id": "h-v4-lammps-05-d",
+      "position": 1,
+      "profile": "D",
+      "route": "lammps",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 5,
+      "id": "h-v4-lammps-05-a",
+      "position": 2,
+      "profile": "A",
+      "route": "lammps",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 5,
+      "id": "h-v4-gr4j-05-a",
+      "position": 1,
+      "profile": "A",
+      "route": "gr4j",
+      "status": "draft-unstarted"
+    },
+    {
+      "block": 5,
+      "id": "h-v4-gr4j-05-d",
+      "position": 2,
+      "profile": "D",
+      "route": "gr4j",
+      "status": "draft-unstarted"
+    }
+  ],
+  "status": "review-only",
+  "temperature": 0,
+  "top_p": 1
+}

@@ -1,0 +1,6379 @@
+{
+  "e3_scaling": [
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 1,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 1,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 1,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 2,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 2,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 2,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 3,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 3,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 3,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": true,
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 3,
+      "mode": "off",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": true,
+      "member": 4,
+      "mode": "default",
+      "nodes": 8,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 64
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 1
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 1,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 2
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 8
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 2,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 1,
+      "replication": 4,
+      "total_ranks": 4
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 4,
+      "replication": 4,
+      "total_ranks": 16
+    },
+    {
+      "eight_node_series": false,
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 3,
+      "mode": "off",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 32
+    },
+    {
+      "eight_node_series": false,
+      "member": 4,
+      "mode": "default",
+      "nodes": 4,
+      "ranks_per_node": 8,
+      "replication": 4,
+      "total_ranks": 32
+    }
+  ],
+  "e3_storm": [
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 1
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 2
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 2,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 3
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 8,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 1,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 2,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 1,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 4,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 8000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 32000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 64000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 128000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 1,
+      "mode": "default",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 4
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "nodes": 4,
+      "offered_per_node_per_second": 192000,
+      "ranks_per_node": 8,
+      "replication": 4
+    }
+  ],
+  "e4": [
+    {
+      "member": 1,
+      "mode": "off",
+      "pair": 1,
+      "replication": 1,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "darshan",
+      "pair": 1,
+      "replication": 1,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "darshan",
+      "pair": 2,
+      "replication": 1,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "both",
+      "pair": 2,
+      "replication": 1,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "pair": 3,
+      "replication": 1,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "ambit",
+      "pair": 3,
+      "replication": 1,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "pair": 1,
+      "replication": 1,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "darshan",
+      "pair": 1,
+      "replication": 1,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "darshan",
+      "pair": 2,
+      "replication": 1,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "both",
+      "pair": 2,
+      "replication": 1,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "pair": 3,
+      "replication": 1,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "ambit",
+      "pair": 3,
+      "replication": 1,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "both",
+      "pair": 1,
+      "replication": 2,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "darshan",
+      "pair": 1,
+      "replication": 2,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "ambit",
+      "pair": 2,
+      "replication": 2,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "pair": 2,
+      "replication": 2,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "darshan",
+      "pair": 3,
+      "replication": 2,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "pair": 3,
+      "replication": 2,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "both",
+      "pair": 1,
+      "replication": 2,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "darshan",
+      "pair": 1,
+      "replication": 2,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "ambit",
+      "pair": 2,
+      "replication": 2,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "pair": 2,
+      "replication": 2,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "darshan",
+      "pair": 3,
+      "replication": 2,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "pair": 3,
+      "replication": 2,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "pair": 1,
+      "replication": 3,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "ambit",
+      "pair": 1,
+      "replication": 3,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "pair": 2,
+      "replication": 3,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "darshan",
+      "pair": 2,
+      "replication": 3,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "darshan",
+      "pair": 3,
+      "replication": 3,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "both",
+      "pair": 3,
+      "replication": 3,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "pair": 1,
+      "replication": 3,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "ambit",
+      "pair": 1,
+      "replication": 3,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "off",
+      "pair": 2,
+      "replication": 3,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "darshan",
+      "pair": 2,
+      "replication": 3,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "darshan",
+      "pair": 3,
+      "replication": 3,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "both",
+      "pair": 3,
+      "replication": 3,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "darshan",
+      "pair": 1,
+      "replication": 4,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "pair": 1,
+      "replication": 4,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "both",
+      "pair": 2,
+      "replication": 4,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "darshan",
+      "pair": 2,
+      "replication": 4,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "ambit",
+      "pair": 3,
+      "replication": 4,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "pair": 3,
+      "replication": 4,
+      "route": "noaa-s1"
+    },
+    {
+      "member": 1,
+      "mode": "darshan",
+      "pair": 1,
+      "replication": 4,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "pair": 1,
+      "replication": 4,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "both",
+      "pair": 2,
+      "replication": 4,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "darshan",
+      "pair": 2,
+      "replication": 4,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 1,
+      "mode": "ambit",
+      "pair": 3,
+      "replication": 4,
+      "route": "gr4j-s2b"
+    },
+    {
+      "member": 2,
+      "mode": "off",
+      "pair": 3,
+      "replication": 4,
+      "route": "gr4j-s2b"
+    }
+  ],
+  "status": "design-only",
+  "t6": [
+    {
+      "block": 1,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "off"
+    },
+    {
+      "block": 1,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "default"
+    },
+    {
+      "block": 1,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "default"
+    },
+    {
+      "block": 1,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "off"
+    },
+    {
+      "block": 1,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "off"
+    },
+    {
+      "block": 1,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "default"
+    },
+    {
+      "block": 1,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "default"
+    },
+    {
+      "block": 1,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "default"
+    },
+    {
+      "block": 2,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "default"
+    },
+    {
+      "block": 2,
+      "host": "shared",
+      "kind": "off-off",
+      "label": "a",
+      "member": 1,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "shared",
+      "kind": "off-off",
+      "label": "b",
+      "member": 2,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "shared",
+      "kind": "off-off",
+      "label": "b",
+      "member": 3,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "shared",
+      "kind": "off-off",
+      "label": "a",
+      "member": 4,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "default"
+    },
+    {
+      "block": 2,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "default"
+    },
+    {
+      "block": 2,
+      "host": "node1",
+      "kind": "off-off",
+      "label": "a",
+      "member": 1,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "node1",
+      "kind": "off-off",
+      "label": "b",
+      "member": 2,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "node1",
+      "kind": "off-off",
+      "label": "b",
+      "member": 3,
+      "mode": "off"
+    },
+    {
+      "block": 2,
+      "host": "node1",
+      "kind": "off-off",
+      "label": "a",
+      "member": 4,
+      "mode": "off"
+    },
+    {
+      "block": 3,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "off"
+    },
+    {
+      "block": 3,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "default"
+    },
+    {
+      "block": 3,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "default"
+    },
+    {
+      "block": 3,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "off"
+    },
+    {
+      "block": 3,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "off"
+    },
+    {
+      "block": 3,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "default"
+    },
+    {
+      "block": 3,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "default"
+    },
+    {
+      "block": 3,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "off"
+    },
+    {
+      "block": 4,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "default"
+    },
+    {
+      "block": 4,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "off"
+    },
+    {
+      "block": 4,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "off"
+    },
+    {
+      "block": 4,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "default"
+    },
+    {
+      "block": 4,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "default"
+    },
+    {
+      "block": 4,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "off"
+    },
+    {
+      "block": 4,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "off"
+    },
+    {
+      "block": 4,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "default"
+    },
+    {
+      "block": 5,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "default"
+    },
+    {
+      "block": 5,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "default"
+    },
+    {
+      "block": 5,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "node1",
+      "kind": "off-off",
+      "label": "a",
+      "member": 1,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "node1",
+      "kind": "off-off",
+      "label": "b",
+      "member": 2,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "node1",
+      "kind": "off-off",
+      "label": "b",
+      "member": 3,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "node1",
+      "kind": "off-off",
+      "label": "a",
+      "member": 4,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "default"
+    },
+    {
+      "block": 5,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "default"
+    },
+    {
+      "block": 5,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "shared",
+      "kind": "off-off",
+      "label": "a",
+      "member": 1,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "shared",
+      "kind": "off-off",
+      "label": "b",
+      "member": 2,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "shared",
+      "kind": "off-off",
+      "label": "b",
+      "member": 3,
+      "mode": "off"
+    },
+    {
+      "block": 5,
+      "host": "shared",
+      "kind": "off-off",
+      "label": "a",
+      "member": 4,
+      "mode": "off"
+    },
+    {
+      "block": 6,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "default"
+    },
+    {
+      "block": 6,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "off"
+    },
+    {
+      "block": 6,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "off"
+    },
+    {
+      "block": 6,
+      "host": "shared",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "default"
+    },
+    {
+      "block": 6,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 1,
+      "mode": "default"
+    },
+    {
+      "block": 6,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 2,
+      "mode": "off"
+    },
+    {
+      "block": 6,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 3,
+      "mode": "off"
+    },
+    {
+      "block": 6,
+      "host": "node1",
+      "kind": "comparison",
+      "member": 4,
+      "mode": "default"
+    }
+  ]
+}

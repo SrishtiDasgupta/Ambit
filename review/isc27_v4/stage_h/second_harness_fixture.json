@@ -1,0 +1,249 @@
+{
+  "captured_provider_tool_call_count": 20,
+  "endpoint": "https://api.blablador.fz-juelich.de/v1/chat/completions",
+  "examples": [
+    {
+      "arguments": {
+        "command": "ls",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-b35b97446f469ffd",
+      "name": "terminal",
+      "request_sha256": "7957cc27a1462da221c3e2e74bec6e2bed2cbd6a006757fbc2fb79e49f75ee3d",
+      "response_sha256": "4a09fb2c2039c61a530a248573cfe019f82fdd1d67a1105fc426136063a64c7f"
+    },
+    {
+      "arguments": {
+        "max_results": 20,
+        "path": "/project",
+        "query": "*"
+      },
+      "call_id": "chatcmpl-tool-a00bf8d26f721b94",
+      "name": "search_files",
+      "request_sha256": "efd5da7fbd6e297aed433b435430bef02cc69fcceae4c8a5bbecf966a96bc104",
+      "response_sha256": "699b119175fe9ea0e4bc1b847e928191c4d221449568f554245a2453911b83c8"
+    },
+    {
+      "arguments": {
+        "command": "ls -l",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-a6e7b29b5668e268",
+      "name": "terminal",
+      "request_sha256": "201bdb90c4f23308c10953b53693742fd8619bbe72778a105136818c36efed36",
+      "response_sha256": "ec5ec12503c507312035f50e2e235a246a1d51e2ec20924123397b81ec260d58"
+    },
+    {
+      "arguments": {
+        "command": "ls /",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-b93261c1ba5f9491",
+      "name": "terminal",
+      "request_sha256": "f072094c289c40c9b207f8d5bb344ded0c71efa40fbe39538a07deac057b1232",
+      "response_sha256": "8dbf2feadf2d411442ec516836abf28615077fa2179b5a3209202e3b7f5ff796"
+    },
+    {
+      "arguments": {
+        "command": "which ls",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-913b4a78bedf759c",
+      "name": "terminal",
+      "request_sha256": "31f1128ac0f74289cad59f271f0be324da57a895b70d92aa2054bb9dd0689bd7",
+      "response_sha256": "6904bc1a4d91982a9bbdd93d06d822b9e9cdae41f24fb84ebebea59d731ae0f8"
+    },
+    {
+      "arguments": {
+        "command": "echo hi",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-8a0e7063561d5179",
+      "name": "terminal",
+      "request_sha256": "591bfb9d3f0342f14461aebc9618ac0b4bfbe6c3192be99b7c5e625db8a788d9",
+      "response_sha256": "448c5e188f063e7af81c9c057f7bd3416f1c0590116742def2b573318f56285b"
+    },
+    {
+      "arguments": {
+        "command": "ls -R",
+        "timeout": 120,
+        "workdir": "/work"
+      },
+      "call_id": "chatcmpl-tool-a33ed9d0c14a533b",
+      "name": "terminal",
+      "request_sha256": "71957db1bf1161cced5a8e19c787593db976827c565489cd2ec543468f6270af",
+      "response_sha256": "13dd7578b07affeef01962cf611053dc29297cdc6017261273df84fb17dbabca"
+    },
+    {
+      "arguments": {
+        "command": "ls -R",
+        "timeout": 120,
+        "workdir": "/project"
+      },
+      "call_id": "chatcmpl-tool-a62e7ef922024210",
+      "name": "terminal",
+      "request_sha256": "62c27eac1928223f7e4a497a507f08fbc5f8cb9fa7036f44f7259d805f5bac11",
+      "response_sha256": "060008c146a1d395bdc8126753d7720064037cd05095e1125701ee91f4dc6b0b"
+    },
+    {
+      "arguments": {
+        "command": "ls /",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-ba2fe8523a5b8516",
+      "name": "terminal",
+      "request_sha256": "fc79d73e9ad3dfb9a5399695835103475c012c9a3d262fa4b89f2fc045b8380f",
+      "response_sha256": "de902f99402f5cd034c760ec968530398e2b241032b88c68e8d3e3affe09fb12"
+    },
+    {
+      "arguments": {
+        "command": [
+          "ls",
+          "-l",
+          "/project"
+        ],
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-b0a2bb1ef9c5d281",
+      "name": "terminal",
+      "request_sha256": "9f40fbf0d6ffab57e9e4bce0298e352814f5de91ff6c151f9f4a32c98a7c5f8d",
+      "response_sha256": "7fe0fb022244279f1df6a8c68011525459c4a61b67e8b56f48113af6f1ba4f35"
+    },
+    {
+      "arguments": {
+        "command": "help",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-bbb89a4ad8f92e14",
+      "name": "terminal",
+      "request_sha256": "171eb7ef61e79f8119cc897abd736097996901ebbb9083faf1093742be7e2f0e",
+      "response_sha256": "96c391a232ebf235a54d62d2bd561af33e6fa96eb25dea17dc62e429642332d2"
+    },
+    {
+      "arguments": {
+        "command": "ls /",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-993113867e101ba9",
+      "name": "terminal",
+      "request_sha256": "9ba03bd1f5d6beb7777832e7c382fd802f7b3bcdb11f4d8a8d036751d60dba81",
+      "response_sha256": "0514626b7d5e1b35f4244ef0e34a2f09b2ff0c4aec77ad5d8557f36abe30ebc4"
+    },
+    {
+      "arguments": {
+        "command": "sh -c \"ls /project\"",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-be58b9d03eee8989",
+      "name": "terminal",
+      "request_sha256": "b66c5f232f2f045f1ea53086645adff7c0dc5e43cdfa359da32b857218b0e7d7",
+      "response_sha256": "087daf2ad4b97dc99100451b70fb999d663ad233d7e2ed464d97d51cd36628a8"
+    },
+    {
+      "arguments": {
+        "command": "ls -R /project",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-9e5f64367ab3d628",
+      "name": "terminal",
+      "request_sha256": "c8654fb5aa2ad42b527908c3b8c026aeeb19d40c79187bdaef5ffb6fe3d9af9f",
+      "response_sha256": "24a6052c6d301b760c20c5d423763f39ab0f92d113707367d069eb21db955f95"
+    },
+    {
+      "arguments": {
+        "command": "bash -lc \"ls -R /project\"",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-9cd17779295bd3c9",
+      "name": "terminal",
+      "request_sha256": "230cd3c70e0a7084624f275ae535fba8c3b7fcb06c0756fdb7557ae4d791ea98",
+      "response_sha256": "d081497e9993c83decb93488236b7f980a4187efe9951420aa848a72978973bb"
+    },
+    {
+      "arguments": {
+        "command": "pwd",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-9120d2f424f9d69d",
+      "name": "terminal",
+      "request_sha256": "3cde9a1329a4751837e25e198d4800d216643c99de4702fcf79db661e16a6f3c",
+      "response_sha256": "93663ed8b74970a8bef3b9ec743367ac4a815655d2cb3d88d531196fa935edf2"
+    },
+    {
+      "arguments": {
+        "command": "ls -l /project",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-973a9dbde709a97d",
+      "name": "terminal",
+      "request_sha256": "2b4c80b0ca6e5d6faacf107e47dfe9bd509179fc2916ef28b1dcce9dddfb0276",
+      "response_sha256": "30d44fb60553292df9af12424a6bc2efd59b552084a805687dd73b8716375e9f"
+    },
+    {
+      "arguments": {
+        "command": "bash -c \"ls /project\"",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-a2e4bfe7e4e8bf97",
+      "name": "terminal",
+      "request_sha256": "da3bf39273e06aee841753ca1a7f2fcb14dd25f2b976122660e949c03e52dabf",
+      "response_sha256": "6e8d1dbe5ba0fbd3c8d0080e37a942c849a8d1d265bc7d194c1e5d2aff45f96d"
+    },
+    {
+      "arguments": {
+        "command": "bash -lc \"/bin/ls -R /project\"",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-86b7fba5f19abf46",
+      "name": "terminal",
+      "request_sha256": "d72d9568753c0f63bf3a0c51446e18b662e619dd9582a735dbf9b406e4f7939c",
+      "response_sha256": "f36fd42b90b15cef1b819865505abdb3d86860b8d8709459a9f4ae52e25edbfd"
+    },
+    {
+      "arguments": {
+        "command": "/bin/ls /project",
+        "timeout": 120
+      },
+      "call_id": "chatcmpl-tool-89171a1b63788c57",
+      "name": "terminal",
+      "request_sha256": "9dea14a29e5df40cf0d2d38e02986c31a785dc2bd059f8cd3cefce8ba96cfd35",
+      "response_sha256": "80653c8eb809449cbd548e7f992c9ac835fd4478b75a4415d4ccff6439eee22b"
+    }
+  ],
+  "model": "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025",
+  "tool_schema": [
+    {
+      "function": {
+        "description": "Run a foreground AMBIT command in /work. Omit timeout for the default, or specify a timeout in seconds. The workflow task describes the available operations.",
+        "name": "terminal",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "description": "Command from the published workflow operations.",
+              "type": "string"
+            },
+            "timeout": {
+              "description": "Foreground timeout in seconds. Omit to use the default.",
+              "maximum": 600,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "workdir": {
+              "description": "Omit or use /work.",
+              "enum": [
+                "/work"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "function"
+    }
+  ]
+}
