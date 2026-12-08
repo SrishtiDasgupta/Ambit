@@ -182,10 +182,10 @@ def verify_arm(row: dict, hosts: tuple[str, ...]) -> list[dict]:
     return problems
 
 
-def arm(spec: dict) -> dict:
+def arm(spec: dict, fingerprint_path: Path = DEST / "platform-fingerprint.json") -> dict:
     bound = binding()
-    fingerprint_pin = sha(DEST / "platform-fingerprint.json")
-    fingerprint = load(DEST / "platform-fingerprint.json")
+    fingerprint_pin = sha(fingerprint_path)
+    fingerprint = load(fingerprint_path)
     slot = spec["slot"]
     hosts = ("white-lion-login", *(f"white-lion-node{i}" for i in HOSTS[spec["route"]]))
     destination = WORK / "arms" / slot
@@ -208,15 +208,21 @@ def arm(spec: dict) -> dict:
     if slot.startswith("arm-"):
         args["stage"] = "/var/tmp/isc-e2b-208-tools-v07"
     rc = launch(hosts, Path("deploy/ansible/isc_e2b_scoped.yml"), args, destination / "ansible.log")
-    return finish_arm(destination, rc)
+    return finish_arm(destination, rc, fingerprint_path)
 
 
-def finish_arm(destination: Path, rc: int | None = None) -> dict:
+def finish_arm(destination: Path, rc: int | None = None,
+               fingerprint_path: Path | None = None) -> dict:
     intent = load(destination / "intent.json")
     spec, hosts, layout_before = (intent[key] for key in ("spec", "hosts", "layout_before"))
     slot = spec["slot"]
-    fingerprint = load(DEST / "platform-fingerprint.json")
-    fingerprint_pin = sha(DEST / "platform-fingerprint.json")
+    if fingerprint_path is None:
+        fingerprint_path = DEST / "platform-fingerprint.json"
+        resumed = DEST / "platform-fingerprint-resume.json"
+        if sha(fingerprint_path) != intent["platform_fingerprint_sha256"] and resumed.is_file():
+            fingerprint_path = resumed
+    fingerprint = load(fingerprint_path)
+    fingerprint_pin = sha(fingerprint_path)
     if fingerprint_pin != intent["platform_fingerprint_sha256"]:
         raise ValueError(f"{slot}: the original platform fingerprint changed")
     results = {}
@@ -425,17 +431,59 @@ def freeze() -> dict:
     return plan
 
 
-def run() -> None:
+def continuation(plan: dict) -> tuple[Path, list[dict], str]:
+    """Verify every retained assignment and the dated fingerprint before resuming."""
+    resume = load(DEST / "resume.json")
+    fingerprint = DEST / "platform-fingerprint-resume.json"
+    original_pin = plan["platform_fingerprint_sha256"]
+    start = resume["first_unstarted_index"]
+    if (sha(DEST / "frozen.json") != resume["frozen_sha256"]
+            or sha(fingerprint) != resume["platform_fingerprint_sha256"]
+            or not 0 < start < len(plan["rows"])
+            or plan["rows"][start]["slot"] != resume["first_unstarted_slot"]
+            or sha(DEST / "attempts.json") != resume["attempts_sha256"]):
+        raise ValueError("the E2b continuation binding differs")
+    retained = resume["retained_sha256"]
+    if set(retained) != {row["slot"] for row in plan["rows"][:start]}:
+        raise ValueError("retained records do not cover the planned prefix")
+    for spec in plan["rows"][:start]:
+        slot = spec["slot"]
+        folder = "diagnostics" if spec["kind"] == "diagnostic" else "runs"
+        path = DEST / folder / f"{slot}.json.gz"
+        if not path.is_file() or sha(path) != retained[slot]:
+            raise ValueError(f"{slot}: retained archive differs")
+        raw = gzip.decompress(path.read_bytes())
+        record = load(WORK / "arms" / slot / "record.json")
+        if (json.loads(raw) != record or record["platform_fingerprint_sha256"] != original_pin
+                or any(record[key] != value for key, value in spec.items())):
+            raise ValueError(f"{slot}: retained arm differs from its original assignment")
+    before, after = load(DEST / "platform-fingerprint.json")["hosts"], load(fingerprint)["hosts"]
+    fields = ("kernel", "btf_sha256", "bpf_object_sha256", "artifacts_sha256",
+              "slurm_conf_sha256", "hostId", "server_id", "vcpus")
+    if set(before) != set(after) or any(
+        before[host][key] != after[host][key] for host in before for key in fields
+    ):
+        raise ValueError("the resumed platform differs in a field that must stay fixed")
+    return fingerprint, plan["rows"][start:], resume["scoped_runner_sha256"]
+
+
+def run(resume: bool = False) -> None:
     qualified = binding()
     plan = load(DEST / "frozen.json")
+    fingerprint = DEST / "platform-fingerprint.json"
+    rows = plan["rows"]
+    harness = dict(plan["harness_sha256"])
+    if resume:
+        fingerprint, rows, pin = continuation(plan)
+        harness["src/ambit/isc_e2b_scoped.py"] = pin
     if (plan["release_sha256"] != qualified["release_sha256"]
             or plan["platform_fingerprint_sha256"] != sha(DEST / "platform-fingerprint.json")
             or plan["pilot_bands_sha256"] != sha(DEST / "pilot-bands.json")
             or plan["counter_fixture_sha256"] != sha(DEST / "qualification" / "counter-fixture.json")
             or plan["analysis_sha256"] != sha(DEST / "preregistration.md")
-            or any(sha(Path(path)) != pin for path, pin in plan["harness_sha256"].items())):
+            or any(sha(Path(path)) != pin for path, pin in harness.items())):
         raise ValueError("the frozen measurement binding differs")
-    for row in plan["rows"]:
+    for row in rows:
         if (WORK / "arms" / row["slot"]).exists():
             raise ValueError(f"{row['slot']}: existing assignment requires reconciliation")
     series = WORK / f"campaign-{time.time_ns()}"
@@ -443,8 +491,8 @@ def run() -> None:
     bands = load(DEST / "pilot-bands.json")["hosts"]
     reservation("create", series)
     try:
-        for spec in plan["rows"]:
-            result = arm(dict(spec, bands=bands))
+        for spec in rows:
+            result = arm(dict(spec, bands=bands), fingerprint)
             archive_record(result, "diagnostics" if spec["kind"] == "diagnostic" else "runs")
             if spec["kind"] == "diagnostic":
                 validate_counters(result)
@@ -462,8 +510,10 @@ if __name__ == "__main__":
         freeze()
     elif sys.argv[1:] == ["run"]:
         run()
+    elif sys.argv[1:] == ["resume"]:
+        run(resume=True)
     elif len(sys.argv) == 3 and sys.argv[1] == "reconcile":
         slot = sys.argv[2]
         finish_arm(WORK / "arms" / slot)
     else:
-        raise SystemExit("use pilot, freeze, run, or reconcile <slot>")
+        raise SystemExit("use pilot, freeze, run, resume, or reconcile <slot>")

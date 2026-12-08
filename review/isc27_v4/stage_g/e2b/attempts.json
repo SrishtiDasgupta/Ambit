@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "attempt": 1,
+      "cause": "package inventory changed after unattended APT upgrades",
+      "disposition": "retain failed arm, continue at the first unstarted assignment",
+      "failure_point": "frozen platform check",
+      "host": "white-lion-node1",
+      "job_id": "15709",
+      "record_sha256": "a88526c8de92efc9683d99fa2f1575751b0e48f8337546809531fa393206cdba",
+      "result": "infrastructure-failure-before-scientific-step",
+      "scientific_step_present": false,
+      "slot": "arm-b208-lammps-ofo-03-4"
+    }
+  ]
+}

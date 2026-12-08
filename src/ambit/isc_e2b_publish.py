@@ -17,16 +17,30 @@ def read(path: Path) -> dict:
 
 def publish(root: Path) -> None:
     plan = read(root / "frozen.json")
+    original_pin = plan["platform_fingerprint_sha256"]
+    resume_path = root / "resume.json"
+    resume = read(resume_path) if resume_path.is_file() else {}
+    start = resume.get("first_unstarted_index", len(plan["rows"]))
+    resumed_pin = resume.get("platform_fingerprint_sha256")
+    if resume and (
+        hashlib.sha256((root / "frozen.json").read_bytes()).hexdigest() != resume["frozen_sha256"]
+        or hashlib.sha256((root / "platform-fingerprint-resume.json").read_bytes()).hexdigest() != resumed_pin
+        or plan["rows"][start]["slot"] != resume["first_unstarted_slot"]
+    ):
+        raise ValueError("the E2b continuation inputs differ")
     rows = []
     groups = defaultdict(list)
-    for spec in plan["rows"]:
+    for index, spec in enumerate(plan["rows"]):
         slot = spec["slot"]
         folder = "diagnostics" if spec["kind"] == "diagnostic" else "runs"
         record = root / folder / f"{slot}.json.gz"
         if not record.is_file():
             raise ValueError(f"{slot}: outcome or retained failure is missing")
-        row = json.loads(gzip.decompress(record.read_bytes()))
-        if row["platform_fingerprint_sha256"] != plan["platform_fingerprint_sha256"]:
+        data = record.read_bytes()
+        if resume and index < start and hashlib.sha256(data).hexdigest() != resume["retained_sha256"][slot]:
+            raise ValueError(f"{slot}: retained archive differs")
+        row = json.loads(gzip.decompress(data))
+        if row["platform_fingerprint_sha256"] != (original_pin if index < start else resumed_pin):
             raise ValueError(f"{slot}: platform fingerprint differs")
         if any(row[key] != value for key, value in spec.items()):
             raise ValueError(f"{slot}: captured assignment differs from the frozen schedule")
@@ -66,7 +80,10 @@ def publish(root: Path) -> None:
     summary = dict(comparisons=comparisons, off_off=drift, blocks=blocks,
                    bands=[dict(route=route, mode=mode, host=host, transitions=dict(values))
                           for (route, mode, host), values in sorted(bands.items())],
-                   fingerprint=plan["platform_fingerprint_sha256"], timed_arms=len(rows))
+                   fingerprint=original_pin, timed_arms=len(rows))
+    if resume:
+        summary["resumed_fingerprint"] = resumed_pin
+        summary["first_unstarted_slot"] = resume["first_unstarted_slot"]
     (root / "results.json").write_text(json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n")
     lines = ["# E2b overhead on White Lion", "", "| Route | Profile | Timing | Complete blocks | Mean (%) | 95% CI | One-sided 95% upper (%) | Equivalence |",
              "| --- | --- | --- | ---: | ---: | --- | ---: | --- |"]
@@ -79,7 +96,10 @@ def publish(root: Path) -> None:
                      f"{estimate} | {interval} | {upper} | {row['equivalence']} |")
     lines += ["", "Each inferential sample is a complete ABBA block.",
               "The OFF/OFF blocks, per-host band transitions, and incomplete assignments are retained in the results and arm records.",
-              f"Platform fingerprint SHA-256 `{plan['platform_fingerprint_sha256']}`."]
+              f"Initial platform fingerprint SHA-256 `{original_pin}`."]
+    if resume:
+        lines += [f"Continuation fingerprint SHA-256 `{resumed_pin}` from `{resume['first_unstarted_slot']}`.",
+                  "The dated platform diagnosis records the update activity and the retained pre-science failure."]
     (root / "summary.md").write_text("\n".join(lines) + "\n")
     files = {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
              for path in sorted(root.rglob("*")) if path.is_file() and path.name != "receipt.json"}
