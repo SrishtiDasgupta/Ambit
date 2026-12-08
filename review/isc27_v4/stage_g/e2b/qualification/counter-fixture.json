@@ -1,0 +1,12 @@
+{
+  "cgroup": "/sys/fs/cgroup/ambit-e2b-counter-fixture-jdu4y5bn",
+  "excluded_calls": 11,
+  "fixture_sha256": "90a604bf6442a90447a0b5ba04b7b06e3659008ef7e036a275a3545119e22e03",
+  "host": "white-lion-node3",
+  "inside_calls": 20,
+  "named_syscall_entries": 61,
+  "observed_calls": 20,
+  "platform_fingerprint_sha256": "ddb6278bc264b737c458d6134daf823ab006b3af3411f07810693d15e45fba7f",
+  "raw_syscall_entries": 61,
+  "witness_sha256": "26bd3a3e54662b5837c1c6ed1718bab84a5393e0fab004512247fcfd785768ec"
+}

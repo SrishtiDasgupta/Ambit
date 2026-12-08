@@ -1,0 +1,27 @@
+---
+- name: Read the platform of the E2b login and allocated workers
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    results: '{{ repo }}/temp/isc-e2b-208/fingerprint'
+    release: ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4','white-lion-node5']
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -c,
+               '{{ lookup("file", repo + "/src/ambit/isc_e2b_fingerprint.py", rstrip=false) }}',
+               '{{ release }}']
+        stdin: '{{ lookup("file", repo + "/review/isc27_v4/stage_e/writer/evidence/staged/" + inventory_hostname + ".json", rstrip=false) }}'
+        expand_argument_vars: false
+      changed_when: false
+      register: fingerprint
+    - ansible.builtin.copy:
+        content: '{{ fingerprint.stdout | from_json | to_nice_json }}'
+        dest: '{{ results }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+      become: false
+      delegate_to: localhost

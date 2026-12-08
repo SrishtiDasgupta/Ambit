@@ -1,0 +1,116 @@
+---
+- name: Stage or run the scoped E2b operator
+  hosts: login:compute
+  gather_facts: false
+  any_errors_fatal: true
+  become: true
+  vars:
+    stage: /var/tmp/isc-e2b-208-tools-v06
+    repo: '{{ playbook_dir }}/../..'
+    results: '{{ repo }}/temp/isc-e2b-208/arms'
+    run: '/var/tmp/{{ arm.slot | default("unused") }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - action in ['stage', 'arm', 'review']
+          - ansible_play_hosts_all | difference(['white-lion-login', 'white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4', 'white-lion-node5']) | length == 0
+          - action == 'stage' or (ansible_play_hosts_all | sort == arm_hosts | sort and arm.slot is match('^(pilot|arm)-b208-[a-z0-9-]{1,21}$'))
+    - name: Install pinned operator tools
+      when: action == 'stage'
+      block:
+        - ansible.builtin.file:
+            path: '{{ stage }}'
+            state: directory
+            owner: root
+            group: root
+            mode: '0755'
+        - ansible.builtin.copy:
+            src: '{{ item.src }}'
+            dest: '{{ stage }}/{{ item.name }}'
+            owner: root
+            group: root
+            mode: '0444'
+          loop:
+            - {src: '{{ repo }}/src/ambit/isc_e2b_site.py', name: isc_e2b_site.py}
+            - {src: '{{ repo }}/src/ambit/isc_e2b_gate.py', name: isc_e2b_gate.py}
+            - {src: '{{ repo }}/src/ambit/isc_e2b_stats.py', name: isc_e2b_stats.py}
+            - {src: '{{ repo }}/src/ambit/isc_e2b_counters.py', name: isc_e2b_counters.py}
+            - {src: '{{ repo }}/src/ambit/isc_e2b_fingerprint.py', name: isc_e2b_fingerprint.py}
+            - {src: '{{ repo }}/src/ambit/isc_e2_site_ordinary.py', name: ordinary.py}
+            - {src: '{{ repo }}/src/ambit/isc_e2_site_sources.py', name: isc_e2_site_sources.py}
+            - {src: '{{ repo }}/src/ambit/isc_perf_delivery_sweep.py', name: isc_perf_delivery_sweep.py}
+            - {src: '{{ repo }}/src/ambit/isc_scope_e1_live.py', name: isc_scope_e1_live.py}
+            - {src: '{{ repo }}/src/ambit/isc_scope_s1_live.py', name: isc_scope_s1_live.py}
+            - {src: '{{ repo }}/src/ambit/isc_poll100.py', name: isc_poll100.py}
+            - {src: '{{ repo }}/src/ambit/isc_poll100.c', name: isc_poll100.c}
+            - {src: '{{ repo }}/src/ambit/isc_perf_workload.c', name: workload.c}
+            - {src: '{{ repo }}/deploy/ansible/files/slurm_observer_session_v01.py', name: session.py}
+            - {src: '{{ repo }}/review/isc27_v4/stage_f2/release_bundle/runtime.pyz', name: runtime.pyz}
+            - {src: '{{ repo }}/temp/isc-scope/contain/observer.so', name: observer.so}
+            - {src: '{{ repo }}/temp/isc-scope/stage-f2/pins.json', name: pins.json}
+            - {src: '{{ repo }}/temp/isc-scope/smoke/cadence.json', name: cadence.json}
+            - {src: '{{ repo }}/review/isc27_v4/stage_e/writer/evidence/staged/{{ inventory_hostname }}.json', name: staged.json}
+        - ansible.builtin.command:
+            argv: [/usr/bin/cc, -std=gnu11, -O2, -Wall, -Wextra, -Werror, -shared, -fPIC, isc_poll100.c, -o, poll100.so, -ldl, -lbpf]
+            chdir: '{{ stage }}'
+        - ansible.builtin.command:
+            argv: [/usr/bin/cc, -std=c11, -O2, -Wall, -Wextra, -Werror, -pedantic, workload.c, -o, workload]
+            chdir: '{{ stage }}'
+    - name: Open a fresh arm, run it once, and retain every receipt
+      when: action == 'arm'
+      block:
+        - ansible.builtin.command:
+            argv: [/bin/mkdir, -m, '0755', '{{ run }}']
+        - ansible.builtin.command:
+            argv: [/bin/cp, '{{ "-alT" if arm.slot.startswith("arm-") else "-aT" }}', '{{ stage }}', '{{ run }}']
+        - ansible.builtin.copy:
+            content: '{{ arm | to_json }}'
+            dest: '{{ run }}/arm.json'
+            mode: '0444'
+            force: false
+        - ansible.builtin.command:
+            argv: [/usr/bin/python3.10, -I, -S, -B, '{{ run }}/isc_e2b_site.py']
+          async: 1750
+          poll: 0
+          register: trial
+        - ansible.builtin.async_status:
+            jid: '{{ trial.ansible_job_id }}'
+          register: trial_result
+          until: trial_result.finished
+          failed_when: false
+          retries: 185
+          delay: 10
+        - ansible.builtin.copy:
+            content: '{{ trial_result | to_nice_json }}'
+            dest: '{{ results }}/{{ arm.slot }}/{{ inventory_hostname }}.json'
+            mode: '0600'
+            force: false
+          delegate_to: localhost
+          become: false
+        - ansible.builtin.fetch:
+            src: '{{ run }}/controller.log'
+            dest: '{{ results }}/{{ arm.slot }}/controller.log'
+            flat: true
+            fail_on_missing: false
+          when: inventory_hostname == 'white-lion-login'
+        - ansible.builtin.assert:
+            that: trial_result.rc == 0
+
+    - name: Recount question evidence from sealed arm archives
+      when: action == 'review'
+      block:
+        - ansible.builtin.command:
+            argv: [/usr/bin/python3.10, -I, -S, -B, '{{ run }}/isc_e2b_site.py', review]
+            stdin: '{{ lookup("file", results + "/" + arm.slot + "/operands.json") }}'
+          changed_when: false
+          register: review_result
+          failed_when: false
+          async: 1200
+          poll: 5
+        - ansible.builtin.copy:
+            content: '{{ review_result | to_nice_json }}'
+            dest: '{{ results }}/{{ arm.slot }}/review-{{ inventory_hostname }}.json'
+            mode: '0600'
+            force: false
+          delegate_to: localhost
+          become: false

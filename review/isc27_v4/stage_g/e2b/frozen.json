@@ -1,0 +1,1971 @@
+{
+  "analysis_sha256": "e89c351baf52f24f6831f1d7637fcac5b857b7449d72c58fc50fa72b8c01efb9",
+  "counter_fixture_sha256": "7ec4e1984e1761db0bafda57e04639b2b14de77a08eb9de1226bdcd5b6a72161",
+  "cpu_scope": "transitive native sbatch",
+  "harness_sha256": {
+    "deploy/ansible/isc_e2b_scoped.yml": "7afdfb80145b996be6571afd0d27da9725e14c9f09775504c2261808b8992a5b",
+    "src/ambit/isc_e2b_counters.py": "d3a174315711cdfa788e0a4f944c31fa6ca48bc5a4d2517d2fc75010dfe8ce1a",
+    "src/ambit/isc_e2b_fingerprint.py": "f6f62179594352753ecfd03b01867325fe09c6977dba0f76c41c5da4bb06e8f4",
+    "src/ambit/isc_e2b_gate.py": "51aa28bb59dcec53589c17b609648a4b8b1a7bb82ec95c96f81c07da87e909bf",
+    "src/ambit/isc_e2b_scoped.py": "bbd2da3bedf1dd6fc4ea4dc04b78696cbfe7151d3198a534f7afa4b5d1b50a95",
+    "src/ambit/isc_e2b_site.py": "5356eb2a2c79e12d3aecb32e2992b271436e6ac3a2825cd00ef1043b41e61d40",
+    "src/ambit/isc_e2b_stats.py": "293e3434f8d27b035eadf3ca495d6650b6cac82e7f728ea7a56b5ea37f543ee4",
+    "src/ambit/isc_perf_delivery_sweep.py": "330eb8f0fadd0c47f6452adaa405b9c6113c2121845123c996b897d8225d978a"
+  },
+  "pilot_bands_sha256": "4e7644639090f7f9463fdb2780cdfc5deb614bfe8f607014596c540efac71575",
+  "pilot_slots": [
+    "pilot-b208-gr4j-default-03",
+    "pilot-b208-gr4j-off-03",
+    "pilot-b208-lammps-default-01",
+    "pilot-b208-lammps-off-02",
+    "pilot-b208-noaa-default-01",
+    "pilot-b208-noaa-off-01"
+  ],
+  "placement": "shared",
+  "platform_fingerprint_sha256": "ddb6278bc264b737c458d6134daf823ab006b3af3411f07810693d15e45fba7f",
+  "profile": "default",
+  "release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
+  "rows": [
+    {
+      "kind": "diagnostic",
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-rates",
+      "units": 4569000
+    },
+    {
+      "kind": "diagnostic",
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-rates",
+      "units": 11470
+    },
+    {
+      "kind": "diagnostic",
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-rates",
+      "units": 32300
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-01-1",
+      "units": 4569000
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-01-2",
+      "units": 4569000
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-01-3",
+      "units": 4569000
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-01-4",
+      "units": 4569000
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-01-1",
+      "units": 4569000
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-01-2",
+      "units": 4569000
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-01-3",
+      "units": 4569000
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-01-4",
+      "units": 4569000
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-01-1",
+      "units": 11470
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-01-2",
+      "units": 11470
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-01-3",
+      "units": 11470
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-01-4",
+      "units": 11470
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-01-1",
+      "units": 11470
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-01-2",
+      "units": 11470
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-01-3",
+      "units": 11470
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-01-4",
+      "units": 11470
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-01-1",
+      "units": 32300
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-01-2",
+      "units": 32300
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-01-3",
+      "units": 32300
+    },
+    {
+      "block": 1,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-01-4",
+      "units": 32300
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-01-1",
+      "units": 32300
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-01-2",
+      "units": 32300
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-01-3",
+      "units": 32300
+    },
+    {
+      "block": 1,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-01-4",
+      "units": 32300
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-02-1",
+      "units": 4569000
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-02-2",
+      "units": 4569000
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-02-3",
+      "units": 4569000
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-02-4",
+      "units": 4569000
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-02-1",
+      "units": 11470
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-02-2",
+      "units": 11470
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-02-3",
+      "units": 11470
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-02-4",
+      "units": 11470
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-02-1",
+      "units": 32300
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-02-2",
+      "units": 32300
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-02-3",
+      "units": 32300
+    },
+    {
+      "block": 2,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-02-4",
+      "units": 32300
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-03-1",
+      "units": 4569000
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-03-2",
+      "units": 4569000
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-03-3",
+      "units": 4569000
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-03-4",
+      "units": 4569000
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-03-1",
+      "units": 4569000
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-03-2",
+      "units": 4569000
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-03-3",
+      "units": 4569000
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-03-4",
+      "units": 4569000
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-03-1",
+      "units": 11470
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-03-2",
+      "units": 11470
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-03-3",
+      "units": 11470
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-03-4",
+      "units": 11470
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-03-1",
+      "units": 11470
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-03-2",
+      "units": 11470
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-03-3",
+      "units": 11470
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-03-4",
+      "units": 11470
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-03-1",
+      "units": 32300
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-03-2",
+      "units": 32300
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-03-3",
+      "units": 32300
+    },
+    {
+      "block": 3,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-03-4",
+      "units": 32300
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-03-1",
+      "units": 32300
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-03-2",
+      "units": 32300
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-03-3",
+      "units": 32300
+    },
+    {
+      "block": 3,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-03-4",
+      "units": 32300
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-04-1",
+      "units": 4569000
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-04-2",
+      "units": 4569000
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-04-3",
+      "units": 4569000
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-04-4",
+      "units": 4569000
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-04-1",
+      "units": 11470
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-04-2",
+      "units": 11470
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-04-3",
+      "units": 11470
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-04-4",
+      "units": 11470
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-04-1",
+      "units": 32300
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-04-2",
+      "units": 32300
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-04-3",
+      "units": 32300
+    },
+    {
+      "block": 4,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-04-4",
+      "units": 32300
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-05-1",
+      "units": 4569000
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-05-2",
+      "units": 4569000
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-05-3",
+      "units": 4569000
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-05-4",
+      "units": 4569000
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-05-1",
+      "units": 4569000
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-05-2",
+      "units": 4569000
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-05-3",
+      "units": 4569000
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-05-4",
+      "units": 4569000
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-05-1",
+      "units": 11470
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-05-2",
+      "units": 11470
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-05-3",
+      "units": 11470
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-05-4",
+      "units": 11470
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-05-1",
+      "units": 11470
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-05-2",
+      "units": 11470
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-05-3",
+      "units": 11470
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-05-4",
+      "units": 11470
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-05-1",
+      "units": 32300
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-05-2",
+      "units": 32300
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-05-3",
+      "units": 32300
+    },
+    {
+      "block": 5,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-05-4",
+      "units": 32300
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-05-1",
+      "units": 32300
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-05-2",
+      "units": 32300
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-05-3",
+      "units": 32300
+    },
+    {
+      "block": 5,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-05-4",
+      "units": 32300
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-06-1",
+      "units": 4569000
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-06-2",
+      "units": 4569000
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-06-3",
+      "units": 4569000
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-06-4",
+      "units": 4569000
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-06-1",
+      "units": 4569000
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-06-2",
+      "units": 4569000
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-06-3",
+      "units": 4569000
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-06-4",
+      "units": 4569000
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-06-1",
+      "units": 11470
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-06-2",
+      "units": 11470
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-06-3",
+      "units": 11470
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-06-4",
+      "units": 11470
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-06-1",
+      "units": 11470
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-06-2",
+      "units": 11470
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-06-3",
+      "units": 11470
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-06-4",
+      "units": 11470
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-06-1",
+      "units": 32300
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-06-2",
+      "units": 32300
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-06-3",
+      "units": 32300
+    },
+    {
+      "block": 6,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-06-4",
+      "units": 32300
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-06-1",
+      "units": 32300
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-06-2",
+      "units": 32300
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-06-3",
+      "units": 32300
+    },
+    {
+      "block": 6,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-06-4",
+      "units": 32300
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-07-1",
+      "units": 4569000
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-07-2",
+      "units": 4569000
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-07-3",
+      "units": 4569000
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-07-4",
+      "units": 4569000
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-07-1",
+      "units": 11470
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-07-2",
+      "units": 11470
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-07-3",
+      "units": 11470
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-07-4",
+      "units": 11470
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-07-1",
+      "units": 32300
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-07-2",
+      "units": 32300
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-07-3",
+      "units": 32300
+    },
+    {
+      "block": 7,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-07-4",
+      "units": 32300
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-08-1",
+      "units": 4569000
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-08-2",
+      "units": 4569000
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-08-3",
+      "units": 4569000
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-08-4",
+      "units": 4569000
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-08-1",
+      "units": 4569000
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-08-2",
+      "units": 4569000
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-08-3",
+      "units": 4569000
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-08-4",
+      "units": 4569000
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-08-1",
+      "units": 11470
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-08-2",
+      "units": 11470
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-08-3",
+      "units": 11470
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-08-4",
+      "units": 11470
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-08-1",
+      "units": 11470
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-08-2",
+      "units": 11470
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-08-3",
+      "units": 11470
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-08-4",
+      "units": 11470
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-08-1",
+      "units": 32300
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-08-2",
+      "units": 32300
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-08-3",
+      "units": 32300
+    },
+    {
+      "block": 8,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-08-4",
+      "units": 32300
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-08-1",
+      "units": 32300
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-08-2",
+      "units": 32300
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-08-3",
+      "units": 32300
+    },
+    {
+      "block": 8,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-08-4",
+      "units": 32300
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-09-1",
+      "units": 4569000
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-09-2",
+      "units": 4569000
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-09-3",
+      "units": 4569000
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-09-4",
+      "units": 4569000
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-09-1",
+      "units": 11470
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-09-2",
+      "units": 11470
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-09-3",
+      "units": 11470
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-09-4",
+      "units": 11470
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-09-1",
+      "units": 32300
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-09-2",
+      "units": 32300
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-09-3",
+      "units": 32300
+    },
+    {
+      "block": 9,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-09-4",
+      "units": 32300
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-10-1",
+      "units": 4569000
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-10-2",
+      "units": 4569000
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-10-3",
+      "units": 4569000
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-cmp-10-4",
+      "units": 4569000
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-10-1",
+      "units": 4569000
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-10-2",
+      "units": 4569000
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-10-3",
+      "units": 4569000
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "noaa",
+      "slot": "arm-b208-noaa-ofo-10-4",
+      "units": 4569000
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-10-1",
+      "units": 11470
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-10-2",
+      "units": 11470
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-10-3",
+      "units": 11470
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-cmp-10-4",
+      "units": 11470
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-10-1",
+      "units": 11470
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-10-2",
+      "units": 11470
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-10-3",
+      "units": 11470
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "lammps",
+      "slot": "arm-b208-lammps-ofo-10-4",
+      "units": 11470
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-10-1",
+      "units": 32300
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "B",
+      "member": 2,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-10-2",
+      "units": 32300
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "B",
+      "member": 3,
+      "mode": "default",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-10-3",
+      "units": 32300
+    },
+    {
+      "block": 10,
+      "kind": "comparison",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-cmp-10-4",
+      "units": 32300
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "A",
+      "member": 1,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-10-1",
+      "units": 32300
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "B",
+      "member": 2,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-10-2",
+      "units": 32300
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "B",
+      "member": 3,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-10-3",
+      "units": 32300
+    },
+    {
+      "block": 10,
+      "kind": "off-off",
+      "label": "A",
+      "member": 4,
+      "mode": "off",
+      "route": "gr4j",
+      "slot": "arm-b208-gr4j-ofo-10-4",
+      "units": 32300
+    }
+  ]
+}
