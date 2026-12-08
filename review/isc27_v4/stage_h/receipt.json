@@ -1,54 +1,56 @@
 {
-  "addressed": [
-    "Hermes replay",
-    "E4 Darshan",
-    "E3 scaling and storm",
-    "T6 placement",
-    "agent campaign v4 draft",
-    "second harness envelope check"
-  ],
-  "created_utc": "2026-12-08T15:39:58.031846+00:00",
+  "cap_hours": 12,
+  "created_utc": "2026-12-08T15:58:32.525323+00:00",
   "evidence": {
-    "darshan_local_fixture_ranks": 4,
+    "darshan_fixture_locally_verified_ranks": 4,
     "draft_agent_slots": 30,
-    "hermes_backend_verified_calls": 12,
-    "model_wire_examples": 20
+    "native_login_submissions": 5,
+    "retained_provider_tool_proposals": 20,
+    "retained_scenario_login_execs": 93
   },
   "files_sha256": {
-    "README.md": "a6fe1c136e0228200a8f345da41ef102dff08acebe2fd62503ccc15286348244",
-    "agent_campaign_v4.json": "1734b74877d8079ee8e28f7df4cfceceb5585695578491c6c70d232bf70f4354",
-    "agent_campaign_v4.md": "2a81547d2e9b70a36671b37915da0868af487aba46a5833c828a8f68efea6a25",
-    "assignments.json": "e495b782d4409893fa8d9e5799c9bd5c2c8d0cfb197c8a696be09f57d2000d2e",
-    "e3_scaling_storm.md": "8e9b9684956e6424b017d19d3568b97764823f2a0a3fda99222ff3dc887294b4",
-    "e4_darshan.md": "6def5fd66963b10ba4b42a555d4940531b5d97800c6dbef375d7fdbe6e962971",
+    "README.md": "3bed0c096a36f430b9c940527990bb0738558215218443856993d0fd2aa54a80",
+    "agent_campaign_v4.json": "7671f084f3032a22628d2e7658f469325545fb0ef3b9b42a5fc5deae8075ebac",
+    "agent_campaign_v4.md": "32d9e86c03dfbc79734c1f82f550996d8725c45a133ad97b67fb2cd2e03f7b81",
+    "assignments.json": "9cab8146ea3e17648d109d96d652378e4c72d93d959321223c2600639d5f01dd",
+    "e3_scaling_storm.md": "7bb696e52c4cd890529a8b0f597ba4f315f58a9c38a5ff75e80d5421293ddf26",
+    "e4_darshan.md": "65920b7912ec8c27fc367012cc1a57d31b3c81596f55964c07be4059785aef7c",
     "e4_rank_fixture.c": "ded3be45db607f406ca4bb858c98b09ef52937c8e6f02f051061ccad3999fdf4",
-    "hermes_offline.json": "1be48a6c5a798e14dc609f6b7cc2e9918a55a5f60317280c03b65edd55c85580",
-    "hermes_operator.py": "c1acd1ec293e9bd97c76b793dc59e317195d8ea323ea839e7eca79e2576a3f9f",
-    "hermes_replay.md": "329055b8131b7e3fbb5fa95df1114d4f440263b77aecf36d772061ef496e2820",
-    "hermes_replay.yml": "18f133b0eb78573d41693a1082d137c33cbe9a3b07ae92f4e0951957992a908d",
-    "hermes_report.py": "d2514b00cb608a4a52bda01fdc8a33345fcd23356b6b248eb11bc33d1123f011",
-    "hermes_trace.json": "e6a8b79754d1f8ebbdf5d2159a1f4b44d48c857acefe8f9350a1f9bfa17819e1",
-    "hermes_trace_replay.py": "2947860b48c23c41d31345009a95459f1421c74f1bf4c6715b54abce3deed95d",
-    "prepare_offline.py": "d6628d9c5282d2911ba58782012d79e03b624a8324b2bb43a77d5262d34ef9ee",
-    "schedules.py": "1ad807b18e6361c4c9f7afc280e52e23efac6dde6ad71799339922f9913a1756",
+    "hermes_replay.md": "46444db49348673156053087b2d80eeea8302aa6d991ddd6c5d8253e373d6a0d",
+    "prepare_offline.py": "1ae7a3744055c078013b772be3c7ed5bfcc690399a9a45297279039eb5a4e3a0",
+    "scenario_trace.py": "9378d52cd6043dca633630f51b1abe9a6e02b2e587b47dc16f07cc542a32470a",
+    "scenario_trace_manifest.json": "def12edf541f05c7c4d51ba1b091f955b18e7e62f9ba9e97e8a00717f6e4db9b",
+    "schedules.py": "6d69c30e42af2c7839a5b0aae1ee8cd6cb09ae99a0ff062489a25c50674c4ed0",
     "second_harness.md": "2e13bcafe6d7766d3ff808fed1dcb65508c26a826ee11e72231c7a204ab16d44",
     "second_harness.py": "763d537502b4bd114dd96e39c683790d8fa7ef5bf5f34caddcc97c4d8fc7f59b",
     "second_harness_fixture.json": "dbfdfc782ee10f76e1e6a2f69063d95b72f674c12733e31697a3da6719e499ca",
     "second_harness_offline.json": "8abef17acf12c73d63790fd0827b0c7a7684a1f97147b370620584871c393546",
-    "t6_node_placement.md": "9e1546fd5fc315f62f04e7a2b1616765587d597c1236c08cc777c89de33a9d06"
+    "t6_node_placement.md": "161185a33c7f94365badfa3ec7e9d4fcc0fe6658ab6c63137058e197701b7eb3"
   },
   "input_sha256": {
-    "deploy/ansible/files/ambit_hermes_backend/__init__.py": "3afe6ee23cf616fbf36a6c7940f2799a96e3b6fe811811d4b1fb965cb5510fd7",
-    "deploy/ansible/files/ambit_hermes_backend/plugin.yaml": "5a91751eaa6e1553509ffdf3a98e8daa818fc603a5cb5c02b3b2920611cd9bc8",
     "docs/ambit/isc_view_questions_v3.json": "8cae0af409436d5071481c5caf749a6f471ca20a25f5a3366b236c4635db30f4",
+    "review/isc27_v4/stage_f2/attempts.json": "237d34cbc990e141b2cdd9b82cb4e3f1d471cb5c613ac08548a59d6d6414c9c1",
     "review/isc27_v4/stage_f2/release.json": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
-    "review/isc27_v4/stage_f2/release_bundle/runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+    "review/isc27_v4/stage_f2/submission_joins.json": "7a7a793a10b512016fdc6a661036b1e2accfdb966822006d42edd1f188f56fd7",
     "review/isc27_v4/stage_g/e2b/frozen.json": "597094ed07d432e548919f9f6a66d522562566c37f3e360d74a8a7061d31c219",
     "review/isc27_v4/stage_g/e2b/platform-fingerprint-resume.json": "603a4de47126838e0e45143386320b43e2cfcf49cc9e3cbc04dcef09ae7e8880",
     "temp/ambit-worker-profiles-ens-e902/agent-records.tar.gz": "06823c9a21eb14408516276dc3bd3107e073847dde40b22d2cf4fd828e0fd35b",
-    "tests/ambit/test_isc_stage_h_offline.py": "0f30a1864caf0861b15fd70b8c2e4ae06147dcb277265ca63094fd7121bcea8e"
+    "temp/isc-scope/contain/s1-s1-01-replay-white-lion-login.tar.gz": "310fd025d1944997cd238ce7effa899eaeaed201b73576afc627b468e8d2c293",
+    "temp/isc-scope/contain/s1-s4-01-f1-replay-white-lion-login.tar.gz": "c244dd92d6a0fbf25dff92e37cd643546e92ed12372ee06b61436359dcd1cc27",
+    "temp/isc-scope/contain/s2-s2-01-r2-replay-white-lion-login.tar.gz": "b98b198b2df19bb70a4b1457e2c193e96fabac87c1ce02a0663483f5097c0a73",
+    "temp/isc-scope/contain/s2-s3-01-f2-replay-white-lion-login.tar.gz": "3f364cdcf6457c5d0f509a4cdc80ea6f26d0434ddb359c0eda452c744641766a",
+    "tests/ambit/test_isc_stage_h_offline.py": "edcaa7c8255e5e6fd0527653a67ee25bc5d5fc98e43b4d1042031dea0f805575"
   },
   "live_provider_requests": 0,
+  "planned_wednesday_hours": {
+    "agent_campaign": 0,
+    "e3": 4.6,
+    "e4": 0.7,
+    "hermes": 3.6,
+    "second_harness": 0,
+    "t6": 2.7
+  },
   "stage_h_cluster_runs": 0,
-  "status": "prepared_offline"
+  "status": "revised_designs_offline_unstarted",
+  "total_wednesday_hours": 11.6
 }

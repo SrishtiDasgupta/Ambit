@@ -1,8 +1,0 @@
-{
-  "calls": 12,
-  "expected_statuses_match": true,
-  "interpretation": "backend replay only; macOS latencies are excluded",
-  "jobs": 0,
-  "layer": "offline-site-backend",
-  "provider_requests": 0
-}

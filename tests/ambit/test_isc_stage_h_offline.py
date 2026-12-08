@@ -19,10 +19,17 @@ def test_design_matrix_counts_and_each_worker_participates():
     output = load_source("schedules").schedules()
     assert output == json.loads((STAGE / "assignments.json").read_bytes())
     assert {name:len(rows) for name,rows in output.items() if isinstance(rows,list)} == {
-        "e3_scaling":192, "e3_storm":480, "t6":64, "e4":48,
+        "e3_scaling":60, "e3_open_rate":16, "e3_submission_storm":9, "t6":32, "e4":8, "hermes":24,
     }
-    assert len({(row["nodes"],row["ranks_per_node"]) for row in output["e3_scaling"]}) == 12
+    assert {(row["nodes"],row["ranks_per_node"]) for row in output["e3_scaling"]} == {
+        (1,8),(2,8),(4,8),(8,8),(8,1),
+    }
     assert all(row["total_ranks"] == row["nodes"]*row["ranks_per_node"] for row in output["e3_scaling"])
+    assert {row["offered_per_node_per_second"] for row in output["e3_open_rate"]} == {64000}
+    assert Counter(row["concurrency"] for row in output["e3_submission_storm"]) == {10:3,50:3,100:3}
+    assert all(row["login"] == row["inside_admitted_jobs"] == row["concurrency"]//2
+               for row in output["e3_submission_storm"])
+    assert Counter(row["kind"] for row in output["e4"]) == {"smoke":2,"evidence":6}
 
 
 def test_second_harness_retains_correlation_and_refuses_duplicate_proposals():
@@ -39,25 +46,24 @@ def test_second_harness_retains_correlation_and_refuses_duplicate_proposals():
         second.proposal(response,fixture["model"])
 
 
-def test_agent_contract_has_exactly_thirty_unstarted_paired_slots():
+def test_agent_contract_has_thirty_natural_trials_with_no_policy_contrast():
     draft = json.loads((STAGE / "agent_campaign_v4.json").read_bytes())
     slots = draft["slots"]
     assert draft["launch_authorized"] is False
     assert len(slots) == len({row["id"] for row in slots}) == 30
-    assert set(Counter((row["route"],row["profile"]) for row in slots).values()) == {5}
+    assert Counter(row["route"] for row in slots) == {"noaa":10,"lammps":10,"gr4j":10}
+    assert set(Counter((row["route"],row["task_variant"]) for row in slots).values()) == {5}
+    assert draft["policy_contrast"] is None
+    assert draft["call_to_process"]["interface_change"] is False
     assert all(row["status"] == "draft-unstarted" for row in slots)
 
 
-def test_hermes_analysis_retains_failed_assigned_arms():
-    summarize = load_source("hermes_report").summarize
-    rows = []
-    for block in (1,2):
-        for index,mode in enumerate(("off","default","default","off"),1):
-            duration = 100 if mode == "off" else 140
-            rows.append(dict(arm=f"b{block:02d}-{index}",mode=mode,
-                        trace=dict(total_ns=duration,calls=[dict(dispatch_to_return_ns=duration//2)]*12)))
-    rows[-1]["error"] = "mock refusal mismatch"
-    report = summarize(rows)
-    assert report["blocks"][0]["pair_ns"] == [40,40]
-    assert report["incomplete"] == ["b02"]
-    assert len(report["retained_arms"]) == 8
+def test_hermes_manifest_names_real_submissions_and_detached_execs():
+    manifest = json.loads((STAGE / "scenario_trace_manifest.json").read_bytes())
+    sessions = manifest["ordered_sessions"]
+    assert [row["case"] for row in sessions] == ["s1-01","s2-01","s3-01","s4-01"]
+    assert manifest["successful_controller_execs"] == 93
+    assert manifest["observed_login_submissions"] == 5
+    assert sessions[-1]["category_counts"]["fork_exec"] == 6
+    assert manifest["s3_worker_submission"]["native_host"] != "white-lion-login"
+    assert manifest["s3_worker_submission"]["child_job"] == "15619"

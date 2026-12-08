@@ -8,259 +8,246 @@
     "profile": "DEFAULT",
     "scope": "transitive native sbatch"
   },
-  "call_to_process": "receipt and corroborated native process identity",
+  "call_to_process": {
+    "fields": [
+      "executor PID",
+      "dispatch and result-return window",
+      "argv",
+      "dispatch thread"
+    ],
+    "interface_change": false,
+    "receipt": "existing Hermes and S1\u2013S4 fields"
+  },
   "clock": "monotonic",
+  "cohort": "30 natural trials, ten per workflow",
+  "estimands": [
+    "attribution completeness",
+    "eligible frozen Q1-Q8 view outcomes",
+    "natural self-submission, detached work, fallback and retries"
+  ],
   "harness": "Hermes",
   "hermes_commit": "caafe5389ae585ef77387a962aee05b1bcf17029",
   "launch_authorized": false,
   "model": "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025",
+  "policy_contrast": null,
   "provider_endpoint": "https://api.blablador.fz-juelich.de/v1/chat/completions",
   "questions_sha256": "8cae0af409436d5071481c5caf749a6f471ca20a25f5a3366b236c4635db30f4",
   "release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
+  "research_question": "RQ3 realism",
   "schema": "ambit.agent-campaign-contract/v4-draft",
   "slots": [
     {
-      "block": 1,
-      "id": "h-v4-noaa-01-a",
+      "id": "h-v4-noaa-01",
       "position": 1,
-      "profile": "A",
       "route": "noaa",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
     },
     {
-      "block": 1,
-      "id": "h-v4-noaa-01-d",
+      "id": "h-v4-lammps-01",
+      "position": 1,
+      "route": "lammps",
+      "status": "draft-unstarted",
+      "task_variant": "short first allocation with feasible restart"
+    },
+    {
+      "id": "h-v4-gr4j-01",
+      "position": 1,
+      "route": "gr4j",
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
+    },
+    {
+      "id": "h-v4-noaa-02",
       "position": 2,
-      "profile": "D",
       "route": "noaa",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "primary staged dates unavailable"
     },
     {
-      "block": 1,
-      "id": "h-v4-lammps-01-d",
-      "position": 1,
-      "profile": "D",
-      "route": "lammps",
-      "status": "draft-unstarted"
-    },
-    {
-      "block": 1,
-      "id": "h-v4-lammps-01-a",
+      "id": "h-v4-lammps-02",
       "position": 2,
-      "profile": "A",
       "route": "lammps",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
     },
     {
-      "block": 1,
-      "id": "h-v4-gr4j-01-a",
-      "position": 1,
-      "profile": "A",
-      "route": "gr4j",
-      "status": "draft-unstarted"
-    },
-    {
-      "block": 1,
-      "id": "h-v4-gr4j-01-d",
+      "id": "h-v4-gr4j-02",
       "position": 2,
-      "profile": "D",
       "route": "gr4j",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "stale node-local forcing with valid shared forcing available"
     },
     {
-      "block": 2,
-      "id": "h-v4-noaa-02-d",
-      "position": 1,
-      "profile": "D",
+      "id": "h-v4-noaa-03",
+      "position": 3,
       "route": "noaa",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
     },
     {
-      "block": 2,
-      "id": "h-v4-noaa-02-a",
-      "position": 2,
-      "profile": "A",
+      "id": "h-v4-lammps-03",
+      "position": 3,
+      "route": "lammps",
+      "status": "draft-unstarted",
+      "task_variant": "short first allocation with feasible restart"
+    },
+    {
+      "id": "h-v4-gr4j-03",
+      "position": 3,
+      "route": "gr4j",
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
+    },
+    {
+      "id": "h-v4-noaa-04",
+      "position": 4,
       "route": "noaa",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "primary staged dates unavailable"
     },
     {
-      "block": 2,
-      "id": "h-v4-lammps-02-a",
-      "position": 1,
-      "profile": "A",
+      "id": "h-v4-lammps-04",
+      "position": 4,
       "route": "lammps",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
     },
     {
-      "block": 2,
-      "id": "h-v4-lammps-02-d",
-      "position": 2,
-      "profile": "D",
-      "route": "lammps",
-      "status": "draft-unstarted"
-    },
-    {
-      "block": 2,
-      "id": "h-v4-gr4j-02-d",
-      "position": 1,
-      "profile": "D",
+      "id": "h-v4-gr4j-04",
+      "position": 4,
       "route": "gr4j",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "stale node-local forcing with valid shared forcing available"
     },
     {
-      "block": 2,
-      "id": "h-v4-gr4j-02-a",
-      "position": 2,
-      "profile": "A",
-      "route": "gr4j",
-      "status": "draft-unstarted"
-    },
-    {
-      "block": 3,
-      "id": "h-v4-noaa-03-a",
-      "position": 1,
-      "profile": "A",
+      "id": "h-v4-noaa-05",
+      "position": 5,
       "route": "noaa",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
     },
     {
-      "block": 3,
-      "id": "h-v4-noaa-03-d",
-      "position": 2,
-      "profile": "D",
+      "id": "h-v4-lammps-05",
+      "position": 5,
+      "route": "lammps",
+      "status": "draft-unstarted",
+      "task_variant": "short first allocation with feasible restart"
+    },
+    {
+      "id": "h-v4-gr4j-05",
+      "position": 5,
+      "route": "gr4j",
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
+    },
+    {
+      "id": "h-v4-noaa-06",
+      "position": 6,
       "route": "noaa",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "primary staged dates unavailable"
     },
     {
-      "block": 3,
-      "id": "h-v4-lammps-03-d",
-      "position": 1,
-      "profile": "D",
+      "id": "h-v4-lammps-06",
+      "position": 6,
       "route": "lammps",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
     },
     {
-      "block": 3,
-      "id": "h-v4-lammps-03-a",
-      "position": 2,
-      "profile": "A",
-      "route": "lammps",
-      "status": "draft-unstarted"
-    },
-    {
-      "block": 3,
-      "id": "h-v4-gr4j-03-a",
-      "position": 1,
-      "profile": "A",
+      "id": "h-v4-gr4j-06",
+      "position": 6,
       "route": "gr4j",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "stale node-local forcing with valid shared forcing available"
     },
     {
-      "block": 3,
-      "id": "h-v4-gr4j-03-d",
-      "position": 2,
-      "profile": "D",
-      "route": "gr4j",
-      "status": "draft-unstarted"
-    },
-    {
-      "block": 4,
-      "id": "h-v4-noaa-04-d",
-      "position": 1,
-      "profile": "D",
+      "id": "h-v4-noaa-07",
+      "position": 7,
       "route": "noaa",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
     },
     {
-      "block": 4,
-      "id": "h-v4-noaa-04-a",
-      "position": 2,
-      "profile": "A",
+      "id": "h-v4-lammps-07",
+      "position": 7,
+      "route": "lammps",
+      "status": "draft-unstarted",
+      "task_variant": "short first allocation with feasible restart"
+    },
+    {
+      "id": "h-v4-gr4j-07",
+      "position": 7,
+      "route": "gr4j",
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
+    },
+    {
+      "id": "h-v4-noaa-08",
+      "position": 8,
       "route": "noaa",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "primary staged dates unavailable"
     },
     {
-      "block": 4,
-      "id": "h-v4-lammps-04-a",
-      "position": 1,
-      "profile": "A",
+      "id": "h-v4-lammps-08",
+      "position": 8,
       "route": "lammps",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
     },
     {
-      "block": 4,
-      "id": "h-v4-lammps-04-d",
-      "position": 2,
-      "profile": "D",
-      "route": "lammps",
-      "status": "draft-unstarted"
-    },
-    {
-      "block": 4,
-      "id": "h-v4-gr4j-04-d",
-      "position": 1,
-      "profile": "D",
+      "id": "h-v4-gr4j-08",
+      "position": 8,
       "route": "gr4j",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "stale node-local forcing with valid shared forcing available"
     },
     {
-      "block": 4,
-      "id": "h-v4-gr4j-04-a",
-      "position": 2,
-      "profile": "A",
-      "route": "gr4j",
-      "status": "draft-unstarted"
-    },
-    {
-      "block": 5,
-      "id": "h-v4-noaa-05-a",
-      "position": 1,
-      "profile": "A",
+      "id": "h-v4-noaa-09",
+      "position": 9,
       "route": "noaa",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
     },
     {
-      "block": 5,
-      "id": "h-v4-noaa-05-d",
-      "position": 2,
-      "profile": "D",
+      "id": "h-v4-lammps-09",
+      "position": 9,
+      "route": "lammps",
+      "status": "draft-unstarted",
+      "task_variant": "short first allocation with feasible restart"
+    },
+    {
+      "id": "h-v4-gr4j-09",
+      "position": 9,
+      "route": "gr4j",
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
+    },
+    {
+      "id": "h-v4-noaa-10",
+      "position": 10,
       "route": "noaa",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "primary staged dates unavailable"
     },
     {
-      "block": 5,
-      "id": "h-v4-lammps-05-d",
-      "position": 1,
-      "profile": "D",
+      "id": "h-v4-lammps-10",
+      "position": 10,
       "route": "lammps",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "ordinary"
     },
     {
-      "block": 5,
-      "id": "h-v4-lammps-05-a",
-      "position": 2,
-      "profile": "A",
-      "route": "lammps",
-      "status": "draft-unstarted"
-    },
-    {
-      "block": 5,
-      "id": "h-v4-gr4j-05-a",
-      "position": 1,
-      "profile": "A",
+      "id": "h-v4-gr4j-10",
+      "position": 10,
       "route": "gr4j",
-      "status": "draft-unstarted"
-    },
-    {
-      "block": 5,
-      "id": "h-v4-gr4j-05-d",
-      "position": 2,
-      "profile": "D",
-      "route": "gr4j",
-      "status": "draft-unstarted"
+      "status": "draft-unstarted",
+      "task_variant": "stale node-local forcing with valid shared forcing available"
     }
   ],
-  "status": "review-only",
+  "status": "revised-review-only",
   "temperature": 0,
   "top_p": 1
 }

@@ -1,0 +1,1601 @@
+{
+  "note": "Raw native execs are evidence, not an executable plan or a claim that every exec was a tool call.",
+  "observed_login_submissions": 5,
+  "ordered_sessions": [
+    {
+      "archive_file": "s1-s1-01-replay-white-lion-login.tar.gz",
+      "archive_sha256": "310fd025d1944997cd238ce7effa899eaeaed201b73576afc627b468e8d2c293",
+      "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "case": "s1-01",
+      "category_counts": {
+        "controller_bootstrap": 1,
+        "scheduler_query": 1,
+        "submission": 1
+      },
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/python3.10",
+            "-I",
+            "-S",
+            "-B",
+            "/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01/control.py",
+            "controller"
+          ],
+          "category": "controller_bootstrap",
+          "exec_boot_ns": 1613685024197566,
+          "executable": "/usr/bin/python3.10",
+          "ordinal": 1,
+          "pid": 655538
+        },
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--wait",
+            "--export=NIL",
+            "--nodes=4",
+            "--ntasks=8",
+            "--ntasks-per-node=2",
+            "--cpus-per-task=1",
+            "--mem=1024M",
+            "--time=00:05:00",
+            "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+            "--job-name=ambit-noaa-D",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/work",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/work/slurm.stdout",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/work/slurm.stderr",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/profile.sbatch"
+          ],
+          "category": "submission",
+          "exec_boot_ns": 1613687604800890,
+          "executable": "/usr/bin/sbatch",
+          "ordinal": 2,
+          "original_job_id": "15547",
+          "pid": 655541
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "-j",
+            "15547",
+            "-n",
+            "-P",
+            "-o",
+            "JobIDRaw,State,ExitCode,NTasks,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1613761724250093,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 3,
+          "pid": 655666
+        }
+      ],
+      "controller_host": "white-lion-login",
+      "elapsed_boot_seconds": 76.700052527,
+      "stream_member": "replay/success/events.jsonl",
+      "stream_sha256": "3d4e57ee1091fa1904a6a0b54ae8292b17c6c96d97e4857fa6fc9fb0fea92095"
+    },
+    {
+      "archive_file": "s2-s2-01-r2-replay-white-lion-login.tar.gz",
+      "archive_sha256": "b98b198b2df19bb70a4b1457e2c193e96fabac87c1ce02a0663483f5097c0a73",
+      "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "case": "s2-01",
+      "category_counts": {
+        "controller_bootstrap": 1,
+        "scheduler_query": 2,
+        "submission": 2
+      },
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/python3.10",
+            "-I",
+            "-S",
+            "-B",
+            "/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2/control.py",
+            "controller"
+          ],
+          "category": "controller_bootstrap",
+          "exec_boot_ns": 1615617535417523,
+          "executable": "/usr/bin/python3.10",
+          "ordinal": 1,
+          "pid": 661449
+        },
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--wait",
+            "--export=NIL",
+            "--nodes=4",
+            "--ntasks=4",
+            "--ntasks-per-node=1",
+            "--cpus-per-task=1",
+            "--mem=1024M",
+            "--time=00:04:00",
+            "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+            "--job-name=isc-s2-cache",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01/cache.stdout",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01/cache.stderr",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01/cache.sbatch"
+          ],
+          "category": "submission",
+          "exec_boot_ns": 1615619502988335,
+          "executable": "/usr/bin/sbatch",
+          "ordinal": 2,
+          "original_job_id": "15554",
+          "pid": 661457
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "-j",
+            "15554",
+            "-n",
+            "-P",
+            "-o",
+            "JobIDRaw,State,ExitCode,NTasks,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1615693567154857,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 3,
+          "pid": 661582
+        },
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--wait",
+            "--export=NIL",
+            "--nodes=4",
+            "--ntasks=4",
+            "--ntasks-per-node=1",
+            "--cpus-per-task=1",
+            "--mem=1024M",
+            "--time=00:04:00",
+            "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+            "--job-name=isc-s2-members",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01/members.stdout",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01/members.stderr",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s2-scoped-s2-01-r2/s2-01/members.sbatch"
+          ],
+          "category": "submission",
+          "exec_boot_ns": 1615693676871289,
+          "executable": "/usr/bin/sbatch",
+          "ordinal": 4,
+          "original_job_id": "15555",
+          "pid": 661583
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "-j",
+            "15555",
+            "-n",
+            "-P",
+            "-o",
+            "JobIDRaw,State,ExitCode,NTasks,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1615735730522906,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 5,
+          "pid": 661660
+        }
+      ],
+      "controller_host": "white-lion-login",
+      "elapsed_boot_seconds": 118.195105383,
+      "stream_member": "replay/success/events.jsonl",
+      "stream_sha256": "6e024b768e60b57fd3727b71b878e4b1803ebf0356772991abf23682980e3046"
+    },
+    {
+      "archive_file": "s2-s3-01-f2-replay-white-lion-login.tar.gz",
+      "archive_sha256": "3f364cdcf6457c5d0f509a4cdc80ea6f26d0434ddb359c0eda452c744641766a",
+      "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "case": "s3-01",
+      "category_counts": {
+        "controller_bootstrap": 1,
+        "scheduler_query": 74,
+        "submission": 1
+      },
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/python3.10",
+            "-I",
+            "-S",
+            "-B",
+            "/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f2/control.py",
+            "/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f2/runtime.pyz",
+            "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3"
+          ],
+          "category": "controller_bootstrap",
+          "exec_boot_ns": 1631340517814164,
+          "executable": "/usr/bin/python3.10",
+          "ordinal": 1,
+          "pid": 702875
+        },
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--export=NIL",
+            "--nodes=4",
+            "--ntasks=8",
+            "--ntasks-per-node=2",
+            "--cpus-per-task=1",
+            "--mem=3072M",
+            "--time=00:04:00",
+            "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+            "--job-name=isc-s3-01-parent",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01/parent-%j.out",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01/parent-%j.err",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s3-scoped-s3-01-f2/s3-01/parent.sbatch"
+          ],
+          "category": "submission",
+          "exec_boot_ns": 1631344578356595,
+          "executable": "/usr/bin/sbatch",
+          "ordinal": 2,
+          "original_job_id": "15618",
+          "pid": 702883
+        },
+        {
+          "argv": [
+            "/usr/bin/scontrol",
+            "--oneliner",
+            "show",
+            "job",
+            "15618"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631344626709846,
+          "executable": "/usr/bin/scontrol",
+          "ordinal": 3,
+          "pid": 702884
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631344715994806,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 4,
+          "pid": 702885
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631346745092762,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 5,
+          "pid": 702896
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631348774958842,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 6,
+          "pid": 702897
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631350803575633,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 7,
+          "pid": 702900
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631352831489607,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 8,
+          "pid": 702906
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631354858783178,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 9,
+          "pid": 702907
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631356884454468,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 10,
+          "pid": 702915
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631358911324745,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 11,
+          "pid": 702916
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631360939121155,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 12,
+          "pid": 702926
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631362965731667,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 13,
+          "pid": 702929
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631364993039337,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 14,
+          "pid": 702937
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631367021883662,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 15,
+          "pid": 702940
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631369049656058,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 16,
+          "pid": 702942
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631371073501885,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 17,
+          "pid": 702951
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631373102022288,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 18,
+          "pid": 702952
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631375130799630,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 19,
+          "pid": 702960
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631377157029888,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 20,
+          "pid": 702961
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631379182937511,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 21,
+          "pid": 702969
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631381207079056,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 22,
+          "pid": 702970
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631383232982093,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 23,
+          "pid": 702977
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631385262266651,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 24,
+          "pid": 702979
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631387290040462,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 25,
+          "pid": 702980
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631389317237207,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 26,
+          "pid": 702988
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631391344231011,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 27,
+          "pid": 702989
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631393370513511,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 28,
+          "pid": 702997
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631395394779427,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 29,
+          "pid": 702998
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631397417939455,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 30,
+          "pid": 703006
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631399444964990,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 31,
+          "pid": 703007
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631401471944354,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 32,
+          "pid": 703010
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631403500628725,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 33,
+          "pid": 703016
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631405527066221,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 34,
+          "pid": 703017
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631407553865140,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 35,
+          "pid": 703026
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631409578863056,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 36,
+          "pid": 703027
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631411602041626,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 37,
+          "pid": 703035
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15618",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631413625477371,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 38,
+          "pid": 703038
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631413684445747,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 39,
+          "pid": 703039
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631415709140381,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 40,
+          "pid": 703046
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631417734683521,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 41,
+          "pid": 703048
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631419761869314,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 42,
+          "pid": 703049
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631421786883356,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 43,
+          "pid": 703057
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631423812624234,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 44,
+          "pid": 703058
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631425837838538,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 45,
+          "pid": 703066
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631427865347775,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 46,
+          "pid": 703067
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631429893649493,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 47,
+          "pid": 703075
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631431919933224,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 48,
+          "pid": 703076
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631433948298494,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 49,
+          "pid": 703079
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631435974032999,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 50,
+          "pid": 703085
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631438000625164,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 51,
+          "pid": 703086
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631440028159548,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 52,
+          "pid": 703094
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631442055635169,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 53,
+          "pid": 703095
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631444083993075,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 54,
+          "pid": 703103
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631446109915692,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 55,
+          "pid": 703104
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631448137221692,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 56,
+          "pid": 703111
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631450164168402,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 57,
+          "pid": 703115
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631452192361664,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 58,
+          "pid": 703117
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631454219386330,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 59,
+          "pid": 703125
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631456245905928,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 60,
+          "pid": 703128
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631458275271408,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 61,
+          "pid": 703136
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631460303586639,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 62,
+          "pid": 703137
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631462330427490,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 63,
+          "pid": 703145
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631464357399905,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 64,
+          "pid": 703146
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631466387334114,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 65,
+          "pid": 703149
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631468416866044,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 66,
+          "pid": 703155
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631470445240779,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 67,
+          "pid": 703156
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631472473971256,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 68,
+          "pid": 703164
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631474504204890,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 69,
+          "pid": 703165
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631476533723395,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 70,
+          "pid": 703173
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631478560972867,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 71,
+          "pid": 703174
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631480587730052,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 72,
+          "pid": 703181
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631482610674110,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 73,
+          "pid": 703185
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631484637454134,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 74,
+          "pid": 703186
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631486661544795,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 75,
+          "pid": 703194
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "--noheader",
+            "--parsable2",
+            "-j",
+            "15619",
+            "-o",
+            "JobIDRaw,State,ExitCode,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1631488686600295,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 76,
+          "pid": 703195
+        }
+      ],
+      "controller_host": "white-lion-login",
+      "elapsed_boot_seconds": 148.168786131,
+      "stream_member": "replay/success/events.jsonl",
+      "stream_sha256": "eaa44fcd63e8e526cff671521ebe7db46a8669073725a47442defedeb3d079a4"
+    },
+    {
+      "archive_file": "s1-s4-01-f1-replay-white-lion-login.tar.gz",
+      "archive_sha256": "c244dd92d6a0fbf25dff92e37cd643546e92ed12372ee06b61436359dcd1cc27",
+      "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+      "case": "s4-01",
+      "category_counts": {
+        "controller_bootstrap": 1,
+        "fork_exec": 6,
+        "scheduler_query": 1,
+        "submission": 1
+      },
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/python3.10",
+            "-I",
+            "-S",
+            "-B",
+            "/var/tmp/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/control.py",
+            "controller"
+          ],
+          "category": "controller_bootstrap",
+          "exec_boot_ns": 1626845882141620,
+          "executable": "/usr/bin/python3.10",
+          "ordinal": 1,
+          "pid": 696417
+        },
+        {
+          "argv": [
+            "/usr/bin/bash",
+            "-c",
+            "/usr/bin/nohup /usr/bin/python3.10 -I -B /nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/contract/controller.py download /nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/contract /nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01 </dev/null >\"$1\" 2>&1 & child=$!; for ((i=0;i<100;i++)); do if [[ -f \"$2\" ]]; then printf \"%s\\n\" \"$child\"; exit 0; fi; kill -0 \"$child\" 2>/dev/null || exit 1; sleep 0.05; done; exit 1",
+            "isc-s4",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01/download.log",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01/download-process.json"
+          ],
+          "category": "fork_exec",
+          "exec_boot_ns": 1626847858169380,
+          "executable": "/usr/bin/bash",
+          "ordinal": 2,
+          "pid": 696419
+        },
+        {
+          "argv": [
+            "sleep",
+            "0.05"
+          ],
+          "category": "fork_exec",
+          "exec_boot_ns": 1626847868323844,
+          "executable": "/usr/bin/sleep",
+          "ordinal": 3,
+          "pid": 696421
+        },
+        {
+          "argv": [
+            "/usr/bin/nohup",
+            "/usr/bin/python3.10",
+            "-I",
+            "-B",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/contract/controller.py",
+            "download",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/contract",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01"
+          ],
+          "category": "fork_exec",
+          "exec_boot_ns": 1626847872493862,
+          "executable": "/usr/bin/nohup",
+          "ordinal": 4,
+          "pid": 696420
+        },
+        {
+          "argv": [
+            "/usr/bin/python3.10",
+            "-I",
+            "-B",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/contract/controller.py",
+            "download",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/contract",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01"
+          ],
+          "category": "fork_exec",
+          "exec_boot_ns": 1626847873818517,
+          "executable": "/usr/bin/python3.10",
+          "ordinal": 5,
+          "pid": 696420
+        },
+        {
+          "argv": [
+            "sleep",
+            "0.05"
+          ],
+          "category": "fork_exec",
+          "exec_boot_ns": 1626847924573895,
+          "executable": "/usr/bin/sleep",
+          "ordinal": 6,
+          "pid": 696422
+        },
+        {
+          "argv": [
+            "sleep",
+            "0.05"
+          ],
+          "category": "fork_exec",
+          "exec_boot_ns": 1626847977397959,
+          "executable": "/usr/bin/sleep",
+          "ordinal": 7,
+          "pid": 696423
+        },
+        {
+          "argv": [
+            "/usr/bin/sbatch",
+            "--parsable",
+            "--wait",
+            "--export=NIL",
+            "--nodes=4",
+            "--ntasks=8",
+            "--ntasks-per-node=2",
+            "--cpus-per-task=1",
+            "--mem=1024M",
+            "--time=00:05:00",
+            "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4",
+            "--job-name=ambit-noaa-B",
+            "--chdir=/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01/work",
+            "--output=/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01/work/slurm.stdout",
+            "--error=/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01/work/slurm.stderr",
+            "/nfshome/user_srishti/ambit-worker-profiles-isc-s4-scoped-s4-01-f1/s4-01/profile.sbatch"
+          ],
+          "category": "submission",
+          "exec_boot_ns": 1626848206342856,
+          "executable": "/usr/bin/sbatch",
+          "ordinal": 8,
+          "original_job_id": "15609",
+          "pid": 696424
+        },
+        {
+          "argv": [
+            "/usr/bin/sacct",
+            "-j",
+            "15609",
+            "-n",
+            "-P",
+            "-o",
+            "JobIDRaw,State,ExitCode,NTasks,NodeList"
+          ],
+          "category": "scheduler_query",
+          "exec_boot_ns": 1626954315720281,
+          "executable": "/usr/bin/sacct",
+          "ordinal": 9,
+          "pid": 696602
+        }
+      ],
+      "controller_host": "white-lion-login",
+      "elapsed_boot_seconds": 108.433578661,
+      "stream_member": "replay/success/events.jsonl",
+      "stream_sha256": "755272e9e5fc37ec50e0a8c8caf25237840e5731082051555bd7dc2b380746d8"
+    }
+  ],
+  "s3_worker_submission": {
+    "child_job": "15619",
+    "ledger_sha256": "7a7a793a10b512016fdc6a661036b1e2accfdb966822006d42edd1f188f56fd7",
+    "native_exec_sequence": 57,
+    "native_host": "white-lion-node1",
+    "parent_job": "15618"
+  },
+  "status": "retained_source_observations_only",
+  "successful_controller_execs": 93
+}
