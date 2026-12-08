@@ -1,0 +1,53 @@
+{
+  "archive_budget_counts_shared_export_once": true,
+  "collection_phase": "first OFF diagnostic",
+  "f2_default_archive_budget_bytes": 2922511675,
+  "hosts": {
+    "white-lion-login": {
+      "measured_utc": "2026-12-08T00:08:45Z",
+      "run_scratch_available_bytes": 3266273280,
+      "shared_archive_available_bytes": 201975660544,
+      "spool_available_bytes": 3266273280
+    },
+    "white-lion-node1": {
+      "measured_utc": "2026-12-08T00:08:45Z",
+      "run_scratch_available_bytes": 6012981248,
+      "shared_archive_available_bytes": 201975660544,
+      "spool_available_bytes": 6012981248
+    },
+    "white-lion-node2": {
+      "measured_utc": "2026-12-08T00:08:46Z",
+      "run_scratch_available_bytes": 6528016384,
+      "shared_archive_available_bytes": 201975660544,
+      "spool_available_bytes": 6528016384
+    },
+    "white-lion-node3": {
+      "measured_utc": "2026-12-08T00:08:45Z",
+      "run_scratch_available_bytes": 2591956992,
+      "shared_archive_available_bytes": 201975660544,
+      "spool_available_bytes": 2591956992
+    },
+    "white-lion-node4": {
+      "measured_utc": "2026-12-08T00:08:46Z",
+      "run_scratch_available_bytes": 5718847488,
+      "shared_archive_available_bytes": 201975660544,
+      "spool_available_bytes": 5718847488
+    },
+    "white-lion-node5": {
+      "measured_utc": "2026-12-08T00:08:46Z",
+      "run_scratch_available_bytes": 4514246656,
+      "shared_archive_available_bytes": 201975660544,
+      "spool_available_bytes": 4514246656
+    }
+  },
+  "minimum_spool_free_bytes": 1073741824,
+  "platform_fingerprint_sha256": "ddb6278bc264b737c458d6134daf823ab006b3af3411f07810693d15e45fba7f",
+  "reservation_duration_hours": 36,
+  "reservation_nodes": [
+    "white-lion-node1",
+    "white-lion-node2",
+    "white-lion-node3",
+    "white-lion-node4",
+    "white-lion-node5"
+  ]
+}
