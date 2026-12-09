@@ -1,5 +1,13 @@
 {
   "action_deadline_seconds": 1800,
+  "analysis_protocol": {
+    "attribution_model": "q2_order/attribution_model.md",
+    "q2_order": {
+      "controller_produced": "Successful producing open returns before the unique E1-bound sbatch exec on the same host and boot; the observed consumer belongs to that job.",
+      "missing_chain": "unknown within the eligible view",
+      "worker_produced": "Scheduler evidence places the producing job's completion before the consumer's E1-bound submission."
+    }
+  },
   "agent_observation": {
     "collector_nice": -5,
     "filesystem_ring_bytes": 134217728,
