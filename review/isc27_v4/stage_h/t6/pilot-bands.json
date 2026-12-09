@@ -1,0 +1,40 @@
+{
+  "hosts": {
+    "white-lion-login": {
+      "fast_max_ns": 411.6,
+      "off_mad_ns": 4.0,
+      "off_median_ns": 392.0,
+      "samples_ns": [
+        399,
+        388,
+        388,
+        447,
+        420,
+        390,
+        457,
+        389,
+        394,
+        389
+      ],
+      "slow_min_ns": 431.2
+    },
+    "white-lion-node2": {
+      "fast_max_ns": 421.05,
+      "off_mad_ns": 4.0,
+      "off_median_ns": 401.0,
+      "samples_ns": [
+        401,
+        404,
+        409,
+        391,
+        400,
+        406,
+        401,
+        450,
+        401,
+        391
+      ],
+      "slow_min_ns": 441.1
+    }
+  }
+}

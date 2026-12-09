@@ -1,0 +1,153 @@
+{
+  "blocks": [
+    {
+      "incomplete": [
+        "arm-b208-t6-1-d-1",
+        "arm-b208-t6-1-d-2",
+        "arm-b208-t6-1-d-3",
+        "arm-b208-t6-1-d-4"
+      ],
+      "profile": "default",
+      "round": 1,
+      "slots": [
+        "arm-b208-t6-1-d-1",
+        "arm-b208-t6-1-d-2",
+        "arm-b208-t6-1-d-3",
+        "arm-b208-t6-1-d-4"
+      ]
+    },
+    {
+      "incomplete": [
+        "arm-b208-t6-1-n-1",
+        "arm-b208-t6-1-n-2",
+        "arm-b208-t6-1-n-3",
+        "arm-b208-t6-1-n-4"
+      ],
+      "profile": "default-minus-dns",
+      "round": 1,
+      "slots": [
+        "arm-b208-t6-1-n-1",
+        "arm-b208-t6-1-n-2",
+        "arm-b208-t6-1-n-3",
+        "arm-b208-t6-1-n-4"
+      ]
+    },
+    {
+      "incomplete": [
+        "arm-b208-t6-2-d-1",
+        "arm-b208-t6-2-d-2",
+        "arm-b208-t6-2-d-3",
+        "arm-b208-t6-2-d-4"
+      ],
+      "profile": "default",
+      "round": 2,
+      "slots": [
+        "arm-b208-t6-2-d-1",
+        "arm-b208-t6-2-d-2",
+        "arm-b208-t6-2-d-3",
+        "arm-b208-t6-2-d-4"
+      ]
+    },
+    {
+      "incomplete": [
+        "arm-b208-t6-2-n-1",
+        "arm-b208-t6-2-n-2",
+        "arm-b208-t6-2-n-3",
+        "arm-b208-t6-2-n-4"
+      ],
+      "profile": "default-minus-dns",
+      "round": 2,
+      "slots": [
+        "arm-b208-t6-2-n-1",
+        "arm-b208-t6-2-n-2",
+        "arm-b208-t6-2-n-3",
+        "arm-b208-t6-2-n-4"
+      ]
+    },
+    {
+      "incomplete": [
+        "arm-b208-t6-3-d-1",
+        "arm-b208-t6-3-d-2",
+        "arm-b208-t6-3-d-3",
+        "arm-b208-t6-3-d-4"
+      ],
+      "profile": "default",
+      "round": 3,
+      "slots": [
+        "arm-b208-t6-3-d-1",
+        "arm-b208-t6-3-d-2",
+        "arm-b208-t6-3-d-3",
+        "arm-b208-t6-3-d-4"
+      ]
+    },
+    {
+      "incomplete": [
+        "arm-b208-t6-3-n-1",
+        "arm-b208-t6-3-n-2",
+        "arm-b208-t6-3-n-3",
+        "arm-b208-t6-3-n-4"
+      ],
+      "profile": "default-minus-dns",
+      "round": 3,
+      "slots": [
+        "arm-b208-t6-3-n-1",
+        "arm-b208-t6-3-n-2",
+        "arm-b208-t6-3-n-3",
+        "arm-b208-t6-3-n-4"
+      ]
+    },
+    {
+      "incomplete": [
+        "arm-b208-t6-4-d-1",
+        "arm-b208-t6-4-d-2",
+        "arm-b208-t6-4-d-3",
+        "arm-b208-t6-4-d-4"
+      ],
+      "profile": "default",
+      "round": 4,
+      "slots": [
+        "arm-b208-t6-4-d-1",
+        "arm-b208-t6-4-d-2",
+        "arm-b208-t6-4-d-3",
+        "arm-b208-t6-4-d-4"
+      ]
+    },
+    {
+      "incomplete": [
+        "arm-b208-t6-4-n-1",
+        "arm-b208-t6-4-n-2",
+        "arm-b208-t6-4-n-3",
+        "arm-b208-t6-4-n-4"
+      ],
+      "profile": "default-minus-dns",
+      "round": 4,
+      "slots": [
+        "arm-b208-t6-4-n-1",
+        "arm-b208-t6-4-n-2",
+        "arm-b208-t6-4-n-3",
+        "arm-b208-t6-4-n-4"
+      ]
+    }
+  ],
+  "estimates": {
+    "default": {
+      "estimate_percent": null,
+      "n": 0,
+      "two_sided_ci95_percent": null,
+      "upper95_percent": null
+    },
+    "default-minus-default-minus-dns": {
+      "estimate_percent": null,
+      "n": 0,
+      "two_sided_ci95_percent": null,
+      "upper95_percent": null
+    },
+    "default-minus-dns": {
+      "estimate_percent": null,
+      "n": 0,
+      "two_sided_ci95_percent": null,
+      "upper95_percent": null
+    }
+  },
+  "matched_rounds": []
+}

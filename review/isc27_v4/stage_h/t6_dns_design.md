@@ -1,0 +1,9 @@
+# T6 DNS comparison on node2
+
+This design supersedes the node1 versus shared-host comparison after the E2b per-host review. Run on node2 only, with the D3b two-rank NOAA fixture and 4,569,000 units per rank. Use the same scoped F2 sensor artifacts, 100 ms cadence, 128 MiB filesystem ring and shared collector placement. For DEFAULT without DNS, change the source selection on both the login controller and node2 to omit only `network-dns`.
+
+Before measurement, record CPU model, microcode, kernel vulnerability status, Nova hostId, and the NFS export and client route for nodes 1–5. Verify placement again before and after each arm. Use three short, untimed qualification arms to verify rank timers and capture closure in all profiles. Freeze the OFF pilot pipe-read labels before timing and retain ON probe values without classifying them.
+
+Run four rounds on node2. Each round contains a DEFAULT quartet and a DEFAULT-without-DNS quartet, each in OFF–ON–ON–OFF order. Run DEFAULT first in odd rounds and DEFAULT without DNS first in even rounds. Record both rank body times, the slowest rank, guest RX and TX packets per second, and client NFS read bytes over the fenced scientific window. The NFS counters distinguish normal, direct and server read bytes. The entire guest or mount can contribute to these counters. Preserve capture closure, steal time and observer CPU receipts.
+
+Use the slowest rank as the primary timing. For each profile average the two adjacent ON–OFF percentage differences in each quartet. Use those block means for the point estimate, two-sided 95% confidence interval and one-sided 95% upper bound. Pair the two profile block means by round and report DEFAULT minus DEFAULT without DNS in percentage points with the same intervals. Retain every failed or incomplete arm.

@@ -1,0 +1,16 @@
+{
+  "files_sha256": {
+    "frozen.json": "c52775479df332a591516c24f9e04fb08bf07b01385cb82804af1f8d31cf3520",
+    "pilots/pilot-b208-t6-1.json.gz": "100e35a9b160fbf78a3dc766cdf87e46c8110469f6c91ab996fe4443d190b358",
+    "pilots/pilot-b208-t6-2.json.gz": "94d5767d0750eefe5ff958b2fa609cd3a237eaf5052dd3f1c7172a0abde7505f",
+    "pilots/pilot-b208-t6-3.json.gz": "5d66010f283baf0a96e326b0db7c424b7f9f3464c530ecbbe00a1ae3c89ab957",
+    "platform-verified.log.gz": "93d1984c1332de46a6f7edd0194069e4ffaec216aba5c6c1bbf579a90631d750",
+    "platform.json": "26319a279dbc17e052f790a3e000a1fb3831f3c6812fd3d7469fe33c66533075",
+    "reservation-release.log.gz": "cc3b7500a075dec1fd602e214d392e59e87b5b0f4fb98dd1d466ee49d3707ed4",
+    "reservation-reserve.log.gz": "e3918adc018a16fa9048aa4ff3cf5eeade10c4440b70ebbf338e9725781fcb10",
+    "results.json": "a9f7654c22b8b744edd98ade57cd3dd9104210f284fcb7bbfe89a8f098293d2e",
+    "stage-revised.log.gz": "da2e21850c71834eca34c462ee415f2257872a7d5c7a01103ba958edb5593c81",
+    "summary.md": "01d3d10437e626f56e3805349ecc841faa3a4f2bf0c6e49adc223d8676d2bfd7"
+  },
+  "timed_arms": 0
+}

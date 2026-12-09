@@ -31,7 +31,7 @@ import isc_scope_e1_live as scope
 import isc_scope_s1_live as supervisor
 from isc_e2b_gate import publish_gate, submission_plan, timer_source
 from isc_e2b_fingerprint import read_packages
-from isc_e2b_counters import Counters
+from isc_e2b_counters import Counters, packets
 from isc_e2_site_sources import recount
 from isc_e2b_stats import band_label
 from session import replace_stack, write_new
@@ -53,8 +53,12 @@ def document(path: Path) -> dict:
 def validate(spec: dict) -> tuple[str, tuple[str, ...]]:
     slot = spec["slot"]
     require(re.fullmatch(r"(pilot|arm)-b208-[a-z0-9-]{1,21}", slot) is not None, "invalid arm slot")
-    require(spec["mode"] in ("off", "default", "full"), "invalid treatment")
     require(type(spec["units"]) is int and spec["units"] > 0, "invalid work")
+    if slot.split("-", 3)[2] == "t6":
+        require(spec["route"] == "noaa" and spec.get("t6_node") == "white-lion-node2"
+                and spec["mode"] in ("off", "default", "default-minus-dns"), "invalid T6 assignment")
+        return slot, (LOGIN, spec["t6_node"])
+    require("t6_node" not in spec and spec["mode"] in ("off", "default", "full"), "invalid arm profile")
     return slot, (LOGIN, *(f"white-lion-node{i}" for i in HOSTS[spec["route"]]))
 
 
@@ -67,12 +71,14 @@ def workload(spec: dict) -> None:
     require(os.geteuid() != 0 and os.uname().nodename == LOGIN, "wrong workload identity")
     slot, hosts = validate(spec)
     case, _, gates = paths(slot, spec["route"])
-    raw = (PACKAGE / "members.sha256").read_bytes()
+    node = spec.get("t6_node", "")
+    package = PACKAGE.with_name("ambit-stage-e2-d31") if node else PACKAGE
+    raw = (package / "members.sha256").read_bytes()
     require(hashlib.sha256(raw).hexdigest() == spec["package_manifest_sha256"], "science package manifest changed")
     for name, digest in json.loads(raw).items():
-        require(scope.digest(PACKAGE / name) == digest, f"science package member changed: {name}")
-    sys.path.insert(0, str(PACKAGE))
-    measure = runpy.run_path(str(PACKAGE / "isc_e2_site_job.py"))["measure"]
+        require(scope.digest(package / name) == digest, f"science package member changed: {name}")
+    sys.path.insert(0, str(package))
+    measure = runpy.run_path(str(package / "isc_e2_site_job.py"))["measure"]
 
     class ScopedSubmission:
         def __getattr__(self, name):
@@ -93,7 +99,10 @@ def workload(spec: dict) -> None:
             return subprocess.run(submitted, **kwargs)
 
     measure.__globals__.update(TIMER=timer_source(gates, hosts), subprocess=ScopedSubmission())
-    ordinary = measure(PACKAGE, SERIES, slot, spec["route"], spec["units"], RESERVATION)
+    if node:
+        ordinary = measure(package, SERIES, slot, spec["route"], spec["units"], "ambit-e2-d3-20261206", node)
+    else:
+        ordinary = measure(package, SERIES, slot, spec["route"], spec["units"], RESERVATION)
     if ordinary.get("science", {}).get("passed"):
         extract = runpy.run_path(str(ROOT / "ordinary.py"))["extract"]
         operands = extract(case)
@@ -101,7 +110,7 @@ def workload(spec: dict) -> None:
     print(json.dumps(ordinary, sort_keys=True), flush=True)
 
 
-def live_job(slot: str, hosts: tuple[str, ...], route: str) -> dict | None:
+def live_job(slot: str, hosts: tuple[str, ...], route: str, reservation: str = RESERVATION) -> dict | None:
     acct = pwd.getpwnam("user_srishti")
     ids = scope.command("/usr/bin/squeue", "--noheader", "--user", acct.pw_name,
                         "--name", f"e2-{slot}", "--states", "RUNNING", "--format=%i").split()
@@ -118,23 +127,25 @@ def live_job(slot: str, hosts: tuple[str, ...], route: str) -> dict | None:
     require(node_expr is not None and
             set(scope.command("/usr/bin/scontrol", "show", "hostnames", node_expr[1]).split()) == set(hosts[1:]),
             "allocated hosts differ from the frozen route")
-    require(f"Reservation={RESERVATION}" in raw.split(), "missing measurement reservation")
+    require(f"Reservation={reservation}" in raw.split(), "missing measurement reservation")
     return job
 
 
 def fresh_predecessor(mode: str, label: str, host: str) -> None:
     staged = document(ROOT / "staged.json")
-    original = scope.BASE / staged["releases"][f"128-shared-{mode}"]
+    predecessor = "default" if mode == "default-minus-dns" else mode
+    original = scope.BASE / staged["releases"][f"128-shared-{predecessor}"]
     release = verify_release(original)
     require(release["artifacts"] == staged["artifacts"], "the predecessor artifacts changed")
     profile = release["capture_profile"]
     suffix = f"ambit-e2b-{label}-{host}"
     storage = dict(profile["storage"], spool=f"/var/lib/ambit/{suffix}", archive=f"/nfshome/{suffix}")
+    selection = "benchmark-attribution-core-v1" if mode == "default-minus-dns" else profile["source_selection"]
     fresh = stage_release(original, scope.BASE, release["artifacts"], storage_policy=storage,
                           filesystem_ring_capacity_bytes=profile["filesystem_ring_capacity_bytes"],
                           recording_policy=profile["recording_policy"], maximum_seconds=profile["maximum_seconds"],
                           unix_socket_path_context=profile.get("unix_socket_path_context", False),
-                          source_selection=profile["source_selection"])
+                          source_selection=selection)
     (ROOT / "staged.json").rename(ROOT / "staged-source.json")
     staged["releases"]["128-shared-default"] = fresh["release_id"]
     write_new(ROOT / "staged.json", json.dumps(staged).encode())
@@ -173,8 +184,20 @@ def probe(pids: dict, repeats: int = 1, thresholds: dict | None = None) -> dict:
                 cgroup=Path("/proc/self/cgroup").read_text().strip())
 
 
+def t6_counters(text: str) -> dict:
+    for mount in re.split(r"(?=^device )", text, flags=re.MULTILINE):
+        heading = re.match(r"device (\S+) mounted on /nfshome with fstype nfs4?\b", mount)
+        if heading:
+            fields = re.search(r"^\s*bytes:\s+(.*)$", mount, re.MULTILINE)
+            require(fields is not None, "no NFS byte counters for /nfshome")
+            counters = [int(value) for value in fields[1].split()]
+            return dict(source=heading[1], normal_read_bytes=counters[0],
+                        direct_read_bytes=counters[2], server_read_bytes=counters[4])
+    raise ValueError("no NFS mountstats entry for /nfshome")
+
+
 class Window:
-    def __init__(self, work: Path, gates: Path, host: str, repeats: int, thresholds: dict | None) -> None:
+    def __init__(self, work: Path, gates: Path, host: str, repeats: int, thresholds: dict | None, *, t6: bool = False) -> None:
         self.work, self.gates, self.host = work, gates, host
         self.job = None
         self.repeats, self.thresholds = repeats, thresholds
@@ -182,6 +205,13 @@ class Window:
         self.before = self.after = None
         self.counters = self.counter_result = None
         self.next_check_ns = 0
+        self.t6 = t6
+
+    def counters_snapshot(self) -> dict:
+        if not self.t6:
+            return {}
+        return dict(counters_monotonic_ns=time.monotonic_ns(), packets=packets(),
+                    nfs=t6_counters(Path("/proc/self/mountstats").read_text()) if self.host != LOGIN else None)
 
     def begin(self, job: str, binding: dict) -> None:
         def before_gate():
@@ -196,6 +226,7 @@ class Window:
         self.job = job
         self.pids = binding.get("collector_pids", {})
         self.before = probe(self.pids, self.repeats, self.thresholds)
+        self.before.update(self.counters_snapshot())
         self.before["gate"] = opened
         if self.counters is not None:
             self.counters.start()
@@ -217,7 +248,9 @@ class Window:
         require(science["job"] == opened["job"] == self.job, "workload end belongs to a different job")
         if self.counters is not None:
             self.counter_result = self.counters.finish()
+        counters = self.counters_snapshot()
         self.after = probe(self.pids, self.repeats, self.thresholds)
+        self.after.update(counters)
         self.after["gate"] = opened
         publish_gate(self.gates / f"after-{self.host}", self.job)
 
@@ -307,7 +340,8 @@ def login_capture(spec: dict, hosts: tuple[str, ...], authority: Path, window: W
         if time.monotonic() > limit:
             raise TimeoutError("E2b controller timed out")
         if window.job is None:
-            job = live_job(label, hosts, spec["route"])
+            reservation = "ambit-e2-d3-20261206" if spec.get("t6_node") else RESERVATION
+            job = live_job(label, hosts, spec["route"], reservation)
             if job and all((window.gates / f"before-{host}").is_file() for host in hosts[1:]):
                 window.begin(job["job"], {"collector_pids": pids})
         else:
@@ -357,7 +391,7 @@ def operator(spec: dict) -> dict:
     authority = supervisor.authority_directory(gates)
     repeats = 5 if spec["kind"] == "pilot" and spec["mode"] == "off" else 1
     thresholds = spec.get("bands", {}).get(host)
-    window = Window(work, gates, host, repeats, thresholds)
+    window = Window(work, gates, host, repeats, thresholds, t6=bool(spec.get("t6_node")))
     mode = spec["mode"]
     calibration = probe({})
     if mode != "off":
@@ -369,7 +403,8 @@ def operator(spec: dict) -> dict:
         flagged = {}
 
         def discover():
-            job = live_job(label, hosts, spec["route"])
+            reservation = "ambit-e2-d3-20261206" if spec.get("t6_node") else RESERVATION
+            job = live_job(label, hosts, spec["route"], reservation)
             if job is None:
                 return None
             if mode == "off":

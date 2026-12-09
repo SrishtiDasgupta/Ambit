@@ -1,0 +1,503 @@
+{
+  "hosts": {
+    "white-lion-node1": {
+      "cpu_models": [
+        "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz"
+      ],
+      "host": "white-lion-node1",
+      "kernel": "5.15.0-208-generic",
+      "microcode": [
+        "0xd000421"
+      ],
+      "nfs_mount": {
+        "fstype": "nfs4",
+        "options": "rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.0.1.37,local_lock=none,addr=10.0.1.155",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome",
+        "target": "/nfshome"
+      },
+      "nfs_route": [
+        {
+          "cache": [],
+          "dev": "ens3",
+          "dst": "10.0.1.155",
+          "flags": [],
+          "prefsrc": "10.0.1.37",
+          "uid": 0
+        }
+      ],
+      "nfs_server_address": "10.0.1.155",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+        "id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+        "name": "white-lion-node1"
+      },
+      "recorded_realtime_ns": 1796819434225413383,
+      "vulnerabilities": {
+        "gather_data_sampling": "Unknown: Dependent on hypervisor status",
+        "indirect_target_selection": "Mitigation: Aligned branch/return thunks",
+        "itlb_multihit": "Not affected",
+        "l1tf": "Not affected",
+        "mds": "Not affected",
+        "meltdown": "Not affected",
+        "mmio_stale_data": "Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown",
+        "reg_file_data_sampling": "Not affected",
+        "retbleed": "Not affected",
+        "spec_rstack_overflow": "Not affected",
+        "spec_store_bypass": "Mitigation: Speculative Store Bypass disabled via prctl and seccomp",
+        "spectre_v1": "Mitigation: usercopy/swapgs barriers and __user pointer sanitization",
+        "spectre_v2": "Mitigation: Enhanced / Automatic IBRS; IBPB: conditional; PBRSB-eIBRS: SW sequence; BHI: SW loop, KVM: SW loop",
+        "srbds": "Not affected",
+        "tsa": "Not affected",
+        "tsx_async_abort": "Mitigation: TSX disabled",
+        "vmscape": "Not affected"
+      }
+    },
+    "white-lion-node2": {
+      "cpu_models": [
+        "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz"
+      ],
+      "host": "white-lion-node2",
+      "kernel": "5.15.0-208-generic",
+      "microcode": [
+        "0xd000421"
+      ],
+      "nfs_mount": {
+        "fstype": "nfs4",
+        "options": "rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.0.1.158,local_lock=none,addr=10.0.1.155",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome",
+        "target": "/nfshome"
+      },
+      "nfs_route": [
+        {
+          "cache": [],
+          "dev": "ens3",
+          "dst": "10.0.1.155",
+          "flags": [],
+          "prefsrc": "10.0.1.158",
+          "uid": 0
+        }
+      ],
+      "nfs_server_address": "10.0.1.155",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "8bab7641-35db-457b-bb4f-102f406a761a",
+        "name": "white-lion-node2"
+      },
+      "recorded_realtime_ns": 1796819434304649405,
+      "vulnerabilities": {
+        "gather_data_sampling": "Unknown: Dependent on hypervisor status",
+        "indirect_target_selection": "Mitigation: Aligned branch/return thunks",
+        "itlb_multihit": "Not affected",
+        "l1tf": "Not affected",
+        "mds": "Not affected",
+        "meltdown": "Not affected",
+        "mmio_stale_data": "Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown",
+        "reg_file_data_sampling": "Not affected",
+        "retbleed": "Not affected",
+        "spec_rstack_overflow": "Not affected",
+        "spec_store_bypass": "Mitigation: Speculative Store Bypass disabled via prctl and seccomp",
+        "spectre_v1": "Mitigation: usercopy/swapgs barriers and __user pointer sanitization",
+        "spectre_v2": "Mitigation: Enhanced / Automatic IBRS; IBPB: conditional; PBRSB-eIBRS: SW sequence; BHI: SW loop, KVM: SW loop",
+        "srbds": "Not affected",
+        "tsa": "Not affected",
+        "tsx_async_abort": "Mitigation: TSX disabled",
+        "vmscape": "Not affected"
+      }
+    },
+    "white-lion-node3": {
+      "cpu_models": [
+        "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz"
+      ],
+      "host": "white-lion-node3",
+      "kernel": "5.15.0-208-generic",
+      "microcode": [
+        "0xd000421"
+      ],
+      "nfs_mount": {
+        "fstype": "nfs4",
+        "options": "rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.0.1.41,local_lock=none,addr=10.0.1.155",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome",
+        "target": "/nfshome"
+      },
+      "nfs_route": [
+        {
+          "cache": [],
+          "dev": "ens3",
+          "dst": "10.0.1.155",
+          "flags": [],
+          "prefsrc": "10.0.1.41",
+          "uid": 0
+        }
+      ],
+      "nfs_server_address": "10.0.1.155",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+        "name": "white-lion-node3"
+      },
+      "recorded_realtime_ns": 1796819434251074460,
+      "vulnerabilities": {
+        "gather_data_sampling": "Unknown: Dependent on hypervisor status",
+        "indirect_target_selection": "Mitigation: Aligned branch/return thunks",
+        "itlb_multihit": "Not affected",
+        "l1tf": "Not affected",
+        "mds": "Not affected",
+        "meltdown": "Not affected",
+        "mmio_stale_data": "Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown",
+        "reg_file_data_sampling": "Not affected",
+        "retbleed": "Not affected",
+        "spec_rstack_overflow": "Not affected",
+        "spec_store_bypass": "Mitigation: Speculative Store Bypass disabled via prctl and seccomp",
+        "spectre_v1": "Mitigation: usercopy/swapgs barriers and __user pointer sanitization",
+        "spectre_v2": "Mitigation: Enhanced / Automatic IBRS; IBPB: conditional; PBRSB-eIBRS: SW sequence; BHI: SW loop, KVM: SW loop",
+        "srbds": "Not affected",
+        "tsa": "Not affected",
+        "tsx_async_abort": "Mitigation: TSX disabled",
+        "vmscape": "Not affected"
+      }
+    },
+    "white-lion-node4": {
+      "cpu_models": [
+        "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz"
+      ],
+      "host": "white-lion-node4",
+      "kernel": "5.15.0-208-generic",
+      "microcode": [
+        "0xd000421"
+      ],
+      "nfs_mount": {
+        "fstype": "nfs4",
+        "options": "rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.0.1.216,local_lock=none,addr=10.0.1.155",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome",
+        "target": "/nfshome"
+      },
+      "nfs_route": [
+        {
+          "cache": [],
+          "dev": "ens3",
+          "dst": "10.0.1.155",
+          "flags": [],
+          "prefsrc": "10.0.1.216",
+          "uid": 0
+        }
+      ],
+      "nfs_server_address": "10.0.1.155",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+        "name": "white-lion-node4"
+      },
+      "recorded_realtime_ns": 1796819434221393156,
+      "vulnerabilities": {
+        "gather_data_sampling": "Unknown: Dependent on hypervisor status",
+        "indirect_target_selection": "Mitigation: Aligned branch/return thunks",
+        "itlb_multihit": "Not affected",
+        "l1tf": "Not affected",
+        "mds": "Not affected",
+        "meltdown": "Not affected",
+        "mmio_stale_data": "Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown",
+        "reg_file_data_sampling": "Not affected",
+        "retbleed": "Not affected",
+        "spec_rstack_overflow": "Not affected",
+        "spec_store_bypass": "Mitigation: Speculative Store Bypass disabled via prctl and seccomp",
+        "spectre_v1": "Mitigation: usercopy/swapgs barriers and __user pointer sanitization",
+        "spectre_v2": "Mitigation: Enhanced / Automatic IBRS; IBPB: conditional; PBRSB-eIBRS: SW sequence; BHI: SW loop, KVM: SW loop",
+        "srbds": "Not affected",
+        "tsa": "Not affected",
+        "tsx_async_abort": "Mitigation: TSX disabled",
+        "vmscape": "Not affected"
+      }
+    },
+    "white-lion-node5": {
+      "cpu_models": [
+        "Intel(R) Xeon(R) Silver 4316 CPU @ 2.30GHz"
+      ],
+      "host": "white-lion-node5",
+      "kernel": "5.15.0-208-generic",
+      "microcode": [
+        "0xd000421"
+      ],
+      "nfs_mount": {
+        "fstype": "nfs4",
+        "options": "rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=10.0.1.127,local_lock=none,addr=10.0.1.155",
+        "source": "10.0.1.155:/mnt/nfs_storage/nfshome",
+        "target": "/nfshome"
+      },
+      "nfs_route": [
+        {
+          "cache": [],
+          "dev": "ens3",
+          "dst": "10.0.1.155",
+          "flags": [],
+          "prefsrc": "10.0.1.127",
+          "uid": 0
+        }
+      ],
+      "nfs_server_address": "10.0.1.155",
+      "nova": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+        "name": "white-lion-node5"
+      },
+      "recorded_realtime_ns": 1796819434361004018,
+      "vulnerabilities": {
+        "gather_data_sampling": "Unknown: Dependent on hypervisor status",
+        "indirect_target_selection": "Mitigation: Aligned branch/return thunks",
+        "itlb_multihit": "Not affected",
+        "l1tf": "Not affected",
+        "mds": "Not affected",
+        "meltdown": "Not affected",
+        "mmio_stale_data": "Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown",
+        "reg_file_data_sampling": "Not affected",
+        "retbleed": "Not affected",
+        "spec_rstack_overflow": "Not affected",
+        "spec_store_bypass": "Mitigation: Speculative Store Bypass disabled via prctl and seccomp",
+        "spectre_v1": "Mitigation: usercopy/swapgs barriers and __user pointer sanitization",
+        "spectre_v2": "Mitigation: Enhanced / Automatic IBRS; IBPB: conditional; PBRSB-eIBRS: SW sequence; BHI: SW loop, KVM: SW loop",
+        "srbds": "Not affected",
+        "tsa": "Not affected",
+        "tsx_async_abort": "Mitigation: TSX disabled",
+        "vmscape": "Not affected"
+      }
+    }
+  },
+  "nfs_endpoint": {
+    "address": "10.0.1.155",
+    "host": "white-lion-mgmt",
+    "location_source": "FlexCluster cluster.yml"
+  },
+  "nova_layout": {
+    "begin_realtime_ns": 1796819420527065000,
+    "end_realtime_ns": 1796819431183649000,
+    "hosts": {
+      "white-lion-login": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xxlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xxlarge",
+          "original_name": "compute-inhpc.xxlarge",
+          "ram": 202752,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 16
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+        "name": "white-lion-login"
+      },
+      "white-lion-node1": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "60efad846cdde1f5a7a8b15bb2197b61f4081c87ef51868876aae126",
+        "id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+        "name": "white-lion-node1"
+      },
+      "white-lion-node2": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "8bab7641-35db-457b-bb4f-102f406a761a",
+        "name": "white-lion-node2"
+      },
+      "white-lion-node3": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+        "name": "white-lion-node3"
+      },
+      "white-lion-node4": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+        "name": "white-lion-node4"
+      },
+      "white-lion-node5": {
+        "flavor": {
+          "description": null,
+          "disk": 0,
+          "ephemeral": 0,
+          "extra_specs": {
+            "aggregate_instance_extra_specs:compute-inhpc": "true"
+          },
+          "id": "compute-inhpc.xlarge",
+          "is_disabled": null,
+          "is_public": true,
+          "location": null,
+          "name": "compute-inhpc.xlarge",
+          "original_name": "compute-inhpc.xlarge",
+          "ram": 101376,
+          "rxtx_factor": null,
+          "swap": 0,
+          "vcpus": 8
+        },
+        "hostId": "022c1d3f9671762540ccbb6b00e357b3454292221f6dbf8afeb4797a",
+        "id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+        "name": "white-lion-node5"
+      }
+    }
+  }
+}

@@ -163,12 +163,16 @@ def verify_arm(row: dict, hosts: tuple[str, ...]) -> list[dict]:
         problems.append(dict(issue="controller or timing fence is incomplete"))
     if row["mode"] != "off":
         expected = DEFAULT_CHANNELS | ({"network-transfer"} if row["mode"] == "full" else set())
+        if row["mode"] == "default-minus-dns":
+            expected -= {"network-dns"}
         problems.extend(archive_closure(dict.fromkeys(hosts, expected), results))
         pins = load(F2)
         for host, result in results.items():
             release = result.get("release") or {}
             profile = release.get("capture_profile") or {}
             artifacts = release.get("artifacts") or {}
+            if row["mode"] == "default-minus-dns" and profile.get("source_selection") != "benchmark-attribution-core-v1":
+                problems.append(dict(host=host, issue="DNS-disabled source selection did not verify"))
             expected_artifacts = pins["native_artifacts_by_canary_host"].get(
                 host, pins["native_artifacts_by_canary_host"]["white-lion-node1"])
             if (artifacts != expected_artifacts or profile.get("filesystem_ring_capacity_bytes") != 134217728
@@ -182,16 +186,25 @@ def verify_arm(row: dict, hosts: tuple[str, ...]) -> list[dict]:
     return problems
 
 
-def arm(spec: dict, fingerprint_path: Path = DEST / "platform-fingerprint.json") -> dict:
+def arm(spec: dict, fingerprint_path: Path = DEST / "platform-fingerprint.json", *,
+        placement_check=None) -> dict:
     bound = binding()
     fingerprint_pin = sha(fingerprint_path)
     fingerprint = load(fingerprint_path)
     slot = spec["slot"]
-    hosts = ("white-lion-login", *(f"white-lion-node{i}" for i in HOSTS[spec["route"]]))
+    t6_node = spec.get("t6_node")
+    workers = (t6_node,) if t6_node else tuple(f"white-lion-node{i}" for i in HOSTS[spec["route"]])
+    hosts = ("white-lion-login", *workers)
     destination = WORK / "arms" / slot
     destination.mkdir(parents=True)
     layout_before = prior.live_layout(f"{slot}-before", LAYOUT)
-    manifest = (prior.DEST / "sizing/workload-members.sha256.json").read_bytes().rstrip(b"\n")
+    if placement_check is not None:
+        placement_check(layout_before)
+    if t6_node:
+        manifest_pin = load(Path("review/isc27_v4/stage_e/d3_noaa/frozen.json"))["manifest_sha256"]
+    else:
+        manifest = (prior.DEST / "sizing/workload-members.sha256.json").read_bytes().rstrip(b"\n")
+        manifest_pin = hashlib.sha256(manifest).hexdigest()
     platform_checks = {}
     for host in hosts:
         entry = fingerprint["hosts"][host]
@@ -199,13 +212,15 @@ def arm(spec: dict, fingerprint_path: Path = DEST / "platform-fingerprint.json")
             {key: entry[key] for key in ("boot_id", "kernel", "btf_sha256")},
             packages_sha256=hashlib.sha256(json.dumps(entry["packages"], sort_keys=True).encode()).hexdigest(),
         )
-    spec = dict(spec, package_manifest_sha256=hashlib.sha256(manifest).hexdigest(),
+    spec = dict(spec, package_manifest_sha256=manifest_pin,
                 platform_checks=platform_checks)
     save(destination / "intent.json", dict(spec=spec, hosts=hosts, layout_before=layout_before,
                                          binding_sha256=sha(WORK / "qualification-and-run-binding.json"),
                                          release_sha256=bound["release_sha256"], platform_fingerprint_sha256=fingerprint_pin))
     args = dict(action="arm", arm=spec, arm_hosts=hosts)
-    if slot.startswith("arm-"):
+    if t6_node:
+        args["stage"] = "/var/tmp/isc-t6-tools-v02"
+    elif slot.startswith("arm-"):
         args["stage"] = "/var/tmp/isc-e2b-208-tools-v07"
     rc = launch(hosts, Path("deploy/ansible/isc_e2b_scoped.yml"), args, destination / "ansible.log")
     return finish_arm(destination, rc, fingerprint_path)

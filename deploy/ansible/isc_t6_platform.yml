@@ -1,0 +1,40 @@
+---
+- name: Record the hosts and NFS client route before T6
+  hosts: compute
+  gather_facts: false
+  vars:
+    t6_output: '{{ playbook_dir }}/../../temp/isc-t6/platform'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 5
+          - ansible_play_hosts_all | difference(['white-lion-node1', 'white-lion-node2', 'white-lion-node3', 'white-lion-node4', 'white-lion-node5']) | length == 0
+    - name: Read CPU and NFS platform facts
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - -c
+          - |
+            import json, os, re, subprocess, time
+            from pathlib import Path
+            cpu = Path('/proc/cpuinfo').read_text()
+            mount = json.loads(subprocess.check_output([
+                '/usr/bin/findmnt', '-J', '-T', '/nfshome', '-o', 'TARGET,SOURCE,FSTYPE,OPTIONS']))['filesystems'][0]
+            address, = [word[5:] for word in mount['options'].split(',') if word.startswith('addr=')]
+            route = json.loads(subprocess.check_output(['/usr/sbin/ip', '-j', 'route', 'get', address]))
+            print(json.dumps(dict(host=os.uname().nodename, kernel=os.uname().release,
+                recorded_realtime_ns=time.time_ns(), nfs_mount=mount, nfs_server_address=address, nfs_route=route,
+                cpu_models=sorted(set(re.findall(r'^model name\s*:\s*(.+)$', cpu, re.M))),
+                microcode=sorted(set(re.findall(r'^microcode\s*:\s*(.+)$', cpu, re.M))),
+                vulnerabilities={path.name: path.read_text().strip() for path in
+                    sorted(Path('/sys/devices/system/cpu/vulnerabilities').iterdir())})))
+      register: platform
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ platform.stdout | from_json | to_nice_json }}'
+        dest: '{{ t6_output }}/{{ inventory_hostname }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false
