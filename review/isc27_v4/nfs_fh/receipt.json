@@ -1,11 +1,13 @@
 {
-  "complete": false,
-  "created_utc": "2026-12-08T15:01:23.508616+00:00",
+  "complete": true,
+  "created_utc": "2026-12-09T12:07:01.117663+00:00",
   "e2b_source": "retained OFF diagnostics",
   "files_sha256": {
     "design.md": "99fd1609eaf920dad7f59fa539f04317c29e54027191fb38635d62cf609ab25d",
     "evidence/cost-frozen-preflight.json": "3476a7f47caddf42d6c407898b4c9fb50423f232d73c44a1f5242ae0bd7d03ec",
+    "evidence/login-cases.log": "018ffe34d886bc815fe4ce87167227d96cc5ea097ef5b74569d318e84dbd0b22",
     "evidence/smoke-01-result.json": "fcad68ae0016d7c04f6ecb21231546d82708436fb9a6cc9c275829e16ed1e81d",
+    "evidence/white-lion-login-access.stderr.gz": "8361dcb00e16043ed119fbec2d565104600a8617e54c45efd194be0a7c1b9c23",
     "evidence/white-lion-node6-access.stderr.gz": "8eefa1b6a0a7dbb4a4e47988d2fac831884df2455b79d93c60f7cfbdc1ca02d1",
     "evidence/white-lion-node6-build.log": "baf791b422a4a967f6bcd782c9378bbb819ca376fcbe5dd1d2c13d9b56e6cf81",
     "evidence/white-lion-node6-nfs-fh-layout.txt": "b1b44f0e8c66ab3b1572f20aa89eece5c1b59909d4a2ddb87939ba20bebda51c",
@@ -34,11 +36,11 @@
     "prototype/qualify.py": "bb181763b06b04e48f27be8e263dafc620c337dfb7378ef7b51c91f1ec03932a",
     "prototype/read_handle.bpf.h": "a25f7f9c8b4f877e1fb75edfe790fe5737fa4801cf62126478c4b54b10d70a93",
     "prototype/records.py": "ca73747df58a1a1615caa514acf9c1ff65a59199355015b68e8cd8fdc19fb148",
-    "prototype/report.py": "efbb6c082949141383d9506db6c0634870089e6e5b7381d568ab3a07f9fefdb7",
+    "prototype/report.py": "e46e08580c58d66d441af1d2a19f3abe806592da35c4cb86d3f0bc8fcc5f3bf8",
     "prototype/worker_cases.sh": "b2a0965544a3660ebc44f0b509a254c9178dbf8c6a62751081388f129816b5ed",
     "prototype/write_handle.h": "94e7e32dd3fb55801a143ebfd1cd54aa0074ed59100ae95a04504503bd774a6a",
-    "results.json": "9bf5a517d0414cc3fa06e508674d34915db55e74531a2e8e6915ae98ba218328",
-    "summary.md": "6e2f11e2b869bd82469c68e70456084ed1ce79aaf69625d0730db196302cc75a"
+    "results.json": "61b89c4ff4fbed18f6f44866895b6dd05b681964eece9156ad119143abd5857d",
+    "summary.md": "762a04d3b2fedb38025aa030cbf3010163229c5dd71c99198aa5e918cb827708"
   },
   "frozen_release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
   "tests_sha256": "c3637208537f118a5bff02dae8e5c0405417a8836c3611550a56194e25418e61"

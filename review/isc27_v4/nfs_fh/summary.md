@@ -4,11 +4,11 @@ Access and existing-hook attachment passed on nodes 6–9, all running `5.15.0-2
 The NFS module BTF was available and resolved `vfs_inode` at byte 440, `fh` and `fh.size` at byte 8, and `fh.data` at byte 10, relative to `nfs_inode`.
 The worker fixture returned a 36-byte handle and the normal build recorded its SHA-256.
 
-Login access was pending at publication.
+Login access ran at 2026-12-09T12:06:56.762588+00:00 on `5.15.0-203-generic` with collector exit 0.
 
 | Validation | Result |
 | --- | --- |
-| a same file four views | not_run |
+| a same file four views | pass |
 | a same file worker views | pass |
 | b distinct files | pass |
 | b atomic replacement | pass |
@@ -18,7 +18,8 @@ Login access was pending at publication.
 
 Each case's start and end UTC timestamps, complete handles, host identity and collector terminal are in [results.json](results.json).
 
-The cost matrix was incomplete. A full cost conclusion is unavailable.
+The full cost matrix was deferred by the 8 December Future Work decision.
+The smoke timings remain excluded. There is no measured integration-cost estimate.
 
 The E2b OFF counters recorded syscall totals without file paths or mount identities. Exact NFS opens per node are unavailable.
 The worker rows in [results.json](results.json) give an upper proxy by treating every successful worker open as NFS.

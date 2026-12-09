@@ -176,8 +176,11 @@ def main():
     costs = sorted(scratch.glob("cost-*-white-lion-node6-result.json"))
     raw_cost = read(costs[-1]) if costs else {"arms":[]}
     cost = summarize_cost(raw_cost["arms"])
+    cost_deferred = (scratch/"skip-full-cost").is_file()
     result = dict(platform=workers, cases=cases, validation=describe_cases(cases),
                   cost_qualification=cost, cost=raw_cost, e2b_bounds=route_bounds(root,cost["paired_block_deltas"]))
+    if cost_deferred:
+        result["cost_status"] = "deferred by 2026-12-08 Future Work decision"
     results = root/"results.json"
     results.write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False)+"\n")
     lines = ["# NFS file handle prototype results", ""]
@@ -206,6 +209,9 @@ def main():
         for (fs, op), numbers in sorted(by_operation.items()):
             lines.append(f"| {fs} | {op} | {', '.join(f'{n:+.1f}' for n in numbers)} |")
         lines += ["", "The out-of-scope controls report the observed paired differences. Four blocks describe the spread and do not establish an exact zero cost.", ""]
+    elif cost_deferred:
+        lines += ["The full cost matrix was deferred by the 8 December Future Work decision.",
+                  "The smoke timings remain excluded. There is no measured integration-cost estimate.", ""]
     else:
         lines += ["The cost matrix was incomplete. A full cost conclusion is unavailable.", ""]
     lines += ["The E2b OFF counters recorded syscall totals without file paths or mount identities. Exact NFS opens per node are unavailable.",
@@ -230,7 +236,7 @@ def main():
     receipt = dict(created_utc=datetime.now(timezone.utc).isoformat(), files_sha256=pins,
                    tests_sha256=digest(test), e2b_source="retained OFF diagnostics",
                    complete=(all(v=="pass" for v in result["validation"].values())
-                             and set(cost["complete_blocks"].values())=={4}),
+                             and (cost_deferred or set(cost["complete_blocks"].values())=={4})),
                    frozen_release_sha256="ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab")
     (root/"receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n")
 

@@ -1,0 +1,65 @@
+
+PLAY [Run the login NFS access witness and finish the four-view comparison] ****
+
+TASK [ansible.builtin.assert] **************************************************
+Wednesday 09 December 2026  13:06:50 +0100 (0:00:00.006)       0:00:00.006 **** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [ansible.builtin.file] ****************************************************
+Wednesday 09 December 2026  13:06:50 +0100 (0:00:00.014)       0:00:00.021 **** 
+changed: [white-lion-login]
+
+TASK [ansible.builtin.copy] ****************************************************
+Wednesday 09 December 2026  13:06:51 +0100 (0:00:00.448)       0:00:00.470 **** 
+changed: [white-lion-login] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-nfs-fh/login-inputs/filesystem-prototype', 'name': 'filesystem-prototype', 'mode': '0555'})
+changed: [white-lion-login] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-nfs-fh/login-inputs/filesystem-prototype.bpf.o', 'name': 'filesystem-prototype.bpf.o', 'mode': '0444'})
+changed: [white-lion-login] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-nfs-fh/../../review/isc27_v4/nfs_fh/prototype/qualify.py', 'name': 'qualify.py', 'mode': '0444'})
+changed: [white-lion-login] => (item={'src': '/Users/di54nuv/CodeBase/Container_Vulner/temp/isc-nfs-fh/../../review/isc27_v4/nfs_fh/prototype/records.py', 'name': 'records.py', 'mode': '0444'})
+
+TASK [ansible.builtin.shell] ***************************************************
+Wednesday 09 December 2026  13:06:56 +0100 (0:00:04.886)       0:00:05.356 **** 
+changed: [white-lion-login]
+
+TASK [ansible.builtin.fetch] ***************************************************
+Wednesday 09 December 2026  13:06:58 +0100 (0:00:02.694)       0:00:08.051 **** 
+changed: [white-lion-login] => (item={'src': 'login-platform.txt', 'dest': 'login-platform.txt'})
+changed: [white-lion-login] => (item={'src': 'login-host/result.json', 'dest': 'cases/login-host.json'})
+changed: [white-lion-login] => (item={'src': 'login-host/collector.stderr', 'dest': 'cases/login-host-collector.stderr'})
+changed: [white-lion-login] => (item={'src': 'login-container/result.json', 'dest': 'cases/login-container.json'})
+changed: [white-lion-login] => (item={'src': 'login-container/collector.stderr', 'dest': 'cases/login-container-collector.stderr'})
+
+TASK [ansible.builtin.debug] ***************************************************
+Wednesday 09 December 2026  13:07:00 +0100 (0:00:01.984)       0:00:10.036 **** 
+ok: [white-lion-login] => {
+    "cases.stdout_lines": [
+        "filesystem-prototype: OK",
+        "filesystem-prototype.bpf.o: OK",
+        "{\"host\": \"white-lion-login\", \"kernel\": \"5.15.0-203-generic\", \"started_utc\": \"2026-12-09T12:06:56.762588+00:00\", \"ended_utc\": \"2026-12-09T12:06:57.616056+00:00\", \"actor\": {\"pid\": 1291105, \"rc\": 0, \"stderr\": \"\"}, \"captures\": [{\"entry_boot_ns\": 1795759023846457, \"dev\": [0, 50], \"ino\": 6684851, \"mnt_id\": 825, \"mntns\": 4026531841, \"pid\": 1291105, \"status\": \"present\", \"length\": 36, \"sha256\": \"0a88271ca54634bd600953b84b29b1d629ef3c79116672ce90bfb0fa539bddde\", \"path\": \"/nfshome/user_srishti/.ambit-nfs-fh-20261208/shared-data\", \"result\": 3}], \"observed_scope\": true, \"matching_native_opens\": [{\"entry_boot_ns\": 1795759023846457, \"pid\": 1291105, \"result\": 3, \"enriched\": true, \"path\": \"/nfshome/user_srishti/.ambit-nfs-fh-20261208/shared-data\", \"nfs_handle\": \"present\"}], \"error\": null, \"collector_rc\": 0, \"terminal\": {\"abi_records_rejected\": 0, \"disposition\": \"clean\", \"events_written\": 65, \"kernel_operations_observed\": 65, \"objects_enriched\": 24, \"pending_misses\": 0, \"pending_update_failures\": 0, \"ring_events_submitted\": 65, \"ring_reservation_failures\": 0, \"runtime_status\": 0, \"schema_version\": \"ambit.filesystem-collector-terminal/v0.2\", \"operation_boundary\": \"entry-admitted-openat\", \"syscall_entries_observed\": 65, \"syscall_exits_observed\": 65, \"unadmitted_exits\": 0, \"userspace_events_received\": 65, \"userspace_write_failures\": 0}}",
+        "{\"host\": \"white-lion-login\", \"kernel\": \"5.15.0-203-generic\", \"started_utc\": \"2026-12-09T12:06:57.685435+00:00\", \"ended_utc\": \"2026-12-09T12:06:58.895943+00:00\", \"actor\": {\"pid\": 1291110, \"rc\": 0, \"stderr\": \"\"}, \"captures\": [{\"entry_boot_ns\": 1795760222799303, \"dev\": [0, 50], \"ino\": 6684851, \"mnt_id\": 1113, \"mntns\": 4026532696, \"pid\": 1291130, \"status\": \"present\", \"length\": 36, \"sha256\": \"0a88271ca54634bd600953b84b29b1d629ef3c79116672ce90bfb0fa539bddde\", \"path\": \"/mnt/ambit-nfs/shared-data\", \"result\": 3}], \"observed_scope\": true, \"matching_native_opens\": [{\"entry_boot_ns\": 1795760222799303, \"pid\": 1291130, \"result\": 3, \"enriched\": true, \"path\": \"/mnt/ambit-nfs/shared-data\", \"nfs_handle\": \"present\"}], \"error\": null, \"collector_rc\": 0, \"terminal\": {\"abi_records_rejected\": 0, \"disposition\": \"clean\", \"events_written\": 535, \"kernel_operations_observed\": 535, \"objects_enriched\": 163, \"pending_misses\": 0, \"pending_update_failures\": 0, \"ring_events_submitted\": 535, \"ring_reservation_failures\": 0, \"runtime_status\": 0, \"schema_version\": \"ambit.filesystem-collector-terminal/v0.2\", \"operation_boundary\": \"entry-admitted-openat\", \"syscall_entries_observed\": 535, \"syscall_exits_observed\": 535, \"unadmitted_exits\": 0, \"userspace_events_received\": 535, \"userspace_write_failures\": 0}}"
+    ]
+}
+
+TASK [ansible.builtin.assert] **************************************************
+Wednesday 09 December 2026  13:07:00 +0100 (0:00:00.019)       0:00:10.055 **** 
+ok: [white-lion-login] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+PLAY RECAP *********************************************************************
+white-lion-login           : ok=7    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Wednesday 09 December 2026  13:07:00 +0100 (0:00:00.010)       0:00:10.066 **** 
+=============================================================================== 
+ansible.builtin.copy ---------------------------------------------------- 4.89s
+ansible.builtin.shell --------------------------------------------------- 2.69s
+ansible.builtin.fetch --------------------------------------------------- 1.98s
+ansible.builtin.file ---------------------------------------------------- 0.45s
+ansible.builtin.debug --------------------------------------------------- 0.02s
+ansible.builtin.assert -------------------------------------------------- 0.01s
+ansible.builtin.assert -------------------------------------------------- 0.01s
