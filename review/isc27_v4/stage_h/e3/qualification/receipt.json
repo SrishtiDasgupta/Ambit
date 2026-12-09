@@ -1,0 +1,24 @@
+{
+  "files_sha256": {
+    "canary.json": "b9019ec341bfd3ebd0db92ad1fc717db1592dbb20cfdbcef3d5e95c18c8c9a8a",
+    "deployment.json": "8379d10f7824d1d13df1c85cb9c5268dfc36b497bd30c91ddfca7c74061005fb",
+    "evidence/canary-02-reservation-release.log.gz": "20b699c82e5b4e4564c854fcb11f28e96a57ab429d3a8b4aed6627ff88f39e07",
+    "evidence/canary-02-reservation-reserve.log.gz": "cb8803acee2190d5873f8e6ba9e756f09a29d2552ab06f911f47b5b6bc0c174c",
+    "evidence/canary-02-stage.log.gz": "a591c792c1fc7aee5445f7d4d62ac30cb5977e072972f22a93f4f2308020fc29",
+    "evidence/canary-02.log.gz": "f7ed99ac696620446d5732e704e3e83bf203401173d269ffe5a8c7db9502e870",
+    "evidence/controller.log.gz": "f1b651238a58fe290baec6c5e32f3bdb1943dd2bd582f02569231f7a757c7837",
+    "evidence/deployment.log.gz": "51ab3c5974120cd6452c10b92a9f0b2c174176b429fbe1937a97dac36eda0def",
+    "evidence/white-lion-login.json.gz": "fb36e5c2e8bbd774c152dc6e60abc1d4f4b4c5f3aa8846c312d6494ef2d8eaa0",
+    "evidence/white-lion-node1.json.gz": "e8cfa7bea6b19f7579db7d5224477a36fbde79c2091ecea852e2783dd30c4aa8",
+    "evidence/white-lion-node2.json.gz": "db6bdfc4967a6e6686215981825e6624c211f06b58b011c68aa269f312b06ae9",
+    "evidence/white-lion-node3.json.gz": "dd1fef0dd39df3c68596699accbb201724306e89bc5c3379df7e6ebe94fc77be",
+    "evidence/white-lion-node4.json.gz": "c6a57b8e945d281cc1dd5fb3cc92ecb2474d981aa2f2b4c9b4bb6c08d8d4b0e6",
+    "evidence/white-lion-node5.json.gz": "d5aca74e48af33dfed81cec4c4f210597562beb861a434d821fb6ff774d01138",
+    "evidence/white-lion-node6.json.gz": "c232d364ff308726032f8e0856677bfba95aa11805b8df1969d625ead992613c",
+    "evidence/white-lion-node7.json.gz": "0cb24a3def647dfe1f88fb9a7d5b15d3a799ccfd2eda8ca2fad3df39ea4f4a2e",
+    "evidence/white-lion-node8.json.gz": "426cc35048ec3fee8c4865bddba550c8a4c35206f0fd962b539b887684adf1fc",
+    "platform.json": "efc25fd594275391c7aef51994925131f78df2dc4228efdab17005dd38e744b0",
+    "summary.md": "ce4274188ee8302f61c10313a0efcb2989fa0d03c695a6052bdc8315499181ef"
+  },
+  "passed": true
+}

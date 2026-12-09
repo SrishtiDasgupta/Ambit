@@ -1,0 +1,452 @@
+{
+  "e1_witness_sha256": "3d9e7089a39b84579379b4d9a853ac05d02e3d3589b3dad9d7bbe13a9e6f83f4",
+  "host_receipts": {
+    "white-lion-node5": {
+      "artifact_hashes": {
+        "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+        "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+        "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "e1_replay_records": 67,
+      "e1_replay_sha256": "3d9e7089a39b84579379b4d9a853ac05d02e3d3589b3dad9d7bbe13a9e6f83f4",
+      "host": "white-lion-node5",
+      "native_dependencies": {
+        "cgroup_probe": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "linux-vdso.so.1"
+        ],
+        "filesystem_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_connect_shutdown_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_dns_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_lifecycle_transfer_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "observer.so": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "linux-vdso.so.1"
+        ],
+        "process_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libcrypto.so.3",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "successful_exec_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ]
+      },
+      "python": "3.10.12",
+      "python_executable": "/usr/bin/python3.10",
+      "release_id": "01bc917b0bac3882dd569984b1a3b6a911b748c413c1a1d6bc2c0bbb0a30bfa4",
+      "release_recipe_probe_sha256": "8a814dff100ef349c97775f407e22b7773eb5ea7da808bd964c5245f089e7e55",
+      "source_manifest_sha256": "bc5346142e09e65b1ffeef79f87591dbab258eecdc84627605bf850d6283c8a9",
+      "verified": true
+    },
+    "white-lion-node6": {
+      "artifact_hashes": {
+        "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+        "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+        "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "e1_replay_records": 67,
+      "e1_replay_sha256": "3d9e7089a39b84579379b4d9a853ac05d02e3d3589b3dad9d7bbe13a9e6f83f4",
+      "host": "white-lion-node6",
+      "native_dependencies": {
+        "cgroup_probe": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "linux-vdso.so.1"
+        ],
+        "filesystem_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_connect_shutdown_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_dns_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_lifecycle_transfer_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "observer.so": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "linux-vdso.so.1"
+        ],
+        "process_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libcrypto.so.3",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "successful_exec_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ]
+      },
+      "python": "3.10.12",
+      "python_executable": "/usr/bin/python3.10",
+      "release_id": "fa6bf4038e47729f98f67334c4ce46c1e009deda7805a4e0d7b0b67ab0ae33e7",
+      "release_recipe_probe_sha256": "8a814dff100ef349c97775f407e22b7773eb5ea7da808bd964c5245f089e7e55",
+      "source_manifest_sha256": "bc5346142e09e65b1ffeef79f87591dbab258eecdc84627605bf850d6283c8a9",
+      "verified": true
+    },
+    "white-lion-node7": {
+      "artifact_hashes": {
+        "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+        "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+        "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "e1_replay_records": 67,
+      "e1_replay_sha256": "3d9e7089a39b84579379b4d9a853ac05d02e3d3589b3dad9d7bbe13a9e6f83f4",
+      "host": "white-lion-node7",
+      "native_dependencies": {
+        "cgroup_probe": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "linux-vdso.so.1"
+        ],
+        "filesystem_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_connect_shutdown_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_dns_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_lifecycle_transfer_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "observer.so": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "linux-vdso.so.1"
+        ],
+        "process_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libcrypto.so.3",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "successful_exec_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ]
+      },
+      "python": "3.10.12",
+      "python_executable": "/usr/bin/python3.10",
+      "release_id": "086531d7d5b37129a2c48b8047941a91baae0651ab517270337bfa5a6211b7c2",
+      "release_recipe_probe_sha256": "8a814dff100ef349c97775f407e22b7773eb5ea7da808bd964c5245f089e7e55",
+      "source_manifest_sha256": "bc5346142e09e65b1ffeef79f87591dbab258eecdc84627605bf850d6283c8a9",
+      "verified": true
+    },
+    "white-lion-node8": {
+      "artifact_hashes": {
+        "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+        "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+        "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "e1_replay_records": 67,
+      "e1_replay_sha256": "3d9e7089a39b84579379b4d9a853ac05d02e3d3589b3dad9d7bbe13a9e6f83f4",
+      "host": "white-lion-node8",
+      "native_dependencies": {
+        "cgroup_probe": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "linux-vdso.so.1"
+        ],
+        "filesystem_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_connect_shutdown_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_dns_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_lifecycle_transfer_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "observer.so": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "linux-vdso.so.1"
+        ],
+        "process_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libcrypto.so.3",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "successful_exec_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ]
+      },
+      "python": "3.10.12",
+      "python_executable": "/usr/bin/python3.10",
+      "release_id": "97f876977f37411aacd6c1aa1a5b4709d34ca2d6c7d1a66306996913f69dd946",
+      "release_recipe_probe_sha256": "8a814dff100ef349c97775f407e22b7773eb5ea7da808bd964c5245f089e7e55",
+      "source_manifest_sha256": "bc5346142e09e65b1ffeef79f87591dbab258eecdc84627605bf850d6283c8a9",
+      "verified": true
+    },
+    "white-lion-node9": {
+      "artifact_hashes": {
+        "cgroup_probe": "a2d568f473c61c57f393be6637b6ed86084442e36bec0f2d559471bb9eef6908",
+        "filesystem_bpf": "b352fb02fb9a4d21c06c7d760ad26a0beaff42fe3f2d3f097e670490aaddabbf",
+        "filesystem_collector": "ac747c8428182dca142e491e7e6e962aaac9013a7950541cf1b25e7829f8557d",
+        "network_connect_shutdown_bpf": "0cb41114871ea63148ff9f94bf679ffedb737bc93881392a4dd2addae8f32788",
+        "network_connect_shutdown_collector": "d263dbf621487b62d40589d6c461b15f42dbe8c819c54b6293372911403f9673",
+        "network_dns_bpf": "2a63f758732f839c3db786e8e33e27afa51b6fb7e1d1fae53bb61f59b40d3a9e",
+        "network_dns_collector": "a9529c19b0e6cfae5bd5f09ac59e627ed54798f2ce85e0f00620d07091b3b8fe",
+        "network_lifecycle_transfer_bpf": "59e459b8d3ceac1ce080bb9a2a0d49f91f8e83679383ab06e322f52104fb1a9d",
+        "network_lifecycle_transfer_collector": "71540b281b7763534e4be6b8333cc83e903c744aadea41d3c8f246e36170890c",
+        "observer.so": "cccbc7971db4edb6bf7457e483dc0b38ef7fbbf488d0037b382b4024ce348c5a",
+        "process_bpf": "ddb3ece293ea70ac020d3b2315f78a39f67c89ea81d1da43d9c7236c88474a39",
+        "process_collector": "10a5e84376c1b90589e59a352ffb31e5c002de6b0f773342a974cbdbf7faeafb",
+        "runtime.pyz": "a00eb365774a00aa27d4623afd543a02b928949f528f9faedbf80bb7c089ccb3",
+        "successful_exec_bpf": "722eec422df7a94ab0d7ce37217b66d3069bc7d522e37de235595189562d3ac7",
+        "successful_exec_collector": "48a6cd0ea83b747847f85afb7b01056f9a78e4783bd6fbe1fa336003ca97e6ba"
+      },
+      "e1_replay_records": 67,
+      "e1_replay_sha256": "3d9e7089a39b84579379b4d9a853ac05d02e3d3589b3dad9d7bbe13a9e6f83f4",
+      "host": "white-lion-node9",
+      "native_dependencies": {
+        "cgroup_probe": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "linux-vdso.so.1"
+        ],
+        "filesystem_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_connect_shutdown_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_dns_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "network_lifecycle_transfer_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "observer.so": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libc.so.6",
+          "linux-vdso.so.1"
+        ],
+        "process_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libcrypto.so.3",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ],
+        "successful_exec_collector": [
+          "/lib64/ld-linux-x86-64.so.2",
+          "libbpf.so.0",
+          "libc.so.6",
+          "libelf.so.1",
+          "libz.so.1",
+          "linux-vdso.so.1"
+        ]
+      },
+      "python": "3.10.12",
+      "python_executable": "/usr/bin/python3.10",
+      "release_id": "afa5525680c2f11a15488e21b14a05dd11215c726ef495b9582b2521cea8cca0",
+      "release_recipe_probe_sha256": "8a814dff100ef349c97775f407e22b7773eb5ea7da808bd964c5245f089e7e55",
+      "source_manifest_sha256": "bc5346142e09e65b1ffeef79f87591dbab258eecdc84627605bf850d6283c8a9",
+      "verified": true
+    }
+  },
+  "python_compatibility_probe": "identical binary release recipe and byte-exact E1 round trip",
+  "rebuilt": false
+}

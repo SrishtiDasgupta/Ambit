@@ -1,0 +1,24 @@
+{
+  "files_sha256": {
+    "canary.json": "ebfcbde0ed26730816ea5379374cff6fb6d21c20db6c66d0e31c1aed4b656a69",
+    "deployment.json": "8379d10f7824d1d13df1c85cb9c5268dfc36b497bd30c91ddfca7c74061005fb",
+    "evidence/canary-reservation-release.log.gz": "fc3d4f53c1686667ca0e7e5bbe362d5b571847f1096e0fbc2041fe0d87f80d80",
+    "evidence/canary-reservation-reserve.log.gz": "8282a3a1535356c56c3cbf6f0ec0324dc99dfe10b130a4feeec1a2045145fdf7",
+    "evidence/canary-stage.log.gz": "f8639fd9589e8d355ac58b8999ce99c50ee8401666cf9f4287306dd5b88027c1",
+    "evidence/canary.log.gz": "68b7ecdb8a0d5b87d635edeb5217c27a8b18a2b871e4b13a9850259bb57da754",
+    "evidence/controller.log.gz": "5222d28a836665b071a95c2ee80d125b9487f693a352410a1ce0108cb9165583",
+    "evidence/deployment.log.gz": "51ab3c5974120cd6452c10b92a9f0b2c174176b429fbe1937a97dac36eda0def",
+    "evidence/white-lion-login.json.gz": "03162588ff3a95a146f1b5c9e867e658103138046bf207f198c8c0e967fbbb5b",
+    "evidence/white-lion-node1.json.gz": "13e6244b755ec6013a0d58969115a957c84018689a38bd5325943acab33a2dc0",
+    "evidence/white-lion-node2.json.gz": "67c2efce0e6dda85eaccaf54e20af64b77e1e353ef7e44c5251fb3c0fce40c15",
+    "evidence/white-lion-node3.json.gz": "c7ecf0fd9959f19949eed17bd621d3f66244fe0213facec45699cab875388b30",
+    "evidence/white-lion-node4.json.gz": "4ff5142872a68884164303d757af54d9fe58e2d058bb53cb33fc865926940063",
+    "evidence/white-lion-node5.json.gz": "6ce437fb8d30a2a07108cbae52c7926412ae785e388d5fbe5e2f47e56993ac90",
+    "evidence/white-lion-node6.json.gz": "42b95d291cd3c778281e1176746250d1d9efcc0d260307f8b673983795484e08",
+    "evidence/white-lion-node7.json.gz": "8bb1176c4cddf3220ba1dadb5918222e1441322f189e5cc2b9e26963ff53e5fb",
+    "evidence/white-lion-node8.json.gz": "d9cd033a715a579ccdb81e3c27a0d173ef685f7091f3bfebf42ef464c603f6b6",
+    "platform.json": "ba25a608e7bd45ab1915b6ecfedd1cefa58621961cd747979bfc6c23dfb7be99",
+    "summary.md": "955e2824f96a2cc3ab11bcb96ae39fb2453eaf5cef3ae357e0812f6a5762c00f"
+  },
+  "passed": false
+}

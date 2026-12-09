@@ -1,0 +1,236 @@
+{
+  "child_admission": {
+    "admitted": true,
+    "binding": {
+      "candidates": [
+        {
+          "host": "white-lion-node6",
+          "sequence": 3
+        }
+      ],
+      "dependency_status": "cleared by scheduler; matched submission evidence",
+      "disagreements": [],
+      "exec_boot_ns": 167928647828724,
+      "incomplete_hosts": [],
+      "job": "15887",
+      "native_boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+      "native_exec_sequence": 3,
+      "native_host": "white-lion-node6",
+      "native_pid": 40181,
+      "native_session_id": 40157,
+      "native_session_pid_namespace_inode": 4026531836,
+      "submission_evidence": {
+        "expected_script_sha256": "bcc24b0fd54a2c440f9f24eeba562fa4e406a8f250a132da80c8ecda0b1b78d7",
+        "parent": "15886",
+        "parent_accounting": [
+          "15886|COMPLETED|0:0"
+        ],
+        "parent_completed": true,
+        "submitted_script_sha256": "bcc24b0fd54a2c440f9f24eeba562fa4e406a8f250a132da80c8ecda0b1b78d7"
+      },
+      "verdict": "unique",
+      "write_boot_ns": 167928669703748
+    },
+    "chain": [
+      "15886",
+      "15887"
+    ],
+    "flagged": false,
+    "job": "15887",
+    "reason": "native-submitter-in-admitted-scope",
+    "source": {
+      "boot_id": "c11dc3c3-33c6-45f2-aa0a-e3777f8764c3",
+      "cgroup_id": 13649,
+      "host": "white-lion-node6",
+      "kind": "slurm-job",
+      "subject": "15886"
+    }
+  },
+  "child_job_id": "15887",
+  "independent_controls": {
+    "child": {
+      "accounting": [
+        [
+          "15887",
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node7"
+        ],
+        [
+          "15887.batch",
+          "COMPLETED",
+          "0:0",
+          "1",
+          "white-lion-node7"
+        ],
+        [
+          "15887.extern",
+          "COMPLETED",
+          "0:0",
+          "1",
+          "white-lion-node7"
+        ],
+        [
+          "15887.0",
+          "COMPLETED",
+          "0:0",
+          "1",
+          "white-lion-node7"
+        ]
+      ],
+      "ranks": [
+        {
+          "SLURM_JOB_ID": "15887",
+          "SLURM_PROCID": "0",
+          "SLURM_STEP_ID": "0",
+          "host": "white-lion-node7"
+        }
+      ],
+      "submission": {
+        "argv": [
+          "/usr/bin/sbatch",
+          "--parsable",
+          "--export=NIL",
+          "--time=00:12:00",
+          "--reservation=ambit-e3-20261209",
+          "--nodes=1",
+          "--ntasks=1",
+          "--ntasks-per-node=1",
+          "--cpus-per-task=1",
+          "--nodelist=white-lion-node7",
+          "--mem=1024M",
+          "--job-name=isc-e3-canary02-child",
+          "--chdir=/nfshome/user_srishti/isc-e3-canary02",
+          "--output=/nfshome/user_srishti/isc-e3-canary02/child-%j.out",
+          "--error=/nfshome/user_srishti/isc-e3-canary02/child-%j.err",
+          "--dependency=afterok:15886",
+          "--kill-on-invalid-dep=yes",
+          "/nfshome/user_srishti/isc-e3-canary02/child.sbatch"
+        ],
+        "host": "white-lion-node6",
+        "job": "15887",
+        "parent": "15886",
+        "rank": "0",
+        "reply": "15887\n"
+      }
+    },
+    "parent": {
+      "accounting": [
+        [
+          "15886",
+          "COMPLETED",
+          "0:0",
+          "",
+          "white-lion-node[1-8]"
+        ],
+        [
+          "15886.batch",
+          "COMPLETED",
+          "0:0",
+          "1",
+          "white-lion-node1"
+        ],
+        [
+          "15886.extern",
+          "COMPLETED",
+          "0:0",
+          "8",
+          "white-lion-node[1-8]"
+        ],
+        [
+          "15886.0",
+          "COMPLETED",
+          "0:0",
+          "8",
+          "white-lion-node[1-8]"
+        ],
+        [
+          "15886.1",
+          "COMPLETED",
+          "0:0",
+          "1",
+          "white-lion-node6"
+        ]
+      ],
+      "ranks": [
+        {
+          "SLURM_JOB_ID": "15886",
+          "SLURM_PROCID": "0",
+          "SLURM_STEP_ID": "0",
+          "host": "white-lion-node1"
+        },
+        {
+          "SLURM_JOB_ID": "15886",
+          "SLURM_PROCID": "1",
+          "SLURM_STEP_ID": "0",
+          "host": "white-lion-node2"
+        },
+        {
+          "SLURM_JOB_ID": "15886",
+          "SLURM_PROCID": "2",
+          "SLURM_STEP_ID": "0",
+          "host": "white-lion-node3"
+        },
+        {
+          "SLURM_JOB_ID": "15886",
+          "SLURM_PROCID": "3",
+          "SLURM_STEP_ID": "0",
+          "host": "white-lion-node4"
+        },
+        {
+          "SLURM_JOB_ID": "15886",
+          "SLURM_PROCID": "4",
+          "SLURM_STEP_ID": "0",
+          "host": "white-lion-node5"
+        },
+        {
+          "SLURM_JOB_ID": "15886",
+          "SLURM_PROCID": "5",
+          "SLURM_STEP_ID": "0",
+          "host": "white-lion-node6"
+        },
+        {
+          "SLURM_JOB_ID": "15886",
+          "SLURM_PROCID": "6",
+          "SLURM_STEP_ID": "0",
+          "host": "white-lion-node7"
+        },
+        {
+          "SLURM_JOB_ID": "15886",
+          "SLURM_PROCID": "7",
+          "SLURM_STEP_ID": "0",
+          "host": "white-lion-node8"
+        }
+      ],
+      "submission": {
+        "argv": [
+          "/usr/bin/sbatch",
+          "--parsable",
+          "--export=NIL",
+          "--time=00:12:00",
+          "--reservation=ambit-e3-20261209",
+          "--nodes=8",
+          "--ntasks=8",
+          "--ntasks-per-node=1",
+          "--cpus-per-task=1",
+          "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4,white-lion-node5,white-lion-node6,white-lion-node7,white-lion-node8",
+          "--mem=1024M",
+          "--job-name=isc-e3-canary02-parent",
+          "--chdir=/nfshome/user_srishti/isc-e3-canary02",
+          "--output=/nfshome/user_srishti/isc-e3-canary02/parent-%j.out",
+          "--error=/nfshome/user_srishti/isc-e3-canary02/parent-%j.err",
+          "/nfshome/user_srishti/isc-e3-canary02/parent.sbatch"
+        ],
+        "host": "white-lion-login",
+        "job": "15886",
+        "parent": "",
+        "rank": null,
+        "reply": "15886\n"
+      }
+    }
+  },
+  "issues": [],
+  "parent_job_id": "15886",
+  "passed": true
+}

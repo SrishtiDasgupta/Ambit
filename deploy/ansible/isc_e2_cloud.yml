@@ -1,5 +1,5 @@
 ---
-- name: Answer only Stage E Nova layout queries on the Mac
+- name: Answer experiment Nova layout queries on the Mac
   hosts: login
   gather_facts: false
   become: false
@@ -23,7 +23,7 @@
     - ansible.builtin.assert:
         that:
           - ansible_play_hosts_all == ['white-lion-login']
-          - layout_series in ['isc-e2','isc-e2b']
+          - layout_series in ['isc-e2','isc-e2b','isc-e3']
     - ansible.builtin.include_vars:
         file: '{{ openstack_vault_file }}'
       when: openstack_vault_file is defined

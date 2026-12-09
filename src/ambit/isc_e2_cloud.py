@@ -7,12 +7,13 @@ import sys
 import time
 
 HOSTS = ['white-lion-login'] + [f'white-lion-node{n}' for n in range(1,6)]
+E3_HOSTS = ['white-lion-login'] + [f'white-lion-node{n}' for n in range(1, 10)]
 
 
 def read_layout(specs: dict, executable: str) -> dict:
     begin=time.time_ns()
     result={}
-    for h in HOSTS:
+    for h in specs:
         server_id=specs[h]['staged']['platform']['server_id']
         value=json.loads(subprocess.check_output([executable,'server','show',server_id,'-f','json','-c','id',
                                                 '-c','name','-c','flavor','-c','hostId'],timeout=45))
@@ -24,10 +25,11 @@ def read_layout(specs: dict, executable: str) -> dict:
 
 
 def watch(root: Path, executable: str) -> None:
-    specs={h:json.loads((root/'host-spec'/(h+'.json')).read_bytes()) for h in HOSTS}
+    hosts = E3_HOSTS if root.name == 'isc-e3' else HOSTS
+    specs={h:json.loads((root/'host-spec'/(h+'.json')).read_bytes()) for h in hosts}
     requests=root/'layout-requests'
     requests.mkdir(exist_ok=True)
-    end=time.monotonic()+(30 if root.name=="isc-e2b" else 18)*3600
+    end=time.monotonic()+(30 if root.name in {"isc-e2b", "isc-e3"} else 18)*3600
     while time.monotonic()<end:
         if (requests/'stop').exists():
             return

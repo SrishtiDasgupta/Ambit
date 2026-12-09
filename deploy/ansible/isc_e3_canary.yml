@@ -1,0 +1,93 @@
+---
+- name: Copy the existing 100 ms DNS adapter from a qualified worker
+  hosts: white-lion-node5
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    adapter: /var/tmp/isc-e2b-208-tools-v07/poll100.so
+  tasks:
+    - ansible.builtin.stat:
+        path: '{{ adapter }}'
+        checksum_algorithm: sha256
+      register: existing
+    - ansible.builtin.assert:
+        that: existing.stat.checksum == (lookup('file', repo + '/review/isc27_v4/stage_f2/release.json') | from_json).dns_poll_adapter_sha256
+    - ansible.builtin.fetch:
+        src: '{{ adapter }}'
+        dest: '{{ repo }}/temp/isc-e3/f2-source/poll100.so'
+        flat: true
+
+- name: Stage or execute the F2 multi-node canary
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    store: '{{ repo }}/temp/isc-e3'
+    attempt: '{{ e3_canary_attempt | default("01") }}'
+    work: '/var/tmp/isc-e3-canary{{ attempt }}'
+    local_canary: '{{ "canary" if attempt == "01" else "canary-" + attempt }}'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - e3_action in ['stage','run']
+          - attempt is match('^[0-9]{2}$')
+          - ansible_play_hosts_all | length == 9
+          - ansible_play_hosts_all | reject('match', '^white-lion-(login|node[1-8])$') | list | length == 0
+    - name: Install canary launchers and the existing F2 binaries
+      when: e3_action == 'stage'
+      block:
+        - ansible.builtin.file:
+            path: '{{ work }}'
+            state: directory
+            owner: root
+            group: root
+            mode: '0755'
+        - ansible.builtin.copy:
+            src: '{{ repo }}/src/ambit/{{ item }}.py'
+            dest: '{{ work }}/{{ "control.py" if item == "isc_e3_canary" else item + ".py" }}'
+            mode: '0444'
+          loop: [isc_e3_canary, isc_e2b_site, isc_e2b_gate, isc_e2b_stats, isc_e2b_counters, isc_e2b_fingerprint, isc_e2_site_sources, isc_scope_e1_live, isc_scope_s1_live, isc_poll100]
+        - ansible.builtin.copy:
+            src: '{{ item.src }}'
+            dest: '{{ work }}/{{ item.leaf }}'
+            mode: '0444'
+          loop:
+            - {src: '{{ repo }}/review/isc27_v4/stage_f2/release_bundle/runtime.pyz', leaf: runtime.pyz}
+            - {src: '{{ store }}/f2-source/observer.so', leaf: observer.so}
+            - {src: '{{ store }}/f2-source/poll100.so', leaf: poll100.so}
+            - {src: '{{ repo }}/temp/isc-scope/smoke/cadence.json', leaf: cadence.json}
+            - {src: '{{ repo }}/temp/isc-scope/stage-f2/pins.json', leaf: pins.json}
+            - {src: '{{ repo }}/deploy/ansible/files/slurm_observer_session_v01.py', leaf: session.py}
+            - {src: '{{ store }}/staged/{{ inventory_hostname }}.json', leaf: staged.json}
+    - name: Run the canary once and export each host response
+      when: e3_action == 'run'
+      block:
+        - ansible.builtin.command:
+            argv: [/usr/bin/python3.10, -I, -S, -B, '{{ work }}/control.py']
+          async: 1180
+          poll: 0
+          register: operator
+        - ansible.builtin.async_status:
+            jid: '{{ operator.ansible_job_id }}'
+          register: result
+          until: result.finished
+          retries: 240
+          delay: 5
+          failed_when: false
+        - ansible.builtin.copy:
+            content: '{{ result | to_nice_json }}'
+            dest: '{{ store }}/{{ local_canary }}/{{ inventory_hostname }}.json'
+            mode: '0600'
+          delegate_to: localhost
+          become: false
+          vars:
+            ansible_become: false
+        - ansible.builtin.fetch:
+            src: '{{ work }}/controller.log'
+            dest: '{{ store }}/{{ local_canary }}/controller.log'
+            fail_on_missing: false
+            flat: true
+          when: inventory_hostname == 'white-lion-login'

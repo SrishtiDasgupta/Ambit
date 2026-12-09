@@ -1,0 +1,117 @@
+{
+  "child_admission": {},
+  "child_job_id": null,
+  "independent_controls": {},
+  "issues": [
+    {
+      "host": "white-lion-node1",
+      "issue": "operator exited without a successful response"
+    },
+    {
+      "host": "white-lion-node2",
+      "issue": "operator exited without a successful response"
+    },
+    {
+      "host": "white-lion-node3",
+      "issue": "operator exited without a successful response"
+    },
+    {
+      "host": "white-lion-node4",
+      "issue": "operator exited without a successful response"
+    },
+    {
+      "host": "white-lion-node5",
+      "issue": "operator exited without a successful response"
+    },
+    {
+      "host": "white-lion-node6",
+      "issue": "operator exited without a successful response"
+    },
+    {
+      "host": "white-lion-node7",
+      "issue": "operator exited without a successful response"
+    },
+    {
+      "host": "white-lion-node8",
+      "issue": "operator exited without a successful response"
+    },
+    {
+      "host": "white-lion-login",
+      "issue": "independent login and worker-origin receipts incomplete"
+    },
+    {
+      "host": "white-lion-node1",
+      "issue": "missing host capture"
+    },
+    {
+      "host": "white-lion-node2",
+      "issue": "missing host capture"
+    },
+    {
+      "host": "white-lion-node3",
+      "issue": "missing host capture"
+    },
+    {
+      "host": "white-lion-node4",
+      "issue": "missing host capture"
+    },
+    {
+      "host": "white-lion-node5",
+      "issue": "missing host capture"
+    },
+    {
+      "host": "white-lion-node6",
+      "issue": "missing host capture"
+    },
+    {
+      "host": "white-lion-node7",
+      "issue": "missing host capture"
+    },
+    {
+      "host": "white-lion-node8",
+      "issue": "missing host capture"
+    },
+    {
+      "host": "white-lion-node1",
+      "issue": "E1 login binding, capture lifecycle, or hook restoration did not verify"
+    },
+    {
+      "host": "white-lion-node2",
+      "issue": "E1 login binding, capture lifecycle, or hook restoration did not verify"
+    },
+    {
+      "host": "white-lion-node3",
+      "issue": "E1 login binding, capture lifecycle, or hook restoration did not verify"
+    },
+    {
+      "host": "white-lion-node4",
+      "issue": "E1 login binding, capture lifecycle, or hook restoration did not verify"
+    },
+    {
+      "host": "white-lion-node5",
+      "issue": "E1 login binding, capture lifecycle, or hook restoration did not verify"
+    },
+    {
+      "host": "white-lion-node6",
+      "issue": "E1 login binding, capture lifecycle, or hook restoration did not verify"
+    },
+    {
+      "host": "white-lion-node7",
+      "issue": "E1 login binding, capture lifecycle, or hook restoration did not verify"
+    },
+    {
+      "host": "white-lion-node8",
+      "issue": "E1 login binding, capture lifecycle, or hook restoration did not verify"
+    },
+    {
+      "host": "white-lion-node7",
+      "issue": "missing host capture"
+    },
+    {
+      "host": "white-lion-node7",
+      "issue": "worker-origin E1 binding, capture lifecycle, or hook restoration did not verify"
+    }
+  ],
+  "parent_job_id": null,
+  "passed": false
+}

@@ -1,0 +1,44 @@
+{
+    "accounting": "15885|FAILED|70:0|white-lion-node[1-8]\n15885.batch|FAILED|70:0|white-lion-node1\n15885.extern|COMPLETED|0:0|white-lion-node[1-8]\n",
+    "archive_bytes": 250729,
+    "native": [
+        {
+            "argv": [
+                "/usr/bin/sbatch",
+                "--parsable",
+                "--export=NIL",
+                "--exclusive",
+                "--time=00:12:00",
+                "--reservation=ambit-e3-20261209",
+                "--nodes=8",
+                "--ntasks=8",
+                "--ntasks-per-node=1",
+                "--cpus-per-task=1",
+                "--nodelist=white-lion-node1,white-lion-node2,white-lion-node3,white-lion-node4,white-lion-node5,white-lion-node6,white-lion-node7,white-lion-node8",
+                "--mem=1024M",
+                "--job-name=isc-e3-canary01-parent",
+                "--chdir=/nfshome/user_srishti/isc-e3-canary01",
+                "--output=/nfshome/user_srishti/isc-e3-canary01/parent-%j.out",
+                "--error=/nfshome/user_srishti/isc-e3-canary01/parent-%j.err",
+                "/nfshome/user_srishti/isc-e3-canary01/parent.sbatch"
+            ],
+            "host": "white-lion-login",
+            "parse": null,
+            "parse_with_exclusive_in_script": {
+                "command": "/nfshome/user_srishti/isc-e3-canary01/parent.sbatch",
+                "dependency": null,
+                "name": "isc-e3-canary01-parent",
+                "workdir": "/nfshome/user_srishti/isc-e3-canary01"
+            },
+            "sequence": 2,
+            "stdout": "15885\n"
+        }
+    ],
+    "receipt": {
+        "archive_root": "/nfshome/ambit-e2b-isc-e3-canary01-white-lion-login",
+        "measurement_complete": false,
+        "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+        "stream_id": "17abd5eea702a5dc928a853afd96783be0235c81c67b644b8c49c1d508e02a78",
+        "terminal_sha256": "e8d7464f1f71ae45520376354223f55f3069c559245c4a7dab68d71cc36eb57d"
+    }
+}
