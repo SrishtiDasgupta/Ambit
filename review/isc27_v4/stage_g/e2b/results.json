@@ -1,0 +1,1680 @@
+{
+  "bands": [
+    {
+      "host": "white-lion-login",
+      "mode": "default",
+      "route": "gr4j",
+      "transitions": {
+        "slow \u2192 slow": 20
+      }
+    },
+    {
+      "host": "white-lion-node1",
+      "mode": "default",
+      "route": "gr4j",
+      "transitions": {
+        "slow \u2192 fast": 14,
+        "slow \u2192 slow": 6
+      }
+    },
+    {
+      "host": "white-lion-login",
+      "mode": "off",
+      "route": "gr4j",
+      "transitions": {
+        "fast \u2192 fast": 27,
+        "fast \u2192 intermediate": 2,
+        "fast \u2192 slow": 5,
+        "intermediate \u2192 fast": 1,
+        "intermediate \u2192 intermediate": 1,
+        "intermediate \u2192 slow": 1,
+        "slow \u2192 fast": 6,
+        "slow \u2192 slow": 1
+      }
+    },
+    {
+      "host": "white-lion-node1",
+      "mode": "off",
+      "route": "gr4j",
+      "transitions": {
+        "fast \u2192 fast": 39,
+        "intermediate \u2192 fast": 2,
+        "slow \u2192 fast": 3
+      }
+    },
+    {
+      "host": "white-lion-login",
+      "mode": "default",
+      "route": "lammps",
+      "transitions": {
+        "slow \u2192 slow": 20
+      }
+    },
+    {
+      "host": "white-lion-node1",
+      "mode": "default",
+      "route": "lammps",
+      "transitions": {
+        "slow \u2192 fast": 14,
+        "slow \u2192 slow": 6
+      }
+    },
+    {
+      "host": "white-lion-node2",
+      "mode": "default",
+      "route": "lammps",
+      "transitions": {
+        "slow \u2192 fast": 5,
+        "slow \u2192 slow": 15
+      }
+    },
+    {
+      "host": "white-lion-node4",
+      "mode": "default",
+      "route": "lammps",
+      "transitions": {
+        "slow \u2192 fast": 5,
+        "slow \u2192 slow": 15
+      }
+    },
+    {
+      "host": "white-lion-node5",
+      "mode": "default",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 slow": 1,
+        "slow \u2192 fast": 4,
+        "slow \u2192 slow": 15
+      }
+    },
+    {
+      "host": "white-lion-login",
+      "mode": "off",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 fast": 32,
+        "fast \u2192 intermediate": 2,
+        "fast \u2192 slow": 3,
+        "intermediate \u2192 fast": 1,
+        "slow \u2192 fast": 3,
+        "slow \u2192 intermediate": 1,
+        "slow \u2192 slow": 1,
+        "unavailable \u2192 unavailable": 1
+      }
+    },
+    {
+      "host": "white-lion-node1",
+      "mode": "off",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 fast": 36,
+        "fast \u2192 intermediate": 1,
+        "intermediate \u2192 fast": 3,
+        "slow \u2192 fast": 3
+      }
+    },
+    {
+      "host": "white-lion-node2",
+      "mode": "off",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 fast": 37,
+        "fast \u2192 slow": 3,
+        "intermediate \u2192 fast": 2,
+        "slow \u2192 fast": 1
+      }
+    },
+    {
+      "host": "white-lion-node4",
+      "mode": "off",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 fast": 35,
+        "fast \u2192 intermediate": 3,
+        "intermediate \u2192 fast": 5
+      }
+    },
+    {
+      "host": "white-lion-node5",
+      "mode": "off",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 fast": 32,
+        "fast \u2192 intermediate": 1,
+        "fast \u2192 slow": 4,
+        "slow \u2192 fast": 6
+      }
+    },
+    {
+      "host": "white-lion-login",
+      "mode": "default",
+      "route": "noaa",
+      "transitions": {
+        "slow \u2192 slow": 20
+      }
+    },
+    {
+      "host": "white-lion-node1",
+      "mode": "default",
+      "route": "noaa",
+      "transitions": {
+        "slow \u2192 fast": 1,
+        "slow \u2192 slow": 19
+      }
+    },
+    {
+      "host": "white-lion-node2",
+      "mode": "default",
+      "route": "noaa",
+      "transitions": {
+        "slow \u2192 fast": 2,
+        "slow \u2192 slow": 18
+      }
+    },
+    {
+      "host": "white-lion-node3",
+      "mode": "default",
+      "route": "noaa",
+      "transitions": {
+        "slow \u2192 fast": 1,
+        "slow \u2192 slow": 19
+      }
+    },
+    {
+      "host": "white-lion-node4",
+      "mode": "default",
+      "route": "noaa",
+      "transitions": {
+        "slow \u2192 slow": 20
+      }
+    },
+    {
+      "host": "white-lion-login",
+      "mode": "off",
+      "route": "noaa",
+      "transitions": {
+        "fast \u2192 fast": 35,
+        "fast \u2192 intermediate": 1,
+        "fast \u2192 slow": 5,
+        "intermediate \u2192 fast": 1,
+        "intermediate \u2192 intermediate": 1,
+        "slow \u2192 fast": 1
+      }
+    },
+    {
+      "host": "white-lion-node1",
+      "mode": "off",
+      "route": "noaa",
+      "transitions": {
+        "fast \u2192 fast": 38,
+        "fast \u2192 slow": 3,
+        "slow \u2192 fast": 3
+      }
+    },
+    {
+      "host": "white-lion-node2",
+      "mode": "off",
+      "route": "noaa",
+      "transitions": {
+        "fast \u2192 fast": 35,
+        "fast \u2192 intermediate": 3,
+        "fast \u2192 slow": 2,
+        "intermediate \u2192 fast": 1,
+        "slow \u2192 fast": 3
+      }
+    },
+    {
+      "host": "white-lion-node3",
+      "mode": "off",
+      "route": "noaa",
+      "transitions": {
+        "fast \u2192 fast": 31,
+        "fast \u2192 slow": 4,
+        "intermediate \u2192 fast": 5,
+        "slow \u2192 fast": 4
+      }
+    },
+    {
+      "host": "white-lion-node4",
+      "mode": "off",
+      "route": "noaa",
+      "transitions": {
+        "fast \u2192 fast": 36,
+        "fast \u2192 intermediate": 4,
+        "fast \u2192 slow": 1,
+        "intermediate \u2192 fast": 2,
+        "slow \u2192 fast": 1
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "block": 1,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 1.204173556278143,
+        "pairs_percent": [
+          2.965716778909022,
+          -0.5573696663527361
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-cmp-01-1",
+        "arm-b208-gr4j-cmp-01-2",
+        "arm-b208-gr4j-cmp-01-3",
+        "arm-b208-gr4j-cmp-01-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.998115003522182,
+        "pairs_percent": [
+          2.6291535633164997,
+          -0.6329235562721358
+        ]
+      }
+    },
+    {
+      "block": 2,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 1.2081077830213727,
+        "pairs_percent": [
+          -2.0132053319473986,
+          4.429420897990144
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-cmp-02-1",
+        "arm-b208-gr4j-cmp-02-2",
+        "arm-b208-gr4j-cmp-02-3",
+        "arm-b208-gr4j-cmp-02-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.9935844409620198,
+        "pairs_percent": [
+          -2.365543132600567,
+          4.352712014524607
+        ]
+      }
+    },
+    {
+      "block": 3,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 5.77727707946628,
+        "pairs_percent": [
+          7.547092539273459,
+          4.007461619659103
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-cmp-03-1",
+        "arm-b208-gr4j-cmp-03-2",
+        "arm-b208-gr4j-cmp-03-3",
+        "arm-b208-gr4j-cmp-03-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 5.794353684334275,
+        "pairs_percent": [
+          7.556262843177652,
+          4.032444525490897
+        ]
+      }
+    },
+    {
+      "block": 4,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 3.65075105254844,
+        "pairs_percent": [
+          4.494841873858024,
+          2.8066602312388556
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-cmp-04-1",
+        "arm-b208-gr4j-cmp-04-2",
+        "arm-b208-gr4j-cmp-04-3",
+        "arm-b208-gr4j-cmp-04-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 3.680287849996211,
+        "pairs_percent": [
+          4.592838819166567,
+          2.767736880825855
+        ]
+      }
+    },
+    {
+      "block": 5,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": -0.07755454471078393,
+        "pairs_percent": [
+          0.44373301588904734,
+          -0.5988421053106152
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-cmp-05-1",
+        "arm-b208-gr4j-cmp-05-2",
+        "arm-b208-gr4j-cmp-05-3",
+        "arm-b208-gr4j-cmp-05-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -0.1026241127891292,
+        "pairs_percent": [
+          0.16692692189015368,
+          -0.37217514746841207
+        ]
+      }
+    },
+    {
+      "block": 6,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 0.22866101617138868,
+        "pairs_percent": [
+          -0.46402119885081694,
+          0.9213432311935943
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-cmp-06-1",
+        "arm-b208-gr4j-cmp-06-2",
+        "arm-b208-gr4j-cmp-06-3",
+        "arm-b208-gr4j-cmp-06-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.2737355616207193,
+        "pairs_percent": [
+          -0.16023865216462374,
+          0.7077097754060624
+        ]
+      }
+    },
+    {
+      "block": 7,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 0.5858701101339292,
+        "pairs_percent": [
+          2.961005583315135,
+          -1.7892653630472766
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-cmp-07-1",
+        "arm-b208-gr4j-cmp-07-2",
+        "arm-b208-gr4j-cmp-07-3",
+        "arm-b208-gr4j-cmp-07-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.5796060088062771,
+        "pairs_percent": [
+          3.1636237265031175,
+          -2.0044117088905633
+        ]
+      }
+    },
+    {
+      "block": 8,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": -0.6126913002150236,
+        "pairs_percent": [
+          -0.9113573756174609,
+          -0.3140252248125863
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-cmp-08-1",
+        "arm-b208-gr4j-cmp-08-2",
+        "arm-b208-gr4j-cmp-08-3",
+        "arm-b208-gr4j-cmp-08-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -0.6071203463255681,
+        "pairs_percent": [
+          -1.0247367578121724,
+          -0.18950393483896377
+        ]
+      }
+    },
+    {
+      "block": 9,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": -2.9617048509018193,
+        "pairs_percent": [
+          -3.869056434742013,
+          -2.054353267061626
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-cmp-09-1",
+        "arm-b208-gr4j-cmp-09-2",
+        "arm-b208-gr4j-cmp-09-3",
+        "arm-b208-gr4j-cmp-09-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -2.8432098035118036,
+        "pairs_percent": [
+          -3.851385009855013,
+          -1.8350345971685944
+        ]
+      }
+    },
+    {
+      "block": 10,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": -0.8214807708927852,
+        "pairs_percent": [
+          0.9480467833815842,
+          -2.5910083251671545
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-cmp-10-1",
+        "arm-b208-gr4j-cmp-10-2",
+        "arm-b208-gr4j-cmp-10-3",
+        "arm-b208-gr4j-cmp-10-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -0.6522459129990388,
+        "pairs_percent": [
+          1.0478012725291919,
+          -2.3522930985272694
+        ]
+      }
+    },
+    {
+      "block": 1,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": 2.039665644618238,
+        "pairs_percent": [
+          1.4285916958300504,
+          2.650739593406426
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-ofo-01-1",
+        "arm-b208-gr4j-ofo-01-2",
+        "arm-b208-gr4j-ofo-01-3",
+        "arm-b208-gr4j-ofo-01-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 2.0599920763889834,
+        "pairs_percent": [
+          1.5772857322658762,
+          2.5426984205120906
+        ]
+      }
+    },
+    {
+      "block": 3,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": 3.9062036367384034,
+        "pairs_percent": [
+          4.7540199380387005,
+          3.0583873354381064
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-ofo-03-1",
+        "arm-b208-gr4j-ofo-03-2",
+        "arm-b208-gr4j-ofo-03-3",
+        "arm-b208-gr4j-ofo-03-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 3.8893881358862847,
+        "pairs_percent": [
+          4.5365846117985775,
+          3.242191659973992
+        ]
+      }
+    },
+    {
+      "block": 5,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": -0.24375350944358365,
+        "pairs_percent": [
+          3.734612255000802,
+          -4.222119273887969
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-ofo-05-1",
+        "arm-b208-gr4j-ofo-05-2",
+        "arm-b208-gr4j-ofo-05-3",
+        "arm-b208-gr4j-ofo-05-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -0.17127080085833635,
+        "pairs_percent": [
+          3.5482871724182408,
+          -3.8908287741349135
+        ]
+      }
+    },
+    {
+      "block": 6,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": 0.38109659822695985,
+        "pairs_percent": [
+          0.5541702993544728,
+          0.20802289709944688
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-ofo-06-1",
+        "arm-b208-gr4j-ofo-06-2",
+        "arm-b208-gr4j-ofo-06-3",
+        "arm-b208-gr4j-ofo-06-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.23431662566923972,
+        "pairs_percent": [
+          0.42623810246738003,
+          0.04239514887109941
+        ]
+      }
+    },
+    {
+      "block": 8,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": 0.16141648715269907,
+        "pairs_percent": [
+          0.8521536298659704,
+          -0.5293206555605723
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-ofo-08-1",
+        "arm-b208-gr4j-ofo-08-2",
+        "arm-b208-gr4j-ofo-08-3",
+        "arm-b208-gr4j-ofo-08-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.28235983797493813,
+        "pairs_percent": [
+          0.8296725917993797,
+          -0.2649529158495034
+        ]
+      }
+    },
+    {
+      "block": 10,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": 0.22775837992686787,
+        "pairs_percent": [
+          -1.4059522309908923,
+          1.861468990844628
+        ]
+      },
+      "route": "gr4j",
+      "slots": [
+        "arm-b208-gr4j-ofo-10-1",
+        "arm-b208-gr4j-ofo-10-2",
+        "arm-b208-gr4j-ofo-10-3",
+        "arm-b208-gr4j-ofo-10-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.1922252538215874,
+        "pairs_percent": [
+          -1.5136589210011042,
+          1.898109428644279
+        ]
+      }
+    },
+    {
+      "block": 1,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 4.480157363332138,
+        "pairs_percent": [
+          3.1278919979724096,
+          5.832422728691866
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-cmp-01-1",
+        "arm-b208-lammps-cmp-01-2",
+        "arm-b208-lammps-cmp-01-3",
+        "arm-b208-lammps-cmp-01-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 4.732033432626947,
+        "pairs_percent": [
+          3.3387692224284615,
+          6.1252976428254335
+        ]
+      }
+    },
+    {
+      "block": 2,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 0.5426329020911891,
+        "pairs_percent": [
+          3.162217853226945,
+          -2.076952049044567
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-cmp-02-1",
+        "arm-b208-lammps-cmp-02-2",
+        "arm-b208-lammps-cmp-02-3",
+        "arm-b208-lammps-cmp-02-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.32838037056858727,
+        "pairs_percent": [
+          2.712367640041391,
+          -2.0556068989042164
+        ]
+      }
+    },
+    {
+      "block": 3,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": -1.1397310689616746,
+        "pairs_percent": [
+          -0.9476669342618482,
+          -1.331795203661501
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-cmp-03-1",
+        "arm-b208-lammps-cmp-03-2",
+        "arm-b208-lammps-cmp-03-3",
+        "arm-b208-lammps-cmp-03-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -1.1017764161675991,
+        "pairs_percent": [
+          -0.915233364248802,
+          -1.2883194680863963
+        ]
+      }
+    },
+    {
+      "block": 4,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": -2.2818077349253842,
+        "pairs_percent": [
+          -3.6544218318520394,
+          -0.9091936379987287
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-cmp-04-1",
+        "arm-b208-lammps-cmp-04-2",
+        "arm-b208-lammps-cmp-04-3",
+        "arm-b208-lammps-cmp-04-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -2.4592049077165887,
+        "pairs_percent": [
+          -3.2960474252303973,
+          -1.6223623902027806
+        ]
+      }
+    },
+    {
+      "block": 5,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 0.8174763403667351,
+        "pairs_percent": [
+          -2.8563537721938537,
+          4.491306452927324
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-cmp-05-1",
+        "arm-b208-lammps-cmp-05-2",
+        "arm-b208-lammps-cmp-05-3",
+        "arm-b208-lammps-cmp-05-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.40568784127583135,
+        "pairs_percent": [
+          -2.883908371366639,
+          3.695284053918302
+        ]
+      }
+    },
+    {
+      "block": 6,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": -1.4560468947020455,
+        "pairs_percent": [
+          -0.8322625193775468,
+          -2.079831270026544
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-cmp-06-1",
+        "arm-b208-lammps-cmp-06-2",
+        "arm-b208-lammps-cmp-06-3",
+        "arm-b208-lammps-cmp-06-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -1.5192957459319534,
+        "pairs_percent": [
+          -1.1905273039359066,
+          -1.8480641879280002
+        ]
+      }
+    },
+    {
+      "block": 7,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 0.33711627381282083,
+        "pairs_percent": [
+          0.018857341791722604,
+          0.6553752058339191
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-cmp-07-1",
+        "arm-b208-lammps-cmp-07-2",
+        "arm-b208-lammps-cmp-07-3",
+        "arm-b208-lammps-cmp-07-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.5024665414643414,
+        "pairs_percent": [
+          0.2137172290931577,
+          0.7912158538355252
+        ]
+      }
+    },
+    {
+      "block": 8,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 3.753589309568983,
+        "pairs_percent": [
+          1.5065372614330386,
+          6.000641357704928
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-cmp-08-1",
+        "arm-b208-lammps-cmp-08-2",
+        "arm-b208-lammps-cmp-08-3",
+        "arm-b208-lammps-cmp-08-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 3.6666612800539955,
+        "pairs_percent": [
+          1.5169039593674327,
+          5.816418600740558
+        ]
+      }
+    },
+    {
+      "block": 9,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": -1.8322749869751132,
+        "pairs_percent": [
+          -4.183165568795788,
+          0.5186155948455617
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-cmp-09-1",
+        "arm-b208-lammps-cmp-09-2",
+        "arm-b208-lammps-cmp-09-3",
+        "arm-b208-lammps-cmp-09-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -1.6765809305753279,
+        "pairs_percent": [
+          -4.225526107462663,
+          0.8723642463120074
+        ]
+      }
+    },
+    {
+      "block": 10,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": -0.8040837161403247,
+        "pairs_percent": [
+          -0.5948968563507351,
+          -1.0132705759299143
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-cmp-10-1",
+        "arm-b208-lammps-cmp-10-2",
+        "arm-b208-lammps-cmp-10-3",
+        "arm-b208-lammps-cmp-10-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -0.4437116352716819,
+        "pairs_percent": [
+          -0.2256088913531462,
+          -0.6618143791902176
+        ]
+      }
+    },
+    {
+      "block": 1,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": 0.2148378809348761,
+        "pairs_percent": [
+          4.276614253510069,
+          -3.846938491640317
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-ofo-01-1",
+        "arm-b208-lammps-ofo-01-2",
+        "arm-b208-lammps-ofo-01-3",
+        "arm-b208-lammps-ofo-01-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -0.0004891641223969678,
+        "pairs_percent": [
+          4.234887182633207,
+          -4.235865510878001
+        ]
+      }
+    },
+    {
+      "block": 3,
+      "incomplete": [
+        "arm-b208-lammps-ofo-03-4"
+      ],
+      "kind": "off-off",
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-ofo-03-1",
+        "arm-b208-lammps-ofo-03-2",
+        "arm-b208-lammps-ofo-03-3",
+        "arm-b208-lammps-ofo-03-4"
+      ]
+    },
+    {
+      "block": 5,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": -0.2991194628934102,
+        "pairs_percent": [
+          -0.5916881455421019,
+          -0.006550780244718446
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-ofo-05-1",
+        "arm-b208-lammps-ofo-05-2",
+        "arm-b208-lammps-ofo-05-3",
+        "arm-b208-lammps-ofo-05-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -0.915320374656986,
+        "pairs_percent": [
+          -1.6508989811016117,
+          -0.17974176821236032
+        ]
+      }
+    },
+    {
+      "block": 6,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": 0.4680036069369842,
+        "pairs_percent": [
+          0.7332683621642966,
+          0.20273885170967176
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-ofo-06-1",
+        "arm-b208-lammps-ofo-06-2",
+        "arm-b208-lammps-ofo-06-3",
+        "arm-b208-lammps-ofo-06-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.7828363704850627,
+        "pairs_percent": [
+          1.1766422332115223,
+          0.38903050775860315
+        ]
+      }
+    },
+    {
+      "block": 8,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": -1.3250985889311617,
+        "pairs_percent": [
+          1.875512776899524,
+          -4.525709954761847
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-ofo-08-1",
+        "arm-b208-lammps-ofo-08-2",
+        "arm-b208-lammps-ofo-08-3",
+        "arm-b208-lammps-ofo-08-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -1.0584092383680463,
+        "pairs_percent": [
+          2.118027579235804,
+          -4.234846055971897
+        ]
+      }
+    },
+    {
+      "block": 10,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": -2.165314456253775,
+        "pairs_percent": [
+          0.8469061388002963,
+          -5.177535051307847
+        ]
+      },
+      "route": "lammps",
+      "slots": [
+        "arm-b208-lammps-ofo-10-1",
+        "arm-b208-lammps-ofo-10-2",
+        "arm-b208-lammps-ofo-10-3",
+        "arm-b208-lammps-ofo-10-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -1.893001622009932,
+        "pairs_percent": [
+          0.8530656791006619,
+          -4.639068923120526
+        ]
+      }
+    },
+    {
+      "block": 1,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 2.394157381248463,
+        "pairs_percent": [
+          2.607647692720394,
+          2.180667069776532
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-cmp-01-1",
+        "arm-b208-noaa-cmp-01-2",
+        "arm-b208-noaa-cmp-01-3",
+        "arm-b208-noaa-cmp-01-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 2.2730724194604313,
+        "pairs_percent": [
+          2.2905057550276275,
+          2.255639083893235
+        ]
+      }
+    },
+    {
+      "block": 2,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 1.9447325321038322,
+        "pairs_percent": [
+          0.4235301000271141,
+          3.4659349641805504
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-cmp-02-1",
+        "arm-b208-noaa-cmp-02-2",
+        "arm-b208-noaa-cmp-02-3",
+        "arm-b208-noaa-cmp-02-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 2.8447794943081695,
+        "pairs_percent": [
+          0.386913293302138,
+          5.302645695314201
+        ]
+      }
+    },
+    {
+      "block": 3,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 0.6570022028576261,
+        "pairs_percent": [
+          0.973293492637084,
+          0.34071091307816825
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-cmp-03-1",
+        "arm-b208-noaa-cmp-03-2",
+        "arm-b208-noaa-cmp-03-3",
+        "arm-b208-noaa-cmp-03-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.5894896926439075,
+        "pairs_percent": [
+          0.7031793776519191,
+          0.4758000076358959
+        ]
+      }
+    },
+    {
+      "block": 4,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 2.439602617317238,
+        "pairs_percent": [
+          4.828762221113769,
+          0.05044301352070679
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-cmp-04-1",
+        "arm-b208-noaa-cmp-04-2",
+        "arm-b208-noaa-cmp-04-3",
+        "arm-b208-noaa-cmp-04-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 2.3162412705154067,
+        "pairs_percent": [
+          4.800104602584443,
+          -0.16762206155362946
+        ]
+      }
+    },
+    {
+      "block": 5,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 6.018747101791277,
+        "pairs_percent": [
+          6.156660800826197,
+          5.880833402756358
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-cmp-05-1",
+        "arm-b208-noaa-cmp-05-2",
+        "arm-b208-noaa-cmp-05-3",
+        "arm-b208-noaa-cmp-05-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 6.497535159465961,
+        "pairs_percent": [
+          7.2017899942804275,
+          5.793280324651495
+        ]
+      }
+    },
+    {
+      "block": 6,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 0.43291568557263793,
+        "pairs_percent": [
+          1.1345362433548,
+          -0.2687048722095242
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-cmp-06-1",
+        "arm-b208-noaa-cmp-06-2",
+        "arm-b208-noaa-cmp-06-3",
+        "arm-b208-noaa-cmp-06-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.4820572406222079,
+        "pairs_percent": [
+          1.424200991218827,
+          -0.46008650997441114
+        ]
+      }
+    },
+    {
+      "block": 7,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 2.7824653094675744,
+        "pairs_percent": [
+          5.261501990274375,
+          0.30342862866077347
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-cmp-07-1",
+        "arm-b208-noaa-cmp-07-2",
+        "arm-b208-noaa-cmp-07-3",
+        "arm-b208-noaa-cmp-07-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 2.887230829899401,
+        "pairs_percent": [
+          5.546075935691497,
+          0.22838572410730507
+        ]
+      }
+    },
+    {
+      "block": 8,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 2.775081194800477,
+        "pairs_percent": [
+          4.134532764553667,
+          1.4156296250472877
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-cmp-08-1",
+        "arm-b208-noaa-cmp-08-2",
+        "arm-b208-noaa-cmp-08-3",
+        "arm-b208-noaa-cmp-08-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 2.740677548197379,
+        "pairs_percent": [
+          4.055654307266221,
+          1.4257007891285367
+        ]
+      }
+    },
+    {
+      "block": 9,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 0.48527495397019393,
+        "pairs_percent": [
+          -0.9374463109637299,
+          1.9079962189041177
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-cmp-09-1",
+        "arm-b208-noaa-cmp-09-2",
+        "arm-b208-noaa-cmp-09-3",
+        "arm-b208-noaa-cmp-09-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.6986982085734394,
+        "pairs_percent": [
+          -0.7748577053611094,
+          2.1722541225079883
+        ]
+      }
+    },
+    {
+      "block": 10,
+      "incomplete": [],
+      "kind": "comparison",
+      "phase_seconds": {
+        "mean_percent": 5.803827999606714,
+        "pairs_percent": [
+          4.188268278515039,
+          7.419387720698389
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-cmp-10-1",
+        "arm-b208-noaa-cmp-10-2",
+        "arm-b208-noaa-cmp-10-3",
+        "arm-b208-noaa-cmp-10-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 5.654424210572806,
+        "pairs_percent": [
+          4.178797109210541,
+          7.130051311935071
+        ]
+      }
+    },
+    {
+      "block": 1,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": 2.660835482947932,
+        "pairs_percent": [
+          1.0777519751386855,
+          4.243918990757178
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-ofo-01-1",
+        "arm-b208-noaa-ofo-01-2",
+        "arm-b208-noaa-ofo-01-3",
+        "arm-b208-noaa-ofo-01-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 2.5786341693921355,
+        "pairs_percent": [
+          1.4025780734567395,
+          3.7546902653275316
+        ]
+      }
+    },
+    {
+      "block": 3,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": -2.028133765179785,
+        "pairs_percent": [
+          -1.2210252031992996,
+          -2.83524232716027
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-ofo-03-1",
+        "arm-b208-noaa-ofo-03-2",
+        "arm-b208-noaa-ofo-03-3",
+        "arm-b208-noaa-ofo-03-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -2.065371287980422,
+        "pairs_percent": [
+          -1.5445319217341713,
+          -2.5862106542266727
+        ]
+      }
+    },
+    {
+      "block": 5,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": -1.0287910165870273,
+        "pairs_percent": [
+          1.0012015873549274,
+          -3.058783620528982
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-ofo-05-1",
+        "arm-b208-noaa-ofo-05-2",
+        "arm-b208-noaa-ofo-05-3",
+        "arm-b208-noaa-ofo-05-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -0.7982288377019142,
+        "pairs_percent": [
+          1.1078952316670776,
+          -2.704352907070906
+        ]
+      }
+    },
+    {
+      "block": 6,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": 0.7145485112663552,
+        "pairs_percent": [
+          0.16131792548756962,
+          1.2677790970451408
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-ofo-06-1",
+        "arm-b208-noaa-ofo-06-2",
+        "arm-b208-noaa-ofo-06-3",
+        "arm-b208-noaa-ofo-06-4"
+      ],
+      "total_seconds": {
+        "mean_percent": 0.5978094429602732,
+        "pairs_percent": [
+          0.02178726537982456,
+          1.1738316205407218
+        ]
+      }
+    },
+    {
+      "block": 8,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": -3.1439575118851426,
+        "pairs_percent": [
+          -2.0960406807468135,
+          -4.191874343023471
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-ofo-08-1",
+        "arm-b208-noaa-ofo-08-2",
+        "arm-b208-noaa-ofo-08-3",
+        "arm-b208-noaa-ofo-08-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -3.0246410819949276,
+        "pairs_percent": [
+          -1.9314605887259306,
+          -4.117821575263925
+        ]
+      }
+    },
+    {
+      "block": 10,
+      "incomplete": [],
+      "kind": "off-off",
+      "phase_seconds": {
+        "mean_percent": -1.1428610806232697,
+        "pairs_percent": [
+          -2.3011968075380196,
+          0.015474646291480099
+        ]
+      },
+      "route": "noaa",
+      "slots": [
+        "arm-b208-noaa-ofo-10-1",
+        "arm-b208-noaa-ofo-10-2",
+        "arm-b208-noaa-ofo-10-3",
+        "arm-b208-noaa-ofo-10-4"
+      ],
+      "total_seconds": {
+        "mean_percent": -1.1098443055075902,
+        "pairs_percent": [
+          -2.4852019830352345,
+          0.2655133720200542
+        ]
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "equivalence": "equivalent",
+      "estimate_percent": 0.8181409130899142,
+      "incomplete_blocks": 0,
+      "metric": "phase_seconds",
+      "n": 10,
+      "profile": "default",
+      "route": "gr4j",
+      "tost_pvalues": [
+        0.00038562738692961914,
+        0.00971184305056501
+      ],
+      "two_sided_ci95_percent": [
+        -0.920181075300395,
+        2.5564629014802236
+      ],
+      "upper95_percent": 2.22677006156786
+    },
+    {
+      "equivalence": "equivalent",
+      "estimate_percent": 0.8114482373616144,
+      "incomplete_blocks": 0,
+      "metric": "total_seconds",
+      "n": 10,
+      "profile": "default",
+      "route": "gr4j",
+      "tost_pvalues": [
+        0.0003580180655103475,
+        0.009025520542734634
+      ],
+      "two_sided_ci95_percent": [
+        -0.905032108878638,
+        2.527928583601867
+      ],
+      "upper95_percent": 2.2023782633589866
+    },
+    {
+      "equivalence": "equivalent",
+      "estimate_percent": 0.24170277874673238,
+      "incomplete_blocks": 0,
+      "metric": "phase_seconds",
+      "n": 10,
+      "profile": "default",
+      "route": "lammps",
+      "tost_pvalues": [
+        0.0007746275367945836,
+        0.0020909923719235187
+      ],
+      "two_sided_ci95_percent": [
+        -1.397956249689643,
+        1.8813618071831075
+      ],
+      "upper95_percent": 1.570381537024
+    },
+    {
+      "equivalence": "equivalent",
+      "estimate_percent": 0.24346598303265515,
+      "incomplete_blocks": 0,
+      "metric": "total_seconds",
+      "n": 10,
+      "profile": "default",
+      "route": "lammps",
+      "tost_pvalues": [
+        0.0008291275776590699,
+        0.0022390667745984527
+      ],
+      "two_sided_ci95_percent": [
+        -1.4145294249214437,
+        1.901461390986754
+      ],
+      "upper95_percent": 1.5870034146965128
+    },
+    {
+      "equivalence": "inconclusive",
+      "estimate_percent": 2.5733806978736036,
+      "incomplete_blocks": 0,
+      "metric": "phase_seconds",
+      "n": 10,
+      "profile": "default",
+      "route": "noaa",
+      "tost_pvalues": [
+        4.76230776826374e-06,
+        0.2568810246604044
+      ],
+      "two_sided_ci95_percent": [
+        1.1536332571476313,
+        3.993128138599576
+      ],
+      "upper95_percent": 3.723856640673752
+    },
+    {
+      "equivalence": "inconclusive",
+      "estimate_percent": 2.698420607425911,
+      "incomplete_blocks": 0,
+      "metric": "total_seconds",
+      "n": 10,
+      "profile": "default",
+      "route": "noaa",
+      "tost_pvalues": [
+        4.687791101402073e-06,
+        0.3244626993128017
+      ],
+      "two_sided_ci95_percent": [
+        1.2496229491419386,
+        4.147218265709883
+      ],
+      "upper95_percent": 3.8724370585410446
+    }
+  ],
+  "fingerprint": "ddb6278bc264b737c458d6134daf823ab006b3af3411f07810693d15e45fba7f",
+  "first_unstarted_slot": "arm-b208-gr4j-cmp-03-1",
+  "off_off": [
+    {
+      "block_deltas_percent": [
+        2.039665644618238,
+        3.9062036367384034,
+        -0.24375350944358365,
+        0.38109659822695985,
+        0.16141648715269907,
+        0.22775837992686787
+      ],
+      "complete_blocks": 6,
+      "metric": "phase_seconds",
+      "route": "gr4j"
+    },
+    {
+      "block_deltas_percent": [
+        2.0599920763889834,
+        3.8893881358862847,
+        -0.17127080085833635,
+        0.23431662566923972,
+        0.28235983797493813,
+        0.1922252538215874
+      ],
+      "complete_blocks": 6,
+      "metric": "total_seconds",
+      "route": "gr4j"
+    },
+    {
+      "block_deltas_percent": [
+        0.2148378809348761,
+        -0.2991194628934102,
+        0.4680036069369842,
+        -1.3250985889311617,
+        -2.165314456253775
+      ],
+      "complete_blocks": 5,
+      "metric": "phase_seconds",
+      "route": "lammps"
+    },
+    {
+      "block_deltas_percent": [
+        -0.0004891641223969678,
+        -0.915320374656986,
+        0.7828363704850627,
+        -1.0584092383680463,
+        -1.893001622009932
+      ],
+      "complete_blocks": 5,
+      "metric": "total_seconds",
+      "route": "lammps"
+    },
+    {
+      "block_deltas_percent": [
+        2.660835482947932,
+        -2.028133765179785,
+        -1.0287910165870273,
+        0.7145485112663552,
+        -3.1439575118851426,
+        -1.1428610806232697
+      ],
+      "complete_blocks": 6,
+      "metric": "phase_seconds",
+      "route": "noaa"
+    },
+    {
+      "block_deltas_percent": [
+        2.5786341693921355,
+        -2.065371287980422,
+        -0.7982288377019142,
+        0.5978094429602732,
+        -3.0246410819949276,
+        -1.1098443055075902
+      ],
+      "complete_blocks": 6,
+      "metric": "total_seconds",
+      "route": "noaa"
+    }
+  ],
+  "resumed_fingerprint": "603a4de47126838e0e45143386320b43e2cfcf49cc9e3cbc04dcef09ae7e8880",
+  "timed_arms": 192
+}

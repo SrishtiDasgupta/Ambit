@@ -1,0 +1,8 @@
+{
+  "after_layout_sha256": "37e8a7895578587ed52c637324020702e4ce0ec352d4f1a405f35be2ef472f2f",
+  "event": "Local runner exited before copying completed operator receipts. Original Ansible log retained locally.",
+  "record_sha256": "ed4a88f207989169f2d839e690d0036c4d71bd09cb5becbe494d1123e59ed8b2",
+  "recovered_job_id": "15841",
+  "recovered_slot": "arm-b208-lammps-ofo-10-4",
+  "status": "qualified"
+}

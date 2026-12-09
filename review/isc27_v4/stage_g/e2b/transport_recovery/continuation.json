@@ -1,0 +1,31 @@
+{
+  "first_unstarted": "arm-b208-noaa-ofo-10-1",
+  "fresh_layout_sha256": "58886d9640d9fab9fb6f06efc3d1236607b3b5ade52cfcbba8b04e638b95e7a1",
+  "original_sha256": "d7b49b22616e7bdda26b38b8068f76474b9c2d4e04b03c3d667b1cb011a2861f",
+  "recovered_job_id": "15829",
+  "recovered_sha256": "0d7f00160a92994fcdc42f2fb2dfcdb3def275f59589fb613a39f30e2df9044e",
+  "recovered_slot": "arm-b208-noaa-cmp-10-4",
+  "remaining_slots": [
+    "arm-b208-noaa-ofo-10-1",
+    "arm-b208-noaa-ofo-10-2",
+    "arm-b208-noaa-ofo-10-3",
+    "arm-b208-noaa-ofo-10-4",
+    "arm-b208-lammps-cmp-10-1",
+    "arm-b208-lammps-cmp-10-2",
+    "arm-b208-lammps-cmp-10-3",
+    "arm-b208-lammps-cmp-10-4",
+    "arm-b208-lammps-ofo-10-1",
+    "arm-b208-lammps-ofo-10-2",
+    "arm-b208-lammps-ofo-10-3",
+    "arm-b208-lammps-ofo-10-4",
+    "arm-b208-gr4j-cmp-10-1",
+    "arm-b208-gr4j-cmp-10-2",
+    "arm-b208-gr4j-cmp-10-3",
+    "arm-b208-gr4j-cmp-10-4",
+    "arm-b208-gr4j-ofo-10-1",
+    "arm-b208-gr4j-ofo-10-2",
+    "arm-b208-gr4j-ofo-10-3",
+    "arm-b208-gr4j-ofo-10-4"
+  ],
+  "status": "qualified"
+}
