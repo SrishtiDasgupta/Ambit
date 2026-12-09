@@ -1,0 +1,2414 @@
+{
+  "rows": [
+    {
+      "job": "15547",
+      "run_id": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01",
+      "views": [
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V1",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "declared",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V2",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V3",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "j1_j2_submission": {
+            "call_id": "ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/submission",
+            "dispatch_boot_ns": 1613687502014243,
+            "exec_boot_ns": 1613687604800890,
+            "exec_evidence": {
+              "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "record": 2,
+              "source_sha256": "3d4e57ee1091fa1904a6a0b54ae8292b17c6c96d97e4857fa6fc9fb0fea92095"
+            },
+            "executor_pid": 655538,
+            "job": "15547",
+            "mechanism": "J1+J2",
+            "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "native_host": "white-lion-login",
+            "pid": 655541,
+            "return_boot_ns": 1613761674059591,
+            "returned_result": "15547\n",
+            "sequence": 2,
+            "verdict": "unique"
+          },
+          "units": [
+            {
+              "day": "2023-05-01",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-node1.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 3545,
+                  "source_sha256": "b80e93a1cf63056df25b4b53c8fc0af56fbc03d1163617f8ffa5e30623e6bcbd"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node1",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 226,
+                  "source_sha256": "00cafeeb165b1e1340232f9f011ecd3a72231ee2baa54b17a27af15fed707624"
+                },
+                "producer_open_exit_boot_ns": 1613687075597371,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/view/job-inputs/oisst-avhrr-v02r01.20230501.nc"
+              },
+              "rank": 0,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15547/prepare/2023-05-01",
+              "value": true
+            },
+            {
+              "day": "2023-05-02",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-node1.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 3540,
+                  "source_sha256": "b80e93a1cf63056df25b4b53c8fc0af56fbc03d1163617f8ffa5e30623e6bcbd"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node1",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 228,
+                  "source_sha256": "00cafeeb165b1e1340232f9f011ecd3a72231ee2baa54b17a27af15fed707624"
+                },
+                "producer_open_exit_boot_ns": 1613687160552103,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/view/job-inputs/oisst-avhrr-v02r01.20230502.nc"
+              },
+              "rank": 1,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15547/prepare/2023-05-02",
+              "value": true
+            },
+            {
+              "day": "2023-05-04",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-node2.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2927,
+                  "source_sha256": "d20cf8af8ae623a66ea6878a9fa2597a168018006e49e53cb3daa53e111130f3"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node2",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 230,
+                  "source_sha256": "00cafeeb165b1e1340232f9f011ecd3a72231ee2baa54b17a27af15fed707624"
+                },
+                "producer_open_exit_boot_ns": 1613687228138364,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/view/job-inputs/oisst-avhrr-v02r01.20230504.nc"
+              },
+              "rank": 3,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15547/prepare/2023-05-04",
+              "value": true
+            },
+            {
+              "day": "2023-05-05",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-node3.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2926,
+                  "source_sha256": "f20c1d53e188c7525d5039f0797b75731ad5cfa94bb9084f636a9d321842da4b"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node3",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 232,
+                  "source_sha256": "00cafeeb165b1e1340232f9f011ecd3a72231ee2baa54b17a27af15fed707624"
+                },
+                "producer_open_exit_boot_ns": 1613687299440918,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/view/job-inputs/oisst-avhrr-v02r01.20230505.nc"
+              },
+              "rank": 4,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15547/prepare/2023-05-05",
+              "value": true
+            },
+            {
+              "day": "2023-05-06",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-node3.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2920,
+                  "source_sha256": "f20c1d53e188c7525d5039f0797b75731ad5cfa94bb9084f636a9d321842da4b"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node3",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 234,
+                  "source_sha256": "00cafeeb165b1e1340232f9f011ecd3a72231ee2baa54b17a27af15fed707624"
+                },
+                "producer_open_exit_boot_ns": 1613687366492501,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/view/job-inputs/oisst-avhrr-v02r01.20230506.nc"
+              },
+              "rank": 5,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15547/prepare/2023-05-06",
+              "value": true
+            },
+            {
+              "day": "2023-05-08",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-node4.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2921,
+                  "source_sha256": "8239299c3b9978261623b6c70688444f3ee258e88b347e6ded557e240bed4baf"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node4",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-01-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 236,
+                  "source_sha256": "00cafeeb165b1e1340232f9f011ecd3a72231ee2baa54b17a27af15fed707624"
+                },
+                "producer_open_exit_boot_ns": 1613687433433644,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-01/s1-01/view/job-inputs/oisst-avhrr-v02r01.20230508.nc"
+              },
+              "rank": 7,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-01/s1-01/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15547/prepare/2023-05-08",
+              "value": true
+            }
+          ],
+          "view": "V4",
+          "view_neutral": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "workflow_order": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "view": "AMBIT",
+          "view_neutral": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "workflow_order": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "job": "15548",
+      "run_id": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02",
+      "views": [
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V1",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "declared",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V2",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V3",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "j1_j2_submission": {
+            "call_id": "ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02/submission",
+            "dispatch_boot_ns": 1613856641914687,
+            "exec_boot_ns": 1613856749860622,
+            "exec_evidence": {
+              "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "record": 2,
+              "source_sha256": "f070a81a6dd0dd1fdc022ee25fb0d31b005e10c4bfdf98d63bbdbfa0c5d1b00a"
+            },
+            "executor_pid": 656302,
+            "job": "15548",
+            "mechanism": "J1+J2",
+            "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "native_host": "white-lion-login",
+            "pid": 656304,
+            "return_boot_ns": 1613898807918161,
+            "returned_result": "15548\n",
+            "sequence": 2,
+            "verdict": "unique"
+          },
+          "units": [
+            {
+              "day": "2023-05-01",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-node1.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 3221,
+                  "source_sha256": "1ed4774bd8c1f4002d3217d7849921303f72b357a56d61ea750c3f75eb65a3e2"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node1",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 226,
+                  "source_sha256": "f2d96da1886b1d13741c534f5d59ec11ef3fc1f68ddfb89486090b64d48520ec"
+                },
+                "producer_open_exit_boot_ns": 1613856184131416,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02/view/job-inputs/oisst-avhrr-v02r01.20230501.nc"
+              },
+              "rank": 0,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15548/prepare/2023-05-01",
+              "value": true
+            },
+            {
+              "day": "2023-05-02",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-node1.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 3226,
+                  "source_sha256": "1ed4774bd8c1f4002d3217d7849921303f72b357a56d61ea750c3f75eb65a3e2"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node1",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 228,
+                  "source_sha256": "f2d96da1886b1d13741c534f5d59ec11ef3fc1f68ddfb89486090b64d48520ec"
+                },
+                "producer_open_exit_boot_ns": 1613856251975301,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02/view/job-inputs/oisst-avhrr-v02r01.20230502.nc"
+              },
+              "rank": 1,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15548/prepare/2023-05-02",
+              "value": true
+            },
+            {
+              "day": "2023-05-04",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-node2.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2921,
+                  "source_sha256": "77c24c65f4d6d99fe66c8f6cb7f2ddbde5b81a9a278b05e9418b652bd84cfadd"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node2",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 230,
+                  "source_sha256": "f2d96da1886b1d13741c534f5d59ec11ef3fc1f68ddfb89486090b64d48520ec"
+                },
+                "producer_open_exit_boot_ns": 1613856317679186,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02/view/job-inputs/oisst-avhrr-v02r01.20230504.nc"
+              },
+              "rank": 3,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15548/prepare/2023-05-04",
+              "value": true
+            },
+            {
+              "day": "2023-05-05",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-node3.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2916,
+                  "source_sha256": "2ac3e938be2bd0cbd75089cdaaa3933c3a58b82a6690c7d289821bfe8c73abb6"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node3",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 232,
+                  "source_sha256": "f2d96da1886b1d13741c534f5d59ec11ef3fc1f68ddfb89486090b64d48520ec"
+                },
+                "producer_open_exit_boot_ns": 1613856388226156,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02/view/job-inputs/oisst-avhrr-v02r01.20230505.nc"
+              },
+              "rank": 4,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15548/prepare/2023-05-05",
+              "value": true
+            },
+            {
+              "day": "2023-05-06",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-node3.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2921,
+                  "source_sha256": "2ac3e938be2bd0cbd75089cdaaa3933c3a58b82a6690c7d289821bfe8c73abb6"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node3",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 234,
+                  "source_sha256": "f2d96da1886b1d13741c534f5d59ec11ef3fc1f68ddfb89486090b64d48520ec"
+                },
+                "producer_open_exit_boot_ns": 1613856482532916,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02/view/job-inputs/oisst-avhrr-v02r01.20230506.nc"
+              },
+              "rank": 5,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15548/prepare/2023-05-06",
+              "value": true
+            },
+            {
+              "day": "2023-05-08",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-node4.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2919,
+                  "source_sha256": "617092fc3730e538a8698c3dd0c55bde181d3c8aa9f75be605bffab5f8daeb5f"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node4",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-02-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 236,
+                  "source_sha256": "f2d96da1886b1d13741c534f5d59ec11ef3fc1f68ddfb89486090b64d48520ec"
+                },
+                "producer_open_exit_boot_ns": 1613856571159100,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-02/s1-02/view/job-inputs/oisst-avhrr-v02r01.20230508.nc"
+              },
+              "rank": 7,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-02/s1-02/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15548/prepare/2023-05-08",
+              "value": true
+            }
+          ],
+          "view": "V4",
+          "view_neutral": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "workflow_order": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "view": "AMBIT",
+          "view_neutral": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "workflow_order": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "job": "15549",
+      "run_id": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03",
+      "views": [
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V1",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "declared",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V2",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V3",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "j1_j2_submission": {
+            "call_id": "ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03/submission",
+            "dispatch_boot_ns": 1613994822549717,
+            "exec_boot_ns": 1613994936272230,
+            "exec_evidence": {
+              "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "record": 2,
+              "source_sha256": "ce9b14214b86d22d5e381b8ad26d022adea20b88cc39de4e2398675931d5236c"
+            },
+            "executor_pid": 657015,
+            "job": "15549",
+            "mechanism": "J1+J2",
+            "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "native_host": "white-lion-login",
+            "pid": 657016,
+            "return_boot_ns": 1614069003469664,
+            "returned_result": "15549\n",
+            "sequence": 2,
+            "verdict": "unique"
+          },
+          "units": [
+            {
+              "day": "2023-05-01",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-node1.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 3601,
+                  "source_sha256": "16ed4b132e650d83b292cd8a63a12e4c9a6aaae32260c159836187af8e75fbec"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node1",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 226,
+                  "source_sha256": "a4bcd0df7fdb52a147b57556aa075a528748cb0bb11a62ab807ae898b415b111"
+                },
+                "producer_open_exit_boot_ns": 1613994350013060,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03/view/job-inputs/oisst-avhrr-v02r01.20230501.nc"
+              },
+              "rank": 0,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15549/prepare/2023-05-01",
+              "value": true
+            },
+            {
+              "day": "2023-05-02",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-node1.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 3526,
+                  "source_sha256": "16ed4b132e650d83b292cd8a63a12e4c9a6aaae32260c159836187af8e75fbec"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node1",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 228,
+                  "source_sha256": "a4bcd0df7fdb52a147b57556aa075a528748cb0bb11a62ab807ae898b415b111"
+                },
+                "producer_open_exit_boot_ns": 1613994452117455,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03/view/job-inputs/oisst-avhrr-v02r01.20230502.nc"
+              },
+              "rank": 1,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15549/prepare/2023-05-02",
+              "value": true
+            },
+            {
+              "day": "2023-05-04",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-node2.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2928,
+                  "source_sha256": "d9ecb46b863a68e52540b33de1fd9939dcd0d0bc008180ff7ce06003e4544c02"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node2",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 230,
+                  "source_sha256": "a4bcd0df7fdb52a147b57556aa075a528748cb0bb11a62ab807ae898b415b111"
+                },
+                "producer_open_exit_boot_ns": 1613994523148985,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03/view/job-inputs/oisst-avhrr-v02r01.20230504.nc"
+              },
+              "rank": 3,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15549/prepare/2023-05-04",
+              "value": true
+            },
+            {
+              "day": "2023-05-05",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-node3.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2913,
+                  "source_sha256": "5ec14a45c3260f0cd9e369bca18227e7daab4708dee5d8b7c93247dce325bf50"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node3",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 232,
+                  "source_sha256": "a4bcd0df7fdb52a147b57556aa075a528748cb0bb11a62ab807ae898b415b111"
+                },
+                "producer_open_exit_boot_ns": 1613994612751210,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03/view/job-inputs/oisst-avhrr-v02r01.20230505.nc"
+              },
+              "rank": 4,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15549/prepare/2023-05-05",
+              "value": true
+            },
+            {
+              "day": "2023-05-06",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-node3.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2967,
+                  "source_sha256": "5ec14a45c3260f0cd9e369bca18227e7daab4708dee5d8b7c93247dce325bf50"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node3",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 234,
+                  "source_sha256": "a4bcd0df7fdb52a147b57556aa075a528748cb0bb11a62ab807ae898b415b111"
+                },
+                "producer_open_exit_boot_ns": 1613994699076732,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03/view/job-inputs/oisst-avhrr-v02r01.20230506.nc"
+              },
+              "rank": 5,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15549/prepare/2023-05-06",
+              "value": true
+            },
+            {
+              "day": "2023-05-08",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-node4.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2921,
+                  "source_sha256": "716fe77af78f06cf8585c0c74f866c2ff4b8483947a71866090942d7c10e602b"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node4",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-03-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 236,
+                  "source_sha256": "a4bcd0df7fdb52a147b57556aa075a528748cb0bb11a62ab807ae898b415b111"
+                },
+                "producer_open_exit_boot_ns": 1613994760242455,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-03/s1-03/view/job-inputs/oisst-avhrr-v02r01.20230508.nc"
+              },
+              "rank": 7,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-03/s1-03/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15549/prepare/2023-05-08",
+              "value": true
+            }
+          ],
+          "view": "V4",
+          "view_neutral": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "workflow_order": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "view": "AMBIT",
+          "view_neutral": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "workflow_order": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "job": "15550",
+      "run_id": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04",
+      "views": [
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V1",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "declared",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V2",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V3",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "j1_j2_submission": {
+            "call_id": "ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04/submission",
+            "dispatch_boot_ns": 1614160701989949,
+            "exec_boot_ns": 1614160820249136,
+            "exec_evidence": {
+              "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "record": 2,
+              "source_sha256": "e893b612f577b9ee5e93dfe527b4700f40e32a6c56e21497addb0e92b36ae087"
+            },
+            "executor_pid": 657763,
+            "job": "15550",
+            "mechanism": "J1+J2",
+            "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "native_host": "white-lion-login",
+            "pid": 657771,
+            "return_boot_ns": 1614234886923065,
+            "returned_result": "15550\n",
+            "sequence": 2,
+            "verdict": "unique"
+          },
+          "units": [
+            {
+              "day": "2023-05-01",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-node1.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 3537,
+                  "source_sha256": "af573225cfe64751ac0aa1187fefcf52c94148f48c8563523617455a00f256ba"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node1",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 226,
+                  "source_sha256": "4989927ed27eddcf4b9295b0bd25adc5b28cbe9d9052564fe261b79bd1d55eb5"
+                },
+                "producer_open_exit_boot_ns": 1614160292139213,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04/view/job-inputs/oisst-avhrr-v02r01.20230501.nc"
+              },
+              "rank": 0,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15550/prepare/2023-05-01",
+              "value": true
+            },
+            {
+              "day": "2023-05-02",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-node1.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 3532,
+                  "source_sha256": "af573225cfe64751ac0aa1187fefcf52c94148f48c8563523617455a00f256ba"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node1",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 228,
+                  "source_sha256": "4989927ed27eddcf4b9295b0bd25adc5b28cbe9d9052564fe261b79bd1d55eb5"
+                },
+                "producer_open_exit_boot_ns": 1614160357611398,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04/view/job-inputs/oisst-avhrr-v02r01.20230502.nc"
+              },
+              "rank": 1,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15550/prepare/2023-05-02",
+              "value": true
+            },
+            {
+              "day": "2023-05-04",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-node2.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2916,
+                  "source_sha256": "6bc0ba9ff880729c04c063c29a87796d52d896a5c8b55b2b129104bef8205210"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node2",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 230,
+                  "source_sha256": "4989927ed27eddcf4b9295b0bd25adc5b28cbe9d9052564fe261b79bd1d55eb5"
+                },
+                "producer_open_exit_boot_ns": 1614160424201758,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04/view/job-inputs/oisst-avhrr-v02r01.20230504.nc"
+              },
+              "rank": 3,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15550/prepare/2023-05-04",
+              "value": true
+            },
+            {
+              "day": "2023-05-05",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-node3.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2924,
+                  "source_sha256": "fb6193dd65f00590f1097cdea25d9b4693624ae68210deb8a5ade3f035b8d471"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node3",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 232,
+                  "source_sha256": "4989927ed27eddcf4b9295b0bd25adc5b28cbe9d9052564fe261b79bd1d55eb5"
+                },
+                "producer_open_exit_boot_ns": 1614160487954088,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04/view/job-inputs/oisst-avhrr-v02r01.20230505.nc"
+              },
+              "rank": 4,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15550/prepare/2023-05-05",
+              "value": true
+            },
+            {
+              "day": "2023-05-06",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-node3.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2920,
+                  "source_sha256": "fb6193dd65f00590f1097cdea25d9b4693624ae68210deb8a5ade3f035b8d471"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node3",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 234,
+                  "source_sha256": "4989927ed27eddcf4b9295b0bd25adc5b28cbe9d9052564fe261b79bd1d55eb5"
+                },
+                "producer_open_exit_boot_ns": 1614160563370252,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04/view/job-inputs/oisst-avhrr-v02r01.20230506.nc"
+              },
+              "rank": 5,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15550/prepare/2023-05-06",
+              "value": true
+            },
+            {
+              "day": "2023-05-08",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-node4.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2927,
+                  "source_sha256": "32a494939cb4525a1ef2d51e25e3b426218407f5d13d2f52566f16f9d0a19f0a"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node4",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-04-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 236,
+                  "source_sha256": "4989927ed27eddcf4b9295b0bd25adc5b28cbe9d9052564fe261b79bd1d55eb5"
+                },
+                "producer_open_exit_boot_ns": 1614160634346088,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-04/s1-04/view/job-inputs/oisst-avhrr-v02r01.20230508.nc"
+              },
+              "rank": 7,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-04/s1-04/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15550/prepare/2023-05-08",
+              "value": true
+            }
+          ],
+          "view": "V4",
+          "view_neutral": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "workflow_order": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "view": "AMBIT",
+          "view_neutral": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "workflow_order": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "job": "15551",
+      "run_id": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05",
+      "views": [
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V1",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "declared",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V2",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "view": "V3",
+          "view_neutral": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "workflow_order": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "unknown",
+            "score": "unknown",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "j1_j2_submission": {
+            "call_id": "ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05/submission",
+            "dispatch_boot_ns": 1614332170997622,
+            "exec_boot_ns": 1614332276633239,
+            "exec_evidence": {
+              "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-login.tar.gz",
+              "member": "replay/success/events.jsonl",
+              "record": 2,
+              "source_sha256": "b65609ae0a68aeaa88f73e89596d21ad8a54dae71f9b30aa192e458015c11d46"
+            },
+            "executor_pid": 658530,
+            "job": "15551",
+            "mechanism": "J1+J2",
+            "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+            "native_host": "white-lion-login",
+            "pid": 658540,
+            "return_boot_ns": 1614406341936709,
+            "returned_result": "15551\n",
+            "sequence": 2,
+            "verdict": "unique"
+          },
+          "units": [
+            {
+              "day": "2023-05-01",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-node1.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 3541,
+                  "source_sha256": "4ef0e172ebd3368aeef88aa731d1b51e4cc66de556a04a9f58a0047f9f54be31"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node1",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 226,
+                  "source_sha256": "c56802fa5587e97605bf995b9be24943257a1f706bfc3ed847d11e341213fb75"
+                },
+                "producer_open_exit_boot_ns": 1614331717871233,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05/view/job-inputs/oisst-avhrr-v02r01.20230501.nc"
+              },
+              "rank": 0,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15551/prepare/2023-05-01",
+              "value": true
+            },
+            {
+              "day": "2023-05-02",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-node1.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 3536,
+                  "source_sha256": "4ef0e172ebd3368aeef88aa731d1b51e4cc66de556a04a9f58a0047f9f54be31"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node1",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 228,
+                  "source_sha256": "c56802fa5587e97605bf995b9be24943257a1f706bfc3ed847d11e341213fb75"
+                },
+                "producer_open_exit_boot_ns": 1614331784461875,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05/view/job-inputs/oisst-avhrr-v02r01.20230502.nc"
+              },
+              "rank": 1,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15551/prepare/2023-05-02",
+              "value": true
+            },
+            {
+              "day": "2023-05-04",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-node2.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2929,
+                  "source_sha256": "185d32522ea9a4b597f5798950b7d06ce0b3afc02155a3721b6f5a4c23119fe0"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node2",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 230,
+                  "source_sha256": "c56802fa5587e97605bf995b9be24943257a1f706bfc3ed847d11e341213fb75"
+                },
+                "producer_open_exit_boot_ns": 1614331846536924,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05/view/job-inputs/oisst-avhrr-v02r01.20230504.nc"
+              },
+              "rank": 3,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15551/prepare/2023-05-04",
+              "value": true
+            },
+            {
+              "day": "2023-05-05",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-node3.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2922,
+                  "source_sha256": "7d9c046496fffad37a962c87b628277c25092bd23873f1ade675fa9e6469db60"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node3",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 232,
+                  "source_sha256": "c56802fa5587e97605bf995b9be24943257a1f706bfc3ed847d11e341213fb75"
+                },
+                "producer_open_exit_boot_ns": 1614331908160739,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05/view/job-inputs/oisst-avhrr-v02r01.20230505.nc"
+              },
+              "rank": 4,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15551/prepare/2023-05-05",
+              "value": true
+            },
+            {
+              "day": "2023-05-06",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-node3.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2926,
+                  "source_sha256": "7d9c046496fffad37a962c87b628277c25092bd23873f1ade675fa9e6469db60"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node3",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 234,
+                  "source_sha256": "c56802fa5587e97605bf995b9be24943257a1f706bfc3ed847d11e341213fb75"
+                },
+                "producer_open_exit_boot_ns": 1614331998085285,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05/view/job-inputs/oisst-avhrr-v02r01.20230506.nc"
+              },
+              "rank": 5,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15551/prepare/2023-05-06",
+              "value": true
+            },
+            {
+              "day": "2023-05-08",
+              "evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-node4.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 2929,
+                  "source_sha256": "d292277ff126645ff23b6ac40754c5a4042ee2a15caaecfbd179973aae7f2def"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                }
+              ],
+              "expected": true,
+              "host": "white-lion-node4",
+              "label": "resolved",
+              "order_witness": {
+                "boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+                "producer": {
+                  "file": "temp/isc-scope/contain/s1-s1-05-replay-white-lion-login.tar.gz",
+                  "member": "replay/filesystem/filesystem.raw",
+                  "record": 236,
+                  "source_sha256": "c56802fa5587e97605bf995b9be24943257a1f706bfc3ed847d11e341213fb75"
+                },
+                "producer_open_exit_boot_ns": 1614332081844635,
+                "translated_path": "/nfshome/user_srishti/ambit-worker-profiles-isc-s1-scoped-s1-05/s1-05/view/job-inputs/oisst-avhrr-v02r01.20230508.nc"
+              },
+              "rank": 7,
+              "score": "correct",
+              "truth_evidence": [
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/preparation/inputs"
+                },
+                {
+                  "file": "temp/isc-scope/contain/s1-ordinary/s1-05/s1-05/result.json",
+                  "pointer": "/scientific_verdict"
+                }
+              ],
+              "unit": "15551/prepare/2023-05-08",
+              "value": true
+            }
+          ],
+          "view": "V4",
+          "view_neutral": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "workflow_order": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        {
+          "e1_only": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "view": "AMBIT",
+          "view_neutral": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          "workflow_order": {
+            "label": "resolved",
+            "score": "correct",
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

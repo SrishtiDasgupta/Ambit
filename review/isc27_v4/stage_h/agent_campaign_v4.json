@@ -3,9 +3,14 @@
   "analysis_protocol": {
     "attribution_model": "q2_order/attribution_model.md",
     "q2_order": {
-      "controller_produced": "Successful producing open returns before the unique E1-bound sbatch exec on the same host and boot; the observed consumer belongs to that job.",
+      "controller_produced": "Successful producing open returns before the witnessed submission on the same host and boot. An identifier witnessed in the view links that submission to the job whose operation consumed the object.",
+      "submission_links": {
+        "AMBIT": "E1",
+        "V1": "Declared only when the declaration contains the witnessed job link and checkable same-host, same-boot order.",
+        "V4": "J1 returned job ID plus the unique V3 sbatch exec within the call's J2 window and executor lineage."
+      },
       "missing_chain": "unknown within the eligible view",
-      "worker_produced": "Scheduler evidence places the producing job's completion before the consumer's E1-bound submission."
+      "worker_produced": "Scheduler evidence places the producing job's completion before the consumer submission linked by a witnessed identifier."
     }
   },
   "agent_observation": {
