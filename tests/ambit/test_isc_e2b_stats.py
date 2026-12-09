@@ -1,5 +1,6 @@
 import pytest
 
+from src.ambit.isc_e2b_publish import noaa_host_blocks
 from src.ambit.isc_e2b_stats import band_label, block_deltas, calibrate, inference
 
 
@@ -24,3 +25,19 @@ def test_band_thresholds_exclude_on_arms_and_keep_unavailable() -> None:
     assert band_label(300, thresholds) == "fast"
     assert band_label(400, thresholds) == "slow"
     assert band_label(None, thresholds) == "unavailable"
+
+
+def test_noaa_host_block_uses_slowest_rank_and_requires_same_rank_placement():
+    slots = ["a1", "b1", "b2", "a2"]
+    timings = {
+        slot: {"ranks": [{"rank": 0, "host": "node1", "body_ns": 70},
+                         {"rank": 1, "host": "node1", "body_ns": ns}]}
+        for slot, ns in zip(slots, (100, 110, 132, 120))
+    }
+    block = dict(route="noaa", kind="comparison", block=1, slots=slots, incomplete=[])
+    row, = noaa_host_blocks([block], timings)
+    assert row["host_body_ns"] == [100, 110, 132, 120]
+    assert abs(row["mean_percent"] - 10) < 1e-10
+    timings["b1"]["ranks"][0]["rank"] = 2
+    row, = noaa_host_blocks([block], timings)
+    assert "mean_percent" not in row

@@ -11,6 +11,30 @@
       "result": "infrastructure-failure-before-scientific-step",
       "scientific_step_present": false,
       "slot": "arm-b208-lammps-ofo-03-4"
+    },
+    {
+      "attempt": 1,
+      "disposition": "score the original execution",
+      "failure_point": "local transport after submission",
+      "host": "white-lion-login",
+      "job_id": "15829",
+      "record_sha256": "0d7f00160a92994fcdc42f2fb2dfcdb3def275f59589fb613a39f30e2df9044e",
+      "recovery": "transport_recovery/continuation.json",
+      "result": "same execution, receipts recovered",
+      "scientific_step_present": true,
+      "slot": "arm-b208-noaa-cmp-10-4"
+    },
+    {
+      "attempt": 1,
+      "disposition": "score the original execution",
+      "failure_point": "local transport after submission",
+      "host": "white-lion-login",
+      "job_id": "15841",
+      "record_sha256": "ed4a88f207989169f2d839e690d0036c4d71bd09cb5becbe494d1123e59ed8b2",
+      "recovery": "transport_recovery/lammpsofo-continuation.json",
+      "result": "same execution, receipts recovered",
+      "scientific_step_present": true,
+      "slot": "arm-b208-lammps-ofo-10-4"
     }
   ]
 }

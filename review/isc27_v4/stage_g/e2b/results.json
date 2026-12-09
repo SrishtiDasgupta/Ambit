@@ -2,23 +2,6 @@
   "bands": [
     {
       "host": "white-lion-login",
-      "mode": "default",
-      "route": "gr4j",
-      "transitions": {
-        "slow \u2192 slow": 20
-      }
-    },
-    {
-      "host": "white-lion-node1",
-      "mode": "default",
-      "route": "gr4j",
-      "transitions": {
-        "slow \u2192 fast": 14,
-        "slow \u2192 slow": 6
-      }
-    },
-    {
-      "host": "white-lion-login",
       "mode": "off",
       "route": "gr4j",
       "transitions": {
@@ -40,51 +23,6 @@
         "fast \u2192 fast": 39,
         "intermediate \u2192 fast": 2,
         "slow \u2192 fast": 3
-      }
-    },
-    {
-      "host": "white-lion-login",
-      "mode": "default",
-      "route": "lammps",
-      "transitions": {
-        "slow \u2192 slow": 20
-      }
-    },
-    {
-      "host": "white-lion-node1",
-      "mode": "default",
-      "route": "lammps",
-      "transitions": {
-        "slow \u2192 fast": 14,
-        "slow \u2192 slow": 6
-      }
-    },
-    {
-      "host": "white-lion-node2",
-      "mode": "default",
-      "route": "lammps",
-      "transitions": {
-        "slow \u2192 fast": 5,
-        "slow \u2192 slow": 15
-      }
-    },
-    {
-      "host": "white-lion-node4",
-      "mode": "default",
-      "route": "lammps",
-      "transitions": {
-        "slow \u2192 fast": 5,
-        "slow \u2192 slow": 15
-      }
-    },
-    {
-      "host": "white-lion-node5",
-      "mode": "default",
-      "route": "lammps",
-      "transitions": {
-        "fast \u2192 slow": 1,
-        "slow \u2192 fast": 4,
-        "slow \u2192 slow": 15
       }
     },
     {
@@ -147,49 +85,6 @@
     },
     {
       "host": "white-lion-login",
-      "mode": "default",
-      "route": "noaa",
-      "transitions": {
-        "slow \u2192 slow": 20
-      }
-    },
-    {
-      "host": "white-lion-node1",
-      "mode": "default",
-      "route": "noaa",
-      "transitions": {
-        "slow \u2192 fast": 1,
-        "slow \u2192 slow": 19
-      }
-    },
-    {
-      "host": "white-lion-node2",
-      "mode": "default",
-      "route": "noaa",
-      "transitions": {
-        "slow \u2192 fast": 2,
-        "slow \u2192 slow": 18
-      }
-    },
-    {
-      "host": "white-lion-node3",
-      "mode": "default",
-      "route": "noaa",
-      "transitions": {
-        "slow \u2192 fast": 1,
-        "slow \u2192 slow": 19
-      }
-    },
-    {
-      "host": "white-lion-node4",
-      "mode": "default",
-      "route": "noaa",
-      "transitions": {
-        "slow \u2192 slow": 20
-      }
-    },
-    {
-      "host": "white-lion-login",
       "mode": "off",
       "route": "noaa",
       "transitions": {
@@ -231,6 +126,163 @@
         "fast \u2192 fast": 31,
         "fast \u2192 slow": 4,
         "intermediate \u2192 fast": 5,
+        "slow \u2192 fast": 4
+      }
+    },
+    {
+      "host": "white-lion-node4",
+      "mode": "off",
+      "route": "noaa",
+      "transitions": {
+        "fast \u2192 fast": 36,
+        "fast \u2192 intermediate": 4,
+        "fast \u2192 slow": 1,
+        "intermediate \u2192 fast": 2,
+        "slow \u2192 fast": 1
+      }
+    }
+  ],
+  "bands_added_after_start": [
+    {
+      "host": "white-lion-login",
+      "mode": "off",
+      "route": "gr4j",
+      "transitions": {
+        "fast \u2192 fast": 27,
+        "fast \u2192 intermediate": 2,
+        "fast \u2192 slow": 5,
+        "intermediate \u2192 fast": 1,
+        "intermediate \u2192 intermediate": 1,
+        "intermediate \u2192 slow": 1,
+        "slow \u2192 fast": 6,
+        "slow \u2192 slow": 1
+      }
+    },
+    {
+      "host": "white-lion-node1",
+      "mode": "off",
+      "route": "gr4j",
+      "transitions": {
+        "fast \u2192 fast": 4,
+        "fast \u2192 fast (below center \u2212 4 scales)": 35,
+        "intermediate \u2192 fast (below center \u2212 4 scales)": 2,
+        "slow \u2192 fast (below center \u2212 4 scales)": 3
+      }
+    },
+    {
+      "host": "white-lion-login",
+      "mode": "off",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 fast": 31,
+        "fast \u2192 fast (below center \u2212 4 scales)": 1,
+        "fast \u2192 intermediate": 2,
+        "fast \u2192 slow": 3,
+        "intermediate \u2192 fast": 1,
+        "slow \u2192 fast": 3,
+        "slow \u2192 intermediate": 1,
+        "slow \u2192 slow": 1,
+        "unavailable \u2192 unavailable": 1
+      }
+    },
+    {
+      "host": "white-lion-node1",
+      "mode": "off",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 fast": 10,
+        "fast \u2192 fast (below center \u2212 4 scales)": 26,
+        "fast \u2192 intermediate": 1,
+        "intermediate \u2192 fast (below center \u2212 4 scales)": 3,
+        "slow \u2192 fast": 1,
+        "slow \u2192 fast (below center \u2212 4 scales)": 2
+      }
+    },
+    {
+      "host": "white-lion-node2",
+      "mode": "off",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 fast": 18,
+        "fast \u2192 fast (below center \u2212 4 scales)": 19,
+        "fast \u2192 slow": 3,
+        "intermediate \u2192 fast": 2,
+        "slow \u2192 fast": 1
+      }
+    },
+    {
+      "host": "white-lion-node4",
+      "mode": "off",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 fast": 22,
+        "fast \u2192 fast (below center \u2212 4 scales)": 13,
+        "fast \u2192 intermediate": 3,
+        "intermediate \u2192 fast": 1,
+        "intermediate \u2192 fast (below center \u2212 4 scales)": 4
+      }
+    },
+    {
+      "host": "white-lion-node5",
+      "mode": "off",
+      "route": "lammps",
+      "transitions": {
+        "fast \u2192 fast": 19,
+        "fast \u2192 fast (below center \u2212 4 scales)": 13,
+        "fast \u2192 intermediate": 1,
+        "fast \u2192 slow": 4,
+        "slow \u2192 fast": 4,
+        "slow \u2192 fast (below center \u2212 4 scales)": 2
+      }
+    },
+    {
+      "host": "white-lion-login",
+      "mode": "off",
+      "route": "noaa",
+      "transitions": {
+        "fast \u2192 fast": 35,
+        "fast \u2192 intermediate": 1,
+        "fast \u2192 slow": 5,
+        "intermediate \u2192 fast": 1,
+        "intermediate \u2192 intermediate": 1,
+        "slow \u2192 fast": 1
+      }
+    },
+    {
+      "host": "white-lion-node1",
+      "mode": "off",
+      "route": "noaa",
+      "transitions": {
+        "fast \u2192 fast": 29,
+        "fast \u2192 fast (below center \u2212 4 scales)": 9,
+        "fast \u2192 slow": 3,
+        "slow \u2192 fast": 2,
+        "slow \u2192 fast (below center \u2212 4 scales)": 1
+      }
+    },
+    {
+      "host": "white-lion-node2",
+      "mode": "off",
+      "route": "noaa",
+      "transitions": {
+        "fast \u2192 fast": 31,
+        "fast \u2192 fast (below center \u2212 4 scales)": 4,
+        "fast \u2192 intermediate": 3,
+        "fast \u2192 slow": 2,
+        "intermediate \u2192 fast": 1,
+        "slow \u2192 fast": 3
+      }
+    },
+    {
+      "host": "white-lion-node3",
+      "mode": "off",
+      "route": "noaa",
+      "transitions": {
+        "fast \u2192 fast": 25,
+        "fast \u2192 fast (below center \u2212 4 scales)": 6,
+        "fast \u2192 slow": 4,
+        "intermediate \u2192 fast": 4,
+        "intermediate \u2192 fast (below center \u2212 4 scales)": 1,
         "slow \u2192 fast": 4
       }
     },
