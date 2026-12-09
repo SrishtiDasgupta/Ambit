@@ -1,0 +1,880 @@
+{
+  "e2b_worker_baseline_sha256": "603a4de47126838e0e45143386320b43e2cfcf49cc9e3cbc04dcef09ae7e8880",
+  "f2_release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
+  "hosts": {
+    "white-lion-login": {
+      "automatic_updates": {
+        "apt-daily-upgrade.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily-upgrade.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "apt-daily.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "unattended-upgrades.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        }
+      },
+      "bpf_maps": null,
+      "bpf_program_types": null,
+      "btf_sha256": "36e118be1ee6c3ed13d4813d2e170252fb19d4120cf3940ada382bfe2e38d70c",
+      "free_bytes": 1740513280,
+      "kernel": "5.15.0-203-generic",
+      "matching_f2_directory_examples": [
+        "/opt/ambit/slurm-observer/03e08739389b13601bcc36a169d33ece9a48b415607e1dcab565f9c067de0e00",
+        "/opt/ambit/slurm-observer/04bebf92cb09973e13502ae00b609b02acbe78398ed808903fcfbbe60a3bd7c3"
+      ],
+      "nova_host_id_status": "live query not reached",
+      "nova_server_id": "80e48294-be51-47b9-ac3f-b170b48e39c5",
+      "package_differences": null,
+      "prolog_flags": [
+        "PrologFlags=Contain"
+      ],
+      "prototype_processes": [],
+      "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+      "vcpus": 16,
+      "verified_f2_release_directories": 93
+    },
+    "white-lion-node1": {
+      "automatic_updates": {
+        "apt-daily-upgrade.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily-upgrade.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "apt-daily.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "unattended-upgrades.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        }
+      },
+      "bpf_maps": 0,
+      "bpf_program_types": [
+        "cgroup_device",
+        "cgroup_skb"
+      ],
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "free_bytes": 4902645760,
+      "kernel": "5.15.0-208-generic",
+      "matching_f2_directory_examples": [
+        "/opt/ambit/slurm-observer/00bd3aa4ed51af377987ee474d82ee0459598d336e370dbfbbb0416b2a662a6e",
+        "/opt/ambit/slurm-observer/021a8edfa8cf2c08a2985b5f3f66054a17bbbddbbcbeefe63d11b39beb3d83b1"
+      ],
+      "nova_host_id_status": "live query not reached",
+      "nova_server_id": "c95a81b9-8b3f-48a3-a2bd-9f01278cb0cb",
+      "package_differences": null,
+      "prolog_flags": [
+        "PrologFlags=Contain"
+      ],
+      "prototype_processes": [],
+      "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+      "vcpus": 8,
+      "verified_f2_release_directories": 80
+    },
+    "white-lion-node2": {
+      "automatic_updates": {
+        "apt-daily-upgrade.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily-upgrade.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "apt-daily.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "unattended-upgrades.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        }
+      },
+      "bpf_maps": 0,
+      "bpf_program_types": [
+        "cgroup_device",
+        "cgroup_skb"
+      ],
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "free_bytes": 5366005760,
+      "kernel": "5.15.0-208-generic",
+      "matching_f2_directory_examples": [
+        "/opt/ambit/slurm-observer/000b448b599b179e3510c5a03dfcd3be61b0b35d4ee8849c75081b4cec632412",
+        "/opt/ambit/slurm-observer/0377b6d027d6f755ac7c393623e115dccf8d517e38ac8751bdd8092b50c8dfb0"
+      ],
+      "nova_host_id_status": "live query not reached",
+      "nova_server_id": "8bab7641-35db-457b-bb4f-102f406a761a",
+      "package_differences": null,
+      "prolog_flags": [
+        "PrologFlags=Contain"
+      ],
+      "prototype_processes": [],
+      "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+      "vcpus": 8,
+      "verified_f2_release_directories": 76
+    },
+    "white-lion-node3": {
+      "automatic_updates": {
+        "apt-daily-upgrade.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily-upgrade.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "apt-daily.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "unattended-upgrades.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        }
+      },
+      "bpf_maps": 0,
+      "bpf_program_types": [
+        "cgroup_device",
+        "cgroup_skb"
+      ],
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "free_bytes": 2729594880,
+      "kernel": "5.15.0-208-generic",
+      "matching_f2_directory_examples": [
+        "/opt/ambit/slurm-observer/046cd4cf58a1edbc511281ca270c063756996053e4140f385e5fa9f170cab478",
+        "/opt/ambit/slurm-observer/0864aae58021023f2ba4d2a881206e94950b9be37e516b422f9318eb4b63d32a"
+      ],
+      "nova_host_id_status": "live query not reached",
+      "nova_server_id": "689e84a3-5a47-4371-b419-40effc94fe0d",
+      "package_differences": null,
+      "prolog_flags": [
+        "PrologFlags=Contain"
+      ],
+      "prototype_processes": [],
+      "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+      "vcpus": 8,
+      "verified_f2_release_directories": 37
+    },
+    "white-lion-node4": {
+      "automatic_updates": {
+        "apt-daily-upgrade.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily-upgrade.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "apt-daily.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "unattended-upgrades.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        }
+      },
+      "bpf_maps": 0,
+      "bpf_program_types": [
+        "cgroup_device",
+        "cgroup_skb"
+      ],
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "free_bytes": 4447617024,
+      "kernel": "5.15.0-208-generic",
+      "matching_f2_directory_examples": [
+        "/opt/ambit/slurm-observer/009f9d1bdfb620ddf140a6d9e77e8487c984484a3c90c6760eb6a0fdde53ff1e",
+        "/opt/ambit/slurm-observer/04f8a341d3447bee33042498aa83a6302bdfc08b37528e485bdb7b0197c26117"
+      ],
+      "nova_host_id_status": "live query not reached",
+      "nova_server_id": "6531fab4-0155-4741-b3d4-0f04d99c9374",
+      "package_differences": null,
+      "prolog_flags": [
+        "PrologFlags=Contain"
+      ],
+      "prototype_processes": [],
+      "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+      "vcpus": 8,
+      "verified_f2_release_directories": 58
+    },
+    "white-lion-node5": {
+      "automatic_updates": {
+        "apt-daily-upgrade.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily-upgrade.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "apt-daily.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "unattended-upgrades.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        }
+      },
+      "bpf_maps": 0,
+      "bpf_program_types": [
+        "cgroup_device",
+        "cgroup_skb"
+      ],
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "free_bytes": 3897253888,
+      "kernel": "5.15.0-208-generic",
+      "matching_f2_directory_examples": [
+        "/opt/ambit/slurm-observer/01bc917b0bac3882dd569984b1a3b6a911b748c413c1a1d6bc2c0bbb0a30bfa4",
+        "/opt/ambit/slurm-observer/0be382c682a997ba78baed097e76d6343401985359cc3cc58e3dc705a48a83c3"
+      ],
+      "nova_host_id_status": "live query not reached",
+      "nova_server_id": "57f62336-cf02-4bec-af48-a2f2f2b26609",
+      "package_differences": {},
+      "prolog_flags": [
+        "PrologFlags=Contain"
+      ],
+      "prototype_processes": [],
+      "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+      "vcpus": 8,
+      "verified_f2_release_directories": 21
+    },
+    "white-lion-node6": {
+      "automatic_updates": {
+        "apt-daily-upgrade.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily-upgrade.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "apt-daily.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "unattended-upgrades.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        }
+      },
+      "bpf_maps": 0,
+      "bpf_program_types": [
+        "cgroup_device",
+        "cgroup_skb"
+      ],
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "free_bytes": 3233439744,
+      "kernel": "5.15.0-208-generic",
+      "matching_f2_directory_examples": [],
+      "nova_host_id_status": "live query not reached",
+      "nova_server_id": "ac928993-cdc0-4036-b08d-ed3d2ee9b010",
+      "package_differences": {
+        "dbus": {
+          "current": "1.12.20-2ubuntu4.2",
+          "node5_baseline": "1.12.20-2ubuntu4.1"
+        },
+        "dbus-user-session": {
+          "current": "1.12.20-2ubuntu4.2",
+          "node5_baseline": "1.12.20-2ubuntu4.1"
+        },
+        "libdbi-perl:amd64": {
+          "current": "1.643-3ubuntu0.6",
+          "node5_baseline": "1.643-3ubuntu0.5"
+        },
+        "libdbus-1-3:amd64": {
+          "current": "1.12.20-2ubuntu4.2",
+          "node5_baseline": "1.12.20-2ubuntu4.1"
+        },
+        "libexpat1-dev:amd64": {
+          "current": "2.4.7-1ubuntu0.13",
+          "node5_baseline": "2.4.7-1ubuntu0.11"
+        },
+        "libexpat1:amd64": {
+          "current": "2.4.7-1ubuntu0.13",
+          "node5_baseline": "2.4.7-1ubuntu0.11"
+        },
+        "libicu70:amd64": {
+          "current": "70.1-2ubuntu1.2",
+          "node5_baseline": "70.1-2ubuntu1.1"
+        },
+        "libmysqlclient21:amd64": {
+          "current": "8.0.46-0ubuntu0.22.04.6",
+          "node5_baseline": "8.0.46-0ubuntu0.22.04.5"
+        },
+        "libncurses-dev:amd64": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "libncurses6:amd64": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "libncursesw6:amd64": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "libopeniscsiusr": {
+          "current": "2.1.5-1ubuntu1.4",
+          "node5_baseline": "2.1.5-1ubuntu1.1"
+        },
+        "libopenjp2-7:amd64": {
+          "current": "2.4.0-6ubuntu0.6",
+          "node5_baseline": "2.4.0-6ubuntu0.5"
+        },
+        "libparted-fs-resize0:amd64": {
+          "current": "3.4-2ubuntu0.1",
+          "node5_baseline": "3.4-2build1"
+        },
+        "libparted2:amd64": {
+          "current": "3.4-2ubuntu0.1",
+          "node5_baseline": "3.4-2build1"
+        },
+        "libpq5:amd64": {
+          "current": "14.25-0ubuntu0.22.04.2",
+          "node5_baseline": "14.24-0ubuntu0.22.04.1"
+        },
+        "libpython3.10-dev:amd64": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "libpython3.10-minimal:amd64": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "libpython3.10-stdlib:amd64": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "libpython3.10:amd64": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "libtinfo6:amd64": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "login": {
+          "current": "1:4.8.1-2ubuntu2.3",
+          "node5_baseline": "1:4.8.1-2ubuntu2.2"
+        },
+        "ncurses-base": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "ncurses-bin": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "ncurses-term": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "open-iscsi": {
+          "current": "2.1.5-1ubuntu1.4",
+          "node5_baseline": "2.1.5-1ubuntu1.1"
+        },
+        "parted": {
+          "current": "3.4-2ubuntu0.1",
+          "node5_baseline": "3.4-2build1"
+        },
+        "passwd": {
+          "current": "1:4.8.1-2ubuntu2.3",
+          "node5_baseline": "1:4.8.1-2ubuntu2.2"
+        },
+        "python3-dnspython": {
+          "current": "2.1.0-1ubuntu1.1",
+          "node5_baseline": "2.1.0-1ubuntu1"
+        },
+        "python3.10": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "python3.10-dev": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "python3.10-minimal": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "uidmap": {
+          "current": "1:4.8.1-2ubuntu2.3",
+          "node5_baseline": "1:4.8.1-2ubuntu2.2"
+        }
+      },
+      "prolog_flags": [
+        "PrologFlags=Contain"
+      ],
+      "prototype_processes": [],
+      "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+      "vcpus": 8,
+      "verified_f2_release_directories": 0
+    },
+    "white-lion-node7": {
+      "automatic_updates": {
+        "apt-daily-upgrade.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily-upgrade.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "apt-daily.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "unattended-upgrades.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        }
+      },
+      "bpf_maps": 0,
+      "bpf_program_types": [
+        "cgroup_device",
+        "cgroup_skb"
+      ],
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "free_bytes": 2559508480,
+      "kernel": "5.15.0-208-generic",
+      "matching_f2_directory_examples": [],
+      "nova_host_id_status": "live query not reached",
+      "nova_server_id": "dd198ee5-b384-43b9-a8b0-771eb4aacd77",
+      "package_differences": {
+        "libjcat1:amd64": {
+          "current": "0.2.3-1~ubuntu0.22.04.1",
+          "node5_baseline": "0.1.9-1"
+        },
+        "linux-headers-5.15.0-194": {
+          "current": "5.15.0-194.204",
+          "node5_baseline": null
+        },
+        "linux-headers-5.15.0-194-generic": {
+          "current": "5.15.0-194.204",
+          "node5_baseline": null
+        },
+        "linux-headers-5.15.0-204": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-headers-5.15.0-204-generic": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-image-5.15.0-194-generic": {
+          "current": "5.15.0-194.204",
+          "node5_baseline": null
+        },
+        "linux-image-5.15.0-204-generic": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-modules-5.15.0-194-generic": {
+          "current": "5.15.0-194.204",
+          "node5_baseline": null
+        },
+        "linux-modules-5.15.0-204-generic": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-modules-extra-5.15.0-194-generic": {
+          "current": "5.15.0-194.204",
+          "node5_baseline": null
+        },
+        "linux-modules-extra-5.15.0-204-generic": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-tools-5.15.0-204": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-tools-5.15.0-204-generic": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        }
+      },
+      "prolog_flags": [
+        "PrologFlags=Contain"
+      ],
+      "prototype_processes": [],
+      "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+      "vcpus": 8,
+      "verified_f2_release_directories": 0
+    },
+    "white-lion-node8": {
+      "automatic_updates": {
+        "apt-daily-upgrade.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily-upgrade.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "apt-daily.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "unattended-upgrades.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        }
+      },
+      "bpf_maps": 0,
+      "bpf_program_types": [
+        "cgroup_device",
+        "cgroup_skb"
+      ],
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "free_bytes": 3417731072,
+      "kernel": "5.15.0-208-generic",
+      "matching_f2_directory_examples": [],
+      "nova_host_id_status": "live query not reached",
+      "nova_server_id": "28d2e478-005f-4597-bcda-89024ef12527",
+      "package_differences": {
+        "libjcat1:amd64": {
+          "current": "0.2.3-1~ubuntu0.22.04.1",
+          "node5_baseline": "0.1.9-1"
+        }
+      },
+      "prolog_flags": [
+        "PrologFlags=Contain"
+      ],
+      "prototype_processes": [],
+      "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+      "vcpus": 8,
+      "verified_f2_release_directories": 0
+    },
+    "white-lion-node9": {
+      "automatic_updates": {
+        "apt-daily-upgrade.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily-upgrade.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "apt-daily.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=static\n"
+        },
+        "apt-daily.timer": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        },
+        "unattended-upgrades.service": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "ActiveState=inactive\nUnitFileState=disabled\n"
+        }
+      },
+      "bpf_maps": 0,
+      "bpf_program_types": [
+        "cgroup_device",
+        "cgroup_skb"
+      ],
+      "btf_sha256": "e386c145d82b170e28ba39fb1ae54e65f45245dc989a80f72810ddf054718cf7",
+      "free_bytes": 3565199360,
+      "kernel": "5.15.0-208-generic",
+      "matching_f2_directory_examples": [],
+      "nova_host_id_status": "live query not reached",
+      "nova_server_id": "8745ffc3-e8ba-4b61-bc14-147a1f74d6ae",
+      "package_differences": {
+        "dbus": {
+          "current": "1.12.20-2ubuntu4.2",
+          "node5_baseline": "1.12.20-2ubuntu4.1"
+        },
+        "dbus-user-session": {
+          "current": "1.12.20-2ubuntu4.2",
+          "node5_baseline": "1.12.20-2ubuntu4.1"
+        },
+        "libdbi-perl:amd64": {
+          "current": "1.643-3ubuntu0.6",
+          "node5_baseline": "1.643-3ubuntu0.5"
+        },
+        "libdbus-1-3:amd64": {
+          "current": "1.12.20-2ubuntu4.2",
+          "node5_baseline": "1.12.20-2ubuntu4.1"
+        },
+        "libexpat1-dev:amd64": {
+          "current": "2.4.7-1ubuntu0.13",
+          "node5_baseline": "2.4.7-1ubuntu0.11"
+        },
+        "libexpat1:amd64": {
+          "current": "2.4.7-1ubuntu0.13",
+          "node5_baseline": "2.4.7-1ubuntu0.11"
+        },
+        "libicu70:amd64": {
+          "current": "70.1-2ubuntu1.2",
+          "node5_baseline": "70.1-2ubuntu1.1"
+        },
+        "libjcat1:amd64": {
+          "current": "0.2.3-1~ubuntu0.22.04.1",
+          "node5_baseline": "0.1.9-1"
+        },
+        "libmysqlclient21:amd64": {
+          "current": "8.0.46-0ubuntu0.22.04.6",
+          "node5_baseline": "8.0.46-0ubuntu0.22.04.5"
+        },
+        "libncurses-dev:amd64": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "libncurses6:amd64": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "libncursesw6:amd64": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "libopeniscsiusr": {
+          "current": "2.1.5-1ubuntu1.4",
+          "node5_baseline": "2.1.5-1ubuntu1.1"
+        },
+        "libopenjp2-7:amd64": {
+          "current": "2.4.0-6ubuntu0.6",
+          "node5_baseline": "2.4.0-6ubuntu0.5"
+        },
+        "libparted-fs-resize0:amd64": {
+          "current": "3.4-2ubuntu0.1",
+          "node5_baseline": "3.4-2build1"
+        },
+        "libparted2:amd64": {
+          "current": "3.4-2ubuntu0.1",
+          "node5_baseline": "3.4-2build1"
+        },
+        "libpq5:amd64": {
+          "current": "14.25-0ubuntu0.22.04.2",
+          "node5_baseline": "14.24-0ubuntu0.22.04.1"
+        },
+        "libpython3.10-dev:amd64": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "libpython3.10-minimal:amd64": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "libpython3.10-stdlib:amd64": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "libpython3.10:amd64": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "libtinfo6:amd64": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "linux-headers-5.15.0-194": {
+          "current": "5.15.0-194.204",
+          "node5_baseline": null
+        },
+        "linux-headers-5.15.0-194-generic": {
+          "current": "5.15.0-194.204",
+          "node5_baseline": null
+        },
+        "linux-headers-5.15.0-204": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-headers-5.15.0-204-generic": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-image-5.15.0-194-generic": {
+          "current": "5.15.0-194.204",
+          "node5_baseline": null
+        },
+        "linux-image-5.15.0-204-generic": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-modules-5.15.0-194-generic": {
+          "current": "5.15.0-194.204",
+          "node5_baseline": null
+        },
+        "linux-modules-5.15.0-204-generic": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-modules-extra-5.15.0-194-generic": {
+          "current": "5.15.0-194.204",
+          "node5_baseline": null
+        },
+        "linux-modules-extra-5.15.0-204-generic": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-tools-5.15.0-204": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "linux-tools-5.15.0-204-generic": {
+          "current": null,
+          "node5_baseline": "5.15.0-204.214"
+        },
+        "login": {
+          "current": "1:4.8.1-2ubuntu2.3",
+          "node5_baseline": "1:4.8.1-2ubuntu2.2"
+        },
+        "ncurses-base": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "ncurses-bin": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "ncurses-term": {
+          "current": "6.3-2ubuntu0.4",
+          "node5_baseline": "6.3-2ubuntu0.3"
+        },
+        "open-iscsi": {
+          "current": "2.1.5-1ubuntu1.4",
+          "node5_baseline": "2.1.5-1ubuntu1.1"
+        },
+        "parted": {
+          "current": "3.4-2ubuntu0.1",
+          "node5_baseline": "3.4-2build1"
+        },
+        "passwd": {
+          "current": "1:4.8.1-2ubuntu2.3",
+          "node5_baseline": "1:4.8.1-2ubuntu2.2"
+        },
+        "python3-dnspython": {
+          "current": "2.1.0-1ubuntu1.1",
+          "node5_baseline": "2.1.0-1ubuntu1"
+        },
+        "python3.10": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "python3.10-dev": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "python3.10-minimal": {
+          "current": "3.10.12-1~22.04.19",
+          "node5_baseline": "3.10.12-1~22.04.18"
+        },
+        "uidmap": {
+          "current": "1:4.8.1-2ubuntu2.3",
+          "node5_baseline": "1:4.8.1-2ubuntu2.2"
+        }
+      },
+      "prolog_flags": [
+        "PrologFlags=Contain"
+      ],
+      "prototype_processes": [],
+      "slurm_conf_sha256": "3ad31389eaef34c5837ab73c62a0b59ebd024ecfda0beaa64986607fda99e1a2",
+      "vcpus": 8,
+      "verified_f2_release_directories": 0
+    }
+  },
+  "idle": true,
+  "minimum_spool_free_bytes": 1073741824,
+  "status": "stopped before canary and measured arms"
+}

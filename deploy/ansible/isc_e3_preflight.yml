@@ -1,0 +1,33 @@
+---
+- name: Inventory the idle E3 platform without loading sensors or submitting work
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 10
+          - ansible_play_hosts_all | reject('match', '^white-lion-(login|node[1-9])$') | list | length == 0
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - '{{ lookup("file", repo + "/src/ambit/isc_e3_preflight.py", rstrip=false) }}'
+        stdin: '{{ lookup("file", repo + "/review/isc27_v4/stage_f2/release.json") }}'
+        expand_argument_vars: false
+      changed_when: false
+      no_log: true
+      register: platform
+    - ansible.builtin.copy:
+        content: '{{ platform.stdout | from_json | to_nice_json }}'
+        dest: '{{ repo }}/temp/isc-e3/preflight/{{ inventory_hostname }}.json'
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      vars:
+        ansible_become: false

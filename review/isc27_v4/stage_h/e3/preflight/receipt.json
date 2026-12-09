@@ -1,0 +1,16 @@
+{
+  "files_sha256": {
+    "findings.json": "fbe61cf2f6db232f5288df23f5cbcb1201f88915dc2d0e58c0fcc5dd5094d328",
+    "summary.md": "e7a61e0a2a894c7423b37af29d03601d1e233b749638b3a7429989cd37c3a891",
+    "white-lion-login.json.gz": "a7a20fdc97e8be734ea99d3befbe54582030f4c08a45317ca2d997d3f66c6288",
+    "white-lion-node1.json.gz": "ec242c82feb635a1260199ba66c09a763a277e35d9159e1942f5a9e181ebc173",
+    "white-lion-node2.json.gz": "6276c9f0f10d8d0c2ef5c371373a1684d4067e96c1c095165d103147a30d744a",
+    "white-lion-node3.json.gz": "0cd3cbed1ad2cf2c8241cc8139b917c6d3b1f464d1f9212241002bcafdf4892e",
+    "white-lion-node4.json.gz": "9f215cb49231b79db519acfd9ac2cbdd3bd68e4962bf429cd8ed29ab489a6634",
+    "white-lion-node5.json.gz": "39e502df703961bd831dc14d6cdcefe83f7b054eb58b17623bff9bb31be2f64d",
+    "white-lion-node6.json.gz": "78b7c4fcf0f08f8a7090850c5422db0071d3c8c0e6360f0b414fced58ada7254",
+    "white-lion-node7.json.gz": "82978910eb3266f19434d942fdce5e77616a065fa2e310563028205620cca651",
+    "white-lion-node8.json.gz": "3e4a5c2f2dfcc65ce4e83e40ece5908169a06a3f6b320a697e85c34a559bc4e2",
+    "white-lion-node9.json.gz": "a54ed92e5a7059307e506f8f482e76083266dae0c69ef7efefc60e8ae5f2626b"
+  }
+}
