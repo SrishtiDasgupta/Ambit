@@ -1,0 +1,2272 @@
+{
+  "arms": [
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-001",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-002",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-003",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-004",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-005",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-006",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-007",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-008",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-009",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-010",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-011",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-012",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-013",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-014",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-015",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-016",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-017",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-018",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-019",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-020",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-021",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-022",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-023",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-024",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-025",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-026",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-027",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-028",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-029",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-030",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-031",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-032",
+      "nice": -5,
+      "offered": 64000,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-033",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-034",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-035",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t1-036",
+      "nice": -5,
+      "offered": 128000,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "open_rate"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-037",
+      "member": 1,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-038",
+      "member": 2,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-039",
+      "member": 3,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-040",
+      "member": 4,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-041",
+      "member": 1,
+      "nice": -5,
+      "poll_ms": 1,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-042",
+      "member": 2,
+      "nice": -5,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-043",
+      "member": 3,
+      "nice": -5,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-044",
+      "member": 4,
+      "nice": -5,
+      "poll_ms": 1,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-045",
+      "member": 1,
+      "nice": -5,
+      "poll_ms": 10,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-046",
+      "member": 2,
+      "nice": -5,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-047",
+      "member": 3,
+      "nice": -5,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-048",
+      "member": 4,
+      "nice": -5,
+      "poll_ms": 10,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-049",
+      "member": 1,
+      "nice": -5,
+      "poll_ms": 1000,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-050",
+      "member": 2,
+      "nice": -5,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-051",
+      "member": 3,
+      "nice": -5,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-052",
+      "member": 4,
+      "nice": -5,
+      "poll_ms": 1000,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-053",
+      "member": 1,
+      "nice": -5,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-054",
+      "member": 2,
+      "nice": -5,
+      "poll_ms": 1000,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-055",
+      "member": 3,
+      "nice": -5,
+      "poll_ms": 1000,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-056",
+      "member": 4,
+      "nice": -5,
+      "poll_ms": 1000,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-057",
+      "member": 1,
+      "nice": -5,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-058",
+      "member": 2,
+      "nice": -5,
+      "poll_ms": 10,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-059",
+      "member": 3,
+      "nice": -5,
+      "poll_ms": 10,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-060",
+      "member": 4,
+      "nice": -5,
+      "poll_ms": 10,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-061",
+      "member": 1,
+      "nice": -5,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-062",
+      "member": 2,
+      "nice": -5,
+      "poll_ms": 1,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-063",
+      "member": 3,
+      "nice": -5,
+      "poll_ms": 1,
+      "profile": "off",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-064",
+      "member": 4,
+      "nice": -5,
+      "poll_ms": 1,
+      "profile": "default",
+      "reason": "F2 DEFAULT has a fixed 100 ms DNS adapter and no whole-profile runtime poll override.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "skipped",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-065",
+      "member": 1,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-066",
+      "member": 2,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-067",
+      "member": 3,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t1-068",
+      "member": 4,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T1",
+      "workload": "micro"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-069",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 4352000,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 16,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-070",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 4352000,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 64,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-071",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 4352000,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-072",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 8704000,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 64,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-073",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 8704000,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-074",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 8704000,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 16,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-075",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 11628000,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-076",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 11628000,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 16,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-077",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 11628000,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 64,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-078",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 8704000,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 64,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-079",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 8704000,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-080",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 8704000,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 16,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-081",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 11628000,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-082",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 11628000,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 16,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-083",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 11628000,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 64,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-084",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 4352000,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 16,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-085",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 4352000,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 64,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-086",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 4352000,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-087",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 11628000,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-088",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 11628000,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 16,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-089",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 11628000,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 64,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-090",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 4352000,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 16,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-091",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 4352000,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 64,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-092",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 4352000,
+      "offered": 64000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-093",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 8704000,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 64,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-094",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 8704000,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t2-095",
+      "nice": -5,
+      "nominal_poll_budget_bytes": 8704000,
+      "offered": 128000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 16,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T2",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t4-096",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t4-097",
+      "nice": 0,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t4-098",
+      "nice": 0,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t4-099",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t4-100",
+      "nice": -5,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "open_rate"
+    },
+    {
+      "delivery_latency": {
+        "median_ns": null,
+        "p99_ns": null,
+        "reason": "No verified same-arm clock bracket and archive payload witness."
+      },
+      "id": "t4-101",
+      "nice": 0,
+      "offered": 171000,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 3,
+      "ring_mib": 128,
+      "seconds": 30,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "open_rate"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-102",
+      "member": 1,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-103",
+      "member": 2,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-104",
+      "member": 3,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-105",
+      "member": 4,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-106",
+      "member": 1,
+      "nice": 0,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-107",
+      "member": 2,
+      "nice": 0,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-108",
+      "member": 3,
+      "nice": 0,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-109",
+      "member": 4,
+      "nice": 0,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 1,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-110",
+      "member": 1,
+      "nice": 0,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-111",
+      "member": 2,
+      "nice": 0,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-112",
+      "member": 3,
+      "nice": 0,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-113",
+      "member": 4,
+      "nice": 0,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-114",
+      "member": 1,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-115",
+      "member": 2,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-116",
+      "member": 3,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "off",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    },
+    {
+      "families": [
+        "pipe_read",
+        "existing_open_close",
+        "fork_exec_wait",
+        "tcp_send"
+      ],
+      "id": "t4-117",
+      "member": 4,
+      "nice": -5,
+      "poll_ms": 100,
+      "profile": "default",
+      "reason": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+      "repetition": 2,
+      "ring_mib": 128,
+      "status": "unstarted",
+      "test": "T4",
+      "workload": "micro"
+    }
+  ],
+  "earlier_t3": {
+    "cpu_capacity_cost_percent": 12.5,
+    "node": "white-lion-node1",
+    "node1_highest_verified_opens_per_second": {
+      "reserved": {
+        "DEFAULT": 63986,
+        "FULL": 63998
+      },
+      "shared": {
+        "DEFAULT": 192888,
+        "FULL": 186844
+      }
+    },
+    "reserved_first_loss_offered_opens_per_second": 256000,
+    "ring_mib": 128,
+    "source": "../../stage_p/p3b/summary.md"
+  },
+  "micro_blocks": []
+}

@@ -1,0 +1,16 @@
+{
+  "completed_arms": 0,
+  "condition": "The cutoff arrived before verified completion of E3b, E3c, login burst.",
+  "frozen_configuration_sha256": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+  "frozen_release_manifest_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
+  "login_hashes_match": null,
+  "restored_configuration_sha256": null,
+  "results_sha256": {
+    "results.json": "3d82998cafa8e536ced610581bddd28bcd0137cf1cc9c0b18cc8e2a5947698d1",
+    "schedule.json": "614cd15f4d919d23a3b3acbfff2526ed901307c62b89e85adc3a0f558866c1ac",
+    "summary.md": "6846c3aa2cdd6ac9a4589f7b6ecaad61442241ca58c267eeb4ceae9822c34906"
+  },
+  "source_receipts_sha256": {},
+  "upstream_receipts": {},
+  "worker_state": null
+}
