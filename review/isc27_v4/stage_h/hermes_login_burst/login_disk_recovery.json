@@ -1,0 +1,9 @@
+{
+  "archive_byte_compared_before_reclaim": true,
+  "archive_sha256": "b071063346cfc33320b583f9ae7bb908bd82d52e8225570e6e56485baa964326",
+  "archived_regular_files_reclaimed": 27798,
+  "free_after_bytes": 3968450560,
+  "free_before_bytes": 935915520,
+  "old_socket_paths_retained_on_local_disk": true,
+  "shared_archive": "/nfshome/ambit-white-lion-login-qualification-preserve-20261210/qualification-evidence.tar.gz"
+}

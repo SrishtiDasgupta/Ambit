@@ -16,6 +16,8 @@ from isc_hermes_login_burst import ORDER, summarize
 TOOLS = Path(__file__).resolve().parent
 HOST = "white-lion-login"
 CHANNELS = {"process", "success", "filesystem", "network-connect", "network-dns"}
+COHORT_LOCAL_BUDGET = 1024 ** 3
+ARM_LOCAL_BUDGET = 64 * 1024 ** 2
 
 
 def one(output: Path, block: int, position: int, mode: str, count: int, restored: dict) -> dict:
@@ -102,6 +104,7 @@ def one(output: Path, block: int, position: int, mode: str, count: int, restored
 def main():
     sys.path.insert(0, str(TOOLS / "runtime.pyz"))
     from isc_f2_restoration_check import CONFIG_PIN, collect, sha
+    from src.ambit.slurm_observer_release import verify_release
 
     action, label, smoke_label = sys.argv[1:]
     if action not in ("smoke", "run") or os.uname().nodename != HOST:
@@ -123,6 +126,16 @@ def main():
             shutil.copyfile(launcher, output / launcher.name)
             shutil.copyfile(poll_launcher, output / poll_launcher.name)
             sys.path.insert(0, str(output))
+            from isc_scope_e1_live import BASE
+
+            profile = verify_release(BASE / restored["release"][0]["release_id"])["capture_profile"]
+            storage = profile["storage"]
+            minimum = storage["minimum_free_bytes"]
+            spool = Path(storage["spool"]).parent
+            available = shutil.disk_usage(spool).free
+            report["local_disk_before"] = dict(path=str(spool), free_bytes=available, spool_reserve_bytes=minimum)
+            if available <= minimum + (COHORT_LOCAL_BUDGET if action == "run" else ARM_LOCAL_BUDGET):
+                raise ValueError("insufficient free disk above the frozen spool reserve for this cohort")
             if action == "run":
                 smoke = json.loads((Path("/var/tmp") / smoke_label / "report.json").read_bytes())
                 if (smoke.get("error") or len(smoke["arms"]) != 2 or any("error" in row for row in smoke["arms"])
@@ -131,7 +144,11 @@ def main():
             order = ((0, 1, "off"), (0, 2, "default")) if action == "smoke" else (
                 (block, pos, mode) for block in range(1, 7) for pos, mode in enumerate(ORDER, 1))
             for block, position, mode in order:
+                before_bytes = shutil.disk_usage(spool).free
+                if before_bytes <= minimum + ARM_LOCAL_BUDGET:
+                    raise ValueError("the available local disk fell below the next arm budget")
                 row = one(output, block, position, mode, 6 if action == "smoke" else 1000, restored)
+                row["local_disk_bytes"] = [before_bytes, shutil.disk_usage(spool).free]
                 report["arms"].append(row)
                 (output / "report.json").write_text(json.dumps(report) + "\n")
                 if "error" in row and action == "smoke":

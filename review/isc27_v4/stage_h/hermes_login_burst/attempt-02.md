@@ -7,3 +7,5 @@ The run started on login at 14:09 CET and was interrupted at 14:28 CET after rep
 - A separate disk check found 986,546,176 bytes available on the login root partition shared by `/var/lib/ambit` and `/var/tmp`. The NFS archive had 152,304,615,424 free bytes. The recording worker checks the local reserve at startup and during recording.
 
 The local journalling workload uses the same partition as the F2 spool. The follow-up gates and Darshan application comparisons were paused after the capacity diagnosis. The completed Darshan capability fixture and the E3c diagnosis are independent of this attempt. [Retained measurement and restoration receipt](attempt-02-partial.json.gz) · [Local reserve checks](../../../../src/ambit/observer_recording_worker.py#L192)
+
+Recovery verified the archived bytes before reclaiming old local regular files. Available login disk increased from 935,915,520 to 3,968,450,560 bytes. A new complete six-block cohort started at 14:33 CET with fresh arm directories and the same benchmark and F2 configuration. [Disk recovery receipt](login_disk_recovery.json)

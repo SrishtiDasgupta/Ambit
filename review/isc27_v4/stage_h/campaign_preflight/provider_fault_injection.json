@@ -1,0 +1,63 @@
+{
+  "attempts": [
+    {
+      "monotonic_ns": 1887268725059285,
+      "payload_sha256": "3d773971ee52f79ab4c1a10a770b6b2166abd177fe2b8af27b69e595e1792178",
+      "status": 429
+    },
+    {
+      "monotonic_ns": 1887270859538851,
+      "payload_sha256": "3d773971ee52f79ab4c1a10a770b6b2166abd177fe2b8af27b69e595e1792178",
+      "status": 200
+    }
+  ],
+  "config": {
+    "api_max_retries": 3,
+    "auto_recovery_cycles": 0,
+    "max_turns": "none"
+  },
+  "delay_seconds": 2.134479566,
+  "endpoint": "https://api.blablador.fz-juelich.de/v1/chat/completions",
+  "executed_host": "white-lion-login",
+  "live_provider_requests": 0,
+  "outcome": {
+    "dispatch_passed": true,
+    "integrity_error": null,
+    "kind": "agent"
+  },
+  "provider_errors": [
+    {
+      "api_request_id": "ambit-v4-provider-offline-qualification:ambit-v4-provider-offline-qualification:432d701b:api:1",
+      "error": {
+        "message": "Error code: 429 - {'error': {'message': 'synthetic rate limit', 'code': 'rate_limit_exceeded'}}",
+        "type": "RateLimitError"
+      },
+      "retry_count": 0,
+      "status_code": 429
+    }
+  ],
+  "provider_requests": 2,
+  "provider_responses": [
+    {
+      "assistant_message": {
+        "content": "qualified",
+        "role": "assistant",
+        "tool_calls": []
+      },
+      "finish_reason": "stop",
+      "model": "01 - GPT-OSS-120b - an open model released by OpenAI in August 2025",
+      "upstream_provider": null,
+      "usage": {
+        "cache_read_tokens": 0,
+        "cache_write_by_ttl": [],
+        "cache_write_tokens": 0,
+        "input_tokens": 5,
+        "output_tokens": 1,
+        "prompt_tokens": 5,
+        "reasoning_tokens": 0,
+        "request_count": 1,
+        "total_tokens": 6
+      }
+    }
+  ]
+}
