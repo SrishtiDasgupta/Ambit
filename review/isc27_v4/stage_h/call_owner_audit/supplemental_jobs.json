@@ -1,0 +1,346 @@
+[
+ {
+  "slot": "s3-01-f21",
+  "jobs": {
+   "parent": "16485",
+   "child": "16486"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16485"
+   ],
+   [
+    "16485",
+    "16486"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3-01-f21/s3-01",
+  "call_receipts_checked": 2
+ },
+ {
+  "slot": "s3b-01",
+  "jobs": {
+   "parent": "16460",
+   "post": "16461"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16460"
+   ],
+   [
+    "post-call",
+    "16461"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3b-01/s3-01",
+  "call_receipts_checked": 2
+ },
+ {
+  "slot": "s3b-02",
+  "jobs": {
+   "parent": "16462",
+   "post": "16463"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16462"
+   ],
+   [
+    "post-call",
+    "16463"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3b-02/s3-02",
+  "call_receipts_checked": 2
+ },
+ {
+  "slot": "s3b-03",
+  "jobs": {
+   "parent": "16464",
+   "post": "16465"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16464"
+   ],
+   [
+    "post-call",
+    "16465"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3b-03/s3-03",
+  "call_receipts_checked": 2
+ },
+ {
+  "slot": "s3b-04",
+  "jobs": {
+   "parent": "16471",
+   "post": "16472",
+   "child": "16473"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16471"
+   ],
+   [
+    "post-call",
+    "16472"
+   ],
+   [
+    "16471",
+    "16473"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3b-04/s3-04",
+  "call_receipts_checked": 3
+ },
+ {
+  "slot": "s3c-01",
+  "jobs": {
+   "parent": "16469",
+   "child": "16470"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16469"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-01/s3-01",
+  "call_receipts_checked": 2
+ },
+ {
+  "slot": "s3c-01-coloc",
+  "jobs": {
+   "parent": "16500",
+   "overlap": "16501",
+   "child": "16502"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16500"
+   ],
+   [
+    "overlap-call",
+    "16501"
+   ],
+   [
+    "16500",
+    "16502"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-01-coloc/s3-01",
+  "call_receipts_checked": 3
+ },
+ {
+  "slot": "s3c-01-f21r2",
+  "jobs": {
+   "parent": "16496",
+   "child": "16497"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16496"
+   ],
+   [
+    "16496",
+    "16497"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-01-f21r2/s3-01",
+  "call_receipts_checked": 2
+ },
+ {
+  "slot": "s3c-02",
+  "jobs": {
+   "parent": "16474"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16474"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-02/s3-02",
+  "call_receipts_checked": 1
+ },
+ {
+  "slot": "s3c-02-coloc",
+  "jobs": {
+   "parent": "16503",
+   "overlap": "16504",
+   "child": "16505"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16503"
+   ],
+   [
+    "overlap-call",
+    "16504"
+   ],
+   [
+    "16503",
+    "16505"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-02-coloc/s3-02",
+  "call_receipts_checked": 3
+ },
+ {
+  "slot": "s3c-02-f21r2",
+  "jobs": {
+   "parent": "16498",
+   "child": "16499"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16498"
+   ],
+   [
+    "16498",
+    "16499"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-02-f21r2/s3-02",
+  "call_receipts_checked": 2
+ },
+ {
+  "slot": "s3c-03-coloc",
+  "jobs": {
+   "parent": "16506",
+   "overlap": "16507",
+   "child": "16508"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16506"
+   ],
+   [
+    "overlap-call",
+    "16507"
+   ],
+   [
+    "16506",
+    "16508"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-03-coloc/s3-03",
+  "call_receipts_checked": 3
+ },
+ {
+  "slot": "s3c-03-f21",
+  "jobs": {
+   "parent": "16479",
+   "child": "16480"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16479"
+   ],
+   [
+    "16479",
+    "16480"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-03-f21/s3-03",
+  "call_receipts_checked": 2
+ },
+ {
+  "slot": "s3c-04-coloc",
+  "jobs": {
+   "parent": "16509",
+   "overlap": "16510",
+   "child": "16511"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16509"
+   ],
+   [
+    "overlap-call",
+    "16510"
+   ],
+   [
+    "16509",
+    "16511"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-04-coloc/s3-04",
+  "call_receipts_checked": 3
+ },
+ {
+  "slot": "s3c-04-f21",
+  "jobs": {
+   "parent": "16481",
+   "child": "16482"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16481"
+   ],
+   [
+    "16481",
+    "16482"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-04-f21/s3-04",
+  "call_receipts_checked": 2
+ },
+ {
+  "slot": "s3c-05-coloc",
+  "jobs": {
+   "parent": "16512",
+   "overlap": "16513",
+   "child": "16514"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16512"
+   ],
+   [
+    "overlap-call",
+    "16513"
+   ],
+   [
+    "16512",
+    "16514"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-05-coloc/s3-05",
+  "call_receipts_checked": 3
+ },
+ {
+  "slot": "s3c-05-f21",
+  "jobs": {
+   "parent": "16483",
+   "child": "16484"
+  },
+  "accepted_edges": [
+   [
+    "parent-call",
+    "16483"
+   ],
+   [
+    "16483",
+    "16484"
+   ]
+  ],
+  "source": "temp/isc-scope/contain/s2-ordinary/s3c-05-f21/s3-05",
+  "call_receipts_checked": 2
+ }
+]

@@ -1,0 +1,95 @@
+{
+ "checked": {
+  "links": 134,
+  "attempts": 134,
+  "event rows with job and call": 26508,
+  "job-operation links": 27829,
+  "original a": 481010,
+  "original b": 10194,
+  "original d": 18,
+  "refined a": 212,
+  "refined d": 18
+ },
+ "categories": {
+  "original": {
+   "a call-only-unnamed login": 1368,
+   "a call-only-unnamed worker": 78638,
+   "a confirmed login": 7402,
+   "a confirmed worker": 402372,
+   "b call-only-unnamed login": 280,
+   "b call-only-unnamed worker": 1678,
+   "b confirmed login": 1148,
+   "b confirmed worker": 8516,
+   "d confirmed job/episode": 18
+  },
+  "refined": {
+   "a call-only-unnamed worker": 54,
+   "a confirmed worker": 158,
+   "d confirmed job/episode": 18
+  }
+ },
+ "event_counts": {
+  "worker workload": 26295,
+  "scheduler scheduler": 161,
+  "terminal examination": 8,
+  "harness validation": 44
+ },
+ "mismatches": [
+  [
+   "event rows with job and call",
+   "ambit-worker-profiles-noaa-rm201/agent",
+   "14965",
+   "chatcmpl-tool-80fcd0e625597336",
+   "chatcmpl-tool-aa98921ab8a3faee"
+  ],
+  [
+   "event rows with job and call",
+   "ambit-worker-profiles-noaa-rm218/agent",
+   "14984",
+   "chatcmpl-tool-940880d57d8c7568",
+   "chatcmpl-tool-b4e373f072c47b66"
+  ],
+  [
+   "event rows with job and call",
+   "ambit-worker-profiles-noaa-rm208/agent",
+   "14972",
+   "chatcmpl-tool-94a8b0e4b02d131c",
+   "chatcmpl-tool-89776e117ceefe08"
+  ],
+  [
+   "event rows with job and call",
+   "ambit-worker-profiles-noaa-rm220/agent",
+   "14986",
+   "chatcmpl-tool-ab8835e6f1216116",
+   "chatcmpl-tool-99b63181aa774d3d"
+  ],
+  [
+   "event rows with job and call",
+   "ambit-worker-profiles-noaa-rm210/agent",
+   "14975",
+   "chatcmpl-tool-93514e7454ed3b0e",
+   "chatcmpl-tool-a5a913d8d456ae1c"
+  ],
+  [
+   "event rows with job and call",
+   "ambit-worker-profiles-noaa-rm201/agent",
+   "14965",
+   "chatcmpl-tool-ab90bf51c058e24f",
+   "chatcmpl-tool-aa98921ab8a3faee"
+  ],
+  [
+   "event rows with job and call",
+   "ambit-worker-profiles-noaa-rm220/agent",
+   "14986",
+   "chatcmpl-tool-a44ce2a6815d8dcd",
+   "chatcmpl-tool-99b63181aa774d3d"
+  ],
+  [
+   "event rows with job and call",
+   "ambit-worker-profiles-noaa-rm218/agent",
+   "14984",
+   "chatcmpl-tool-a86ee62db134c4a5",
+   "chatcmpl-tool-b4e373f072c47b66"
+  ]
+ ]
+}

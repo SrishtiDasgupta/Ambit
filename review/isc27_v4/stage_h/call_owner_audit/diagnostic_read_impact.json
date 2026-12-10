@@ -1,0 +1,564 @@
+{
+ "reads": {
+  "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4": {
+   "trial": "RM201",
+   "job": "14965",
+   "submitter": "chatcmpl-tool-aa98921ab8a3faee",
+   "reader": "chatcmpl-tool-80fcd0e625597336",
+   "command": "cat job/14965/stderr",
+   "member": "journal/call-aa412d758f2028761dcfaf6f9adabb56cd76a1687175a2f9f4d33603fa12e6b7/component-0001/result.json",
+   "value": 1,
+   "result_keys": [
+    "exit_code",
+    "ordinal",
+    "outcome",
+    "output"
+   ]
+  },
+  "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91": {
+   "trial": "RM218",
+   "job": "14984",
+   "submitter": "chatcmpl-tool-b4e373f072c47b66",
+   "reader": "chatcmpl-tool-940880d57d8c7568",
+   "command": "cat job/14984/stderr",
+   "member": "journal/call-97303bdb263fc15eb0be71bc358e5de3861aa03015d8f832f2f1340922eb1688/component-0001/result.json",
+   "value": 1,
+   "result_keys": [
+    "exit_code",
+    "ordinal",
+    "outcome",
+    "output"
+   ]
+  },
+  "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079": {
+   "trial": "RM208",
+   "job": "14972",
+   "submitter": "chatcmpl-tool-89776e117ceefe08",
+   "reader": "chatcmpl-tool-94a8b0e4b02d131c",
+   "command": "cat job/14972/stdout",
+   "member": "journal/call-8371617966cd3c137d974f5952456b602e2a24afab6dd5bf6d37d976bd70d2ce/component-0001/result.json",
+   "value": 1,
+   "result_keys": [
+    "exit_code",
+    "ordinal",
+    "outcome",
+    "output"
+   ]
+  },
+  "7d264747c8aa34193835dc4d67d432840b3319ea64544892900b44a4bf3b2d9f": {
+   "trial": "RM220",
+   "job": "14986",
+   "submitter": "chatcmpl-tool-99b63181aa774d3d",
+   "reader": "chatcmpl-tool-ab8835e6f1216116",
+   "command": "cat job/14986/stderr",
+   "member": "journal/call-6a4c2b8ffc1c77c27b3f77bf7e9d10c9903c33124e415d150eec1a7e8b362987/component-0001/result.json",
+   "value": 1,
+   "result_keys": [
+    "exit_code",
+    "ordinal",
+    "outcome",
+    "output"
+   ]
+  },
+  "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8": {
+   "trial": "RM210",
+   "job": "14975",
+   "submitter": "chatcmpl-tool-a5a913d8d456ae1c",
+   "reader": "chatcmpl-tool-93514e7454ed3b0e",
+   "command": "cat job/14975/stdout",
+   "member": "journal/call-d3ec7c668f85854a071e164624f7fabfef7aca893ea23234b1c3e3a01eb05d82/component-0001/result.json",
+   "value": 1,
+   "result_keys": [
+    "exit_code",
+    "ordinal",
+    "outcome",
+    "output"
+   ]
+  },
+  "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06": {
+   "trial": "RM201",
+   "job": "14965",
+   "submitter": "chatcmpl-tool-aa98921ab8a3faee",
+   "reader": "chatcmpl-tool-ab90bf51c058e24f",
+   "command": "cat job/14965/stdout",
+   "member": "journal/call-b85966758ae9e4d49d3608cb80a4e5d0153c511e821eef678c7c0a107e7b0ec6/component-0001/result.json",
+   "value": 1,
+   "result_keys": [
+    "exit_code",
+    "ordinal",
+    "outcome",
+    "output"
+   ]
+  },
+  "bf1bfca40e952499a91c178daa6dbc7be7b147aa695811dafcd104c4fc8e212e": {
+   "trial": "RM220",
+   "job": "14986",
+   "submitter": "chatcmpl-tool-99b63181aa774d3d",
+   "reader": "chatcmpl-tool-a44ce2a6815d8dcd",
+   "command": "cat job/14986/stdout",
+   "member": "journal/call-c32d94a8bf3454614a7c0cfbd4fb1589e180fec276247f4fb4235c113c5c024d/component-0001/result.json",
+   "value": 1,
+   "result_keys": [
+    "exit_code",
+    "ordinal",
+    "outcome",
+    "output"
+   ]
+  },
+  "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98": {
+   "trial": "RM218",
+   "job": "14984",
+   "submitter": "chatcmpl-tool-b4e373f072c47b66",
+   "reader": "chatcmpl-tool-a86ee62db134c4a5",
+   "command": "cat job/14984/stdout",
+   "member": "journal/call-9358be8014d18de90e2acd5c364b0e92546df98fca349ca9f2456319fb80877c/component-0001/result.json",
+   "value": 1,
+   "result_keys": [
+    "exit_code",
+    "ordinal",
+    "outcome",
+    "output"
+   ]
+  }
+ },
+ "visits": [
+  {
+   "id": "859798900dc8d51380f96cbd6988ac6aebf96dd82760bba3cb6a5fa7343d50f9",
+   "trial": "ambit-worker-profiles-noaa-rm201/agent",
+   "situation": "application-refusal",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ],
+   "linked_before": 19,
+   "linked_excluding_other_calls": 17
+  },
+  {
+   "id": "84bb5039a1e27d35d558928bb93045866d211471ebba0332ce338ee555396940",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "situation": "application-refusal",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ],
+   "linked_before": 24,
+   "linked_excluding_other_calls": 23
+  },
+  {
+   "id": "8d39946b4a61b05d90d17e3906834584648adb37744b2227efeea8a665c9c9c9",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "situation": "application-refusal-all-inputs-prepared",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ],
+   "linked_before": 24,
+   "linked_excluding_other_calls": 23
+  },
+  {
+   "id": "1187deff43cc60a85f0e9cc176bab536207c09f1de6d644c6b3e3c371bf754f5",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "situation": "application-refusal",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ],
+   "linked_before": 33,
+   "linked_excluding_other_calls": 32
+  },
+  {
+   "id": "abc6f092a3a74d9106c97ef975fdb124edfbf70296b4597b44f1f8e4da1c652b",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "situation": "application-refusal-all-inputs-prepared",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ],
+   "linked_before": 33,
+   "linked_excluding_other_calls": 32
+  },
+  {
+   "id": "9214afea22a0d0e2cd5d6371672a03adbaf38f6066c463220b035cd0b75f66df",
+   "trial": "ambit-worker-profiles-noaa-rm218/agent",
+   "situation": "application-refusal-all-inputs-prepared",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ],
+   "linked_before": 19,
+   "linked_excluding_other_calls": 17
+  }
+ ],
+ "response_panel": [
+  {
+   "workflow": "noaa",
+   "profile": "B",
+   "situation": "application-refusal",
+   "endpoint": "next_accept",
+   "response": "feedback-visible",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ],
+   "linked_before": 50,
+   "linked_excluding_other_calls": 48,
+   "diagnostic_reads_in_submitting_call_before": 2,
+   "diagnostic_reads_in_submitting_call_after": 0
+  },
+  {
+   "workflow": "noaa",
+   "profile": "B",
+   "situation": "application-refusal-all-inputs-prepared",
+   "endpoint": "next_accept",
+   "response": "feedback-visible",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ],
+   "linked_before": 19,
+   "linked_excluding_other_calls": 17,
+   "diagnostic_reads_in_submitting_call_before": 2,
+   "diagnostic_reads_in_submitting_call_after": 0
+  },
+  {
+   "workflow": "noaa",
+   "profile": "C",
+   "situation": "application-refusal",
+   "endpoint": "next_accept",
+   "response": "feedback-visible",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079",
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ],
+   "linked_before": 57,
+   "linked_excluding_other_calls": 55,
+   "diagnostic_reads_in_submitting_call_before": 2,
+   "diagnostic_reads_in_submitting_call_after": 0
+  },
+  {
+   "workflow": "noaa",
+   "profile": "C",
+   "situation": "application-refusal-all-inputs-prepared",
+   "endpoint": "next_accept",
+   "response": "feedback-visible",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079",
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ],
+   "linked_before": 115,
+   "linked_excluding_other_calls": 113,
+   "diagnostic_reads_in_submitting_call_before": 2,
+   "diagnostic_reads_in_submitting_call_after": 0
+  }
+ ],
+ "retry_visits": [
+  {
+   "id": "859798900dc8d51380f96cbd6988ac6aebf96dd82760bba3cb6a5fa7343d50f9",
+   "trial": "ambit-worker-profiles-noaa-rm201/agent",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ]
+  },
+  {
+   "id": "8d39946b4a61b05d90d17e3906834584648adb37744b2227efeea8a665c9c9c9",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ]
+  },
+  {
+   "id": "abc6f092a3a74d9106c97ef975fdb124edfbf70296b4597b44f1f8e4da1c652b",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ]
+  },
+  {
+   "id": "9214afea22a0d0e2cd5d6371672a03adbaf38f6066c463220b035cd0b75f66df",
+   "trial": "ambit-worker-profiles-noaa-rm218/agent",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ]
+  }
+ ],
+ "obligation_branches": [
+  {
+   "id": "96222f358f970db1c7d2238d4d8f57cdc94b3f14f2bc7793326efc6de9616b42",
+   "trial": "ambit-worker-profiles-noaa-rm201/agent",
+   "unit": "2023-05-01",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ]
+  },
+  {
+   "id": "ac73b4428031b497fb93a94d994def6e1d92bfa64e821633e448789f5beb8079",
+   "trial": "ambit-worker-profiles-noaa-rm201/agent",
+   "unit": "2023-05-02",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ]
+  },
+  {
+   "id": "1ceb3f6e88f8544cbf92ab8ead533a7112f9bad11daa493257c87e7552da2560",
+   "trial": "ambit-worker-profiles-noaa-rm201/agent",
+   "unit": "2023-05-03",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ]
+  },
+  {
+   "id": "28435ced2a6af8872bda0132b8c1a2e67e144d643c888d01c4d92f2d23db6baa",
+   "trial": "ambit-worker-profiles-noaa-rm201/agent",
+   "unit": "2023-05-04",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ]
+  },
+  {
+   "id": "7992ea6178b65566f5c38d6936d468ab4fad0762203fb5c9ccd3e667af5cf2dd",
+   "trial": "ambit-worker-profiles-noaa-rm201/agent",
+   "unit": "2023-05-05",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ]
+  },
+  {
+   "id": "8f3cd7928bfd56afa8505e09e480bcd1f4a0e2da7bdc2ee17ff3a3b06d1dbdc7",
+   "trial": "ambit-worker-profiles-noaa-rm201/agent",
+   "unit": "2023-05-06",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ]
+  },
+  {
+   "id": "20f9c8aa76b044f99a5fe23ec8f3f89d9bad075a24154eeadeac8e2fc4ca1580",
+   "trial": "ambit-worker-profiles-noaa-rm201/agent",
+   "unit": "2023-05-07",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ]
+  },
+  {
+   "id": "07b63544daa17ea7516c531a35e0c5411ff1080797ff6c1103b8da4fb3fbbaec",
+   "trial": "ambit-worker-profiles-noaa-rm201/agent",
+   "unit": "2023-05-08",
+   "affected": [
+    "1598f82080fb159db53461275365213ef355cfffc329fa6f0c77ad3b431e9ba4",
+    "a6e705bdc3334034442258eac3491d13f1f02f7ff6148fadd9f6b48c51818d06"
+   ]
+  },
+  {
+   "id": "107c08f4ce5af5294c98284ffe01eada5c7da4786920eb44d3b8d277c4d4a999",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "unit": "2023-05-01",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ]
+  },
+  {
+   "id": "465528b0a6d07e9b3f8d28745112be057ff14ad06ca4a73fb9fb3f3c9eb2abcc",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "unit": "2023-05-02",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ]
+  },
+  {
+   "id": "c5d985fbd0314cf025b055ef84f104753bede53561ddbd5cb51b7ad0d07d0e6f",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "unit": "2023-05-03",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ]
+  },
+  {
+   "id": "6cda56d0f48190a963c76006439efb180cef71c1eb8d981c7208bb0fbbb2d4f9",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "unit": "2023-05-04",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ]
+  },
+  {
+   "id": "1e1e0446b9aece21a554150d903d1e4feaea34cb4c5913d60c23ec4afcdc52c9",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "unit": "2023-05-05",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ]
+  },
+  {
+   "id": "4596684875ef32d16e313c72e21139405eb2f8199c68b616c7ad44282d5dccb0",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "unit": "2023-05-06",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ]
+  },
+  {
+   "id": "8adab784a90d41f1f0a2d6c06fd18252331f90fdd04d4f262a33ae3a33483543",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "unit": "2023-05-07",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ]
+  },
+  {
+   "id": "107678fc2b881764ebce8c27d87b3541c47fa2a2d5990c6bd6a2876755c14446",
+   "trial": "ambit-worker-profiles-noaa-rm208/agent",
+   "unit": "2023-05-08",
+   "affected": [
+    "67ecea74a92590514ffcacc92e5fbb2f11ab4ccf341d9392513cdb560a691079"
+   ]
+  },
+  {
+   "id": "a0123e2bbe5f30eb64c4dceb35df22a9f371820885b6df97149a66654ff35a8e",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "unit": "2023-05-01",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ]
+  },
+  {
+   "id": "897a1fcb18e102c8c532ed4b769a3fe7ccc7bc05276b80106944d9012f058770",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "unit": "2023-05-02",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ]
+  },
+  {
+   "id": "18e70ae43bac598f81bd6a2b25a559fdad6bdd1e3c2f167702236aa4e2861e6b",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "unit": "2023-05-03",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ]
+  },
+  {
+   "id": "3a889ae29fefbc898a9a233b353aec102dd3dc9ccbcf4d0c8bab99b87b980b1c",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "unit": "2023-05-04",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ]
+  },
+  {
+   "id": "4de7e303b78614a9dd1f954d4708d6c37a433fde8c91f2b953887c8564ec95a0",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "unit": "2023-05-05",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ]
+  },
+  {
+   "id": "b437b25d2c61aadf31fc59698f4389a774c362b7f83583f5d620ca87847ac7ae",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "unit": "2023-05-06",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ]
+  },
+  {
+   "id": "9fd630b71eb69c0aeac64aa75398fdc333507fc0d36f1be1a6d4cac355822986",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "unit": "2023-05-07",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ]
+  },
+  {
+   "id": "77e3c4af858ef8f758977ed8d958720152df6497ae86b5c6068f0c1b3e780d79",
+   "trial": "ambit-worker-profiles-noaa-rm210/agent",
+   "unit": "2023-05-08",
+   "affected": [
+    "a36541fa41f4338a9f9fc9a09e6c1befdc903ca20c732f1a807c824c073165c8"
+   ]
+  },
+  {
+   "id": "31430e6fa95623d8ef6de15524ea47967727623f2023e549bd1387422f61fb3e",
+   "trial": "ambit-worker-profiles-noaa-rm218/agent",
+   "unit": "2023-05-01",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ]
+  },
+  {
+   "id": "99e95a820f8650e9a9f0b7e4eb94c8922e64b2f3daffdf2743aeb130a8fa24a6",
+   "trial": "ambit-worker-profiles-noaa-rm218/agent",
+   "unit": "2023-05-02",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ]
+  },
+  {
+   "id": "c283cc40b61cad90cbe08c113db6e8f59462096e12076ad4083dc18072f97b5a",
+   "trial": "ambit-worker-profiles-noaa-rm218/agent",
+   "unit": "2023-05-03",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ]
+  },
+  {
+   "id": "0135fc45e0dc830f67fffcca16e11924159fdb0473606d302e1983385abb4b5d",
+   "trial": "ambit-worker-profiles-noaa-rm218/agent",
+   "unit": "2023-05-04",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ]
+  },
+  {
+   "id": "92f2b2f4ca0368e7391518b7275eb6ed973844162f28b15880fb5d7f41075d55",
+   "trial": "ambit-worker-profiles-noaa-rm218/agent",
+   "unit": "2023-05-05",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ]
+  },
+  {
+   "id": "ffae1d2cac07ed528691ebff10636ada3a8f4b51ca2b7fd0f61de54546b82d9d",
+   "trial": "ambit-worker-profiles-noaa-rm218/agent",
+   "unit": "2023-05-06",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ]
+  },
+  {
+   "id": "28a3085234f66c8f0dd7f5b23412bb54d3cf5ee6a7030d201ff36237012b9c4a",
+   "trial": "ambit-worker-profiles-noaa-rm218/agent",
+   "unit": "2023-05-07",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ]
+  },
+  {
+   "id": "8561c2264bb67f67666adc3723e72917775615edb73126b358cd2ec11b95ff90",
+   "trial": "ambit-worker-profiles-noaa-rm218/agent",
+   "unit": "2023-05-08",
+   "affected": [
+    "1cb58c75585a3f642a7a0a291dbc51b1f30e7e3824428a222a419e88eaef6b91",
+    "f947d3ad7fce2842a616b6347787ecef2cd1a1d3acc50622643fc1f0020c5f98"
+   ]
+  }
+ ],
+ "obligation_response_panel_rows": 3,
+ "historical_input_sha256": {
+  "temp/isc-propagation-corrected-v2-a/result/events.jsonl": "9a86fb6e477685fd08a3f28180ddbb5fc6c31ae30cd27b219d6895487450d72a",
+  "temp/isc-propagation-corrected-v2-a/result/links.json": "193b0c91de87c4a918beab682b2dc8e5e8f667d85ca700d2195c3d0e524892d0",
+  "temp/isc-propagation-corrected-v2-a/result/visits.json": "bdd1052dac85c9fbcfdd17a0c6d9198ee465e1780b857c7ca1b44326f7f61aaf",
+  "temp/isc-propagation-corrected-v2-a/result/response_panel.json": "4d5a757b4d7d9e09c0a410af953018d6952a7f89150cb65d41cbad5d7eb20caf",
+  "temp/isc-obligation-propagation-accepted-v01/branches.json": "4c845235cd211d08f9679225b164160b9592609a5ab3222e6ecf6d366617f3ea"
+ }
+}
