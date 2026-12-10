@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import re
+from pathlib import PurePosixPath
 
 
-POSIX_COUNTERS = {"POSIX_OPENS", "POSIX_FILENOS", "POSIX_DUPS", "POSIX_READS", "POSIX_BYTES_READ"}
+POSIX_COUNTERS = {"POSIX_OPENS", "POSIX_STATS", "POSIX_FILENOS", "POSIX_DUPS", "POSIX_READS", "POSIX_BYTES_READ"}
 
 
 def posix_records(stdout: str, stderr: str) -> dict:
@@ -25,8 +26,31 @@ def posix_records(stdout: str, stderr: str) -> dict:
         integer = int(value)
         item["counters"][counter] = integer if integer >= 0 else None
     version = re.search(r"^#\s*darshan log version:\s*(\S+)", stdout, re.IGNORECASE | re.MULTILINE)
+    job = re.search(r"^# jobid: (\d+)$", stdout, re.MULTILINE)
+    runtime = re.search(r"^# metadata: lib_ver = (\S+)$", stdout, re.MULTILINE)
     return dict(files=list(files.values()), completeness_warnings=flags,
-                log_format_version=version[1] if version else None)
+                log_format_version=version[1] if version else None,
+                job_id=job[1] if job else None, runtime_version=runtime[1] if runtime else None)
+
+
+def input_footprint(stdout: str, staged_path: str) -> dict:
+    """Identify exact and alternative file paths without inferring their origin."""
+    name = PurePosixPath(staged_path).name
+    matches = []
+    successful_paths = set()
+    for line in stdout.splitlines():
+        parts = line.split("\t")
+        if len(parts) != 8 or parts[0] not in {"POSIX", "STDIO", "MPI-IO", "H5F", "PNETCDF_FILE"}:
+            continue
+        module, rank, record, counter, value, path, _, _ = parts
+        if PurePosixPath(path).name != name:
+            continue
+        matches.append(dict(module=module, rank=int(rank), record_id=record, counter=counter, value=value, path=path))
+        if counter in {"POSIX_OPENS", "STDIO_OPENS", "MPIIO_INDEP_OPENS", "MPIIO_COLL_OPENS",
+                       "H5F_OPENS", "PNETCDF_FILE_OPENS"} and int(value) > 0:
+            successful_paths.add(path)
+    return dict(matching_rows=matches, staged_open=staged_path in successful_paths,
+                other_open_paths=sorted(successful_paths - {staged_path}))
 
 
 def qualify_fixture(rank: int, stdout: str, stderr: str) -> dict:

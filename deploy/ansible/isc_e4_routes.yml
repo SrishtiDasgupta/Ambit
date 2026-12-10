@@ -1,18 +1,32 @@
 ---
-- name: Co-observe one fixed scientific route with Darshan and F2
+- name: Wait for other test work to clear the E4 workers
+  hosts: login
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, '--nodelist=white-lion-node[6-9]',
+               '--states=RUNNING,CONFIGURING,COMPLETING', '--format=%i|%T|%N']
+      changed_when: false
+      register: e4_worker_use
+      until: e4_worker_use.rc == 0 and not (e4_worker_use.stdout | trim)
+      retries: 120
+      delay: 5
+
+- name: Co-observe one fixed scientific route with Darshan and F2.1
   hosts: login:white-lion-node6:white-lion-node7:white-lion-node8:white-lion-node9
   gather_facts: false
   become: true
   any_errors_fatal: true
   vars:
     repo: '{{ playbook_dir }}/../..'
-    local: '{{ repo }}/temp/isc-e4/coobs/{{ e4_assignment }}'
+    local: '{{ repo }}/temp/isc-e4/f21/{{ e4_assignment }}'
     plan: '{{ lookup("file", local + "/plan.json") | from_json }}'
     remote: '/var/tmp/{{ plan.label }}'
   tasks:
     - ansible.builtin.assert:
         that:
-          - e4_assignment is match('^(noaa-s1|gr4j-s2b)-[1-4]$')
+          - e4_assignment is match('^(noaa-s1|gr4j-s2b)-[1-4](-r[234])?$')
           - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node6','white-lion-node7','white-lion-node8','white-lion-node9']
     - ansible.builtin.file:
         path: /nfshome/ambit-isc-admission
@@ -36,9 +50,11 @@
         - {src: src/ambit/isc_poll100.py, leaf: isc_poll100.py}
         - {src: deploy/ansible/files/slurm_observer_session_v01.py, leaf: session.py}
         - {src: review/isc27_v4/stage_f2/release_bundle/observer.so, leaf: observer.so}
-        - {src: review/isc27_v4/stage_f2/release_bundle/runtime.pyz, leaf: runtime.pyz}
+        - {src: review/isc27_v4/stage_f21/release_bundle/runtime.pyz, leaf: runtime.pyz}
+        - {src: review/isc27_v4/stage_f2/release.json, leaf: f2-release.json}
+        - {src: review/isc27_v4/stage_f21/release.json, leaf: f21-release.json}
         - {src: review/isc27_v4/stage_h/e4/qualification/receipt.json, leaf: darshan.json}
-        - {src: 'temp/isc-e4/coobs/{{ e4_assignment }}/plan.json', leaf: plan.json}
+        - {src: 'temp/isc-e4/f21/{{ e4_assignment }}/plan.json', leaf: plan.json}
     - ansible.builtin.copy:
         src: '{{ local }}/{{ item }}'
         dest: '{{ remote }}/{{ item }}'
@@ -74,7 +90,7 @@
           {{ ['replay'] if inventory_hostname == 'white-lion-login' else
              ['replay','notices'] if plan.route == 'noaa-s1' else
              ((result.stdout | from_json).scopes.values() | map(attribute='replay_location') | list) }}
-      when: result.rc == 0
+      when: result.rc == 0 and (result.stdout | from_json).error is not defined
     - ansible.builtin.command:
         argv: '{{ ["/usr/bin/tar", "-czf", remote + "/evidence.tar.gz", "-C", remote] + members }}'
       when: members is defined and members | length > 0
@@ -97,13 +113,13 @@
             printf '%s\n' "$rc" > "$file.rc"
             set -- "$@" "$file" "$file.txt" "$file.stderr" "$file.rc"
           done
-          for file in work/science-begin-*.json work/science-end-*.json work/member-*.json *launch.json; do
+          for file in work/science-begin-*.json work/science-end-*.json work/member-*.json work/worker-*.json *launch.json; do
             test ! -f "$file" || set -- "$@" "$file"
           done
           tar -czf {{ (remote + "/scientific.tar.gz") | quote }} "$@"
-      when: result.rc == 0 and inventory_hostname == 'white-lion-node6'
+      when: result.rc == 0 and inventory_hostname == 'white-lion-node6' and (result.stdout | from_json).error is not defined
     - ansible.builtin.fetch:
         src: '{{ remote }}/scientific.tar.gz'
         dest: '{{ local }}/scientific.tar.gz'
         flat: true
-      when: result.rc == 0 and inventory_hostname == 'white-lion-node6'
+      when: result.rc == 0 and inventory_hostname == 'white-lion-node6' and (result.stdout | from_json).error is not defined
