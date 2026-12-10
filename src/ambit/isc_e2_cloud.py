@@ -25,7 +25,7 @@ def read_layout(specs: dict, executable: str) -> dict:
 
 
 def watch(root: Path, executable: str) -> None:
-    hosts = E3_HOSTS if root.name == 'isc-e3' else HOSTS
+    hosts = E3_HOSTS if root.name == 'isc-e3' else HOSTS[:5] if root.name == 'isc-f23-noaa' else HOSTS
     specs={h:json.loads((root/'host-spec'/(h+'.json')).read_bytes()) for h in hosts}
     requests=root/'layout-requests'
     requests.mkdir(exist_ok=True)

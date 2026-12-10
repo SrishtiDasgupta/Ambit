@@ -14,7 +14,17 @@ import time
 
 JOB = re.compile(r"[1-9][0-9]{0,9}")
 CGROUPS = Path("/sys/fs/cgroup/system.slice/slurmstepd.scope")
-BUDGET_NS = 9_750_000_000
+WATCHDOG_SECONDS = 55
+
+
+def allocation_budget_ns(watchdog_seconds: int) -> int:
+    """Reserve time to persist the fail-open outcome before the hard watchdog."""
+    if type(watchdog_seconds) is not int or watchdog_seconds not in (10, 55):
+        raise ValueError("Unsupported qualification watchdog")
+    return watchdog_seconds * 1_000_000_000 - 250_000_000
+
+
+BUDGET_NS = allocation_budget_ns(WATCHDOG_SECONDS)
 
 
 @dataclass(frozen=True)
@@ -108,7 +118,8 @@ def main(state: Path, mode: str) -> None:
                       cgroup_id=group)
     else:
         result = wait_for_recording(allocation, start, lambda: cgroup(CGROUPS, job),
-                                    lambda: trusted_json(state/"ready"/(job+".json")), clock=clock)
+                                    lambda: trusted_json(state/"ready"/(job+".json")), clock=clock,
+                                    budget_ns=allocation_budget_ns(config.get("watchdog_seconds", WATCHDOG_SECONDS)))
     write_record(state/"receipts"/(job+".json"), result)
 
 

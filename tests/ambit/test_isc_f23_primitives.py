@@ -69,3 +69,51 @@ def test_prolog_times_out_without_treating_a_missing_cgroup_as_ready():
                                 budget_ns=100_000_000)
     assert result["status"] == "timeout" and result["gap"]
     assert result["finished_ns"] == 100_000_000
+
+
+def test_qualification_budget_reserves_time_to_publish_gap():
+    from src.ambit.isc_f23_prolog import allocation_budget_ns
+
+    assert allocation_budget_ns(55) == 54_750_000_000
+    with pytest.raises(ValueError):
+        allocation_budget_ns(0)
+
+
+def test_noaa_predecessor_preserves_the_original_staging_receipt(tmp_path, monkeypatch):
+    import json
+    from pathlib import Path
+    import runpy
+    import sys
+    from types import SimpleNamespace
+
+    fixed = tmp_path / "fixed"
+    fixed.mkdir()
+    arm = tmp_path / "arm"
+    arm.mkdir()
+    pins = {"runtime.pyz": "runtime-pin"}
+    staged = dict(artifacts=pins, releases={"128-shared-default": "original"})
+    (fixed / "staged.json").write_text(json.dumps(staged))
+    (arm / "staged.json").write_text("prior arm staging information")
+    release = dict(artifacts=pins, capture_profile=dict(
+        storage=dict(success_segment_seconds=1, success_segment_bytes=16384),
+        filesystem_ring_capacity_bytes=134217728, recording_policy={},
+        maximum_seconds=1200, source_selection="benchmark-attribution-v1"))
+
+    def write_new(path, data):
+        with path.open("xb") as stream:
+            stream.write(data)
+
+    site = SimpleNamespace(
+        ROOT=arm, scope=SimpleNamespace(BASE=tmp_path, digest=lambda _: "runtime-pin"),
+        worker_capture=None, live_job=None, document=lambda path: json.loads(path.read_bytes()),
+        verify_release=lambda _: release, stage_release=lambda *a, **k: {"release_id": "candidate"},
+        write_new=write_new)
+    monkeypatch.setitem(sys.modules, "isc_e2b_base", site)
+    source = Path(__file__).resolve().parents[2] / "src/ambit/isc_f23_noaa_site.py"
+    fresh = runpy.run_path(str(source))["fresh_predecessor"]
+    monkeypatch.setitem(fresh.__globals__, "FIXED", fixed)
+
+    fresh("default", "arm-b208-f23-on-1-2", "white-lion-node1")
+
+    assert (arm / "staged-source.json").read_text() == "prior arm staging information"
+    assert json.loads((arm / "staged.json").read_bytes())["releases"] == {"128-shared-default": "candidate"}

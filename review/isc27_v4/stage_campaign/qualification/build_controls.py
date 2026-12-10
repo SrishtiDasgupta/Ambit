@@ -15,7 +15,9 @@ def build(base: Path, target: Path, *, f23: bool = False) -> str:
         raise ValueError("Review package digest differs")
     entry = (
         "import sys\nfrom pathlib import Path\n"
-        "from src.ambit.isc_campaign_shell_control import main\nmain(*(Path(arg) for arg in sys.argv[1:]))\n"
+        "from src.ambit.isc_campaign_shell_control import main\n"
+        "main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv)>2 else None, "
+        "sys.argv[3] if len(sys.argv)>3 else 'all')\n"
     )
     with zipfile.ZipFile(base) as old, zipfile.ZipFile(target, "x", compression=zipfile.ZIP_DEFLATED) as new:
         def add(name: str, data: bytes) -> None:

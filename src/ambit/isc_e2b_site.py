@@ -133,10 +133,12 @@ def workload(spec: dict) -> None:
     print(json.dumps(ordinary, sort_keys=True), flush=True)
 
 
-def live_job(slot: str, hosts: tuple[str, ...], route: str, reservation: str = RESERVATION) -> dict | None:
+def live_job(slot: str, hosts: tuple[str, ...], route: str, reservation: str = RESERVATION,
+             *, include_configuring: bool = False) -> dict | None:
     acct = pwd.getpwnam("user_srishti")
+    states = "CONFIGURING,RUNNING" if include_configuring else "RUNNING"
     ids = scope.command("/usr/bin/squeue", "--noheader", "--user", acct.pw_name,
-                        "--name", f"e2-{slot}", "--states", "RUNNING", "--format=%i").split()
+                        "--name", f"e2-{slot}", "--states", states, "--format=%i").split()
     if not ids:
         return None
     require(len(ids) == 1, "more than one candidate Slurm job")

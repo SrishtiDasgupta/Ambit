@@ -1,0 +1,77 @@
+---
+- name: Stage the fixed NOAA E2b fixture against the qualified F2.3 release
+  hosts: login:compute
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    stage: /var/tmp/isc-f23-noaa-q01
+    prior: /var/tmp/isc-e2b-208-tools-v07
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | sort == ['white-lion-login','white-lion-node1','white-lion-node2','white-lion-node3','white-lion-node4']
+    - ansible.builtin.file:
+        path: /nfshome/user_srishti/ambit-stage-f23-noaa-q01
+        state: directory
+        owner: user_srishti
+        mode: '0700'
+      when: inventory_hostname == 'white-lion-login'
+    - ansible.builtin.command:
+        argv: [/bin/cp, -alT, '{{ prior }}', '{{ stage }}']
+    - ansible.builtin.copy:
+        src: '{{ item.src }}'
+        dest: '{{ stage }}/{{ item.leaf }}'
+        owner: root
+        group: root
+        mode: '0444'
+      loop:
+        - {src: '{{ repo }}/src/ambit/isc_e2b_site.py', leaf: isc_e2b_base.py}
+        - {src: '{{ repo }}/src/ambit/isc_f23_noaa_site.py', leaf: isc_e2b_site.py}
+        - {src: '{{ repo }}/review/isc27_v4/stage_f23/release_bundle/runtime.pyz', leaf: runtime.pyz}
+    - ansible.builtin.copy:
+        src: '/var/tmp/isc-campaign-shell-f23q01/{{ item }}'
+        dest: '{{ stage }}/{{ item }}'
+        remote_src: true
+        mode: '0444'
+      loop: [pins.json, cadence.json, observer.so, poll100.so]
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import hashlib, json, os, pathlib, shutil, sys
+            folder = pathlib.Path(sys.argv[1])
+            sys.path[:0] = [str(folder/"runtime.pyz"), str(folder)]
+            from isc_e2b_fingerprint import read_packages
+            fixed = pathlib.Path("/var/tmp/isc-campaign-shell-f23q01")
+            configuration = json.loads((fixed/"staged.json").read_bytes())
+            with (folder/"pins.json").open("rb") as stream:
+                previous = json.load(stream)
+            expected = configuration["artifacts"]["runtime.pyz"]
+            if hashlib.sha256((folder/"runtime.pyz").read_bytes()).hexdigest() != expected:
+                raise ValueError("The NOAA F2.3 runtime pin differs")
+            if previous.get("observer.so") != configuration["artifacts"]["observer.so"]:
+                raise ValueError("The NOAA SPANK plugin differs")
+            for name in ("observer.so", "poll100.so", "cadence.json"):
+                if not (folder/name).is_file() or (folder/name).read_bytes() != (fixed/name).read_bytes():
+                    raise ValueError(f"{name} differs from fixed qualification")
+            package_pin = hashlib.sha256(json.dumps(read_packages(), sort_keys=True).encode()).hexdigest()
+            print(json.dumps(dict(host=os.uname().nodename, kernel=os.uname().release,
+                cpus=os.cpu_count(), boot_id=pathlib.Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+                btf_sha256=hashlib.sha256(pathlib.Path("/sys/kernel/btf/vmlinux").read_bytes()).hexdigest(),
+                packages_sha256=package_pin, artifacts=configuration["artifacts"],
+                available_bytes=shutil.disk_usage("/var/lib/ambit").free)))
+          - '{{ stage }}'
+      register: witness
+      changed_when: false
+    - ansible.builtin.copy:
+        content: '{{ witness.stdout | from_json | to_nice_json }}'
+        dest: '{{ repo }}/temp/isc-f23-qual/noaa/{{ inventory_hostname }}-platform.json'
+        mode: '0600'
+      become: false
+      delegate_to: localhost

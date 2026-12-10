@@ -19,6 +19,7 @@ fd = os.open(root/"first-input.txt", os.O_RDONLY)
 os.close(fd)
 after = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
 payload = dict(job=job, host=socket.gethostname(), pid=os.getpid(), boottime_ns=before,
+               boot=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
                open_return_ns=after, path=str(root/"first-input.txt"))
 (root/f"body-{job}.json").write_text(json.dumps(payload) + "\\n")
 ''')
@@ -27,7 +28,7 @@ payload = dict(job=job, host=socket.gethostname(), pid=os.getpid(), boottime_ns=
 
     def submit(name, node, script):
         return shlex.join(["/usr/bin/sbatch", "--parsable", "--requeue", "--nodes=1",
-                           "--ntasks=1", "--mem=128M", "--time=00:01:00", paths(node),
+                           "--ntasks=1", "--mem=128M", "--time=00:03:00", paths(node),
                            "--job-name=acq-" + tag + "-" + name, "--chdir=" + str(root),
                            "--output=" + str(root/"%j.out"), "--error=" + str(root/"%j.err"),
                            "--wrap", script])
@@ -49,5 +50,5 @@ payload = dict(job=job, host=socket.gethostname(), pid=os.getpid(), boottime_ns=
             'while [ -n "$(squeue -h -j "$j" 2>/dev/null)" ]; do sleep 0.3; done; '
             'sacct -n -P -j "$j" -o JobIDRaw,State,ExitCode,ElapsedRaw'
         )
-        rows.append((name, command, {"timeout": 60}))
+        rows.append((name, command, {"timeout": 150}))
     return rows

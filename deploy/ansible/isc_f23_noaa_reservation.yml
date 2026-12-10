@@ -1,0 +1,23 @@
+---
+- name: Reserve the exact F2.3 NOAA placement
+  hosts: login
+  gather_facts: false
+  become: true
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-login']
+          - f23_reservation_action in ['create', 'release']
+    - ansible.builtin.command:
+        argv: [/usr/bin/squeue, --noheader, '--states=RUNNING,CONFIGURING,COMPLETING']
+      changed_when: false
+      register: jobs
+    - ansible.builtin.assert:
+        that: not jobs.stdout | trim
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, create, reservation, ReservationName=ambit-e2-f23-q01, Users=user_srishti,
+               'Nodes=white-lion-node[1-4]', StartTime=now, Duration=240]
+      when: f23_reservation_action == 'create'
+    - ansible.builtin.command:
+        argv: [/usr/bin/scontrol, delete, 'ReservationName=ambit-e2-f23-q01']
+      when: f23_reservation_action == 'release'

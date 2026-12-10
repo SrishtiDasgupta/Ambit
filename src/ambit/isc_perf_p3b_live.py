@@ -187,7 +187,7 @@ def run_arm(work, config, slug, mode, ring, placement, kind, rate, *, measure_ar
             idle = 'State=IDLE' in detail.split() or poll100 and 'State=IDLE+RESERVED' in detail.split()
             if effective not in detail.split() or 'CPUAlloc=0' not in detail.split() or not idle:
                 raise ValueError('live scheduler placement or availability differs')
-        if subprocess.check_output(['squeue','-h']).strip():
+        if subprocess.check_output(['squeue', '-h', '--states=RUNNING,CONFIGURING,COMPLETING']).strip():
             raise ValueError('cluster has active jobs')
         if scoped:
             group.parent.mkdir(mode=0o755, exist_ok=True)

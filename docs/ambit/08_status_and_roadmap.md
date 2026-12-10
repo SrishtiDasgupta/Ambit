@@ -1,5 +1,9 @@
 # AMBIT Implementation Status and Roadmap
 
+## F2.3 55 s qualification on White Lion
+
+The fail-open gate used 1 s success-stream publication. The shortest control exited 198 ms after gate release, and an independent witness matched its first input open to the sealed worker archive. The worker-origin continuation passed the same first-operation check. The withheld control completed after its gap was logged. Both fixed qualification windows restored the original Slurm configuration on all 19 hosts. [Control timings, delivery and scoring](../../review/isc27_v4/stage_f23/qualification/fixed.md)
+
 ## F2.3 feasibility on White Lion
 
 The fail-open prolog gave existing userspace capture 10 s to attach. Short-job first-operation coverage failed, even with 1 s success publication. All controls completed and Slurm configuration hashes matched the pre-test values on all 19 hosts after rollback. [Feasibility results](../../review/isc27_v4/stage_f23/summary.md)

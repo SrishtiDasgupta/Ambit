@@ -1,0 +1,33 @@
+{
+    "candidate_accounts": [],
+    "capacity": {
+        "/nfshome": {
+            "free": 149164130304,
+            "total": 632981291008,
+            "used": 456421015552
+        },
+        "/var/lib/ambit": {
+            "free": 1130725376,
+            "total": 20617822208,
+            "used": 19470319616
+        },
+        "/var/tmp": {
+            "free": 1130725376,
+            "total": 20617822208,
+            "used": 19470319616
+        }
+    },
+    "host": "white-lion-login",
+    "kernel": "5.15.0-203-generic",
+    "observer_busy": false,
+    "slurm_associations": {
+        "rc": 0,
+        "stderr": "",
+        "stdout": ""
+    },
+    "slurm_queue": {
+        "rc": 0,
+        "stderr": "",
+        "stdout": "16461|PENDING|\n16463|PENDING|\n16465|PENDING|\n"
+    }
+}

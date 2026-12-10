@@ -1,0 +1,50 @@
+Filesystem                             1B-blocks         Used    Available Use% Mounted on
+/dev/vda1                            20617822208  19467886592   1133158400  95% /
+/dev/vda1                            20617822208  19467886592   1133158400  95% /
+/dev/vda1                            20617822208  19467886592   1133158400  95% /
+10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 457988636672 147596509184  76% /nfshome
+2573070336	/opt/ambit
+2204696576	/opt/ambit/slurm-observer
+1739550720	/var/lib/ambit
+1229713408	/var/tmp
+916959232	/var/lib/ambit/ambit-e2b-arm-b208-e3b-8-2-1-white-lion-node3
+698023936	/var/lib/ambit/production
+214126592	/opt/ambit/native-sensors
+82313216	/opt/ambit/distributed-launch
+78393344	/var/tmp/isc-campaign-shell-f23q02
+75014144	/var/tmp/isc-campaign-shell-f23q01
+62328832	/opt/ambit/native-launch
+37883904	/var/lib/ambit/storage-qualification
+34828288	/var/tmp/ambit-screening-sentinel-xw3t_q1a
+31805440	/var/tmp/isc-campaign-shell-q01
+30920704	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2
+30900224	/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-04-f2
+29757440	/var/lib/ambit/qualification-inputs
+25178112	/var/tmp/ambit-worker-profiles-isc-s1-scoped-s1-01-208
+24879104	/var/lib/ambit/observer-sessions
+24854528	/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01
+24821760	/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01-r2
+22597632	/var/tmp/isc-transit-f12
+22429696	/var/tmp/isc-campaign-shell-f23g03
+22417408	/var/tmp/isc-campaign-shell-q02
+15589376	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f2
+15585280	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01
+15568896	/var/tmp/ambit-worker-profiles-isc-s1-scoped-qual-02
+15327232	/var/lib/ambit/pilot
+14708736	/var/tmp/pilot-b208-noaa-default-01
+13000704	/var/tmp/isc-transit-f09
+12996608	/var/tmp/isc-transit-f21
+12996608	/var/tmp/isc-transit-f10
+12890112	/var/tmp/arm-b208-e3b-8-1-2
+12804096	/var/tmp/isc-e3-canary02
+12627968	/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-03-f2
+12607488	/var/tmp/isc-transit-f08
+12603392	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f2
+12578816	/var/tmp/isc-campaign-shell-f23g01
+12570624	/var/tmp/isc-campaign-shell-q03b
+12570624	/var/tmp/isc-campaign-shell-q03a
+12521472	/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-01-f2
+12500992	/var/tmp/isc-transit-f11
+12488704	/var/tmp/ambit-worker-profiles-isc-s1-scoped-qual-01
+9961472	/var/tmp/arm-b208-e3a-1-4x8-3
+9957376	/var/tmp/arm-b208-e3a-3-4x8-2

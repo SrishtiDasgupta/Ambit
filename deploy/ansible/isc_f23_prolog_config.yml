@@ -8,6 +8,8 @@
     f23_action: inspect
     f23_mode: probe
     f23_tag: f23p01
+    f23_watchdog_seconds: 55
+    f23_job_prefix: 'acq-{{ f23_tag }}-'
     f23_state: '/run/ambit-{{ f23_tag }}'
     f23_exec: '/usr/local/libexec/ambit-{{ f23_tag }}'
     f23_local: '{{ playbook_dir }}/../../temp/isc-f23-prolog'
@@ -19,6 +21,8 @@
           - f23_mode in ['probe', 'gate']
           - f23_tag is match('^f23[a-z0-9]+$')
           - f23_action != 'enable' or (f23_uid | default(0) | int > 0)
+          - (f23_watchdog_seconds | int) in [10, 55]
+          - f23_job_prefix in ['acq-' + f23_tag + '-', 'e2-arm-b208-f23-on-']
           - ansible_play_hosts_all | sort == (groups['head'] + groups['login'] + groups['compute']) | unique | sort
           - groups['head'] == ['white-lion-mgmt']
     - name: Read local prerequisites and save the original config only for activation
@@ -97,7 +101,7 @@
             remote_src: true
             mode: preserve
         - ansible.builtin.copy:
-            content: '{{ {"hosts": f23_workers, "uid": (f23_uid | int), "job_name_prefix": ("acq-" + f23_tag + "-")} | to_json }}'
+            content: '{{ {"hosts": f23_workers, "uid": (f23_uid | int), "job_name_prefix": f23_job_prefix, "watchdog_seconds": (f23_watchdog_seconds | int)} | to_json }}'
             dest: '{{ f23_state }}/config.json'
             mode: '0600'
         - ansible.builtin.copy:
@@ -113,7 +117,7 @@
         - ansible.builtin.copy:
             content: |
               #!/bin/sh
-              /usr/bin/timeout --signal=KILL 10s /usr/bin/python3 -I -S -B '{{ f23_state }}/prolog.py' '{{ f23_state }}' '{{ f23_mode }}'
+              /usr/bin/timeout --signal=KILL {{ f23_watchdog_seconds | int }}s /usr/bin/python3 -I -S -B '{{ f23_state }}/prolog.py' '{{ f23_state }}' '{{ f23_mode }}'
               status=$?
               if [ "$status" -ne 0 ]; then
                 case "${SLURM_JOB_ID-}" in

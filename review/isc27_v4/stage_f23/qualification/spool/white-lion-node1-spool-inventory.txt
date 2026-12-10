@@ -1,0 +1,50 @@
+Filesystem                             1B-blocks         Used    Available Use% Mounted on
+/dev/vda1                            20617822208  19545780224   1055264768  95% /
+/dev/vda1                            20617822208  19545780224   1055264768  95% /
+/dev/vda1                            20617822208  19545780224   1055264768  95% /
+10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 457988636672 147596509184  76% /nfshome
+3812732928	/opt/ambit
+3444506624	/opt/ambit/slurm-observer
+3235094528	/var/tmp
+1195622400	/var/lib/ambit
+526622720	/var/lib/ambit/isc-f23-micro-q02-default
+446623744	/var/lib/ambit/isc-f23-micro-q02-full
+328859648	/var/cache/apt
+213995520	/opt/ambit/native-sensors
+182075392	/var/cache/apt/archives
+112259072	/var/lib/ambit/storage-qualification
+95895552	/var/tmp/isc-campaign-shell-f23q01
+83996672	/var/tmp/isc-campaign-shell-f23q02
+82296832	/opt/ambit/distributed-launch
+62316544	/opt/ambit/native-launch
+45731840	/var/tmp/ambit-isc-d1-m01
+34934784	/var/lib/ambit/pilot
+34172928	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f1
+34172928	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f1
+34168832	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f1
+34160640	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f21
+34148352	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f1
+34099200	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-02-f2
+33660928	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f2
+33599488	/var/tmp/scope-ambit-worker-profiles-isc-s3d-scoped-s3-01-f2
+33595392	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-03-f2
+33587200	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-05-f1
+33587200	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-04-f2
+33579008	/var/tmp/scope-ambit-worker-profiles-isc-s3-scoped-s3-01-f2
+33112064	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21r2
+33050624	/var/tmp/scope-ambit-worker-profiles-isc-s3b-scoped-s3-04-f2
+32575488	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-03-coloc
+32559104	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-04-f21
+32555008	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-coloc
+32550912	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-02-f21
+32538624	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-05-coloc
+32538624	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21r2
+32534528	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-04-coloc
+32514048	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-05-f21
+32018432	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-coloc
+32014336	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-03-f21
+31997952	/var/tmp/scope-ambit-worker-profiles-isc-s3c-scoped-s3-01-f21
+31772672	/var/tmp/isc-campaign-shell-q01
+26460160	/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-05
+26456064	/var/tmp/scope-ambit-worker-profiles-isc-s2b-scoped-s2b-02
+26382336	/var/tmp/scope-ambit-worker-profiles-isc-s2-scoped-s2-01

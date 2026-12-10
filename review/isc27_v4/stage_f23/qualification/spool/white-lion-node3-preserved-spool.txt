@@ -1,0 +1,9 @@
+Filesystem                             1B-blocks         Used    Available Use% Mounted on
+/dev/vda1                            20617822208  19467886592   1133158400  95% /
+10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 457988636672 147596509184  76% /nfshome
+916959232	/var/lib/ambit/ambit-e2b-arm-b208-e3b-8-2-1-white-lion-node3
+/nfshome/ambit-preserved-worker-spool-20261211/white-lion-node3/ambit-e2b-arm-b208-e3b-8-2-1-white-lion-node3.tar.gz: OK
+93e87b9fbfc3aa63a5cd1acbcc96276790affbe5805006ccdc5d0c25dfb78db2  /nfshome/ambit-preserved-worker-spool-20261211/white-lion-node3/ambit-e2b-arm-b208-e3b-8-2-1-white-lion-node3.tar.gz
+Filesystem                             1B-blocks         Used    Available Use% Mounted on
+/dev/vda1                            20617822208  18550927360   2050117632  91% /
+10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 458027433984 147557711872  76% /nfshome

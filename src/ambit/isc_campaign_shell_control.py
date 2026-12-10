@@ -83,7 +83,7 @@ def controls(root: Path) -> list[tuple[str, str, dict]]:
     ]
 
 
-def main(root: Path, scientific_fixture: Path | None = None) -> None:
+def main(root: Path, scientific_fixture: Path | None = None, subset: str = "all") -> None:
     if os.getuid() == 0 or root.parent != Path("/nfshome/user_srishti") or not root.name.startswith("isc-campaign-shell-"):
         raise ValueError("The fixed qualification requires the study account and its own test directory")
     root.mkdir(mode=0o700)
@@ -113,15 +113,20 @@ def main(root: Path, scientific_fixture: Path | None = None) -> None:
     receipt = ShellReceipts(journal)
     history = []
     try:
-        gate_controls = "-f23" in root.name and scientific_fixture is None
+        if subset not in ("all", "science-recovery") or (subset != "all" and scientific_fixture is None):
+            raise ValueError("Invalid fixed qualification subset")
+        gate_controls = "-f23" in root.name and subset == "all"
         if gate_controls:
             from .isc_f23_prolog_controls import cases
             actions = cases(root)
+            if scientific_fixture is not None:
+                from .isc_campaign_shell_science import science_controls
+                actions += science_controls(root, scientific_fixture)
         elif scientific_fixture is None:
             actions = controls(root)
         else:
             from .isc_campaign_shell_science import science_controls
-            actions = science_controls(root, scientific_fixture)
+            actions = science_controls(root, scientific_fixture, redo_missing=subset == "science-recovery")
         with receipt.instrument(model_tools, LocalEnvironment, ProcessRegistry):
             for identifier, command, options in actions:
                 args = dict(command=command, **options)

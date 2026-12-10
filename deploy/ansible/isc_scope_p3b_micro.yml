@@ -25,7 +25,7 @@
       tags: [reservation]
     - ansible.builtin.copy:
         content: '{{ {"state":active.stdout,"action":scope_p3b_reservation} | to_nice_json }}'
-        dest: '{{ local }}/p3b-reservation-{{ scope_p3b_reservation }}.json'
+        dest: '{{ scope_p3b_reservation_results | default(local) }}/p3b-reservation-{{ scope_p3b_reservation }}.json'
         mode: '0600'
       become: false
       delegate_to: localhost

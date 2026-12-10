@@ -29,6 +29,9 @@ def prepare(root: Path) -> dict:
     candidate = json.loads((root/"candidate.json").read_bytes())
     gate = candidate.get("version") == "F2.3"
     if gate:
+        gate_config = json.loads((F23_STATE / "config.json").read_bytes())
+        if gate_config.get("watchdog_seconds") != 55:
+            raise ValueError("The F2.3 qualification requires the 55 s watchdog")
         request["expected"][host]["slurm_sha256"] = (F23_STATE / "slurm.candidate.sha256").read_text().strip()
     setup = collect(host, request)
     if gate:
@@ -93,7 +96,7 @@ def worker(root: Path, host: str, *, gate: bool = False) -> dict:
     folders = ("staged.json", "pins.json", "observer.so", "runtime.pyz", "poll100.so", "cadence.json")
     states = "CONFIGURING,RUNNING,COMPLETING" if gate else "RUNNING,COMPLETING"
     prefix = "acq-" + root.name.removeprefix("isc-campaign-shell-") + "-"
-    deadline = time.monotonic() + (420 if "-q03" in ROOT.name else 180)
+    deadline = time.monotonic() + (1050 if gate else 420 if "-q03" in ROOT.name else 180)
     done_grace = None
     status, jobs, seen = {}, {}, {}
     authority = authority_directory(AUTHORITY)
@@ -130,6 +133,7 @@ def worker(root: Path, host: str, *, gate: bool = False) -> dict:
                 continue
             first_seen = seen.setdefault(job, clock())
             verdict = authorizer.examine(snapshot)
+            admitted_at = clock() if verdict["admitted"] else None
             status[job] = verdict
             if name.endswith("-delayed"):
                 status[job] = dict(verdict, flagged=True, reason="deliberately-withheld-admission")
@@ -150,7 +154,9 @@ def worker(root: Path, host: str, *, gate: bool = False) -> dict:
                     write_new(marker, json.dumps(dict(
                         host=host, boot=binding["boot_id"], job=job, uid=user.pw_uid, admitted=verdict["admitted"],
                         cgroup_id=binding["target_cgroup_id"],
-                        collectors_ready_ns=binding["collectors_ready_boottime_ns"])).encode(), 0o400)
+                        worker_admission_ns=admitted_at,
+                        collectors_ready_ns=binding["collectors_ready_boottime_ns"],
+                        ready_publication_begin_ns=clock())).encode(), 0o400)
 
             try:
                 report = capture_worker_job(subset, job, record_ready,
@@ -227,7 +233,7 @@ def main() -> None:
 
             wait_for(ready, seconds=90)
             supervisor.LABEL, supervisor.SPOOL, supervisor.GATES = ROOT.name, WORK, AUTHORITY
-            timeout = 395 if (ROOT/"scientific-fixture.tar.gz").is_file() else 140
+            timeout = 975 if setup["gate"] else 395 if (ROOT/"scientific-fixture.tar.gz").is_file() else 140
             result = supervisor.controller(ROOT, timeout=timeout, arguments=(str(HERMES_PYTHON), str(WORK)))
         else:
             result = observed_worker(setup, host)

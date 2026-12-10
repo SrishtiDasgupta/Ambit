@@ -135,7 +135,7 @@ def reservation(action: str, series: Path) -> None:
         raise RuntimeError(f"reservation {action} failed: {series}")
 
 
-def verify_arm(row: dict, hosts: tuple[str, ...]) -> list[dict]:
+def verify_arm(row: dict, hosts: tuple[str, ...], *, f23: dict | None = None) -> list[dict]:
     results = row["hosts"]
     problems = []
     ordinary = results.get(hosts[0], {}).get("ordinary") or {}
@@ -176,10 +176,17 @@ def verify_arm(row: dict, hosts: tuple[str, ...]) -> list[dict]:
                 problems.append(dict(host=host, issue="DNS-disabled source selection did not verify"))
             expected_artifacts = pins["native_artifacts_by_canary_host"].get(
                 host, pins["native_artifacts_by_canary_host"]["white-lion-node1"])
+            if f23:
+                expected_artifacts = dict(f23["native_artifacts_by_host"][host], **{"runtime.pyz": f23["runtime_sha256"]})
+                storage = profile.get("storage") or {}
+                if (storage.get("success_segment_seconds"), storage.get("success_segment_bytes")) != (1, 16384):
+                    problems.append(dict(host=host, issue="F2.3 success cadence did not verify"))
+                if host != hosts[0] and (result.get("allocation_gate") or {}).get("status") != "ready":
+                    problems.append(dict(host=host, issue="F2.3 allocation gate did not reach readiness"))
             if (artifacts != expected_artifacts or profile.get("filesystem_ring_capacity_bytes") != 134217728
                     or set((result.get("cadence") or {}).get("nominal_milliseconds", {}).values()) != {100}
                     or not (result.get("terminal") or {}).get("capture_lifecycle_complete")):
-                problems.append(dict(host=host, issue="F2 artifact, cadence or capture witness mismatch"))
+                problems.append(dict(host=host, issue="Observer artifact, cadence or capture witness mismatch"))
             if host != hosts[0] and (not result.get("stack_restored")
                     or not (result.get("decision") or {}).get("admitted")
                     or result.get("notice_receiver_rc") != 0):

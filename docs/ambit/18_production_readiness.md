@@ -2,7 +2,9 @@
 
 ## F2.3 fail-open prolog evaluation
 
-On White Lion, the prolog entered after creation of the job and extern cgroups. All five timed jobs ran after a logged timeout. The ordinary login submissions bound uniquely, but none finished starting worker capture before the 10 s gate expired. The candidate remains experimental. [Timing, worker evidence and restoration](../../review/isc27_v4/stage_f23/summary.md)
+On White Lion, the 55 s gate released the short, normal and worker-origin submission controls after worker capture was ready. The sealed archives contain their first designated input operations. With capture deliberately withheld, the prolog logged a gap and the job completed. NOAA, LAMMPS and GR4J passed their fixture-specific checks with closed worker archives after the storage reserve failures were addressed. The frozen campaign scorer still leaves two NOAA fallback units and the exercised Q6 and Q8 projections unknown. [Fixed controls, failed captures and scoring audit](../../review/isc27_v4/stage_f23/qualification/fixed.md)
+
+The earlier 10 s prototype logged a timeout on all five timed jobs. All five jobs ran after timeout. [Prototype timing and restoration](../../review/isc27_v4/stage_f23/summary.md)
 
 ## F2.1 admission qualification
 

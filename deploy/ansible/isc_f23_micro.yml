@@ -1,0 +1,100 @@
+---
+- name: Run the P3b micro set with the qualified F2.3 candidate on node1
+  hosts: compute
+  gather_facts: false
+  become: true
+  vars:
+    repo: '{{ playbook_dir }}/../..'
+    remote: /var/tmp/isc-f23-micro-{{ f23_micro_tag | default('q01') }}
+    local: '{{ repo }}/temp/isc-f23-qual/micro'
+  tasks:
+    - ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all == ['white-lion-node1']
+          - (f23_micro_tag | default('q01')) is match('^q[0-9][0-9]$')
+    - ansible.builtin.command:
+        argv: [/bin/mkdir, -m, '0755', '{{ remote }}']
+    - ansible.builtin.unarchive:
+        src: '{{ local }}/tools.tar.gz'
+        dest: '{{ remote }}'
+        owner: root
+        group: root
+    - ansible.builtin.copy:
+        src: '{{ local }}/platform.json'
+        dest: '{{ remote }}/platform.json'
+        mode: '0444'
+    - ansible.builtin.command:
+        argv:
+          - /usr/bin/python3.10
+          - -I
+          - -S
+          - -B
+          - -c
+          - |
+            import hashlib, json, pathlib, sys, time
+            work = pathlib.Path(sys.argv[1])
+            qualification = pathlib.Path('/var/tmp/isc-campaign-shell-f23q01')
+            sys.path.insert(0, str(work/'runtime.pyz'))
+            from src.ambit.slurm_observer_release import stage_release, verify_release
+            base = pathlib.Path('/opt/ambit/slurm-observer')
+            manifest = json.loads((qualification/'staged.json').read_bytes())
+            source = base / manifest['releases']['128-shared-default']
+            release = verify_release(source)
+            profile = release['capture_profile']
+            pins = manifest['artifacts']
+            assert pins == release['artifacts']
+            assert hashlib.sha256((work/'runtime.pyz').read_bytes()).hexdigest() == pins['runtime.pyz']
+            assert profile['storage']['success_segment_seconds'] == 1
+            assert profile['storage']['success_segment_bytes'] == 16384
+            platform = json.loads((work/'platform.json').read_bytes())
+            recipes = {}
+            for mode in ('default', 'full'):
+                storage = dict(profile['storage'], spool=f'/var/lib/ambit/{work.name}-{mode}',
+                               archive=f'/nfshome/{work.name}-{mode}')
+                selection = profile['source_selection'] if mode == 'default' else None
+                candidate = stage_release(source, base, pins, storage_policy=storage,
+                    filesystem_ring_capacity_bytes=profile['filesystem_ring_capacity_bytes'],
+                    recording_policy=profile['recording_policy'], maximum_seconds=profile['maximum_seconds'],
+                    unix_socket_path_context=profile.get('unix_socket_path_context', False), source_selection=selection)
+                recipes[f'128-shared-{mode}'] = candidate['release_id']
+            (work/'staged.json').write_text(json.dumps(dict(platform=platform, artifacts=pins,
+                                                           scoped_runtime_sha256=pins['runtime.pyz'], releases=recipes)))
+            (work/'window.json').write_text(json.dumps(dict(start_epoch=time.time(), end_epoch=time.time()+8300)))
+          - '{{ remote }}'
+    - name: Run the full OFF, DEFAULT and FULL P3b micro set
+      ansible.builtin.shell: |
+        set -eu
+        /usr/bin/cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic isc_perf_workload.c -o bench
+        /usr/bin/cc -std=gnu11 -O2 -Wall -Wextra -Werror isc_perf_bpf.c -o inventory -lbpf
+        /usr/bin/cc -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared isc_poll100.c -o poll100.so -ldl -lbpf
+        /usr/bin/touch p3b-present
+        /usr/bin/python3.10 -I -S -B isc_perf_p3b_live.py '{{ remote }}' micro shared poll100 scoped
+      args:
+        chdir: '{{ remote }}'
+      register: run
+      failed_when: false
+      async: 8300
+      poll: 6
+    - ansible.builtin.copy:
+        content: '{{ run | to_nice_json }}'
+        dest: '{{ local }}/operator.json'
+        mode: '0600'
+      become: false
+      delegate_to: localhost
+    - ansible.builtin.command:
+        argv: [/usr/bin/python3.10, -I, -S, -c,
+               '{{ lookup("ansible.builtin.file", repo + "/src/ambit/isc_perf_p3b_export.py", rstrip=false) }}',
+               '{{ remote }}']
+        expand_argument_vars: false
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/export.tar.gz'
+        dest: '{{ local }}/white-lion-node1.tar.gz'
+        flat: true
+    - ansible.builtin.fetch:
+        src: '{{ remote }}/staged.json'
+        dest: '{{ local }}/staged.json'
+        flat: true
+    - ansible.builtin.assert:
+        that:
+          - run.rc == 0
+          - run.stdout_lines | select('match', '^[0-9]{2}-(off|default|full) finished$') | list | length == 24

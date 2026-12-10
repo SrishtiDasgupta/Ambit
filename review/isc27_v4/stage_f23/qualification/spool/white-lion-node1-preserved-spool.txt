@@ -1,0 +1,17 @@
+Filesystem                             1B-blocks         Used    Available Use% Mounted on
+/dev/vda1                            20617822208  19545784320   1055260672  95% /
+10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 457988636672 147596509184  76% /nfshome
+526622720	/var/lib/ambit/isc-f23-micro-q02-default
+/nfshome/ambit-preserved-worker-spool-20261211/white-lion-node1/isc-f23-micro-q02-default.tar.gz: OK
+a6a854cd071c7f1cbf58210a612ec1c3956a60d47a5b4dd319e7024e4b1d6f60  /nfshome/ambit-preserved-worker-spool-20261211/white-lion-node1/isc-f23-micro-q02-default.tar.gz
+Filesystem                             1B-blocks         Used    Available Use% Mounted on
+/dev/vda1                            20617822208  19019161600   1581883392  93% /
+10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 458027433984 147557711872  76% /nfshome\nFilesystem                             1B-blocks         Used    Available Use% Mounted on
+/dev/vda1                            20617822208  19019161600   1581883392  93% /
+10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 458027433984 147557711872  76% /nfshome
+446623744	/var/lib/ambit/isc-f23-micro-q02-full
+/nfshome/ambit-preserved-worker-spool-20261211/white-lion-node1/isc-f23-micro-q02-full.tar.gz: OK
+fcfe83c7aa5317873427ae2bde6f36367a7a9981e450f90b1116d321d46c2de8  /nfshome/ambit-preserved-worker-spool-20261211/white-lion-node1/isc-f23-micro-q02-full.tar.gz
+Filesystem                             1B-blocks         Used    Available Use% Mounted on
+/dev/vda1                            20617822208  18572537856   2028507136  91% /
+10.0.1.155:/mnt/nfs_storage/nfshome 632981291008 458041065472 147544080384  76% /nfshome
