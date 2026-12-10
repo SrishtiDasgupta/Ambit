@@ -1,0 +1,1154 @@
+{
+  "inputs_sha256": {
+    "login.json": "723d1a6055b03f468236a5a11643dec919a787b0cfde175c89bbbff59d25af80",
+    "success.jsonl": "07d78a8ee4280f372df85182f69727c8f767fb3349d57eeaecfc6f242f07c8cf"
+  },
+  "original_argv_only_negative_control": {
+    "candidates": [
+      {
+        "host": "white-lion-login",
+        "sequence": 2
+      }
+    ],
+    "disagreements": [],
+    "exec_boot_ns": 1913297404441787,
+    "incomplete_hosts": [],
+    "job": "16536",
+    "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+    "native_exec_sequence": 2,
+    "native_host": "white-lion-login",
+    "native_pid": 1860796,
+    "native_session_id": 1860748,
+    "native_session_pid_namespace_inode": 4026531836,
+    "verdict": "unique",
+    "write_boot_ns": 1913297432246158
+  },
+  "passed": true,
+  "restored": "23e0feb316236c60d43b30253e7759953d95f899b8b4d396b2409731652cddd2",
+  "rows": [
+    {
+      "accounting": "16536|COMPLETED|0:0\n16536.batch|COMPLETED|0:0\n16536.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913297404441787,
+        "incomplete_hosts": [],
+        "job": "16536",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2,
+        "native_host": "white-lion-login",
+        "native_pid": 1860796,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913297432246158
+      },
+      "body_completed": true,
+      "case": "canonical --opt=value",
+      "job": "16536",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m01/job.sh",
+        "name": "ambit-f22-m01",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m01"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16537|COMPLETED|0:0\n16537.batch|COMPLETED|0:0\n16537.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 115
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913327578393553,
+        "incomplete_hosts": [],
+        "job": "16537",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 115,
+        "native_host": "white-lion-login",
+        "native_pid": 1860950,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913327601334809
+      },
+      "body_completed": true,
+      "case": "--parsable",
+      "job": "16537",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m02/job.sh",
+        "name": "ambit-f22-m02",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m02"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16538|COMPLETED|0:0\n16538.batch|COMPLETED|0:0\n16538.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 228
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913357802063815,
+        "incomplete_hosts": [],
+        "job": "16538",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 228,
+        "native_host": "white-lion-login",
+        "native_pid": 1861200,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913357829163421
+      },
+      "body_completed": true,
+      "case": "no explicit options",
+      "job": "16538",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m03/job.sh"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16539|COMPLETED|0:0\n16539.batch|COMPLETED|0:0\n16539.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 341
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913387950596499,
+        "incomplete_hosts": [],
+        "job": "16539",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 341,
+        "native_host": "white-lion-login",
+        "native_pid": 1861356,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913387966425573
+      },
+      "body_completed": true,
+      "case": "--exclusive bare",
+      "job": "16539",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m04/job.sh",
+        "name": "ambit-f22-m04",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m04"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16540|COMPLETED|0:0\n16540.batch|COMPLETED|0:0\n16540.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 454
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913418120688935,
+        "incomplete_hosts": [],
+        "job": "16540",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 454,
+        "native_host": "white-lion-login",
+        "native_pid": 1861524,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913418144301571
+      },
+      "body_completed": true,
+      "case": "--requeue bare",
+      "job": "16540",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m05/job.sh",
+        "name": "ambit-f22-m05",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m05"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16541|COMPLETED|0:0\n16541.batch|COMPLETED|0:0\n16541.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 567
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913448279806172,
+        "incomplete_hosts": [],
+        "job": "16541",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 567,
+        "native_host": "white-lion-login",
+        "native_pid": 1861676,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913448305177366
+      },
+      "body_completed": true,
+      "case": "--hold bare (PENDING)",
+      "job": "16541",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m06/job.sh",
+        "name": "ambit-f22-m06",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m06"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16542|COMPLETED|0:0\n16542.batch|COMPLETED|0:0\n16542.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 681
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913478388418635,
+        "incomplete_hosts": [],
+        "job": "16542",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 681,
+        "native_host": "white-lion-login",
+        "native_pid": 1861828,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913478411948671
+      },
+      "body_completed": true,
+      "case": "-N 2",
+      "job": "16542",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m07/job.sh",
+        "name": "ambit-f22-m07",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m07"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16543|COMPLETED|0:0\n16543.batch|COMPLETED|0:0\n16543.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 794
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913508504376993,
+        "incomplete_hosts": [],
+        "job": "16543",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 794,
+        "native_host": "white-lion-login",
+        "native_pid": 1861997,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913508529354376
+      },
+      "body_completed": true,
+      "case": "-n8",
+      "job": "16543",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m08/job.sh",
+        "name": "ambit-f22-m08",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m08"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16544|COMPLETED|0:0\n16544.batch|COMPLETED|0:0\n16544.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 907
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913538709191215,
+        "incomplete_hosts": [],
+        "job": "16544",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 907,
+        "native_host": "white-lion-login",
+        "native_pid": 1862146,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913538734377374
+      },
+      "body_completed": true,
+      "case": "combined short flags -vH",
+      "job": "16544",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m09/job.sh",
+        "name": "ambit-f22-m09",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m09"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16545|COMPLETED|0:0\n16545.batch|COMPLETED|0:0\n16545.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 1021
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913568892800380,
+        "incomplete_hosts": [],
+        "job": "16545",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 1021,
+        "native_host": "white-lion-login",
+        "native_pid": 1862305,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913568915738200
+      },
+      "body_completed": true,
+      "case": "--nodes=2 and --ntasks=8",
+      "job": "16545",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m10/job.sh",
+        "name": "ambit-f22-m10",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m10"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16546|PENDING|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 1134
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913599076580524,
+        "incomplete_hosts": [],
+        "job": "16546",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 1134,
+        "native_host": "white-lion-login",
+        "native_pid": 1862455,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913599102663762
+      },
+      "body_completed": false,
+      "case": "--export=ALL,FOO=blue",
+      "job": "16546",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m11/job.sh",
+        "name": "ambit-f22-m11",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m11"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16547|COMPLETED|0:0\n16547.batch|COMPLETED|0:0\n16547.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 1284
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913639369444940,
+        "incomplete_hosts": [],
+        "job": "16547",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 1284,
+        "native_host": "white-lion-login",
+        "native_pid": 1862657,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913639393416673
+      },
+      "body_completed": true,
+      "case": "--nodes 2",
+      "job": "16547",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m12/job.sh",
+        "name": "ambit-f22-m12",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m12"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16548|COMPLETED|0:0\n16548.batch|COMPLETED|0:0\n16548.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 1397
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913669553368948,
+        "incomplete_hosts": [],
+        "job": "16548",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 1397,
+        "native_host": "white-lion-login",
+        "native_pid": 1862821,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913669576856940
+      },
+      "body_completed": true,
+      "case": "--job-name trial",
+      "job": "16548",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m13/job.sh",
+        "name": "ambit-f22-m13",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m13"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16549|COMPLETED|0:0\n16549.batch|COMPLETED|0:0\n16549.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 1510
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913699662364403,
+        "incomplete_hosts": [],
+        "job": "16549",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 1510,
+        "native_host": "white-lion-login",
+        "native_pid": 1862977,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913699687196126
+      },
+      "body_completed": true,
+      "case": "--chdir /work",
+      "job": "16549",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m14/job.sh",
+        "name": "ambit-f22-m14",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m14"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16550|COMPLETED|0:0\n16550.batch|COMPLETED|0:0\n16550.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 1623
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913729804969121,
+        "incomplete_hosts": [],
+        "job": "16550",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 1623,
+        "native_host": "white-lion-login",
+        "native_pid": 1863130,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913729826372605
+      },
+      "body_completed": true,
+      "case": "#SBATCH resource directive only",
+      "job": "16550",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m15/job.sh",
+        "name": "ambit-f22-m15",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m15"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16551|COMPLETED|0:0\n16551.batch|COMPLETED|0:0\n16551.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 1736
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913759939252790,
+        "incomplete_hosts": [],
+        "job": "16551",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 1736,
+        "native_host": "white-lion-login",
+        "native_pid": 1863285,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913759964226451
+      },
+      "body_completed": true,
+      "case": "#SBATCH supplies name and workdir",
+      "job": "16551",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m16/job.sh"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16552|COMPLETED|0:0\n16552.batch|COMPLETED|0:0\n16552.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 1849
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913790027015227,
+        "incomplete_hosts": [],
+        "job": "16552",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 1849,
+        "native_host": "white-lion-login",
+        "native_pid": 1863450,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913790045769901
+      },
+      "body_completed": true,
+      "case": "--wrap= with no script",
+      "job": "16552",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "name": "ambit-f22-m17",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m17"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16553|COMPLETED|0:0\n16553.batch|COMPLETED|0:0\n16553.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 1962
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913820215465772,
+        "incomplete_hosts": [],
+        "job": "16553",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 1962,
+        "native_host": "white-lion-login",
+        "native_pid": 1863598,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913820234800386
+      },
+      "body_completed": true,
+      "case": "--wrap with separate value and no script",
+      "job": "16553",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "name": "ambit-f22-m18",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m18"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16554|COMPLETED|0:0\n16554.batch|COMPLETED|0:0\n16554.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2075
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913850383600057,
+        "incomplete_hosts": [],
+        "job": "16554",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2075,
+        "native_host": "white-lion-login",
+        "native_pid": 1863774,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913850410815028
+      },
+      "body_completed": true,
+      "case": "environment variable supplies job name",
+      "job": "16554",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m19/job.sh",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m19"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16555|COMPLETED|0:0\n16555.batch|COMPLETED|0:0\n16555.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2188
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913880515268390,
+        "incomplete_hosts": [],
+        "job": "16555",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2188,
+        "native_host": "white-lion-login",
+        "native_pid": 1863955,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913880539544921
+      },
+      "body_completed": true,
+      "case": "environment resource setting with explicit argv identity",
+      "job": "16555",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m20/job.sh",
+        "name": "ambit-f22-m20",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m20"
+      },
+      "passed": true
+    },
+    {
+      "binding": null,
+      "case": "unknown future --option=value",
+      "exception": null,
+      "passed": true,
+      "scheduler_rejection": "/usr/bin/sbatch: unrecognized option '--fictional-future-option=blue'\nTry \"sbatch --help\" for more information\n"
+    },
+    {
+      "binding": null,
+      "case": "unknown future --option value",
+      "exception": null,
+      "passed": true,
+      "scheduler_rejection": "/usr/bin/sbatch: unrecognized option '--fictional-future-option'\nTry \"sbatch --help\" for more information\n"
+    },
+    {
+      "binding": null,
+      "case": "unknown future bare flag",
+      "exception": null,
+      "passed": true,
+      "scheduler_rejection": "/usr/bin/sbatch: unrecognized option '--fictional-future-option'\nTry \"sbatch --help\" for more information\n"
+    },
+    {
+      "accounting": "16556|COMPLETED|0:0\n16556.batch|COMPLETED|0:0\n16556.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2307
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913910896091110,
+        "incomplete_hosts": [],
+        "job": "16556",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2307,
+        "native_host": "white-lion-login",
+        "native_pid": 1864242,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913910922494346
+      },
+      "body_completed": true,
+      "case": "repeat --job-name",
+      "job": "16556",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m24/job.sh",
+        "name": "ambit-f22-m24",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m24"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16557|COMPLETED|0:0\n16557.batch|COMPLETED|0:0\n16557.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2420
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913941082689264,
+        "incomplete_hosts": [],
+        "job": "16557",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2420,
+        "native_host": "white-lion-login",
+        "native_pid": 1864425,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913941105052970
+      },
+      "body_completed": true,
+      "case": "ordinary relative script",
+      "job": "16557",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "name": "ambit-f22-m25",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m25"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16558|COMPLETED|0:0\n16558.batch|COMPLETED|0:0\n16558.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2533
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1913971170013165,
+        "incomplete_hosts": [],
+        "job": "16558",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2533,
+        "native_host": "white-lion-login",
+        "native_pid": 1864611,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1913971192691495
+      },
+      "body_completed": true,
+      "case": "script operand after -- delimiter",
+      "job": "16558",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m26/job.sh",
+        "name": "ambit-f22-m26",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m26"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16559|COMPLETED|0:0\n16559.batch|COMPLETED|0:0\n16559.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2646
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1914001271992979,
+        "incomplete_hosts": [],
+        "job": "16559",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2646,
+        "native_host": "white-lion-login",
+        "native_pid": 1864797,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1914001294820920
+      },
+      "body_completed": true,
+      "case": "batch script takes an argument",
+      "job": "16559",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m27/job.sh",
+        "name": "ambit-f22-m27",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m27"
+      },
+      "passed": true
+    },
+    {
+      "accounting": "16560|COMPLETED|0:0\n16560.batch|COMPLETED|0:0\n16560.extern|COMPLETED|0:0\n",
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2759
+          }
+        ],
+        "disagreements": [],
+        "exec_boot_ns": 1914031347373086,
+        "incomplete_hosts": [],
+        "job": "16560",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2759,
+        "native_host": "white-lion-login",
+        "native_pid": 1864977,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "unique",
+        "write_boot_ns": 1914031370195382
+      },
+      "body_completed": true,
+      "case": "--wait",
+      "job": "16560",
+      "observed_argv_status": "complete",
+      "parser_checks": {
+        "command": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m28/job.sh",
+        "name": "ambit-f22-m28",
+        "workdir": "/nfshome/user_srishti/isc-f22-cli-qualification-01/ambit-f22-m28"
+      },
+      "passed": true
+    }
+  ],
+  "success_terminal": {
+    "archive_root": "/nfshome/isc-f22-cli-qualification-01-login",
+    "measurement_complete": false,
+    "schema_version": "ambit.observer-archive-terminal-receipt/v0.1",
+    "stream_id": "231e96a0a4fc566dc553f38dc56a89d9f14ca218e65d410e6fafc20387aae82c",
+    "terminal_sha256": "b4791a2920e091be2cb44d758fdb20d51143a6812bbc9e64784bdc33aef8e1cd"
+  },
+  "synthetic_rejection_controls_on_live_witness": [
+    {
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2
+          }
+        ],
+        "disagreements": [
+          "host"
+        ],
+        "exec_boot_ns": 1913297404441787,
+        "incomplete_hosts": [],
+        "job": "16536",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2,
+        "native_host": "white-lion-login",
+        "native_pid": 1860796,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "disagreement",
+        "write_boot_ns": 1913297432246158
+      },
+      "case": "host",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2
+          }
+        ],
+        "disagreements": [
+          "alloc_sid"
+        ],
+        "exec_boot_ns": 1913297404441787,
+        "incomplete_hosts": [],
+        "job": "16536",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2,
+        "native_host": "white-lion-login",
+        "native_pid": 1860796,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "disagreement",
+        "write_boot_ns": 1913297432246158
+      },
+      "case": "alloc_sid",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2
+          }
+        ],
+        "disagreements": [
+          "uid"
+        ],
+        "exec_boot_ns": 1913297404441787,
+        "incomplete_hosts": [],
+        "job": "16536",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2,
+        "native_host": "white-lion-login",
+        "native_pid": 1860796,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "disagreement",
+        "write_boot_ns": 1913297432246158
+      },
+      "case": "uid",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2
+          }
+        ],
+        "disagreements": [
+          "name"
+        ],
+        "exec_boot_ns": 1913297404441787,
+        "incomplete_hosts": [],
+        "job": "16536",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2,
+        "native_host": "white-lion-login",
+        "native_pid": 1860796,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "disagreement",
+        "write_boot_ns": 1913297432246158
+      },
+      "case": "name",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2
+          }
+        ],
+        "disagreements": [
+          "workdir"
+        ],
+        "exec_boot_ns": 1913297404441787,
+        "incomplete_hosts": [],
+        "job": "16536",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2,
+        "native_host": "white-lion-login",
+        "native_pid": 1860796,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "disagreement",
+        "write_boot_ns": 1913297432246158
+      },
+      "case": "workdir",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2
+          }
+        ],
+        "disagreements": [
+          "command"
+        ],
+        "exec_boot_ns": 1913297404441787,
+        "incomplete_hosts": [],
+        "job": "16536",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2,
+        "native_host": "white-lion-login",
+        "native_pid": 1860796,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "disagreement",
+        "write_boot_ns": 1913297432246158
+      },
+      "case": "command",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2
+          }
+        ],
+        "disagreements": [
+          "submit_ns"
+        ],
+        "exec_boot_ns": 1913297404441787,
+        "incomplete_hosts": [],
+        "job": "16536",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2,
+        "native_host": "white-lion-login",
+        "native_pid": 1860796,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "disagreement",
+        "write_boot_ns": 1913297432246158
+      },
+      "case": "submit_ns",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2
+          }
+        ],
+        "disagreements": [
+          "dependency"
+        ],
+        "exec_boot_ns": 1913297404441787,
+        "incomplete_hosts": [],
+        "job": "16536",
+        "native_boot_id": "acad24cb-4270-41f7-ba06-7cb80f595f26",
+        "native_exec_sequence": 2,
+        "native_host": "white-lion-login",
+        "native_pid": 1860796,
+        "native_session_id": 1860748,
+        "native_session_pid_namespace_inode": 4026531836,
+        "verdict": "disagreement",
+        "write_boot_ns": 1913297432246158
+      },
+      "case": "dependency",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [],
+        "disagreements": [],
+        "incomplete_hosts": [],
+        "job": "116536",
+        "reason": "no native print of the job ID",
+        "verdict": "unresolved"
+      },
+      "case": "different job ID",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [],
+        "disagreements": [],
+        "incomplete_hosts": [],
+        "job": "16536",
+        "reason": "no native print of the job ID",
+        "verdict": "unresolved"
+      },
+      "case": "no observed print",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [],
+        "disagreements": [],
+        "incomplete_hosts": [],
+        "job": "16536",
+        "reason": "no native print of the job ID",
+        "verdict": "unresolved"
+      },
+      "case": "wrong exec lifetime",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [
+          {
+            "host": "white-lion-login",
+            "sequence": 2
+          },
+          {
+            "host": "white-lion-login",
+            "sequence": 3
+          }
+        ],
+        "disagreements": [],
+        "incomplete_hosts": [],
+        "job": "16536",
+        "reason": "multiple native prints of the job ID",
+        "verdict": "ambiguous"
+      },
+      "case": "duplicate job-ID prints across executions",
+      "passed": true
+    },
+    {
+      "binding": {
+        "candidates": [],
+        "disagreements": [],
+        "incomplete_hosts": [],
+        "job": "16536",
+        "reason": "no native print of the job ID",
+        "verdict": "unresolved"
+      },
+      "case": "unavailable argv and no print",
+      "passed": true
+    }
+  ]
+}

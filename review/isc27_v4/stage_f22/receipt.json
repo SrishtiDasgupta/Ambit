@@ -1,0 +1,33 @@
+{
+  "accepted_bound": 25,
+  "campaign_launcher_control_status": "pending exact launcher",
+  "campaign_pilots_status": "awaiting review",
+  "files_sha256": {
+    "admission_replay.json": "a206c291289ee038d2bc49ea61eec5a616940d404f8d23e4092b94925e55eb3f",
+    "build_candidate.py": "01afbbe17cdb4c27548ead43021e211223d6ca6c3a3f1d75f6455f76f9bb0a98",
+    "campaign_pre_mortem.md": "8d0d3f253eb79189e205fe5f303dd309a659eb4fc27663bcb4a6821169f2350f",
+    "candidate.json": "f62562db39060c652be0578ef2ab9c6822d3d484136211e606a97c056c447ff0",
+    "live.yml": "6d2c2a3b8ef9bd5f928afb3e228d81fce22187a6fbeb716d5613d7d050a88306",
+    "live/login.json.gz": "2c9e21aab6d4790edba0fef15b1358a7f2a754d18405c0348de8455df48a0695",
+    "live/success.jsonl.gz": "6ae277dd1af40a4105ada57e44b8ba72217ddad1dd0950c4bb20a52de3753795",
+    "live_control.py": "0491053156dbe3a57701ee9c8b6678c1d0bbfddd61722657fca245ce1060da6e",
+    "live_input.json": "aecff73482c17fe325a1f7ac1dcea0c24862b7c8c4f4acaebaf1b711a47846f8",
+    "live_results.json": "35b047e491b6d0be4de8677370d4aefc4416f3b11de6aab21a5d463914b6461c",
+    "live_review.py": "34a6847461da293dc14cc21bc0f19d57d6df5109991eb721e4450ffb6f6f4b7c",
+    "live_site.py": "b7fb2457732d78812c84d77f85cf1b2381254ea4751a3440b5850287b66767ea",
+    "release_bundle/runtime.pyz": "b9839bde5309c889af3a469c1558062bf68d05ddf350ba0930b306cbeb1d32a4",
+    "replay.py": "56b05d7c97b7bdeeaf17aea5c496acf2b4bca57c97998423c43a225e2430967b",
+    "summary.md": "50f6521e1bfbdcb5e8dd4e68ef11d4856b60f56cd70e8c4b9def8c4e1a073727"
+  },
+  "live_job_body_complete": 24,
+  "live_matrix_status": "passed",
+  "offline_equal_decisions": 929,
+  "recorded_utc": "2026-12-10T21:00:09+00:00",
+  "replay_repeat_identical": true,
+  "retained_export_sha256": {
+    "temp/isc-f22-canary/native.json": "fc51c7739c05f24445dd582983e1fb26876d5479fa08ed209adfd5ae107176da",
+    "temp/isc-f22-e2b/native.json": "5c25cc4b91975dfbae546674b7ac8fe82e29351c5cea31381142e58148b58804",
+    "temp/isc-f22-transitive/native.json": "9fc735f21b3bea0aafcf36694cf3dad2444d2d2d395800633d50a34d35b56205"
+  },
+  "scheduler_rejected": 3
+}
