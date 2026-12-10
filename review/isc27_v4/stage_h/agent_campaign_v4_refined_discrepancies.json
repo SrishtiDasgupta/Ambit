@@ -1,0 +1,97 @@
+{
+  "data_suffixes": [
+    ".nc",
+    ".nc4",
+    ".dly",
+    ".petsc",
+    ".dat",
+    ".dump",
+    ".csv",
+    ".tsv",
+    ".h5",
+    ".hdf5",
+    ".npy",
+    ".npz",
+    ".parquet",
+    ".tif",
+    ".tiff",
+    ".vtk"
+  ],
+  "dns_resolver_rule": "Endpoint address observed in a native resolver record on that host and boot, or stated in a pinned site resolver configuration.",
+  "excluded_path_components": [
+    ".venv",
+    "venv",
+    "site-packages",
+    "dist-packages",
+    "lib",
+    "lib64",
+    "journal",
+    ".apptainer",
+    ".singularity"
+  ],
+  "excluded_suffixes": [
+    ".so",
+    ".sif",
+    ".sqsh",
+    ".squashfs",
+    ".py",
+    ".pyc",
+    ".sh",
+    ".sbatch"
+  ],
+  "excluded_system_roots": [
+    "/proc",
+    "/sys",
+    "/dev",
+    "/bin",
+    "/sbin",
+    "/lib",
+    "/lib64",
+    "/usr",
+    "/etc",
+    "/opt",
+    "/run",
+    "/var/lib",
+    "/var/cache"
+  ],
+  "explicit_data_roots": [
+    "/project",
+    "/shared-project",
+    "/stage",
+    "/job-inputs",
+    "/scratch",
+    "/output"
+  ],
+  "historical_fixed_infrastructure": {
+    "10.0.1.155": [
+      "NFS",
+      "Slurm control"
+    ]
+  },
+  "historical_home_data_roots": [
+    "data",
+    "datasets",
+    "project",
+    "scratch",
+    "stage",
+    "output",
+    "results"
+  ],
+  "historical_infrastructure_source": [
+    "docs/ambit/33_controller_capture.md",
+    "src/ambit/isc_t6_campaign.py"
+  ],
+  "historical_mapped_data_roots": [
+    "project",
+    "stage",
+    "scratch",
+    "output",
+    "view/job-inputs"
+  ],
+  "historical_unknown_roles": "Keep unclassified IP endpoints unresolved when their possible infrastructure role cannot be excluded from retained evidence.",
+  "plan_sha256": "5ad7032eaa2386f6641b2350e0d44c4389ad00205c6f0ae35de94026caf8bb64",
+  "predecessor_section_sha256": "0adccb9ac5bdd8de0b7182ad399f0eeb9ddbbffa21bf421edc5db4336b28fb90",
+  "section_sha256": "9ba01243a835344aee0106e50d73492fc2fa6cf25fb600fb9fd5112c028e0776",
+  "status": "frozen_before_campaign_v4_results",
+  "utc": "2026-12-10T12:31:35+00:00"
+}

@@ -2,6 +2,17 @@
   "action_deadline_seconds": 1800,
   "analysis_protocol": {
     "attribution_model": "q2_order/attribution_model.md",
+    "launcher_accounting": {
+      "per_trial": true,
+      "kinds": ["sbatch", "srun_without_jobid", "srun_with_jobid", "salloc"],
+      "unit": "one witnessed executable launch reached from a tool call, deduplicated by native exec identity within host and boot",
+      "include_failed_attempts_retries_and_witnessed_descendants": true,
+      "unknown_argv_or_lineage": "retain separately; mark totals partial when exec evidence is incomplete",
+      "allocation_role": ["fresh_allocation", "existing_allocation", "unknown"],
+      "outcome_fields": ["call", "job", "step", "launch_status", "binding_status", "worker_coverage"],
+      "unbound_operations": "count distinct observed operations without a call attribution that are witnessed as belonging to an unbound launch, by operation family and location; record unknown coverage separately",
+      "step_audit_rule": "an unbound step never inherits the allocation creator's call"
+    },
     "q2_order": {
       "controller_produced": "Successful producing open returns before the witnessed submission on the same host and boot. An identifier witnessed in the view links that submission to the job whose operation consumed the object.",
       "submission_links": {
@@ -45,6 +56,12 @@
   "policy_contrast": null,
   "provider_endpoint": "https://api.blablador.fz-juelich.de/v1/chat/completions",
   "questions_sha256": "8cae0af409436d5071481c5caf749a6f471ca20a25f5a3366b236c4635db30f4",
+  "post_freeze_release": {
+    "separate_from_f2": true,
+    "required_binding": ["plain_srun_allocation", "srun_jobid_step"],
+    "optional_binding": ["salloc_allocation"],
+    "validation_design": "s6_srun_design.md"
+  },
   "release_sha256": "ce44e0e938122d2f0184567c9b6f994cbe31e10e5473026ef8520ddfce9deeab",
   "research_question": "RQ3 realism",
   "schema": "ambit.agent-campaign-contract/v4-draft",
